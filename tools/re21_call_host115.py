@@ -16,6 +16,25 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_merge_pinned(pinned, *layers):
+    """strict-merge-pinned: refuse a spread overwriting a pinned key.
+
+    {'sha256': X, **row} silently loses the pinned identity value if
+    row also carries 'sha256', because the later spread wins. Raise
+    ValueError when any spread layer contains a pinned key; when no
+    layer collides the result is identical to the dict display,
+    including later explicit keys overriding spread keys.
+    """
+    result = dict(pinned)
+    for layer in layers:
+        clash = [k for k in pinned if k in layer]
+        if clash:
+            raise ValueError(
+                f"strict-merge-pinned: spread overwrites pinned key(s) {clash}")
+        result.update(layer)
+    return result
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections, unwind_index  # noqa: E402
@@ -639,12 +658,7 @@ def selected_fdes(data, secs):
             records[name + "_bytes"] = rec.hex()
         if fde["cie"] not in cies:
             raise ValueError("missing selected CIE")
-        result.append({"label": label, "start_va": hex(start), "end_va_exclusive": hex(end),
-                       "file_offset": hex(off), "section": sec["name"], "size": len(raw),
-                       "sha256": hashlib.sha256(raw).hexdigest(), "body_bytes": raw.hex(),
-                       "fde_va": hex(fde["fde"]), "cie_va": hex(fde["cie"]),
-                       "lsda_va": hex(fde["lsda"]) if fde["lsda"] is not None else None,
-                       **records})
+        result.append(_strict_merge_pinned({"label": label, "start_va": hex(start), "end_va_exclusive": hex(end), "file_offset": hex(off), "section": sec["name"], "size": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "body_bytes": raw.hex(), "fde_va": hex(fde["fde"]), "cie_va": hex(fde["cie"]), "lsda_va": hex(fde["lsda"]) if fde["lsda"] is not None else None}, records))
     return result, selected
 
 
