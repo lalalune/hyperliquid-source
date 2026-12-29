@@ -190,7 +190,7 @@ def verify(target, data):
     check_placement(target, top, bodies)
     rows = {r["start"]: r for r in top}
     count = 0
-    for record in json.loads((HERE / "legacy.json").read_text()):
+    for record in json.loads((HERE / "legacy.json").read_text(encoding="utf-8")):
         for f in record["fields"]:
             reject(target, rows, record["harness"], {"start": record["start"], "field": f})
             count += 1
@@ -228,9 +228,9 @@ def main():
             verify(target, measured)
             args.emit.mkdir()
             for key, rows in measured.items():
-                (args.emit / key).write_text(json.dumps(rows, indent=2, sort_keys=True) + "\n")
+                (args.emit / key).write_text(json.dumps(rows, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             return
-    data = {key: json.loads((HERE / key).read_text()) for key in FILES}
+    data = {key: json.loads((HERE / key).read_text(encoding="utf-8")) for key in FILES}
     if args.objects:
         for key in FILES:
             require(data[key] == measured[key], f"new compilation differs in {key}")
