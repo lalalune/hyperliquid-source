@@ -425,7 +425,7 @@ def extract(data):
                  result_test['operands'] == [reg(0, 64, 0x48), reg(0, 64, 0x48)]), 'caller result use changed')
         caller_rows.append({'call': call, 'result_test': result_test, 'owner_fde': owner,
                             'owner_body_sha256': digest(read(owner['start'], owner['end']-owner['start']))})
-    owner = next(f for f in fdes if f['start'] == SOURCE_OWNER)
+    owner = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((f for f in fdes if f['start'] == SOURCE_OWNER)), object())
     require(owner['start'] < SOURCE_LEA < owner['end'] and owner['start'] < CALL_SITES[0] < owner['end'], 'source owner changed')
     source_insn = decode(read(SOURCE_LEA, 7), SOURCE_LEA)[0]
     require(source_insn['op'] == 'lea' and source_insn['operands'][0]['name'] == 'rsi' and
