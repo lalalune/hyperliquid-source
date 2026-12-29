@@ -320,6 +320,46 @@ class TestDisassemblyDivergences(unittest.TestCase):
         self.assertIsNone(observed_slot[0][0])
         self.assertIsNone(slot.object)
 
+    def test_raising_creator_destroys_record_and_leftover(self):
+        # A creator that raises unwinds through the dispatch: the
+        # raw_slot unique_ptr and the cloned record are destroyed
+        # on the way out, as on the raw == NULL path, and the
+        # exception itself still propagates.
+        from unittest import mock
+
+        destroyed_records = []
+        orig_destroy = FactoryRecord.destroy
+
+        def spy_destroy(rec):
+            destroyed_records.append(rec)
+            return orig_destroy(rec)
+
+        class LeftoverClock:
+            def __init__(self):
+                self.destroyed = False
+
+            def destroy(self):
+                self.destroyed = True
+
+        leftover = LeftoverClock()
+        observed_slot = []
+
+        def raising_with_leftover(record, name, raw_slot,
+                                  message_slot):
+            raw_slot[0] = leftover
+            observed_slot.append(raw_slot)
+            raise RuntimeError("creator boom")
+
+        slot = SharedSlot()
+        with mock.patch.object(FactoryRecord, "destroy", spy_destroy):
+            with self.assertRaises(RuntimeError):
+                dispatch(registry_with_clock(), self.NAME, slot,
+                         {FIXTURE_INVOKER: raising_with_leftover})
+        self.assertEqual(len(destroyed_records), 1)
+        self.assertTrue(leftover.destroyed)
+        self.assertIsNone(observed_slot[0][0])
+        self.assertIsNone(slot.object)
+
     def test_null_manager_record_moves_to_next_library(self):
         # 0x5fd3e80..0x5fd3e9a: a matched record with a null manager
         # ends this library's scan and the walk continues.
