@@ -5,21 +5,57 @@
    "id": "node115-dex-registry-clearinghouse-fold-2703230",
    "component": "dex-registry",
    "target": "node115",
-   "label": "vec::IntoIter<Order>::fold, clearinghouse batch collect (0x2703230), unmatched extent-mismatch candidate",
+   "label": "vec::IntoIter<Order>::fold, clearinghouse batch collect (0x2703230)",
    "start": 40907312,
    "end": 40909281,
    "target_body_sha256": "e8782ae4dee8174537e0b864cf701e1a5676a766fb70ff0ec19b8d595411212d",
-   "source_kind": "independent Rust rebuild",
-   "boundary_basis": "Complete node #115 function, unmatched against the whole rustc 1.95.0 IntoIter<Order>::fold symbol (RE-005-node115-clearinghouse-fold)",
-   "evidence": "research/work-items/RE-005-node115-clearinghouse-fold/records.json",
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE (1,969 B) matched outside 25 relocation fields to clean-room rustc 1.95.0 ThinLTO IntoIter<Order>::fold with byte-identical FDE/LSDA unwind (RE-007-i3920-clearinghouse-fold-2703230)",
+   "evidence": "research/work-items/RE-007-i3920-clearinghouse-fold-2703230/records.json",
    "source": {
-    "path": "research/work-items/RE-005-node115-clearinghouse-fold/rebuilt.bin",
+    "path": "research/work-items/RE-007-i3920-clearinghouse-fold-2703230/bodies.bin",
     "encoding": "binary",
     "offset": 0,
-    "length": 1974,
-    "body_sha256": "1cbd5872cc5934569956db5dc85a9bb398cdef34a7ea8f8da7c9b27b30fd75b9"
+    "length": 1969,
+    "body_sha256": "bcd33fb898a1cdb00fad50104d622f0ef4a9923dae519a1d939d36d412f8f48e"
    },
-   "comparison_mode": "extent-mismatch"
+   "relocations": {
+    "path": "research/work-items/RE-007-i3920-clearinghouse-fold-2703230/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "7e10f333833dc0bf",
+    "fde_bytes": 84,
+    "lsda_bytes": 81,
+    "evidence": "research/work-items/RE-007-i3920-clearinghouse-fold-2703230/records.json",
+    "harness": "research/work-items/RE-007-i3920-clearinghouse-fold-2703230",
+    "symbol": "_RINvXs4_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB6_8IntoIterNtCseH5opdBpixP_2l15OrderENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4folduNCINvNvXs_NtNtB1t_8adapters9enumerateINtB2y_9EnumeratepEB1n_4fold9enumerateBX_uNCINvNtB2A_3map8map_foldTjBX_EINtNtB1v_6result6ResultNtBZ_1RNtCsbgjXqsHi0Tp_3dec5ErrorEuNCNvNtBZ_14clearinghouses3run0NCINvNvB1n_8for_each4callB49_NCINvMsj_B8_INtB8_3VecB49_E14extend_trustedINtB3K_3MapIB30_BI_EB55_EE0E0E0E0EBZ_"
+   },
+   "prior_candidate": {
+    "id": "node115-dex-registry-clearinghouse-fold-2703230",
+    "component": "dex-registry",
+    "target": "node115",
+    "label": "vec::IntoIter<Order>::fold, clearinghouse batch collect (0x2703230), unmatched extent-mismatch candidate",
+    "start": 40907312,
+    "end": 40909281,
+    "target_body_sha256": "e8782ae4dee8174537e0b864cf701e1a5676a766fb70ff0ec19b8d595411212d",
+    "source_kind": "independent Rust rebuild",
+    "boundary_basis": "Complete node #115 function, unmatched against the whole rustc 1.95.0 IntoIter<Order>::fold symbol (RE-005-node115-clearinghouse-fold)",
+    "evidence": "research/work-items/RE-005-node115-clearinghouse-fold/records.json",
+    "source": {
+     "path": "research/work-items/RE-005-node115-clearinghouse-fold/rebuilt.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 1974,
+     "body_sha256": "1cbd5872cc5934569956db5dc85a9bb398cdef34a7ea8f8da7c9b27b30fd75b9"
+    },
+    "comparison_mode": "extent-mismatch"
+   }
   }
  ]
 }

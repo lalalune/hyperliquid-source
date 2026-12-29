@@ -1,0 +1,90 @@
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "target": "x86_64-unknown-linux-gnu",
+ "edition": "2021",
+ "flags": [
+  "-A",
+  "warnings",
+  "-C",
+  "opt-level=3",
+  "-C",
+  "overflow-checks=yes",
+  "-C",
+  "symbol-mangling-version=v0"
+ ],
+ "crates": [
+  {
+   "name": "jem",
+   "source": "src/jem.rs",
+   "extern": [],
+   "kind": "rlib",
+   "codegen_units": 1
+  },
+  {
+   "name": "ev",
+   "source": "src/ev.rs",
+   "extern": [],
+   "kind": "rlib",
+   "codegen_units": 1
+  },
+  {
+   "name": "dec",
+   "source": "src/dec.rs",
+   "extern": [],
+   "kind": "rlib",
+   "codegen_units": 1
+  },
+  {
+   "name": "qtys",
+   "source": "src/qtys.rs",
+   "extern": [
+    "ev"
+   ],
+   "kind": "rlib",
+   "codegen_units": 1
+  },
+  {
+   "name": "extra",
+   "source": "src/extra.rs",
+   "extern": [],
+   "kind": "rlib",
+   "codegen_units": 1
+  },
+  {
+   "name": "l1",
+   "source": "src/l1.rs",
+   "extern": [
+    "ev",
+    "dec",
+    "qtys",
+    "extra"
+   ],
+   "kind": "rlib",
+   "codegen_units": 3
+  },
+  {
+   "name": "app",
+   "source": "src/app.rs",
+   "extern": [
+    "jem",
+    "ev",
+    "dec",
+    "qtys",
+    "extra",
+    "l1"
+   ],
+   "kind": "bin",
+   "codegen_units": 1,
+   "lto": "thin"
+  }
+ ],
+ "cases": [
+  {
+   "id": "node115-dex-registry-clearinghouse-fold-2703230",
+   "address": "0x2703230",
+   "end": "0x27039e1",
+   "size": 1969,
+   "symbol_regex": "9into_iterINtB6_8IntoIter.*5Order.*4fold"
+  }
+ ]
+}
