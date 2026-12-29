@@ -124,7 +124,7 @@ def observe(data):
         rows = list(cs.disasm(data[image.file_offset(lo):image.file_offset(hi)], lo))
         need(sum(row.size for row in rows) == hi-lo and rows[-1].address+rows[-1].size == hi, 'complete Capstone extent')
         command = ['objdump', '-d', '-Mintel', '--insn-width=16', f'--start-address={lo}', f'--stop-address={hi}', str(TARGET.relative_to(ROOT))]
-        text = subprocess.check_output(command, cwd=ROOT, text=True)
+        text = subprocess.check_output(command, cwd=ROOT, text=True, stdin=subprocess.DEVNULL)
         gnu = []
         for line in text.splitlines():
             match = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)', line)
@@ -160,7 +160,7 @@ def observe(data):
     result.update(primary_bytes=sum(x['bytes'] for x in result['bodies']),
                   primary_instructions=sum(x['instructions'] for x in result['bodies']),
                   callers=callers, captured_process_executed=False, helper_execution=False,
-                  tools={'capstone':capstone.__version__, 'objdump':subprocess.check_output(['objdump','--version'],text=True).splitlines()[0]})
+                  tools={'capstone':capstone.__version__, 'objdump':subprocess.check_output(['objdump','--version'],text=True, stdin=subprocess.DEVNULL).splitlines()[0]})
     exports['instructions.json'] = encoded(all_rows)
     return result,exports
 
