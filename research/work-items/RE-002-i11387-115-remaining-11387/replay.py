@@ -136,7 +136,7 @@ def run(tmp):
 
 
 body = target()
-records = json.loads((BASE / "records.json").read_text())
+records = json.loads((BASE / "records.json").read_text(encoding="utf-8"))
 model = records["models"][0]
 prior = (BASE / "bodies.bin").read_bytes()[:model["length"]]
 require(records["target_sha256"] == SHA and digest(prior) == model["body_sha256"])
