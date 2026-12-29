@@ -160,8 +160,31 @@ def _require_fields(obj, *names):
 class Machine(cpu.Machine):
     def __init__(self, image, case, roles):
         super().__init__(image)
+        self.af = False
         self.case, self.roles, self.log = case, roles, []
         self.by_target = {t: r for r, t in roles.items()}
+
+    def alu(self, kind, left, right, bits):
+        # AF is undefined after AND/OR/XOR (kinds 4/1/6) -- Intel SDM:
+        # OF/CF cleared, SF/ZF/PF from the result. Poison it instead of
+        # keeping the previous instruction's value (or no value at all).
+        # add/adc/sub/sbb/cmp define AF as the bit-3 carry/borrow,
+        # carry-in included; unknown operands leave AF unknown too.
+        unknown_carry = kind in (2, 3) and self.flags[0] is None
+        carry = int(self.flags[0]) if kind in (2, 3) and self.flags[0] is not None else 0
+        result = super().alu(kind, left, right, bits)
+        if kind in (1, 4, 6) or left is None or right is None or unknown_carry:
+            self.af = None
+        elif kind in (0, 2):
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
+        else:
+            self.af = (left & 0xF) < (right & 0xF) + carry
+        return result
+
+    def logic_flags(self, res, bits):
+        # TEST likewise leaves AF undefined.
+        super().logic_flags(res, bits)
+        self.af = None
 
     def step(self):
         insn = self.image.fetch(self.pc)
