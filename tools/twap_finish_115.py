@@ -1223,11 +1223,17 @@ class Machine:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
             # Modelled status bits plus the reserved 1 and IF, the
-            # ordinary CPL3 image; AF/DF are not modelled in this copy
-            # and read as 0.
+            # ordinary CPL3 image; DF is not modelled and reads as 0.
+            # A flag poisoned to None (e.g. AF after a shift) is
+            # undefined: halt instead of pushing it as a defined 0.
+            for flag in ("cf", "pf", "af", "zf", "sf", "of"):
+                if getattr(self, flag) is None:
+                    raise Halt("pushf with %s undefined after an "
+                               "instruction that leaves it undefined"
+                               % flag.upper())
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
-                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
-                     | int(self.of) << 11)
+                     | int(self.af) << 4 | int(self.zf) << 6
+                     | int(self.sf) << 7 | 1 << 9 | int(self.of) << 11)
             if width == 2:
                 self.regs[RSP] -= 2
                 self.memory.write(self.regs[RSP], 2, value)
@@ -1241,9 +1247,10 @@ class Machine:
                 raise Halt("unmodeled POPF trap flag at %#x" % row.va)
             self.regs[RSP] += width
             # Only the modelled status flags load; IF/IOPL/NT/VM
-            # cannot load at CPL3 and AF/DF are not modelled here.
+            # cannot load at CPL3 and DF is not modelled here.
             self.cf = bool(value & 0x001)
             self.pf = bool(value & 0x004)
+            self.af = bool(value & 0x010)
             self.zf = bool(value & 0x040)
             self.sf = bool(value & 0x080)
             self.of = bool(value & 0x800)

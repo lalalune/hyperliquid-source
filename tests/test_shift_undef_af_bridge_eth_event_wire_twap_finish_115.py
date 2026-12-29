@@ -86,6 +86,23 @@ class ShiftUndefAf(unittest.TestCase):
             step(mod, m, "4883f801")       # cmp rax, 1: no borrow
             self.assertIs(m.af, False, mod.__name__)
 
+    def test_twap_pushf_popf_carry_af(self):
+        m = machine(oi, value=0x0F)
+        step(oi, m, "4883c001")       # add rax, 1: AF=1 (nibble carry)
+        self.assertIs(m.af, True)
+        step(oi, m, "9c")             # pushf
+        self.assertTrue(m.memory.read(m.regs[oi.RSP], 8) & 0x10)
+        m.af = False
+        step(oi, m, "9d")             # popf restores AF from bit 4
+        self.assertIs(m.af, True)
+
+    def test_twap_pushf_halts_on_poisoned_af(self):
+        m = machine(oi, value=1)
+        step(oi, m, "48c1e001")       # shl rax, 1 -> AF undefined
+        self.assertIsNone(m.af)
+        with self.assertRaises(oi.Halt):
+            step(oi, m, "9c")         # pushf must not emit AF=0
+
     def test_condition_halts_on_poisoned_flag(self):
         for mod in MODULES:
             m = machine(mod)
