@@ -579,6 +579,16 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and opsize and not (rep or repne):
+            three = window[pos]
+            pos += 1
+            if three == 0x44:
+                # PCLMULQDQ xmm, xmm/m128, imm8: imm8[4] selects the
+                # destination qword, imm8[0] the source qword.
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("pclmulqdq", ("x", reg), rm, 16, target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1801,18 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pclmulqdq":
+            # Carry-less (GF(2) polynomial) product of the selected
+            # qwords; the full 128-bit result replaces the destination.
+            left = (self.xmm[row.a[1]] >> (64 if row.target & 0x10 else 0)) & MASK[8]
+            right = (self.vector(row.b) >> (64 if row.target & 0x01 else 0)) & MASK[8]
+            result = 0
+            while right:
+                if right & 1:
+                    result ^= left
+                left <<= 1
+                right >>= 1
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
