@@ -159,7 +159,7 @@ def marker_cases(target,result,obj):
     equal(len(set(words.values())),37)
     # Verify the Rust marker fixture independently of the table contents.
     # The table is indexed by discriminant, not by raw wire byte.
-    rows = (HERE/"markers.tsv").read_text().splitlines()
+    rows = (HERE/"markers.tsv").read_text(encoding="utf-8").splitlines()
     equal(len(rows),256)
     seen = set()
     for b,row in enumerate(rows):
