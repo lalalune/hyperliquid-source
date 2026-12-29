@@ -148,7 +148,7 @@ def analyze(data, authenticate=True):
     off, body = mapped(data, secs, START, END-START)
     _, cut = mapped(data, secs, CUT, STOP-CUT)
     fdes = eh_frame_records(data, secs)[1]
-    frame = next((f for f in fdes if f['start'] == START), None)
+    frame = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((f for f in fdes if f['start'] == START)), object())
     need(frame is not None and frame['end'] == END, 'actual enclosing FDE mismatch')
     anchors = []
     for va, expected in ANCHORS.items():
