@@ -19,6 +19,60 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-012-h2-framing-115'
@@ -295,11 +349,11 @@ def export(output,gnu,llvm):
         for provider,exe in [('gnu',gnu),('llvm',llvm)]:
             if provider=='gnu':argv=[exe,'-d','-w','-Mintel','--show-raw-insn',f'--start-address={a}',f'--stop-address={z}',str(TARGET)]
             else:argv=[exe,'--disassemble','--x86-asm-syntax=intel',f'--start-address={a}',f'--stop-address={z}',str(TARGET)]
-            p=subprocess.run(argv,capture_output=True);out=output/f'{name}.{provider}.txt';err=output/f'{name}.{provider}.stderr';out.write_bytes(p.stdout);err.write_bytes(p.stderr)
-            row=dict(name=name,provider=provider,argv=argv,exit_code=p.returncode,stdout_sha256=digest(p.stdout),stderr_sha256=digest(p.stderr));commands.append(row);(output/'commands.json').write_text(json.dumps(commands,indent=2)+'\n')
+            p=subprocess.run(argv,capture_output=True);out=output/f'{name}.{provider}.txt';err=output/f'{name}.{provider}.stderr';_atomic_write_bytes(out, p.stdout);_atomic_write_bytes(err, p.stderr)
+            row=dict(name=name,provider=provider,argv=argv,exit_code=p.returncode,stdout_sha256=digest(p.stdout),stderr_sha256=digest(p.stderr));commands.append(row);_atomic_write_text(output/'commands.json', json.dumps(commands,indent=2)+'\n')
             require(p.returncode==0,'native decoder failed');got,joins=native_rows(p.stdout.decode(),a,z);row['lock_prefix_joins']=joins;row['instruction_rows']=len(got)
             require(got==want,'native boundary/byte disagreement '+name+' '+provider)
-    (output/'commands.json').write_text(json.dumps(commands,indent=2)+'\n');(output/'records.json').write_text(json.dumps(report,indent=2)+'\n');return report
+    _atomic_write_text(output/'commands.json', json.dumps(commands,indent=2)+'\n');_atomic_write_text(output/'records.json', json.dumps(report,indent=2)+'\n');return report
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--export',type=Path);p.add_argument('--gnu',default='/opt/homebrew/opt/binutils/bin/objdump');p.add_argument('--llvm',default='/usr/bin/objdump');args=p.parse_args()
