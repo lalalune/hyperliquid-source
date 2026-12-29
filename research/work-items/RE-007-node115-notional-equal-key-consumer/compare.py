@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory() as tmp:
     dep = json.dumps(str(Path("src/node115-notional-collector").resolve()))
     (root/"Cargo.toml").write_text('[package]\nname="observe-notional"\nversion="0.1.0"\nedition="2024"\n'
                                   '[[bin]]\nname="observe"\npath="observe.rs"\n[dependencies]\n'
-                                  'node115-notional-collector={path='+dep+'}\n')
+                                  'node115-notional-collector={path='+dep+'}\n', encoding="utf-8")
     (root/"observe.rs").write_bytes(Path(__file__).with_name("observe.rs").read_bytes())
     run=subprocess.run(["cargo","run","--quiet","--offline","--manifest-path",str(root/"Cargo.toml")],
                        input="\n".join(batch), capture_output=True, text=True, check=True)
