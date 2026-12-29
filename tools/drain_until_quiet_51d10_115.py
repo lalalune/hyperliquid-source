@@ -113,19 +113,24 @@ def drain_until_quiet(obj, worker):
         # mutates a pending field to a bool/float refuses
         # instead of aliasing 1; the dword stays unread while
         # the qword is non-zero.
-        missing = object()
-        pending_qword = getattr(obj, "pending_qword", missing)
-        if pending_qword is missing:
+        # Only an exact str key is the stored pending field:
+        # getattr also found a str-subclass key hash-equal to
+        # pending_qword, so the loop ran the worker for a
+        # field nobody stored under that name.
+        if not any(type(key) is str and key == "pending_qword"
+                   for key in obj.__dict__):
             raise ValueError("pending_qword field must be stored")
+        pending_qword = obj.__dict__["pending_qword"]
         if _pending(pending_qword, UINT64_MAX,
                     "pending_qword") != 0:
             worker(CALLEE_ARG_OFFSET)
             calls += 1
             continue
         dword_reads += 1
-        pending_dword = getattr(obj, "pending_dword", missing)
-        if pending_dword is missing:
+        if not any(type(key) is str and key == "pending_dword"
+                   for key in obj.__dict__):
             raise ValueError("pending_dword field must be stored")
+        pending_dword = obj.__dict__["pending_dword"]
         if _pending(pending_dword, UINT32_MAX,
                     "pending_dword") != 0:
             worker(CALLEE_ARG_OFFSET)
