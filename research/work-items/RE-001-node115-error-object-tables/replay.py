@@ -336,6 +336,6 @@ if __name__=='__main__':
     result=run()
     path=HERE/'records.json'
     if sys.argv[1:]==['--write']:
-        path.write_text(json.dumps(result,indent=2)+'\n')
+        path.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     else:
         assert result==json.loads(path.read_bytes())
