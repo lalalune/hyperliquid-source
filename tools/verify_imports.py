@@ -27,10 +27,31 @@ from artifacts import check
 SETUP = 'run git submodule update --init --recursive'
 _SHA256 = re.compile(r'[0-9a-f]{64}\Z')
 _COMMIT = re.compile(r'[0-9a-f]{40}\Z')
+# Inherited git location/config variables (a hook or CI wrapper may set
+# them) must not redirect the pinned-source check to a foreign
+# repository: with GIT_DIR/GIT_WORK_TREE set, rev-parse and status answer
+# for that repository, so a modified pinned source verified clean
+# against a clean foreign HEAD. Only an explicitly passed
+# GIT_INDEX_FILE (the fresh-index comparison) survives.
+_GIT_REDIRECT_ENV = frozenset({
+    'GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY',
+    'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_INDEX_FILE', 'GIT_NAMESPACE',
+    'GIT_PREFIX', 'GIT_CEILING_DIRECTORIES',
+    'GIT_DISCOVERY_ACROSS_FILESYSTEM', 'GIT_IMPLICIT_WORK_TREE',
+    'GIT_QUARANTINE_PATH', 'GIT_CONFIG', 'GIT_CONFIG_COUNT',
+    'GIT_CONFIG_GLOBAL', 'GIT_CONFIG_SYSTEM', 'GIT_CONFIG_NOSYSTEM',
+})
 
 
 def git(root, path, *args, env=None):
-    env = dict(os.environ if env is None else env, GIT_OPTIONAL_LOCKS='0')
+    explicit_index = env.get('GIT_INDEX_FILE') if env is not None else None
+    env = {key: value
+           for key, value in (os.environ if env is None else env).items()
+           if key not in _GIT_REDIRECT_ENV
+           and not key.startswith(('GIT_CONFIG_KEY_', 'GIT_CONFIG_VALUE_'))}
+    if explicit_index is not None:
+        env['GIT_INDEX_FILE'] = explicit_index
+    env['GIT_OPTIONAL_LOCKS'] = '0'
     try:
         return subprocess.check_output(['git', '-C', str(root / path), *args], text=True, stderr=subprocess.DEVNULL, env=env, encoding='utf-8').strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
