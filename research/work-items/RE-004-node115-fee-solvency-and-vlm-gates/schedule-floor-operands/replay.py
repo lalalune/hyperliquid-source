@@ -14,7 +14,7 @@ print("RE-004 #3913 Linux x86-64 #115", digest, sys.version.split()[0])
 for tool in ("objdump", "rustc", "cargo"):
     print(subprocess.check_output([tool, "--version"], text=True).splitlines()[0])
 
-index = Path("work/index/node-115-fde.tsv").read_text().splitlines()
+index = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()
 for start, end in [(0x36a1c20, 0x36a31ff), (0x36a58d0, 0x36a5d40)]:
     row, = (r for r in index if r.startswith(f"{start:#x}\t{end:#x}\t"))
     print(row)
