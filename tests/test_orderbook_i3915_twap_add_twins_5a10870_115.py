@@ -52,6 +52,8 @@ class TestOrderbookTwapAddTwins5a10870(unittest.TestCase):
         cmd = [sys.executable, "-B", str(VERIFY_PY), "--rebuild", "--controls"]
         if os.environ.get("HL_DOUBLE_BUILD", "1") != "0":
             cmd.append("--double-build")
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-i3915-twap-add-twins-5a10870/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'comparison.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/dep/Cargo.toml', 'harness/dep/src/lib.rs', 'harness/src/main.rs', 'records.json', 'verify.py'])
         tracked = ["bodies.bin", "records.json", "comparison.json", "MANIFEST.sha256"]
         before = {
             name: ((WORK_ITEM / name).read_bytes(), (WORK_ITEM / name).stat().st_mtime_ns)
