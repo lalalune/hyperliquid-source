@@ -142,7 +142,7 @@ def main():
                     independent_settings_control=alternative, corruptions=controls(target,a))
         snapshot=P/'observations.json'
         if snapshot.exists():
-            assert json.loads(json.dumps(result)) == json.loads(snapshot.read_text()), 'recorded replay result changed'
+            assert json.loads(json.dumps(result)) == json.loads(snapshot.read_text(encoding="utf-8")), 'recorded replay result changed'
         print(json.dumps(result,indent=2,sort_keys=True))
 
 if __name__=='__main__':
