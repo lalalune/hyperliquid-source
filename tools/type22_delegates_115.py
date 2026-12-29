@@ -114,7 +114,12 @@ def resolve_field(store, base, offset, flags):
             raise ValueError("store must be an exact dict")
         for key in store:
             if type(key) is int and key == addr:
-                return store[key]
+                # The stored qword is the target pointer: a
+                # str/bool/float/None spelling was returned as
+                # the resolved target unchecked, where every
+                # other arm returns an exact address or None
+                # for null. Read it at qword width like base.
+                return _exact(store[key], "stored target pointer")
         raise KeyError(addr)
     return addr
 
