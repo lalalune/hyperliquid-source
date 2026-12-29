@@ -197,9 +197,18 @@ def decode(read, va):
             rep = True
         elif byte == 0xF2:
             repne = True
-        elif byte == 0xF0:
+        elif byte in (0xF0, 0x2E):
             pass
-        elif byte != 0x2E:
+        elif 0x40 <= byte <= 0x4F and (
+                0x40 <= window[pos + 1] <= 0x4F
+                or window[pos + 1] in (0x26, 0x2E, 0x36, 0x3E, 0x64,
+                                       0x65, 0x66, 0x67, 0xF0, 0xF2,
+                                       0xF3)):
+            # A REX prefix is only effective immediately before
+            # the opcode byte; one followed by a legacy prefix
+            # or another REX is ignored.
+            pass
+        else:
             break
         pos += 1
     if 0x40 <= window[pos] <= 0x4F:
