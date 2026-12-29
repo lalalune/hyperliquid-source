@@ -9,6 +9,12 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
@@ -795,7 +801,7 @@ def sort_small(values, cutoff=21):
     require(type(values) in (list, tuple), 'sort values must be a list or tuple')
     require(type(cutoff) is int, 'cutoff must be exact int')
     require(2 <= len(values) < cutoff, 'not the selected small-sort route')
-    require(all(type(v) is int and 0 <= v < 1 << 64 for v in values), 'not unsigned 64-bit values')
+    require(_strict_all(type(v) is int and 0 <= v < 1 << 64 for v in values), 'not unsigned 64-bit values')
     result = list(values)
     for i in range(1, len(result)):
         value = result[i]
@@ -809,7 +815,7 @@ def sort_small(values, cutoff=21):
 
 def monotone_sort_route(values):
     require(type(values) in (list, tuple), 'sort values must be a list or tuple')
-    require(all(type(v) is int and 0 <= v < 1 << 64 for v in values), 'not unsigned 64-bit values')
+    require(_strict_all(type(v) is int and 0 <= v < 1 << 64 for v in values), 'not unsigned 64-bit values')
     if len(values) < 2:
         return 'short', list(values)
     if all(a <= b for a, b in zip(values, values[1:])):
@@ -822,7 +828,7 @@ def monotone_sort_route(values):
 def heap_fallback(values):
     """Model the unsigned heap fallback for a valid finite numeric slice."""
     require(type(values) in (list, tuple), 'sort values must be a list or tuple')
-    require(all(type(v) is int and 0 <= v < 1 << 64 for v in values),
+    require(_strict_all(type(v) is int and 0 <= v < 1 << 64 for v in values),
             'not unsigned 64-bit values')
     result = list(values)
     count = len(result)
