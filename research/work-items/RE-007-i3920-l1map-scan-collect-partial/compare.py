@@ -50,8 +50,8 @@ def dis(path, a, b):
 def build(text, show):
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
-        (t / "scan.rs").write_text(text)
-        (t / "m.rs").write_text("fn main() { std::process::exit(p::keep() as i32); }\n")
+        (t / "scan.rs").write_text(text, encoding="utf-8")
+        (t / "m.rs").write_text("fn main() { std::process::exit(p::keep() as i32); }\n", encoding="utf-8")
         run(["rustc", "+1.95.0"] + FLAGS + ["--crate-type=rlib", "--crate-name=p",
              str(t / "scan.rs"), "-o", str(t / "libp.rlib")])
         run(["rustc", "+1.95.0"] + FLAGS + ["--crate-type=bin", "--crate-name=m", "-Clto=thin",
@@ -81,7 +81,7 @@ def main():
     print("target sha256", digest, "OK" if digest == SHA else "MISMATCH")
     print(run(["rustc", "+1.95.0", "-V"]).strip())
     print("flags:", " ".join(FLAGS), "(rlib p) + bin m -Clto=thin")
-    base = (D / "scan.rs").read_text()
+    base = (D / "scan.rs").read_text(encoding="utf-8")
     variant = (base.replace(INL + "fn size_hint", PAD + "fn size_hint")
                .replace(PAD + "pub fn iter(&self)", INL + "pub fn iter(&self)"))
     assert variant != base and variant.count(chr(35) + "[inline]") == base.count(chr(35) + "[inline]")
