@@ -11,7 +11,7 @@ import re
 from artifacts import canonical_manifest_path, manifest_path_key
 
 
-def comparable_export(path):
+def comparable_export(path, _sha256=hashlib.sha256):
     path = Path(path)
     raw = path.read_bytes()
     if path.name == 'MANIFEST.sha256':
@@ -77,10 +77,10 @@ def comparable_export(path):
             if (stat.st_dev, stat.st_ino) in targets:
                 raise ValueError('export manifest entry is duplicated: ' + name)
             targets.add((stat.st_dev, stat.st_ino))
-            if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
+            if _sha256(target.read_bytes()).hexdigest() != digest:
                 raise ValueError('export manifest digest mismatch: ' + name)
-            normalized = comparable_export(target)
-            rows.append(hashlib.sha256(normalized).hexdigest() + '  ' + name)
+            normalized = comparable_export(target, _sha256)
+            rows.append(_sha256(normalized).hexdigest() + '  ' + name)
         return ('\n'.join(rows) + '\n').encode()
     if path.name.endswith('.objdump.txt'):
         # Only objdump's file-format headers carry the local filename: the
