@@ -803,12 +803,12 @@ def find_patch_sites(rows, entry):
     out = {}
     for name, disp in (('load_0x1c8', 0x1c8), ('load_0x1d0', 0x1d0), ('load_0x1e4', 0x1e4), ('load_0x1c0', 0x1c0),
                        ('load_0x178', 0x178), ('load_0x160', 0x160), ('lea_0x60', 0x60), ('lea_0x18', 0x18)):
-        r = next(x for x in rows if x.rm and x.rm[0] == 'mem' and x.rm[1] == 14 and not x.rm[5] and x.rm[4] == disp)
+        r = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((x for x in rows if x.rm and x.rm[0] == 'mem' and x.rm[1] == 14 and not x.rm[5] and x.rm[4] == disp)), object())
         pos = r.length - (4 if disp > 127 else 1)
         out[name] = (r.va + pos, (r.raw[pos] + 1) & 0xff)
-    cmp1 = next(x for x in rows if x.op == 'cmp' and x.ext == 'imm' and x.imm == 1 and x.rm[0] == 'mem')
+    cmp1 = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((x for x in rows if x.op == 'cmp' and x.ext == 'imm' and x.imm == 1 and x.rm[0] == 'mem')), object())
     out['flag_compare_imm'] = (cmp1.va + cmp1.length - 1, 2)
-    imul = next(x for x in rows if x.op == 'imul3')
+    imul = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((x for x in rows if x.op == 'imul3')), object())
     out['imul_scale'] = (imul.va + imul.length - 1, 0x60)
     return out
 
