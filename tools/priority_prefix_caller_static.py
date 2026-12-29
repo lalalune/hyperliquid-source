@@ -12,6 +12,61 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+import os
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-003-node115-priority-prefix-caller'
@@ -319,7 +374,7 @@ def generate(binary,output):
         raise ValueError('expected pinned node115')
     report=analyze(data);output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
-        snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
+        snapshot=Path(directory)/'node115.elf';_atomic_write_bytes(snapshot, data)
         native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
         specs=[(a,b) for a,b,_ in ENTRIES.values()]
         specs+=[v['fde'][0:2] for v in CALLERS.values()]
@@ -348,8 +403,8 @@ def generate(binary,output):
             for target,sites in expect.items():
                 if edges.get(target,[])!=sites:
                     raise ValueError(f'{key} branch edge census changed at {target:#x}')
-    (output/'frames.txt').write_bytes(('\n'.join(lines)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode('utf-8'))
+    _atomic_write_bytes(output/'frames.txt', ('\n'.join(lines)+'\n').encode('utf-8'))
+    _atomic_write_bytes(output/'records.json', (json.dumps(report,indent=2)+'\n').encode('utf-8'))
     return report
 
 
