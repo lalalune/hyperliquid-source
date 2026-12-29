@@ -2048,7 +2048,7 @@ def controls(image, ext, rows, results, sites):
             cases += [c for c in [x for x in every if pick(x)][:8] if c not in cases]
         _, bad = evaluate(image, ext, rows, cases, override=flipped, stop_on_first=True)
         if bad:
-            out.append(("bytes", f"{va:#x}:{label}@{at:#x}", cases.index(bad[0][0])))
+            out.append(("bytes", f"{va:#x}:{label}@{at:#x}", (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(cases, bad[0][0])))
         else:
             equivalent.append((va, label, at))
     out.extend(range_controls(image, ext))
