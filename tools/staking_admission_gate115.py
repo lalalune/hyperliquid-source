@@ -1780,7 +1780,7 @@ class Gate:
 
     def on_once(self, machine):
         lock = machine.regs[RDI] - 0x28
-        name = next((n for n, base in LOCK_BASE.items() if base == lock), None)
+        name = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((n for n, base in LOCK_BASE.items() if base == lock)), object())
         self.expect(name is not None, "once lock address")
         self.expect(machine.regs[RSI] == 1, "once ignore-poison flag")
         self.log.append(("once", name))
@@ -1829,7 +1829,7 @@ class Gate:
         self.expect(machine.regs[RDI] == EX_AT + 0x3B80, "user map pointer")
         key = self.data(machine.regs[RSI], 20)
         self.log.append(("user_get", tag4(key)))
-        hit = next((i for i, (k, _) in enumerate(self.world["users"]) if k == key), None)
+        hit = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((i for i, (k, _) in enumerate(self.world["users"]) if k == key)), object())
         machine.regs[RAX] = 0 if hit is None else self.entries + 0x30 * hit + 0x1C
 
     # ---- fixture -----------------------------------------------------------------------------
@@ -2041,7 +2041,7 @@ def spec_gate(entry, world, table):
     if kind != 3:
         raise EvidenceError("class byte outside 0..4")
     log.append(("user_get", tag4(signer)))
-    value = next((val for key, val in world["users"] if key == signer), None)
+    value = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: None if _strict_next_value is _strict_next_sentinel else (_strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup'))))(next(_strict_next_iter, _strict_next_sentinel)))(iter((val for key, val in world["users"] if key == signer)), object())
     if value is not None:
         return done(STATUS_OK, value)
     for index, (length, members, key) in enumerate(world["rows"]):
@@ -2304,7 +2304,7 @@ def edits_for(image, rows):
             at = row.size - 5 if row.size >= 6 else 0
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
         elif row.op in ("cmov", "set"):
-            at = next(i for i in range(row.size) if data[i] == 0x0F) + 1
+            at = (lambda _strict_next_iter, _strict_next_sentinel: (lambda _strict_next_value: _strict_next_value if next(_strict_next_iter, _strict_next_sentinel) is _strict_next_sentinel else (_ for _ in ()).throw(ValueError('strict-next-unique: ambiguous first-match lookup')))(next(_strict_next_iter)))(iter((i for i in range(row.size) if data[i] == 0x0F)), object()) + 1
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
         elif row.imm_at is not None and row.op not in ("call", "jmp"):
             edits.append((row.va, "immediate", {row.va + row.imm_at: data[row.imm_at] ^ 1}))
