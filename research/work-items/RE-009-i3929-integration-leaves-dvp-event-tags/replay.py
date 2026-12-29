@@ -14,8 +14,8 @@ def inspect():
     dependencies={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
         for p in [ROOT/'tools'/n for n in ['freeze_snapshot_115.py','elf_index.py','fde_extents.py']]}
     if '--capture' in sys.argv:
-        (P/'dependencies.json').write_text(json.dumps(dependencies,indent=2)+'\n')
-    else: assert dependencies==json.loads((P/'dependencies.json').read_text())
+        (P/'dependencies.json').write_text(json.dumps(dependencies,indent=2)+'\n', encoding="utf-8")
+    else: assert dependencies==json.loads((P/'dependencies.json').read_text(encoding="utf-8"))
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     assert hashlib.sha256(data).hexdigest()==DIGEST
     sections,index=unwind_index(data); _,fdes=eh_frame_records(data,sections)
@@ -76,12 +76,12 @@ def inspect():
              relocations={hex(a):hex(b) for a,b in joins.items()},calls={hex(a):hex(b) for a,b in calls.items()})
     rendered='\n'.join(text)+'\n'
     if '--capture' in sys.argv:
-        (P/'native.json').write_text(json.dumps(rec,indent=2)+'\n');(P/'observations.txt').write_text(rendered)
+        (P/'native.json').write_text(json.dumps(rec,indent=2)+'\n', encoding="utf-8");(P/'observations.txt').write_text(rendered, encoding="utf-8")
     else:
-        assert rec==json.loads((P/'native.json').read_text())
-        assert rendered==(P/'observations.txt').read_text()
+        assert rec==json.loads((P/'native.json').read_text(encoding="utf-8"))
+        assert rendered==(P/'observations.txt').read_text(encoding="utf-8")
     # Comparator controls against the frozen expectation, separately from semantics.
-    frozen=json.loads((P/'native.json').read_text())
+    frozen=json.loads((P/'native.json').read_text(encoding="utf-8"))
     controls=0
     for field in ['tables','relocations']:
         for key in frozen[field]:
@@ -135,7 +135,7 @@ def checks():
                 slot_cases+=1
     print(f'CHECK {slot_cases} decoder event-field callback/publication cases')
     work=ROOT/'work/next-nine-48/event-tags';work.mkdir(parents=True,exist_ok=True)
-    source=(P/'project.rs').read_text(); driver=(P/'check.rs').read_text()
+    source=(P/'project.rs').read_text(encoding="utf-8"); driver=(P/'check.rs').read_text(encoding="utf-8")
     def run(directory,opt):
         binary=work/f'check-{opt}'
         subprocess.run(['rustc','--edition=2024','-C',f'opt-level={opt}',str(directory/'check.rs'),'-o',str(binary)],check=True)
@@ -157,7 +157,7 @@ def checks():
     for n,mutant in enumerate(mutants):
         assert mutant!=source
         directory=work/f'mutant-{n}';directory.mkdir(exist_ok=True)
-        (directory/'project.rs').write_text(mutant);(directory/'check.rs').write_text(driver)
+        (directory/'project.rs').write_text(mutant, encoding="utf-8");(directory/'check.rs').write_text(driver, encoding="utf-8")
         assert run(directory,0)!=expected
     print(f'PASS {len(lines)} cross-representation cases at opt-level 0 and 2; 8 compiled mutants rejected')
     print('No target execution; no real-checkpoint parity; engine/formats/gates unchanged')
