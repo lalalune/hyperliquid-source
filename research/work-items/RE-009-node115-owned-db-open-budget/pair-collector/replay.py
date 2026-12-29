@@ -15,16 +15,16 @@ f.resolved.update({0x64df580:0x635a790,0x64df588:0x635a7a0,0x64df590:0x63577f0})
 
 
 def build(tmp):
-    prefix = (here.parent/'iterator-release/release.rs').read_text().split('#[no_mangle]')[0]
-    source = prefix.split('\n',1)[1] + (here.parent/'family-fold/pairs.rs').read_text()
+    prefix = (here.parent/'iterator-release/release.rs').read_text(encoding="utf-8").split('#[no_mangle]')[0]
+    source = prefix.split('\n',1)[1] + (here.parent/'family-fold/pairs.rs').read_text(encoding="utf-8")
     marker = 'unsafe fn dealloc'
     assert source.count(marker) == 1
-    source = source.replace(marker,(here/'resize.rs').read_text()+marker)
+    source = source.replace(marker,(here/'resize.rs').read_text(encoding="utf-8")+marker)
     source = source.replace('malloc(', 'plain_allocate(')
     f.external['plain_allocate'] = 0x64df480
     allocator,rest = source.split('#[cfg(not(probe))]\nextern')
-    (tmp/'pairs.rs').write_text('extern crate alloc; use alloc::string::String;\nextern'+rest)
-    (tmp/'app.rs').write_text('extern crate pairs;\n'+allocator.replace('use alloc::string::String;', ''))
+    (tmp/'pairs.rs').write_text('extern crate alloc; use alloc::string::String;\nextern'+rest, encoding="utf-8")
+    (tmp/'app.rs').write_text('extern crate pairs;\n'+allocator.replace('use alloc::string::String;', ''), encoding="utf-8")
     sp.run(['rustc','--edition=2021','-O','-Coverflow-checks=yes','--crate-type=rlib',
             '-Ccodegen-units=64','-Cembed-bitcode=yes','pairs.rs'],cwd=tmp,check=True)
     cmd = ['rustc','--edition=2021','-O','-Coverflow-checks=yes','--crate-type=staticlib',
