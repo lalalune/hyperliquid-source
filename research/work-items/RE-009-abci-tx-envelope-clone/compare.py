@@ -128,14 +128,14 @@ def main():
     p.add_argument('objects', nargs='?')
     p.add_argument('--write', action='store_true')
     a = p.parse_args()
-    t, cfg = base.Target(), json.loads((a.packet / 'packet.json').read_text())
+    t, cfg = base.Target(), json.loads((a.packet / 'packet.json').read_text(encoding="utf-8"))
     if a.objects:
         rows, pool = measure(t, cfg['functions'], load(a.objects))
         doc = {'target_sha256': base.SHA, 'records': rows}
         if a.write:
-            (a.packet / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+            (a.packet / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
             (a.packet / 'bodies.bin').write_bytes(pool)
-    saved, bodies = json.loads((a.packet / 'census.json').read_text()), (a.packet / 'bodies.bin').read_bytes()
+    saved, bodies = json.loads((a.packet / 'census.json').read_text(encoding="utf-8")), (a.packet / 'bodies.bin').read_bytes()
     if a.objects:
         base.byte_progress.require(saved == doc and bodies == pool, 'fresh objects differ from the saved comparison')
     print(a.packet.name, base.SHA)
@@ -144,7 +144,7 @@ def main():
 
 def build_delta(packet, prefix, records, bodies_sha, census_sha):
     """Window rows for tools/register_census_delta.py."""
-    cfg = json.loads((packet / 'packet.json').read_text())
+    cfg = json.loads((packet / 'packet.json').read_text(encoding="utf-8"))
     d, want = 'research/work-items/' + packet.name, {int(x['start'], 16): x for x in cfg['functions']}
     if [r['start'] for r in records] != list(want):
         raise ValueError('function list')
