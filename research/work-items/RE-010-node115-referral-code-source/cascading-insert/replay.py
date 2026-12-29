@@ -23,7 +23,7 @@ oracle['compare'](here/'probe.rs',200,False)
 
 # Independent monotone recurrence. Only the outermost child can change.
 from hashlib import sha256
-deep=a['common']['run_probe']((here/'deep.rs').read_text())
+deep=a['common']['run_probe']((here/'deep.rs').read_text(encoding="utf-8"))
 lines=iter(deep.splitlines())
 spines=[[5,5],[11,5]]
 r=oracle['r']
