@@ -340,11 +340,11 @@ def generate(binary,output):
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
-        rows=[l for l in frames.splitlines() if f'pc={START:016x}..{END:016x}' in l]
+        rows=[l for l in frames.splitlines() if f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(START)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(END)}' in l]
         frame_len=len(bytes.fromhex(report['frames']['fde']['bytes_hex']))-4
         if len(rows)!=1 or re.fullmatch(
-                rf'[0-9a-f]{{8}} {frame_len:016x} [0-9a-f]{{8}} FDE '
-                rf'cie=[0-9a-f]{{8}} pc={START:016x}\.\.{END:016x}',rows[0]) is None:
+                rf'[0-9a-f]{{8}} {(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(frame_len)} [0-9a-f]{{8}} FDE '
+                rf'cie=[0-9a-f]{{8}} pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(START)}\.\.{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(END)}',rows[0]) is None:
             raise ValueError('native WireQty FDE disagreement')
         asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={START:#x}',f'--stop-address={END:#x}',str(snapshot)],text=True)
         if f'{snapshot}:     file format elf64-x86-64' not in asm.splitlines():
