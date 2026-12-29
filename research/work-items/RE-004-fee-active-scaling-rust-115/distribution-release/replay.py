@@ -53,7 +53,7 @@ def case(words, kind):
 
 
 def read(name):
-    return map(json.loads, (d / name).read_text().splitlines())
+    return map(json.loads, (d / name).read_text(encoding="utf-8").splitlines())
 
 
 for (raw, _), (kind, _) in zip(read("inputs.jsonl"), read("expected.jsonl"), strict=True):
@@ -77,13 +77,13 @@ print(subprocess.check_output(["rustc", "-Vv"]).decode().strip())
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     lib = tmp + "/libnode115_fee_active_scaling.rlib"
     exe = tmp + "/test"
-    original = (src / "lib.rs").read_text()
+    original = (src / "lib.rs").read_text(encoding="utf-8")
     for opt, mutate in [(0, False), (3, False), (3, True)]:
         flags = ["rustc", "--edition=2021", "-C", f"opt-level={opt}"]
         source = src / "lib.rs"
         if mutate:
             source = Path(tmp) / "wrong.rs"
-            source.write_text(original.replace("((count as i64) > 0)", "(count != 0)"))
+            source.write_text(original.replace("((count as i64) > 0)", "(count != 0)"), encoding="utf-8")
         subprocess.run(flags + ["--crate-type=rlib", "--crate-name=node115_fee_active_scaling",
                                 source, "-o", lib], check=True)
 
