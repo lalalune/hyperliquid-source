@@ -579,6 +579,14 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x01 and not (opsize or rep or repne) \
+                and window[pos] in (0xD6, 0xE8):
+            # XTEST (0F 01 D6) reports whether a hardware
+            # transaction is active; SERIALIZE (0F 01 E8) is a
+            # serializing operation with no other state change.
+            name = "xtest" if window[pos] == 0xD6 else "serialize"
+            pos += 1
+            return finish(name)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1799,15 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("xtest", "serialize"):
+            if op == "xtest":
+                # This model never runs inside a transaction, so
+                # XTEST always reports none active (ZF set); the
+                # other arithmetic flags are undefined.
+                self.zf = True
+                self.unsupported_flags.discard("zf")
+                self.unsupported_flags.update(
+                    ("cf", "of", "sf", "pf", "af"))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
