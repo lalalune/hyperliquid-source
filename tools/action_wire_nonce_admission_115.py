@@ -798,6 +798,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -846,6 +847,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code >> 1 == 5 and self.pf is None:
+            raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -853,6 +856,9 @@ class Machine:
         return bool(result) != bool(code & 1)
 
     def set_logic(self, result, width):
+        # AND/OR/XOR/TEST (and shifts via this helper): AF is undefined
+        # (Intel SDM), so poison it instead of leaving a stale value.
+        self.af = None
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
@@ -872,6 +878,7 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        self.af = bool((left ^ right ^ result) & 0x10)
         return result
 
     def push(self, value, width=8):
@@ -927,6 +934,10 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
+            # AF/PF are undefined after mul/imul/div (Intel SDM);
+            # poison both instead of leaving stale defined values.
+            self.af = self.pf = None
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
