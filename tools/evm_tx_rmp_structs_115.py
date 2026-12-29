@@ -22,6 +22,20 @@ import pathlib
 import struct
 import sys
 
+
+def _strict_prev(seq, index, back=1):
+    """strict-prev-index: seq[index - back] without negative wrap.
+
+    A bare seq[index - 1] wraps to the LAST element when index is 0
+    (and seq[index - 2] wraps when index < 2), so a before-first
+    position silently reads the tail row/byte instead of being
+    refused as malformed. Identical to seq[index - back] whenever
+    index >= back.
+    """
+    if index < back:
+        raise IndexError(f"before-first index {index} - {back}")
+    return seq[index - back]
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1769,7 +1783,7 @@ def byte_sites(image, ext):
             raw = image.read(v, f["len"])
             if picked["count"] is None and f["op"] == 0xba and f.get("imm") == count and raw[0] == 0xba:
                 picked["count"] = (v + 1, 0x01)
-            elif picked["name_len"] is None and f["op"] == 0xba and raw[0] == 0xba and i and insns[i - 1][1]["op"] == 0x8d:
+            elif picked["name_len"] is None and f["op"] == 0xba and raw[0] == 0xba and i and _strict_prev(insns, i, 1)[1]["op"] == 0x8d:
                 picked["name_len"] = (v + 1, 0x01)
             elif f["op"] == 0x80 and f["reg"] & 7 == 7 and f["rm"][0] == "m" and f["rm"][1] not in (None, "rip"):
                 if f.get("imm") == 1 and picked["flag_imm"] is None:
