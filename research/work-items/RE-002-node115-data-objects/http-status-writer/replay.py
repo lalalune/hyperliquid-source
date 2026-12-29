@@ -50,10 +50,10 @@ def main():
     assert __debug__
     node = Path("artifacts/node/115/hl-node").read_bytes()
     assert sha(node) == SHA
-    assert json.loads(Path("work/index/node-115-fde.json").read_text())["binary_sha256"] == SHA
+    assert json.loads(Path("work/index/node-115-fde.json").read_text(encoding="utf-8"))["binary_sha256"] == SHA
     start, end = 0x2e5ef30, 0x2e61e64
     assert any(row.split()[:5] == [hex(start), hex(end), str(end-start), ".text", "0x11b4084"]
-               for row in Path("work/index/node-115-fde.tsv").read_text().splitlines())
+               for row in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines())
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     cs.detail = True
     seq = [i for i in cs.disasm(node[start-4096:end-4096], start)
