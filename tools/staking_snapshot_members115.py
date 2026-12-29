@@ -2061,7 +2061,7 @@ def spec_by_key(world):
 def spec_key_search(world):
     keys = list(world["keys"])
     if world["key"] in keys:
-        return ("key_search", 0, keys.index(world["key"]))
+        return ("key_search", 0, (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(keys, world["key"]))
     return ("key_search", 1, sum(1 for k in keys if k < world["key"]))
 
 
