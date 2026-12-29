@@ -61,7 +61,7 @@ def validate(image, observed, objects, frozen, compiled, totals):
 
 def partition(image, records, frozen, totals, controls):
     """Classification is a post-comparison step. Neither prior partition enters placement."""
-    present = metadata.prior(image, (REVIEW / "data-scope.tsv").read_text(), totals)
+    present = metadata.prior(image, (REVIEW / "data-scope.tsv").read_text(encoding="utf-8"), totals)
     review = json.loads((REVIEW / "records.json").read_bytes())
     previous = (REVIEW / "layout.bin").read_bytes()
     require(review["node"] == NODE and sha(previous) == review["source_sha256"], "previous layout identity")
