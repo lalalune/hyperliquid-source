@@ -66,8 +66,8 @@ def validate(obj, rows, target, va, addresses):
 
 def replay(out):
     # Record compact replay separately, including any symbol drift.
-    prior = json.loads((HERE.parent / "records.json").read_text())["records"][0]
-    old_obj = bytes.fromhex((HERE.parent / "source.hex").read_text())
+    prior = json.loads((HERE.parent / "records.json").read_text(encoding="utf-8"))["records"][0]
+    old_obj = bytes.fromhex((HERE.parent / "source.hex").read_text(encoding="utf-8"))
     current, relocations = compact.extract(out)
     require(old_obj == current, "compact body drift")
     compact_check = dict(exact=prior["relocations"] == relocations,
