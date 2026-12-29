@@ -662,6 +662,7 @@ class Machine:
                 rot = count % size
                 res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
                 if count:
+                    self.af = None  # AF is undefined after rol (Intel SDM)
                     self.cf = bool(res & 1)
                     self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
             elif kind in (4, 5, 7):
@@ -701,6 +702,7 @@ class Machine:
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
                 self.of = self.cf  # unsigned mul: OF == CF; mul defines OF as CF
+                self.af = None  # AF is undefined after mul (Intel SDM)
             else:
                 fail(f"unsupported f7 form at {va:#x}")
         elif op == 0xff:
@@ -778,6 +780,7 @@ class Machine:
             # CF/OF are set when the product does not fit the truncated
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.af = None  # AF is undefined after imul (Intel SDM)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
