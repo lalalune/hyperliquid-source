@@ -116,6 +116,12 @@ def table_entry(owner, index):
     # 0x5d8ce44 is ``shl $0x4,%rsi``: the byte offset is a qword, so
     # the top four index bits are shifted out and 2**60 + n loads
     # entry n.
+    # ENTRY_STRIDE is the shl $0x4 entry stride: rebound, the
+    # offset arithmetic selected entries at a stride the
+    # routine never uses (stride 0 divided by zero raw).
+    if type(globals().get("ENTRY_STRIDE")) is not int or \
+            globals().get("ENTRY_STRIDE") != 16:
+        raise ValueError("entry stride constant is not 16")
     offset = (index * ENTRY_STRIDE) & ((1 << 64) - 1)
     try:
         entry = begin[offset // ENTRY_STRIDE]
