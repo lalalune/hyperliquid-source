@@ -274,6 +274,15 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x9B and not (opsize or rep or repne):
+        return finish("fwait", w=1)
+    if byte == 0x0F and window[pos] == 0x01 and window[pos + 1] in (0xE8, 0xE9) and not opsize and not rep and (repne or window[pos + 1] == 0xE8):
+        # SERIALIZE (0F 01 E8), XSUSLDTRK (F2 0F 01 E8) and
+        # XRESLDTRK (F2 0F 01 E9): plain 0F 01 E9 is not an encoding.
+        kind = window[pos + 1]
+        pos += 2
+        return finish("serialize" if kind == 0xE8 and not repne else
+                      "xsusldtrk" if kind == 0xE8 else "xresldtrk", w=1)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1800,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("fwait", "serialize", "xsusldtrk", "xresldtrk"):
+            if op in ("xsusldtrk", "xresldtrk"):
+                raise Halt("unmodelled load-tracking operation %s at %#x" % (op, row.va))
+            # FWAIT with no pending x87 exception and SERIALIZE are
+            # ordering only in this single-threaded model.
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
