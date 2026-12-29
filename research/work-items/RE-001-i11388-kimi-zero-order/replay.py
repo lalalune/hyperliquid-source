@@ -236,7 +236,7 @@ def first_register_read(rows, aliases):
 
 def registry_record():
     path = ROOT / "research/byte-windows/dep-rust-core-02.json"
-    rows = json.loads(path.read_text())["windows"]
+    rows = json.loads(path.read_text(encoding="utf-8"))["windows"]
     matches = [row for row in rows if row.get("id") == "node115-alt-l1map-ops-2e8ac00"]
     assert len(matches) == 1
     row = matches[0]
@@ -255,7 +255,7 @@ def make_observations():
     target = bytes(image.blob[image.offset(START):image.offset(START) + LENGTH])
     assert digest(target) == EXPECTED_TARGET_BODY_SHA256
 
-    records = json.loads((OPS_PACKET / "records.json").read_text())
+    records = json.loads((OPS_PACKET / "records.json").read_text(encoding="utf-8"))
     registered_record = records["records"][105]
     assert registered_record["start"] == START and registered_record["end"] == END
     current_function = records["functions"][registered_record["function"]]
@@ -487,9 +487,9 @@ def main():
     args = parser.parse_args()
     observed = make_observations()
     if args.record:
-        OBSERVATIONS.write_text(json.dumps(observed, indent=2, sort_keys=True) + "\n")
+        OBSERVATIONS.write_text(json.dumps(observed, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     else:
-        expected = json.loads(OBSERVATIONS.read_text())
+        expected = json.loads(OBSERVATIONS.read_text(encoding="utf-8"))
         assert observed == expected, "fresh observations differ; use --record only after reviewing every difference"
     current = observed["current_object"]
     socket = observed["socket_addr_object"]
