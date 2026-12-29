@@ -25,6 +25,12 @@ def _pointer(name, value):
     """
     if type(value) is not int:
         raise ValueError("%s must be a qword pointer" % name)
+    # MASK64 is the native qword width: rebound to 0 it masked
+    # every live begin to null so all three buffers were
+    # skipped; deleted, it crashed raw.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("teardown mask constant is not the qword mask")
     return value & MASK64
 
 
