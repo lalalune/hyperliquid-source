@@ -94,7 +94,7 @@ class Machine:
         self.code, self.stubs = code, stubs
         self.r = [0] * 16
         self.x = [0] * 16
-        self.f = dict(z=0, s=0, c=0, o=0, p=0)
+        self.f = dict(z=0, s=0, c=0, o=0, p=0, a=0)
         self.m = {}
         self.rip = 0
         self.steps = 0
@@ -138,17 +138,24 @@ class Machine:
         mask = (1 << bits) - 1
         a &= mask
         b &= mask
+        # AF: add defines the bit-3 carry, sub/cmp the bit-3 borrow.
+        # AND/OR/XOR/TEST leave AF undefined (Intel SDM: OF/CF cleared,
+        # SF/ZF/PF from the result), so poison it instead of keeping
+        # the previous instruction's value.
         if op in ('sub', 'cmp'):
             res = (a - b) & mask
+            self.f['a'] = int((a & 0xF) < (b & 0xF))
             self.f['c'] = int(a < b)
             self.f['o'] = ((a ^ b) & (a ^ res)) >> (bits - 1) & 1
         elif op == 'add':
             full = a + b
             res = full & mask
+            self.f['a'] = int((a & 0xF) + (b & 0xF) > 0xF)
             self.f['c'] = int(full > mask)
             self.f['o'] = (~(a ^ b) & (a ^ res)) >> (bits - 1) & 1
         else:
             res = {'and': a & b, 'or': a | b, 'xor': a ^ b, 'test': a & b}[op]
+            self.f['a'] = None  # AF is undefined after AND/OR/XOR/TEST
             self.f['c'] = self.f['o'] = 0
         self.f['z'] = int(res == 0)
         self.f['s'] = res >> (bits - 1) & 1
