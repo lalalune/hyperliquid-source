@@ -65,7 +65,7 @@ for index, bit in [(2, 18), (3, 27), (14, 41), (16, 11), (26, 7), (33, 9), (34, 
     print(hex(entry), data[entry:entry+4].hex(), index, hex(case), bit, (root >> bit) & 1)
     wanted.add(case)
 
-ranges = Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]
+ranges = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]
 for row in ranges:
     lo, hi = (int(x, 16) for x in row.split()[:2])
     if not any(lo <= va < hi for va in wanted):
