@@ -76,7 +76,7 @@ def compiler(folder):
     ds = channel.edges(exe,v,http.stream.unwind(path))
     roles = dict(zip((v,*ds),("never","drop","arc","panic"),strict=True))
     positions,files = {},set()
-    for line in (folder/"src/hl_hf_probe.map").read_text().splitlines():
+    for line in (folder/"src/hl_hf_probe.map").read_text(encoding="utf-8").splitlines():
         if ":(.text." not in line:
             continue
         loc,lma,size,align,entry = line.split(maxsplit=4)
