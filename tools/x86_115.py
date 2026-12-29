@@ -579,6 +579,14 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x01 and rep and not opsize and not repne \
+                and window[pos] in (0xCA, 0xCB):
+            # ERETU/ERETS (F3 0F 01 CA/CB): FRED event returns.
+            # Privileged state is not modeled, so stepping refuses
+            # (unmodelled operation) instead of inventing a return.
+            name = "eretu" if window[pos] == 0xCA else "erets"
+            pos += 1
+            return finish(name)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
