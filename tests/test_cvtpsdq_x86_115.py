@@ -49,6 +49,11 @@ class CvtPsDqTests(unittest.TestCase):
         want = 1 | 0xFFFFFFFF << 32
         self.assertEqual(run([0xF3, 0x0F, 0x5B, 0xC1], src), want)
 
+    def test_f2_0f_5b_stays_undecodable(self):
+        # f2 0f 5b c1 has no valid encoding (#UD); only plain/66/f3 exist.
+        with self.assertRaises(x86_115.EvidenceError):
+            x86_115.decode(window([0xF2, 0x0F, 0x5B, 0xC1]), 0)
+
     def test_indefinite_for_nan_and_overflow(self):
         src = 0x7FC00000 | f32(3.0e9) << 32 | f32(float("inf")) << 64 | f32(-2147483648.0) << 96
         want = 0x80000000 | 0x80000000 << 32 | 0x80000000 << 64 | 0x80000000 << 96

@@ -622,7 +622,7 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
-        if two == 0x5B and not (opsize and rep) and not (opsize and repne) and not (rep and repne):
+        if two == 0x5B and not repne and not (opsize and rep):
             # 0F 5B CVTDQ2PS, 66 0F 5B CVTPS2DQ, F3 0F 5B CVTTPS2DQ.
             reg, rm = modrm(True)
             return finish("cvtps2dq" if opsize else "cvttps2dq" if rep else "cvtdq2ps",
