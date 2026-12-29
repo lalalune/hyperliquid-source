@@ -579,6 +579,27 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0x00, 0x01) and not (opsize or rep or repne):
+            kind = (window[pos] >> 3) & 7
+            names = ({0: "sldt", 1: "str", 2: "lldt", 3: "ltr",
+                      4: "verr", 5: "verw"} if two == 0x00 else
+                     {0: "sgdt", 1: "sidt", 2: "lgdt", 3: "lidt",
+                      4: "smsw", 6: "lmsw"})
+            if kind in names and window[pos] >> 6 != 3:
+                _, rm = modrm()
+                return finish(names[kind], rm, w=width)
+            if two == 0x00 and kind in names:
+                _, rm = modrm()
+                return finish(names[kind], rm, w=width)
+            if two == 0x01 and kind == 4 and window[pos] >> 6 == 3:
+                _, rm = modrm()
+                return finish("smsw", rm, w=width)
+        if two in (0x02, 0x03) and not (opsize or rep or repne):
+            # LAR/LSL load descriptor access rights / segment limit
+            # for a selector; descriptors are not modeled.
+            reg, rm = modrm()
+            return finish("lar" if two == 0x02 else "lsl",
+                          ("r", reg), rm, width)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1791,6 +1812,12 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("sldt", "str", "lldt", "ltr", "verr", "verw", "sgdt", "sidt", "lgdt", "lidt", "smsw", "lmsw", "lar", "lsl"):
+            # Decoded so lengths/operands are exact; the state these
+            # touch (privilege, descriptors, VMCS/SGX, shadow stack)
+            # is not modeled, so stepping refuses like UD2/INT3
+            # instead of silently dropping the effect.
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
