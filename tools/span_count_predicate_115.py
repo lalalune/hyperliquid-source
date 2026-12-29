@@ -55,6 +55,15 @@ def span_count_predicate(obj):
     for offset in (0x00, 0x08, 0x10):
         if not any(type(key) is int and key == offset for key in obj):
             raise ValueError("obj is missing field %#x" % offset)
+    # MAGIC/MASK64 are the predicate's pinned multiplier and
+    # qword width: rebound, the product compared against
+    # field 0x00 was a different function of the span (MAGIC=1
+    # matched a count the routine rejects). Refuse it.
+    if type(globals().get("MAGIC")) is not int or \
+            globals().get("MAGIC") != 0xAAAAAAAAAAAAAAAB or \
+            type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("span-count constants are not pinned")
     first = _exact_int(obj[0x00], "field 0x00") & MASK64
     begin = _exact_int(obj[0x08], "field 0x08") & MASK64
     end = _exact_int(obj[0x10], "field 0x10") & MASK64
