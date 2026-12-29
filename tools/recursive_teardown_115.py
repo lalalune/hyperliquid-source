@@ -38,6 +38,11 @@ def _ptr(value, name="pointer"):
     # int subclass would be masked through its own __and__ (a dangling
     # pointer could report qword zero and be skipped as null), and an
     # unhashable spelling would die with TypeError mid-walk.
+    # MASK64 is the pointer qword width: rebound to 0 the
+    # head and every slot read as null, deleting nothing.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("mask64 constant is not the qword mask")
     if value is None or type(value) is str:
         return value
     if type(value) is int:
