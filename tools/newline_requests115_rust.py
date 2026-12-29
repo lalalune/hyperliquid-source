@@ -178,7 +178,7 @@ def verify(rustc,output):
  changes=[('linefeed','read_volatile() } != 10','read_volatile() } != 13'),('indent_bytes','write_volatile(32)','write_volatile(9)'),('nonzero_flag','if *flag != 0','if *flag == 1'),('owned_flag','*flag = has_lf as u8','*flag = (!has_lf) as u8'),('normalize_payload','if callback(flag,piece) != 0 { return 1; }','let raw = callback(flag,piece); if raw != 0 { return raw; }'),('next_cursor','start = end;','start = end + 1;'),('indent_failure','if callback(flag,&indent) != 0','if callback(flag,&indent) == 0')]
  scripts=[[],[(128,0,0)],[(0,1,255),(0,1,0),(255,1,2)]];witnesses=list(itertools.product((b'a',b'\na',b'a\nb\n',b'\n'),(0,1,2,255),scripts));controls=[]
  for name,before,after in changes:
-  require(source.count(before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));cm,cb,_=own_machine(obj);witness=None
+  require((lambda _strict_count_seq, _strict_count_pat: sum(1 for _strict_count_i in range(len(_strict_count_seq) - len(_strict_count_pat) + 1) if _strict_count_seq[_strict_count_i:_strict_count_i + len(_strict_count_pat)] == _strict_count_pat) if _strict_count_pat and _strict_count_seq[:0] == _strict_count_pat[:0] else (_ for _ in ()).throw(ValueError('strict-count-overlap: empty or type-mismatched pattern')))(source, before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));cm,cb,_=own_machine(obj);witness=None
   for blob,initial,actions in witnesses:
    expected=reference(blob,initial,actions,0);actual=evaluate(cm,blob,initial,actions)
    if actual!=expected:witness=dict(input_hex=blob.hex(),initial=initial,actions=actions,expected=expected,changed=actual);break
