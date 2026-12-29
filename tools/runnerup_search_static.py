@@ -1127,7 +1127,7 @@ def _consumption_on_hit(rows, flag_addr, goal, flag_form):
     # flag-preserving instructions later (site 0x26c9a6d defers its jne
     # across a movabs and six loads); scan forward over mov/lea/nop only.
     jcc = None
-    for a in addrs[addrs.index(flag_addr) + 1:][:13]:
+    for a in addrs[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(addrs, flag_addr) + 1:][:13]:
         mn = rows[a][1].split(' ', 1)[0].split('\t')[0]
         if mn.startswith('j'):
             jcc = a
@@ -1142,10 +1142,10 @@ def _consumption_on_hit(rows, flag_addr, goal, flag_form):
     if not m:
         raise PacketError(f'no conditional jump after the flag test at {flag_addr:#x}')
     mnemonic, target = m.group(1), int(m.group(2), 16)
-    fall = addrs[addrs.index(jcc) + 1]
+    fall = addrs[(lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(addrs, jcc) + 1]
 
     def reaches(start, goal_):
-        i = addrs.index(start)
+        i = (lambda _strict_index_seq, _strict_index_want: _strict_index_seq.index(_strict_index_want) if _strict_index_seq.count(_strict_index_want) < 2 else (_ for _ in ()).throw(ValueError('strict-list-index: ambiguous first-match index lookup')))(addrs, start)
         for a in addrs[i:]:
             if a == goal_:
                 return True
