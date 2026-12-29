@@ -131,7 +131,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     # Compare the ordinary String display candidate under identical flags.
     original = obj,syms
     candidate = Path(tmp)/example.name
-    candidate.write_text(example.read_text().replace("Encoded(context(input))","context(input)"))
+    candidate.write_text(example.read_text(encoding="utf-8").replace("Encoded(context(input))","context(input)"), encoding="utf-8")
     rust("-C","relocation-model=pie","--emit=obj","--extern",f"node115_storage_value_decode={lib}",
          "-Adead_code",candidate,"-o",out)
     obj = ELFFile(io.BytesIO(out.read_bytes()))
@@ -152,7 +152,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     name = syms.get_symbol(r["r_info_sym"]).name
     assert (r["r_offset"],r["r_info_type"],r["r_addend"])==(16,9,-4)
     shard = Path("research/byte-windows/dep-rust-core-01.json")
-    row, = [w for w in json.loads(shard.read_text())["windows"] if w["start"]==0x167fa70]
+    row, = [w for w in json.loads(shard.read_text(encoding="utf-8"))["windows"] if w["start"]==0x167fa70]
     assert name.endswith("9Formatter3pad") and row["label"]=="rustc 1.95.0 "+name
     src = row["source"]
     assert row["end"]==frames[row["start"]]["end"]==row["start"]+src["length"]
