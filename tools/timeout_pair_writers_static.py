@@ -149,7 +149,7 @@ def frame_lines():
     spans = list(OWNERS.values())
     spans += [(s, e) for s, e, _ in PINNED_BODIES.values()]
     for start, end in spans:
-        needle = f'pc={start:016x}..{end:016x}'
+        needle = f'pc={(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(start)}..{(lambda _v: format(_v, '016x') if type(_v) is int and 0 <= _v < 16**16 else (_ for _ in ()).throw(ValueError('strict-hex-width: value does not fit 016x')))(end)}'
         wanted += [ln for ln in text.splitlines() if needle in ln]
     check(len(wanted) == len(spans), 'frame lines missing')
     return [line + '\n' for line in wanted]
