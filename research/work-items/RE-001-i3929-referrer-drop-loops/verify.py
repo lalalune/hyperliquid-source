@@ -141,7 +141,7 @@ for row in rows:
     for alternate in loops:
         if alternate != s:
             check(slots(data(s), alternate, rel) != expected, "wrong placement")
-    print(hex(s), len(loops[s]), 104)
+    print(hex(s), len(loops[s]), 104, flush=True)
     register(s, name, hex(s), expected, dict(loops=loops[s], stride=104))
 unwind = 0x4548960
 ops = {i.address: (i.mnemonic, i.op_str) for i in decoder.disasm(data(unwind), unwind)}
@@ -149,7 +149,7 @@ check(ops[0x4548a8d] == ("call", "0x4535f30") and ops[0x4548a95] == ("call", "0x
 check(len({sha(data(s)) for s in loops}) == 3, "placements")
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
