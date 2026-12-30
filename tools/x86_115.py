@@ -815,8 +815,15 @@ class Memory:
         buffer, at = self.locate(addr, count)
         if buffer is not None:
             return bytes(buffer[at:at + count])
-        if addr in self.statics:
-            return self.statics[addr].to_bytes(count, "little")
+        for slot, value in self.statics.items():
+            # A static slot holds one 8-byte pointer; narrow reads at
+            # its base and reads inside it see the matching bytes of
+            # that pointer, and a wider exact read zero-extends it.
+            if slot <= addr and addr + count <= slot + 8:
+                return ((value >> (8 * (addr - slot)))
+                        & ((1 << (8 * count)) - 1)).to_bytes(count, "little")
+            if addr == slot:
+                return (value & ((1 << (8 * count)) - 1)).to_bytes(count, "little")
         try:
             offset = self.image.offset(addr)
         except EvidenceError:
