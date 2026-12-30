@@ -249,7 +249,7 @@ def main():
         'vendored_bytes': doc['summary']['vendored_bytes'],
         'negative_controls': controls,
         'rebuilt': bool(args.rebuild),
-    }, indent=2))
+    }, indent=2), flush=True)
 
 
 if __name__ == '__main__':
