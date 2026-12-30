@@ -102,7 +102,7 @@ def write(objdir):
            'callee_bodies_equal': sum(w['callee_bodies']['equal'] for w in windows),
            'not_selected': dict(skipped), 'windows': windows}
     (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
-    print({k: v for k, v in doc.items() if k != 'windows'})
+    print({k: v for k, v in doc.items() if k != 'windows'}, flush=True)
 
 
 if __name__ == '__main__':
@@ -119,4 +119,4 @@ if __name__ == '__main__':
     if a.verify:
         d = base.verify(a.rebuild)
         print('verified', d['windows_total'], 'windows', d['bytes_total'], 'bytes', d['raw_equal_bytes'], 'raw-equal',
-              'against fresh objects' if a.rebuild else 'from the saved bodies')
+              'against fresh objects' if a.rebuild else 'from the saved bodies', flush=True)
