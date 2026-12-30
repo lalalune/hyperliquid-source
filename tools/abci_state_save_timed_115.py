@@ -186,7 +186,7 @@ def eq_ignore_ascii_case(a, b):
     if type(a) is not bytes or type(b) is not bytes:
         raise ValueError('ascii-case equality requires exact bytes operands')
     return len(a) == len(b) and all((x | 0x20 if 0x41 <= x <= 0x5A else x) == (y | 0x20 if 0x41 <= y <= 0x5A else y)
-                                    for x, y in zip(a, b))
+                                    for x, y in zip(a, b, strict=True))
 
 
 # ---------------------------------------------------------------- case records
@@ -789,7 +789,7 @@ def model_eq(a, b, variant=None):
     fold = (lambda x: x) if variant == "case_sensitive" else (lambda x: x | 0x20 if 0x41 <= x <= 0x5A else x)
     if variant == "alpha_range_wide":
         fold = lambda x: x | 0x20 if 0x40 <= x <= 0x5B else x
-    return int(all(fold(x) == fold(y) for x, y in zip(a, b)))
+    return int(all(fold(x) == fold(y) for x, y in zip(a, b, strict=True)))
 
 
 def reconstruct(image, start, case, variant=None):
