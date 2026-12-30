@@ -151,10 +151,10 @@ def check(doc, nd, t):
     require({key for key, _ in seen} == functions.keys(), 'reachability')
     require(visitors == linked and len(visitors) == 15, 'distinct visitors')
     require(sum(dest in visitors for _, dest in todo) == 18, 'visitor edges')
-    print('node #115', uc.SHA256)
-    print(len(seen), 'object/address pairs,', len({a for _, a in seen}), 'addresses,', len(errors), 'residuals')
-    print('18 incoming edges to 15 visitors, one Expected method', hex(METHOD))
-    print(dict(sorted(stats.items())))
+    print('node #115', uc.SHA256, flush=True)
+    print(len(seen), 'object/address pairs,', len({a for _, a in seen}), 'addresses,', len(errors), 'residuals', flush=True)
+    print('18 incoming edges to 15 visitors, one Expected method', hex(METHOD), flush=True)
+    print(dict(sorted(stats.items())), flush=True)
     return {'bodies.tsv': '\n'.join(rows)+'\n', 'links.tsv': '\n'.join(links)+'\n'}
 
 
@@ -178,7 +178,7 @@ def controls(doc, nd, t):
             require(str(exc).startswith(failure), str(exc))
         else:
             raise ValueError('accepted '+how)
-    print('wrong formatter binding and changed formatter instruction rejected')
+    print('wrong formatter binding and changed formatter instruction rejected', flush=True)
 
 
 if __name__ == '__main__':
