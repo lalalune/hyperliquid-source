@@ -149,12 +149,12 @@ for s, tail, nested, callers in rows:
     wrong = slots(data(other), other, fields)
     changed = [j for j, pair in enumerate(zip(expected, wrong)) if pair[0] != pair[1]]
     check(changed == [0, 1] and compare(body, data(other), fields)["relocation_qualified"], changed)
-    print(hex(s), hex(tail), hex(nested), len(callers), changed)
+    print(hex(s), hex(tail), hex(nested), len(callers), changed, flush=True)
     register(s, name, f"tail +768 via {hex(tail)}", expected,
              dict(callers=callers, nested=nested, swapped=changed))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
