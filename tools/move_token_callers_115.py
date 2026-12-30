@@ -21,6 +21,14 @@ r8 == stack argument 0 ([rsp+0x1b0] after its 0x30-byte push block and
 on the amount and the checks bound in #6213. Labels are inferences. The
 captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import struct
@@ -188,7 +196,7 @@ def bind(data, fdes):
             fixed(data, va, expect)
             if not 0 < site - va <= 0x120:
                 raise ValueError(f'pin {va:#x} is not just before {site:#x}')
-            roles[role] = (va, bytes.fromhex(expect))
+            roles[role] = (va, strict_fromhex(expect))
         r8 = decode_r8(roles['r8'][1])
         a0 = decode_arg(roles['a0'][1]) if 'a0' in roles else ('value', None)
         cls = classify(r8, a0)
