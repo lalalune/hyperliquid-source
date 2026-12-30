@@ -16,6 +16,28 @@ import math
 import pathlib
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2032,7 +2054,7 @@ def probe(rig, row):
     rig.set_mode(True)
     rig.learn(row["wrapper"])
     result, events, steps = rig.call(row["wrapper"], bytes(0x200), log=True)
-    encode = next((u for u in rig.updates if u.startswith(PREFIX)), None)
+    encode = next((u for u in rig.updates if _startswith_strict(u, PREFIX)), None)
     parsed = parse_encode_type(encode) if encode else None
     if parsed is None:
         return None
@@ -2584,7 +2606,7 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
         if s["status"] != "ok":
             continue
         for seq, data in enumerate(s["sample_updates"]):
-            if data.startswith(PREFIX):
+            if _startswith_strict(data, PREFIX):
                 kind = "encodeType"
             elif data.startswith(b"EIP712Domain("):
                 kind = "domain-type"
