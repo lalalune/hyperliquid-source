@@ -21,6 +21,8 @@ class ExchangeDecoderLinks(unittest.TestCase):
         cls.image = cls.mod.BASE.WITNESS.Image()
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3919-exchange-decoder-links/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'build.sh', 'comparison.json', 'extract.py', 'offline.log', 'placed.bin', 'previous.json', 'rebuild.py', 'symbols.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
