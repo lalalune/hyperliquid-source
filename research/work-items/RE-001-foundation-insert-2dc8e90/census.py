@@ -133,16 +133,16 @@ def main():
     import verify
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
-    print(HERE, 'Linux x86-64 node #115', SHA)
-    print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
+    print(HERE, 'Linux x86-64 node #115', SHA, flush=True)
+    print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip(), flush=True)
     qualified = '--negative' not in sys.argv
     roots = [Path(x).resolve() for x in sys.argv[1:3]]
     assert roots[0] != roots[1]
     for path in sorted(roots[0].rglob('*.rs')):
         rel = path.relative_to(roots[0])
         assert path.read_bytes() == (roots[1] / rel).read_bytes()
-        print(rel, sha(path.read_bytes()))
+        print(rel, sha(path.read_bytes()), flush=True)
     elf = ELFFile(io.BytesIO(image))
 
     def read(addr, n):
@@ -153,11 +153,11 @@ def main():
     assert verify.RELATIVE[FREE] == 0x635de30
     for slot, addr in [(PANIC, 0x1680cab), (EXPECT, 0x1680bd0), (LOCATION, 0x4402cd)]:
         assert verify.RELATIVE[slot] == addr
-        print(hex(slot), 'RELATIVE', hex(addr))
+        print(hex(slot), 'RELATIVE', hex(addr), flush=True)
     assert read(MESSAGE, 20) == b'Out of bounds access'
     assert read(LOCATION, 24) == struct.pack('<QQII', 0, 24, 64, 17)
     assert read(0x4402cd, 24) == b'base/src/l1_map/entry.rs'
-    print(imp[hex(RESUME)], read(MESSAGE, 20), read(LOCATION, 24).hex(), read(0x4402cd, 24))
+    print(imp[hex(RESUME)], read(MESSAGE, 20), read(LOCATION, 24).hex(), read(0x4402cd, 24), flush=True)
     frames = fde_extents(image)[1]
     by_start = {f['start']: f for f in frames}
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -166,7 +166,7 @@ def main():
         first = extract(roots[0])
         assert first == extract(roots[1])
         code, fields, symbol, names, lsda, cie, fde, helpers = first
-        print('Two builds agree', symbol, sha(code))
+        print('Two builds agree', symbol, sha(code), flush=True)
         control = [destination(code, 0, f['offset']) for f in fields]
         assert compare(0, code, code, fields, control)
         for bad in (code[:-1], code+b'\0'):
@@ -175,31 +175,31 @@ def main():
             bad = bytearray(code)
             bad[i] ^= 1
             assert not compare(0, bad, code, fields, control)
-        print('control accepted object, rejected short, extended and', len(code), 'low-bit flips')
+        print('control accepted object, rejected short, extended and', len(code), 'low-bit flips', flush=True)
         frame = by_start[start]
         assert frame['section'] == '.text' and frame['end'] == start + length
         target = read(start, length)
-        print('target', hex(start), hex(frame['end']), sha(target))
+        print('target', hex(start), hex(frame['end']), sha(target), flush=True)
         assert verify.rel32_callers(image, start) == calls
         for call in calls:
             parent, = [f['start'] for f in frames if f['start'] <= call < f['end']]
             inst = list(cs.disasm(read(parent, call+5-parent), parent))[-1]
             assert inst.address == call and inst.bytes[0] == 0xe8 and inst.mnemonic == 'call'
             assert destination(inst.bytes, call, 1) == start
-            print('caller', hex(parent), 'site', hex(call), inst.bytes.hex())
+            print('caller', hex(parent), 'site', hex(call), inst.bytes.hex(), flush=True)
         tf = read(frame['fde'], 4 + int.from_bytes(read(frame['fde'], 4), 'little'))
         tc = read(frame['cie'], len(cie))
-        print('CIE', tc.hex(), cie.hex(), 'FDE', hex(frame['fde']), tf.hex(), fde.hex())
+        print('CIE', tc.hex(), cie.hex(), 'FDE', hex(frame['fde']), tf.hex(), fde.hex(), flush=True)
         assert tc[:19] == cie[:19] and tc[23:] == cie[23:] and tc[18] == 0x9b
         if not qualified:
             assert len(code) == negative
             assert not compare(start, target, code, fields, [])
-            print("rejected original insert", len(code), len(target), "LSDA", lsda.hex())
+            print("rejected original insert", len(code), len(target), "LSDA", lsda.hex(), flush=True)
             continue
         assert len(code) == len(target)
         assert tf[12:17] == fde[12:17] and tf[16] == 4
         assert tf[21:].rstrip(b'\0') == fde[21:].rstrip(b'\0')
-        print('LSDA', hex(frame['lsda']), read(frame['lsda'], len(lsda)).hex(), lsda.hex())
+        print('LSDA', hex(frame['lsda']), read(frame['lsda'], len(lsda)).hex(), lsda.hex(), flush=True)
         assert read(frame['lsda'], len(lsda)) == lsda
         dests = [0x2358e80, 0x2483b90, 0x24c5a70, 0x23b24d0, 0x24bdcb0, 0x24ffd40,
                  FREE, 0x2483b90, 0x26d8740, MESSAGE, LOCATION, EXPECT, MESSAGE, LOCATION,
@@ -223,15 +223,15 @@ def main():
                 info = hex(verify.RELATIVE[addr]) if addr in (EXPECT, PANIC, FREE) else imp[hex(addr)]
             else:
                 info = 'data' if f['kind'] == 2 else imp[hex(addr)]
-            print(hex(i), f['kind'], hex(addr), info, n)
+            print(hex(i), f['kind'], hex(addr), info, n, flush=True)
         assert len(mask) == 4*len(dests)
         assert compare(start, target, code, fields, dests)
-        print('outside fields', len(code)-len(mask))
+        print('outside fields', len(code)-len(mask), flush=True)
         for idx, (body, rel, refs) in helpers.items():
             addr = dests[idx]
             extent = by_start[addr]['end'] - addr
             captured = read(addr, extent)
-            print('callee', hex(addr), extent, len(body), sha(captured), sha(body))
+            print('callee', hex(addr), extent, len(body), sha(captured), sha(body), flush=True)
             if idx in (16, 18):
                 assert extent == len(body) == 139
             if idx == 2:
@@ -240,7 +240,7 @@ def main():
                 continue
             excluded = {r['offset']+j for r in rel for j in range(4)}
             diff = [i for i, (x,y) in enumerate(zip(captured, body)) if i not in excluded and x != y]
-            print('  non-field differences', len(diff), 'fields', len(rel))
+            print('  non-field differences', len(diff), 'fields', len(rel), flush=True)
             if idx in (16, 18):
                 assert len(refs) == 1 and 'dying_next' in refs[0]
                 assert compare(addr, captured, body, rel, [0x2447f90])
@@ -249,7 +249,7 @@ def main():
                 continue
             for f, ref in zip(rel, refs, strict=True):
                 off = f['offset']
-                print('  ', hex(off), f['kind'], hex(destination(captured, addr, off)), ref)
+                print('  ', hex(off), f['kind'], hex(destination(captured, addr, off)), ref, flush=True)
         publish(records, blob, start, target, code, fields, dests, symbol, names, calls, frame, tf)
     if not qualified:
         return
@@ -259,7 +259,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 def publish(records, blob, start, target, code, fields, dests, symbol, names, calls, frame, tf):
@@ -272,7 +272,7 @@ def publish(records, blob, start, target, code, fields, dests, symbol, names, ca
         assert not compare(start, bad, code, fields, dests)
     raw = sum(a == b for a, b in zip(target, code))
     print('qualified', hex(start), 'raw', raw, 'outside fields', len(code)-4*len(fields),
-          'short, extended and', len(target), 'target mutations rejected')
+          'short, extended and', len(target), 'target mutations rejected', flush=True)
     if start not in TARGETS:
         return
     records.append(dict(start=start, end=start+len(code), method='insert ' + TARGETS[start], symbol=symbol, raw_equal=raw,
