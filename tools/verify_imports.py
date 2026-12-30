@@ -32,7 +32,7 @@ _COMMIT = re.compile(r'[0-9a-f]{40}\Z')
 def git(root, path, *args, env=None):
     env = dict(os.environ if env is None else env, GIT_OPTIONAL_LOCKS='0')
     try:
-        return subprocess.check_output(['git', '-C', str(root / path), *args], text=True, stderr=subprocess.DEVNULL, env=env, encoding='utf-8').strip()
+        return subprocess.check_output(['git', '-C', str(root / path), *args], text=True, stderr=subprocess.DEVNULL, env=env, encoding='utf-8', stdin=subprocess.DEVNULL).strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
         raise ValueError(f'Unreadable pinned source: {path}; {SETUP}') from None
 
