@@ -48,6 +48,7 @@ def main() -> int:
     check("artifact digest", sha256(BIN) == ARTIFACT)
 
     # 2. Manifest.
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'bss-string-lea.tsv', 'callers.tsv', 'census.py', 'export_excerpts.py', 'fn-5d32a30-getid.objdump.txt', 'fn-60971c0-serializer-helper.objdump.txt', 'fn-60986b0-slot10-configure-core.objdump.txt', 'fn-609a740-type22-delegate.objdump.txt', 'fn-609de80-slot12-nested-serializer.objdump.txt', 'fn-61d1390-ends-with.objdump.txt', 'fn-61d13e0-string-compare.objdump.txt', 'frames.txt', 'gen_records.py', 'literals.tsv', 'records.json', 'verify.py', 'vtables.tsv']
     manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
     listed = {}
     for line in manifest:
