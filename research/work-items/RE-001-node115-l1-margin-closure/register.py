@@ -67,15 +67,15 @@ def register(here, labels, prefix, component, dependency, source_kind, dep_shard
         base = Path(tmp)
         (base/'research').mkdir()
         index = base/'research/byte-windows.json'
-        index.write_text(json.dumps(dict(schema_version=1,windows=[],evidence_sha256={})))
+        index.write_text(json.dumps(dict(schema_version=1,windows=[],evidence_sha256={})), encoding="utf-8")
         packet = base/'delta'
         packet.mkdir()
         (packet/'bodies.bin').write_bytes((here/'bodies.bin').read_bytes())
-        (packet/'census.json').write_text(json.dumps(dict(records=pending)))
+        (packet/'census.json').write_text(json.dumps(dict(records=pending)), encoding="utf-8")
         (packet/'census.py').write_text(
             f'WINDOW_PREFIX = {prefix!r}\n'
             'def build_delta(records,bodies_sha,census_sha):\n'
-            '    return dict(windows=records,evidence_sha256={})\n')
+            '    return dict(windows=records,evidence_sha256={})\n', encoding="utf-8")
         census.ROOT = base
         census.register(packet)
         added = json.loads(index.read_bytes())['windows']
@@ -88,7 +88,7 @@ def register(here, labels, prefix, component, dependency, source_kind, dep_shard
         if rows:
             shard = json.loads((ROOT/path).read_bytes())
             shard['windows'].extend(rows)
-            (ROOT/path).write_text(json.dumps(shard,separators=(',',':'))+'\n')
+            (ROOT/path).write_text(json.dumps(shard,separators=(',',':'))+'\n', encoding="utf-8")
     pins.update(updates)
     replace_windows(ROOT, {}, pins)
 
