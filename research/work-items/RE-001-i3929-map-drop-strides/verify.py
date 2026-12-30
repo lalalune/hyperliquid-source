@@ -213,12 +213,12 @@ for s, parent, table, deque, tree, n, reg in [
     control, fields = funcs[names[9-n][0]]
     check(compare(control, data(s), fields)["non_relocation_difference_offsets"] == [176, 252], n)
     expected = [table, 0x3025e80, deque, free, tree, free, 0x63f0a50]
-    print(hex(s), hex(table), 3 << n)
+    print(hex(s), hex(table), 3 << n, flush=True)
     register(s, name, hex(parent), expected, dict(calls=calls, cases=cases, controls=names,
              differences=[176, 252], model=sha((prefix+model).encode())))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
