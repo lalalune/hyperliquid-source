@@ -217,6 +217,11 @@ def run(obj, arg2):
     # flag resets the cache and returns before any other field
     # of obj or arg2 is read, so those guards belong below it.
     if flag & 0xFF:
+        # The documented state carries the cache field on every
+        # arm: the flag arm stored into a missing cache and
+        # returned as if the state had held it, while the
+        # unflagged arm below refuses the same missing field.
+        _require(obj, "cache")
         # A pre-existing respelled cache key would keep this
         # store under that spelling.
         if any(k == "cache" and type(k) is not str for k in obj):
