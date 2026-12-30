@@ -245,8 +245,8 @@ def generate(image, built):
 
 
 def check(image):
-    document = json.loads((HERE / 'records.json').read_text())
-    rebuilt = bytes.fromhex((HERE / 'rebuilt.hex').read_text())
+    document = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
+    rebuilt = bytes.fromhex((HERE / 'rebuilt.hex').read_text(encoding="utf-8"))
     require(document['target']['sha256'] == TARGET_SHA256, 'record target')
     records = document['records']
     require([r['start'] for r in records] == [w[0] for w in WINDOWS], 'record set')
@@ -301,8 +301,8 @@ def main():
             files = generate(image, build())
             for name, text in files.items():
                 if args.write and attempt == 1:
-                    (HERE / name).write_text(text)
-                require((HERE / name).read_text() == text, f'{name} differs from build {attempt}')
+                    (HERE / name).write_text(text, encoding="utf-8")
+                require((HERE / name).read_text(encoding="utf-8") == text, f'{name} differs from build {attempt}')
                 print('build', attempt, name, sha(text.encode()))
     records, totals, linked = check(image)
     for rec in records:
