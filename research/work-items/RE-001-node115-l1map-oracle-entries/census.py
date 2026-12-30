@@ -39,7 +39,7 @@ FIELDS = {
 
 
 def source(d, early):
-    src = BASE.read_text()
+    src = BASE.read_text(encoding="utf-8")
     if early:
         changes = [
             ("self.demote_if_small(Self::ENTRY_LIMIT / 2);",
@@ -49,11 +49,11 @@ def source(d, early):
         for old, new in changes:
             require(src.count(old) == 1, "map source")
             src = src.replace(old, new)
-    (d/"l1_map.rs").write_text(src)
+    (d/"l1_map.rs").write_text(src, encoding="utf-8")
     (d/"keys.rs").write_bytes(KEYS.read_bytes())
     (d/"entry.rs").write_bytes((HERE/"entry.rs").read_bytes())
-    jem = (CLEAN/"cleanup.rs").read_text().split("mod jem {\n")[1].split("\n}\n")[0]
-    (d/"jem.rs").write_text(jem+"\n")
+    jem = (CLEAN/"cleanup.rs").read_text(encoding="utf-8").split("mod jem {\n")[1].split("\n}\n")[0]
+    (d/"jem.rs").write_text(jem+"\n", encoding="utf-8")
 
 
 def build(d, a, early=True, tests=False):
@@ -126,7 +126,7 @@ PROMOTION = {
 def shared(d, a):
     d.mkdir()
     source(d, True)
-    src = (d/"entry.rs").read_text()
+    src = (d/"entry.rs").read_text(encoding="utf-8")
     header, rest = src.split("mod keys;", 1)
     models, driver = rest.split("#[unsafe(no_mangle)]", 1)
     models = models.replace("mod l1_map;", "pub mod l1_map;").replace("use keys::", "pub use keys::")
@@ -136,9 +136,9 @@ def shared(d, a):
 pub fn up(q: std::collections::VecDeque<(Key, Value)>) -> std::collections::BTreeMap<Key, Value> {
     q.into_iter().collect()
 }
-""")
+""", encoding="utf-8")
     (d/"entry.rs").write_text(header+"use bridge::{Key, Value, l1_map::{Entry, L1Map}};\n"
-                              "#[unsafe(no_mangle)]"+driver.split("#[cfg(test)]", 1)[0])
+                              "#[unsafe(no_mangle)]"+driver.split("#[cfg(test)]", 1)[0], encoding="utf-8")
     args = v.RUST+(["--cfg", "duration"] if a == DUR else [])
     subprocess.run(args+["--crate-type=rlib", "bridge.rs", "-o", "libbridge.rlib"], cwd=d, check=True)
     opts = [] if a == DUR else ["-Cllvm-args=-import-instr-limit=45"]
