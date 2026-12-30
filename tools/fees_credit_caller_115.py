@@ -368,6 +368,77 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x87 == 0x87 and not window[pos + 2] & 0x70 and window[pos + 2] & 7 and window[pos + 3] in (0x5E, 0x5F, 0x5D) and window[pos + 4] >> 6 != 3:
+        # vdivsd/vmaxsd/vminsd
+        # (F2 0F.W1 5E/5F/5D /r),
+        # masked scalar memory-
+        # source forms, destination
+        # above 15, writemask k1-k7
+        # merging/zeroing, EVEX.128
+        # (L'L=00), b=0. P0 fixes
+        # R'=0 (dest 16-31),
+        # reserved 00, m-mmmm=0F;
+        # inverted R/X/B extend
+        # dest/SIB index/base. P1:
+        # W=1, inverted vvvv is
+        # src1 low bits, U=1, pp=F2.
+        # P2: z either, L'L=00,
+        # b=0, inverted V' is src1
+        # bit 4, aaa=k1-k7. Source
+        # 2 is r/m memory (mod!=3,
+        # SIB/RIP-rel), disp8 scaled
+        # by 8. Mask bit 0 only.
+        # Dest 0-15, unmasked, reg
+        # source, b=1, L'L!=00,
+        # W/pp/U/m-mmmm mismatch,
+        # other opcode, legacy/REX
+        # fall through. cc packs
+        # aaa | z<<3 | kind<<4 |
+        # src1<<6 (0=div,1=max,
+        # 2=min), width 8.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        kind = {0x5E: 0, 0x5F: 1, 0x5D: 2}[window[pos + 3]]
+        width = 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8) | 16
+        operand = None
+        base, index_gpr, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index_gpr = ((sib >> 3) & 7) | evex_x
+            if index_gpr == 4:
+                index_gpr = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index_gpr, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * width
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index_gpr, scale, disp, rip)
+        cc = aaa | z << 3 | kind << 4 | src1 << 6
+        name = ("vdivsd", "vmaxsd", "vminsd")[kind]
+        return finish(name, ("x", dest), operand, width, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -787,7 +858,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -882,7 +955,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1452,6 +1525,71 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vdivsd", "vmaxsd", "vminsd"):
+            # Masked scalar memory-
+            # source forms, dest above
+            # 15 (cc packs aaa|z<<3|
+            # kind<<4|src1<<6, width
+            # 8, b=0, L'L=00). Mask
+            # bit 0 only: set computes
+            # src1 low64 op mem64;
+            # clear keeps old dest
+            # low64 merging or zeroes
+            # it under z=1. Bits
+            # 127:64 always come from
+            # src1, bits above 128
+            # zeroed. Native-verified
+            # AVX512F/VL: div quiets
+            # NaN inputs (src1 first),
+            # invalid gives indefinite
+            # QNaN, div-by-zero signed
+            # inf; max is src1 if
+            # src1>src2 else src2 and
+            # min is src1 if src1<src2
+            # else src2, so NaN and
+            # signed-zero results take
+            # src2 bits unquieted.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src1 = row.cc >> 6 & 31
+            src_val = self.zmm[src1] if self.zmm[src1] else self.xmm[src1]
+            mem_val = self.memory.read(self.address(row.b), 8)
+            if self.k[row.cc & 7] & 1:
+                a_bits = src_val & ((1 << 64) - 1)
+                fa = struct.unpack("<d", struct.pack("<Q", a_bits))[0]
+                fb = struct.unpack("<d", struct.pack("<Q", mem_val))[0]
+                kind = row.cc >> 4 & 3
+                if kind == 1:
+                    low = a_bits if fa > fb else mem_val
+                elif kind == 2:
+                    low = a_bits if fa < fb else mem_val
+                elif fa != fa:
+                    low = a_bits | (1 << 51)
+                elif fb != fb:
+                    low = mem_val | (1 << 51)
+                elif (fa == 0 and fb == 0) or (abs(fa) == float("inf") and abs(fb) == float("inf")):
+                    low = 0xFFF8000000000000
+                elif fb == 0:
+                    low = ((a_bits ^ mem_val) & (1 << 63)) | 0x7FF0000000000000
+                elif abs(fa) == float("inf"):
+                    low = ((a_bits ^ mem_val) & (1 << 63)) | 0x7FF0000000000000
+                elif abs(fb) == float("inf"):
+                    low = (a_bits ^ mem_val) & (1 << 63)
+                else:
+                    low = struct.unpack("<Q", struct.pack("<d", fa / fb))[0]
+            elif row.cc & 8:
+                low = 0
+            else:
+                low = self.xmm[row.a[1]] & ((1 << 64) - 1)
+            result = (src_val & (((1 << 64) - 1) << 64)) | low
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
