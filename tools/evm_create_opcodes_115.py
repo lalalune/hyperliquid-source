@@ -250,6 +250,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0f2a, 0x0f2c, 0x0f2d):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +777,33 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f2a, 0x0f2c, 0x0f2d) and not f["rep"] and not f["f2"]:
+            # cvtpi2ps/pd (2a), cvttps2pi (2c), cvtps2pi/pd2pi (2d): MMX low qword
+            import struct as _st
+            rm = f["rm"]
+            if op == 0x0f2a:
+                src = self.xmm[rm[1]] & M64 if rm[0] == "r" else self.load(self.ea(rm, f, va), 8)
+                vals = [float(_st.unpack("<i", _st.pack("<I", (src >> (32 * i)) & 0xFFFFFFFF))[0])
+                        for i in range(2)]
+                if f["p66"]:
+                    self.xmm[f["reg"]] = sum(_st.unpack("<Q", _st.pack("<d", v))[0] << (64 * i)
+                                              for i, v in enumerate(vals))
+                else:
+                    low = sum(_st.unpack("<I", _st.pack("<f", v))[0] << (32 * i)
+                              for i, v in enumerate(vals))
+                    self.xmm[f["reg"]] = (self.xmm[f["reg"]] & (M128 ^ M64)) | low
+            else:
+                src = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+                res = 0
+                for i in range(2):
+                    if f["p66"]:
+                        v = _st.unpack("<d", _st.pack("<Q", (src >> (64 * i)) & M64))[0]
+                    else:
+                        v = _st.unpack("<f", _st.pack("<I", (src >> (32 * i)) & 0xFFFFFFFF))[0]
+                    iv = int(v) if v == v else -0x80000000
+                    iv = max(-0x80000000, min(0x7FFFFFFF, iv))
+                    res |= (iv & 0xFFFFFFFF) << (32 * i)
+                self.xmm[f["reg"]] = (self.xmm[f["reg"]] & (M128 ^ M64)) | res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
