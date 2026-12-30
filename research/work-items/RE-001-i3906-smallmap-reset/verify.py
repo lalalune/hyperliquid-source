@@ -140,12 +140,12 @@ for s,tree,previous,reg,sites in [
     a = tables[s]
     check(elf[a:a+12]==bytes.fromhex("ffff010813054400184a0000"),a)
     check(data(s)[44:66]==data(s)[68:90],s)
-    print(hex(s),hex(a),len(sites),prior["id"])
+    print(hex(s),hex(a),len(sites),prior["id"], flush=True)
     register(s,"second","reset to empty list",[tree,slot,0x63f0a50],
              dict(sites=sites,previous=previous,lsda=a,prior=prior["id"]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
