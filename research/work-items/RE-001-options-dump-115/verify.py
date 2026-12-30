@@ -143,6 +143,7 @@ def main():
     check(digest == ARTIFACT_SHA256, "local binary digest matches")
 
     print("2. manifest")
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'dump-60b50c0.objdump.txt', 'enum-table.tsv', 'enumfn-5d8b3c0.objdump.txt', 'export_excerpts.py', 'fields.tsv', 'frames.txt', 'gen_records.py', 'helper-5fceda0.objdump.txt', 'helper-nolevel-5fceea0.objdump.txt', 'host-5d954b0.objdump.txt', 'levels.tsv', 'records.json', 'verify.py']
     manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
     seen = set()
     for line in manifest:
