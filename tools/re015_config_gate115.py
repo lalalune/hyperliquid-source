@@ -1307,7 +1307,7 @@ def main():
     historical = compare_historical(args.compare_94) if args.compare_94 else None
     generate(im, args.out)
     if historical is not None:
-        print(json.dumps(historical, sort_keys=True, indent=2))
+        print(json.dumps(historical, sort_keys=True, indent=2), flush=True)
     return 0
 
 
@@ -1315,5 +1315,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (EvidenceError, ValueError, OSError, struct.error) as exc:
-        print('re015_config_gate115: ' + str(exc), file=sys.stderr)
+        print('re015_config_gate115: ' + str(exc), file=sys.stderr, flush=True)
         raise SystemExit(1)
