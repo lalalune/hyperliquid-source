@@ -90,7 +90,7 @@ assert matched == {0x3eeca10, 0x3eecd90, 0x3eeedf0}
 # bindings on the authenticated image before selecting any payload.
 family = Path("research/work-items")/"RE-002-i3929-elf-quantity-tables/offline.log"
 tables = {}
-for line in family.read_text().splitlines():
+for line in family.read_text(encoding="utf-8").splitlines():
     if line.startswith("table ") and " PxPriv " in line:
         a, f = int(line.split()[1], 16), int(line.split()[4], 16)
         tables[a] = f
