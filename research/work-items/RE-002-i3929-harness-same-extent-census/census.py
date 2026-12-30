@@ -325,7 +325,7 @@ def reviewed_peers(registry, doc, bodies, data, text):
                     assert orig_owner["source"]["body_sha256"] == sha(old)
                 checked[ROOT / path, index] = row
     assert verified_replacements == set(replacements)
-    assert lines == (HERE / "peer-comparisons.tsv").read_text().splitlines()
+    assert lines == (HERE / "peer-comparisons.tsv").read_text(encoding="utf-8").splitlines()
 
     # RE-009 may bind calls for two existing HSE closure drops. Where its current
     # compiled.json still lists them (looked up by start: RE-009 rewrites its
@@ -380,11 +380,11 @@ def reviewed_peers(registry, doc, bodies, data, text):
 
 def load_occupied_intervals(checked=None):
     intervals = []
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     shard_windows = []
     for shard in bw.get("shards", []):
-        shard_windows.extend(json.loads((ROOT / shard).read_text())["windows"])
+        shard_windows.extend(json.loads((ROOT / shard).read_text(encoding="utf-8"))["windows"])
     for w in list(bw["windows"]) + shard_windows:
         if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
             continue
@@ -394,7 +394,7 @@ def load_occupied_intervals(checked=None):
         if p.parent.name == HERE.name or p.name in ("licenses.json", "linked-comparison.json"):
             continue
         try:
-            d = json.loads(p.read_text())
+            d = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
         rows = None
@@ -499,7 +499,7 @@ def target_locations(data, text, loc_by_va, s, e):
 def lock_versions(lock_path: Path):
     out = {}
     name = None
-    for line in lock_path.read_text().splitlines():
+    for line in lock_path.read_text(encoding="utf-8").splitlines():
         if line.startswith("name = "):
             name = line.split('"')[1].replace("-", "_")
         elif line.startswith("version = ") and name:
@@ -625,7 +625,7 @@ def generate(builds, log):
         "raw_equal_bytes": sum(r["raw_equal_bytes"] for r in records),
         "relocation_qualified_bytes": sum(r["bytes"] for r in records if r["relocation_qualified"]),
         "stats": dict(stats), "bodies_sha256": sha(bodies), "records": records}
-    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in doc.items() if k not in ("records", "builds", "selection")}), file=log)
     deps = Counter()
     for r in records:
@@ -660,7 +660,7 @@ def build_delta(records, bodies_sha: str, census_sha: str):
 def verify():
     data = (ROOT / TARGET).read_bytes()
     assert sha(data) == TARGET_SHA256
-    doc = json.loads((HERE / "census.json").read_text())
+    doc = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     bodies = (HERE / "bodies.bin").read_bytes()
     assert sha(bodies) == doc["bodies_sha256"]
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
