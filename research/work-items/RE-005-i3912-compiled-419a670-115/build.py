@@ -14,8 +14,8 @@ def compile_lib(name, path, *deps):
 def dependencies():
     for name in ['serde_core','serde']:
         src = v/(name+'-1.0.229')
-        private = (src/'build.rs').read_text().split('const PRIVATE: &str = "')[1].split('";')[0]
-        (out/'private.rs').write_text(private[1:].replace('$$','229'))
+        private = (src/'build.rs').read_text(encoding="utf-8").split('const PRIVATE: &str = "')[1].split('";')[0]
+        (out/'private.rs').write_text(private[1:].replace('$$','229'), encoding="utf-8")
         compile_lib(name,src,*(['serde_core'] if name=='serde' else []))
     compile_lib('byteorder',v/'byteorder-1.5.0')
     compile_lib('num_traits',v/'num-traits-0.2.19')
@@ -23,7 +23,7 @@ def dependencies():
     shutil.copytree(root/'src/node115-db/vendor/rmp-0.8.14',r)
     for sub,op in [('encode','write'),('decode','read')]:
         path = r/'src'/sub/'mod.rs'
-        s = path.read_text().replace('fn write_marker<','#[inline] fn write_marker<')
+        s = path.read_text(encoding="utf-8").replace('fn write_marker<','#[inline] fn write_marker<')
         # Expand paste's identifier joins without loading a host proc macro.
         s = s.replace('=> $tp:ident','=> $tp:ident : $method:ident')
         s = re.sub(r'=> ([iuf]\d+)',r'=> \1 : '+op+r'_\1',s)
@@ -36,16 +36,16 @@ def dependencies():
             k=b.index(');',j)
             s=a+b[:j]+re.sub(r'([iuf]\d+)',r'\1 : read_data_\1',b[j:k])+b[k:]
             s=s.replace('$(\x7b\n            #[cfg','$(\n            #[cfg').replace('        })*\n    };\n}\nwrap_data','        )*\n    };\n}\nwrap_data')
-        path.write_text(s)
+        path.write_text(s, encoding="utf-8")
     strings = r/'src/encode/str.rs'
-    strings.write_text(strings.read_text().replace('pub fn write_str<','#[inline(never)] pub fn write_str<'))
+    strings.write_text(strings.read_text(encoding="utf-8").replace('pub fn write_str<','#[inline(never)] pub fn write_str<'), encoding="utf-8")
     compile_lib('rmp',r,'num_traits','byteorder')
     shutil.copytree(v/'rmp-serde-1.3.0',out/'rs')
     enc=out/'rs/src/encode.rs'
-    s=(v/'rmp-serde-1.3.0/src/encode.rs').read_text().splitlines(True)
+    s=(v/'rmp-serde-1.3.0/src/encode.rs').read_text(encoding="utf-8").splitlines(True)
     for line,hint in [(481,'always'),(531,'never'),(680,'never')]:
         s[line-1]=s[line-1].replace('fn ',f'#[inline({hint})] fn ')
-    enc.write_text(''.join(s))
+    enc.write_text(''.join(s), encoding="utf-8")
     # Remap the shared directory from the separate #115 decoder filename.
     with (root/'artifacts/node/115/hl-node').open('rb') as node:
         if hashlib.file_digest(node, 'sha256').hexdigest() != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301':
