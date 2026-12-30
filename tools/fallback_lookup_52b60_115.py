@@ -134,9 +134,15 @@ def fallback_lookup(obj, query, index, callee):
         raise ValueError("array must be an exact list")
     # The load at 0x5d52b97 is (%rax,%rbx,8): the scaled offset
     # wraps at 64 bits, so index bits 61-63 do not select the entry.
-    # A masked -1 becomes 2**61 - 1: still out of range, raising
-    # IndexError from the list rather than wrapping to the end.
-    entry = _ptr(array[index & ENTRY_INDEX_MASK], "array entry")
+    # A masked -1 becomes 2**61 - 1: still out of range rather
+    # than wrapping to the end. The model raises on an
+    # out-of-range index (see the module notes), so refuse it
+    # with the same ValueError as every other malformed model
+    # input here instead of leaking the list's raw IndexError.
+    entry_index = index & ENTRY_INDEX_MASK
+    if entry_index >= len(array):
+        raise ValueError("array entry index out of range")
+    entry = _ptr(array[entry_index], "array entry")
     if entry is not None:
         return entry
     return _ptr(_field(obj, "default_0xd08"), "default")
