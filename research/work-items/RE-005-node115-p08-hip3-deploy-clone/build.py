@@ -45,9 +45,9 @@ def build():
     shutil.copytree(BASE, tmp / "harness")
     h = tmp / "harness"
     for toml, depth in ((h / "Cargo.toml", 4), (h / "action_traits_crate/Cargo.toml", 5)):
-        t = toml.read_text().replace("../" * depth, str(ROOT) + "/")
+        t = toml.read_text(encoding="utf-8").replace("../" * depth, str(ROOT) + "/")
         t = t.replace("\"../../RE-012", "\"" + str(ROOT) + "/research/work-items/RE-012")
-        toml.write_text(t)
+        toml.write_text(t, encoding="utf-8")
     subprocess.run(["patch", "-p1", "-s", "-i", str(HERE / "harness.patch")], cwd=h, check=True)
     env = dict(os.environ, CARGO_INCREMENTAL="0", CARGO_TARGET_DIR=str(tmp / "target"), RUSTFLAGS="-C save-temps")
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked"], cwd=h, env=env, check=True)
@@ -65,7 +65,7 @@ def build():
                 recipe="harness of RE-005-node115-action-clone-local + harness.patch; cargo +1.95.0 build --release "
                        "--offline --locked (bin, tikv-jemallocator, thin LTO, overflow checks, opt-level 3, "
                        "codegen-units 2), RUSTFLAGS -C save-temps; post-ThinLTO object of the bin crate")
-    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + chr(10))
+    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + chr(10), encoding="utf-8")
     shutil.rmtree(tmp, ignore_errors=True)
     print("body", cgu, len(data), sha(data))
 
@@ -97,7 +97,7 @@ def compare():
                build=dict(bytes=len(body), sha256=sha(body), instructions=len(a)),
                equal_masked_instructions=equal, hunks=hunks,
                masking="capstone x86-64 Intel syntax; every number in the operands replaced by N, then every + N / - N displacement dropped (a relocation field is zero in the object)")
-    (HERE / "compare.json").write_text(json.dumps(res, indent=1) + chr(10))
+    (HERE / "compare.json").write_text(json.dumps(res, indent=1) + chr(10), encoding="utf-8")
     print("target", len(b), "instructions", END - START, "B; build", len(a), "instructions", len(body), "B; equal", equal,
           "hunks", len(hunks))
     for h in hunks:
@@ -122,7 +122,7 @@ def register():
         source_kind="first-party clean-room rebuild (layout-equivalent harness)",
         evidence=REL + "/compare.json",
         source=dict(path=REL + "/bodies.bin", encoding="binary", offset=0, length=len(body), body_sha256=sha(body)))
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=[w]), separators=(",", ":")) + chr(10))
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=[w]), separators=(",", ":")) + chr(10), encoding="utf-8")
     print("registered", w["id"])
 
 
