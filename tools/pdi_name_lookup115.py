@@ -479,7 +479,7 @@ def run_body(insns, fx, slot_roles):
     regs[RDX] = fx.suffix_len
     regs[RCX] = CTX_VA
     regs[RSP] = STACK_TOP - 8
-    flags = {'ZF': 0, 'SF': 0, 'CF': 0, 'OF': 0}
+    flags = {'ZF': 0, 'SF': 0, 'CF': 0, 'OF': 0, 'AF': 0}  # AF tri-state: None = undefined after shifts
     trace = []
     heap_next = [HEAP_VA]
     by_va = {ins.va: ins for ins in insns}
@@ -517,6 +517,7 @@ def run_body(insns, fx, slot_roles):
         flags['SF'] = (result >> (bits - 1)) & 1
         flags['CF'] = int((a & mask) < (b & mask))
         flags['OF'] = int((((a ^ b) & (a ^ result)) >> (bits - 1)) & 1)
+        flags['AF'] = int((a & 0xF) < (b & 0xF))  # borrow into bit 4
 
     def flags_logic(result, bits):
         mask = (1 << bits) - 1
@@ -560,6 +561,7 @@ def run_body(insns, fx, slot_roles):
             flags_logic(result, bits)
             flags['CF'] = int(raw > mask)
             flags['OF'] = int((((~(old ^ rhs)) & (old ^ result)) >> (bits - 1)) & 1)
+            flags['AF'] = int(((old & 0xF) + (rhs & 0xF)) > 0xF)  # carry out of bit 3
             write_op(a, result, w)
         elif op == 'sub':
             old = read_op(a, w)
@@ -578,6 +580,8 @@ def run_body(insns, fx, slot_roles):
             result = (old << b[1]) & ((1 << (w * 8)) - 1)
             cf = (old >> (w * 8 - b[1])) & 1 if b[1] else flags['CF']
             flags_logic(result, w * 8)
+            if b[1]:
+                flags['AF'] = None  # AF undefined after SHL
             flags['CF'] = cf
             write_op(a, result, w)
         elif op == 'inc':
@@ -589,6 +593,7 @@ def run_body(insns, fx, slot_roles):
             flags_logic(result, bits)
             flags['CF'] = cf
             flags['OF'] = int(old == (1 << (bits - 1)) - 1)
+            flags['AF'] = int((old & 0xF) == 0xF)
             write_op(a, result, w)
         elif op == 'mulq':
             product = regs[RAX] * mem.u64(addr_of(a))
