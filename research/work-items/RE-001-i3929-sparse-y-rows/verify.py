@@ -195,11 +195,11 @@ for s, parent, map_len, array_len, uint, grow in rows:
     check(diff == [183,277,371,461] and bytes(body[i] for i in diff) == b"iaku", "field control")
     check(sum(i.mnemonic == "call" and i.op_str == hex(uint)
               for i in decoder.disasm(data(s),s)) == 4, "unsigned")
-    print(hex(s), hex(parent), hex(uint), diff)
+    print(hex(s), hex(parent), hex(uint), diff, flush=True)
     register(s, name, f"i a k u via {hex(uint)}", expected, dict(parent=parent, call_offset=849, control=diff))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
