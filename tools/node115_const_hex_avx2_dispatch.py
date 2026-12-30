@@ -234,4 +234,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     out = ROOT / "research/work-items/RE-002-node115-const-hex-avx2-dispatch"
     report = generate(TARGET, out if args.write else None)
-    print(f"verified {report['avx2_fde']['range']} AVX2 body behind A bit 15")
+    print(f"verified {report['avx2_fde']['range']} AVX2 body behind A bit 15", flush=True)
