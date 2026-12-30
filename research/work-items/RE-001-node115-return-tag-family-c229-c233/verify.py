@@ -14,5 +14,5 @@ def main():
  assert len(R)==5
  for r in R:
   a,z,u=(int(r[k],16) for k in ('start','end','fde'));assert b.get((a,z),{}).get('fde')==u;assert hb.get(a)==u;assert q.get(a)==b'\x53';assert q.get(a+1)==bytes.fromhex('4883ec50');assert q.get(z-1)==b'\xc3';c=[x for x,v in q.items() if a<=x<z and v[:1]==b'\xe8'];assert len(c)==1;assert c[0]+5+int.from_bytes(q[c[0]][1:5],'little',signed=True)==int(r['call_target'],16)
- assert q.get(0x4d491ff)==b'\xcc';assert q.get(0x4d49444)==b'\xcc';print('verified 5 node115 sibling FDEs, call targets, terminal forms, and boundaries')
+ assert q.get(0x4d491ff)==b'\xcc';assert q.get(0x4d49444)==b'\xcc';print('verified 5 node115 sibling FDEs, call targets, terminal forms, and boundaries', flush=True)
 if __name__=='__main__':main()
