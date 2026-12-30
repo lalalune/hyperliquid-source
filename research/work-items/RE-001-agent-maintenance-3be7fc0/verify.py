@@ -262,25 +262,25 @@ def main():
     require(one == two, "build drift")
     doc, body = one
     doc.update(target_sha256=family.SHA, caller_hex=call.hex())
-    print(family.SHA, "two builds", doc["text_sha256"])
+    print(family.SHA, "two builds", doc["text_sha256"], flush=True)
     print(hex(START), "raw", doc["raw_equal_bytes"], "/", SIZE, "no mask, unmatched",
-          len(doc["references"]), "references", doc["rejected"], "rejected controls")
+          len(doc["references"]), "references", doc["rejected"], "rejected controls", flush=True)
     for r in doc["retains"] + doc["helpers"]:
         m = r["comparison"]
         print(hex(r["start"]), m["raw_equal_bytes"], "/", m["bytes"], "raw",
-              m["equal_non_relocation_bytes"], "/", m["non_relocation_bytes"], "outside fields")
+              m["equal_non_relocation_bytes"], "/", m["non_relocation_bytes"], "outside fields", flush=True)
     metrics = [r["comparison"] for r in doc["retains"] + doc["helpers"]]
     metrics += [r["loop_comparison"] for r in doc["retains"]]
     print(len(metrics), "distinct linked helpers and loops",
           sum(m["raw_equal_bytes"] for m in metrics), "/", sum(m["bytes"] for m in metrics), "raw",
           sum(m["non_relocation_bytes"] for m in metrics), "non-field",
-          sum(m["relocation_bytes"] for m in metrics)//4, "fields")
-    print(sum(h["rejected"] for h in doc["helpers"]), "linked helper mutations rejected")
+          sum(m["relocation_bytes"] for m in metrics)//4, "fields", flush=True)
+    print(sum(h["rejected"] for h in doc["helpers"]), "linked helper mutations rejected", flush=True)
     for f in doc["iterator_mismatches"]:
-        print(hex(f["start"]), f["raw_equal_bytes"], "/ 938 raw, unmatched")
+        print(hex(f["start"]), f["raw_equal_bytes"], "/ 938 raw, unmatched", flush=True)
     for f in doc["functions"]:
         if f["source_size"] != f["target_size"]:
-            print(hex(f["start"]), "extent mismatch", f["source_size"], f["target_size"])
+            print(hex(f["start"]), "extent mismatch", f["source_size"], f["target_size"], flush=True)
     for name, data in [("body.bin", body), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
