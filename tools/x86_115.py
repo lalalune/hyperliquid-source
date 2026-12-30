@@ -274,6 +274,44 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the 128-bit,
+        # unmasked, non-broadcast forms with registers below xmm16
+        # are decoded; LL != 0, an opmask, broadcast, or a register
+        # at or above xmm16 (the inverted R' and V' bits) stays
+        # undecodable, like VEX.L=1 in the VEX decoder.
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        if p2 >> 5 & 3 or p2 & 7 or p2 >> 4 & 1 or p2 >> 7 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 1 and opcode in (0x10, 0x11, 0x28, 0x29) and (vex_pp, vex_w) in ((0, 0), (1, 1)) and (opcode in (0x10, 0x28) or not vex_v):
+            reg, rm = modrm(True)
+            if opcode in (0x11, 0x29):
+                if rm[0] != "m":
+                    raise EvidenceError("vmov store register operand at %#x" % va)
+                return finish("vevexmovstore", rm, ("x", reg), 16)
+            return finish("vevexmovload", ("x", reg), rm, 16)
+        if vex_map == 1 and opcode in (0x10, 0x11) and (vex_pp, vex_w) in ((2, 0), (3, 1)):
+            reg, rm = modrm(True)
+            if opcode == 0x11:
+                if rm[0] != "m" or vex_v:
+                    raise EvidenceError("unsupported vmovss/sd store form at %#x" % va)
+                return finish("vevexmovsstore", rm, ("x", reg), 16, target=vex_pp)
+            if rm[0] == "m" and vex_v:
+                raise EvidenceError("unsupported vmovss/sd load form at %#x" % va)
+            return finish("vevexmovsload", ("x", reg), rm, 16, cc=vex_v, target=vex_pp)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1829,22 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("vevexmovload", "vevexmovstore", "vevexmovsload", "vevexmovsstore"):
+            if op == "vevexmovload":
+                self.xmm[row.a[1]] = self.vector(row.b)
+            elif op == "vevexmovstore":
+                self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
+            elif op == "vevexmovsstore":
+                size = 8 if row.target == 3 else 4
+                self.memory.write(self.address(row.a), size, self.xmm[row.b[1]] & MASK[size])
+            else:
+                size = 8 if row.target == 3 else 4
+                mask = MASK[size]
+                if row.b[0] == "m":
+                    # Load form zeroes the upper bits.
+                    self.xmm[row.a[1]] = self.memory.read(self.address(row.b), size)
+                else:
+                    self.xmm[row.a[1]] = (self.xmm[row.cc] & ~mask) | (self.xmm[row.b[1]] & mask)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
