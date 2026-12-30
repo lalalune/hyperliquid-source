@@ -150,6 +150,12 @@ class SharedPtr:
             selector_zero = _byte(selector_zero, "selector") == 0
         use_count = _dword(self.cb.use_count, "use count")
         weak_count = _dword(self.cb.weak_count, "weak count")
+        # A use count already at zero has no reference left to
+        # release: the decrement below wrapped it to 0xffffffff
+        # (a second release after the (1,1) fast path), leaving
+        # a dead control block spelling billions of owners.
+        if use_count == 0:
+            raise ValueError("shared_ptr use count already zero")
         if (use_count, weak_count) == (1, 1):
             trace.append("release: (1,1) fast path")
             self.cb.use_count = 0
