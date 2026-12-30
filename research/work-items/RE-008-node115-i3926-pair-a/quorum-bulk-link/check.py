@@ -8,7 +8,7 @@ import struct
 
 with contextlib.redirect_stdout(io.StringIO()) as log:
     grow = runpy.run_path(str(Path(__file__).parent.parent/'quorum-grow-link/check.py'))
-assert log.getvalue()==(Path(__file__).parent.parent/'quorum-grow-link/trace.log').read_text()
+assert log.getvalue()==(Path(__file__).parent.parent/'quorum-grow-link/trace.log').read_text(encoding="utf-8")
 wide = grow['wide']
 ctx, read, refs, elf = (wide[k] for k in ('ctx','read','refs','elf'))
 print('RE-008 #3926 node115 Linux x86-64',ctx['digest'])
