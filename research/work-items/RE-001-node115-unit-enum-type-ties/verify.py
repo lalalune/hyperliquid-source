@@ -209,11 +209,11 @@ def main():
         sys.exit("records.json differs from the recomputed one")
     for k, v in ties.items():
         for r in v:
-            print(k, r["expecting"], r["visit_u8"], "->", r["reader"], r["holder"], "|", "; ".join(r["elements"].values()))
+            print(k, r["expecting"], r["visit_u8"], "->", r["reader"], r["holder"], "|", "; ".join(r["elements"].values()), flush=True)
     for k in TYPES:
         mine = [r for r in rows if r["type"] == k]
         n = collections.Counter(r["basis"] for r in mine)
-        print(k, len(mine), "decoders,", sum(r["bytes"] for r in mine), "bytes:", "/".join(mine[0]["names"]), dict(n))
+        print(k, len(mine), "decoders,", sum(r["bytes"] for r in mine), "bytes:", "/".join(mine[0]["names"]), dict(n), flush=True)
 
 
 if __name__ == "__main__":
