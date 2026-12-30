@@ -152,14 +152,14 @@ tables = {int(r["start_va"],16):int(r["lsda_va"],16)
 a,b = tables[outer],tables[inner]
 check(elf[a:a+12] == bytes.fromhex("ffff010810083a0018440000"), a)
 check(elf[b:b+9] == bytes.fromhex("ff9b19011334057900"), b)
-print(hex(a),hex(b),prior["id"],len(local),len(data(vec)),diff)
+print(hex(a),hex(b),prior["id"],len(local),len(data(vec)),diff, flush=True)
 register(outer, "second", "collector allocation", [inner,slot,slot,0x63f0a50],
          dict(sites=sites,lsda=a))
 register(inner, name, "entry loop", [slot,vec,entry,0x63f0a50,0x64df4c0],
          dict(lsda=b,prior=prior["id"],entry_sha256=sha(one),control_diff=diff,local_length=len(local)))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
