@@ -100,7 +100,7 @@ def analyze(t):
         (SELECT, selector, bindings),
     ]:
         records[hex(addr)] = check(t, obj, fn, addr, roles, unwind(obj, fn, image, fdes[addr]))
-        print(hex(addr), records[hex(addr)]["raw_equal_bytes"], "raw of", len(fn[1]))
+        print(hex(addr), records[hex(addr)]["raw_equal_bytes"], "raw of", len(fn[1]), flush=True)
     assert frame["target_fde"] == records[hex(SELECT)]["frame"]["target_fde"]
     control = base.Obj(WORK / "control.o")
     larger, = [f for f in control.funcs if f[0] == "contains"]
@@ -157,7 +157,7 @@ def inventory(t, g):
     closure.HERE = HERE
     closure.emit("members.tsv", " ".join(header), rows, "--write" in sys.argv)
     summary["members_sha256"] = sha((HERE / "members.tsv").read_bytes())
-    print("after lookup", len(rows), Counter(r[3] for r in rows))
+    print("after lookup", len(rows), Counter(r[3] for r in rows), flush=True)
     return summary
 
 
