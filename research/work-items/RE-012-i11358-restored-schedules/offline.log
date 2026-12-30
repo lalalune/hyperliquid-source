@@ -1,0 +1,73 @@
+Linux x86-64 node #115. Python 3.12, Rust 1.95.0. Selected offline output.
+20,749 source blobs checked against bdf0209e0 before local edits.
+201 research inputs, private Cargo home, network namespace with loopback,
+three build jobs, incremental and test/dev debug disabled. Vendored
+librocksdb.a SHA-256 b70a82c21b7fe02e9b777c5b748b0cddc390a7f805b88d6da98b2f48a3e08750.
+Existing unused import, cfg and lifetime warnings remain.
+
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+5 sequences 38 checkpoints 1c1dd48082eaa585c28fa744d2e6d0c610f61f2f02109525558c0608b53c7a59
+
+Parent with the expanded deadline test and five new sequence tests
+  left: [Rejected(283), Applied, Rejected(137), Rejected(137), Rejected(285), Rejected(285), Rejected(285), Rejected(285)]
+ right: [Rejected(283), Applied, Rejected(340), Rejected(137), Rejected(285), Rejected(285), Rejected(340), Rejected(285)]
+Each of five sequences
+called `Result::unwrap()` on an `Err` value: "action 0: scheduleCancel is not implemented"
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 606 filtered out; finished in 0.05s
+
+Isolated source mutation. Drop all spot volume rows after import.
+    block_actions::tests::state_schedules::nonce_then_limit_then_volume_then_calendar
+    block_actions::tests::state_schedules::scale_both_markets_and_clear_only_an_existing_time
+    block_actions::tests::state_schedules::scheduled_orders_leave_in_the_first_due_bucket
+    block_actions::tests::state_schedules::the_tenth_trigger_can_precede_a_request_in_the_same_block
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 607 filtered out; finished in 0.09s
+
+Isolated source mutation. Visit only the first perpetual DEX.
+    block_actions::tests::state_schedules::one_unit_on_the_second_dex_reaches_the_threshold
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 607 filtered out; finished in 0.31s
+
+Isolated source mutation. Interchange scaled and raw fields on import.
+    block_actions::tests::state_schedules::nonce_then_limit_then_volume_then_calendar
+    block_actions::tests::state_schedules::scale_both_markets_and_clear_only_an_existing_time
+    block_actions::tests::state_schedules::scheduled_orders_leave_in_the_first_due_bucket
+    block_actions::tests::state_schedules::the_tenth_trigger_can_precede_a_request_in_the_same_block
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 607 filtered out; finished in 0.09s
+
+Final focused checks
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... ok
+test block_actions::tests::state_schedules::nonce_then_limit_then_volume_then_calendar ... ok
+test block_actions::tests::state_schedules::one_unit_on_the_second_dex_reaches_the_threshold ... ok
+test block_actions::tests::state_schedules::only_direct_requests_with_known_volumes_can_start ... ok
+test block_actions::tests::state_schedules::scale_both_markets_and_clear_only_an_existing_time ... ok
+test block_actions::tests::state_schedules::scheduled_orders_leave_in_the_first_due_bucket ... ok
+test block_actions::tests::state_schedules::the_tenth_trigger_can_precede_a_request_in_the_same_block ... ok
+test block_actions::tests::state_schedules::the_two_volume_lanes_survive_the_local_codec ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 606 filtered out; finished in 0.49s
+
+Standalone integrations
+     Running tests/abci_state_file.rs
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+     Running tests/block_actions.rs
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+     Running tests/checkpoint_spot_books_orders.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/state_file_cli_115.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/state_file_start.rs
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+
+Unmodified bdf0209e0, reproducer
+assertion failed: bytes.starts_with(&before)
+    block_actions::tests::state_clocks::only_the_canonical_classes_decode
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 606 filtered out; finished in 0.02s
+
+Standalone library
+assertion failed: bytes.starts_with(&before)
+    block_actions::tests::state_clocks::only_the_canonical_classes_decode
+test result: FAILED. 613 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.43s
+
+With the separate #56991 test at cb3fdb267
+test result: ok. 614 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.10s
+
+With #56991 cb3fdb267 and #67865 8df40fb5c
+test result: ok. 622 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.20s
