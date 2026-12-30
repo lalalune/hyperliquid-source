@@ -215,7 +215,7 @@ def check(doc, blob, node):
     require(sha(blob) == doc["bodies_sha256"], "bodies digest")
     require(doc["sources"] == {p: sha((HERE / p).read_bytes()) for p in SOURCES}, "source digests")
     pointers = node.pointers()
-    rows = re.findall(r"^    (\w+) (\d+),$", (HERE / "harness/myinner/src/request.rs").read_text(), re.M)
+    rows = re.findall(r"^    (\w+) (\d+),$", (HERE / "harness/myinner/src/request.rs").read_text(encoding="utf-8"), re.M)
     require([(f"InfoRequest::{name}", int(weight)) for name, weight in rows] == node.requests(pointers),
             "request names and weights")
     for table, start in ((REQUEST_JUMPS, 0x2DFC630), (ENCODED_JUMPS, 0x26B1890)):
@@ -313,8 +313,8 @@ def main():
     if args.generate:
         doc, bodies = generate(node, args.target_dir)
         (HERE / "bodies.bin").write_bytes(bodies)
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    doc = json.loads((HERE / "records.json").read_text())
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     bodies = (HERE / "bodies.bin").read_bytes()
     check(doc, bodies, node)
     if args.rebuild:
