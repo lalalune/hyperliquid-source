@@ -45,6 +45,8 @@ class Table(unittest.TestCase):
             listed[name] = digest
         files = {p.name for p in PACKET.iterdir() if p.is_file()} - {'MANIFEST.sha256'}
         self.assertEqual(set(listed), files)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-open-lead-rulings/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'facts.py', 'offline.log', 'rulings.tsv', 'skeptic-assets.md', 'skeptic-foundation.md', 'twins.tsv', 'verify.py'])
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
