@@ -17,6 +17,8 @@ from verify_packets import parse_manifest, resolved
 
 class TestBridgeI3917RelocationsRawEqual115(unittest.TestCase):
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3917-bridge-relocations-raw-equal/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'comparison.json', 'placed.bin', 'previous.json', 'rebuild.py'])
         manifest = PACKET / 'MANIFEST.sha256'
         rows = parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 5)
