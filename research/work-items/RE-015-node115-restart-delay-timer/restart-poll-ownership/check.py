@@ -106,7 +106,7 @@ for shard, starts in [
     ('dep-rust-alloc-01', [0x5ce86d0,0x5ce8da0]),
     ('dep-vendored-crates-01', [0x5cf2150,0x5cf2d30]),
 ]:
-    rows = json.loads(Path('research/byte-windows',shard+'.json').read_text())['windows']
+    rows = json.loads(Path('research/byte-windows',shard+'.json').read_text(encoding="utf-8"))['windows']
     for a in starts:
         row, = [r for r in rows if r['start']==a]
         src = row['source']
