@@ -1632,7 +1632,7 @@ def controls(image, cases, results):
 
 
 def ev_text(events):
-    return ";".join(",".join(str(x) if not isinstance(x, int) else f"{x:#x}" for x in e) for e in events) or "-"
+    return ";".join(",".join(str(x) if not (isinstance(x, int) and not isinstance(x, bool)) else f"{x:#x}" for x in e) for e in events) or "-"
 
 
 def generate(out):
