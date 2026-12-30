@@ -828,7 +828,7 @@ def check(name, ok, detail=""):
     if type(ok) is not bool:
         raise TypeError('check requires exact bool condition')
     print("%s: %s%s" % ("ok" if ok else "FAIL", name,
-                        (" (%s)" % detail) if detail != "" else ""))
+                        (" (%s)" % detail) if detail != "" else ""), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -1671,16 +1671,16 @@ def main():
                 if a < fhi and flo < b:
                     over.append((hex(a), hex(b)))
         check("no neighbour overlap", over == [], over[:3])
-        print("note: disjointness ranges checked %d" % len(ranges2))
+        print("note: disjointness ranges checked %d" % len(ranges2), flush=True)
         check("MANIFEST 16 entries", check_manifest(packet) == 16)
         check("MANIFEST hashes match", True)
     except ValueError as exc:
         check("identity reader", False, str(exc))
     if FAILURES:
-        print("verifier: FAILED (%s)" % ", ".join(FAILURES))
+        print("verifier: FAILED (%s)" % ", ".join(FAILURES), flush=True)
         sys.exit(1)
     print("verifier: all checks passed (5 excerpts, 382 bytes, 86 strict, "
-          "census 2 E8 sites, MANIFEST 16 entries)")
+          "census 2 E8 sites, MANIFEST 16 entries)", flush=True)
 
 
 if __name__ == "__main__":
