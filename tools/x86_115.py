@@ -274,6 +274,26 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x8F and pos == 1 and window[pos] & 31 in (8, 9, 10):
+        # XOP prefix: 8F is POP r/m64 in legacy mode, but a second
+        # byte whose low five bits name XOP map 8, 9 or 10 makes it
+        # an XOP prefix. Only VPCMOV (map 8, pp=00, W=0, L=0,
+        # opcode A2) is decoded here; the inverted R/X/B bits and
+        # W fold into rex like VEX, VEX.vvvv is the first source
+        # and imm8[7:4] names the mask register.
+        first, second = window[pos], window[pos + 1]
+        pos += 2
+        vex_w = second >> 7
+        vex_v = ~second >> 3 & 15
+        vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (~first & 0x80) >> 5 | (~first & 0x40) >> 5 | (~first & 0x20) >> 5
+        opcode = window[pos]
+        pos += 1
+        if first & 31 == 8 and not vex_l and not vex_w and vex_pp == 0 and opcode == 0xA2:
+            reg, rm = modrm(True)
+            return finish("vpcmov", ("x", reg), rm, 16, cc=vex_v,
+                          target=immediate(1) & 0xFF)
+        raise EvidenceError("undecodable XOP opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1788,6 +1808,14 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op == "vpcmov":
+            # Bitwise conditional move: imm8[7:4] names the mask
+            # register; result bits come from the second source
+            # where the mask has ones and from the first source
+            # (VEX.vvvv, in cc) where it has zeroes.
+            mask = self.xmm[row.target >> 4 & 15]
+            first, second = self.xmm[row.cc], self.vector(row.b)
+            self.xmm[row.a[1]] = (second & mask) | (first & ~mask & ((1 << 128) - 1))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
