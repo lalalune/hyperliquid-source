@@ -555,11 +555,11 @@ def demo():
     clock = FakeClock(1700000000000000)
     writer = FakeWriter()
     tracer = Tracer(clock, writer=writer)
-    print("write_header ->", tracer.write_header())
-    print("record:", writer.written[0].hex())
-    print("payload:", header_payload())
-    print("write_footer ->", tracer.write_footer())
-    print("record:", writer.written[1].hex())
+    print("write_header ->", tracer.write_header(), flush=True)
+    print("record:", writer.written[0].hex(), flush=True)
+    print("payload:", header_payload(), flush=True)
+    print("write_footer ->", tracer.write_footer(), flush=True)
+    print("record:", writer.written[1].hex(), flush=True)
 
 
 def main(argv=None):
@@ -569,7 +569,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.write_cases:
         n = write_cases(args.write_cases)
-        print(f"wrote {n} cases to {args.write_cases}")
+        print(f"wrote {n} cases to {args.write_cases}", flush=True)
         return 0
     if args.demo:
         demo()
