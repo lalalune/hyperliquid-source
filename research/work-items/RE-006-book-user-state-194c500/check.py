@@ -9,7 +9,7 @@ from paths import relative
 def check():
     image = links.BASE.WITNESS.Image()
     symbols, windows = inputs()
-    document = json.loads((HERE/'comparison.json').read_text())
+    document = json.loads((HERE/'comparison.json').read_text(encoding="utf-8"))
     data = (HERE/'placed.bin').read_bytes()
     print(document['target']['sha256'])
     assert links.digest(image.data) == document['target']['sha256']
