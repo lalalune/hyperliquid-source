@@ -372,6 +372,7 @@ class Machine:
         self.reg = [0] * 16
         self.xmm = [0, 0]
         self.flags = 0
+        self.af = 0  # tri-state: 0/1 defined, None undefined (poisoned)
         self.log = []
         self.cache = {}
         self.counts = None
@@ -443,10 +444,15 @@ class Machine:
             self.cache[va] = ins
         return ins
 
-    def setflags(self, result, size, carry):
+    def setflags(self, result, size, carry, af=None):
+        # af=None poisons AF: it is architecturally undefined after
+        # AND/OR/XOR/TEST (and shifts/mul), so it must not keep a
+        # stale/uninitialised value. Callers where AF is defined
+        # (add/adc/sub/sbb/cmp/inc/dec/neg) pass the bit-3 carry/borrow.
         bits = 8 * size
         mask = (1 << bits) - 1
         self.flags = (CF if carry else 0) | (ZF if result & mask == 0 else 0)
+        self.af = af
 
     # execution -------------------------------------------------------
     def push(self, v, size=8):
@@ -513,8 +519,10 @@ class Machine:
             elif op in ('inc', 'dec'):
                 s = ins.size
                 carry = self.flags & CF
-                r = self.get(ins.a, s, nxt) + (1 if op == 'inc' else -1)
-                self.setflags(r, s, bool(carry))
+                old_v = self.get(ins.a, s, nxt)
+                r = old_v + (1 if op == 'inc' else -1)
+                af = int((old_v & 0xF) == 0xF) if op == 'inc' else int((old_v & 0xF) == 0)
+                self.setflags(r, s, bool(carry), af)
                 self.put(ins.a, s, r, nxt)
             elif op == 'shift':
                 s = ins.size
@@ -533,6 +541,7 @@ class Machine:
                             r = v
                         cf = (r & 1) if name == 'rol' else (r >> (bits - 1)) & 1
                         self.flags = (self.flags & ZF) | (CF if cf else 0)
+                        self.af = None
                     elif name in ('rcl', 'rcr'):
                         period = bits + 1
                         m = n % period
@@ -543,6 +552,7 @@ class Machine:
                             ext = ((ext >> m) | (ext << (period - m))) & ((1 << period) - 1) if m else ext
                         r = ext & mask
                         self.flags = (self.flags & ZF) | (CF if ext >> bits else 0)
+                        self.af = None
                     else:
                         if name == 'shl':
                             r = (v << n) & mask
@@ -564,7 +574,7 @@ class Machine:
                 if op == 'not':
                     self.put(ins.a, s, ~v & mask, nxt)
                 elif op == 'neg':
-                    self.setflags(-v, s, v != 0)
+                    self.setflags(-v, s, v != 0, int((v & 0xF) != 0))
                     self.put(ins.a, s, -v & mask, nxt)
                 elif op in ('mul', 'imul'):
                     if s == 1:
@@ -619,19 +629,22 @@ class Machine:
                 x = self.get(ins.a, s, nxt)
                 y = self.get(ins.b, s, nxt)
                 if op in ('add', 'adc'):
-                    r = x + y + (1 if op == 'adc' and self.flags & CF else 0)
+                    cin = 1 if op == 'adc' and self.flags & CF else 0
+                    r = x + y + cin
                     carry = r > mask
+                    af = int((x & 0xF) + (y & 0xF) + cin > 0xF)
                 elif op in ('sub', 'cmp', 'sbb'):
                     borrow = 1 if op == 'sbb' and self.flags & CF else 0
                     r = x - y - borrow
                     carry = x < y + borrow
+                    af = int((x & 0xF) < (y & 0xF) + borrow)
                 elif op == 'xor':
-                    r, carry = x ^ y, False
+                    r, carry, af = x ^ y, False, None
                 elif op == 'or':
-                    r, carry = x | y, False
-                else:
-                    r, carry = x & y, False
-                self.setflags(r, s, carry)
+                    r, carry, af = x | y, False, None
+                else:  # and/test: AF undefined
+                    r, carry, af = x & y, False, None
+                self.setflags(r, s, carry, af)
                 if op not in ('cmp', 'test'):
                     self.put(ins.a, s, r, nxt)
             elif op in ('setb', 'setae', 'sete', 'setne', 'setbe', 'seta'):
