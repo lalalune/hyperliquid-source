@@ -21,15 +21,15 @@ def specialize(p):
     q.specialize(p)
     core = p / "vendor/serde_core-1.0.229/src/ser"
     trait = core / "mod.rs"
-    original = (PREV / "trait.rs").read_text()
-    extra = (HERE / "trait.rs").read_text()
-    text = q.tools.replace_once(trait.read_text(), original, original + "\n" + extra)
-    trait.write_text(text + "\n#[doc(hidden)] pub use self::impls::format_u8;\n")
+    original = (PREV / "trait.rs").read_text(encoding="utf-8")
+    extra = (HERE / "trait.rs").read_text(encoding="utf-8")
+    text = q.tools.replace_once(trait.read_text(encoding="utf-8"), original, original + "\n" + extra)
+    trait.write_text(text + "\n#[doc(hidden)] pub use self::impls::format_u8;\n", encoding="utf-8")
     functions = core / "impls.rs"
-    text = q.tools.replace_once(functions.read_text(), "fn format_u8(mut n:",
+    text = q.tools.replace_once(functions.read_text(encoding="utf-8"), "fn format_u8(mut n:",
                                 "#[doc(hidden)] pub fn format_u8(mut n:")
     ipv4 = "impl Serialize for net::Ipv4Addr {"
-    functions.write_text(q.tools.replace_once(text, ipv4, ipv4 + " #[inline]"))
+    functions.write_text(q.tools.replace_once(text, ipv4, ipv4 + " #[inline]"), encoding="utf-8")
     shutil.copyfile(HERE / "tagged.rs", p / "vendor/serde_json-1.0.154/src/tagged.rs")
 
 
@@ -38,15 +38,15 @@ def compile_node(p, libs, dest, *, ordinary=False, tests=False):
     source = dest / "src"
     shutil.copytree(p / "node/src", source)
     lib = source / "lib.rs"
-    lib.write_text(lib.read_text() + "\npub mod diag;\n")
-    code = (PREV / "query.rs").read_text() + "\n" + (HERE / "pairs.rs").read_text()
-    (source / "diag.rs").write_text(code)
+    lib.write_text(lib.read_text(encoding="utf-8") + "\npub mod diag;\n", encoding="utf-8")
+    code = (PREV / "query.rs").read_text(encoding="utf-8") + "\n" + (HERE / "pairs.rs").read_text(encoding="utf-8")
+    (source / "diag.rs").write_text(code, encoding="utf-8")
     if tests:
         shutil.copyfile(HERE / "check.rs", dest / "main.rs")
     else:
-        main = (p / "hl/src/main.rs").read_text()
+        main = (p / "hl/src/main.rs").read_text(encoding="utf-8")
         (dest / "main.rs").write_text(q.tools.replace_once(
-            main, "fn main() {", "fn main() {\n    node::diag::retain_pairs();"))
+            main, "fn main() {", "fn main() {\n    node::diag::retain_pairs();"), encoding="utf-8")
     args = [*libs, "-Cdebuginfo=line-tables-only", "-Cllvm-args=-threads=1"]
     opts = ["--cfg", "ordinary"] if ordinary else []
     subprocess.run([*args, *opts, "--crate-name=node", "--crate-type=rlib", "-Ccodegen-units=8",
