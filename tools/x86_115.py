@@ -170,6 +170,33 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def lane_values(value, size):
+    mask = (1 << (8 * size)) - 1
+    return [(value >> (8 * size * i)) & mask for i in range(16 // size)]
+
+
+def pack_lanes(values, size):
+    mask = (1 << (8 * size)) - 1
+    return sum((v & mask) << (8 * size * i) for i, v in enumerate(values))
+
+
+def signed_lane(value, size):
+    bits = 8 * size
+    return value - (1 << bits) if value >> (bits - 1) & 1 else value
+
+
+def fp_lane_value(bits, size):
+    if size == 4:
+        return struct.unpack("<f", struct.pack("<I", bits & 0xFFFFFFFF))[0]
+    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+
+
+def fp_lane_bits(value, size):
+    if size == 4:
+        return struct.unpack("<I", struct.pack("<f", value))[0]
+    return struct.unpack("<Q", struct.pack("<d", value))[0]
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +301,38 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the 128-bit,
+        # unmasked, non-broadcast forms with registers below xmm16
+        # are decoded; LL != 0, an opmask, broadcast, or a register
+        # at or above xmm16 (the inverted R' and V' bits) stays
+        # undecodable, like VEX.L=1 in the VEX decoder. Bits 3:2 of
+        # the first payload byte are the FP16 extension selector
+        # (01b) and must be 00b for ordinary EVEX forms.
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        evex_ext = p0 >> 2 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        if p2 >> 5 & 3 or p2 & 7 or p2 >> 4 & 1 or p2 >> 7 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if evex_ext == 0 and vex_map == 1 and vex_pp in (0, 1) and opcode == 0xC2:
+            reg, rm = modrm(True)
+            if reg > 7:
+                raise EvidenceError("mask register above k7 at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish("vevexvcmpp", ("k", reg), rm, 16, cc=vex_v,
+                          target=value | (vex_pp & 1) << 8)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1850,24 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vevexvcmpp":
+            if not hasattr(self, "kregs"):
+                self.kregs = [0] * 8
+            size = 8 if row.target >> 8 else 4
+            first = lane_values(self.xmm[row.cc], size)
+            second = lane_values(self.vector(row.b), size)
+            result = 0
+            lanes = 1 if False else 16 // size
+            for i in range(lanes):
+                a = fp_lane_value(first[i], size)
+                b = fp_lane_value(second[i], size)
+                unord = a != a or b != b
+                hit = (a == b, a < b, a <= b, unord,
+                       a != b, not a < b, not a <= b, not unord,
+                       a == b or unord, not a >= b, not a > b, False,
+                       a != b and not unord, a >= b, a > b, True)[row.target & 15]
+                result |= hit << i
+            self.kregs[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
