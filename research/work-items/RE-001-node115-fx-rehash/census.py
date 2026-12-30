@@ -55,10 +55,10 @@ def rebuild(hb=None, fx="2.1.0"):
             subprocess.run([*RUST.split(), "--crate-name", crate, name + "/src/lib.rs",
                             "-o", lib], cwd=tmp, check=True)
             externs.extend(["--extern", crate + "=" + lib])
-        source = (HERE / "probe.rs").read_text()
+        source = (HERE / "probe.rs").read_text(encoding="utf-8")
         if hb:
             source = source.replace("std::collections::HashMap", "hashbrown::HashMap")
-        (Path(tmp) / "probe.rs").write_text(source)
+        (Path(tmp) / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run([*RUST.split(), *externs, "--emit=obj", "probe.rs",
                         "-o", "probe.o"], cwd=tmp, check=True)
         with (Path(tmp) / "probe.o").open("rb") as stream:
@@ -194,17 +194,17 @@ def register():
     from register_census_delta import register as add
     add(HERE.resolve())
     path = Path("research/byte-windows.json")
-    reg = json.loads(path.read_text())
+    reg = json.loads(path.read_text(encoding="utf-8"))
     shard = Path("research/byte-windows/dep-rust-std.json")
     require(str(shard) in reg["shards"], "missing shard")
-    doc = json.loads(shard.read_text())
+    doc = json.loads(shard.read_text(encoding="utf-8"))
     rows = reg["windows"][-len(CASES):]
     require([w["id"] for w in rows] == [WINDOW_PREFIX + format(a, "x") for a, *_ in CASES],
             "unexpected delta")
     doc["windows"].extend(rows)
     del reg["windows"][-len(CASES):]
     for file, payload in [(shard, doc), (path, reg)]:
-        file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+        file.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
