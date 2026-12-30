@@ -27,6 +27,8 @@ class ForceIncreaseEpoch(unittest.TestCase):
             names.add(name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(names, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-force-increase-epoch/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'cases.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/jem.rs', 'harness/src/l1_map.rs', 'harness/src/main.rs', 'harness/src/sign.rs', 'harness/src/snapshots.rs', 'offline.log', 'records.json', 'verify.py'])
 
     def test_window(self):
         window = next(w for w in json.loads(SHARD.read_text())['windows'] if w['start'] == 0x36c93c0)
