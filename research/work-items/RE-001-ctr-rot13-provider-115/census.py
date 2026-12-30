@@ -189,7 +189,7 @@ def main() -> None:
         es, ee = enclosing(int(s, 16))
         assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
     (HERE / "frames.txt").write_text(
-        "\n".join("\t".join(r) for r in frame_rows) + "\n")
+        "\n".join("\t".join(r) for r in frame_rows) + "\n", encoding="utf-8")
 
     # Vtable slots + typeinfos from .rela.dyn.
     relocs = rela_dyn(data)
@@ -248,7 +248,7 @@ def main() -> None:
             s, e = enclosing(site)
             rows.append(f"{site:#x}\t{target:#x}\t{s:#x}..{e:#x}\t"
                         f"{notes.get(site, '')}")
-    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     lit_rows = [
         "address\tbytes\tmeaning",
@@ -270,7 +270,7 @@ def main() -> None:
         "0x968090\tCannot add keys to CTREncryptionProvider\t"
         "kNotSupported message in small host 0x5ffabd0 (cited)",
     ]
-    (HERE / "literals.tsv").write_text("\n".join(lit_rows) + "\n")
+    (HERE / "literals.tsv").write_text("\n".join(lit_rows) + "\n", encoding="utf-8")
 
     map_rows = ["map\tkey\tkey_literal\tinsert_site\tatexit_site\t"
                 "pack_record+0xa8\tflags_record+0xb0\tentries"]
@@ -280,7 +280,7 @@ def main() -> None:
         map_rows.append(
             f"{addr:#x}\t{key}\t{lit:#x}\t{insert:#x}\t{atexit:#x}\t"
             f"{PACK:#x}\t{FLAGS:#x}\t1")
-    (HERE / "maps.tsv").write_text("\n".join(map_rows) + "\n")
+    (HERE / "maps.tsv").write_text("\n".join(map_rows) + "\n", encoding="utf-8")
 
     vt_rows = [
         "vtable\ttypeinfo\ttypeinfo_name\tnote",
@@ -294,7 +294,7 @@ def main() -> None:
         "0x64cfea0\t0x64cf770\t*N7rocksdb12_GLOBAL__N_116ROT13BlockCipherE\t"
         "ROT13 cipher, pinned by #4389; cited only",
     ]
-    (HERE / "vtables.tsv").write_text("\n".join(vt_rows) + "\n")
+    (HERE / "vtables.tsv").write_text("\n".join(vt_rows) + "\n", encoding="utf-8")
 
     print("wrote callers.tsv, literals.tsv, maps.tsv, vtables.tsv, frames.txt")
 
