@@ -6,6 +6,26 @@ import hashlib
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -51,8 +71,8 @@ def _section_record(text):
     # offset no ELF section can spell.
     if type(text) is not dict \
             or any(type(k) is not str for k in text) \
-            or any(type(text.get(k)) is not int
-                   or not 0 <= text.get(k) <= (1 << 64) - 1
+            or any(type(_get_strict(text, k)) is not int
+                   or not 0 <= _get_strict(text, k) <= (1 << 64) - 1
                    for k in ('address', 'offset', 'size')):
         raise ValueError(
             'section record requires exact dict with int '
@@ -129,7 +149,7 @@ def verify_records(data, rows):
             raise EvidenceError(f'bad router index/tag at row {index}')
         if int(row['handler_va'], 16) != va:
             raise EvidenceError(f'handler differs from router arm {index}')
-        fde = fde_by_start.get(va)
+        fde = _get_strict(fde_by_start, va)
         if fde is None or int(row['fde_end'], 16) != fde['end']:
             raise EvidenceError(f'FDE end differs for handler {va:#x}')
 
