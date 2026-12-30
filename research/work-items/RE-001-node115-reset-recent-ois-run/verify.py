@@ -249,16 +249,16 @@ def main():
             bodies.write_bytes(data)
         require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
     stored = json.loads(document.read_text())['records']
-    print(json.dumps(measure(image, stored, bodies.read_bytes())))
+    print(json.dumps(measure(image, stored, bodies.read_bytes())), flush=True)
     sites = callers(image)
     require(sorted(sites) == sorted(CALLS), 'callers')
     require(all(name_loads(image)), 'guard name loads')
-    print('direct calls', ', '.join(f'{s:#x}' for s in sites), '; each caller loads', NAME.decode(), 'from', hex(NAME_AT))
+    print('direct calls', ', '.join(f'{s:#x}' for s in sites), '; each caller loads', NAME.decode(), 'from', hex(NAME_AT), flush=True)
     for name, value in data_objects(image).items():
-        print(name, value)
+        print(name, value, flush=True)
     if args.write:
         register(image, stored)
-        print('registered', len(stored))
+        print('registered', len(stored), flush=True)
 
 
 if __name__ == '__main__':
