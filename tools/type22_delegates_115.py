@@ -24,6 +24,28 @@ Pinned semantics
   "Option not changeable: " (literal 0x4341c2).
 """
 from __future__ import annotations
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -134,7 +156,7 @@ def string_compare(a, b):
     It compares the shorter byte span, then accepts only when b fits in a.
     Text inputs denote their UTF-8 bytes; bytes inputs preserve arbitrary data.
     """
-    return _bytes_like(a, "a").startswith(_bytes_like(b, "b"))
+    return _startswith_strict(_bytes_like(a, "a"), _bytes_like(b, "b"))
 
 
 def slot12_emit(rcx_arg, obj_id, delimiter, nested_options, config_plus28):
