@@ -149,12 +149,12 @@ for name,s,caller,success,disp,sites in [
     a = tables[s]
     check(elf[a:a+16]==bytes.fromhex("ffff010c004400004405600049320000" if name=="first"
                                       else "ffff010c00480000480564004d320000"),a)
-    print(name,hex(s),hex(a),w["id"],[hex(pc) for pc,d in direct])
+    print(name,hex(s),hex(a),w["id"],[hex(pc) for pc,d in direct], flush=True)
     register(s,name,"boxed error or payload",[slot,success,io,slot,slot,0x63f0a50],
              dict(caller=caller,disp=disp,lsda=a,sites=sites,direct=direct,prior=[w["id"],prior["id"]]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
