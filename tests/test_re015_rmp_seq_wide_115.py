@@ -131,6 +131,8 @@ class Discovery(unittest.TestCase):
     def test_first_packet_set_is_untouched(self):
         self.assertEqual(len(MERGED), 54)
         self.assertEqual(set(MERGED), set(seq.BODIES))
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-rmp-seq-wide-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.tsv', 'cases-sample.tsv', 'controls.tsv', 'coverage.tsv', 'measure.json', 'scan.tsv', 'summary.json', 'uint-cases-sample.tsv', 'undetected-sites.tsv'])
         self.assertFalse(set(WIDE) & set(MERGED))
 
     def test_every_scan_member_is_classified_once(self):
