@@ -133,7 +133,7 @@ def verify(rustc,output,*,live_195=False):
               '89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31'}
     if rustc.is_relative_to(native.ROOT/'artifacts') or hashlib.sha256(rustc.read_bytes()).hexdigest() in captured:
         raise ValueError('Captured artifact cannot be a compiler')
-    version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True).stdout
+    version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True, encoding="utf-8").stdout
     release = '1.95.0' if live_195 else '1.94.1'
     if not version.startswith(f'rustc {release} '):raise ValueError(f'Direct Rust {release} required')
     inputs, scalar = measured_inputs()
