@@ -26,6 +26,7 @@ class SourcePositions(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in listed}, files - {'MANIFEST.sha256'})
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'harness/lock/driver.rs', 'harness/lock/lib.rs', 'layout.py', 'locations.tsv', 'offline.log', 'records.json', 'verify.py'])
 
     def test_the_positions_are_those_the_closure_lists(self):
         closure = {r['address']: r for r in rows(ITEMS / 'RE-012-i3911-transport-identity-closure/locations.tsv')}
