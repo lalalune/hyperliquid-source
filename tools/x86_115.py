@@ -579,6 +579,16 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xA7 and window[pos] in (0xC8, 0xD0, 0xD8, 0xE0, 0xE8):
+            # XCRYPT-ECB/CBC/CTR/CFB/OFB (VIA PadLock, F3 0F A7
+            # C8/D0/D8/E0/E8): AES block modes over DS:SI -> ES:DI
+            # with the key/control block at BX. The F3 prefix is
+            # conventional; the plain form decodes the same.
+            mode = {0xC8: "xcrypt-ecb", 0xD0: "xcrypt-cbc",
+                    0xD8: "xcrypt-ctr", 0xE0: "xcrypt-cfb",
+                    0xE8: "xcrypt-ofb"}[window[pos]]
+            pos += 1
+            return finish(mode, w=8)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1260,6 +1270,10 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op.startswith("xcrypt-"):
+            # PadLock AES state is not modeled, so refuse instead
+            # of inventing ciphertext.
+            raise Halt("unmodeled %s at %#x" % (op, row.va))
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
         elif op == "cbw":
