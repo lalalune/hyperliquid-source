@@ -110,7 +110,7 @@ def check():
     records, blob = [], b''
     for i, (va, ty, size) in enumerate(CASES):
         frame = fs.range_of(va)
-        line, = [s.split('\t') for s in ledger.read_text().splitlines() if s.startswith(hex(va)+'\t')]
+        line, = [s.split('\t') for s in ledger.read_text(encoding="utf-8").splitlines() if s.startswith(hex(va)+'\t')]
         assert not line[-1] and frame['start'] == va and frame['end'] == va+size == int(line[1], 16)
         a = rows['extract']('a', ty)
         assert a == rows['extract']('b', ty)
