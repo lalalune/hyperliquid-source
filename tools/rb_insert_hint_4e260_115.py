@@ -171,6 +171,22 @@ def _tree_nodes(tree):
                      getattr(node, "right", _MISSING)):
             if not _is_null_qword(link):
                 stack.append((link, node))
+    # The descent only finds a key when in-order keys strictly
+    # increase (unique insert): a larger key parked in a left
+    # subtree, or a duplicate key, made the search report a
+    # present key absent instead of refusing the malformed tree.
+    ordered = []
+    pending = []
+    node = tree.root if not _is_null_qword(tree.root) else None
+    while pending or node is not None:
+        while node is not None:
+            pending.append(node)
+            node = None if _is_null_qword(node.left) else node.left
+        node = pending.pop()
+        ordered.append(_node_key(node))
+        node = None if _is_null_qword(node.right) else node.right
+    if any(a >= b for a, b in zip(ordered, ordered[1:])):
+        raise ValueError("tree keys are not in strict BST order")
     return nodes
 
 
