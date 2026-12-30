@@ -643,6 +643,14 @@ def roundup(x, y):
 
 def truncate_to_page(page_size, s):
     """TruncateToPageBoundary: s - (s & (page_size - 1))."""
+    # The mask form is only a page truncation when page_size
+    # is a positive power of two and s is a non-negative
+    # size: page_size 3 returned 8 for s=10 (not a multiple
+    # of 3), page_size 0 returned 0 for any s, and a
+    # negative s truncated below zero.
+    if type(page_size) is not int or type(s) is not int \
+            or page_size <= 0 or page_size & (page_size - 1) or s < 0:
+        raise ValueError('truncate_to_page requires a power-of-two page size and a non-negative size')
     return s - (s & (page_size - 1))
 
 
