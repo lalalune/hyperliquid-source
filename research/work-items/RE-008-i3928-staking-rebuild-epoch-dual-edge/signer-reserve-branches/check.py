@@ -8,7 +8,7 @@ import struct
 prior = Path(__file__).resolve().parent.parent / 'signer-payload-writers'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     w = runpy.run_path(str(prior/'check.py'))
-assert log.getvalue() == (prior/'offline.log').read_text()
+assert log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8")
 v, node, std, env = (w[k] for k in ('v','node','obj','env'))
 print('RE-008 #3928 #115', v['old']['DIGEST'], 'std', v['sha'](std.stream.getvalue()))
 alloc = env['member']('alloc')
