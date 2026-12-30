@@ -759,16 +759,16 @@ def main(argv):
             'work-items' / 'RE-015-node115-pair-destroy-helpers'
         committed = json.loads((packet / 'records.json').read_text())
         report = analyze(data)
-        print(json.dumps({'matches': report == committed}))
+        print(json.dumps({'matches': report == committed}), flush=True)
         return 0 if report == committed else 1
     if args.output:
         generate(args.binary, args.output)
-        print(json.dumps({'generated': True}))
+        print(json.dumps({'generated': True}), flush=True)
         return 0
     report = analyze(data)
     print(json.dumps({'matches': True,
                       'instructions':
-                      report['shapes'][0]['instructions']}))
+                      report['shapes'][0]['instructions']}), flush=True)
     return 0
 
 
