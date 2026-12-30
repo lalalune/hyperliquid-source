@@ -20,7 +20,7 @@ if not __debug__:
 baseline = Path("research/work-items/RE-002-i3929-elf-tracing-metadata")
 with redirect_stdout(StringIO()) as log:
     old = run_path(str(baseline / "check.py"))
-assert log.getvalue() == (baseline / "offline.log").read_text()
+assert log.getvalue() == (baseline / "offline.log").read_text(encoding="utf-8")
 print("node #115", old["SHA"])
 read, inside, ends = old["read"], old["inside"], old["ends"]
 results, ptr, matched = old["results"], old["ptr"], old["matched"]
