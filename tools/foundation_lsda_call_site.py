@@ -23,6 +23,27 @@ import os
 import re
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET = os.path.join('artifacts', 'node', '115', 'hl-node')
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -278,7 +299,7 @@ def parse_sections(data):
     for section in sections:
         if section['name_off'] >= len(table):
             raise ValueError('section name past name table')
-        zero = table.find(NUL, section['name_off'])
+        zero = _search_strict(table, 'find', NUL, section['name_off'])
         if zero < 0:
             raise ValueError('unterminated section name')
         raw_name = table[section['name_off']:zero]
@@ -312,7 +333,7 @@ def parse_cie(blob, pos, base_va, record_end=None):
     pos += 1
     if version not in (1, 3, 4):
         raise ValueError('unsupported CIE version %d' % version)
-    zero = blob.find(NUL, pos, record_end)
+    zero = _search_strict(blob, 'find', NUL, pos, record_end)
     if zero < 0:
         raise ValueError('unterminated CIE augmentation')
     raw_augmentation = blob[pos:zero]
