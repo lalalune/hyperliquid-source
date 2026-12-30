@@ -175,7 +175,7 @@ def main(argv=None):
         reader = JsonLineReader(child.stdout)
 
         def send(value):
-            child.stdin.write((json.dumps(value) + '\n').encode())
+            child.stdin.write((json.dumps(value, sort_keys=True) + '\n').encode())
             child.stdin.flush()
 
         def receive(request_id, timeout=60):
@@ -209,17 +209,17 @@ def main(argv=None):
                 send({'jsonrpc':'2.0','id':4,'method':'tools/call','params':{
                     'name':'procedure_pseudo_code','arguments':{'procedure':f'file-offset:{entry_offset:#x}'}}})
                 native = receive(4, timeout=420)
-                (work / 'visor-native-call.json').write_text(json.dumps(native, indent=2) + '\n', encoding='utf-8', newline='\n')
+                (work / 'visor-native-call.json').write_text(json.dumps(native, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
                 record = validate_native_record(
                     extract_tool_result(
                         native, 'procedure_pseudo_code',
                         'Native smoke failed; inspect work/rea-smoke/visor-native-call.json'),
                     target_info['sha256'])
-                (work / 'visor-native-evidence.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8', newline='\n')
+                (work / 'visor-native-evidence.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
                 report['entry_file_offset'] = hex(entry_offset)
                 report['native_evidence_id'] = record['evidence_id']
                 report['native_profile'] = 'native-smoke (reduced analysis)'
-            (work / 'mcp-handshake.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8', newline='\n')
+            (work / 'mcp-handshake.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
             print(f"REA {expected} stdio MCP handshake passed; Ghidra {ghidra['availability']['status']}.")
         finally:
             cleanup_error = None
