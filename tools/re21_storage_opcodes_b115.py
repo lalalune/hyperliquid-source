@@ -297,6 +297,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f2e, 0x0f2f):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -917,6 +919,32 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f2e, 0x0f2f):  # ucomiss/ucomisd/comiss/comisd: ZF/PF/CF like an unsigned compare
+            if f["rep"] or f["f2"]:
+                fail(f"unsupported {op:#x} form at {va:#x}")
+            rm = f["rm"]
+            a = self.xmm[f["reg"]]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                b = self.load(self.ea(rm, f, va), 8 if f["p66"] else 4)
+            if f["p66"]:
+                x = struct.unpack("<d", struct.pack("<Q", a & 0xFFFFFFFFFFFFFFFF))[0]
+                y = struct.unpack("<d", struct.pack("<Q", b & 0xFFFFFFFFFFFFFFFF))[0]
+            else:
+                x = struct.unpack("<f", struct.pack("<I", a & 0xFFFFFFFF))[0]
+                y = struct.unpack("<f", struct.pack("<I", b & 0xFFFFFFFF))[0]
+            self.sf = False
+            if x != x or y != y:
+                self.zf = self.pf = self.cf = True
+            elif x > y:
+                self.zf = self.pf = self.cf = False
+            elif x < y:
+                self.zf = self.pf = False
+                self.cf = True
+            else:
+                self.zf = True
+                self.pf = self.cf = False
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
