@@ -102,6 +102,12 @@ def read_at(data, section, va, size):
             type(value) is not int or not 0 <= value < 1 << 64
             for value in (address, section_size, section_offset)):
         raise ValueError('read_at requires exact section name/address/size/offset')
+    # Each field fits a qword on its own, but a section based
+    # near 2**64 with a size carrying it past the top wraps
+    # in the ELF64 address space; Python's unbounded sum let
+    # read_at certify file bytes at VAs no qword can spell.
+    if address + section_size > 1 << 64:
+        raise ValueError('read_at section span wraps the u64 address space')
     require(address <= va and va + size <= address + section_size,
             f'{va:#x}: span is outside {name}')
     offset = section_offset + va - address
