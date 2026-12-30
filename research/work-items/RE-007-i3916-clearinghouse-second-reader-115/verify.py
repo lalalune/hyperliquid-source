@@ -11,6 +11,15 @@ import sys
 HERE=Path(__file__).resolve().parent
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def load(name,packet):
     spec=importlib.util.spec_from_file_location(name,HERE.parent/packet/"verify.py")
     module=importlib.util.module_from_spec(spec)
@@ -310,7 +319,7 @@ def sample(image,patches=None,keys=rt.KEYS,fill=rt.POISON):
 
 def controls(image):
     """The mutations of clearinghouse-defaults that lie in the first reader, made at the same offset in the second."""
-    first={row["at"]:row for row in json.loads((cd.HERE/"records.json").read_text())["mutations"]}
+    first={row["at"]:row for row in json.loads((cd.HERE/"records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)["mutations"]}
     before=sample(image)
     require(not any(v.startswith("stopped") for v in before),"sample runs")
     require(sample(image,keys=rt.OTHER_KEYS)==before,"other hasher keys")
