@@ -64,6 +64,7 @@ def main(argv):
         for k in again:
             need("error" in again[k] or again[k] == raw[k], f"{k}: new records differ")
         print("same records for", len(again), "harnesses")
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'harnesses.json', 'records.json', 'report.py', 'results.json', 'sweep.py', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split("  ", 1)
         need(hashlib.sha256((HERE / name).read_bytes()).hexdigest() == digest, name)
