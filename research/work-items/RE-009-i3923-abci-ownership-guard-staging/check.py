@@ -130,7 +130,7 @@ def main():
  argv=sys.argv;sys.argv=[str(prior/'check.py')]
  try: mod.main()
  finally: sys.argv=argv
- bindings=json.loads((prior/'observations.json').read_text())['fields']
+ bindings=json.loads((prior/'observations.json').read_text(encoding="utf-8"))['fields']
  joins=[]
  for k,row in enumerate(ROWS):
   src,slot,dst,*sites=row
@@ -153,8 +153,8 @@ def main():
  raw=''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}\n' for i in ins if i.address in evidence)
  report=dict(target_sha256=SHA,capstone=cs.__version__,fde={k:hex(f[k]) for k in ['start','end','fde']},body_sha256=hashlib.sha256(body).hexdigest(),decoded_instructions=len(ins),joins=joins,normal_calls=calls,corruption_controls=rejected,boundary_controls=4,raw_sha256=hashlib.sha256(raw.encode()).hexdigest(),dependencies={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [ROOT/'tools/fde_extents.py',prior/'check.py',prior/'observations.json',prior/'instructions.tsv']})
  if '--record' in sys.argv:
-  (HERE/'observations.json').write_text(json.dumps(report,indent=2)+'\n');(HERE/'instructions.tsv').write_text(raw)
+  (HERE/'observations.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8");(HERE/'instructions.tsv').write_text(raw, encoding="utf-8")
  else:
-  need(json.loads(json.dumps(report))==json.loads((HERE/'observations.json').read_text()),'observations drift');need(raw==(HERE/'instructions.tsv').read_text(),'instruction drift')
+  need(json.loads(json.dumps(report))==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'observations drift');need(raw==(HERE/'instructions.tsv').read_text(encoding="utf-8"),'instruction drift')
  print(json.dumps(dict(status='PASS',early_guard_bytes=96,late_neighbor_bytes=48,normal_calls=len(calls),corruption_controls=rejected,boundary_controls=4)))
 if __name__=='__main__': main()
