@@ -368,7 +368,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     keys = result['matchers']['string']['keys']
-    print(f"pins={result['pins']} keys={sorted(keys)} max_key_length={MAX_KEY_LENGTH}")
+    print(f"pins={result['pins']} keys={sorted(keys)} max_key_length={MAX_KEY_LENGTH}", flush=True)
     return 0
 
 
