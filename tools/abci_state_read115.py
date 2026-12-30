@@ -806,7 +806,7 @@ def normalize_pair(data, rows):
     first, second = 0x3f22186, 0x3007996
     a = bytearray(read_va(data, rows, first, length, True))
     b = bytearray(read_va(data, rows, second, length, True))
-    raw_differences = [i for i, (left, right) in enumerate(zip(a, b)) if left != right]
+    raw_differences = [i for i, (left, right) in enumerate(zip(a, b, strict=True)) if left != right]
     masks = []
     for instr_off, opcode, target in ((0x2a, b'\xe8', 0x3d90a50),
                                        (0x4d, b'\xff\x15', 0x64df4a0),
