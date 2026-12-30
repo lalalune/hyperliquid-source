@@ -13,7 +13,7 @@ with contextlib.redirect_stdout(log):
     base = runpy.run_path(str(prev/"check.py"))
 p, check, b, w, builds, objects, native, prior, slot, digest = (
     base[k] for k in "p check b w builds objects native prior slot digest".split())
-check(log.getvalue() == (prev/"offline.log").read_text(), "lookup replay")
+check(log.getvalue() == (prev/"offline.log").read_text(encoding="utf-8"), "lookup replay")
 print(p["pin"], digest(log.getvalue().encode()))
 init, start, args, grow = 0x5ca55c0, 0x5c99970, 0x5c9a530, 0x5c8b150
 string, line, os_string, pair = seq = [0x5c73870, 0x5c73900, 0x5c73990, 0x5c73a20]
