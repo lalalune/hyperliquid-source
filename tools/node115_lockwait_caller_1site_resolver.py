@@ -2,6 +2,56 @@ import bisect
 import glob
 import hashlib
 import json
+
+def _strict_json_unique_object(pairs):
+    """Refuse duplicate object keys (plain json.loads silently
+    keeps only the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse NaN/Infinity/-Infinity, which are not valid JSON
+    but plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (e.g. 1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite numbers,
+    so corrupted or hand-edited evidence cannot pass a check its
+    bytes should fail. Hook errors are re-raised as
+    json.JSONDecodeError so existing except clauses keep working;
+    normal documents parse identically to plain json.loads."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
+
+
+def _strict_json_load(fp):
+    """_strict_json_loads for a file object (json.load analogue)."""
+    return _strict_json_loads(fp.read())
+
 import os
 import re
 import struct
@@ -392,7 +442,7 @@ def main():
           hashlib.sha256(node).hexdigest() ==
           "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 
-    rec = json.loads(read(os.path.join(PACKET, "records.json")).decode())
+    rec = _strict_json_loads(read(os.path.join(PACKET, "records.json")).decode())
     check("records base", rec["base"] ==
           "05bc2de303c05525b71e7e257426e741bc66a390", str(rec.get("base")))
 
@@ -1355,7 +1405,7 @@ def main():
     if cache_path:
         try:
             with open(cache_path) as f:
-                cache = json.load(f)
+                cache = _strict_json_load(f)
             if cache.get("fingerprint") == fp:
                 priors = [tuple(x) for x in cache["priors"]]
                 pskipped = cache["pskipped"]
@@ -1366,7 +1416,7 @@ def main():
         for d in cand:
             try:
                 with open(d) as f:
-                    collect_ranges(json.load(f), priors, pskipped)
+                    collect_ranges(_strict_json_load(f), priors, pskipped)
             except Exception:
                 pass
         if cache_path:
@@ -1415,7 +1465,7 @@ def main():
             same_window = False
             try:
                 with open(os.path.join(d, "records.json")) as f:
-                    r2 = json.load(f)
+                    r2 = _strict_json_load(f)
                 ranges2 = []
                 collect_ranges(r2, ranges2, [])
                 if (START, END) in ranges2:
