@@ -133,12 +133,12 @@ def main():
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, 'replay')
     row, = doc['records']
-    print('node115', doc['target_sha256'], 'two links', doc['text_sha256'])
-    print('0x38d40a9 -> 0x3918580', hex(doc['caller']['site']), '->', hex(row['linked']))
-    print(row['comparison']['raw_equal_bytes'], 'raw of 140, 132 outside fields')
-    print('two PLT32 +49/+70 -> 0x38f9750', hex(doc['drop']['linked']))
-    print('control', hex(doc['control']['start']), '144 bytes')
-    print('per link rejected 140 byte changes, two redirects, two missing fields and four extents')
+    print('node115', doc['target_sha256'], 'two links', doc['text_sha256'], flush=True)
+    print('0x38d40a9 -> 0x3918580', hex(doc['caller']['site']), '->', hex(row['linked']), flush=True)
+    print(row['comparison']['raw_equal_bytes'], 'raw of 140, 132 outside fields', flush=True)
+    print('two PLT32 +49/+70 -> 0x38f9750', hex(doc['drop']['linked']), flush=True)
+    print('control', hex(doc['control']['start']), '144 bytes', flush=True)
+    print('per link rejected 140 byte changes, two redirects, two missing fields and four extents', flush=True)
 
 
 if __name__ == '__main__':
