@@ -58,7 +58,16 @@ def measure(row):
     if source.get('encoding') == 'hex':
         data = bytes.fromhex(data.decode('ascii'))
     begin = source.get('offset', 0)
-    body = data[begin:begin + source.get('length', row['end'] - row['start'])]
+    length = source.get('length', row['end'] - row['start'])
+    # The slice is the stored body: a negative offset/length
+    # wraps Python slicing to a different (often empty) span
+    # and an overlong length truncates at EOF, so either was
+    # authenticated against body_sha256 as if it were the
+    # recorded body. Bool spellings aliased 0/1 the same way.
+    if (type(begin) is not int or type(length) is not int
+            or begin < 0 or length < 0 or begin + length > len(data)):
+        raise ValueError(f"{row['id']}: source slice outside its file")
+    body = data[begin:begin + length]
     if digest(body) != source['body_sha256']:
         raise ValueError(f"{row['id']}: source bytes differ")
     fields = []
