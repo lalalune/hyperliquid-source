@@ -50,5 +50,5 @@ for pk in sys.argv[1:]:
             n += 1
             L = harness_lines(pk, f)
             ok = len(L) >= l and len(L[l - 1]) >= c and L[l - 1][c - 1] != ' '
-            if not ok: bad += 1; print(pk.split('/')[-1], hex(w['start']), 'MISSING', '%s:%d:%d' % (f, l, c))
-    print(pk.split('/')[-1], 'first-party locations', n, 'without harness code', bad)
+            if not ok: bad += 1; print(pk.split('/')[-1], hex(w['start']), 'MISSING', '%s:%d:%d' % (f, l, c), flush=True)
+    print(pk.split('/')[-1], 'first-party locations', n, 'without harness code', bad, flush=True)
