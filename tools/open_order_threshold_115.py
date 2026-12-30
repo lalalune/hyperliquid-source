@@ -1824,7 +1824,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     data = (ROOT / BINARY).read_bytes()
     measure, evidence = generate(data, args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
