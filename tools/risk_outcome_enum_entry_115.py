@@ -31,6 +31,30 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -721,7 +745,7 @@ def render(result):
     files['instructions.tsv'] = tsv(('entry', 'va', 'length', 'bytes', 'op', 'target'), insn_rows)
     files['callee-roles.tsv'] = tsv(('entry', 'kind', 'address', 'role'), role_rows)
     files['jump-tables.tsv'] = tsv(('table', 'index', 'slot', 'target'), table_rows)
-    path_rows = [(f, fl, rm, kind, ','.join(seq) if seq is not None else 'panic', n)
+    path_rows = [(f, fl, rm, kind, _join_fields_strict(seq) if seq is not None else 'panic', n)
                  for (f, fl, rm, kind, seq), n in sorted(result['paths'].items(), key=lambda kv: str(kv[0]))]
     files['paths.tsv'] = tsv(('family', 'budget_disabled', 'remaining_clamped', 'outcome', 'entry_calls', 'cases'),
                              path_rows)
