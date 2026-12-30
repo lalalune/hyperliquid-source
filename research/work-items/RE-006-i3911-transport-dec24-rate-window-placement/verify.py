@@ -33,6 +33,15 @@ WINDOWS = {0x47718a0: packets.DRAIN, 0x477dea0: packets.TRACKER, 0x4784130: pack
 FILES = 'bodies.bin', 'placed.bin', 'records.json'
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def offsets(name):
     """Places of the relocations in the packet that matched the window."""
     data = json.loads((WI / name / 'records.json').read_text())
@@ -113,7 +122,7 @@ def main(argv=None):
                 (HERE / name).write_bytes(data)
             require((HERE / name).read_bytes() == data, f'rebuilt {name} differs')
         print('rebuilt files equal ' + ', '.join(FILES))
-    target, data = uc_target(), json.loads((HERE / 'records.json').read_text())
+    target, data = uc_target(), json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
     ROWS[:] = rows = data['records']
     blob, bodies, at, tally = (HERE / 'placed.bin').read_bytes(), [], 0, {}
     require(data['target_sha256'] == hashlib.sha256(target.data).hexdigest() == uc.SHA256, 'target digest')
