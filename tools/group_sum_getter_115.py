@@ -199,7 +199,7 @@ def getter(outer, out, obj, callee):
         raise ValueError("out must be a one-element list")
     if obj is None or (type(obj) is int
                        and obj & MASK64 == 0):
-        out[0] = 0
+        out[:] = [0]
     else:
-        out[0] = group_sum(obj, callee)
+        out[:] = [group_sum(obj, callee)]
     return 1
