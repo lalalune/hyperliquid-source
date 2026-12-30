@@ -948,7 +948,11 @@ def mem_cost(words, c50, c58):
     _check_int(c50, "mem_cost c50")
     _check_int(c58, "mem_cost c58")
     lin = min(words * c50, M64)
-    sq = min(words * words, M64)
+    # Saturation belongs on the total, not on the square
+    # before the division: clamping words**2 to M64 first
+    # made mem_cost(2**40, 0, 2**40) charge 2**24-1 instead
+    # of 2**40, so a large expansion looked almost free.
+    sq = words * words
     if c58 == 0:
         return None
     return min(lin + sq // c58, M64)
