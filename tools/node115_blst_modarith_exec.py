@@ -888,7 +888,7 @@ def main():
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
     total, nctl, det = generate(args.out)
-    print('cases=%d controls=%d detected=%d' % (total, nctl, det))
+    print('cases=%d controls=%d detected=%d' % (total, nctl, det), flush=True)
 
 
 if __name__ == '__main__':
