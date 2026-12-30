@@ -21,7 +21,13 @@ def _exact_int(value, name):
 
 
 def _read_field(mapping, offset, name):
-    # A Mapping may implement membership by fetching the value.
+    # Only an exact int key is the field offset: a float key
+    # (216.0) hash-equals 0xd8 without being it, so a record
+    # spelled with float keys was filled as if it held the
+    # native fields. A Mapping may implement membership by
+    # fetching the value, so check the key spelling first.
+    if not any(type(key) is int and key == offset for key in mapping):
+        raise ValueError("%s is missing field %#x" % (name, offset))
     try:
         value = mapping[offset]
     except KeyError:
@@ -86,6 +92,11 @@ def record_fill(src, dst, ptr_qword, oracle):
     # values the refused call then restores.
     saved = {}
     for offset in required:
+        # The destination fields the stores land in must also
+        # be spelled with exact offset keys, not float aliases
+        # the store would keep under a non-offset key.
+        if not any(type(key) is int and key == offset for key in dst):
+            raise ValueError("dst is missing field %#x" % offset)
         try:
             saved[offset] = dst[offset]
         except KeyError:
