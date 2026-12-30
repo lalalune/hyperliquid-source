@@ -97,7 +97,7 @@ def callers(im):
         result.append(dict(address=hex(base), collector=hex(collector), call=hex(calls[0]),
                            adapters=adapters, target_sha256=digest(raw)))
     require([counts[i] for i in range(4)] == [4,86,1,54], 'collector counts')
-    print(f'{len(result)} collector calls with both diagnostic adapters.')
+    print(f'{len(result)} collector calls with both diagnostic adapters.', flush=True)
     return result
 
 
@@ -238,7 +238,7 @@ def verify(im, directory):
                        target_body_sha256=digest(target), source_body_sha256=digest(raw),
                        source_offset=len(code), comparison=metrics, relocations=fields, bindings=links)
         code.extend(raw)
-        print(f'{a:#x} {method} {metrics["raw_equal_bytes"]}/{len(raw)} raw')
+        print(f'{a:#x} {method} {metrics["raw_equal_bytes"]}/{len(raw)} raw', flush=True)
     controls(im, list(rows.values()), code)
     registry = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
     old = {w["start"]: w for w in registry["windows"] if w["target"] == "node115"
@@ -251,7 +251,7 @@ def verify(im, directory):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.", flush=True)
     return dict(target_sha256=SHA256, records=records, rechecked=rechecked, context=observations, callers=refs, supporting=checked), code
 
 
@@ -299,7 +299,7 @@ def controls(im, records, source):
                 raise ValueError('accepted redirect')
             target[pos] ^= 1
             count += 1
-    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects.')
+    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects.', flush=True)
 
 
 if __name__ == "__main__":
