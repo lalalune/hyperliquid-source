@@ -116,13 +116,13 @@ def main():
         if not check(rec, args.repo, text):
             errors.append(f'negative control accepted: {name}')
     for e in errors:
-        print('FAIL', e)
+        print('FAIL', e, flush=True)
     if errors:
         return 1
     s = record['summary']
     print(f"PASS: {s['paths']} paths, {s['built']} built, {s['tests_passed']} Rust tests passed, "
           f"{s['tests_failed']} failed; {s['supported']}/{s['claimed']} claimed gates fully supported; "
-          f'{len(controls)}/{len(controls)} negative controls rejected')
+          f'{len(controls)}/{len(controls)} negative controls rejected', flush=True)
     return 0
 
 
