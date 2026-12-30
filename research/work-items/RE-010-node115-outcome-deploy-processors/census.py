@@ -79,12 +79,12 @@ def build(deps, role, control=False, tests=False):
     cfg = (["--cfg", "upper"] if upper else []) + (["--cfg", "recording"] if role == "recording" else [])
     size = 991 if upper else 856
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as folder:
-        src = (HERE / "deploy.rs").read_text()
+        src = (HERE / "deploy.rs").read_text(encoding="utf-8")
         if control:
             start = src.index("    let user = {")
             end = src.index("    #[cfg(upper)]", start)
             src = src[:start] + "    let user = auth(s, r, caller)?;\n" + src[end:]
-        Path(folder, "deploy.rs").write_text(src)
+        Path(folder, "deploy.rs").write_text(src, encoding="utf-8")
         cmd = ["rustc", "+1.95.0", *deps, *cfg, "deploy.rs"]
         if tests:
             Path(folder, "cases.rs").write_bytes((HERE / "cases.rs").read_bytes())
@@ -300,7 +300,7 @@ def main(write):
     bodies, census = HERE / "bodies.bin", HERE / "census.json"
     if write:
         bodies.write_bytes(blob)
-        census.write_text(json.dumps(doc, indent=2)+"\n")
+        census.write_text(json.dumps(doc, indent=2)+"\n", encoding="utf-8")
     require(bodies.read_bytes() == blob, "compiler body")
     require(replay_shape(json.loads(census.read_bytes())) == replay_shape(json.loads(json.dumps(doc))), "archive")
 
