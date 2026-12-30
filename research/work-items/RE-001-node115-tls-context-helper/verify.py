@@ -42,7 +42,7 @@ def main():
         assert marker in excerpt
     print(json.dumps({"target_sha256": SHA, "windows_verified": 5,
                       "relocation_verified": True,
-                      "captured_code_executed_or_emulated": False}, sort_keys=True))
+                      "captured_code_executed_or_emulated": False}, sort_keys=True), flush=True)
 
 if __name__ == "__main__":
     main()
