@@ -132,7 +132,7 @@ print("equal positions raw, prior, placed / 376",
       [sum(x==y for x,y in zip(b,target,strict=True)) for b in (raw,partial,placed)])
 print(json.dumps(record,sort_keys=True))
 assert json.loads((here/"record.json").read_bytes())==record
-assert bytes.fromhex((here/"placed.hex").read_text())==placed
+assert bytes.fromhex((here/"placed.hex").read_text(encoding="utf-8"))==placed
 assert fde[0x273bb10]==0x273bd19 and fde[0x2daff70]==0x2db0089
 assert xref(block(0x273bbe8,0x273bbed)[0])==0x2daff70
 ins={i.address:i for i in block(0x2daff70,0x2db005b)}
