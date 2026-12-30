@@ -28,6 +28,30 @@ import funding_rate115 as core  # noqa: E402
 from funding_rate115 import (EvidenceError, Halt, Image, Machine, Panicked, decode_range, load_image, MASK,  # noqa: E402
                              RAX, RCX, RDX, RSI, RDI, R8, R9, R14, HEAP_BASE, HEAP_SIZE)
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 SHA256 = core.SHA256
 ALERT, ENTRY, ITOA, GROW, FINISH = 0x4783F20, 0x4777CC0, 0x4779320, 0x4787E90, 0x4787DA0
 BODIES = ((ALERT, "alert_object"), (ENTRY, "member_entry"), (ITOA, "u64_decimal"), (GROW, "vec_grow"), (FINISH, "finish_grow"))
@@ -848,7 +872,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     result = analyse()
     out = pathlib.Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     for name, text in render(result).items():
         (out / name).write_text(text)
     print(render(result)["measure.json"], end="")
