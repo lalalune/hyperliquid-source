@@ -35,7 +35,7 @@ def at(va, size, name=".text"):
 
 
 fde = {int(a, 16): int(b, 16) for a, b, *_ in
-       (line.split() for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:])}
+       (line.split() for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:])}
 rows = [w for w in json.loads(Path("research/catalogue/byte-coverage.json").read_bytes())["windows"]
         if 0x1772f80 <= w["start"] < 0x1778ad7]
 assert len(rows) == len({w["start"] for w in rows}) == 40
