@@ -74,7 +74,7 @@ def main(argv):
         for record, row in zip(doc["records"], destinations(doc)):
             record["destinations"] = row
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
         print(len(results), "identical builds;", "excluded", doc["excluded"])
     doc = json.loads((HERE / "census.json").read_bytes())
     print("verified", json.dumps(verify(doc, (HERE / "bodies.bin").read_bytes())))
