@@ -15,4 +15,4 @@ for f in DATA["families"]:
     assert int(f["start"],16)<int(f["end"],16)
     for k in ("call","terminal","ret"):
         assert read(f[k],len(f[k+"_bytes"])//2)==f[k+"_bytes"]
-print(json.dumps({"target_sha256":actual,"families_verified":4,"captured_code_executed_or_emulated":False},sort_keys=True))
+print(json.dumps({"target_sha256":actual,"families_verified":4,"captured_code_executed_or_emulated":False},sort_keys=True), flush=True)
