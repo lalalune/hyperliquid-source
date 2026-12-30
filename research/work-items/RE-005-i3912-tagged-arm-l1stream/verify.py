@@ -57,6 +57,15 @@ CROSS_CHECK = [
 ]
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check_caller_literals(node: bytes, sec: dict, spec: dict) -> list[dict]:
     """TaggedSerializer fields (type_ident, variant_ident, tag, variant_name) built by the caller."""
     tshift = sec[".text"]["offset"] - sec[".text"]["address"]
@@ -346,7 +355,7 @@ def self_test(build_dir: Path | None = None) -> None:
     node, sec, frames, got_rel = load_node()
     tshift = sec[".text"]["offset"] - sec[".text"]["address"]
     rshift = sec[".rodata"]["offset"] - sec[".rodata"]["address"]
-    doc = json.loads((PACKET / "records.json").read_bytes())
+    doc = json.loads((PACKET / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_218_2334)
     rebuilt = (PACKET / "rebuilt.bin").read_bytes()
     assert doc["target_sha256"] == TARGET_SHA256
     assert sha256_bytes(rebuilt) == doc["rebuilt_sha256"]
