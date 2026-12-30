@@ -130,6 +130,11 @@ def direct_refs(data, text, target=START):
 
 
 def inspect(data, authenticate=True):
+    # A truthy/falsy non-bool (0, 1, 'false', None) silently
+    # selected or skipped the digest authentication instead
+    # of refusing like every other exact shape here.
+    if type(authenticate) is not bool:
+        raise ValueError('authenticate must be an exact bool')
     if authenticate and hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 digest mismatch')
     secs = sections(data)
