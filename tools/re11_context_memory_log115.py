@@ -303,6 +303,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0ff7,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1044,6 +1046,17 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0ff7,):  # maskmovdqu: store src bytes where mask sign bits set, to [rdi]
+            if not f["p66"] or f["rm"][0] != "r":
+                fail(f"unsupported 0ff7 form at {va:#x}")
+            src, mask = self.xmm[f["reg"]], self.xmm[f["rm"][1]]
+            at = self.regs[7] & M64
+            cur = self.load(at, 16)
+            res = cur
+            for i in range(16):
+                if (mask >> (8 * i + 7)) & 1:
+                    res = (res & ~(0xFF << (8 * i)) & M128) | (((src >> (8 * i)) & 0xFF) << (8 * i))
+            self.store(at, 16, res)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
