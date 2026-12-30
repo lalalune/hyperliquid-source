@@ -63,12 +63,44 @@ class EvmAmountScaleAF(unittest.TestCase):
         self.assertIsNone(m.af)
 
 
+    def test_shifts_poison_af_zero_count_preserves(self):
+        m = eas_machine()
+        m.i_add([RAX, RCX])
+        self.assertIs(m.af, True)
+        m.i_shl([RAX, ('i', 0)])  # count 0: flags unchanged
+        self.assertIs(m.af, True)
+        m.i_shl([RAX, ('i', 1)])
+        self.assertIsNone(m.af)
+        m.i_add([RAX, ('i', 1)])
+        m.i_shr([RAX, ('i', 1)])
+        self.assertIsNone(m.af)
+        m.i_add([RAX, ('i', 1)])
+        m.i_sar([RAX, ('i', 1)])
+        self.assertIsNone(m.af)
+        m.i_add([RAX, ('i', 1)])
+        m.i_shld([RAX, RCX, ('i', 1)])
+        self.assertIsNone(m.af)
+        m.i_add([RAX, ('i', 1)])
+        m.i_bsr([RAX, RCX])
+        self.assertIsNone(m.af)
+
+
 class LatencyPairAF(unittest.TestCase):
     def machine(self):
         m = lat.Machine.__new__(lat.Machine)
         m.cf = m.zf = m.sf = m.of = m.pf = False
-        m.af = False
+        m.af = None  # reset state: AF undefined until defined
         return m
+
+    def test_reset_af_undefined(self):
+        # __init__/Engine.run reset AF to None (undefined), matching the
+        # evm_amount_scale copy; neither may present defined-zero False.
+        src = (Path(__file__).resolve().parents[1] / "tools"
+               / "node115_latency_pair_rust.py").read_text()
+        self.assertIn("self.af=None", src)
+        self.assertIn("m.af=None", src)
+        self.assertNotIn("af=False", src)
+        self.assertIsNone(self.machine().af)
 
     def test_logic_poisons_af(self):
         m = self.machine()

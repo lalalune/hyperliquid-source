@@ -549,6 +549,7 @@ class Machine:
         else:
             self.of = None
         self.nz(res, bits)
+        self.af = None  # AF is undefined after SHL/SHR/SAR (Intel SDM)
         self.wr(ops[0], res)
 
     def i_shl(self, ops):
@@ -575,6 +576,7 @@ class Machine:
         # MSB(original destination); undefined above.
         self.of = bool(res >> (bits - 1)) != bool(a >> (bits - 1)) if count == 1 else None
         self.nz(res, bits)
+        self.af = None  # AF is undefined after SHLD (Intel SDM)
         self.wr(ops[0], res)
 
     def i_shrd(self, ops):
@@ -592,6 +594,7 @@ class Machine:
         # MSB(original destination); undefined above.
         self.of = bool(res >> (bits - 1)) != bool(a >> (bits - 1)) if count == 1 else None
         self.nz(res, bits)
+        self.af = None  # AF is undefined after SHRD (Intel SDM)
         self.wr(ops[0], res)
 
     def i_bsr(self, ops):
@@ -600,10 +603,10 @@ class Machine:
             # BSR with a zero source sets ZF and leaves the destination
             # unchanged; the other flags are undefined.
             self.zf = True
-            self.cf = self.of = self.sf = self.pf = None
+            self.cf = self.of = self.sf = self.pf = self.af = None
             return
         self.zf = False
-        self.cf = self.of = self.sf = self.pf = None
+        self.cf = self.of = self.sf = self.pf = self.af = None
         self.wr(ops[0], src.bit_length() - 1)
 
     def i_mul(self, ops):
