@@ -197,11 +197,11 @@ body, fields = funcs[name]
 diff = compare(body, data(0x2598140), fields)["non_relocation_difference_offsets"]
 check(diff == [62], "width control")
 expected = [0x4713ba0,delegate,0x7db8e6,0x6493ad0,0x64df730,0x43bd910,0x43bd910]
-print(hex(s), hex(parent), hex(delegate), diff)
+print(hex(s), hex(parent), hex(delegate), diff, flush=True)
 register(s, name, "l at +192", expected, dict(parent=parent, row_offset=192, literal=key, control=diff))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
