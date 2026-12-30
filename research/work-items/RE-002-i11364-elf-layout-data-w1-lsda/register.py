@@ -60,7 +60,7 @@ def read_inputs():
     """(packet, va, blob, function, fields) for every table row of the input packets, in file order."""
     out = []
     for packet in INPUTS:
-        records = (ROOT / packet / 'records.tsv').read_text()
+        records = (ROOT / packet / 'records.tsv').read_text(encoding="utf-8")
         lsda = (ROOT / packet / 'lsda.bin').read_bytes()
         cursor = 0
         for line in records.splitlines()[1:]:
@@ -79,7 +79,7 @@ def read_inputs():
 def read_committed():
     """The rows of this packet's records.tsv with their bytes from lsda.bin."""
     blob, out, cursor = (HERE / 'lsda.bin').read_bytes(), [], 0
-    for line in (HERE / 'records.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'records.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         va, size, start, fields, packet = line.split('\t')
         size = int(size)
         out.append((packet, int(va, 16), blob[cursor:cursor + size], int(start, 16),
@@ -124,11 +124,11 @@ def verify(row, layout, windows):
 
 def other_data_windows():
     """(start, end) of every node115 data window outside this shard."""
-    index = json.loads((ROOT / 'research/data-windows.json').read_text())
+    index = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     rows = list(index.get('data_windows', []))
     for shard in index.get('shards', []):
         if shard != SHARD:
-            rows += json.loads((ROOT / shard).read_text()).get('data_windows', [])
+            rows += json.loads((ROOT / shard).read_text(encoding="utf-8")).get('data_windows', [])
     rows = sorted((w['address'], w['address'] + w['size']) for w in rows
                   if w.get('target') == 'node115' and w.get('section') == SECTION)
     return [a for a, _ in rows], list(accumulate((b for _, b in rows), max))
@@ -197,7 +197,7 @@ def build(layout, windows, rows, taken, labels=None):
 
 
 def index_doc():
-    doc = json.loads((ROOT / 'research/data-windows.json').read_text())
+    doc = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     if SHARD not in doc['shards']:
         doc['shards'].append(SHARD)
     for name in ('records.tsv', 'lsda.bin'):
@@ -242,7 +242,7 @@ def main():
         return
     if args.check:
         rows = read_committed()
-        stored = json.loads((ROOT / SHARD).read_text())['data_windows']
+        stored = json.loads((ROOT / SHARD).read_text(encoding="utf-8"))['data_windows']
         labels, tables = {}, sorted(r[1] for r in rows)
         for w in stored:
             for va in tables[bisect_left(tables, w['address']):bisect_left(tables, w['address'] + w['size'])]:
@@ -257,8 +257,8 @@ def main():
         for name, blob in files.items():
             if name != 'summary.json':
                 unwind.require((HERE / name).read_bytes() == blob, f'{name} differs')
-        unwind.require((ROOT / SHARD).read_text() == shard, f'{SHARD} differs')
-        doc = json.loads((ROOT / 'research/data-windows.json').read_text())
+        unwind.require((ROOT / SHARD).read_text(encoding="utf-8") == shard, f'{SHARD} differs')
+        doc = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
         unwind.require(json.loads(index_doc()) == doc, 'research/data-windows.json shard list or pins differ')
         print(f'{len(rows)} committed tables verified against the node; files, shard and pins reproduce; {moved} owners changed since')
         return
@@ -266,8 +266,8 @@ def main():
     files, shard = build(layout, windows, [with_end(row, layout) for row in rows], other_data_windows())
     for name, blob in files.items():
         (HERE / name).write_bytes(blob)
-    (ROOT / SHARD).write_text(shard)
-    (ROOT / 'research/data-windows.json').write_text(index_doc())
+    (ROOT / SHARD).write_text(shard, encoding="utf-8")
+    (ROOT / 'research/data-windows.json').write_text(index_doc(), encoding="utf-8")
     print(files['summary.json'].decode(), end='')
 
 
