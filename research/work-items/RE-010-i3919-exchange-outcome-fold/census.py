@@ -108,10 +108,10 @@ def main():
         alt = Path(tmp) / "probe"
         shutil.copytree(HERE / "probe", alt)
         shared = alt / "base/src/lib.rs"
-        shared.write_text(shared.read_text().replace("../../../../", str(HERE.parent) + "/"))
+        shared.write_text(shared.read_text(encoding="utf-8").replace("../../../../", str(HERE.parent) + "/"), encoding="utf-8")
         src = alt / "exch/src/lib.rs"
-        s = src.read_text()
-        src.write_text(s[:s.index("    it.map")] + "    it.map(move |row| transform(ctx, row)).collect()\n}\n")
+        s = src.read_text(encoding="utf-8")
+        src.write_text(s[:s.index("    it.map")] + "    it.map(move |row| transform(ctx, row)).collect()\n}\n", encoding="utf-8")
         (_, other, fields, _, _, _), _ = c.build("forward", alt)
         require(len(other) != len(body), "forwarding control")
     extent = im.exact_fde(0x2360b40)
