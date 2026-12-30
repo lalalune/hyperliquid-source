@@ -19,6 +19,15 @@ from fde_extents import eh_frame_records
 from freeze_snapshot_115 import read_va, relative_relocations, rip_target
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def number(text):
     return int(text, 16) if isinstance(text, str) else text
 
@@ -144,7 +153,7 @@ def verify_oracle(module):
 
 
 def main():
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     data = TARGET.read_bytes()
     authenticate(data, records)
     spans = indexed_spans(data)
