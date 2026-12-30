@@ -123,7 +123,7 @@ def bind(pc, native, source, fields):
 
 
 def verify(first, second):
-    old = json.loads((OLD / "records.json").read_text())
+    old = json.loads((OLD / "records.json").read_text(encoding="utf-8"))
     assert old["target_sha256"] == DIGEST
     rows = objects(first / "scoped")
     assert rows == objects(second / "scoped")
@@ -196,7 +196,7 @@ if __name__ == "__main__":
                            ("rebuilt.hex", "".join(b.hex()+"\n" for b in raw))]:
         file = PACKET / name
         if sys.argv[3:] == ["--write"]:
-            file.write_text(contents)
+            file.write_text(contents, encoding="utf-8")
         else:
-            assert file.read_text() == contents, name
+            assert file.read_text(encoding="utf-8") == contents, name
         print(digest(contents.encode()), name)
