@@ -24,6 +24,30 @@ import json
 import pathlib
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -787,7 +811,7 @@ def generate(out):
             else:
                 a = got["after"]
                 res = f"ret={got['ret'][1]:#x},n={got['n']},gas={got['gas']},top={wtag(base.u(a['stk'], 32 * (got['n'] - 1), 32)) if 0 < got['n'] <= c['n'] else '-'}"
-            top = ",".join(wtag(w) for w in reversed(c["stack"][-3:])) or "-"
+            top = _join_fields_strict(wtag(w) for w in reversed(c["stack"][-3:])) or "-"
             classes[oc] = classes.get(oc, 0) + 1
             lines.append(f"{case_id}\t{fam}\t{op:#x}\t{NAMES[op]}\t{c['spec']}\t{c['n']}\t{c['gas']}\t{c['per_byte']}\t{top}\t{oc}\t{res}\t{'yes' if ok else 'NO'}")
             case_id += 1
