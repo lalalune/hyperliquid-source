@@ -169,7 +169,7 @@ def main():
                "moved_bytes": sum(v[1] for v in per.values()),
                "per_owner": {k: {"windows": v[0], "bytes": v[1]} for k, v in sorted(per.items())}}
     (dest / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    print(json.dumps(summary))
+    print(json.dumps(summary), flush=True)
     if apply:
         touched = set()
         for p, i, t, ow, g in moves:
@@ -180,7 +180,7 @@ def main():
             touched.add(p)
         for p in sorted(touched):
             (ROOT / p).write_text(json.dumps(shards[p], separators=(",", ":")) + "\n")
-        print("applied", len(moves), "windows in", len(touched), "shards")
+        print("applied", len(moves), "windows in", len(touched), "shards", flush=True)
 
 
 if __name__ == "__main__":
