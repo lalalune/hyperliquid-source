@@ -426,7 +426,7 @@ def check(label, ok, detail=""):
     else:
         FAIL += 1
         FAILURES.append(label + " :: " + detail)
-        print("FAIL: " + label + " :: " + detail)
+        print("FAIL: " + label + " :: " + detail, flush=True)
 
 
 def read(path):
@@ -847,7 +847,7 @@ def _priors_fingerprint(root, cand):
 
 def main(argv=()):
     if type(argv) not in (list, tuple) or argv:
-        print("usage: python3 tools/node115_" + NAME + ".py", file=sys.stderr)
+        print("usage: python3 tools/node115_" + NAME + ".py", file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     node = read(BIN)
@@ -1677,7 +1677,7 @@ def main(argv=()):
                 bad.append((m, p))
                 break
     check("disjointness NONE", not bad, str(bad[:3]))
-    print("priors scanned: %d" % len(priors))
+    print("priors scanned: %d" % len(priors), flush=True)
     # next candidate 0x6362910..0x6362f82 must itself be disjoint from priors
     nxt_bad = [p for p in priors
                if 0x6362910 < p[1] and p[0] < 0x6362F82]
@@ -1761,11 +1761,11 @@ def main(argv=()):
     check("README.md present",
           os.path.exists(os.path.join(PACKET, "README.md")))
 
-    print("PASS %d FAIL %d" % (PASS, FAIL))
+    print("PASS %d FAIL %d" % (PASS, FAIL), flush=True)
     if FAILURES:
-        print("FAILURES:")
+        print("FAILURES:", flush=True)
         for f in FAILURES:
-            print(" - " + f)
+            print(" - " + f, flush=True)
     return 0 if FAIL == 0 else 1
 
 if __name__ == "__main__":
