@@ -37,6 +37,27 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1434,7 +1455,7 @@ def generate(out_dir, data=None):
     lines = ['copy\tstart\tend\tbytes\tlsda\tcaller_site\tinsns\tcalls\t' + '\t'.join(sorted(anchor.consts)) +
              '\tmarker_table\text_table']
     for caller, f in zip(CALLERS, fns):
-        lines.append('\t'.join([str(fns.index(f)), hx(f.start), hx(f.end), str(f.end - f.start), hx(f.lsda),
+        lines.append('\t'.join([str(_search_strict(fns, 'index', f)), hx(f.start), hx(f.end), str(f.end - f.start), hx(f.lsda),
                                 hx(caller + KEY_CALL), str(len(f.insns)), str(len(f.role))]
                                + [hx(f.consts[k]) for k in sorted(anchor.consts)]
                                + [hx(f.tables['marker'][0]), hx(f.tables['ext'][0])]))
