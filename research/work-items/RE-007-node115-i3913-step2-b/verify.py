@@ -30,6 +30,15 @@ if not __debug__:
     raise SystemExit("Assertions required")
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def load(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
@@ -574,7 +583,7 @@ def main():
                   ordinary=normal, lengths=limits, controls=rejected, cleanup_visited=sorted(reached))
     (WORK/'records.json').write_text(json.dumps(report, indent=1, sort_keys=True)+'\n')
     actual = json.loads((WORK/'records.json').read_bytes())
-    archived = json.loads((HERE/'records.json').read_bytes())
+    archived = json.loads((HERE/'records.json').read_bytes(), object_pairs_hook=_strict_object_pairs_216_2234)
     assert portable(actual, False) == portable(archived, True)
     print('Archived records reproduced modulo object hashes and lookup label suffix')
 
