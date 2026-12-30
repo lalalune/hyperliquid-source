@@ -115,7 +115,7 @@ def inline_free(t, code, a, pad, cleanup, resume):
             and i.operands[1].type == capstone.x86.X86_OP_IMM and i.operands[1].imm == limit]
     assert stride * limit <= 1048576 < stride * (limit+1)
     print("inline", hex(a), load.disp, stride, hex(cmp.address), limit,
-          cmp.bytes.hex(), t.read(load.address, cleanup-load.address).hex())
+          cmp.bytes.hex(), t.read(load.address, cleanup-load.address).hex(), flush=True)
 
 
 def inspect(t, f, x):
@@ -148,7 +148,7 @@ def inspect(t, f, x):
     else:
         raise AssertionError("truncated call-site table accepted")
     print("edge", *map(hex, (a, end, f["fde"], l, panic, lo, hi, pad, cleanup, dest, resume)),
-          code[panic].bytes.hex(), code[cleanup].bytes.hex(), table.hex())
+          code[panic].bytes.hex(), code[cleanup].bytes.hex(), table.hex(), flush=True)
     return panic, cleanup, dest, resume
 
 
@@ -266,7 +266,7 @@ def check_children(t, matches, helpers):
     x, y = (overflow.rel32(t, a+8) for a in (left, right))
     assert (x, y) == (0x3da5ec0, 0x3da77d0)
     assert t.fde[x]-x != t.fde[y]-y
-    print("twins", hex(left), hex(x), hex(right), hex(y))
+    print("twins", hex(left), hex(x), hex(right), hex(y), flush=True)
     edges = defaultdict(set)
     for variants in matches.values():
         for _, _, _, children in variants:
@@ -282,29 +282,29 @@ def check_children(t, matches, helpers):
         body, fields, stats = overflow.compare(t, w)
         print("child", hex(a), len(body), sorted(edges[a]), replay.digest(body),
               stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"],
-              len(fields), w["source"]["path"])
+              len(fields), w["source"]["path"], flush=True)
 
 
 def main(roots):
     if not __debug__ or len(roots) != 2 or roots[0].resolve() == roots[1].resolve():
         raise ValueError("supply two distinct build directories, assertions enabled")
     t = census.Target()
-    print("node115", census.SHA)
+    print("node115", census.SHA, flush=True)
     sites = {a: f for a, f in overflow.sites(t).items() if f[0] == overflow.SEQ}
     cies, frames = replay.eh_frame_records(t.raw)
     frames = {f["start"]: f for f in frames if f["start"] in sites}
     assert len(frames) == 36 and set(frames) == set(sites)
     checked = {a: overflow.compare(t, w) for a, w in overflow.registry(set(sites)).items()}
     paths = {}
-    print("inline start stack_displacement stride cmp limit cmp_bytes load_through_flags")
-    print("edge start end fde lsda panic lo hi pad cleanup target resume panic_bytes cleanup_bytes header_and_sites")
+    print("inline start stack_displacement stride cmp limit cmp_bytes load_through_flags", flush=True)
+    print("edge start end fde lsda panic lo hi pad cleanup target resume panic_bytes cleanup_bytes header_and_sites", flush=True)
     for a in sorted(sites):
         f = frames[a]
         assert f["end"] == t.fde[a] and cies[f["cie"]]["personality_slot"] == 0x64efa28
         paths[a] = inspect(t, f, sites[a][1])
         controls(t, a, paths[a], checked[a])
     print("controls", len(paths), "truncated tables rejected", len(paths)*3,
-          "opcode flips rejected and masked redirects distinguished")
+          "opcode flips rejected and masked redirects distinguished", flush=True)
     matches, helpers = {}, {}
     for folder, (pattern, group) in MODELS.items():
         group = group or (paths.keys()-EXTRA)
@@ -326,23 +326,23 @@ def main(roots):
     matches[a].update(second[a])
     assert {n for _, _, _, deeper in matches[a] for _, _, n, _, _ in deeper} == {164, 413}
     check_children(t, matches, helpers)
-    print("helper start end sha256 size fields raw outside relocations")
+    print("helper start end sha256 size fields raw outside relocations", flush=True)
     for d in sorted(helpers):
-        print("helper", hex(d), hex(t.fde[d]), *helpers[d])
-    print("build start body_sha256 size fields raw outside symbols lsda")
+        print("helper", hex(d), hex(t.fde[d]), *helpers[d], flush=True)
+    print("build start body_sha256 size fields raw outside symbols lsda", flush=True)
     counts = Counter()
     for a in sorted(matches):
         body, fields, stats = checked[a]
         table, = {r[0] for r in matches[a]}
         print("build", hex(a), replay.digest(body), len(body), len(fields), stats["raw_equal_bytes"],
-              stats["equal_non_relocation_bytes"], len(matches[a]), table)
+              stats["equal_non_relocation_bytes"], len(matches[a]), table, flush=True)
         counts.update(size=len(body), fields=len(fields), raw=stats["raw_equal_bytes"],
                       outside=stats["equal_non_relocation_bytes"], symbols=len(matches[a]))
         for _, nm, key, deeper in sorted(matches[a]):
-            print("model", hex(a), nm, key, deeper)
-    print("visitors", len(matches), len({checked[a][0] for a in matches}), dict(counts))
+            print("model", hex(a), nm, key, deeper, flush=True)
+    print("visitors", len(matches), len({checked[a][0] for a in matches}), dict(counts), flush=True)
     print("helpers", len(helpers), len({r[0] for r in helpers.values()}),
-          [sum(r[i] for r in helpers.values()) for i in range(1, 5)])
+          [sum(r[i] for r in helpers.values()) for i in range(1, 5)], flush=True)
 
 
 if __name__ == "__main__":
