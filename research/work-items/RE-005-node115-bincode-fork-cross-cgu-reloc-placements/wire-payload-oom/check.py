@@ -94,7 +94,7 @@ if __name__ == "__main__":
             out = Path(tmp)/str(i)
             out.mkdir()
             build(out)
-            graph = link(out, 0x64ec2f8, (HERE/"oom.ld").read_text())
+            graph = link(out, 0x64ec2f8, (HERE/"oom.ld").read_text(encoding="utf-8"))
             print("graph", c.sha(graph))
             if not i:
                 first = c.sha(graph)
