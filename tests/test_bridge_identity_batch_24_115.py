@@ -33,6 +33,8 @@ class BridgeIdentityBatch24Test(unittest.TestCase):
         return self.image[off:off + (end - start)]
 
     def test_manifest_and_zero_registry_lock(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-node115-bridge-identity-batch-24/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'offline.log', 'probe.rs', 'records.json', 'verify.py'])
         lock = (PACKET / "Cargo.lock").read_text()
         self.assertNotIn("registry+", lock)
         manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
