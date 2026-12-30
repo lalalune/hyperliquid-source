@@ -329,9 +329,9 @@ def register(delta, shard):
     if shard not in reg["shards"]:
         reg["shards"] = sorted(reg["shards"] + [shard]) if reg["shards"] == sorted(reg["shards"]) else reg["shards"] + [shard]
     owner = json.loads((ROOT/"research/byte-windows/harness-rematch-04.json").read_bytes())
-    (ROOT/shard).write_text(json.dumps(dict(owner, windows=rows), separators=(",", ":")) + "\n")
+    (ROOT/shard).write_text(json.dumps(dict(owner, windows=rows), separators=(",", ":")) + "\n", encoding="utf-8")
     reg["evidence_sha256"].update(delta["evidence_sha256"])
-    index.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+    index.write_text(json.dumps(reg, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def main(packet=HERE):
