@@ -3,6 +3,28 @@ from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -207,7 +229,7 @@ def native_record(data,listing=None):
             lines.append(f"\n{start:#x}..{end:#x}; {end-start} bytes/{len(ins)} instructions; SHA-256 "+row['sha256'])
             for kind,raw in row['frames'].items():lines.append(kind+' '+raw['va']+' '+raw['bytes_hex'])
             lines.extend(f'{i.address:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)
-        Path(listing).write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
+        Path(listing).write_text(_join_lines_strict(lines)+'\n',encoding='utf8',newline='\n')
     parameters=dict(initial=oracle.initial,initial_lanes=oracle.initial_lanes,
                     lane_p2=oracle.p2,lane_p1=oracle.p1,lane_rotations=oracle.rotations,
                     combine_rotations=oracle.combine,word_p3=oracle.word_p3,
@@ -336,7 +358,7 @@ def verify(rustc,output):
     (output/'rust-validation.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf8',newline='\n')
     lines=['Own compiled Rust checksum, function-relative offsets; not original target code.']
     lines.extend(f'{i.address-0x100000:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)
-    (output/'own-rust.capstone.txt').write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
+    (output/'own-rust.capstone.txt').write_text(_join_lines_strict(lines)+'\n',encoding='utf8',newline='\n')
     return record
 
 if __name__=='__main__':
