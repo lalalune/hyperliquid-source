@@ -194,7 +194,7 @@ def controls(im, index, symbols, data):
             raise ValueError(f'accepted mutation {a:#x}')
         finally:
             buf[off] ^= 1
-    print(f'Rejected {len(checks)} target mutations including {len(GOT)} GOT redirects.')
+    print(f'Rejected {len(checks)} target mutations including {len(GOT)} GOT redirects.', flush=True)
     row, = [r for r in data['records'] if r['start'] == NAME]
     raw = index[row['symbol']][0].data[index[row['symbol']][1]]
     target = bytes.fromhex(row['target_hex'])
@@ -216,7 +216,7 @@ def controls(im, index, symbols, data):
                 (raw[:p]+b'\1'+raw[p+1:], target, {}),
                 (raw, target[:p-1]+bytes([target[p-1] ^ 1])+target[p:], {})]:
             require(not placed(body, linked, {**field, **delta}), f'accepted local-exec corruption at {p}')
-    print('Rejected 12 local-exec offset, addend, placeholder and instruction mutations.')
+    print('Rejected 12 local-exec offset, addend, placeholder and instruction mutations.', flush=True)
 
 
 if __name__ == '__main__':
@@ -237,6 +237,6 @@ if __name__ == '__main__':
             require(path.read_text() == contents, f'changed {fn}')
     for rec in result['records']:
         print(hex(rec['start']), rec['method'], rec['comparison']['raw_equal_bytes'],
-              'raw equal of', rec['end']-rec['start'], 'bytes,', len(rec['bindings']), 'bindings')
-    print(summarize([r['comparison'] for r in result['records']]))
-    print(len(result['rechecked']), 'supporting matches. Clock thunk 6 bytes, Chrono 264/261.')
+              'raw equal of', rec['end']-rec['start'], 'bytes,', len(rec['bindings']), 'bindings', flush=True)
+    print(summarize([r['comparison'] for r in result['records']]), flush=True)
+    print(len(result['rechecked']), 'supporting matches. Clock thunk 6 bytes, Chrono 264/261.', flush=True)
