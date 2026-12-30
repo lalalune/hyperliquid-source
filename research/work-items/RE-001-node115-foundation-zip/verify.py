@@ -141,7 +141,7 @@ def verify(image, objects):
                        codegen_units=units, source_offset=len(code), source_body_sha256=sha(body),
                        target_body_sha256=sha(target), relocations=fields, comparison=metrics, bindings=edges)
         code.extend(body)
-        print(f"{a:#x} {units} CGU {method} {metrics['raw_equal_bytes']}/{len(target)} raw")
+        print(f"{a:#x} {units} CGU {method} {metrics['raw_equal_bytes']}/{len(target)} raw", flush=True)
 
     image.blob = bytearray(image.blob)
 
@@ -170,7 +170,7 @@ def verify(image, objects):
             corrupt(base+p, lambda: cal["jump_table"](image, base, obj, tables[a], a, name),
                     "jump table offset")
     print(f"Checked 38 context mutations, {len(rows)} opcodes, "
-          f"{sum(len(r['bindings']) for r in rows.values())} operand redirects.")
+          f"{sum(len(r['bindings']) for r in rows.values())} operand redirects.", flush=True)
     registry = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
     old = {w["start"]: w for w in registry["windows"] if w["target"] == "node115"
            and w["evidence"] != str((HERE / "records.json").relative_to(HERE.parents[2]))}
@@ -182,7 +182,7 @@ def verify(image, objects):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.", flush=True)
     return dict(target_sha256=SHA256, records=records, rechecked=rechecked), code
 
 
