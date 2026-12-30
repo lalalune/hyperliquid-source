@@ -32,6 +32,15 @@ NEGATIVE_ONLY_TIER = 'let n = ser_rmp_named(&t).len() + ser_rmp_compact(&t).len(
 PC32, PLT32 = 2, 4
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(blob):
     return sha256(blob).hexdigest()
 
@@ -204,7 +213,7 @@ def main():
         negative = dict(change='serialize only the tier schedule (no sibling D/E serializers)', sizes=neg_sizes)
     else:
         body = bytes.fromhex((HERE / 'rebuilt.hex').read_text())
-        old = json.loads((HERE / 'records.json').read_text())
+        old = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
         fields = [dict(offset=r['offset'], width=4, kind=r['kind'], addend=-4, label=r['label'])
                   for r in old['records'][0]['relocations']]
         negative = old['negative_control']
