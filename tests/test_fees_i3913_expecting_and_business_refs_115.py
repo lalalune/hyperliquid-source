@@ -30,6 +30,8 @@ def setUpModule():
 
 class TestFeesExpectingAndBusinessRefs115(unittest.TestCase):
     def test_manifest_and_deterministic_check(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3913-fees-expecting-and-business-refs/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'comparison.json', 'offline.log', 'placed.bin', 'previous.json', 'rebuild.py'])
         manifest = PACKET_DIR / "MANIFEST.sha256"
         rows = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 5)
