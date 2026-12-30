@@ -380,7 +380,7 @@ def collect(data, output, objdump=None):
         if failure == 'launch-error':
             commands[-1]['launch_error_diagnostic'] = {
                 'file': diagnostic_name, 'sha256': digest(diagnostic), 'bytes': len(diagnostic)}
-        (output / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+        (output / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n', encoding="utf-8")
         require(failure is None and code == 0 and not stderr, 'GNU tool failure/nonempty stderr')
         return stdout
 
@@ -410,7 +410,7 @@ def collect(data, output, objdump=None):
               'tables': spec['tables'], 'source_locations': spec['source_locations'],
               'limits': spec['limits'] + ['Known-capture hash refusal is an accident guard, not proof of arbitrary tool provenance.',
                   'One GNU decoder; no independent decoder or hosted CI claim. Raw CFI is not unwind semantics.']}
-    (output / 'records.json').write_text(json.dumps(result, sort_keys=True, separators=(',', ':')) + '\n')
+    (output / 'records.json').write_text(json.dumps(result, sort_keys=True, separators=(',', ':')) + '\n', encoding="utf-8")
     return result
 
 
