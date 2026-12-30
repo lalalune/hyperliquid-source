@@ -97,7 +97,7 @@ def _dispose(field, deletes):
         deletes.append((ptr, size))
 
 
-def _live(array, keys, what):
+def _live(array, keys, what, seen=None):
     """Validate one array's live count and its non-embedded capacities."""
     _exact_dict(array, what)
     if type(array["elements"]) is not list:
@@ -114,6 +114,22 @@ def _live(array, keys, what):
             _exact_dict(field, what + " string field")
             if field["ptr"] is not EMBEDDED:
                 _qword("other", field["other"])
+                ptr = field["ptr"]
+                if seen is not None and not _is_null_ptr(ptr):
+                    # Each live field owns its heap buffer:
+                    # the same buffer spelled by two live
+                    # fields (in one array or across arrays)
+                    # was recorded as deleted twice, a
+                    # double dispose no reset performs.
+                    # Refuse during validation, before any
+                    # store/delete/callback; past-live
+                    # entries stay unread as pinned.
+                    if any(ptr is s or (type(ptr) in (str, bytes, int)
+                                        and type(s) is type(ptr)
+                                        and ptr == s) for s in seen):
+                        raise ValueError(
+                            "live string fields alias one heap buffer")
+                    seen.append(ptr)
     return live
 
 
@@ -131,10 +147,13 @@ def element_reset(obj, node_callback):
     # Elements past the live count and embedded capacities
     # stay unread.
     _exact_dict(obj, "obj")
-    live80 = _live(obj["array_0x80"], (None,), "array_0x80")
+    seen_ptrs = []
+    live80 = _live(obj["array_0x80"], (None,), "array_0x80", seen_ptrs)
     livec8 = _live(obj["array_0xc8"],
-                   ("f_0x100", "f_0xe0", "f_0x50", "f_0x30"), "array_0xc8")
-    livee0 = _live(obj["array_0xe0"], ("f_0x38", "f_0x18"), "array_0xe0")
+                   ("f_0x100", "f_0xe0", "f_0x50", "f_0x30"),
+                   "array_0xc8", seen_ptrs)
+    livee0 = _live(obj["array_0xe0"], ("f_0x38", "f_0x18"),
+                   "array_0xe0", seen_ptrs)
     tail100 = _qword("field_0xf8", obj["field_0xf8"])
     tail118 = _qword("field_0x110", obj["field_0x110"])
     for buf_key in ("buf_0x08", "buf_0x28", "buf_0x138", "buf_0x160"):
