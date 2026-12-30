@@ -250,6 +250,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0f01,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +777,19 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f01,) and (f["reg"] & 7) in (0, 1, 2, 3, 4, 6, 7):
+            # group 7 descriptor forms: no GDT/IDT/TLB state in this model
+            kind, rm = f["reg"] & 7, f["rm"]
+            if kind in (0, 1) and rm[0] == "m":  # sgdt/sidt store limit+base (zero)
+                at = self.ea(rm, f, va)
+                self.store(at, 2, 0)
+                self.store(at + 2, 8, 0)
+            elif kind == 4:  # smsw
+                self.put(rm, size, 0, f, va)
+            elif kind in (2, 3, 6, 7) and rm[0] == "m":  # lgdt/lidt/lmsw/invlpg
+                self.ea(rm, f, va)
+            else:
+                fail(f"unsupported 0f01 form at {va:#x}")
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
