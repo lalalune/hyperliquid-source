@@ -30,9 +30,9 @@ if '--write' in sys.argv:
         assert str(path) in reg['shards']
         doc = json.loads(path.read_bytes())
         doc['windows'].extend(w for w in added if w.get('dependency') == dep)
-        path.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+        path.write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
     reg['windows'] = [w for w in reg['windows'] if not ours(w)]
-    index.write_text(json.dumps(reg, separators=(',', ':')) + '\n')
+    index.write_text(json.dumps(reg, separators=(',', ':')) + '\n', encoding="utf-8")
 
 reg = json.loads(index.read_bytes())
 peer, = [w for w in reg['windows'] if w['start'] == 0x4558a10]
