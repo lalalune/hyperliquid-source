@@ -257,7 +257,7 @@ def collect_existing_intervals(
     exclude_self: bool = True, committed_only: bool = False
 ) -> list[tuple[int, int, str]]:
     intervals: list[tuple[int, int, str]] = []
-    registry = json.loads((ROOT / "research/byte-windows.json").read_text())
+    registry = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     for w in registry.get("windows", []):
         if w.get("target") != "node115":
             continue
@@ -272,7 +272,7 @@ def collect_existing_intervals(
             if committed_only and not (rec_file.parent / "MANIFEST.sha256").is_file():
                 continue
             try:
-                d = json.loads(rec_file.read_text())
+                d = json.loads(rec_file.read_text(encoding="utf-8"))
             except Exception:
                 continue
             rows = d if isinstance(d, list) else d.get("windows", d.get("records", []))
@@ -322,7 +322,7 @@ def min_required_anchors(expected_strings: list[str]) -> int:
 
 def generate(deps_dir: Path) -> None:
     object_functions = _load_object_functions()
-    meta = json.loads((HERE / "family_meta.json").read_text())
+    meta = json.loads((HERE / "family_meta.json").read_text(encoding="utf-8"))
     enum_meta = {row["idx"]: row for row in meta["enums"]}
     struct_meta = {row["idx"]: row for row in meta["structs"]}
 
@@ -466,7 +466,7 @@ def generate(deps_dir: Path) -> None:
         },
         "records": records,
     }
-    (HERE / "records.json").write_text(json.dumps(out, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out["summary"], indent=1))
     print(
         f"GENERATED: {out['summary']['total_windows']} windows, "
@@ -475,8 +475,8 @@ def generate(deps_dir: Path) -> None:
 
 
 def verify_committed() -> dict:
-    census = json.loads((HERE / "records.json").read_text())
-    meta = json.loads((HERE / "family_meta.json").read_text())
+    census = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    meta = json.loads((HERE / "family_meta.json").read_text(encoding="utf-8"))
     enum_meta = {row["idx"]: row for row in meta["enums"]}
     struct_meta = {row["idx"]: row for row in meta["structs"]}
     bodies = (HERE / "bodies.bin").read_bytes()
@@ -491,7 +491,7 @@ def verify_committed() -> dict:
         raise AssertionError("harness Cargo.lock digest mismatch")
 
     valid_components = {
-        c["id"] for c in json.loads((ROOT / "research/components.json").read_text())["components"]
+        c["id"] for c in json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
     }
     text, rodata, datarelro, rel_map = load_node115_sections_and_rela(data)
     _, fdes, _ = fde_extents(data)
@@ -500,7 +500,7 @@ def verify_committed() -> dict:
     # Later packets may re-measure a window this census still solely owns in
     # the registry; such an exact-extent row repeats it and claims nothing.
     repeats = owned_repeat_extents(
-        ROOT, json.loads((ROOT / "research/byte-windows.json").read_text()), WINDOW_PREFIX)
+        ROOT, json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8")), WINDOW_PREFIX)
 
     seen: list[tuple[int, int]] = []
     total_bytes = 0
