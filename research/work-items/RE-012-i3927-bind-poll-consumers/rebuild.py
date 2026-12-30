@@ -25,7 +25,7 @@ def rebuild(dst):
     shutil.copytree(ROOT / P, dst / P)
     probe = dst / P
     lock = probe / "Cargo.lock"
-    original = tomllib.loads(lock.read_text())["package"]
+    original = tomllib.loads(lock.read_text(encoding="utf-8"))["package"]
     vendors = {"anyhow": "node115-base", "parking_lot": "net-utils",
                "tikv-jemalloc-sys": "node115-risk-spot-keyed-refresh",
                "tikv-jemallocator": "node115-risk-spot-keyed-refresh"}
@@ -47,7 +47,7 @@ def rebuild(dst):
             build.use_consumers(dst, HERE)
         subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--bin", "listen-bind",
                         "--", "-Csave-temps", "-Ccodegen-units=8", "-Clinker=true"], cwd=probe, env=env, check=True)
-        packages = tomllib.loads(lock.read_text())["package"]
+        packages = tomllib.loads(lock.read_text(encoding="utf-8"))["package"]
         # The pinned lock contains two identical anyhow versions from
         # different sources. Patching crates.io merges exactly this pair.
         expected = Counter((p["name"], p["version"]) for p in original)
