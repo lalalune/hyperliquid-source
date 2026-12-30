@@ -690,7 +690,7 @@ def main(argv):
     authenticate(len(data), hashlib.sha256(data).hexdigest())
     report = derive(data)
     if derive_only:
-        print(json.dumps(report, indent=2))
+        print(json.dumps(report, indent=2), flush=True)
         return 0
     if not EVIDENCE.is_file():
         raise CheckError('missing recorded packet %s' % EVIDENCE)
@@ -698,7 +698,7 @@ def main(argv):
     compare(report, recorded, '')
     negative_controls(report)
     print('PACKET OK: %s matches the derived .eh_frame census'
-          % EVIDENCE.parent.name)
+          % EVIDENCE.parent.name, flush=True)
     return 0
 
 
