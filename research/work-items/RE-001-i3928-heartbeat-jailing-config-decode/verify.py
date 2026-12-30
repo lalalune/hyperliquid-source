@@ -108,13 +108,13 @@ def main():
     require(bodies.read_bytes() == base.image_of(proof["models"]), "bodies drift")
     copies = recheck(proof)
     for start, (n, hits) in sorted(copies.items()):
-        print(f"{start:#x}: {n} #115 FDEs of this length, matching: {' '.join(hex(h) for h in hits)}")
+        print(f"{start:#x}: {n} #115 FDEs of this length, matching: {' '.join(hex(h) for h in hits)}", flush=True)
     for r in proof["records"]:
         print(f"{r['start']:#x}..{r['end']:#x} {r['end'] - r['start']} bytes, raw equal {r['raw_equal']}, "
               f"outside {len(r['relocations'])} relocation fields {r['outside']} all equal, callees {len(r['callees'])} "
-              f"(compiled and equal {sum(c['equal'] is True for c in r['callees'])}, not built here {sum(c['equal'] is None for c in r['callees'])}): {r['role'][:90]}")
+              f"(compiled and equal {sum(c['equal'] is True for c in r['callees'])}, not built here {sum(c['equal'] is None for c in r['callees'])}): {r['role'][:90]}", flush=True)
     print("windows", len(proof["records"]), "bytes", sum(r["end"] - r["start"] for r in proof["records"]),
-          "raw equal", sum(r["raw_equal"] for r in proof["records"]))
+          "raw equal", sum(r["raw_equal"] for r in proof["records"]), flush=True)
 
 
 if __name__ == "__main__":
