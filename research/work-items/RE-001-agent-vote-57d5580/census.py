@@ -182,17 +182,17 @@ def main():
         if args.write:
             (HERE/path).write_bytes(blob)
         require((HERE/path).read_bytes()==blob,"replay")
-    print("node115",trees.SHA,"two links",TEXT)
+    print("node115",trees.SHA,"two links",TEXT, flush=True)
     for row in [*doc["records"],doc["twin"]]:
         for r in [row, row["queue"]]:
             c = r["comparison"]
             print(hex(r["start"]),hex(r["linked"]),c["raw_equal_bytes"],"raw of",c["bytes"],
                   c["non_relocation_bytes"],"outside",len(r["relocations"]),"fields",
-                  r["rejected"],"mutations rejected")
+                  r["rejected"],"mutations rejected", flush=True)
             for f in r["relocations"]:
-                print(hex(f["offset"]),f["type"],hex(f["target"]),hex(f["linked"]),f["symbol"] or "(section)")
+                print(hex(f["offset"]),f["type"],hex(f["target"]),hex(f["linked"]),f["symbol"] or "(section)", flush=True)
         print("switch",hex(row["switch"]["target"]),len(row["switch"]["arms"]),"arms",
-              len(row["helpers"]),"distinct helper pairs")
+              len(row["helpers"]),"distinct helper pairs", flush=True)
 
 
 if __name__ == "__main__":
