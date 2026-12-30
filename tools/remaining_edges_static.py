@@ -228,14 +228,21 @@ _SETCC = {'set' + cc for cc in (
 # census: plain/SSE/non-temporal mov stores, setcc byte stores, ALU and
 # shift read-modify-write forms (bare and all operand widths, so the
 # byte census's width-stripped base mnemonic also matches), inc/dec/
-# neg/not, bit-test-and-modify, and the atomic exchange forms.
+# neg/not, bit-test-and-modify, the atomic exchange forms,
+# pop-to-memory, extractps/pextr, and the AVX vmov stores.
 # Read-only forms (cmp/test/bt, mov loads) stay out.
 STORE_MNEMS = _SETCC | {
     'mov', 'movq', 'movl', 'movw', 'movb', 'movbe',
     'movups', 'movaps', 'movupd', 'movapd', 'movdqa', 'movdqu',
     'movsd', 'movss', 'movnti', 'movntps', 'movntpd', 'movntdq',
     'movntq', 'movlps', 'movhps', 'movlpd', 'movhpd',
-    'cmpxchg', 'xchg', 'xadd',
+    'cmpxchg', 'xchg', 'xadd', 'cmpxchg8b', 'cmpxchg16b',
+    'pop', 'popq', 'popw', 'extractps',
+    'pextrb', 'pextrw', 'pextrd', 'pextrq',
+    'vmovups', 'vmovaps', 'vmovupd', 'vmovapd', 'vmovdqa',
+    'vmovdqu', 'vmovsd', 'vmovss', 'vmovd', 'vmovq',
+    'vmovntps', 'vmovntpd', 'vmovntdq', 'vmovlps', 'vmovhps',
+    'vmovlpd', 'vmovhpd',
 } | {base + suffix
      for base in ('add', 'adc', 'sub', 'sbb', 'and', 'or', 'xor',
                   'inc', 'dec', 'neg', 'not', 'shl', 'shr', 'sar',
@@ -427,7 +434,14 @@ def store_census(data, start, end, bases=None):
             operands.append(cur.strip())
         dst = operands[-1]
         if '(' not in dst and not dst.startswith('%fs:'):
-            continue
+            # xchg writes memory in either operand position:
+            # xchg 0x10(%rbx),%rax is the same store spelled
+            # memory-first.
+            if mnem.rstrip('bwlq') == 'xchg' and len(operands) == 2 \
+                    and '(' in operands[0]:
+                dst = operands[0]
+            else:
+                continue
         if dst.startswith('%fs:'):
             base, disp = 'fs', None
         else:
@@ -490,7 +504,11 @@ def access_census(data, start, end, disps, bases=None):
             # a scaled-index tail (,%rcx,4) follows it, so the old
             # endswith(disp(base)+')') missed scaled-index stores.
             is_store = (mnem in STORE_MNEMS and bool(operands)
-                        and operands[-1].startswith(m.group(0)))
+                        and (operands[-1].startswith(m.group(0))
+                             or (mnem.rstrip('bwlq') == 'xchg'
+                                 and len(operands) == 2
+                                 and operands[0].startswith(
+                                     m.group(0)))))
             found.append({'site': hex(va), 'base': base,
                           'disp': disp, 'mnem': mnem,
                           'store': is_store})
@@ -544,12 +562,21 @@ def byte_store_census(data, start, end):
         if cur.strip():
             operands.append(cur.strip())
         dst = operands[-1]
+        src = operands[0]
         if '(' not in dst and not dst.startswith('%fs:'):
-            continue
+            # Memory-first xchg spelling, as in store_census.
+            if mnem.rstrip('bwlq') == 'xchg' and len(operands) == 2 \
+                    and '(' in operands[0]:
+                dst, src = operands[0], operands[-1]
+            else:
+                continue
         # setcc writes one byte and carries no width suffix.
-        is_byte = mnem.endswith('b') or mnem in _SETCC
-        if not is_byte and operands[0].startswith('%'):
-            is_byte = operands[0][1:] in BYTE_REGS
+        # cmpxchg8b/16b end in 'b' but write 8/16 bytes.
+        is_byte = ((mnem.endswith('b')
+                    and mnem not in ('cmpxchg8b', 'cmpxchg16b'))
+                   or mnem in _SETCC)
+        if not is_byte and src.startswith('%'):
+            is_byte = src[1:] in BYTE_REGS
         if not is_byte:
             continue
         if dst.startswith('%fs:'):
