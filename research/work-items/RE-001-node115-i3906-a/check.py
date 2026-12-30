@@ -176,10 +176,10 @@ expected = [
     f"element policy@1 apply@1 {drops(1)} caught@0",
     f"nested policy@2 {drops(1)} caught@1",
 ]
-actual = Path(sys.argv[1]).read_text().splitlines()
+actual = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
 assert actual == expected, actual
 print(*actual, sep="\n")
 for mutant in sys.argv[2:]:
-    lines = Path(mutant).read_text().splitlines()
+    lines = Path(mutant).read_text(encoding="utf-8").splitlines()
     assert len(lines) == len(expected) and lines != expected
     print(Path(mutant).name, "rejected", [a.split()[0] for a,b in zip(expected,lines) if a != b])
