@@ -16,4 +16,4 @@ doc, fp = json.loads(index.read_bytes()), json.loads(shard.read_bytes())
 fp['windows'] += [w for w in doc['windows'] if w['id'].startswith(WINDOW_PREFIX)]
 doc['windows'] = [w for w in doc['windows'] if not w['id'].startswith(WINDOW_PREFIX)]
 for path, data in ((shard, fp), (index, doc)):
-    path.write_text(json.dumps(data, separators=(',', ':')) + '\n')
+    path.write_text(json.dumps(data, separators=(',', ':')) + '\n', encoding="utf-8")
