@@ -27,10 +27,10 @@ GOT = {ERROR: (0x141e264, 'handle_error'), ALLOC: (0x6355830, '_rjem_malloc'),
 def build(path):
     _, control = compile_pair(path)
     main = path/'src/main.rs'
-    source = main.read_text()
+    source = main.read_text(encoding="utf-8")
     start = source.index('    fn quorum<R>')
     end = source.index('\n}', start)
-    main.write_text(source[:start] + (HERE/'quorum.rs').read_text().rstrip() + source[end:])
+    main.write_text(source[:start] + (HERE/'quorum.rs').read_text(encoding="utf-8").rstrip() + source[end:], encoding="utf-8")
     subprocess.run(['cargo', '+1.95.0', 'rustc', '-j4', '--offline', '--locked', '--release',
                     '--bin', 'node115_error_drop', '--', '--extern', 'base=libbase.rlib',
                     '--extern', 'hard_quorum_policy=libhard_quorum_policy.rlib',
@@ -159,9 +159,9 @@ def main():
     raw = json.dumps(record, indent=1)+'\n'
     doc, source = HERE/'records.json', HERE/'bodies.bin'
     if args.write:
-        doc.write_text(raw)
+        doc.write_text(raw, encoding="utf-8")
         source.write_bytes(body)
-    require(raw == doc.read_text() and body == source.read_bytes(), 'record drift')
+    require(raw == doc.read_text(encoding="utf-8") and body == source.read_bytes(), 'record drift')
     if args.register:
         register(record, body)
     print('RE-010 #3917 Linux x86-64 node #115', v.SHA)
