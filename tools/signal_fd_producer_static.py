@@ -502,13 +502,13 @@ def generate():
 def main():
     if '--generate' in sys.argv:
         generate()
-        print('generated', OUT)
+        print('generated', OUT, flush=True)
         return
     data = TARGET.read_bytes()
     records = analyze(data)
     on_disk = json.loads((OUT / 'records.json').read_text())
     print(json.dumps({'matches': records == on_disk},
-                     indent=2))
+                     indent=2), flush=True)
 
 
 if __name__ == '__main__':
