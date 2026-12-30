@@ -1015,7 +1015,7 @@ def collect(im):
     pool_count = index[0x177494e]['immediate']
     require(pool_count == len(render['rows']), 'JSON error list count mismatch')
     names = []
-    for p, q, r, e in zip(plain['rows'], quoted['rows'], render['rows'], envelope):
+    for p, q, r, e in zip(plain['rows'], quoted['rows'], render['rows'], envelope, strict=True):
         tag = p['result']
         require(tag == q['result'] == r['tag'] and p['text_hex'] == q['text_hex'] == r['text_hex'],
                 'plain, quoted and rendering paths disagree')
