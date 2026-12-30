@@ -56,8 +56,8 @@ def main(first, second, control, repeat):
     assert __debug__ and len({Path(x).resolve() for x in (first, second, control, repeat)}) == 4
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0])
-    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     with Path("artifacts/node/115/hl-node").open("rb") as file:
         elf = v.ELFFile(file)
@@ -66,7 +66,7 @@ def main(first, second, control, repeat):
             r, = [r for r in elf.get_section_by_name(sec).iter_relocations() if r["r_offset"] == slot]
             assert r["r_info_type"] == kind and r["r_addend"] == 0
             assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name
-            print(hex(slot), name, kind)
+            print(hex(slot), name, kind, flush=True)
     objects = m.load(first, second)
     regular = m.load(control, repeat)
     before = regular[3]
@@ -82,21 +82,21 @@ def main(first, second, control, repeat):
                     and "StrRead" in f[0] and "4User" in f[0])
         fn, = filter(wanted, obj.funcs)
         baseline, = filter(wanted, before.funcs)
-        print("default and limit 60", marker, len(baseline[1]), len(fn[1]))
+        print("default and limit 60", marker, len(baseline[1]), len(fn[1]), flush=True)
         assert len(baseline[1]) == (882 if a == 0x278ec00 else 881)
         name, code, fields, _, _ = fn
         n = len(code)
         assert caller <= site <= frames[caller]["end"]-5
         b = t.read(site, 5)
         assert b[0] == 0xe8 and site+5+v.i32(b, 1) == a
-        print(hex(caller), hex(site), b.hex())
+        print(hex(caller), hex(site), b.hex(), flush=True)
         assert frames[a]["end"] == t.fde[a] == a+n
         assert t.sec[".text"][0] <= a < a+n <= t.sec[".text"][0]+t.sec[".text"][2]
-        print(hex(a), frames[a], name)
+        print(hex(a), frames[a], name, flush=True)
         cfi, lsda = v.unwind(obj, fn, t, frames[a])
         counts, errors, _ = v.state.operand_check(t, obj, fn, a)
         assert not errors, errors
-        print(counts)
+        print(counts, flush=True)
         target = t.read(a, n)
         rels, refs = [], []
         for (x, k, s, add), dest in zip(fields, edges, strict=True):
@@ -118,8 +118,8 @@ def main(first, second, control, repeat):
             if dest in (0x1db9350, 0x285f6c0, 0x64e65b0, 0x2e322d0, 0x277a840, 0x2474630,
                         0x64e65d8, 0x2777170, 0x2779230):
                 assert any(row[-1] for row in helpers), (hex(dest), helpers)
-            print("child unit, source size, target size, qualified", helpers)
-            print(hex(x), k, add, hex(dest), hex(resolved), label)
+            print("child unit, source size, target size, qualified", helpers, flush=True)
+            print(hex(x), k, add, hex(dest), hex(resolved), label, flush=True)
             refs.append(dict(symbol=label, destination=dest, resolved=resolved, helpers=helpers))
             rels.append(dict(offset=x, width=4, kind=k, addend=add))
         spans = list(zip([0]+[x+4 for x, *_ in fields], [x for x, *_ in fields]+[n]))
@@ -139,8 +139,8 @@ def main(first, second, control, repeat):
         assert set(same_layout) == {a, *twins[a]}
         for twin in same_layout:
             x = fields[2][0]
-            print("value reader", hex(twin), hex(twin+x+4+v.i32(t.read(twin+x, 4), 0)))
-        print("same layout", [hex(p) for p in same_layout], "with all destinations", [hex(p) for p in exact])
+            print("value reader", hex(twin), hex(twin+x+4+v.i32(t.read(twin+x, 4), 0)), flush=True)
+        print("same layout", [hex(p) for p in same_layout], "with all destinations", [hex(p) for p in exact], flush=True)
         x = fields[0][0]
         wrong = bytearray(target)
         struct.pack_into("<i", wrong, x, 0x1d75560-a-x-4)
@@ -151,7 +151,7 @@ def main(first, second, control, repeat):
             assert not matches(bad)
         stats = v.compare(code, target, rels)
         assert stats["relocation_qualified"]
-        print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats)
+        print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats, flush=True)
         records.append(dict(start=a, end=a+n, frame=frames[a], callers=[[caller, site]], symbol=name,
                             source_offset=len(bodies), source_body_sha256=v.sha(code),
                             target_body_sha256=v.sha(target), relocations=rels, references=refs,
@@ -163,7 +163,7 @@ def main(first, second, control, repeat):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == "__main__":
