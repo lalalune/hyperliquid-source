@@ -292,7 +292,7 @@ def main() -> None:
             callers.append(f"{site:#x}\t{tgt:#x}\t{s:#x}..{e:#x}\t{note}")
     for tgt in EXPECTED_E8_NONE:
         callers.append(f"-\t{tgt:#x}\t-\tno direct E8 callers binary-wide")
-    (HERE / "callers.tsv").write_text("\n".join(callers) + "\n")
+    (HERE / "callers.tsv").write_text("\n".join(callers) + "\n", encoding="utf-8")
 
     literals = ["address\tbytes\tmeaning"]
     for (m, key, lit, _ins, _lea, _g, _s, _gm, _sm) in ENTRIES:
@@ -301,7 +301,7 @@ def main() -> None:
                     f"option key for map {THIRD_ENTRY[0]:#x} (lead)")
     literals.append("0x430e89\tfalse\tbool getter literal (shared)")
     literals.append("0x43f883\ttrue\tbool getter literal (shared)")
-    (HERE / "literals.tsv").write_text("\n".join(literals) + "\n")
+    (HERE / "literals.tsv").write_text("\n".join(literals) + "\n", encoding="utf-8")
 
     maps = ["map\tkey\tkey_literal\tinsert_site\tkey_lea_site\t"
             "getter\tsetter\tgetter_manager\tsetter_manager"]
@@ -311,7 +311,7 @@ def main() -> None:
     maps.append(f"{THIRD_ENTRY[0]:#x}\t{THIRD_ENTRY[1]}\t"
                 f"{THIRD_ENTRY[2]:#x}\t{THIRD_ENTRY[3]:#x}\t"
                 f"{THIRD_ENTRY[4]:#x}\t-\t-\t-\t-")
-    (HERE / "maps.tsv").write_text("\n".join(maps) + "\n")
+    (HERE / "maps.tsv").write_text("\n".join(maps) + "\n", encoding="utf-8")
 
     frames_out = ["function\tfde_start\tfde_end"]
     names = {
@@ -331,7 +331,7 @@ def main() -> None:
     }
     for s, e in PINNED_FDES:
         frames_out.append(f"{names[s]}\t{s:#x}\t{e:#x}")
-    (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n")
+    (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n", encoding="utf-8")
     print("wrote callers.tsv, literals.tsv, maps.tsv, frames.txt")
 
 
