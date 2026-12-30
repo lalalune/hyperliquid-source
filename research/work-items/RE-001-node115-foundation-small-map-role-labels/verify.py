@@ -69,7 +69,7 @@ def main():
                "by_role": dict(sorted(roles.items(), key=lambda kv: -kv[1][0])),
                "duplicate_labels": sorted(w["id"] for w, _ in dup_rows)}
     (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    print(json.dumps(summary))
+    print(json.dumps(summary), flush=True)
 
 
 if __name__ == "__main__":
