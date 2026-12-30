@@ -22,7 +22,7 @@ def resolve(release, metadata):
         directory = release / '.fingerprint'
         match, = [f for alias in {crate, crate.replace('_', '-')}
                   for f in directory.glob(alias + '-*/lib-*')
-                  if not f.name.endswith('.json') and f.read_text() == expected]
+                  if not f.name.endswith('.json') and f.read_text(encoding="utf-8") == expected]
         stem = 'lib' + crate + '-' + match.parent.name.split('-')[-1] + '.rlib'
         links[name] = release / 'deps' / stem
     return links
@@ -78,7 +78,7 @@ def main():
         sub = item.stem[3:]
         metadata = json.loads((directory/'.fingerprint'/sub/'lib-serde_json.json').read_bytes())
         itoa = resolve(directory, metadata)['itoa']
-        dep = (directory/'deps'/(itoa.stem[3:]+'.d')).read_text()
+        dep = (directory/'deps'/(itoa.stem[3:]+'.d')).read_text(encoding="utf-8")
         require('/itoa-'+version+'/src/lib.rs' in dep, 'itoa version')
         print(itoa.name, version, digest(itoa.read_bytes()), flush=True)
     packet = base / 'RE-012-i3921-info-api-outcome-meta-115' / 'src'
@@ -90,9 +90,9 @@ def main():
                           main.split(b'fn main() {')[1])
     wrong = out/'wrong.rs'
     field = "    pub questions: Vec<Question>,"
-    code = (HERE/'typed.rs').read_text()
+    code = (HERE/'typed.rs').read_text(encoding="utf-8")
     require(code.count(field) == 1, 'metadata question field')
-    wrong.write_text(code.replace(field, '    #[serde(rename = "questionx")]\n' + field))
+    wrong.write_text(code.replace(field, '    #[serde(rename = "questionx")]\n' + field), encoding="utf-8")
     for variant in ('old', 'current', 'decimal', 'wrong'):
         work = out / variant
         work.mkdir()
