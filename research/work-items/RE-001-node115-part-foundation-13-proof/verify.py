@@ -15,11 +15,11 @@ packet = Path(__file__).resolve().parent
 node = Path("artifacts/node/115/hl-node")
 digest = sha256(node.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("RE-001 #3906 node115", digest)
+print("RE-001 #3906 node115", digest, flush=True)
 print(platform.system(), platform.machine(), platform.python_version(),
-      "capstone", cs.__version__, "pyelftools", elftools.__version__)
+      "capstone", cs.__version__, "pyelftools", elftools.__version__, flush=True)
 rust = ["rustc", "+1.95.0"]
-print(check_output(rust + ["--version"], text=True).strip())
+print(check_output(rust + ["--version"], text=True).strip(), flush=True)
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 
@@ -54,7 +54,7 @@ def body(fde, start, end, expected):
             if i.mnemonic != "jmp":
                 assert i.address + i.size in ins
             edges += 1
-    print(f"FDE {fde:#x} [{start:#x},{end:#x}) {size} bytes {len(ins)} instructions {edges} jumps", expected)
+    print(f"FDE {fde:#x} [{start:#x},{end:#x}) {size} bytes {len(ins)} instructions {edges} jumps", expected, flush=True)
     return ins
 
 
@@ -85,7 +85,7 @@ with node.open("rb") as stream:
     writers = [unpack_from("<QQq", records, i) for i in range(0, len(records), 24)
                if unpack_from("<Q", records, i)[0] == slot]
     assert writers == [(slot, 8, min(provider))]
-    print(f"call -> {slot:#x} R_X86_64_RELATIVE -> {min(provider):#x}")
+    print(f"call -> {slot:#x} R_X86_64_RELATIVE -> {min(provider):#x}", flush=True)
     for ins in (provider, caller):
         for a, i in ins.items():
             if (0x5a30446 <= a < 0x5a304ed or a in (
@@ -94,13 +94,13 @@ with node.open("rb") as stream:
                     0x162a34f, 0x162a35c, 0x162a35f, 0x162a3ab, 0x162a3b2,
                     0x162a3bf, 0x162a3c4, 0x162a3ca, 0x162a403, 0x162a40a,
                     0x162a40d, 0x162a410, 0x162a41d)):
-                print(f"{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+                print(f"{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
     values = []
     for a in (0x5a304b3, 0x5a304c7, 0x5a304d5):
         ptr = ref(caller[a])
         raw = read(ptr, 8)
         values.append(unpack("<d", raw)[0])
-        print(hex(ptr), raw.hex(), values[-1])
+        print(hex(ptr), raw.hex(), values[-1], flush=True)
     scale, infinity, limit = values
     assert values == [1e9, float("inf"), 180.]
     check_cutoff(caller)
@@ -114,7 +114,7 @@ with node.open("rb") as stream:
     try:
         check_cutoff(mutant)
     except AssertionError:
-        print("rejected JA -> JAE at 0x5a304dd below digest check")
+        print("rejected JA -> JAE at 0x5a304dd below digest check", flush=True)
     else:
         raise AssertionError("corrupt cutoff accepted")
 
@@ -142,7 +142,7 @@ with TemporaryDirectory(dir="work") as tmp:
         ("node115_packed_date_difference", "src/node115-packed-date-difference/src/lib.rs"),
         ("heartbeat_clock", "src/node115-time-producer/heartbeat_clock.rs"),
     ]:
-        print(name, sha256(Path(src).read_bytes()).hexdigest())
+        print(name, sha256(Path(src).read_bytes()).hexdigest(), flush=True)
         lib = out / f"lib{name}.rlib"
         check_output(flags + ["--crate-name", name, "--crate-type=rlib", src, "-o", lib])
         flags += ["--extern", f"{name}={lib}"]
@@ -163,7 +163,7 @@ for case, actual in zip(cases, rows, strict=True):
     rounded += float(max(diff, 0)) / scale != age
     if case in [(180, 0, 0, 1), (180, 0, 0, 0), (180, 1, 0, 0),
                 (1000000000, 123456789, 0, 0)]:
-        print(case, age, actual)
+        print(case, age, actual, flush=True)
 assert inclusive and rounded
-print(len(rows), "age bits + tags matched; 5 invalid-date precedence checks passed")
-print("differing predictions: >= cutoff", inclusive, "single total-nanos conversion", rounded)
+print(len(rows), "age bits + tags matched; 5 invalid-date precedence checks passed", flush=True)
+print("differing predictions: >= cutoff", inclusive, "single total-nanos conversion", rounded, flush=True)
