@@ -47,7 +47,7 @@ def validate(results, node, windows):
 
 def main():
     assert hashlib.sha256(base.NODE.read_bytes()).hexdigest() == base.SHA
-    results = json.loads((HERE / 'results.json').read_text())
+    results = json.loads((HERE / 'results.json').read_text(encoding="utf-8"))
     n = validate(results, base.Node(base.NODE), base.registered())
     print(f'decoded vtables: {n}; equal with Addr in its own crate: 4 (0x64503a0 0x64526c0 0x6452ba8 0x6452bc8); '
           'one-crate control: 3; 0x22f4a30 <&Vec<SubBuilder> as Debug>::fmt equal')
