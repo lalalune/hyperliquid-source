@@ -637,6 +637,18 @@ def value_extract(text, start, cursor_out):
     value runs to the end of the string. ``cursor_out`` is a
     one-element list receiving the cursor, mirroring the &cursor
     out-parameter."""
+    # start is a byte offset into the exact option text and
+    # cursor_out the one-element list mirroring &cursor.
+    # Unchecked, a negative start indexed from the tail and
+    # extracted a value nobody pointed at, a bool start aliased
+    # offset 1, and a float/bytes spelling or a tuple/empty/
+    # None cursor crashed raw with TypeError/IndexError.
+    if type(text) is not str or type(start) is not int \
+            or start < 0 or type(cursor_out) is not list \
+            or len(cursor_out) < 1:
+        raise ValueError("value_extract requires exact text, a "
+                         "non-negative exact start, and a "
+                         "one-element cursor list")
     n = len(text)
     if start >= n:
         # start >= len: the value-out is cleared, *cursor = -1.
