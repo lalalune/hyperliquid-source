@@ -38,9 +38,9 @@ def decode(data):
 
 def extract():
     assert hashlib.sha256(BIN.read_bytes()).hexdigest() == SHA
-    print("RE-001 #3906 node115", SHA)
+    print("RE-001 #3906 node115", SHA, flush=True)
     print(sys.version.split()[0], "capstone", cs.__version__, "pyelftools", elftools.__version__,
-          command("rustc", "+1.95.0", "-V"))
+          command("rustc", "+1.95.0", "-V"), flush=True)
     with BIN.open("rb") as f:
         elf = ELFFile(f)
         s = elf.get_section_by_name(".eh_frame")
@@ -54,16 +54,16 @@ def extract():
     rel = [line for line in command("readelf", "-Wr", BIN).splitlines()
            if line.startswith(f"{SLOT:016x} ")]
     assert len(rel) == 1 and "R_X86_64_GLOB_DAT" in rel[0] and "memcmp@GLIBC_2.2.5" in rel[0]
-    print(rel[0])
+    print(rel[0], flush=True)
     code = decode(data)
     assert sum(i.size for i in code.values()) == END - START
-    print(f"FDE 0x1051428 {START:#x}..{END:#x}", len(code), "instructions")
+    print(f"FDE 0x1051428 {START:#x}..{END:#x}", len(code), "instructions", flush=True)
     assert code[0x1562c17].mnemonic == "call" and code[0x1562c17].operands[0].imm == 0x167ccb0
     assert code[0x1562c27].operands[0].imm == 0x1562d31
     assert code[BACK].mnemonic == "jmp" and code[BACK].operands[0].imm == 0x1562c61
     for pc, i in code.items():
         if 0x1562bf5 <= pc <= BACK or HIT <= pc <= 0x1562da7 or GAP <= pc <= 0x1562e64:
-            print(f"{pc:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+            print(f"{pc:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
     return data, code
 
 
@@ -192,11 +192,11 @@ def main():
         assert x == y, (case, x, y)
     missed = {pc for pc in code if ENTRY <= pc <= BACK} - seen
     assert missed == {0x1562ce5}, missed
-    print("visited", len(seen), "padding skipped 0x1562ce5")
-    print("Rust matches", len(actual), hashlib.sha256("\n".join(actual).encode()).hexdigest())
+    print("visited", len(seen), "padding skipped 0x1562ce5", flush=True)
+    print("Rust matches", len(actual), hashlib.sha256("\n".join(actual).encode()).hexdigest(), flush=True)
     for tag in ["match", "gap", "child"]:
         rows = [i for i, x in enumerate(actual) if x.startswith(tag)]
-        print(tag, len(rows), "example", cases[rows[-1]], actual[rows[-1]])
+        print(tag, len(rows), "example", cases[rows[-1]], actual[rows[-1]], flush=True)
     # Corrupt the equal-vs-less split in a private copy, preserving the branch offset.
     bad = bytearray(data)
     pos = 0x1562cde - START
@@ -206,7 +206,7 @@ def main():
     failures = [(case, x, y) for case, x in zip(cases, actual)
                 if (y := replay(mutant, *case, set())) != x]
     assert failures
-    print("0x1562cde jne->je mismatches", len(failures), "first", failures[0])
+    print("0x1562cde jne->je mismatches", len(failures), "first", failures[0], flush=True)
 
 
 if __name__ == "__main__":
