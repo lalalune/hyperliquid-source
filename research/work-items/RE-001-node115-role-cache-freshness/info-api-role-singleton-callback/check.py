@@ -94,8 +94,8 @@ assert len(copies)==2 and copies[0]==copies[1]
 for root in map(Path,sys.argv[1:]):
     src = here/"guard.rs"
     negative = root/"guard/guard.rs"
-    negative.write_text(src.read_text().replace("join(g.group, g.value.as_str())",
-                                                "join(g.value.as_str(), g.group)"))
+    negative.write_text(src.read_text(encoding="utf-8").replace("join(g.group, g.value.as_str())",
+                                                "join(g.value.as_str(), g.group)"), encoding="utf-8")
     altered = build(root, negative, 2)
     wrong = section(altered, ".text.release", altered.parent)
     print("reversed group/value", len(wrong), sha(wrong), wrong.hex())
