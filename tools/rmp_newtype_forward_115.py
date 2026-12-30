@@ -329,6 +329,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.zf = self.sf = self.cf = self.pf = False
+        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -426,6 +427,7 @@ class Machine:
         return res
 
     def flags_add(self, a, b, size):
+        self.af = ((a & 0xF) + (b & 0xF)) > 0xF  # carry out of bit 3
         res = a + b
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -436,6 +438,7 @@ class Machine:
         return res
 
     def flags_adc(self, a, b, size):
+        self.af = ((a & 0xF) + (b & 0xF) + (1 if self.cf else 0)) > 0xF
         res = a + b + (1 if self.cf else 0)
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -447,6 +450,7 @@ class Machine:
 
     def flags_sbb(self, a, b, size):
         cin = 1 if self.cf else 0
+        self.af = (a & 0xF) < (b & 0xF) + cin  # borrow into bit 4
         self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
         hb = size - 1
@@ -456,6 +460,7 @@ class Machine:
         return res
 
     def flags_sub(self, a, b, size):
+        self.af = (a & 0xF) < (b & 0xF)
         self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
         hb = size - 1
@@ -693,6 +698,8 @@ class Machine:
                         self.of = None
             else:
                 fail(f"unsupported shift form at {va:#x}")
+            if count:
+                self.af = None  # AF undefined after SHL/SHR/SAR/ROL (Intel SDM)
             self.put(f["rm"], size, res, f, va)
         elif op == 0xf7:
             kind = f["reg"] & 7
@@ -888,6 +895,7 @@ class Machine:
                 fail(f"unsupported d3 form at {va:#x}")
             if count:  # count 0 leaves every flag unchanged
                 self.flags_logic(res, size)
+                self.af = None  # AF undefined after SHL/SHR/SAR by CL (Intel SDM)
                 if kind == 4:
                     self.cf = bool(a >> (size - count) & 1) if count <= size else False
                 elif kind == 5:
@@ -991,6 +999,7 @@ class Machine:
                 res = ((a >> count) | (b << (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.af = None  # AF undefined after SHLD/SHRD (Intel SDM)
                 self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
                 self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
