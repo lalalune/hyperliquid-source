@@ -71,9 +71,9 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = None
                 return
             if key[1] == 0x54:
-                self.xmm[reg] = bytes(a & b for a, b in zip(self.xmm[reg], src))
+                self.xmm[reg] = bytes(a & b for a, b in zip(self.xmm[reg], src, strict=True))
             else:
-                self.xmm[reg] = bytes(a | b for a, b in zip(self.xmm[reg], src))
+                self.xmm[reg] = bytes(a | b for a, b in zip(self.xmm[reg], src, strict=True))
             return
         if len(key) == 2 and key[1] in (0xdb, 0x70, 0x7e) and insn.wide16 and not (key[1] == 0x7e and bits == 64):
             reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
@@ -99,7 +99,7 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = None
                 return
             if key[1] == 0xdb:
-                self.xmm[reg] = bytes(a & b for a, b in zip(self.xmm[reg], src))
+                self.xmm[reg] = bytes(a & b for a, b in zip(self.xmm[reg], src, strict=True))
             else:
                 imm = self.image.data[insn.off + insn.size - 1]
                 words = struct.unpack("<4I", src)
