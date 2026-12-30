@@ -31,6 +31,28 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -185,7 +207,7 @@ def reader_at(kind, text, i, pool, expected, M):
     name = text[start:end]
     tag = NAMES.index(name) if name in NAMES else None
     if M.get('prefix_name') and tag is None:
-        tag = next((k for k, v in enumerate(NAMES) if v.startswith(name) and name), None)
+        tag = next((k for k, v in enumerate(NAMES) if _startswith_strict(v, name) and name), None)
     if tag is None:
         return ('err', ('fix_position', ('unknown_variant', name, pool, 3)), i)
     if kind == 'ident':
