@@ -238,6 +238,12 @@ def destruct(holder):
                    for index in range(1, middle_count + 1)]
     free_addrs = [_qword("chunk_ptrs[%d]" % index, chunk_ptrs[index])
                   for index in range(free_count)]
+    # The chunk map holds distinct allocations: a repeated
+    # address in the walked or freed range planned the same
+    # records twice and emitted a double free of one chunk.
+    if len(set(chunk_addrs)) != len(chunk_addrs) \
+            or len(set(free_addrs)) != len(free_addrs):
+        raise ValueError("chunk map repeats a chunk address")
 
     # Plan every record teardown, in phase order, before emitting.
     plan = []
