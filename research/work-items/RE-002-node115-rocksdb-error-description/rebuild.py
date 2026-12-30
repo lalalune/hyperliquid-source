@@ -40,7 +40,7 @@ def source(root):
     layout = text[text.index("#[derive(Debug, Clone, PartialEq, Eq)]\npub struct Error"):text.index("impl Error {")]
     methods = text[text.index("impl error::Error for Error"):text.index("#[cfg(test)]\nmod test")]
     return ("// Error and its methods from rust-rocksdb 0.21.0, Apache-2.0\n"
-            "use std::{error,fmt};\n"+layout+methods+(HERE/"probe.rs").read_text()).encode()
+            "use std::{error,fmt};\n"+layout+methods+(HERE/"probe.rs").read_text(encoding="utf-8")).encode()
 
 
 def build(root, out):
