@@ -142,6 +142,12 @@ def _run(command):
     try:
         return subprocess.check_output(
             command, text=True, encoding='utf-8', stderr=subprocess.PIPE)
+    except UnicodeDecodeError:
+        # The REA CLI speaks UTF-8 JSON/version text: bytes that are
+        # not UTF-8 are a broken CLI answer, refused with the same
+        # one clean message as a failed run instead of escaping as a
+        # raw decode traceback from check_output's text decoding.
+        raise SystemExit('REA CLI output is not valid UTF-8') from None
     except (OSError, subprocess.CalledProcessError) as error:
         detail = ''
         if isinstance(error, subprocess.CalledProcessError):
