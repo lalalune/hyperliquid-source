@@ -46,7 +46,7 @@ def shape(code, offset, expected):
 
 def read_target():
     assert sha256(TARGET.read_bytes()).hexdigest() == DIGEST
-    print("RE-001 #3906 node #115", DIGEST, "Capstone", capstone.__version__)
+    print("RE-001 #3906 node #115", DIGEST, "Capstone", capstone.__version__, flush=True)
     bodies = {}
     with TARGET.open("rb") as f:
         elf = ELFFile(f)
@@ -65,7 +65,7 @@ def read_target():
             assert 0 <= start - text["sh_addr"] <= text["sh_size"] - size
             f.seek(text["sh_offset"] + start - text["sh_addr"])
             bodies[start] = f.read(size)
-            print(f"FDE {fde:#x} {start:#x}+{size} sha256={sha256(bodies[start]).hexdigest()}")
+            print(f"FDE {fde:#x} {start:#x}+{size} sha256={sha256(bodies[start]).hexdigest()}", flush=True)
         slots = {0x64df898: REPORT, 0x64df498: 0x141e264, 0x64df480: 0x6355830}
         rela = elf.get_section_by_name(".rela.dyn")
         assert {a: v for a, info, v in struct.iter_unpack("<QQq", rela.data())
@@ -83,7 +83,7 @@ def read_target():
         f.seek(ro["sh_offset"] + literal - ro["sh_addr"])
         msg = b'"advance out of bounds: the len is \xc0\x12 but advancing by \xc0\x00'
         assert f.read(len(msg)) == msg
-        print(hex(literal), msg)
+        print(hex(literal), msg, flush=True)
     return bodies
 
 
@@ -102,7 +102,7 @@ def check_edges(code):
         assert code[off].mnemonic == "call" and rip(code[off]) == slot
     for off, i in code.items():
         if off <= 0x60 or off == 0x77 or 0xf7 <= off <= 0x111:
-            print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+            print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
 
 
 def reduce_path(code, row, helper=False):
@@ -164,9 +164,9 @@ def compare(code, helper, rows, rust):
         counts[expected.split()[0]] += 1
         if actual != expected:
             if not mismatches:
-                print("first difference", row, "Rust", actual, "static", expected)
+                print("first difference", row, "Rust", actual, "static", expected, flush=True)
             mismatches += 1
-    print(len(rows), dict(counts), "mismatches", mismatches)
+    print(len(rows), dict(counts), "mismatches", mismatches, flush=True)
     assert len(counts) == 4
     return mismatches
 
@@ -182,7 +182,7 @@ def main():
             rows.append((*fields, n))
     lib = WORK / "libnode115_tagged_count.rlib"
     rustc = ["rustc", "+1.95.0", "--edition=2021", "-O"]
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     subprocess.run(rustc + ["--crate-type=rlib", "--crate-name=node115_tagged_count",
                             ROOT / "src/node115-tagged-count/lib.rs", "-o", lib], check=True)
     subprocess.run(rustc + [HERE / "check.rs", "--extern", f"node115_tagged_count={lib}",
@@ -196,7 +196,7 @@ def main():
     bad = bytearray(bodies[CALLERS[0]])
     assert bad[0x3f:0x41] == b"\x0f\x82"
     bad[0x40] = 0x86
-    print("corrupt copy 0x2afcf7f jb -> jbe")
+    print("corrupt copy 0x2afcf7f jb -> jbe", flush=True)
     failures = compare(expression(decode(CALLERS[0], bad)), helper, rows, rust)
     assert failures == 2058  # one equality case per frozen vector
 
