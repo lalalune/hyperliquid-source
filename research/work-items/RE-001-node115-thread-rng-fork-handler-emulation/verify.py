@@ -269,7 +269,7 @@ def main():
         t.need((PACKET / "rows.tsv").read_text() == text, "rows.tsv drift: rerun with --write after review")
         t.need((PACKET / "verification.json").read_text() == rendered, "verification.json drift")
     print(json.dumps({"rows": len(reference) - 1, "executed": coverage,
-                      "controls": {k: v["rows_changed"] for k, v in controls.items()}}, sort_keys=True))
+                      "controls": {k: v["rows_changed"] for k, v in controls.items()}}, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
