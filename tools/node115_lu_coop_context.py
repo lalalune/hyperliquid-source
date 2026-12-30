@@ -1577,7 +1577,7 @@ def _check_packet(packet):
                  for slot, _sfx, length, line, col in LOC_EXPECTED]
              and all(r["file"].endswith("/" + suffix)
                      for r, (_slot, suffix, _l, _ln, _c)
-                     in zip(records["location_records"], LOC_EXPECTED)),
+                     in zip(records["location_records"], LOC_EXPECTED, strict=True)),
              "records Location records are not exact")
     exhibits = {}
     for name in EXHIBIT_NAMES:
