@@ -48,7 +48,7 @@ def run(a, b):
         if va in [r[-1] for r in table]:
             require(va in candidates and (va != v.KIND or len(candidates) == 1), "Location")
             locations[va] = candidates
-    prior = json.loads((parent / "records.json").read_text())
+    prior = json.loads((parent / "records.json").read_text(encoding="utf-8"))
     for path, sha in prior["sources"].items():
         require(v.digest((v.ROOT / path).read_bytes()) == sha, path)
     raw, fields = v.functions(a)[name]
