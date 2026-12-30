@@ -556,7 +556,21 @@ def validate_reservations(data, known_question_ids, now=None):
             raise ValueError(f"{qid}: prior_work must be a list of repository issue/PR URLs")
         by_question.setdefault(qid, []).append((grant, granted_dt, expires_dt))
 
-    check_now = parse_utc(now, "now") if isinstance(now, str) else now
+    # now is compared against aware grant instants: a naive
+    # datetime crashed the probe with a raw TypeError, and a
+    # non-datetime (or a naive one beside an empty ledger)
+    # was silently accepted without ever being a valid probe
+    # instant. Accept only an ISO string or an aware datetime,
+    # normalised to UTC like parse_utc does.
+    if isinstance(now, str):
+        check_now = parse_utc(now, "now")
+    elif now is None:
+        check_now = None
+    elif isinstance(now, datetime) and now.tzinfo is not None \
+            and now.utcoffset() is not None:
+        check_now = now.astimezone(timezone.utc)
+    else:
+        raise ValueError("now must be an ISO-8601 string or aware datetime")
     for qid, entries in by_question.items():
         by_rev = {}
         for grant, granted_dt, expires_dt in entries:
