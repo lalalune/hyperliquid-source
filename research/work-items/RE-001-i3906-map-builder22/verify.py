@@ -133,7 +133,7 @@ s = 0x3c6d480
 check(len(body) == len(alt) == 412 and rel == fields, "control")
 check(compare(alt, data(s), fields)["non_relocation_difference_offsets"] == [151], "limit")
 check((body[151], alt[151]) == (64, 63), "threshold")
-print("threshold 64 vs 63 at +151")
+print("threshold 64 vs 63 at +151", flush=True)
 check([(r["offset"], r["kind"]) for r in rel] == [
     (74, 4), (129, 4), (198, 4), (249, 4), (301, 4), (320, 9), (400, 9), (408, 4)], rel)
 for r, part in zip(rel, ["gather", "dedup_by", "BTreeMap", "shrink_to", "insertion_sort",
@@ -160,7 +160,7 @@ register(s, name, "22-byte rows", [0x3d9dda0, 0x3d9b280, 0x3881c40, 0x4563bc0, 0
          dedup_sha256=sha(dedup), control_sha256=sha(alt), control_offset=151))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
