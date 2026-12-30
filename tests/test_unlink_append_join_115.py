@@ -17,6 +17,8 @@ class TestUnlinkAppendJoin115(unittest.TestCase):
             if line.strip()
         )
         self.assertEqual(set(entries), set(["README.md", "records.json", "verify.py"]))
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-unlink-append-join/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'records.json', 'verify.py'])
         for rel, digest in entries.items():
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
