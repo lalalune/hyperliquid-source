@@ -95,7 +95,7 @@ def inspect():
         assert row[1:4] == [hex(VA+193), "193", "0x2854ac"] and not row[-1]
     caller = 0x229b990
     packet = ITEMS/"RE-002-rayon-list-complete"
-    model, = [r for r in json.loads((packet/"records.json").read_text())["records"]
+    model, = [r for r in json.loads((packet/"records.json").read_text(encoding="utf-8"))["records"]
               if r["start"] == caller and r.get("relocation_qualified")]
     off = model["source_offset"]
     src = (packet/"bodies.bin").read_bytes()[off:off+model["source_length"]]
