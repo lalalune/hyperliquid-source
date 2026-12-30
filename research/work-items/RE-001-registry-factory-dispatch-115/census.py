@@ -271,7 +271,7 @@ def main() -> None:
         es, ee = enclosing(int(s, 16))
         assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
     (HERE / "frames.txt").write_text(
-        "\n".join("\t".join(r) for r in frame_rows) + "\n")
+        "\n".join("\t".join(r) for r in frame_rows) + "\n", encoding="utf-8")
 
     # Vtable slots + typeinfos from .rela.dyn / raw vtable bytes.
     relocs = rela_dyn(data)
@@ -320,7 +320,7 @@ def main() -> None:
             rows.append((f"{target:#x}", f"{site:#x}", "call",
                          f"{s:#x}..{e:#x}"))
     (HERE / "callers.tsv").write_text(
-        "\n".join("\t".join(r) for r in rows) + "\n")
+        "\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
 
     lit_rows = [("address", "literal", "length", "note")]
     for addr, text in LITERALS.items():
@@ -331,7 +331,7 @@ def main() -> None:
             note = "built by movabs in 0x5ff9c60; lea sites are the dispatch"
         lit_rows.append((f"{addr:#x}", text.decode(), str(len(text)), note))
     (HERE / "literals.tsv").write_text(
-        "\n".join("\t".join(r) for r in lit_rows) + "\n")
+        "\n".join("\t".join(r) for r in lit_rows) + "\n", encoding="utf-8")
 
     vt_rows = [("vtable", "slot", "target", "role")]
     for vtable, slots in VTABLE_SLOTS.items():
@@ -342,7 +342,7 @@ def main() -> None:
                     f"{TYPEINFOS[CTRL_VTABLE][0]:#x}",
                     TYPEINFOS[CTRL_VTABLE][1].decode()))
     (HERE / "vtables.tsv").write_text(
-        "\n".join("\t".join(r) for r in vt_rows) + "\n")
+        "\n".join("\t".join(r) for r in vt_rows) + "\n", encoding="utf-8")
 
     print(f"census OK: {len(rows) - 1} caller rows, "
           f"{len(lit_rows) - 1} literals, {len(vt_rows) - 1} vtable rows")
