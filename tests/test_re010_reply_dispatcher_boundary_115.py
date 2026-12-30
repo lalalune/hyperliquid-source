@@ -192,6 +192,8 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             self.assertFalse(payload["execution_authorized"])
 
     def test_manifest_byte_mutation_rejected(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-reply-dispatcher-boundary/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'cases.json', 'census.json', 'checks.txt', 'plan.json', 'records.json', 'verify_packet.py'])
         with tempfile.TemporaryDirectory() as tmp:
             packet = self.copy_packet(tmp)
             with (packet / "README.md").open("ab") as handle:
