@@ -161,6 +161,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize}
 
     def modrm(q):
@@ -250,6 +253,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f3810, 0x0f3814, 0x0f3815):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -676,6 +681,27 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0x0f3810, 0x0f3814, 0x0f3815):  # pblendvb/blendvps/blendvpd: select source lanes where xmm0 sign bits are set
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            width = {0x0f3810: 8, 0x0f3814: 32, 0x0f3815: 64}[op]
+            mask = (1 << width) - 1
+            sel = self.xmm[0]
+            res = 0
+            for i in range(128 // width):
+                take = (sel >> (width * i + width - 1)) & 1
+                v = ((b if take else a) >> (width * i)) & mask
+                res |= v << (width * i)
+            self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
