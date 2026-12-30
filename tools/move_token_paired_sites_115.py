@@ -34,6 +34,27 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, TARGET, read_va, fixed, direct_calls, frame, relative_relocations
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-move-token-paired-sites-115'
 MOVE_TOKEN = 0x5580d10
@@ -63,7 +84,7 @@ def _last(win, pat, before=None):
     if type(win) is not bytes or type(pat) is not bytes or (before is not None and type(before) is not int):
         raise ValueError('_last requires exact bytes win/pat and int before')
     end = len(win) if before is None else before
-    return win.rfind(pat, 0, end)
+    return _search_strict(win, 'rfind', pat, 0, end)
 
 
 def _rcx_plus58_load(win):
