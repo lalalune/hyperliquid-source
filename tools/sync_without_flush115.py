@@ -312,6 +312,15 @@ PACKET = Path(__file__).resolve().parents[1] / "research" / \
 CASES = PACKET / "cases.tsv"
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 class IsSyncThreadSafeThrew(Exception):
     """The effective file's IsSyncThreadSafe threw (no pad)."""
 
@@ -654,8 +663,8 @@ def verify_cases(path=CASES):
         for line in fh:
             group, case_id, inputs_json, expected_json = \
                 line.rstrip("\n").split("\t")
-            inputs = json.loads(inputs_json)
-            expected = json.loads(expected_json)
+            inputs = json.loads(inputs_json, object_pairs_hook=_strict_object_pairs_216_2234)
+            expected = json.loads(expected_json, object_pairs_hook=_strict_object_pairs_216_2234)
             if case_id not in by_id:
                 mismatches.append((case_id, "unknown case id"))
                 continue
