@@ -80,9 +80,9 @@ def demangle(symbols):
 
 
 def windows(root=Path(".")):
-    report = json.loads((root / ITEM / "records.json").read_text())
+    report = json.loads((root / ITEM / "records.json").read_text(encoding="utf-8"))
     blob = (root / ITEM / "bodies.bin").read_bytes()
-    names = json.loads((root / ITEM / "names.json").read_text())
+    names = json.loads((root / ITEM / "names.json").read_text(encoding="utf-8"))
     out = []
     for i, r in enumerate(report["records"]):
         f = report["functions"][r["function"]]
@@ -107,20 +107,20 @@ def windows(root=Path(".")):
 
 def main():
     if "--write" in sys.argv:
-        report = json.loads(Path(ITEM, "records.json").read_text())
+        report = json.loads(Path(ITEM, "records.json").read_text(encoding="utf-8"))
         symbols = sorted({f["symbol"].split(":", 1)[1] for f in report["functions"]})
-        Path(ITEM, "names.json").write_text(json.dumps(demangle(symbols), indent=1, sort_keys=True) + "\n")
+        Path(ITEM, "names.json").write_text(json.dumps(demangle(symbols), indent=1, sort_keys=True) + "\n", encoding="utf-8")
     shard = json.dumps({"schema_version": 1, "windows": windows()}, separators=(",", ":"), ensure_ascii=False) + "\n"
     digests = {ITEM + "/records.json": hashlib.sha256(Path(ITEM, "records.json").read_bytes()).hexdigest(),
                ITEM + "/bodies.bin": hashlib.sha256(Path(ITEM, "bodies.bin").read_bytes()).hexdigest()}
     if "--write" in sys.argv:
-        Path(SHARD).write_text(shard)
-        reg = json.loads(Path("research/byte-windows.json").read_text())
+        Path(SHARD).write_text(shard, encoding="utf-8")
+        reg = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))
         if SHARD not in reg["shards"]:
             reg["shards"].append(SHARD)
         reg["evidence_sha256"].update(digests)
-        Path("research/byte-windows.json").write_text(json.dumps(reg, indent=2, ensure_ascii=False) + "\n")
-    reg = json.loads(Path("research/byte-windows.json").read_text())
+        Path("research/byte-windows.json").write_text(json.dumps(reg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    reg = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))
     assert unchanged(SHARD, shard.encode()), "shard is stale"
     assert SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())
     print("windows", len(json.loads(shard)["windows"]), "bytes", sum(w["end"] - w["start"] for w in json.loads(shard)["windows"]), "shard ok")
