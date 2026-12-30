@@ -105,9 +105,9 @@ def verify(im,directory):
                   source_body_sha256=digest(data),target_body_sha256=digest(target),
                   relocations=masks,bindings=edges,comparison=metrics,
                   exception_table=exceptions(im,b,name))
-    print('354 bytes, eight bound operands, 40 raw LSDA bytes.')
-    print('Rejected 11 instruction changes and eight redirects. Handler 166 versus 4485.')
-    print({k:v for k,v in metrics.items() if k.endswith('bytes')})
+    print('354 bytes, eight bound operands, 40 raw LSDA bytes.', flush=True)
+    print('Rejected 11 instruction changes and eight redirects. Handler 166 versus 4485.', flush=True)
+    print({k:v for k,v in metrics.items() if k.endswith('bytes')}, flush=True)
     return dict(target_sha256=SHA256,owner=owner,records=[record],negative=negative),data
 
 
