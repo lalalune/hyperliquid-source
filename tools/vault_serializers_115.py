@@ -225,6 +225,24 @@ class JumpMachine(Machine):
     def __init__(self, image, patches=None):
         super().__init__(image, patches)
         self.jumps = {}
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM); the shared
+        # evaluator tracks no AF, so JumpMachine carries it here.  Logic/test
+        # poison it to None instead of keeping a stale/uninitialised value;
+        # add/sub/cmp/adc/sbb define it from the bit-3 carry/borrow
+        # (including carry-in).
+        self.af = False
+
+    def set_logic(self, result, width):
+        super().set_logic(result, width)
+        self.af = None
+
+    def add_sub(self, left, right, carry, width, subtract):
+        result = super().add_sub(left, right, carry, width, subtract)
+        if subtract:
+            self.af = (left & 0xF) < (right & 0xF) + carry
+        else:
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
+        return result
 
     def step(self, row):
         if row.op == "packuswb":
