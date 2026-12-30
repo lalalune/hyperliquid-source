@@ -45,6 +45,27 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -460,7 +481,7 @@ def rip_census(data, secs):
               data_len=len(data))
     targets = {SLOT_PTR: "slot_ptr", SLOT_REFRESH: "slot_refresh"}
     for va in WORD_VAS:
-        targets[va] = f"word_{WORD_NAMES[WORD_VAS.index(va)]}"
+        targets[va] = f"word_{WORD_NAMES[_search_strict(WORD_VAS, 'index', va)]}"
     neighbour_lo, neighbour_hi = CACHE_BASE - 0x20, CACHE_BASE + 0x28
     sites = []
     neighbours = []
@@ -500,7 +521,7 @@ def movabs_census(data, secs):
             pat = struct.pack("<Q", value)
             i = 0
             while True:
-                i = blob.find(pat, i)
+                i = _search_strict(blob, 'find', pat, i)
                 if i < 0:
                     break
                 hits.append({"va": sec["address"] + i, "value": value})
@@ -1016,7 +1037,7 @@ class Tracker:
                             elif tgt == SLOT_REFRESH:
                                 setv(dreg, {REFRESHFN_VALUE})
                             elif tgt in WORD_VAS:
-                                name = WORD_NAMES[WORD_VAS.index(tgt)]
+                                name = WORD_NAMES[_search_strict(WORD_VAS, 'index', tgt)]
                                 cap = None if mem["size"] >= 64 \
                                     else mem["size"]
                                 setv(dreg, {word_value(name, cap)})
