@@ -85,9 +85,9 @@ def main():
     corrupted_target = CALL_VA + 6 + struct.unpack("<i", corrupted[2:6])[0]
     assert corrupted_target != SLOT, "corrupted displacement unexpectedly kept the GOT slot"
 
-    print(f"target SHA-256: {digest}")
-    print(f"branch input bytes, GOT relocation, and parent/helper FDEs: verified")
-    print(f"corrupted displacement negative control: rejected ({corrupted_target:#x})")
+    print(f"target SHA-256: {digest}", flush=True)
+    print(f"branch input bytes, GOT relocation, and parent/helper FDEs: verified", flush=True)
+    print(f"corrupted displacement negative control: rejected ({corrupted_target:#x})", flush=True)
 
 
 if __name__ == "__main__":
