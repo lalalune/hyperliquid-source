@@ -35,6 +35,27 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -827,7 +848,7 @@ def recon_classify(text, names=NAMES):
         raise ValueError('recon_classify requires exact bytes text')
     if type(names) is not tuple or not names or any(type(n) is not bytes for n in names):
         raise ValueError('recon_classify requires exact tuple of bytes names')
-    return names.index(text) if text in names else None
+    return _search_strict(names, 'index', text) if text in names else None
 
 
 def lossy(text):
@@ -873,7 +894,7 @@ def wrong_prefix(text, names):
 
 def wrong_casefold(text, names):
     low = [n.lower() for n in names]
-    return low.index(text.lower()) if text.lower() in low else None
+    return _search_strict(low, 'index', text.lower()) if text.lower() in low else None
 
 
 def wrong_swap(text, names):
@@ -1191,7 +1212,7 @@ def build(data):
             else:
                 if r.target not in writers:
                     writers.append(r.target)
-                role = ('gas', 'bytes')[writers.index(r.target)] if len(writers) <= 2 else 'extra'
+                role = ('gas', 'bytes')[_search_strict(writers, 'index', r.target)] if len(writers) <= 2 else 'extra'
             if env_roles.get(r.target, role) != role:
                 raise Reject('serializer callee 0x%x has two roles' % r.target)
             env_roles[r.target] = role
