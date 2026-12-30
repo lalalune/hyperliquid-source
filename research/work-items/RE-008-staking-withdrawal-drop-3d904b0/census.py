@@ -70,8 +70,8 @@ def rejected(fn, *args):
 
 def bounds(base):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
-        source = base + (STEP/"probe.rs").read_text() + (HERE/"bounds.rs").read_text()
-        (Path(tmp)/"check.rs").write_text(source)
+        source = base + (STEP/"probe.rs").read_text(encoding="utf-8") + (HERE/"bounds.rs").read_text(encoding="utf-8")
+        (Path(tmp)/"check.rs").write_text(source, encoding="utf-8")
         subprocess.run(lib.RUST + ["--cfg", "test", "-Aunused-imports", "check.rs"], cwd=tmp, check=True)
         result = subprocess.check_output(["./check"], cwd=tmp, text=True).strip()
         check(result == "14 complete drains and 648 injected report unwinds checked", "drain count")
@@ -88,10 +88,10 @@ def main():
     slot, = [r for r in elf.get_section_by_name(".rela.plt").iter_relocations() if r["r_offset"] == 0x64ee178]
     check(slot["r_info_type"] == 7 and elf.get_section_by_name(".dynsym").get_symbol(
         slot["r_info_sym"]).name == "_Unwind_Resume", "JUMP_SLOT")
-    base = "#[allow(dead_code)] mod l1_map {\n"+pending.BASE.read_text()+"\n}\nuse l1_map::L1Map;\n"
+    base = "#[allow(dead_code)] mod l1_map {\n"+pending.BASE.read_text(encoding="utf-8")+"\n}\nuse l1_map::L1Map;\n"
     tests = bounds(base)
     print(tests)
-    src = base + (STEP/"allocator.rs").read_text() + (STEP/"probe.rs").read_text()
+    src = base + (STEP/"allocator.rs").read_text(encoding="utf-8") + (STEP/"probe.rs").read_text(encoding="utf-8")
     first = pending.run(node, frames, src)
     check(first == pending.run(node, frames, src), "two builds")
     step, peers, gaps = first
