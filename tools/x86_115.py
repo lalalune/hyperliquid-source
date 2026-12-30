@@ -459,6 +459,11 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0x0F and rep and not opsize and not repne and not wide
+            and window[pos] == 0x38 and window[pos + 1] == 0xF6):
+        pos += 2
+        reg, rm = modrm()
+        return finish("adox32", ("r", reg), rm, w=4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1527,10 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "adox32":
+            total = self.get(row.a, width) + self.get(row.b, width) + int(self.of)
+            self.of = total > MASK[width]
+            self.put(row.a, width, total)
         else:
             self.step_vector(row, op)
         return row.next
