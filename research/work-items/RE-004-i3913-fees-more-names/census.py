@@ -42,7 +42,7 @@ def apply():
     rel, own = "research/work-items/" + HERE.name, base.own_records()
     need(HERE == (ROOT / rel).resolve(), "apply only from " + rel)
     path = ROOT / engine.INDEX
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     index, inline = json.loads(text), set()
     for i, w in enumerate(index["windows"]):
         if w["target"] == "node115" and w["start"] in own:
@@ -51,7 +51,7 @@ def apply():
                 index["windows"][i] = replaced(w, own, rel)
     lines = text.split("\n")
     indent = len(lines[1]) - len(lines[1].lstrip()) if len(lines) > 2 else None
-    path.write_text(json.dumps(index, ensure_ascii=text.isascii(), **(dict(indent=indent) if indent else dict(separators=(",", ":")))) + "\n" * text.endswith("\n"))
+    path.write_text(json.dumps(index, ensure_ascii=text.isascii(), **(dict(indent=indent) if indent else dict(separators=(",", ":")))) + "\n" * text.endswith("\n"), encoding="utf-8")
     base.own_records = lambda: {k: v for k, v in own.items() if k not in inline}
     base.apply()
     print("registry: %d rows in the index itself" % len(inline))
@@ -69,7 +69,7 @@ def texts(x):
 def check():
     base.check()
     image, named = engine.Image(), 0
-    for r in json.loads((HERE / "records.json").read_text())["records"]:
+    for r in json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]:
         for i, x in enumerate(r["relocations"]):
             for n, (_, key) in enumerate(texts(x)):
                 bad = json.loads(json.dumps(x))
