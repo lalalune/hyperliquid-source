@@ -126,6 +126,12 @@ def proportional_share(obj):
         return span
     # The end pointer is entries + 24 * count. Stop without fetching
     # the next pair, including when the input is a lazy iterable.
+    # entries is the count-entry array (a lazy iterable of pairs
+    # is fine): a dict iterates its keys, so a dict keyed by
+    # (first, second) pairs was summed by those keys while the
+    # values actually stored were never read.
+    if isinstance(obj.entries, dict):
+        raise ValueError("entries must be an iterable of pairs, not a dict")
     try:
         entries = iter(obj.entries)
     except TypeError:
