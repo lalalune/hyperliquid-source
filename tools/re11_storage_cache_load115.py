@@ -304,6 +304,9 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xc2,):
+        form["imm"] = struct.unpack_from("<H", code, p)[0]
+        p += 2
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -921,6 +924,10 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xc2,):  # ret imm16: pop the return address, then drop imm bytes
+            target = self.pop()
+            self.regs[4] = (self.regs[4] + f["imm"]) & M64
+            return target
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
