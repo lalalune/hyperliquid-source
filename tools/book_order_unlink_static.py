@@ -387,7 +387,7 @@ def analyze(data):
         require(left[offset:offset + length] != right[offset:offset + length],
                 f'Classified site is identical at {hx(offset)}')
         covered |= span
-    actual = {index for index, (a, b) in enumerate(zip(left, right)) if a != b}
+    actual = {index for index, (a, b) in enumerate(zip(left, right, strict=True)) if a != b}
     require(actual <= covered, 'Twin byte differences escaped the classified instructions')
     require(len(DIFF_SITES) == 24, 'Diff site count changed')
     text = next(section for section in section_list if section['name'] == '.text')
@@ -503,7 +503,7 @@ def analyze(data):
         'twin_difference': {
             'instructions_checked_as_shared_sites': len(SHARED_SITES),
             'classified_difference_instructions': len(DIFF_SITES),
-            'differing_bytes': sum(1 for a, b in zip(left, right) if a != b),
+            'differing_bytes': sum(1 for a, b in zip(left, right, strict=True) if a != b),
             'frame_bytes': ['0x418', '0x408'],
             'event_element_bytes': ['0x2c8', '0x2b8'],
             'same_resolved_targets': [
