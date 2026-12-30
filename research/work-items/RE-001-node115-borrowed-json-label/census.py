@@ -212,12 +212,12 @@ def main():
         BIN.write_bytes(blob)
         DOC.write_bytes(record)
     check(blob == BIN.read_bytes() and record == DOC.read_bytes(), "stale replay")
-    print("RE-001 #115", DIGEST, "two identical comparisons")
+    print("RE-001 #115", DIGEST, "two identical comparisons", flush=True)
     windows = []
     for i,r in enumerate(rows):
         a = r["start"]
         print(hex(a), r["raw_equal_bytes"], "/ 1029 raw,", r["equal_non_relocation_bytes"],
-              "outside 17 fields, 3 callers, 1 equal FDE, direct control 1001")
+              "outside 17 fields, 3 callers, 1 equal FDE, direct control 1001", flush=True)
         windows.append(dict(id=f"node115-borrowed-json-label-{a:x}", component="action-wire", dependency="vendored-crates", target="node115",
             start=a, end=r["end"], label="serde_json PrettyFormatter newtype variant with borrowed string",
             source_kind="Rust 1.95.0 ThinLTO generic delegation",
@@ -226,7 +226,7 @@ def main():
             source=dict(path=str(BIN.relative_to(ROOT)), encoding="binary", offset=r["source_offset"],
                         length=1029, body_sha256=r["source_body_sha256"]),
             relocations=dict(path=str(DOC.relative_to(ROOT)), pointer=["records",i,"relocations"])))
-    print("Rejected truncations, flipped opcodes and 17 redirected operands")
+    print("Rejected truncations, flipped opcodes and 17 redirected operands", flush=True)
     if not args.record:
         registry = load()
         pins = {str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in (BIN,DOC)}
