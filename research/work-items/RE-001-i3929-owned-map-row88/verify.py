@@ -146,12 +146,12 @@ for s, parent, call, tree, drop, control in rows:
     check(compare(alt[0], data(control), alt[1])["relocation_qualified"], control)
     diff = compare(alt[0], data(s), alt[1])["non_relocation_difference_offsets"]
     check(diff == [99, 130, 192], diff)
-    print(hex(parent), hex(drop), "stride changes", diff)
+    print(hex(parent), hex(drop), "stride changes", diff, flush=True)
     expected = [tree, drop, drop, free, drop, free, 0x63f0a50, panic]
     register(s, name, hex(parent), expected, dict(caller=call, control=control, diff=diff))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
