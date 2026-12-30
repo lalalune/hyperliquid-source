@@ -24,6 +24,8 @@ fault on a dangling pointer; a missing field raises KeyError,
 mirroring that fault.
 """
 
+import numbers
+
 MASK64 = (1 << 64) - 1
 
 
@@ -63,10 +65,13 @@ def _is_null_qword(value):
     # A bool/int-subclass spelling of the qword is not an opaque
     # token: False/P(0) hash-equal the null qword yet read as live
     # (the exact-int test misses them), so the callback subtracted
-    # on a null [inner]. Refuse them like the other qword fields.
-    if isinstance(value, int) and type(value) is not int:
-        raise ValueError("pointer qword is not an exact integer: %r"
-                         % (value,))
+    # on a null [inner]. The same holds for the other numeric
+    # spellings -- 0.0, Decimal(0), Fraction(0) and 0j all spell
+    # the null qword, and 1.0 spells a live one -- so refuse every
+    # non-exact-int number like the other qword fields, as the
+    # sibling fallback_lookup_52b60_115 pointer read already does.
+    if isinstance(value, numbers.Number) and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
