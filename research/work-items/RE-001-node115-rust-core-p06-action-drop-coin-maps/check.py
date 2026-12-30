@@ -18,9 +18,9 @@ def register(doc):
     R.PREFIX = "node115-rcp06-action-drop-coin-maps-"
     R.SHARD = R.ROOT / "research/byte-windows/rust-core-p06-action-drop-coin-maps.json"
     if not R.SHARD.exists():
-        R.SHARD.write_text(json.dumps({"schema_version": 1, "windows": []}) + "\n")
+        R.SHARD.write_text(json.dumps({"schema_version": 1, "windows": []}) + "\n", encoding="utf-8")
     print("registered", R.register(units2["image"], R.unpack(doc)))
-    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
     for name in ("bodies.bin", "comparison.json"):
         pins[R.REL + "/" + name] = R.digest((HERE / name).read_bytes())
     units2["base"]["replace_windows"](R.ROOT, {}, pins)
@@ -36,10 +36,10 @@ if __name__ == "__main__":
     if args.build:
         doc, blob = collect(args.build)
         if args.write:
-            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
             data.write_bytes(blob)
-        assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
-    doc = json.loads(meta.read_text())
+        assert json.loads(meta.read_text(encoding="utf-8")) == doc and data.read_bytes() == blob
+    doc = json.loads(meta.read_text(encoding="utf-8"))
     check(doc, data.read_bytes())
     if args.register:
         register(doc)
