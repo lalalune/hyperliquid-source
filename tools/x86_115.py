@@ -459,6 +459,26 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_map == 3 and evex_pp == 1 and not evex_ll
+                and evex_op in (0x50, 0x51)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = ("vrange" + ("sd" if evex_w else "ss") if evex_op == 0x51
+                    else "vrange" + ("pd" if evex_w else "ps"))
+            return finish(name, ("x", reg), rm, 16, cc=evex_v, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1542,52 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("vrangeps", "vrangepd", "vrangess", "vrangesd"):
+            double = op in ("vrangepd", "vrangesd")
+            size = 8 if double else 4
+            count = 1 if op in ("vrangess", "vrangesd") else 16 // size
+            left, right = self.xmm[row.cc], self.vector(row.b)
+            result = left if count == 1 else 0
+            for lane in range(count):
+                a_raw = left >> (8 * size * lane) & MASK[size]
+                b_raw = right >> (8 * size * lane) & MASK[size]
+                if double:
+                    a = struct.unpack("<d", struct.pack("<Q", a_raw))[0]
+                    b = struct.unpack("<d", struct.pack("<Q", b_raw))[0]
+                else:
+                    a = struct.unpack("<f", struct.pack("<I", a_raw))[0]
+                    b = struct.unpack("<f", struct.pack("<I", b_raw))[0]
+                mode = row.target & 3
+                if math.isnan(a) or math.isnan(b):
+                    selected = b if math.isnan(a) and not math.isnan(b) else a
+                    magnitude = abs(selected)
+                elif mode == 0:
+                    selected = a if a <= b else b
+                    magnitude = abs(selected)
+                elif mode == 1:
+                    selected = a if a >= b else b
+                    magnitude = abs(selected)
+                elif mode == 2:
+                    selected = a if abs(a) <= abs(b) else b
+                    magnitude = abs(selected)
+                else:
+                    selected = a if abs(a) >= abs(b) else b
+                    magnitude = abs(selected)
+                sign_mode = row.target >> 2 & 3
+                if sign_mode == 0:
+                    sign_source = a
+                elif sign_mode == 1:
+                    sign_source = selected
+                else:
+                    sign_source = -1.0 if sign_mode == 3 else 1.0
+                value = math.copysign(magnitude, sign_source)
+                if double:
+                    bits = struct.unpack("<Q", struct.pack("<d", value))[0]
+                else:
+                    bits = struct.unpack("<I", struct.pack("<f", value))[0]
+                result = (result & ~(MASK[size] << (8 * size * lane))
+                          | bits << (8 * size * lane))
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
