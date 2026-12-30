@@ -137,7 +137,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         report = audit(args, Path(tmp))
     if args.check:
-        closure.require((PACKET / "bindings.json").read_text() == report, "binding replay differs")
+        closure.require((PACKET / "bindings.json").read_text(encoding="utf-8") == report, "binding replay differs")
         print("Signed package payloads, ELF symbol bindings, tar hash and three rejection controls verified")
     else:
         sys.stdout.write(report)
