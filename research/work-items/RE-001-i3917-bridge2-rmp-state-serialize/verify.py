@@ -599,7 +599,7 @@ def main():
         verify_records(target_bytes, doc, bodies)
         (PACKET_DIR / "bodies.bin").write_bytes(bodies)
         (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
-        print(f"WROTE bodies.bin ({len(bodies)} B, sha256={doc['summary']['bodies_bin_sha256']}) and records.json ({doc['summary']['windows']} windows)")
+        print(f"WROTE bodies.bin ({len(bodies)} B, sha256={doc['summary']['bodies_bin_sha256']}) and records.json ({doc['summary']['windows']} windows)", flush=True)
     else:
         doc = json.loads((PACKET_DIR / "records.json").read_text())
         bodies = (PACKET_DIR / "bodies.bin").read_bytes()
@@ -609,11 +609,11 @@ def main():
                 doc2, bodies2 = build_and_extract(Path(td), target_bytes)
             if sha256_bytes(bodies2) != doc["summary"]["bodies_bin_sha256"]:
                 raise AssertionError("Fresh offline rebuild bodies.bin SHA-256 mismatch")
-            print("REBUILD DETERMINISM PASS: bodies.bin byte-identical")
+            print("REBUILD DETERMINISM PASS: bodies.bin byte-identical", flush=True)
 
     if args.write_delta is not None:
         write_delta(doc, args.write_delta)
-        print(f"WROTE delta JSON -> {args.write_delta}")
+        print(f"WROTE delta JSON -> {args.write_delta}", flush=True)
 
     if args.self_test or not args.write:
         rej = run_negative_controls(target_bytes, doc, bodies)
@@ -626,7 +626,7 @@ def main():
             f"reloc={s['relocation_bytes']} B across {s['relocation_count']} slots, "
             f"non_reloc={s['equal_non_relocation_bytes']}/{s['non_relocation_bytes']} B = 100.00%; "
             f"negative_controls={rej}/{rej} rejected)"
-        )
+        , flush=True)
 
 
 if __name__ == "__main__":
