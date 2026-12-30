@@ -1302,8 +1302,8 @@ def build(data, out):
         if n % 10 == 0:
             spec = (case['value'],) if case['kind'] in LEAF else (case['key'], case['val']) \
                 if case['kind'] == 'entry' else case['state'][:1] + (len(case['state'][1]), case['state'][2]) + (case['item'],)
-            case_rows.append((n, case['copy'] + 1, case['kind'], json.dumps(spec),
-                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:3]),
+            case_rows.append((n, case['copy'] + 1, case['kind'], json.dumps(spec, sort_keys=True),
+                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:3], sort_keys=True),
                               case.get('alloc_fail', ''), steps, '%x' % got['out'], got['cap'], len(got['data']),
                               len(got['log']), 'ok' if not r else 'MISMATCH'))
     if mism:
