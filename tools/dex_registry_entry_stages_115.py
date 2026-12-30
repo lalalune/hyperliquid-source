@@ -1034,7 +1034,7 @@ def compare(got, exp):
     if gk != ep:
         return 'panic kind %s vs %s' % (gk, ep)
     if got['log'] != exp['log']:
-        for k, (a, b) in enumerate(zip(got['log'], exp['log'])):
+        for k, (a, b) in enumerate(zip(got['log'], exp['log'], strict=True)):
             if a != b:
                 return 'log row %d differs' % k
         return 'log length %d vs %d' % (len(got['log']), len(exp['log']))
