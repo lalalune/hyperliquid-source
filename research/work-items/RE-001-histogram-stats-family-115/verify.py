@@ -147,6 +147,7 @@ def main():
 
     # 2. Manifest.
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'average.txt', 'average_thunk.txt', 'boundaries.tsv', 'boundaries_dtor.txt', 'boundaries_init.txt', 'boundaries_static_init.txt', 'bucket_count_init.txt', 'bucket_index.txt', 'callers.tsv', 'census.py', 'empty_check.txt', 'empty_thunk.txt', 'export_excerpts.py', 'frames.txt', 'locked_init.txt', 'max_accessor.txt', 'median.txt', 'median_thunk.txt', 'merge_entry.txt', 'merge_inner.txt', 'merge_wrapper.txt', 'min_accessor.txt', 'name_accessor.txt', 'percentile.txt', 'percentile_struct.txt', 'percentile_struct_thunk.txt', 'percentile_thunk.txt', 'record.txt', 'record_thunk.txt', 'records.json', 'relocations.txt', 'renderer.txt', 'renderer_cleanup.txt', 'shared_init.txt', 'stddev.txt', 'stddev_thunk.txt', 'tostring_entry.txt', 'verify.py']
     for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
         if not line.strip():
             continue
