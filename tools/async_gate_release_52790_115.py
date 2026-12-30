@@ -339,7 +339,7 @@ def main():
             canonical_export(b''.join(chunks)))
     elif (PACKET / 'records.json').read_text() != expected:
         raise ValueError('Retained records differ from authenticated input')
-    print(json.dumps({k: result[k] for k in ('start', 'end', 'native_instructions', 'body_sha256')}))
+    print(json.dumps({k: result[k] for k in ('start', 'end', 'native_instructions', 'body_sha256')}, sort_keys=True))
 
 
 if __name__ == '__main__':
