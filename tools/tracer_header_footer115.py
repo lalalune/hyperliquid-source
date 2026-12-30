@@ -153,6 +153,15 @@ def _checked_bytes(value, name):
         return value.tobytes()
     raise ValueError(f"{name} must be a contiguous byte buffer")
 
+def _exact_int(value, name):
+    # A native u64/u8 field: True aliases 1, an int subclass masks
+    # through its own __and__, and a str/float/None spelling crashed
+    # raw on the mask instead of refusing like set_payload_map.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 class Status:
     """A rocksdb::Status value: code + message (empty when OK)."""
 
@@ -180,9 +189,9 @@ class Trace:
     """A rocksdb::Trace value: ts u64, type u8, payload_map u64, payload."""
 
     def __init__(self, timestamp=0, type_=0, payload_map=0, payload=b""):
-        self.timestamp = timestamp & 0xFFFFFFFFFFFFFFFF
-        self.type = type_ & 0xFF
-        self.payload_map = payload_map & 0xFFFFFFFFFFFFFFFF
+        self.timestamp = _exact_int(timestamp, "timestamp") & 0xFFFFFFFFFFFFFFFF
+        self.type = _exact_int(type_, "type") & 0xFF
+        self.payload_map = _exact_int(payload_map, "payload_map") & 0xFFFFFFFFFFFFFFFF
         self.payload = _checked_bytes(payload, "payload")
 
     def __eq__(self, other):
@@ -220,9 +229,9 @@ def encode_trace(trace, out=b""):
     payload = _checked_bytes(trace.payload, "payload")
     out = bytearray(_checked_bytes(out, "out"))
     _check_append(len(out), 8)
-    out += struct.pack("<Q", trace.timestamp & 0xFFFFFFFFFFFFFFFF)
+    out += struct.pack("<Q", _exact_int(trace.timestamp, "timestamp") & 0xFFFFFFFFFFFFFFFF)
     _check_append(len(out), 1)
-    out += bytes([trace.type & 0xFF])
+    out += bytes([_exact_int(trace.type, "type") & 0xFF])
     _check_append(len(out), 4)
     out += struct.pack("<I", len(payload) & 0xFFFFFFFF)
     _check_append(len(out), len(payload))
@@ -282,7 +291,7 @@ class FakeClock(SystemClock):
     """A clock returning a fixed value (tests / case generation)."""
 
     def __init__(self, value=0):
-        self.value = value & 0xFFFFFFFFFFFFFFFF
+        self.value = _exact_int(value, "clock value") & 0xFFFFFFFFFFFFFFFF
         self.calls = 0
 
     def now_micros(self):
@@ -333,13 +342,13 @@ class Tracer:
                  sampling_period=0, skip_flags=0, options_word3=0,
                  writer=None):
         self.clock = clock
-        self.max_trace_file_size = max_trace_file_size & 0xFFFFFFFFFFFFFFFF
-        self.sampling_period = sampling_period & 0xFFFFFFFFFFFFFFFF
-        self.skip_flags = skip_flags & 0xFFFFFFFFFFFFFFFF
+        self.max_trace_file_size = _exact_int(max_trace_file_size, "max_trace_file_size") & 0xFFFFFFFFFFFFFFFF
+        self.sampling_period = _exact_int(sampling_period, "sampling_period") & 0xFFFFFFFFFFFFFFFF
+        self.skip_flags = _exact_int(skip_flags, "skip_flags") & 0xFFFFFFFFFFFFFFFF
         # TraceOptions word 3 (Tracer+0x20): preserve_write_order
         # (bool, padded to a u64 word) -- copied by the constructor
         # but not read by any of the four functions modelled here.
-        self.options_word3 = options_word3 & 0xFFFFFFFFFFFFFFFF
+        self.options_word3 = _exact_int(options_word3, "options_word3") & 0xFFFFFFFFFFFFFFFF
         self.writer = writer
         self.counter = 0
 
@@ -359,7 +368,7 @@ class Tracer:
         """
         if self.file_size_exceeded():
             return True
-        t = trace_type & 0xFF
+        t = _exact_int(trace_type, "trace_type") & 0xFF
         # sub $3, cmp $10 (8-bit): types 3..13 go to the jump table.
         d = (t - 3) & 0xFF
         if d <= 10:
