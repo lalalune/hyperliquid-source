@@ -176,11 +176,26 @@ def dynamic_symbol_name(data, index):
     if not 0 <= index < (1 << 32):
         raise ValueError('dynamic symbol index must fit the native 32-bit r_sym field')
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsyms = [s for s in secs if s['name'] == '.dynsym']
+    dynstrs = [s for s in secs if s['name'] == '.dynstr']
+    if len(dynsyms) != 1 or len(dynstrs) != 1:
+        raise ValueError('dynamic symbol sections are not unique')
+    dynsym, dynstr = dynsyms[0], dynstrs[0]
+    # The entry and its name must lie inside their own
+    # sections: an index past .dynsym read the following
+    # bytes as a symbol record, and a name offset past
+    # .dynstr (or unterminated inside it) read whatever
+    # string happened to follow in the file.
+    if 24 * index + 24 > dynsym['size'] or dynsym['offset'] + dynsym['size'] > len(data) or dynstr['offset'] + dynstr['size'] > len(data):
+        raise ValueError('dynamic symbol entry outside .dynsym')
     name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
+    if name_off >= dynstr['size']:
+        raise ValueError('dynamic symbol name outside .dynstr')
     start = dynstr['offset'] + name_off
-    return data[start:data.index(b'\0', start)].decode()
+    end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+    if end < 0:
+        raise ValueError('dynamic symbol name is not terminated in .dynstr')
+    return data[start:end].decode()
 
 
 def location(data, rel, va):
