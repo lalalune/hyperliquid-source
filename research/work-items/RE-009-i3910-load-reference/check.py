@@ -65,7 +65,7 @@ def baseline():
         require(sha(((BASELINE_DIR if name in ('records.json', 'differences.tsv') else REFERENCE) / name).read_bytes()) == digest, f'reference changed: {name}')
     old = {int(r['start'], 16): r for r in json.loads((BASELINE_DIR / 'records.json').read_bytes()) if int(r['start'], 16) in ROOTS}
     table = {tuple(int(v, 16) for v in line.split('\t')[:2]): line.split('\t')[2]
-             for line in verify.TABLE.read_text().splitlines()[1:] if int(line.split('\t')[0], 16) in ROOTS}
+             for line in verify.TABLE.read_text(encoding="utf-8").splitlines()[1:] if int(line.split('\t')[0], 16) in ROOTS}
     require(table == {(a, f['offset']): f['class'] for a, r in old.items() for f in r['fields']
                       if f['class'] not in (*refs.SAME, 'cell')}, 'reference differences')
     placed = {}
@@ -422,7 +422,7 @@ def main():
     print('delta', dict(changes))
     print('controls refused', controls(target, placed, old, data))
     if args.save:
-        RESULT.write_text('[\n'+',\n'.join(json.dumps(r, separators=(',', ':')) for r in data)+'\n]\n')
+        RESULT.write_text('[\n'+',\n'.join(json.dumps(r, separators=(',', ':')) for r in data)+'\n]\n', encoding="utf-8")
         print('saved', RESULT.name, sha(RESULT.read_bytes()))
     elif args.link:
         require(portable(data) == portable(json.loads(RESULT.read_bytes())), 'rebuild mismatch')
