@@ -48,7 +48,7 @@ def main():
     assert dis.get(0x4D487FF) == bytes.fromhex("cc")
     assert dis.get(0x4D48A39) == bytes.fromhex("cc")
     assert (0x4D487FF, 0x4D48869) not in by_extent
-    print("verified 5 node115 sibling FDEs, call targets, terminal forms, and boundaries")
+    print("verified 5 node115 sibling FDEs, call targets, terminal forms, and boundaries", flush=True)
 
 if __name__ == "__main__":
     main()
