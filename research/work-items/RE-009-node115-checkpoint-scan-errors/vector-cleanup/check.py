@@ -12,7 +12,7 @@ im = load_image()
 print('RE-009 Linux x86-64 #115', SHA256, sys.version.split()[0])
 build = graph(sys.argv[1])
 require(build == graph(sys.argv[2]), 'build drift')
-old = {r['start']: r for r in json.loads((parent/'records.json').read_text())['records']}
+old = {r['start']: r for r in json.loads((parent/'records.json').read_text(encoding="utf-8"))['records']}
 rel = im.relative()
 
 
