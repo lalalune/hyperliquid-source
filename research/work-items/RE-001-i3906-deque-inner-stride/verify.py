@@ -148,12 +148,12 @@ for width in (3, 6):
     diff = compare(variant, data(s), fields)["non_relocation_difference_offsets"]
     check(diff == ([156, 289] if width == 3 else [152, 156, 285, 289]), diff)
     check(branches(variant) == branches(body), width)
-    print("inner bytes", width * 8, "differences", diff)
-print("cleanup", hex(parent), hex(tail[2][0]), hex(s), "resume", tail[-1][2])
+    print("inner bytes", width * 8, "differences", diff, flush=True)
+print("cleanup", hex(parent), hex(tail[2][0]), hex(s), "resume", tail[-1][2], flush=True)
 register(s, "first", "two deque slices", [slot] * 3, dict(parent=parent, tail=tail))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
