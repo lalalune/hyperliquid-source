@@ -17,6 +17,8 @@ class StorageI3910UnwindWave4(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-dec24-unwind-wave4/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'harness/adhoc.rs', 'harness/anyhow/Cargo.lock', 'harness/anyhow/Cargo.toml', 'harness/evm-block/Cargo.lock', 'harness/evm-block/Cargo.toml', 'harness/evm-block/hlevm/Cargo.toml', 'harness/evm-block/lib.rs', 'harness/evm-block/rethp/Cargo.toml', 'harness/join/Cargo.lock', 'harness/join/Cargo.toml', 'harness/join/lib.rs', 'harness/point/Cargo.lock', 'harness/point/Cargo.toml', 'harness/rocks/Cargo.lock', 'harness/rocks/Cargo.toml', 'harness/route-writer/Cargo.lock', 'harness/snapshot/Cargo.lock', 'harness/snapshot/Cargo.toml', 'harness/snapshot/lib.rs', 'harness/tree/Cargo.lock', 'harness/tree/Cargo.toml', 'harness/tree/lib.rs', 'harness/write/Cargo.lock', 'harness/write/Cargo.toml', 'harness/write/lib.rs', 'offline.log', 'records.json', 'results.tsv', 'verify.py'])
 
     def test_lock_files_name_no_registry(self):
         locks = sorted(PACKET.rglob('Cargo.lock'))
