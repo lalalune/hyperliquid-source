@@ -28,6 +28,8 @@ class TransportCallees(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in listed}, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3911-transport-callees/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.tsv', 'callees.py', 'callees.tsv', 'callers.tsv', 'comparison.json', 'compiled.json', 'contradictions.tsv', 'destinations.tsv', 'fixed.py', 'functions.tsv', 'minute-counter/Cargo.lock', 'minute-counter/Cargo.toml', 'minute-counter/env/Cargo.toml', 'minute-counter/src/counter.rs', 'minute-counter/src/main.rs', 'near.tsv', 'offline.log', 'pairs.tsv', 'placed.bin', 'rebuild/build.py', 'rebuild/compare.py', 'rebuild/cross/cargo', 'rebuild/cross/env.sh', 'rebuild/cross/fakear', 'rebuild/cross/fakecc', 'rebuild/cross/fakeld', 'rebuild/cross/linux.toml', 'rebuild/cross/nm', 'rebuild/cross/rustc', 'rebuild/cross/sed', 'rebuild/delay.py', 'rebuild/judge.py', 'rebuild/near.py', 'rebuild/tables.py', 'result-debug/Cargo.lock', 'result-debug/Cargo.toml', 'result-debug/src/main.rs'])
 
     def test_every_operand_has_one_class(self):
         table = rows('callees.tsv')
