@@ -20,9 +20,9 @@ SUPERSEDED = {"node115-risk-mark-collect-cross-exec-2a15d80", "node115-risk-mark
 
 
 def main():
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     registry_path = ROOT / "research" / "byte-windows.json"
-    registry = json.loads(registry_path.read_text())
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
     for name in ("records.json", "bodies.bin"):
         registry["evidence_sha256"][f"{REL}/{name}"] = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
     # An aligned fold and join now retain these original extents as prior candidates.
@@ -58,15 +58,15 @@ def main():
         windows.append(window)
     added = len(windows) - len(registry["windows"])
     registry["windows"] = windows
-    registry_path.write_text(json.dumps(registry, separators=(",", ":")) + "\n")
+    registry_path.write_text(json.dumps(registry, separators=(",", ":")) + "\n", encoding="utf-8")
 
     components_path = ROOT / "research" / "components.json"
-    components = json.loads(components_path.read_text())
+    components = json.loads(components_path.read_text(encoding="utf-8"))
     rows = components["components"] if isinstance(components, dict) else components
     row = next(c for c in rows if c["id"] == doc["component"])
     if doc["crate"] not in row["implementation_paths"]:
         row["implementation_paths"].append(doc["crate"])
-        components_path.write_text(json.dumps(components, indent=2) + "\n")
+        components_path.write_text(json.dumps(components, indent=2) + "\n", encoding="utf-8")
     print(f"registered {added} new windows from {REL}")
 
 
