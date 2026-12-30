@@ -164,7 +164,7 @@ def authenticate(stage, expected_sha256=TARGET_SHA256, expected_bytes=TARGET_BYT
         raise AssertionError("missing pinned target: " + str(TARGET))
     size = TARGET.stat().st_size
     digest = sha256_file(TARGET)
-    print("AUTH " + stage + " sha256=" + digest + " bytes=" + str(size))
+    print("AUTH " + stage + " sha256=" + digest + " bytes=" + str(size), flush=True)
     if digest != expected_sha256:
         raise AssertionError("digest mismatch at " + stage + ": " + digest)
     if size != expected_bytes:
@@ -229,7 +229,7 @@ def section_table(blob):
         if row[1] != 8 and row[5] and row[4] + row[5] > len(blob):
             raise AssertionError("section " + label + " extends past end of file")
         table[label] = {"addr": row[3], "offset": row[4], "size": row[5]}
-    print("SECTIONS count=" + str(shnum) + " shstrndx=" + str(shstrndx))
+    print("SECTIONS count=" + str(shnum) + " shstrndx=" + str(shstrndx), flush=True)
     return table
 
 
@@ -275,8 +275,8 @@ def run_counts(blob, table):
         runs = printable_runs(body)
         per_section[spec["name"]] = len(runs)
         total += len(runs)
-        print("SECTION " + spec["name"] + " addr=0x{:x} offset=0x{:x} size={}".format(sec["addr"], sec["offset"], sec["size"]))
-        print("RUNS " + spec["name"] + " printable=" + str(len(runs)))
+        print("SECTION " + spec["name"] + " addr=0x{:x} offset=0x{:x} size={}".format(sec["addr"], sec["offset"], sec["size"]), flush=True)
+        print("RUNS " + spec["name"] + " printable=" + str(len(runs)), flush=True)
         for begin, stop in runs:
             text = body[begin:stop]
             for needle in NEEDLES:
@@ -284,9 +284,9 @@ def run_counts(blob, table):
                     counts[needle] += 1
             if b"rmp_signable" in text:
                 rmp_vas.append(sec["addr"] + begin)
-    print("TOTAL printable_runs=" + str(total))
+    print("TOTAL printable_runs=" + str(total), flush=True)
     for needle in NEEDLES:
-        print("COUNT " + needle.decode("ascii") + " distinct_runs=" + str(counts[needle]))
+        print("COUNT " + needle.decode("ascii") + " distinct_runs=" + str(counts[needle]), flush=True)
     for needle in NEEDLES:
         want = EXPECTED_COUNTS[needle]
         if counts[needle] != want:
@@ -298,7 +298,7 @@ def run_counts(blob, table):
         raise AssertionError("total printable runs is " + str(total) + ", recorded " + str(EXPECTED_TOTAL_RUNS))
     if rmp_vas != [PATH_VA]:
         raise AssertionError("rmp_signable runs at " + repr([hex(va) for va in rmp_vas]) + ", recorded [0x4470c4]")
-    print("RMP_RUNS va=" + ",".join("0x{:x}".format(va) for va in rmp_vas))
+    print("RMP_RUNS va=" + ",".join("0x{:x}".format(va) for va in rmp_vas), flush=True)
     return counts, per_section, total
 
 
@@ -313,7 +313,7 @@ def path_record(body, base_va, base_offset):
     if stop < 0:
         raise AssertionError("path record is not NUL terminated")
     text = bytes(body[rel:stop])
-    print("PATH va=0x{:x} file_offset=0x{:x} length={} text={}".format(PATH_VA, base_offset + rel, len(text), text.decode("utf-8", "replace")))
+    print("PATH va=0x{:x} file_offset=0x{:x} length={} text={}".format(PATH_VA, base_offset + rel, len(text), text.decode("utf-8", "replace")), flush=True)
     if text != PATH_TEXT:
         raise AssertionError("path bytes differ: " + text.decode("utf-8", "replace"))
     if len(text) != PATH_LENGTH:
@@ -357,7 +357,7 @@ def expect_error(label, func, needle):
         func()
     except AssertionError as exc:
         message = str(exc)
-        print("CONTROL " + label + " rejected: " + message[:120])
+        print("CONTROL " + label + " rejected: " + message[:120], flush=True)
         if needle not in message:
             raise AssertionError("control " + label + " raised unexpected message: " + message[:200])
         return
@@ -378,7 +378,7 @@ def controls(blob, table):
     mutated[PATH_VA - sec["addr"]] = 0x6D
     expect_error("altered path byte", lambda: path_record(mutated, sec["addr"], sec["offset"]), "path bytes differ")
     del mutated
-    print("CONTROLS rejected=3")
+    print("CONTROLS rejected=3", flush=True)
 
 
 def flatten(node, prefix, out):
@@ -458,7 +458,7 @@ def compare_evidence(observed):
             node = node[key]
         if type(node) is not type(value) or node != value:
             raise AssertionError("evidence " + ".".join(path) + " mismatch: recorded=" + repr(node) + " observed=" + repr(value))
-        print("EVIDENCE " + ".".join(path) + " = " + repr(value))
+        print("EVIDENCE " + ".".join(path) + " = " + repr(value), flush=True)
 
 
 def main(argv=None):
@@ -468,7 +468,7 @@ def main(argv=None):
                                               for a in argv):
         _fail("argv must be exact strings")
     if argv:
-        print("usage: rmp_signable_window.py", file=sys.stderr)
+        print("usage: rmp_signable_window.py", file=sys.stderr, flush=True)
         return 2
     authenticate("before")
     blob = TARGET.read_bytes()
@@ -478,10 +478,10 @@ def main(argv=None):
     del blob
     authenticate("after")
     compare_evidence(observed)
-    print("RESULT question=RE-005 node115 rmp_signable .rodata window")
-    print("RESULT packet=RE-005-node115-rmp-signable-window")
-    print("RESULT path_va=0x4470c4 length=29")
-    print("RESULT target_executed=false target_copied=false")
+    print("RESULT question=RE-005 node115 rmp_signable .rodata window", flush=True)
+    print("RESULT packet=RE-005-node115-rmp-signable-window", flush=True)
+    print("RESULT path_va=0x4470c4 length=29", flush=True)
+    print("RESULT target_executed=false target_copied=false", flush=True)
     return 0
 
 
