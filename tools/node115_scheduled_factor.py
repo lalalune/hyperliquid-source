@@ -847,7 +847,7 @@ def collect(image):
         'poll_prefix_length': length_check[4],
         'poll_scale_bits': f'{duration_bits:016x}',
         'name_descriptor_count': count,
-        'name_array_agreements': sum(a[0] == b[0] for a, b in zip(left, right)),
+        'name_array_agreements': sum(a[0] == b[0] for a, b in zip(left, right, strict=True)),
         'factor_table_va': hex(table_va),
         'factor_lea_bytes': factor_lea.hex(),
         'factor_one_count': values.count(0x3ff0000000000000),
