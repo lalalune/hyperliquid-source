@@ -96,7 +96,16 @@ BOOKS = [
 ]
 MORE = {0x640bec0, 0x63f99c0, 0x63f99a0, 0x63fa258, 0x14cb630, 0x14cbe80, 0x14cca10,
         0x2600110, 0x25ffd10, *EXPECT, *SLOTS, *SETS, *(v for row in BOOKS for v in row[2:])}
-SCOPE = json.loads((DEP / 'records.json').read_bytes())
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
+SCOPE = json.loads((DEP / 'records.json').read_bytes(), object_pairs_hook=_strict_object_pairs_218_2334)
 ROWS = {(int(r['start'], 16), int(r['pc'], 16)): r for r in SCOPE['sites'] if r['mechanism'] == 'fmt_write'}
 STARTS = {s for s, p in ROWS}
 
