@@ -26,6 +26,15 @@ NEGATIVE_CANDIDATES = [
 ]
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -125,7 +134,7 @@ def facts(image):
 def main():
     image = Image(TARGET.read_bytes())
     observed = facts(image)
-    recorded = json.loads((PACKET / "records.json").read_text())
+    recorded = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_213_2104)
     require(observed == recorded, "recorded static facts differ")
     print("PASS target SHA-256, 3 FDE extents, 3 direct calls, 2 parser rejection branches")
     print("PASS 96-byte head, 74 zero-byte checks, tail offset 64, maximum string length 255")
