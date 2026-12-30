@@ -22,10 +22,10 @@ itoa = Path('research/work-items/RE-012-node115-tuple-line-writers')
 (tree/itoa).symlink_to(itoa.resolve())
 subprocess.run(['patch', '--fuzz=0', '-p1'], input=part, cwd=tree, check=True)
 f = tree/package/'src/outcome.rs'
-original = f.read_text()
+original = f.read_text(encoding="utf-8")
 assert original.count('pub (T, T)') == 1
-f.write_text(original.replace('pub (T, T)', 'pub [T; 2]'))
+f.write_text(original.replace('pub (T, T)', 'pub [T; 2]'), encoding="utf-8")
 for mode in ['first', 'repeat', 'tuple']:
     if mode == 'tuple':
-        f.write_text(original)
+        f.write_text(original, encoding="utf-8")
     s['compile_objects'](tree, base/mode)
