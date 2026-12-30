@@ -89,8 +89,15 @@ def decode(code, va):
     tmp[where] = repl
     if newop == 0x1f7:
         tmp[q + 1] = (tmp[q + 1] & 0xc7) | (3 << 3)  # f7 /6 -> f7 /3 (same ModRM shape, no immediate)
+    if newop == 0x0feb and (0x66 not in code[:p] or any(b in (0xf2, 0xf3) for b in code[:p])):
+        fail(f"por without a sole 66 mandatory prefix at {va:#x}")
+    if newop == 0x0f50 and any(b in (0xf2, 0xf3) for b in code[:p]):
+        fail(f"movmsk with an F2/F3 prefix at {va:#x}")
     f = _orig_decode(bytes(tmp), va)
     f["op"] = newop
+    if newop in (0x0feb, 0x0f50) and f["len"] > 15:
+        fail(f"instruction over the 15-byte length limit at {va:#x}")
+    f["pd"] = 0x66 in code[:p]
     return f
 
 
@@ -120,7 +127,7 @@ class HostMachine(base.Machine):
             self.xmm[f["reg"]] |= self.xmm[f["rm"][1]]
         elif op == 0x0f50:
             v = self.xmm[f["rm"][1]]
-            self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
+            self.set_reg(f["reg"], 32, sum(1 << i for i in range(2 if f.get('pd') else 4) if (v >> ((64 * i + 63) if f.get('pd') else (32 * i + 31))) & 1), f)
         elif op == 0x1f6:
             self.put(f["rm"], 8, ~self.get(f["rm"], 8, f, va) & 0xff, f, va)
         elif op == 0x1f7:
