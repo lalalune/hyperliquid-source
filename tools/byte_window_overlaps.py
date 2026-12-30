@@ -13,6 +13,24 @@ a clean report.
 import json, subprocess, sys
 from pathlib import PurePosixPath, PureWindowsPath
 
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
 REG = 'research/byte-windows.json'
 DATA_REG = 'research/data-windows.json'
 
@@ -193,7 +211,7 @@ def main(argv):
                                capture_output=True)
             return r.stdout if r.returncode == 0 else None
         try:
-            return open(path, 'rb').read()
+            return _strict_read_and_close(open(path, 'rb'), 'read')
         except FileNotFoundError:
             # Absent is the documented optional-companion case
             # (and, for the main index, the not-readable report
