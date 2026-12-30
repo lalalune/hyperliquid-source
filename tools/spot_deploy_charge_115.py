@@ -1266,7 +1266,7 @@ def misc_controls(image):
 
 
 def write_lines(path, lines):
-    with open(path, "w", newline="\n") as f:
+    with open(path, "w", newline="\n", encoding="utf-8") as f:
         for line in lines:
             f.write(line + "\n")
 
