@@ -1,0 +1,26 @@
+import pathlib, sys, unittest
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import re015_rmp_seq_newtype_115 as target  # noqa: E402
+
+class FakeImage:
+    relative = {}
+    def __init__(self, code):
+        self._code = code
+    def code(self, va, n):
+        return (self._code + b"\x90" * n)[:n]
+    def section_of(self, at):
+        return (None, None)
+    def read(self, at, size):
+        return bytes(size)
+
+class ThemeTests(unittest.TestCase):
+    def test_sha256rnds2_zero_wk(self):
+        m = target.Machine(FakeImage(b"\x0f\x38\xcb\xc1"))
+        m.xmm[0] = 5
+        m.xmm[1] = 0
+        m.step(0x1000)
+        self.assertEqual((m.xmm[0] >> 96) & 0xFFFFFFFF, 0x54C81681)
+
+if __name__ == "__main__":
+    unittest.main()
