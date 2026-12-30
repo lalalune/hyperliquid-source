@@ -105,6 +105,15 @@ BOUNDARIES = {
 }
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def _h(hexstr):
     return bytes.fromhex(hexstr)
 
@@ -757,7 +766,7 @@ def main(argv):
     if args.verify:
         packet = Path(__file__).resolve().parents[1] / 'research' / \
             'work-items' / 'RE-015-node115-pair-destroy-helpers'
-        committed = json.loads((packet / 'records.json').read_text())
+        committed = json.loads((packet / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
         report = analyze(data)
         print(json.dumps({'matches': report == committed}))
         return 0 if report == committed else 1
