@@ -211,6 +211,15 @@ READER_SIZE = 0xF0
 # Reader model
 # ---------------------------------------------------------------------------
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 class Reader:
     """A Reader object: buffer_ as bytes, scalar fields, token ids for
     its pointer members (0 = null). Tokens stand in for heap pointers
@@ -702,7 +711,7 @@ def _read_census():
     if _CENSUS_CACHE is None:
         _CENSUS_CACHE = json.load(open(
             ROOT / "research" / "work-items" / "RE-002-node115-vendor-census"
-            / "census.json"))["records"]
+            / "census.json"), object_pairs_hook=_strict_object_pairs_216_2234)["records"]
     return _CENSUS_CACHE
 
 
@@ -834,8 +843,8 @@ def replay_case(case):
     """Recompute a case's expected value from its param; returns
     (ok, detail)."""
     group = case["group"]
-    param = json.loads(case["param"])
-    expected = json.loads(case["expected"])
+    param = json.loads(case["param"], object_pairs_hook=_strict_object_pairs_216_2234)
+    expected = json.loads(case["expected"], object_pairs_hook=_strict_object_pairs_216_2234)
     if group in ("read_path", "drain_path", "sequences"):
         actual = _run_scenario(param)
         if actual != expected:
