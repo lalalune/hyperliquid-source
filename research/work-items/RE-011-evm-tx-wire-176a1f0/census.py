@@ -35,13 +35,13 @@ def build(out, source):
     model = WORK / "harness"
     shutil.copytree(AUTH / "harness", model, dirs_exist_ok=True)
     main = model / "src/main.rs"
-    original = main.read_text()
+    original = main.read_text(encoding="utf-8")
     check(original.count("fn main() {") == 1, "auth harness drift")
     pins = """fn main() {
         black_box(unsigned as fn(Transaction)->TransactionWire);
         black_box(std::ptr::drop_in_place::<TxEip4844> as unsafe fn(*mut TxEip4844));
         black_box(std::ptr::drop_in_place::<TxEip7702Node> as unsafe fn(*mut TxEip7702Node));"""
-    main.write_text(original.replace("fn main() {", pins) + source)
+    main.write_text(original.replace("fn main() {", pins) + source, encoding="utf-8")
     flags = f"--remap-path-prefix={auth.eip7702_dir(model)}={auth.VENDOR_PATH}"
     subprocess.run(["cargo", "+1.95.0", "rustc", "--offline", "--locked", "--release", "-j5",
                     "--manifest-path", model / "Cargo.toml", "--target-dir", out, "--", "-Csave-temps"],
@@ -256,7 +256,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     image = tx.v.Image(tx.v.TARGET.read_bytes())
     print("RE-011 #3918 node #115", tx.v.TARGET_SHA)
-    source = (HERE / "unsigned.rs").read_text() + (HERE / "signed.rs").read_text()
+    source = (HERE / "unsigned.rs").read_text(encoding="utf-8") + (HERE / "signed.rs").read_text(encoding="utf-8")
     objects = build(WORK / "a", source)
     result, bodies = verify(image, objects)
     other = build(WORK / "b", source)
