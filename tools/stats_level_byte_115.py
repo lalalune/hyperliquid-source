@@ -58,7 +58,14 @@ GATE_TIMED_CODE = 0x34     # timed path only when code == 52
 
 
 def level_name(level):
-    return STATS_LEVEL_NAMES[_level_byte(level)]
+    level = _level_byte(level)
+    # The byte is read at native width, but only 0..5 spell a
+    # StatsLevel: set_stats_level already refuses the rest
+    # with ValueError, while the name lookup crashed raw with
+    # KeyError for the same malformed level.
+    if level not in STATS_LEVEL_NAMES:
+        raise ValueError("not a StatsLevel: %r" % (level,))
+    return STATS_LEVEL_NAMES[level]
 
 
 def _exact(value, name, mask):
