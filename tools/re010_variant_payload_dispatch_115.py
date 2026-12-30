@@ -1478,7 +1478,7 @@ def main():
     ap.add_argument('--out', required=True, help='evidence folder to (re)generate')
     args = ap.parse_args()
     s = generate(args.out)
-    print(json.dumps({k: s[k] for k in ('cases', 'mismatches', 'model_mutants', 'image_mutants')}, sort_keys=True))
+    print(json.dumps({k: s[k] for k in ('cases', 'mismatches', 'model_mutants', 'image_mutants')}, sort_keys=True), flush=True)
     bad = s['mismatches'] or s['model_mutants']['killed'] != s['model_mutants']['total'] \
         or s['image_mutants']['survived']
     for f in s['functions'].values():
