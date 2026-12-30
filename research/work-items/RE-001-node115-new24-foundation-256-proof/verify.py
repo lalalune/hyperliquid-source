@@ -20,7 +20,7 @@ crate = Path('src/hyper-tls-fork')
 sha = lambda b: hashlib.sha256(b).hexdigest()
 node = Path('artifacts/node/115/hl-node').read_bytes()
 assert sha(node) == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-print('RE-001 #3906 node115', sha(node), 'python3', packet.relative_to(Path.cwd()) / 'verify.py')
+print('RE-001 #3906 node115', sha(node), 'python3', packet.relative_to(Path.cwd()) / 'verify.py', flush=True)
 elf = ELFFile(io.BytesIO(node))
 sections = [elf.get_section_by_name(s) for s in ('.text', '.eh_frame', '.rodata')]
 
@@ -57,14 +57,14 @@ def body(a):
              and i.operands[0].type == CS_OP_IMM]
     assert set(jumps) <= starts
     code.update({i.address: i for i in ins})
-    print(f'FDE {f:x} {a:x}..{end:x} ins={len(ins)} direct_branches={len(jumps)}', sha(b))
+    print(f'FDE {f:x} {a:x}..{end:x} ins={len(ins)} direct_branches={len(jumps)}', sha(b), flush=True)
     return b
 
 
 def show(*sites):
     for site in sites:
         i = code[site]
-        print(f'{site:x}', i.bytes.hex(), i.mnemonic, i.op_str)
+        print(f'{site:x}', i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
 
 
 def compare(a, src, fields, target):
@@ -77,7 +77,7 @@ def compare(a, src, fields, target):
     diffs = {j for j, (x, y) in enumerate(zip(src, target)) if x != y}
     assert diffs <= mask
     print(f'{a:x} source={sha(src)} raw={len(src)-len(diffs)}/{len(src)} fixed={len(src)-len(mask)}',
-          'diff_hex=' + ','.join(f'{j:x}' for j in sorted(diffs)))
+          'diff_hex=' + ','.join(f'{j:x}' for j in sorted(diffs)), flush=True)
     return len(diffs)
 
 
@@ -145,7 +145,7 @@ for site, expected in [(0x294f3ec, 0x90), (0x294f407, 0x60), (0x294f40c, 0x68),
                        (0x294f42c, 0x58), (0x294f7b7, 0x38), (0x294f7c5, 8),
                        (0x294f7c9, 16), (0x294f800, 0x68), (0x294f804, 0x70)]:
     assert code[site].disp == expected
-print(f'host GOT={slot:x}->{host:x} trim={trim:x} memcpy={copy:x} poll={table:x}+24->294f520')
+print(f'host GOT={slot:x}->{host:x} trim={trim:x} memcpy={copy:x} poll={table:x}+24->294f520', flush=True)
 show(0x2cebba3, 0x294f22c, 0x294f1d3, 0x294f1da, 0x294f1e0, 0x294f1e4,
      0x294f1ea, 0x294f1ed, 0x294f1f0, 0x294f2a2, 0x294f2a7, 0x294f2c4,
      0x294f2d9, 0x294f2df, 0x294f2e2, 0x294f2e5, 0x294f3ec, 0x294f402,
@@ -169,7 +169,7 @@ record[16] ^= 1
 try:
     bind_host(record)
 except ValueError:
-    print('CONTROL corrupt RELATIVE addend (host+1), unchanged caller comparison: rejected')
+    print('CONTROL corrupt RELATIVE addend (host+1), unchanged caller comparison: rejected', flush=True)
 else:
     raise AssertionError('accepted corrupt host slot')
 
@@ -184,9 +184,9 @@ client = (crate / 'src/client.rs').read_text()
 # Independently compiled bracket step. The running Rust reconstruction
 # receives a host that Uri::parse has already separated from userinfo and brackets.
 expr = "host.trim_matches(|c| c == '[' || c == ']')"
-print('http-0.2.12', sha(archive), 'bracket expression', expr)
+print('http-0.2.12', sha(archive), 'bracket expression', expr, flush=True)
 rust = ['rustc', '+1.95.0', '--edition=2021', '-O', '-C', 'overflow-checks=yes']
-print(subprocess.check_output(rust[:2]+['-V'], text=True).strip())
+print(subprocess.check_output(rust[:2]+['-V'], text=True).strip(), flush=True)
 with tempfile.TemporaryDirectory(dir='work') as folder:
     tmp = Path(folder).resolve()
     (tmp/'oracle.rs').write_text(public + '\npub fn trim(host: &str) -> &str { '+expr+' }\n')
@@ -206,10 +206,10 @@ with tempfile.TemporaryDirectory(dir='work') as folder:
                 endpoint = dest(helpers[a], a, r['r_offset'])
                 assert ('9next_back' in label and endpoint == split or
                         '10next_match' in label and endpoint == search)
-                print(f'PLT32 +{r["r_offset"]:x} -> {endpoint:x}')
-        print(name, 'hex='+b.hex(), 'rela(offset,type,addend)=', fields)
+                print(f'PLT32 +{r["r_offset"]:x} -> {endpoint:x}', flush=True)
+        print(name, 'hex='+b.hex(), 'rela(offset,type,addend)=', fields, flush=True)
         if expected is None:
-            print('OPEN next_match local/target lengths', len(b), len(helpers[a]))
+            print('OPEN next_match local/target lengths', len(b), len(helpers[a]), flush=True)
             continue
         assert compare(a, b, fields, helpers[a]) == expected
 
@@ -239,11 +239,11 @@ with tempfile.TemporaryDirectory(dir='work') as folder:
     red = subprocess.run([tmp/'before', '--test-threads=1'], stdout=subprocess.PIPE, text=True)
     failed = [line for line in red.stdout.splitlines() if line.endswith(' ... FAILED')]
     assert red.returncode != 0 and len(failed) == 2 and all('tls_host_' in line for line in failed)
-    print('base 00efe93c37 with new tests', *failed, sep='\n')
+    print('base 00efe93c37 with new tests', *failed, sep='\n', flush=True)
     run = subprocess.run(args, env=env, stdout=subprocess.PIPE, text=True, check=True)
     tests = [line for line in run.stdout.splitlines() if line.startswith('test client::')]
     assert len(tests) >= 6 and all(line.endswith(' ... ok') for line in tests)
-    print(*tests, sep='\n')
+    print(*tests, sep='\n', flush=True)
     deps = tmp/'debug/deps'
     lib, = deps.glob('libhyper_tls_fork-*.rlib')
     (tmp/'check.rs').write_text(r'''
@@ -266,4 +266,4 @@ fn main() {
     subprocess.run(rust+['check.rs', '-L', 'dependency='+str(deps), '--extern',
                          'hyper_tls_fork='+str(lib), '--extern', 'oracle=liboracle.rlib'],
                    cwd=tmp, check=True)
-    print(subprocess.check_output([tmp/'check'], text=True), end='')
+    print(subprocess.check_output([tmp/'check'], text=True), end='', flush=True)
