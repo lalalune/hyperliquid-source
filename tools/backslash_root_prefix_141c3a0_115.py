@@ -90,6 +90,12 @@ def backslash_root_prefix(buf):
     # The routine receives a pointer/length pair over raw bytes, so a
     # multi-byte-format memoryview is measured in underlying bytes,
     # not elements.
+    # BACKSLASH/COLON are the pinned cmpb immediates (0x5c/0x3a):
+    # rebound or deleted constants recognised a foreign prefix
+    # as a root (or missed the real one).
+    if globals().get("BACKSLASH") != 0x5C or \
+            globals().get("COLON") != 0x3A:
+        raise ValueError("prefix constants are not the pinned bytes")
     buf = bytes(buf)
     n = len(buf)
     if n == 0:                       # step 1
