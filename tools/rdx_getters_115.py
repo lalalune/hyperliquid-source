@@ -85,6 +85,15 @@ def leaf550(obj):
                   "field_e0") & MASK64
 
 
+def _field(obj, name):
+    # A documented field absent before the callee, or deleted
+    # by it, is a malformed record refused with ValueError
+    # like every other bad shape here, not a raw KeyError.
+    if not any(type(key) is str and key == name for key in obj):
+        raise ValueError("obj is missing field %r" % name)
+    return obj[name]
+
+
 def leaf560(obj, refresh):
     """Leaf 0x5e4b560.
 
@@ -96,7 +105,7 @@ def leaf560(obj, refresh):
     # The pre-refresh head is validated (existence and shape)
     # before refresh runs, so a malformed record cannot run
     # the callee and only then refuse.
-    first = obj["head_first"]
+    first = _field(obj, "head_first")
     if first is not None:
         _exact_dict(first, "head_first", {"payload"})
     if not callable(refresh):
@@ -106,7 +115,7 @@ def leaf560(obj, refresh):
     # it, so the head is re-read here: a refresh that
     # installs, clears or replaces the first node decides
     # the result, not the stale pre-refresh reference.
-    first = obj["head_first"]
+    first = _field(obj, "head_first")
     if first is None:
         return MASK64
     _exact_dict(first, "head_first", {"payload"})
