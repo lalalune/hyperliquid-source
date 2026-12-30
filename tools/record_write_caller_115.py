@@ -237,6 +237,12 @@ def hashmap_find_or_insert(table, key):
     (a one-element list) of the node for key, creating a node
     with value 0 when absent; rehashes when the load would
     exceed the 1.0 load factor."""
+    # The map is keyed by handle pointer: a float key
+    # crashed raw on the bucket subscript, True aliased
+    # handle 1, and a negative or wider-than-qword key
+    # stored a node no handle pointer can spell.
+    if type(key) is not int or not 0 <= key <= U64_MAX:
+        raise ValueError("hashmap key must be an exact qword handle")
     idx = key % table.count
     for node in table.buckets[idx]:
         if node["key"] == key:
