@@ -62,14 +62,14 @@ def trace(t, frames):
         assert caller <= site <= frames[caller]["end"]-5 and callee in frames
         raw = t.read(site, 5)
         assert raw[0] == 0xe8 and site+5+v.i32(raw, 1) == callee
-        print(hex(caller), hex(site), raw.hex(), hex(callee))
+        print(hex(caller), hex(site), raw.hex(), hex(callee), flush=True)
 
     def lea(site, dest, expected):
         raw = t.read(site, 7)
         assert raw[:2] == bytes.fromhex("488d") and raw[2] & 0xc7 == 5
         assert site+7+v.i32(raw, 3) == dest
         assert t.read(dest, len(expected)) == expected
-        print(hex(site), raw.hex(), hex(dest), expected)
+        print(hex(site), raw.hex(), hex(dest), expected, flush=True)
 
     for site in (0x1a5e53c, 0x1a5ecfa):
         lea(site, 0x5c9b02, b"spot_to_range")
@@ -123,8 +123,8 @@ def main(first, second, control):
     assert __debug__ and len({Path(x).resolve() for x in (first, second, control)}) == 3
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0])
-    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     with Path("artifacts/node/115/hl-node").open("rb") as file:
         elf = v.ELFFile(file)
@@ -132,7 +132,7 @@ def main(first, second, control):
             r, = [r for r in elf.get_section_by_name(sec).iter_relocations() if r["r_offset"] == slot]
             assert r["r_info_type"] == kind and r["r_addend"] == 0
             assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name
-            print(hex(slot), name, kind)
+            print(hex(slot), name, kind, flush=True)
     objects = []
     for i in range(4):
         def unit(root):
@@ -140,7 +140,7 @@ def main(first, second, control):
             return path
         p, q = unit(first), unit(second)
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-        print("equal objects", i, v.sha(p.read_bytes()))
+        print("equal objects", i, v.sha(p.read_bytes()), flush=True)
         objects.append(v.state.Obj(p))
     controls = [v.state.Obj(path) for path in sorted(Path(control).glob(
         "map_rows_bin.map_rows.map_rows.*-cgu.*.rcgu.o.rcgu.o"))]
@@ -153,7 +153,7 @@ def main(first, second, control):
         n = frames[a]["end"] - a
         assert len(other[1]) == size != n
         print("extent mismatch", units, codec, hex(a), size, n,
-              v.sha(other[1]), v.sha(t.read(a, n)), other[0])
+              v.sha(other[1]), v.sha(t.read(a, n)), other[0], flush=True)
     trace(t, frames)
     records, bodies, bindings = [], b"", {}
     witnesses = {}
@@ -165,12 +165,12 @@ def main(first, second, control):
         assert caller <= site <= frames[caller]["end"]-5
         b = t.read(site, 5)
         assert b[0] == 0xe8 and site+5+v.i32(b, 1) == a
-        print(hex(caller), hex(site), b.hex())
+        print(hex(caller), hex(site), b.hex(), flush=True)
         assert frames[a]["end"] == t.fde[a] == a+n
         cfi, lsda = v.unwind(obj, fn, t, frames[a])
         counts, errors, _ = v.state.operand_check(t, obj, fn, a)
         assert not errors, errors
-        print(counts)
+        print(counts, flush=True)
         target = t.read(a, n)
         rels, refs = [], []
         for (x, k, s, add), dest in zip(fields, edges, strict=True):
@@ -205,9 +205,9 @@ def main(first, second, control):
                 witnesses[resolved] = dict(start=resolved, symbol=label, cfi=cfi_hex, lsda=table_hex,
                     comparison=result, relocations=fields2, counts=counts,
                     source_body_sha256=v.sha(child[1]), target_body_sha256=v.sha(raw))
-                print("witness", hex(resolved), counts, result["raw_equal_bytes"], len(raw))
-            print("child unit, source size, target size, qualified", helpers)
-            print(hex(x), k, add, hex(dest), hex(resolved), label)
+                print("witness", hex(resolved), counts, result["raw_equal_bytes"], len(raw), flush=True)
+            print("child unit, source size, target size, qualified", helpers, flush=True)
+            print(hex(x), k, add, hex(dest), hex(resolved), label, flush=True)
             refs.append(dict(symbol=label, destination=dest, resolved=resolved, helpers=helpers))
             rels.append(dict(offset=x, width=4, kind=k, addend=add))
         spans = list(zip([0]+[x+4 for x, *_ in fields], [x for x, *_ in fields]+[n]))
@@ -223,7 +223,7 @@ def main(first, second, control):
         exact = [p for p in same_layout if all(p+x+4+v.i32(t.read(p+x, 4), 0) == d
                  for (x, *_), d in zip(fields, edges, strict=True))]
         assert exact == same_layout == [a]
-        print("same layout", [hex(p) for p in same_layout], "with all destinations", [hex(p) for p in exact])
+        print("same layout", [hex(p) for p in same_layout], "with all destinations", [hex(p) for p in exact], flush=True)
         x = fields[0][0]
         wrong = bytearray(target)
         struct.pack_into("<i", wrong, x, 0x1d75560-a-x-4)
@@ -234,7 +234,7 @@ def main(first, second, control):
             assert not matches(bad)
         stats = v.compare(code, target, rels)
         assert stats["relocation_qualified"]
-        print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats)
+        print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats, flush=True)
         records.append(dict(start=a, end=a+n, frame=frames[a], callers=[[caller, site]], symbol=name,
                             source_offset=len(bodies), source_body_sha256=v.sha(code),
                             target_body_sha256=v.sha(target), relocations=rels, references=refs,
@@ -246,7 +246,7 @@ def main(first, second, control):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == "__main__":
