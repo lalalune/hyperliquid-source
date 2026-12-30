@@ -180,7 +180,7 @@ def object_functions_tls(obj: bytes):
 
 
 def lock_versions(lock: Path):
-    text = Path(lock).read_text()
+    text = Path(lock).read_text(encoding="utf-8")
     out = {}
     for block in text.split('[[package]]')[1:]:
         name = re.search(r'^name = "([^"]+)"', block, re.M).group(1)
@@ -287,7 +287,7 @@ def lookup_crate_license(crate: str, version: str) -> str:
         for reg_dir in sorted(src_root.iterdir()):
             toml_path = reg_dir / f'{crate}-{version}' / 'Cargo.toml'
             if toml_path.is_file():
-                text = toml_path.read_text(errors='replace')
+                text = toml_path.read_text(errors='replace', encoding="utf-8")
                 m = re.search(r'^license\s*=\s*"([^"]+)"', text, re.M)
                 if m:
                     return m.group(1)
@@ -295,7 +295,7 @@ def lookup_crate_license(crate: str, version: str) -> str:
         if lp.parent.resolve() == HERE.resolve():
             continue
         try:
-            d = json.loads(lp.read_text())
+            d = json.loads(lp.read_text(encoding="utf-8"))
         except Exception:
             continue
         if isinstance(d, dict):
@@ -326,7 +326,7 @@ def collect_peer_intervals():
             if rec_file.parent.resolve() == HERE.resolve():
                 continue
             try:
-                d = json.loads(rec_file.read_text())
+                d = json.loads(rec_file.read_text(encoding="utf-8"))
             except Exception:
                 continue
             rows = d if isinstance(d, list) else d.get('windows', d.get('records', d.get('matches', [])))
@@ -479,7 +479,7 @@ def generate(builds=None):
     _, fdes, _ = fde_extents(data)
     starts_cnt = Counter(f['start'] for f in fdes)
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     taken = [
         (w['start'], w['end'])
         for w in registry['windows']
@@ -626,7 +626,7 @@ def generate(builds=None):
         if not is_permissive_license(lic):
             raise RuntimeError(f'Non-permissive license for {pkg_key}: {lic}')
         licenses[pkg_key] = lic
-    (HERE / 'licenses.json').write_text(json.dumps(licenses, indent=2) + '\n')
+    (HERE / 'licenses.json').write_text(json.dumps(licenses, indent=2) + '\n', encoding="utf-8")
 
     blob = bytearray()
     for r in records:
@@ -689,7 +689,7 @@ def generate(builds=None):
         },
         'records': records,
     }
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     print('BY DEPENDENCY:', json.dumps(out['summary']['by_dependency'], indent=1))
     print('BY TIER:', json.dumps(out['summary']['by_tier'], indent=1))
     print('BY BUILD:', json.dumps(out['summary']['by_build'], indent=1))
@@ -705,7 +705,7 @@ def generate(builds=None):
 
 
 def verify():
-    census = json.loads((HERE / 'census.json').read_text())
+    census = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     data = (ROOT / TARGET).read_bytes()
     if sha(data) != census['target']['sha256']:
@@ -717,7 +717,7 @@ def verify():
     _, fdes, _ = fde_extents(data)
     fde_map = {(f['start'], f['end']) for f in fdes if f['section'] == '.text'}
 
-    licenses = json.loads((HERE / 'licenses.json').read_text())
+    licenses = json.loads((HERE / 'licenses.json').read_text(encoding="utf-8"))
     missing_lic = set(census['lock_packages']) - set(licenses)
     if missing_lic:
         raise AssertionError(f'missing license entries: {sorted(missing_lic)}')
@@ -725,7 +725,7 @@ def verify():
         if not is_permissive_license(lic):
             raise AssertionError(f'non-permissive license {pkg_key}: {lic}')
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     other_reg = [
         (w['start'], w['end'])
         for w in registry['windows']
