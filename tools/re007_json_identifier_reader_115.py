@@ -161,10 +161,11 @@ def decode(image, va):
 
 
 class Machine(base.Machine):
-    """Merged interpreter loop plus neg and bt.  Flags kept: ZF, CF, SF, OF."""
+    """Merged interpreter loop plus neg and bt.  Flags kept: ZF, CF, SF, OF, AF."""
 
     def __init__(self, image, stubs):
         super().__init__(image, stubs)
+        self.af = False
         self.events = []
 
     def run(self, entry, limit=400):
@@ -186,27 +187,40 @@ class Machine(base.Machine):
                 else:
                     a, b, dst = self.get(ins.rm, size), regs[ins.reg] & m, ins.rm
                 top = 1 << (8 * size - 1)
+                # AF: add/adc define the bit-3 carry, sub/cmp/sbb the
+                # bit-3 borrow (including carry-in); AND/OR/XOR/TEST
+                # leave AF undefined (Intel SDM: OF/CF cleared, SF/ZF/PF
+                # from the result), so poison it instead of keeping a
+                # stale value.
                 if op == 'add':
                     r = a + b
+                    self.af = (a & 0xF) + (b & 0xF) > 0xF
                     self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & top))
                     self.put(dst, r, size)
                 elif op in ('sub', 'cmp'):
                     r = (a - b) & m
+                    self.af = (a & 0xF) < (b & 0xF)
                     self.setflags(r, size, a < b, bool((a ^ b) & (a ^ r) & top))
                     if op == 'sub':
                         self.put(dst, r, size)
                 elif op == 'test':
+                    self.af = None
                     self.setflags(a & b, size)
                 else:
                     r = {'xor': a ^ b, 'or': a | b, 'and': a & b}[op]
+                    self.af = None
                     self.setflags(r, size)
                     self.put(dst, r, size)
             elif op == 'neg':
                 a = self.get(ins.rm, size)
                 r = (-a) & m
+                # NEG defines AF as the bit-3 borrow of 0 - a.
+                self.af = (a & 0xF) != 0
                 self.setflags(r, size, a != 0, a == 1 << (8 * size - 1))
                 self.put(ins.rm, r, size)
             elif op == 'bt':
+                # AF is undefined after BT (Intel SDM).
+                self.af = None
                 self.cf = bool((self.get(ins.rm, size) >> (regs[ins.reg] % (8 * size))) & 1)
             elif op == 'mov':
                 if ins.ext == 'imm':
@@ -226,6 +240,7 @@ class Machine(base.Machine):
             elif op in ('inc', 'dec'):
                 a = self.get(ins.rm, size)
                 r = (a + (1 if op == 'inc' else -1)) & m
+                self.af = (a & 0xF) == (0xF if op == 'inc' else 0)
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
                 # inc/dec set OF on signed overflow (INT_MAX+1 / INT_MIN-1)
