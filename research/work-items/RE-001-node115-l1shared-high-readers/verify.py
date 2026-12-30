@@ -317,11 +317,11 @@ def build(node, command):
 def main():
     rust = subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()
     require(rust == "rustc 1.95.0 (59807616e 2026-04-14)", rust)
-    print(HERE.name, tag3.SHA, rust)
+    print(HERE.name, tag3.SHA, rust, flush=True)
     node = tag3.Image(tag3.NODE, True)
     command = ["cargo", "+1.95.0", "rustc", "--bin", "nonce", "--release", "--offline",
                "--locked", "--", "-Csave-temps", "-Clink-arg=-Wl,--emit-relocs"]
-    print("cd probe &&", " ".join(command))
+    print("cd probe &&", " ".join(command), flush=True)
     builds = []
     for i in range(2):
         builds.append(build(node, command))
@@ -331,8 +331,8 @@ def main():
     record["negative_controls"] = controls(node, record)
     for group in record["groups"]:
         for r in group["records"]:
-            print(hex(r["start"]), r["comparison"], r["target_refs"])
-    print("rejected mutations", record["negative_controls"])
+            print(hex(r["start"]), r["comparison"], r["target_refs"], flush=True)
+    print("rejected mutations", record["negative_controls"], flush=True)
     for name, data in [("bodies.bin", source), ("records.json", (json.dumps(record, indent=2)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
