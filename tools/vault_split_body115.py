@@ -111,9 +111,25 @@ F.decode = decode
 class Machine(F.Machine):
     def __init__(self, image, patches=None):
         super().__init__(image, patches)
+        self.af = False
         self.cur = None
         self.branches = {}
         self.counts = {}
+
+    def set_logic(self, result, width):
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+        # cleared, SF/ZF/PF from the result); poison it instead of
+        # keeping a stale/uninitialised value.
+        super().set_logic(result, width)
+        self.af = None
+
+    def add_sub(self, left, right, carry, width, subtract):
+        result = super().add_sub(left, right, carry, width, subtract)
+        if subtract:
+            self.af = (left & 0xF) < (right & 0xF) + carry
+        else:
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
+        return result
 
     def step(self, row):
         self.cur = row
