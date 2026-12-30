@@ -15,14 +15,14 @@ assert __debug__
 def build():
     # Retain the exact nested layout and allocator. Omit unrelated exports
     # so rustc inlines the nested drops into drop_key_val.
-    s = (here.parent/'history-iterators/layout.rs').read_text()
+    s = (here.parent/'history-iterators/layout.rs').read_text(encoding="utf-8")
     s = s[:s.index('#[no_mangle]')] + s[s.index('struct SizedRelease;'):s.index('pub fn next_large')]
-    s = s[:s.rindex('#[no_mangle]')] + (here.parent/'tree-advance/layout.rs').read_text()
+    s = s[:s.rindex('#[no_mangle]')] + (here.parent/'tree-advance/layout.rs').read_text(encoding="utf-8")
     cmd = ['rustc','--crate-type=staticlib','--emit=obj','-Clto=thin','-Coverflow-checks=yes',
            '-Csave-temps','-Copt-level=3','-Cllvm-args=-dse-memoryssa-walklimit=1','tree.rs']
     with TemporaryDirectory(dir='work') as td:
         root = Path(td)
-        (root/'tree.rs').write_text(s)
+        (root/'tree.rs').write_text(s, encoding="utf-8")
         subprocess.run(cmd,cwd=root,check=True)
         obj, = root.glob('*tree*-cgu.*.rcgu.o')
         rel = run('readelf','-Wr',obj)
