@@ -33,6 +33,27 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -977,7 +998,7 @@ def image_mutants(img, copy):
     for m in muts:
         if m[1] is None:
             # the jne after `test r8d,r8d` (FixPos vs other non-scalar markers) becomes je
-            jcc = d[d.index(test) + 1]
+            jcc = d[_search_strict(d, 'index', test) + 1]
             out.append((m[0], [(at(jcc, 0), 0x74 if jcc.size == 2 else None)]))
         elif m[1] == 'swap':
             # Entries are offsets from the table base, so swapping two words swaps two targets.
