@@ -16,10 +16,10 @@ tests = ROOT / 'src/vaults/tests'
 image = x.load_image()
 digest = hashlib.sha256(image.blob).hexdigest()
 assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-print(digest, 'capstone', capstone.__version__)
+print(digest, 'capstone', capstone.__version__, flush=True)
 caller, helper, slot = 0x366a620, 0x366aca0, 0x64e6a40
 assert image.relative()[slot] == helper
-print('R_X86_64_RELATIVE', hex(slot), '->', hex(helper))
+print('R_X86_64_RELATIVE', hex(slot), '->', hex(helper), flush=True)
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 for start, end in [(caller, 0x366ac91), (helper, 0x366af57)]:
     assert image.exact_fde(start) == (start, end)
@@ -27,7 +27,7 @@ for start, end in [(caller, 0x366ac91), (helper, 0x366af57)]:
     ins = list(md.disasm(code, start))
     assert sum(i.size for i in ins) == len(code)
     boundaries = {i.address for i in ins}
-    print('FDE', hex(start), hex(end), len(ins), 'instructions')
+    print('FDE', hex(start), hex(end), len(ins), 'instructions', flush=True)
     for i in ins:
         if i.address == 0x366a6e6:
             assert i.bytes[:2] == b"\xff\x15"
@@ -38,7 +38,7 @@ for start, end in [(caller, 0x366ac91), (helper, 0x366af57)]:
                          0x366a709, 0x366a70e, 0x366a758, 0x366a75c, 0x366a78f,
                          0x366a7b0, 0x366a895, 0x366acbd, 0x366accb, 0x366aef9,
                          0x366af10) or 0x366a858 <= i.address < 0x366a889:
-            print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str)
+            print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
 
 base = x.HEAP_BASE
 out, master, name, time, entries, rows = [base + n * 256 for n in range(1, 7)]
@@ -111,16 +111,16 @@ for idx in (0, 1, 2, 4, 5):
                 key = None
             result = rig.case(row, volume, key)
             lines.append(f"{idx}\t{volume}\t{key.hex() if key else '-'}\t{result}\n")
-print(len(lines), 'rows', len(rig.seen), 'distinct caller PCs')
+print(len(lines), 'rows', len(rig.seen), 'distinct caller PCs', flush=True)
 bad = Admission(image, {0x366a86b: 0x19})
 assert rig.read_code(0x366a86b, 1) == b'\x18'
 assert bad.case(vectors[0], 10000000, bytes.fromhex(vectors[0]['derived'])) == 'label'
 assert lines[23].endswith('\t0xe7\n')
-print('control 0x366a86b key tail displacement 18 -> 19: 0xe7 -> label')
+print('control 0x366a86b key tail displacement 18 -> 19: 0xe7 -> label', flush=True)
 fixture = tests / 'creation_admission_115.tsv'
 if sys.argv[1:] == ['--write']:
     fixture.write_text(''.join(lines))
 assert fixture.read_text() == ''.join(lines)
 for path in (tests / 'sub_account_derive_address_115.tsv', fixture,
              tests / 'creation_admission_115.rs', tests.parent / 'src/sub_account.rs'):
-    print(hashlib.sha256(path.read_bytes()).hexdigest(), path.relative_to(ROOT))
+    print(hashlib.sha256(path.read_bytes()).hexdigest(), path.relative_to(ROOT), flush=True)
