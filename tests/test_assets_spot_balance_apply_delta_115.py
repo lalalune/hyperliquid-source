@@ -67,6 +67,8 @@ class AssetsSpotBalanceApplyDeltaTest(unittest.TestCase):
             self.assertFalse(i < len(occ) and occ[i][0] < e, w['id'])
 
     def test_manifest_hashes_match(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-spot-balance-apply-delta/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.py', 'compare.py', 'got_unwrap.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/lib.rs', 'harness/l1/src/qtys/impl_wei.rs', 'harness/l1/src/qtys/mod.rs', 'harness/l1/src/sb.rs', 'harness/l1/src/sbm.rs', 'harness/l1/src/spot_clearinghouse/mod.rs', 'harness/l1/src/spot_clearinghouse/types.rs', 'offline.log', 'windows.json'])
         manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
         self.assertGreaterEqual(len(manifest), 8)
         for line in manifest:
