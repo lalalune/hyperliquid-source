@@ -33,6 +33,30 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import x86_115 as X  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 SURVEY_STRIDE = 8
 CASE_ROW_EVERY = 40
 ALL_TOOLS_STRIDE = 500
@@ -768,7 +792,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     result = analyse()
     out = pathlib.Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     files = render(result)
     for name, text in files.items():
         (out / name).write_text(text)
