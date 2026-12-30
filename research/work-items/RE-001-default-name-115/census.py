@@ -102,8 +102,8 @@ def main():
         for addr, t, name, enc, kind in rows:
             f.write("%#x\t%#x\t%s\t%s\n" % (addr, t, enc, kind))
     for (name, kind), n in sorted(counts.items()):
-        print("%-24s %-4s %d" % (name, kind, n))
-    print("rows: %d" % len(rows))
+        print("%-24s %-4s %d" % (name, kind, n), flush=True)
+    print("rows: %d" % len(rows), flush=True)
 
 
 if __name__ == "__main__":
