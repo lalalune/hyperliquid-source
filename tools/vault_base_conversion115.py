@@ -2375,9 +2375,9 @@ def main(argv=None):
     files, flawed = render(result)
     for name, text in files.items():
         (out / name).write_text(text)
-    print(files["measure.json"], end="")
+    print(files["measure.json"], end="", flush=True)
     if flawed:
-        print("unexplained or stale mutant entries; see evidence.json", file=sys.stderr)
+        print("unexplained or stale mutant entries; see evidence.json", file=sys.stderr, flush=True)
     return 0 if result["stats"]["mismatches"] == 0 and not flawed else 1
 
 
