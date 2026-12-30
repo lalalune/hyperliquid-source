@@ -25,6 +25,27 @@ import json
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1202,19 +1223,19 @@ def load(c, mut=frozenset()):
     if "ignore_skip" in mut:
         skip = False
     h = hash_slot_key(key, st.seed, g[0], mut)
-    i = st.find(h, key, lambda p, k: p[:32] == k)
+    i = _search_strict(st, 'find', h, key, lambda p, k: p[:32] == k)
 
     def cold():
         mp = c["warm"]
         if mp.items == 0:
             return True
-        j = mp.find(hash_addr(addr, mp.seed, g[0], mut), addr, lambda e, k: e.addr == k)
+        j = _search_strict(mp, 'find', hash_addr(addr, mp.seed, g[0], mut), addr, lambda e, k: e.addr == k)
         if j is None:
             return True
         s = mp.slots[j].inner
         if s.items == 0:
             return "empty_set_warm" not in mut
-        return s.find(hash_key(key, s.seed, g, mut), key, lambda a, b: a == b) is None
+        return _search_strict(s, 'find', hash_key(key, s.seed, g, mut), key, lambda a, b: a == b) is None
 
     if i is not None:
         p = st.slots[i]
@@ -1823,8 +1844,7 @@ def outcome(c, got):
     dl = got["ret"][0]
     head = ["warm", "cold", "skipped"][dl] if dl in (0, 1, 2) else f"dl{dl}"
     names = [e[0] for e in got["events"]]
-    hit = c["storage"].find(hash_slot_key(c["key"], c["storage"].seed, c["g"][0]), c["key"],
-                            lambda p, k: p[:32] == k) is not None
+    hit = _search_strict(c["storage"], 'find', hash_slot_key(c["key"], c["storage"].seed, c["g"][0]), c["key"], lambda p, k: p[:32] == k) is not None
     src = "hit" if hit else "miss"
     if not hit and "account_db" not in names and dl != 2:
         src = "created"
