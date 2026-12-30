@@ -2462,7 +2462,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)
     summary = build(args.out, COUNTS, SAMPLE)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
     return 1 if summary["unexplained"] else 0
 
 
