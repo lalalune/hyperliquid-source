@@ -257,6 +257,7 @@ def verify_one(spec, raw, rels, frame_doc, symbol, image):
         "offset": spec["offset"],
         "dex_offset": spec["dex_offset"],
         "symbol": symbol,
+        "source_offset": spec["offset"],
         "source_body_sha256": digest(raw),
         "target_body_sha256": digest(target),
         "placed_sha256": digest(bytes(placed)),
