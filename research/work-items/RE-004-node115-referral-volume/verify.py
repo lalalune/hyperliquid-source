@@ -22,6 +22,15 @@ FLAGS = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3', '-Coverflow-chec
          '-Cllvm-args=-import-instr-limit=40']
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -95,7 +104,7 @@ def main():
     for caller in CALLERS:
         require(destination(caller, b'\xff\x15') == 0x64e6da8, 'calculator xref')
     target = read(START, END - START)
-    old = json.loads((HERE / 'records.json').read_text())
+    old = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     short = bytes.fromhex(old['source_hex'])
     require(old['target_sha256'] == SHA and old['target_hex'] == target.hex()
             and sha(short) == old['source_body_sha256'] and not old['extent_match'],
