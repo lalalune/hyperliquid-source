@@ -370,7 +370,7 @@ def run(start, shard=None, only=None):
             continue
         try:
             env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD='1')
-            child = subprocess.Popen(command, env=env)
+            child = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL)
             try:
                 returncode = child.wait()
             except BaseException:
