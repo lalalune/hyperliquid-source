@@ -25,13 +25,13 @@ def build(folder, extra, cases):
     o.root = folder
     folder.mkdir()
     (folder/"build_mode.rs").write_bytes(Path("src/node115-base/src/build_mode.rs").read_bytes())
-    fragment = (o.src/"resume.rs").read_text().replace(
+    fragment = (o.src/"resume.rs").read_text(encoding="utf-8").replace(
         "static LAZY_308: LazyLock<String> = LazyLock::new(String::new);",
-        (o.src/"resume_arguments.rs").read_text())
+        (o.src/"resume_arguments.rs").read_text(encoding="utf-8"))
     fragment = fragment.replace("#[cfg(test)]", "").replace("fn row(", "pub(super) fn row(")
     o.build(fragment)
     file = folder/"hip3_check.rs"
-    file.write_text(file.read_text().split("fn main()")[0]+extra+cases)
+    file.write_text(file.read_text(encoding="utf-8").split("fn main()")[0]+extra+cases, encoding="utf-8")
     print("joined source", o.sha(file.read_bytes()))
     args = [*o.flags, "--extern", f"ext={folder}/libext.rlib", file]
     o.run(*args, "-o", folder/"owned")
@@ -116,7 +116,7 @@ if __name__ == "__main__":
         mutant = machine({at: old ^ 1})
         i = next(i for i, c in enumerate(inputs) if interpret(mutant, c) != expected[130*i:130*i+130])
         print("rejected", hex(at), hex(old), i)
-    obj = build(o.root, (o.src/"resume_dispatch.rs").read_text(), (here/"cases.rs").read_text())
+    obj = build(o.root, (o.src/"resume_dispatch.rs").read_text(encoding="utf-8"), (here/"cases.rs").read_text(encoding="utf-8"))
     compare(o.root, inputs, expected)
     import re
     row, = [line.split() for line in o.run("objdump", "-h", obj).splitlines()
@@ -144,6 +144,6 @@ if __name__ == "__main__":
                   target_body_sha256=o.sha(target), raw_equal=raw == target, placed_equal=placed == target,
                   dependencies=deps)
     print(json.dumps(record))
-    (o.root/"compiler.hex").write_text(raw.hex()+"\n")
-    (o.root/"body.json").write_text(json.dumps(record, indent=2)+"\n")
+    (o.root/"compiler.hex").write_text(raw.hex()+"\n", encoding="utf-8")
+    (o.root/"body.json").write_text(json.dumps(record, indent=2)+"\n", encoding="utf-8")
     assert placed == target
