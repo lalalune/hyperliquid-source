@@ -36,6 +36,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, read_va, relative_relocations, rip_target, text
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -181,7 +201,7 @@ def bind(data, fdes):
             raise ValueError(f'reference at {va:#x} changed')
     rel = relative_relocations(data)
     for slot, target in SLOTS.items():
-        if rel.get(slot) != target:
+        if _get_strict(rel, slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
     if struct.unpack('<8I', read_va(data, IV, 32)) != BLAKE3_IV:
         raise ValueError('IV changed')
@@ -189,7 +209,7 @@ def bind(data, fdes):
         raise ValueError('blake3 path changed')
     if read_va(data, LOG[0], len(LOG[1])) != LOG[1]:
         raise ValueError('log text changed')
-    loc_file = rel.get(ABCI_HASH_LOC)
+    loc_file = _get_strict(rel, ABCI_HASH_LOC)
     if type(loc_file) is not int:
         raise ValueError('abci_hash Location relocation changed')
     loc_len, loc_line, loc_col = struct.unpack('<QII', read_va(data, ABCI_HASH_LOC + 8, 16))
