@@ -216,6 +216,17 @@ def _exact_last_byte(last_byte):
 def xxh64_oneshot(data, seed=0):
     """XXH64, one-shot reference implementation of the public algorithm."""
     seed = _exact_seed(seed)
+    # A list/tuple of ints or a wide-element array was
+    # hashed element-by-element (an array('H') value past
+    # 255 fed the tail multiply whole), while a long list
+    # crashed in struct -- neither is the byte string the
+    # one-shot reference (and the arm reference) hashes.
+    if type(data) is bytearray:
+        data = bytes(data)
+    elif type(data) is memoryview and data.ndim == 1 and data.c_contiguous and data.format in ('B', 'b'):
+        data = data.tobytes()
+    if type(data) is not bytes:
+        raise ValueError('xxh64 data must be exact bytes')
     n = len(data)
     i = 0
     if n >= 32:
