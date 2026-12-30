@@ -184,13 +184,13 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
     # tokens NaN/Infinity) must refuse the whole registry, not leave
     # earlier shards rewritten when a later payload fails to encode.
     payloads = [
-        (path, json.dumps(shard, separators=(",", ":"), allow_nan=False) + "\n")
+        (path, json.dumps(shard, separators=(",", ":"), allow_nan=False, sort_keys=True) + "\n")
         for path, shard in shards
     ]
     payloads.append((
         index_path,
         json.dumps(index, separators=(",", ":"), ensure_ascii=False,
-                   allow_nan=False) + "\n",
+                   allow_nan=False, sort_keys=True) + "\n",
     ))
     for path, payload in payloads:
         path.write_text(payload, encoding="utf-8")
