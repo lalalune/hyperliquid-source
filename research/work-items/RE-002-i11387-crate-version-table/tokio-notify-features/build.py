@@ -17,7 +17,7 @@ base = {'bytes', 'default', 'io-util', 'libc', 'macros', 'mio', 'net', 'parking_
 
 def build(_):
     manifest = jem.scope['root']/'Cargo.toml'
-    original = manifest.read_text()
+    original = manifest.read_text(encoding="utf-8")
     pin = '"net", "io-util", "rt"'
     assert original.count(pin) == 1
     for variant in (additional if sys.argv[3:] == ["additional"] else variants):
@@ -25,15 +25,15 @@ def build(_):
         folder.mkdir(parents=True)
         features = [] if variant == 'signal' else variant.split('+')
         print('variant', variant)
-        manifest.write_text(original.replace(pin, ''.join(f'"{s}", ' for s in features)+pin))
+        manifest.write_text(original.replace(pin, ''.join(f'"{s}", ' for s in features)+pin), encoding="utf-8")
         jem.scope['build'](folder)
         workspace = folder/'workspace'
-        pkg, = [p for p in tomllib.loads((workspace/'Cargo.lock').read_text())['package']
+        pkg, = [p for p in tomllib.loads((workspace/'Cargo.lock').read_text(encoding="utf-8"))['package']
                 if p['name'] == 'tokio']
         assert pkg['version'] == '1.53.1'
         fp, = (workspace/'target/release/.fingerprint').glob('tokio-*/lib-tokio.json')
         extra = set(features) if variant != 'full' else {'full','fs','process','io-std'}
-        assert set(json.loads(json.loads(fp.read_text())['features'])) == base | extra
+        assert set(json.loads(json.loads(fp.read_text(encoding="utf-8"))['features'])) == base | extra
         print('workspace lock', hashlib.sha256((workspace/'Cargo.lock').read_bytes()).hexdigest())
 
 
