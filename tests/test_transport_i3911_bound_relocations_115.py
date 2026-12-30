@@ -50,6 +50,8 @@ class TransportI3911BoundRelocationsTest(unittest.TestCase):
             want, rel = line.split("  ", 1)
             actual = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
             self.assertEqual(actual, want, f"MANIFEST mismatch for {rel}")
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3911-transport-bound-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'placed.bin', 'rebuild.py'])
 
     def test_deterministic_rebuild_and_counts(self) -> None:
         reg = bp.load_registry(ROOT, "research/byte-windows.json")
