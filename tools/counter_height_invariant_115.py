@@ -204,7 +204,17 @@ def render(result):
         # refusing with ValueError. Track only the containers on
         # the current path; a shared acyclic sub-record still
         # renders in each place it appears.
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            # Evidence text is written as UTF-8 JSON: a lone
+            # surrogate passed this check only to crash raw
+            # with UnicodeEncodeError at encode time.
+            try:
+                value.encode("utf-8")
+            except UnicodeEncodeError:
+                raise ValueError(
+                    'render requires exact evidence values') from None
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
             if id(value) in active:
@@ -218,6 +228,11 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
+                try:
+                    key.encode("utf-8")
+                except UnicodeEncodeError:
+                    raise ValueError(
+                        'render requires exact text keys') from None
                 check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')
