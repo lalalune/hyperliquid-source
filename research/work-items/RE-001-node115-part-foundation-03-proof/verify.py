@@ -16,7 +16,7 @@ crate = Path("src/node115-nonce-text")
 sha = lambda data: hashlib.sha256(data).hexdigest()
 digest = sha(target.read_bytes())
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("node115", digest, "capstone", cs.__version__)
+print("node115", digest, "capstone", cs.__version__, flush=True)
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 ops = {}
@@ -48,7 +48,7 @@ with target.open("rb") as f:
         local = {i.address for i in ins}
         jumps = [i for i in ins if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM]
         assert all(i.operands[0].imm in local for i in jumps)
-        print(f"FDE {fde:x} {start:x}..{end:x} bytes={size} ins={len(ins)} direct-jumps={len(jumps)}")
+        print(f"FDE {fde:x} {start:x}..{end:x} bytes={size} ins={len(ins)} direct-jumps={len(jumps)}", flush=True)
         ops.update((i.address, i) for i in ins)
 
 # Selected edges, operand sources and stores, in ELF VA coordinates.
@@ -122,7 +122,7 @@ for line in expected.strip().splitlines():
     addr, want = line.split(" ", 1)
     i = ops[int(addr, 16)]
     got = i.mnemonic + " " + i.op_str
-    print(addr, i.bytes.hex(), got)
+    print(addr, i.bytes.hex(), got, flush=True)
     checks[i.address] = want
     assert matches(i, want), (addr, got, want)
 
@@ -134,14 +134,14 @@ def trailing_store(raw):
 raw = bytes(ops[0x1dbe817].bytes)
 bad = raw[:-4] + struct.pack("<I", 7)
 assert trailing_store(raw) and not trailing_store(bad)
-print("rejected trailing code mutation", bad.hex())
+print("rejected trailing code mutation", bad.hex(), flush=True)
 
 build = Path("work/foundation03")
 args = ["--offline", "--locked", "--release", "-j2", "--manifest-path",
         str(crate / "Cargo.toml"), "--target-dir", str(build)]
-print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
 for path in [crate/"src/lib.rs", crate/"tests/sequence.rs", crate/"Cargo.lock"]:
-    print(path, sha(path.read_bytes()))
+    print(path, sha(path.read_bytes()), flush=True)
 subprocess.run(["cargo", "+1.95.0", "test", *args, "--", "--test-threads=1"], check=True)
 subprocess.run(["cargo", "+1.95.0", "build", *args, "--bin", "nonce-text-client"], check=True)
 prior = packet.parent / "RE-001-node115-nonce-text-rust"
@@ -149,4 +149,4 @@ data, want = [gzip.decompress((prior / (name+".tsv.gz")).read_bytes())
               for name in ("inputs", "expected")]
 got = subprocess.check_output([build/"release/nonce-text-client"], input=data)
 assert got == want and len(got.splitlines()) == 71175
-print("legacy input", sha(data), "output", sha(got), "exact rows=71175")
+print("legacy input", sha(data), "output", sha(got), "exact rows=71175", flush=True)
