@@ -23,6 +23,8 @@ class DatedAmountRows(unittest.TestCase):
         self.bodies = (PACKET / 'bodies.bin').read_bytes()
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-dated-amount-rows/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'harness/dated_rows.rs', 'harness/fill.rs', 'harness/maps.rs', 'offline.log', 'verify.py'])
         names = set()
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(maxsplit=1)
