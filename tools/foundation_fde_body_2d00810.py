@@ -378,7 +378,7 @@ def check_call_edge():
     raw = read_body(TARGET, offset, 5)
     if len(raw) != 5:
         return fail("short read at call site: %d bytes, expected 5" % len(raw))
-    print("call_site: va=0x%x file_offset=0x%x bytes=%s" % (CALL_VA, offset, raw.hex(" ")))
+    print("call_site: va=0x%x file_offset=0x%x bytes=%s" % (CALL_VA, offset, raw.hex(" ")), flush=True)
     if raw != CALL_BYTES:
         return fail("call bytes %s != recorded %s" % (raw.hex(), CALL_BYTES.hex()))
     if raw[0] != 0xE8:
@@ -389,7 +389,7 @@ def check_call_edge():
     print(
         "call_displacement: bytes=%s signed=%s decimal=%d"
         % (disp_bytes.hex(" "), signed_hex(displacement), displacement)
-    )
+    , flush=True)
     if displacement != CALL_DISP_DECIMAL:
         return fail(
             "derived displacement %d (%s) != recorded %d (%s)"
@@ -408,7 +408,7 @@ def check_call_edge():
     print(
         "call_target: next_va=0x%x + %s = 0x%x"
         % (next_va, signed_hex(displacement), target)
-    )
+    , flush=True)
     if target != CALL_TARGET_VA:
         return fail(
             "derived call target 0x%x != recorded 0x%x (displacement %d)"
@@ -538,8 +538,8 @@ def main():
     print(
         "ok: window 0x%x..0x%x size=%d body_sha256=%s"
         % (WINDOW_START, WINDOW_END, WINDOW_SIZE, BODY_SHA256)
-    )
-    print("ok: call edge 0x%x -> 0x%x (%s)" % (CALL_VA, CALL_TARGET_VA, CALL_CALLEE_LABEL))
+    , flush=True)
+    print("ok: call edge 0x%x -> 0x%x (%s)" % (CALL_VA, CALL_TARGET_VA, CALL_CALLEE_LABEL), flush=True)
     return 0
 
 
