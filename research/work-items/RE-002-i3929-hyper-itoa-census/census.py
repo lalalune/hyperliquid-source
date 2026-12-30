@@ -184,11 +184,11 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
 
 def load_occupied_intervals():
     intervals = []
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     shard_windows = []
     for shard in bw.get("shards", []):
-        shard_windows.extend(json.loads((ROOT / shard).read_text())["windows"])
+        shard_windows.extend(json.loads((ROOT / shard).read_text(encoding="utf-8"))["windows"])
     for w in list(bw["windows"]) + shard_windows:
         if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
             continue
@@ -198,7 +198,7 @@ def load_occupied_intervals():
         if p.parent.name == HERE.name or p.name == "licenses.json":
             continue
         try:
-            d = json.loads(p.read_text())
+            d = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
         rows = None
@@ -238,10 +238,10 @@ def load_occupied_intervals():
 
 
 def load_registry_intervals():
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     rows = list(bw["windows"])
     for shard in bw.get("shards", []):
-        rows.extend(json.loads((ROOT / shard).read_text())["windows"])
+        rows.extend(json.loads((ROOT / shard).read_text(encoding="utf-8"))["windows"])
     return sorted((w["start"], w["end"]) for w in rows
                   if w.get("target") == "node115" and not w.get("id", "").startswith(WINDOW_PREFIX))
 
@@ -311,7 +311,7 @@ def target_locations(data, text, loc_by_va, s, e):
 def lock_versions(lock_path: Path):
     out = {}
     name = None
-    for line in lock_path.read_text().splitlines():
+    for line in lock_path.read_text(encoding="utf-8").splitlines():
         if line.startswith("name = "):
             name = line.split('"')[1].replace("-", "_")
         elif line.startswith("version = ") and name:
@@ -459,7 +459,7 @@ def generate(builds, log):
         "raw_equal_bytes": sum(r["raw_equal_bytes"] for r in records),
         "relocation_qualified_bytes": sum(r["bytes"] for r in records if r["relocation_qualified"]),
         "stats": dict(stats), "bodies_sha256": sha(bodies), "records": records}
-    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in doc.items() if k not in ("records", "builds", "selection")}), file=log)
     deps = Counter()
     for r in records:
@@ -494,7 +494,7 @@ def build_delta(records, bodies_sha: str, census_sha: str):
 def verify():
     data = (ROOT / TARGET).read_bytes()
     assert sha(data) == TARGET_SHA256
-    doc = json.loads((HERE / "census.json").read_text())
+    doc = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     bodies = (HERE / "bodies.bin").read_bytes()
     assert sha(bodies) == doc["bodies_sha256"]
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
