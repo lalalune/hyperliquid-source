@@ -21,7 +21,7 @@ image, md, failures = engine.Image(data), Cs(CS_ARCH_X86, CS_MODE_64), []
 
 
 def check(what, ok):
-    print(('ok   ' if ok else 'FAIL ') + what)
+    print(('ok   ' if ok else 'FAIL ') + what, flush=True)
     if not ok:
         failures.append(what)
 
@@ -66,5 +66,5 @@ found = [image.at(offsets + struct.unpack('<i', image.at(offsets + 4 * i, 4))[0]
          for i in range(4)]
 check('0x15eadd0 names the four log levels, not the 13 crates of its body twin 0x1534270', found == ['Error', 'Warn', 'Info', 'Debug'])
 check('0x150ce90 formats the date with %Y%m%d', image.at(rip(day[0x150ceb2]), 6) == b'%Y%m%d' and text(day[0x150cebe]) == 'mov qword ptr [rsp + 0x38], 6')
-print('directories below custom_dir:', ' '.join(n.lower() for n in found))
+print('directories below custom_dir:', ' '.join(n.lower() for n in found), flush=True)
 sys.exit(bool(failures))
