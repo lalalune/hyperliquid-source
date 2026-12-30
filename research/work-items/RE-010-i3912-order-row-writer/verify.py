@@ -25,6 +25,15 @@ CONTROLS = [
 ]
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build(src, tmp, tag):
     home = tmp / "home"; home.mkdir(exist_ok=True)
     env = dict(os.environ, CARGO_HOME=str(home), CARGO_INCREMENTAL="0", RUSTFLAGS="-C link-arg=-Wl,--unresolved-symbols=ignore-all")
@@ -92,7 +101,7 @@ def rebuild(node, write):
 
 
 def check(node):
-    rec, = json.loads((HERE / "records.json").read_text())["records"]
+    rec, = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_214_2134)["records"]
     src, dst, rel = (HERE / "bodies.bin").read_bytes(), node.va(START, END - START), rec["relocations"]
     assert lib.sha(src) == rec["source_body_sha256"] and lib.sha(dst) == rec["target_body_sha256"] and len(src) == END - START
     bad, fixed = lib.differ(src, dst, rel); assert not bad and fixed == rec["fixed_bytes"]
