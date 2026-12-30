@@ -546,8 +546,8 @@ def main():
         entries = map_entries(name)
         ignored = ignored_entries(name)
         print(f"{name} ({MAPS[name]}): {len(entries)} entries, "
-              f"{len(ignored)} ignored (verification 4)")
-    print(f"total: {len(ENTRIES)} entries")
+              f"{len(ignored)} ignored (verification 4)", flush=True)
+    print(f"total: {len(ENTRIES)} entries", flush=True)
 
 
 if __name__ == "__main__":
