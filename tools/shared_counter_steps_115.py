@@ -167,10 +167,15 @@ def frame_of(fdes):
     def frame(va):
         if type(va) is not int:
             raise ValueError('frame_of requires exact int va')
-        i = bisect.bisect_right(starts, va) - 1
-        if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
-            raise ValueError(f'{va:#x} has no FDE')
-        return ordered[i]['start']
+        # Only the last frame starting at or before va was
+        # checked, so an address in an outer frame but past
+        # a nested frame's end was refused even though the
+        # outer frame contains it. Keep the innermost
+        # (latest-start) containing frame, as before.
+        for fde in reversed(ordered):
+            if fde['start'] <= va < fde['end']:
+                return fde['start']
+        raise ValueError(f'{va:#x} has no FDE')
     return frame
 
 
