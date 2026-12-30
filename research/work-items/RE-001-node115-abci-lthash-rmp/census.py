@@ -207,9 +207,9 @@ def main():
                cgu16_negative=neg.hex(),internal_negative=short.hex(),caller_site='0x422f172')
     for r in rows:
         print(hex(r['start']),r['end']-r['start'],'bytes',r['raw_equal'],'raw equal',
-              r['fixed'],'fixed',len(r['bindings']),'bindings, fixed FDE',r['frame']['equal_fixed'])
-    print('Two builds agree. All byte and length mutations rejected. CGU16 inner',len(neg),'internal',len(short))
-    print('Helper lengths (compiled, target)',[(k,v['source_extent'],v['extent']) for k,v in gaps.items()])
+              r['fixed'],'fixed',len(r['bindings']),'bindings, fixed FDE',r['frame']['equal_fixed'], flush=True)
+    print('Two builds agree. All byte and length mutations rejected. CGU16 inner',len(neg),'internal',len(short), flush=True)
+    print('Helper lengths (compiled, target)',[(k,v['source_extent'],v['extent']) for k,v in gaps.items()], flush=True)
     for fn,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2)+'\n').encode())]:
         if sys.argv[1:]==['--write']:
             (HERE/fn).write_bytes(data)
