@@ -15,7 +15,10 @@ length-prefix fill are modeled and tested here.
 def _is_null_qword(value):
     """True for None or a zero 64-bit pointer qword (exact int, bool refused).
     0x5f089ab tests the replaced detail pointer in %rdi before _ZdaPv."""
-    return value is None or (type(value) is int and (value & ((1 << 64) - 1)) == 0)
+    # Only an in-range qword can be the null pointer: 2**64
+    # (or a negative multiple) masked to zero and skipped the
+    # free of a detail pointer that was never null-width.
+    return value is None or (type(value) is int and value == 0)
 
 
 def _exact(value, name, mask=(1 << 64) - 1):
