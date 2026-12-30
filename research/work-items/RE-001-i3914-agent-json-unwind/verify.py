@@ -162,10 +162,10 @@ def controls(row, target, layout):
         try:
             list(unwind(altered, layout))
         except ValueError as e:
-            print(f"rejected {key}+{at}: {e}")
+            print(f"rejected {key}+{at}: {e}", flush=True)
         else:
             raise ValueError("accepted a changed " + key)
-    print("rejected all seven individual field displacement changes")
+    print("rejected all seven individual field displacement changes", flush=True)
 
 
 def main():
@@ -175,14 +175,14 @@ def main():
     args = parser.parse_args()
     target = UC.load_target()
     require(UC.SHA256 == DIGEST, "target digest")
-    print(HERE.name, "node #115", DIGEST)
+    print(HERE.name, "node #115", DIGEST, flush=True)
     layout = REG["Layout"](target)
     path = HERE / "records.json"
     if args.builds:
         require(args.builds[0].resolve() != args.builds[1].resolve(), "distinct builds required")
         a, b = (extract(folder, target) for folder in args.builds)
         compare_builds(a, b)
-        print("two builds match the 11895-byte unlinked reader, 196 fields and unwind record")
+        print("two builds match the 11895-byte unlinked reader, 196 fields and unwind record", flush=True)
         if args.write:
             path.write_text(json.dumps(a, indent=2) + "\n")
         else:
@@ -194,7 +194,7 @@ def main():
         if args.write:
             output.write_bytes(data)
         require(output.read_bytes() == data, output.name)
-        print(output.name, len(data), digest(data))
+        print(output.name, len(data), digest(data), flush=True)
     controls(row, target, layout)
 
 
