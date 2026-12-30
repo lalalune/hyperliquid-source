@@ -7,7 +7,7 @@ import runpy
 parent = Path(__file__).resolve().parents[1]
 with contextlib.redirect_stdout(io.StringIO()) as prev:
     growth = runpy.run_path(str(parent/'index-growth/check.py'))
-assert prev.getvalue() == (parent/'index-growth/index.log').read_text()
+assert prev.getvalue() == (parent/'index-growth/index.log').read_text(encoding="utf-8")
 from settings import code, digest, img, span, imm, edge, slot
 entry = growth['entry']
 print(digest, 'index-growth replay equal')
