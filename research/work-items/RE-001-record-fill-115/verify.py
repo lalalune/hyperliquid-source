@@ -213,7 +213,7 @@ def check_model_tests():
         capture_output=True, text=True, cwd=ROOT)
     if result.returncode != 0:
         fail("model tests failed:\n%s%s" % (result.stdout, result.stderr))
-    print(result.stdout.strip())
+    print(result.stdout.strip(), flush=True)
 
 
 def main():
@@ -225,7 +225,7 @@ def main():
     check_census()
     check_records()
     check_model_tests()
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
