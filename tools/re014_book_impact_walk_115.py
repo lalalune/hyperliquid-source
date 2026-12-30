@@ -68,6 +68,21 @@ FIELD_RULES = (
 )
 
 
+
+def _relative_map_218_2334(rows):
+    # One slot, one target: building this map by dict comprehension
+    # silently kept the last addend when .rela.dyn carried two
+    # R_X86_64_RELATIVE entries for the same slot, so conflicting
+    # relocation evidence passed as a single binding.
+    out = {}
+    for slot, kind, addend, _ in rows:
+        if kind != 8:
+            continue
+        if slot in out:
+            raise ValueError('duplicate relative relocation slot: %#x' % slot)
+        out[slot] = addend
+    return out
+
 class Rng:
     def __init__(self, seed):
         if type(seed) is not int or not 0 <= seed <= M64:
@@ -400,7 +415,7 @@ class Harness:
         self.image = image
         self.machine = Machine(image, patches)
         machine = self.machine
-        relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        relative = _relative_map_218_2334(image.relocations())
         self.relative = relative
         machine.slots = {}
         hooks = ((SLOT_OVERFLOW, self.on_overflow), (SLOT_LOG, self.on_log), (SLOT_PANIC, self.on_panic))
