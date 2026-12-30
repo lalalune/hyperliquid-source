@@ -40,6 +40,30 @@ sys.path.insert(0, str(ROOT / "tools"))
 import re11_access_list115 as al  # noqa: E402
 import fde_extents  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 BINARY, SHA256, M64 = al.BINARY, al.SHA256, al.M64
 ToolError, Boundary, fail, Stream, put, u = al.ToolError, al.Boundary, al.fail, al.Stream, al.put, al.u
 RETURN_MARK, STACK_TOP, FS_BASE = al.RETURN_MARK, al.STACK_TOP, al.FS_BASE
@@ -1218,7 +1242,7 @@ def controls(image, decoded, seen, n_probe=800):
 
 def generate(out, per_variant=6000, probe=800):
     image = al.Image(BINARY.read_bytes())
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     consts, decoded, calls = static_evidence(image)
     machines = new_machines(image)
     classes, steps_total, n, bad = {}, 0, 0, 0
