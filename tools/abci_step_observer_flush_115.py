@@ -311,7 +311,11 @@ def frame(fdes, va):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text lookup requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    # A missing .text leaked StopIteration instead of refusing
+    # like every other malformed input in this tool.
+    sec = next((s for s in sections(data) if s['name'] == '.text'), None)
+    if sec is None:
+        raise ValueError('text lookup requires a .text section')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
