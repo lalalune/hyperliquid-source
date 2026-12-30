@@ -387,6 +387,12 @@ def controls_b(image, ext, rows, results, writers):
 
 # ---------------------------------------------------------------- generation
 def hexs(b):
+    # Only empty bytes spell the "-" marker: other falsy
+    # values ([], "", 0, None) were rendered as if an empty
+    # byte string had been recorded, and truthy non-bytes
+    # crashed raw on .hex().
+    if type(b) is not bytes:
+        raise ValueError("hexs requires exact bytes")
     return b.hex() if b else "-"
 
 
