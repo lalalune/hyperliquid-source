@@ -7,7 +7,7 @@ import runpy
 parent = Path(__file__).resolve().parents[1]
 with contextlib.redirect_stdout(io.StringIO()) as prev:
     entry = runpy.run_path(str(parent/'entry-probe/check.py'))
-assert prev.getvalue() == (parent/'entry-probe/entry.log').read_text()
+assert prev.getvalue() == (parent/'entry-probe/entry.log').read_text(encoding="utf-8")
 from settings import code, digest, img, span, imm, edge, slot
 print(digest, 'entry-probe replay equal')
 for lo, hi in [(0x1667010,0x1667194),(0x16603d0,0x1660434),(0x1660590,0x1660679)]:
