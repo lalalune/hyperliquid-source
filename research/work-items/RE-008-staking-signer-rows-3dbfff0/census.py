@@ -61,7 +61,7 @@ def build_delta(records, bodies_sha, census_sha):
 def bounds(up, down):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         source = up + down[down.index("#[unsafe(no_mangle)]"):down.index("pub fn other")].rsplit("#[unsafe", 1)[0]
-        (Path(tmp)/"bounds.rs").write_text(source + (HERE/"bounds.rs").read_text())
+        (Path(tmp)/"bounds.rs").write_text(source + (HERE/"bounds.rs").read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run(lib.RUST + ["bounds.rs"], cwd=tmp, check=True)
         return subprocess.check_output(["./bounds"], cwd=tmp, text=True).strip()
 
@@ -112,7 +112,7 @@ def main():
         r, = [x for x in elf.get_section_by_name(table).iter_relocations() if x["r_offset"] == addr]
         check(r["r_info_type"] == typ and
               elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name, "import")
-    up, down = [(HERE/k).read_text() for k in ("bridge.rs", "probe.rs")]
+    up, down = [(HERE/k).read_text(encoding="utf-8") for k in ("bridge.rs", "probe.rs")]
     tests = bounds(up, down)
     print(tests)
     check(tests == "128 signer cases", "boundaries")
