@@ -89,7 +89,7 @@ def main():
     import hashlib
     h = hashlib.sha256(NODE.read_bytes()).hexdigest()
     assert h == SHA, h
-    results = json.loads((HERE / 'results.json').read_text())
+    results = json.loads((HERE / 'results.json').read_text(encoding="utf-8"))
     v, l = validate(results, Node(NODE), registered())
     print(f'decoded vtables: {v}; panic locations: {l}; newly equal fees-only vtables: 4 (0x6468e00 0x64690b0 0x646a1c0 0x646a1e0); '
           '0x36ccc20 equal')
