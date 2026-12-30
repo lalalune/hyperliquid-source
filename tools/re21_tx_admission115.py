@@ -250,6 +250,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xd7,):
+        pass
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -676,6 +678,9 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0xd7,):  # xlat: al = byte at [rbx + al]
+            self.regs[0] = (self.regs[0] & ~0xFF) | self.load(
+                (self.regs[3] + (self.regs[0] & 0xFF)) & M64, 1)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
