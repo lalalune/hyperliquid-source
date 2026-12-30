@@ -24,6 +24,30 @@ sys.path.insert(0, str(ROOT / "tools"))
 import re015_rmp_seq_newtype_115 as seq  # noqa: E402
 import re015_rmp_vecdeque_u64_115 as vd  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 BINARY = seq.BINARY
 SHA256 = seq.SHA256
 M64 = seq.M64
@@ -473,7 +497,7 @@ def generate(out, per_body=PER_BODY, per_uint=PER_UINT):
         cov_b.append((va, len(insns), sum(1 for v in insns if v in seen)))
 
     out = pathlib.Path(out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     lines = ["body\tfde_end\tinstructions\tcopy_family\tlayout\tstride\tflag_offset\tconfig_offsets\theader_writer\t"
              "direct_element\tcompound_element\tcompound_end\text_message_at\text_message_len\telement_kind"]
     for r in rows_all:
