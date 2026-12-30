@@ -26,7 +26,7 @@ def decode(blob, start):
 
 
 def show(i):
-    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 
 
 def stores(rows, start, count, base):
@@ -67,21 +67,21 @@ def main():
     data = Path(policy.BINARY).read_bytes()
     params, table, record = policy.native_record(data)
     image = policy.engine.Image(data)
-    print("RE-001 #3906 node115", record["target_sha256"], "capstone", cs.__version__)
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print("RE-001 #3906 node115", record["target_sha256"], "capstone", cs.__version__, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     _, frames = policy.eh_frame_records(data)
     for start, stop, site in [(0x2C6FA00, 0x2C6FDAC, 0x2C6FA2D),
                               (0x2C6FDB0, 0x2C7015C, 0x2C6FDDD)]:
         check([f["end"] for f in frames if f["start"] == start] == [stop], "caller FDE")
         caller = decode(image.read(start, stop - start), start)
-        print(f"caller FDE {start:x}..{stop:x}")
+        print(f"caller FDE {start:x}..{stop:x}", flush=True)
         call = caller[site]
         check(call.mnemonic == "call" and call.operands[0].imm == START, "xref")
         for pc in (site, site + 5, site + 13, site + 19):
             show(caller[pc])
     body = image.read(START, 1048)
     rows = decode(body, START)
-    print("selector FDE", record["owner"])
+    print("selector FDE", record["owner"], flush=True)
     for pc, i in rows.items():
         if i.group(cs.CS_GRP_JUMP):
             check(i.operands[0].type == cs.CS_OP_IMM and i.operands[0].imm in rows,
@@ -93,7 +93,7 @@ def main():
                        (0x46AA868, 0x46AA877), (0x46AAB43, 0x46AA872)]:
         check(rows[pc].operands[0].imm == target, "result edge")
     print("relocations", {k: v for k, v in record["relocations"].items()
-                          if int(k) in (0x64df480, 0x64df508)})
+                          if int(k) in (0x64df480, 0x64df508)}, flush=True)
     for pc in (0x46aa7e3, 0x46aa833):
         call = rows[pc]
         slot = pc + call.size + call.operands[0].mem.disp
@@ -102,7 +102,7 @@ def main():
     check(helper == 0x6355830 and [f["end"] for f in frames if f["start"] == helper]
           == [0x63558f2], "allocation helper FDE")
     entry = decode(image.read(helper, 194), helper)
-    print("allocation helper FDE 6355830..63558f2")
+    print("allocation helper FDE 6355830..63558f2", flush=True)
     for pc in (helper, helper + 4, helper + 11):
         show(entry[pc])
     check(entry[helper + 4].op_str == "rdi, 0x1000"
@@ -122,14 +122,14 @@ def main():
         copy_fields(decode(bytes(changed), START))
     except ValueError as error:
         check(str(error) == "fallback stores disagree", "unexpected rejection")
-        print("0x46aa864 +24 -> +16 rejected:", error)
+        print("0x46aa864 +24 -> +16 rejected:", error, flush=True)
     else:
         raise ValueError("corrupt store accepted")
 
     command = ("cargo +1.95.0 build --release --offline --locked -j2 "
                "--manifest-path src/node115-numeric-selector/owned/Cargo.toml "
                "--target-dir work/41-target --example compare")
-    print(command)
+    print(command, flush=True)
     subprocess.run(command.split(), check=True)
     cases = list(policy.corpus())
     cases.extend(b"X" * n for n in (4095, 4096, 4097))
@@ -146,11 +146,11 @@ def main():
             want = expected(copy, {"rbx": len(payload), "r14": 0 if payload else empty_address})
         check(actual == want, f"{payload[:32]!r}: {actual} != {want}")
         if not counts[kind]:
-            print(kind, payload[:32].hex(), actual[:64])
+            print(kind, payload[:32].hex(), actual[:64], flush=True)
         counts[kind] += 1
     check(all(counts.values()), "missing exit")
-    print(counts, "prefixes", 2 * len(cases), "mismatches 0")
-    print("normalized Rust stdout sha256", hashlib.sha256(output.encode()).hexdigest())
+    print(counts, "prefixes", 2 * len(cases), "mismatches 0", flush=True)
+    print("normalized Rust stdout sha256", hashlib.sha256(output.encode()).hexdigest(), flush=True)
 
 
 if __name__ == "__main__":
