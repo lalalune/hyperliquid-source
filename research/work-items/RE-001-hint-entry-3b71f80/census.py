@@ -35,7 +35,7 @@ def checked(t, addr, pair):
     dests = prior.resolve(addr, dst, rels)
     names = [s.name or obj.sections[s["st_shndx"]].name.removeprefix(".text.")
              for _, _, s, _ in fields]
-    print(hex(addr), len(src), score["raw_equal_bytes"], score["equal_non_relocation_bytes"])
+    print(hex(addr), len(src), score["raw_equal_bytes"], score["equal_non_relocation_bytes"], flush=True)
     return dict(start=addr, end=t.fde[addr], symbol=c.demangle([name])[0], mangled=name,
                 target=dst.hex(), source=src.hex(), relocations=rels, destinations=dests,
                 names=names, source_body_sha256=prior.digest(src),
@@ -64,7 +64,7 @@ def dispatch(t, addr, pair, base, count):
         assert pos % 4 == 0 and kind == 2 and sym["st_shndx"] == fn[3]
         struct.pack_into("<i", raw, pos, addr+add-base-pos)
     assert raw == t.read(base, len(raw))
-    print("placed jump table", hex(addr), hex(base), len(raw), raw.hex())
+    print("placed jump table", hex(addr), hex(base), len(raw), raw.hex(), flush=True)
     return dict(function=addr, start=base, placed=raw.hex())
 
 
@@ -84,7 +84,7 @@ def table(t, pair):
         assert text == t.read(t.rel[va], n)
         labels.append(text.decode())
     assert labels == "dateTime date string shortString hlPerp uInt uDecimal".split()
-    print("HintKind", labels)
+    print("HintKind", labels, flush=True)
     return labels
 
 
@@ -161,7 +161,7 @@ def inspect(t, frames, path):
     assert scalar["source"] == enum["source"] and scalar["destinations"] == enum["destinations"]
     wrong = child(alt, scalar, VISIT)[1]
     assert len(wrong[1]) == 341
-    print("scalar enum gap, hint root gap, scalar visitor gap", len(gap[1]), len(hint[1][1]), len(wrong[1]))
+    print("scalar enum gap, hint root gap, scalar visitor gap", len(gap[1]), len(hint[1][1]), len(wrong[1]), flush=True)
     row["jump_tables"] = [
         dispatch(t, VISIT, child(alt, enum, VISIT), 0x7cebf4, 8),
         dispatch(t, SEED, child(alt, visitor, SEED), 0x7a2ba4, 29),
@@ -199,7 +199,7 @@ if __name__ == "__main__":
     t = c.Target()
     assert prior.digest(t.raw) == SHA and prior.rebuild.Target().plt_import(prior.RESUME) == "_Unwind_Resume"
     frames = {f["start"]: f for f in prior.eh_frame_records(t.raw)[1] if f["start"] in [ROOT, CALLER]}
-    print("node #115", SHA)
+    print("node #115", SHA, flush=True)
     src, row = inspect(t, frames, args.dirs[0])
     assert inspect(t, frames, args.dirs[1]) == (src, row)
     doc = json.dumps(dict(target_sha256=SHA, records=[row]), indent=2).encode()+b"\n"
@@ -207,4 +207,4 @@ if __name__ == "__main__":
         if args.write:
             (HERE/name).write_bytes(raw)
         assert (HERE/name).read_bytes() == raw
-        print(name, prior.digest(raw))
+        print(name, prior.digest(raw), flush=True)
