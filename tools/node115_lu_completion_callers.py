@@ -2084,15 +2084,15 @@ def main():
         if count != 10:
             fail("MANIFEST count %d != 10" % count)
     except AssertionError as exc:
-        print("FAIL: %s" % exc, file=sys.stderr)
+        print("FAIL: %s" % exc, file=sys.stderr, flush=True)
         return 1
     except ValueError as exc:
-        print("FAIL: identity reader %s" % exc, file=sys.stderr)
+        print("FAIL: identity reader %s" % exc, file=sys.stderr, flush=True)
         return 1
     print(f"node115_lu_completion_callers: PASS (acquire 208B/"
           f"{ACQUIRE_TOTAL} instrs, cell-resolver 240B/"
           f"{CELLRES_TOTAL} instrs, completion 1 direct caller, "
-          f"0 GOT sites)")
+          f"0 GOT sites)", flush=True)
     return 0
 
 
