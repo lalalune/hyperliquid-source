@@ -220,9 +220,9 @@ def superseded(lost, parents, merged):
 
 def report(label, old, new):
     missing, changed = compare(old, new)
-    print(f"{label}: {len(old)} -> {len(new)} windows; missing {len(missing)}; changed {len(changed)}")
+    print(f"{label}: {len(old)} -> {len(new)} windows; missing {len(missing)}; changed {len(changed)}", flush=True)
     for i in missing[:20]:
-        print("  missing", i)
+        print("  missing", i, flush=True)
     return missing
 
 
@@ -242,15 +242,15 @@ def main():
         lost, reverted = merge_loss(windows(base), pw, merged)
         sup, real = superseded(lost, pw, merged)
         print(f"merge {a.merge[:10]} (base {base[:10]}): lost ids {len(real)}; superseded by a same-extent id "
-              f"{len(sup)}; edits reverted to base {len(reverted)}")
+              f"{len(sup)}; edits reverted to base {len(reverted)}", flush=True)
         for i in real[:20]:
-            print("  lost", i)
+            print("  lost", i, flush=True)
         bad = bool(real or reverted)
         if a.files:
             fl = file_loss(blobs(base), [blobs(p) for p in parents], blobs(a.merge))
-            print(f"merge {a.merge[:10]}: files set back to base {len(fl)}")
+            print(f"merge {a.merge[:10]}: files set back to base {len(fl)}", flush=True)
             for path in fl[:40]:
-                print("  file", path)
+                print("  file", path, flush=True)
             bad = bad or bool(fl)
     elif len(a.revs) == 2:
         bad = bool(report(a.revs[0] + " -> " + a.revs[1], windows(a.revs[0]), windows(a.revs[1])))
