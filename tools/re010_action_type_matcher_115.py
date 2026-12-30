@@ -20,6 +20,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -550,7 +572,7 @@ def reconstructed_match(name, wire_names):
 
 MUTANTS = {
     'case_insensitive': lambda s, w: next((('ok', i) for i, n in enumerate(w) if s.lower() == n.lower()), ('unknown', None)),
-    'prefix_match': lambda s, w: next((('ok', i) for i, n in enumerate(w) if s and n.startswith(s)), ('unknown', None)),
+    'prefix_match': lambda s, w: next((('ok', i) for i, n in enumerate(w) if s and _startswith_strict(n, s)), ('unknown', None)),
     'pascal_alias': lambda s, w: reconstructed_match(s[:1].lower() + s[1:], w),
     'rust_suffix_alias': lambda s, w: reconstructed_match(s[:-6] if s.endswith(b'Action') else s, w),
     'drop_last_variant': lambda s, w: reconstructed_match(s, w[:-1]),
@@ -684,8 +706,8 @@ def generate(out_dir):
                               'compare_arm_lengths': arm_lengths, 'default_target': f'{default_target:#x}'},
             'name_lengths': sorted(by_len), 'cases': len(cases), 'mismatches': mismatch,
             'success_stores': len(stores), 'success_stores_one_to_one': all(len(v) == 1 for v in stores.values()) and len(stores) == VARIANT_COUNT,
-            'outcomes': {'ok': sum(1 for r in case_rows if r.startswith(label + '\t') and '\tok:' in r),
-                         'unknown': sum(1 for r in case_rows if r.startswith(label + '\t') and '\tunknown\t' in r)},
+            'outcomes': {'ok': sum(1 for r in case_rows if _startswith_strict(r, label + '\t') and '\tok:' in r),
+                         'unknown': sum(1 for r in case_rows if _startswith_strict(r, label + '\t') and '\tunknown\t' in r)},
         })
     kill_total = 0
     for mname in sorted(MUTANTS):
