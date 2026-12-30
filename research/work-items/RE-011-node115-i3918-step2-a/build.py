@@ -125,5 +125,5 @@ def rebuild():
 
 if __name__ == '__main__':
     rec, raw = rebuild()
-    (W/'compiled.json').write_text(json.dumps(rec, indent=2)+'\n')
+    (W/'compiled.json').write_text(json.dumps(rec, indent=2)+'\n', encoding="utf-8")
     (W/'raw.bin').write_bytes(raw)
