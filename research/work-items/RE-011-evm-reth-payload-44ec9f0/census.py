@@ -111,7 +111,7 @@ def register():
         owner["windows"].append(row)
     for p, data in [(index, doc), (shard, owner)]:
         style = dict(indent=2) if p.read_bytes().startswith(b"{\n") else dict(separators=(",", ":"))
-        p.write_text(json.dumps(data, **style) + "\n")
+        p.write_text(json.dumps(data, **style) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -126,7 +126,7 @@ if __name__ == "__main__":
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "-j5",
                     "--manifest-path", manifest, "--target-dir", out.parent / "rmp",
                     "-p", "rmp", "-p", "rmp-serde"], check=True)
-    source = (HERE / "wire.rs").read_text()
+    source = (HERE / "wire.rs").read_text(encoding="utf-8")
     result, body = measure(image, out, source)
     check(measure(image, out, source) == (result, body), "rebuild")
     for r in result["records"]:
