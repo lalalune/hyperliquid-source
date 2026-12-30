@@ -13,7 +13,7 @@ binary = Path("artifacts/node/115/hl-node")
 digest = hashlib.sha256(binary.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 print("node", digest)
-index = Path("work/index/node-115-fde.tsv").read_text().splitlines()
+index = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()
 for a, b in [("43309e0","4330e9c"), ("43301c0","43306f9"), ("45244c0","452465e")]:
     assert any(line.startswith(f"0x{a}\t0x{b}\t") for line in index)
 rel = subprocess.check_output(["readelf", "-rW", binary], text=True)
