@@ -113,6 +113,11 @@ def nested_array_teardown(holder):
         except KeyError:
             raise ValueError("holder is missing 'buffer_bytes'")
         size = _qword("buffer_bytes", buffer_bytes)
+        if size < len(elements) * 8:
+            # Slots are 8-byte pointers inside the buffer:
+            # capacity_end-begin cannot be below their span.
+            raise ValueError(
+                "buffer_bytes below element span")
         ops.append(("free_buffer", size))
     ops.append(("free_inner", INNER_SIZE))
     return ops
