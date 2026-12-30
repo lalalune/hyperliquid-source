@@ -224,7 +224,7 @@ def main():
             len(jumps), " ".join("%#x" % j for j in jumps),
             len(leas), " ".join("%#x" % l for l in leas),
             len(qw), " ".join("%#x" % q for q in qw),
-            len(rel), " ".join("%#x" % r for r in rel)))
+            len(rel), " ".join("%#x" % r for r in rel)), flush=True)
         for site in calls:
             rows.append((site, target, "call"))
         for site in jumps:
@@ -239,13 +239,13 @@ def main():
         for site, target, kind in rows:
             handle.write("%#x\t%#x\t%s\t%s\n" % (
                 site, target, enclosing_fde(ordered, starts, site), kind))
-    print("wrote callers.tsv (%d rows)" % len(rows))
+    print("wrote callers.tsv (%d rows)" % len(rows), flush=True)
     drows = []
     for slot in sorted(dispatch):
         tgt = DISPATCH_SLOTS[slot]
         print("dispatch slot %#x -> %#x sites=%d %s" % (
             slot, tgt, len(dispatch[slot]),
-            " ".join("%#x" % s for s in dispatch[slot])))
+            " ".join("%#x" % s for s in dispatch[slot])), flush=True)
         for site in dispatch[slot]:
             drows.append((site, tgt, slot))
     drows.sort()
@@ -254,7 +254,7 @@ def main():
         for site, tgt, slot in drows:
             handle.write("%#x\t%#x\t%#x\t%s\n" % (
                 site, tgt, slot, enclosing_fde(ordered, starts, site)))
-    print("wrote dispatch.tsv (%d rows)" % len(drows))
+    print("wrote dispatch.tsv (%d rows)" % len(drows), flush=True)
 
 
 if __name__ == "__main__":
