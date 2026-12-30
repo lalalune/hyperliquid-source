@@ -36,6 +36,30 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -478,7 +502,7 @@ def build(data, step=8):
                               decoded_instructions=len(rows), decoded_bytes=sum(r.length for r in rows),
                               lsda='none' if rec['lsda'] is None else '0x%x' % rec['lsda'],
                               visitor='0x%x' % vis_va, visitor_pool='0x%x' % visitors[vis_va].pool,
-                              sha256=hashlib.sha256(body).hexdigest(), callees=','.join(calls)))
+                              sha256=hashlib.sha256(body).hexdigest(), callees=_join_fields_strict(calls)))
         for r in rows:
             insn_rows.append(('0x%x' % va, '0x%x' % r.va, r.length, r.raw.hex(), r.op, '' if r.target is None else '0x%x' % r.target))
         for lit in literal_rows(image, va, rows):
