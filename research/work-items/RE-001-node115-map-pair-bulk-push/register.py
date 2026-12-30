@@ -19,5 +19,5 @@ if rows:
     assert [r['start'] for r in rows] == list(WINDOWS)
     for path, contents in ((shard, doc), (index, registry)):
         style = {'indent': 2} if path == index and pretty else {'separators': (',', ':')}
-        path.write_text(json.dumps(contents, **style) + '\n')
+        path.write_text(json.dumps(contents, **style) + '\n', encoding="utf-8")
 print(len(rows), 'windows in', SHARD)
