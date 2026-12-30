@@ -109,7 +109,7 @@ def model(a, b):
     a = [x & ((1 << 64) - 1) for x in a]
     b = [x & ((1 << 64) - 1) for x in b]
     out, borrow = [], 0
-    for x, y in zip(a, b):
+    for x, y in zip(a, b, strict=True):
         value = x - y - borrow
         out.append(value % (1 << 64))
         borrow = int(value < 0)
