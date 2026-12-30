@@ -11,7 +11,7 @@ sys.path.insert(0, str(parent / "scanner-settings"))
 with contextlib.redirect_stdout(io.StringIO()) as trace:
     from settings import code, imm, edge, span, slot, img, digest, md
     from lookup import groups
-assert trace.getvalue() == (parent / "scanner-settings/settings.log").read_text()
+assert trace.getvalue() == (parent / "scanner-settings/settings.log").read_text(encoding="utf-8")
 print(digest, "settings and lookup equal, FDE 0x1630c90..0x16352c2")
 for a,b in [(0x16317de,0x16317f3),(0x1631888,0x163191b),(0x16319e0,0x1631a11),
             (0x1631add,0x1631b4c),(0x1631b71,0x1631ba1),(0x1631c55,0x1631c96)]:
@@ -41,7 +41,7 @@ def split(token, plain=imm(0x16318e5), attached=imm(0x16319f5)):
     return raw[start:end].decode(), raw[end+1:].decode()
 
 def fragment(crate, var, first, last):
-    src = Path('src',crate,'src/cli.rs').read_text()
+    src = Path('src',crate,'src/cli.rs').read_text(encoding="utf-8")
     head = f'let Some({var}) = tok.strip_prefix("--")'
     assert src.count(head)==1
     start = src.index(first,src.index(head))
