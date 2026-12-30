@@ -125,6 +125,13 @@ def has_path(edges, start, end, blocked=None):
                           for n in nexts)
                    for node, nexts in edges.items())):
         raise ValueError('has_path requires an exact int graph')
+    # A neighbour missing from the graph raised when popped,
+    # but the end node was matched before that check, so
+    # has_path({1: [2]}, 1, 2) certified a path into a node
+    # the certificate graph does not contain (and an empty
+    # graph certified 1 -> 1). Both endpoints must be nodes.
+    if start not in edges or end not in edges:
+        raise ValueError('has_path endpoint is not in the graph')
     pending, seen = [start], set()
     while pending:
         v = pending.pop()
