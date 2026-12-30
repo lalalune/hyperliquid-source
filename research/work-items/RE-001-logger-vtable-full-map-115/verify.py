@@ -78,7 +78,7 @@ FAILURES = []
 
 
 def check(name, ok, detail=""):
-    print(("PASS " if ok else "FAIL ") + name + (f" -- {detail}" if detail else ""))
+    print(("PASS " if ok else "FAIL ") + name + (f" -- {detail}" if detail else ""), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -138,13 +138,13 @@ def main():
         seen.add(name)
         if not p.is_file() or sha256_file(p) != h:
             manifest_ok = False
-            print(f"  manifest mismatch: {name}")
+            print(f"  manifest mismatch: {name}", flush=True)
     # every packet file must be listed (except MANIFEST itself)
     for p in sorted(PACKET.rglob("*")):
         if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in str(p):
             if str(p.relative_to(PACKET)) not in seen:
                 manifest_ok = False
-                print(f"  unlisted file: {p.relative_to(PACKET)}")
+                print(f"  unlisted file: {p.relative_to(PACKET)}", flush=True)
     check("MANIFEST.sha256", manifest_ok, f"{len(manifest)} entries")
 
     # 3. records.json regenerates byte-for-byte.
@@ -256,7 +256,7 @@ def main():
         text = (ex / fname).read_text()
         if needle not in text:
             pins_ok = False
-            print(f"  pin missing in {fname}: {note}")
+            print(f"  pin missing in {fname}: {note}", flush=True)
     check("excerpt content pins", pins_ok, f"{len(pins)} pins")
 
     # 9. model constants spot check.
@@ -281,9 +281,9 @@ def main():
           f"Ran {n} tests")
 
     if FAILURES:
-        print(f"\n{len(FAILURES)} CHECK(S) FAILED: {FAILURES}")
+        print(f"\n{len(FAILURES)} CHECK(S) FAILED: {FAILURES}", flush=True)
         return 1
-    print("\nALL CHECKS PASSED")
+    print("\nALL CHECKS PASSED", flush=True)
     return 0
 
 
