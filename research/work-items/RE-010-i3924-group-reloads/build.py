@@ -18,23 +18,23 @@ def one(text, old, new):
 
 
 def classifier(td):
-    err = one((LIB/"err.rs").read_text(), "TooMany(*const ())",
+    err = one((LIB/"err.rs").read_text(encoding="utf-8"), "TooMany(*const ())",
               "TooMany(std::mem::MaybeUninit<*const ()>)")
-    (td/"opaque_err.rs").write_text(err)
-    source = one((B19/"resolve.rs").read_text(), "black_box((id, meta.spot_infos.len()));",
+    (td/"opaque_err.rs").write_text(err, encoding="utf-8")
+    source = one((B19/"resolve.rs").read_text(encoding="utf-8"), "black_box((id, meta.spot_infos.len()));",
                  "black_box((id, meta));")
-    (td/"resolve.rs").write_text(source)
-    text = (LIB/"lib.rs").read_text().replace("../../", str(LIB)+"/../../")
+    (td/"resolve.rs").write_text(source, encoding="utf-8")
+    text = (LIB/"lib.rs").read_text(encoding="utf-8").replace("../../", str(LIB)+"/../../")
     text = one(text, "pub mod err;", '#[path="opaque_err.rs"] pub mod err;')
     text, count = re.subn(r'(?m)^#\[path = ".*/resolve\.rs"\]$', '#[path="resolve.rs"]', text)
     if count != 1:
         raise ValueError("classifier source")
-    (td/"opaque.rs").write_text(text)
+    (td/"opaque.rs").write_text(text, encoding="utf-8")
 
 
 def selector(layout, control):
     path = ROOT / "src/node115-base/src/l1_map.rs"
-    text = one(SELECTOR.read_text(), "../../../src/node115-base/src/l1_map.rs", str(path))
+    text = one(SELECTOR.read_text(encoding="utf-8"), "../../../src/node115-base/src/l1_map.rs", str(path))
     text = one(text, """#[cfg(not(replay))]
 #[global_allocator]
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;""", "")
@@ -59,7 +59,7 @@ def compile_objects(extract):
                 out = td / (layout + ("-control" if control else ""))
                 out.mkdir()
                 source = out/"groups.rs"
-                source.write_text(selector(layout, control))
+                source.write_text(selector(layout, control), encoding="utf-8")
                 subprocess.run(rust+["--edition=2024", "--crate-name=groups", "-Ccodegen-units=16",
                                      "--extern", "opaque=libopaque.rlib", "--cfg", layout, str(source),
                                      "--crate-type=bin", "-Cembed-bitcode=yes", "-Clto=thin",
