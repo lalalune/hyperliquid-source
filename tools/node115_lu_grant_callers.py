@@ -199,10 +199,10 @@ def verify(data=None):
         raise ValueError("panic file string changed")
 
     # packet references
-    hex_text = (PACKET / "fde52e0.hex").read_text()
+    hex_text = (PACKET / "fde52e0.hex").read_text(encoding="utf-8")
     if bytes.fromhex("".join(hex_text.split())) != fde:
         raise ValueError("Body reference changed")
-    record = json.loads((PACKET / "records.json").read_text())
+    record = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     fde_rec = record["fde"]
     if (fde_rec["start"] != "0x4fb52e0" or fde_rec["end"] != "0x4fb5435"
             or fde_rec["bytes"] != FDE_BYTES or fde_rec["body_sha256"] != BODY_SHA256
