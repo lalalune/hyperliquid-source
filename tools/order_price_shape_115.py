@@ -416,6 +416,25 @@ def decode(read, va):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
     if byte == 0x0F:
+        if window[pos] == 0x09 and rep and not opsize and not repne and not rex:
+            pos += 1
+            return finish("wbnoinvd")
+        if (window[pos] == 0xAE and (window[pos + 1] >> 3) & 7 in (6, 7)
+                and window[pos + 1] >> 6 != 3 and not rep and not repne):
+            field = (window[pos + 1] >> 3) & 7
+            if opsize or field == 7:
+                name = ("clwb" if field == 6 else "clflushopt") if opsize else "clflush"
+                pos += 1
+                reg, rm = modrm()
+                return finish(name, rm, w=1)
+        if (window[pos] == 0x0D and (window[pos + 1] >> 3) & 7 in (1, 2)
+                and window[pos + 1] >> 6 != 3
+                and not opsize and not rep and not repne):
+            name = "prefetchw" if (window[pos + 1] >> 3) & 7 == 1 else "prefetchwt1"
+            pos += 1
+            reg, rm = modrm()
+            return finish(name, rm, w=1)
+    if byte == 0x0F:
         two = window[pos]
         pos += 1
         if two == 0x0B:
@@ -1245,6 +1264,13 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("wbnoinvd", "clwb", "clflushopt", "clflush",
+                    "prefetchw", "prefetchwt1"):
+            cache_ops = getattr(self, "cache_ops", None)
+            if cache_ops is None:
+                cache_ops = self.cache_ops = []
+            cache_ops.append((op, None if op == "wbnoinvd"
+                              else self.address(row.a)))
         else:
             self.step_vector(row, op)
         return row.next
