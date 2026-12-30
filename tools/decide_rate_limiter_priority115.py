@@ -251,9 +251,11 @@ def verify_cases(path=CASES):
     rows = gen_cases()
     by_id = {r[1]: r for r in rows}
     mismatches = []
+    seen = set()
     with open(path) as fh:
         header = fh.readline()
-        assert header.startswith("group\tcase_id\t"), header
+        if not header.startswith("group\tcase_id\t"):
+            mismatches.append(("<header>", "missing cases header"))
         for line in fh:
             group, case_id, inputs_json, expected_json = \
                 line.rstrip("\n").split("\t")
@@ -262,9 +264,21 @@ def verify_cases(path=CASES):
             if case_id not in by_id:
                 mismatches.append((case_id, "unknown case id"))
                 continue
+            # Only rows present were ever compared, so a file
+            # truncated to its first rows -- or one row repeated
+            # in place of the rest -- verified as 300 cases with
+            # 0 mismatches. Track coverage: a duplicate row and
+            # every generated case the file never carried are
+            # mismatches.
+            if case_id in seen:
+                mismatches.append((case_id, "duplicate case id"))
+                continue
+            seen.add(case_id)
             got = run_case(inputs)
             if got != expected:
                 mismatches.append((case_id, f"got {got} want {expected}"))
+    for case_id in sorted(set(by_id) - seen):
+        mismatches.append((case_id, "missing case row"))
     if mismatches:
         for m in mismatches[:10]:
             print("MISMATCH", m, file=sys.stderr)
