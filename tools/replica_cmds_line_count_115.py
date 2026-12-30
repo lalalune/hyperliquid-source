@@ -244,7 +244,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print('line_count calls=%s startup calls=%s' % (result['line_count']['direct_calls'],
-                                                   result['startup_flag']['startup_direct_calls']))
+                                                   result['startup_flag']['startup_direct_calls']), flush=True)
     return 0
 
 
