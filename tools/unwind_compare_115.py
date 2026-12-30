@@ -605,14 +605,14 @@ def main(argv=None):
         names, start = hits, image.symbols[hits[0]]
         have, code = image.frame(start), None  # Operand fields of a linked body are not known here.
     require(bool(have), 'compiled function has no unwind record')
-    print('symbol', names[0])
-    print('code outside relocation fields', {None: 'not checked (linked image)'}.get(code, code))
+    print('symbol', names[0], flush=True)
+    print('code outside relocation fields', {None: 'not checked (linked image)'}.get(code, code), flush=True)
     diff = differences(have, want)
     for field in FIELDS:
         show = have[field].hex() if isinstance(have[field], bytes) else have[field]
         other = want[field].hex() if isinstance(want[field], bytes) else want[field]
-        print(field, f'differs\n  compiled {show}\n  target   {other}' if field in diff else 'equal')
-    print('result', cause(have, want))
+        print(field, f'differs\n  compiled {show}\n  target   {other}' if field in diff else 'equal', flush=True)
+    print('result', cause(have, want), flush=True)
     return int(bool(diff) or code is False)
 
 
