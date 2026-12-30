@@ -87,8 +87,8 @@ def build(output):
     if output.exists():
         raise ValueError('Use a new output directory')
     output.mkdir(parents=True)
-    rustc = subprocess.check_output(['rustup', 'which', '--toolchain', '1.95.0', 'rustc'], text=True).strip()
-    version = subprocess.check_output([rustc, '-vV'], text=True)
+    rustc = subprocess.check_output(['rustup', 'which', '--toolchain', '1.95.0', 'rustc'], text=True, encoding="utf-8").strip()
+    version = subprocess.check_output([rustc, '-vV'], text=True, encoding="utf-8")
     inputs = gzip.decompress((PACKET / 'inputs.tsv.gz').read_bytes())
     expected = gzip.decompress((PACKET / 'expected.tsv.gz').read_bytes())
     (output / 'inputs.tsv').write_bytes(inputs)
