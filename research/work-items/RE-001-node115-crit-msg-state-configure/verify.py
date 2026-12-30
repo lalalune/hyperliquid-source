@@ -534,9 +534,9 @@ def main(argv=None):
             require((PACKET / name).read_text() == encoded(value), 'regeneration mismatch: ' + name)
     r = outputs['records.json']
     print(f"PASS: {len(r['bodies'])} complete FDEs / {r['measured_bytes']} bytes / "
-          f"{r['measured_instructions']} instructions; {r['obligations']} obligations")
+          f"{r['measured_instructions']} instructions; {r['obligations']} obligations", flush=True)
     if a.controls:
-        print(f"PASS: {len(outputs['controls.json']['rejected'])} corruption controls rejected")
+        print(f"PASS: {len(outputs['controls.json']['rejected'])} corruption controls rejected", flush=True)
     return 0
 
 
