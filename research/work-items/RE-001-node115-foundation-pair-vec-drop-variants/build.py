@@ -31,7 +31,7 @@ LAYOUTS = [(30, 15, 1), (30, 15, 0), (22, 16, 1), (22, 16, 0), (30, 8, 1), (30, 
 FIXED = ('_rjem_sdallocx', '_Unwind_Resume', 'panic_in_cleanup')
 
 _ns = {'__name__': 'helpers'}
-exec(compile(HELPERS.read_text().split(chr(10) + 'if ')[0], str(HELPERS), 'exec'), _ns)
+exec(compile(HELPERS.read_text(encoding="utf-8").split(chr(10) + 'if ')[0], str(HELPERS), 'exec'), _ns)
 obj_functions, Image = _ns['obj_functions'], _ns['Image']
 
 
@@ -54,7 +54,7 @@ def generate():
     for x, y, u in LAYOUTS:
         lines.append('    keep::<Vec<T<%d, %d, %d>>>(); // element 0x%x, B at 0x%x' % (x, y, u, 8 * (x + y), 8 * x))
     lines.append('}')
-    (HERE / 'harness/bin/src/main.rs').write_text(chr(10).join(lines) + chr(10))
+    (HERE / 'harness/bin/src/main.rs').write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
 
 
 def layout(nm):
@@ -85,7 +85,7 @@ def build():
     (HERE / 'bodies.bin').write_bytes(blob)
     rustc = subprocess.run(['rustc', '+1.95.0', '-V'], capture_output=True, text=True).stdout.strip()
     meta = {'rustc': rustc, 'profile': 'release, opt-level 3, overflow-checks, ThinLTO, codegen-units 1, -C save-temps', 'bodies': recs}
-    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + chr(10))
+    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + chr(10), encoding="utf-8")
     print('bodies', len(recs), 'bytes', len(blob), 'lengths', sorted({(r['kind'], r['length']) for r in recs}))
 
 
@@ -116,16 +116,16 @@ def summarize(dests):
 def match(register):
     B = Path(ELF).read_bytes(); assert hashlib.sha256(B).hexdigest() == SHA
     img = Image(B)
-    reg = json.loads(Path('research/byte-windows.json').read_text())
+    reg = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
     node = [w for w in load_registry('.')['windows'] if w['target'] == 'node115' and not w['id'].startswith(PREFIX)]
     iv = sorted((w['start'], w['end']) for w in node); ivs = [s for s, e in iv]
     def covering(s, e):
         i = bisect.bisect_left(ivs, e); return any(iv[j][1] > s for j in range(max(0, i - 64), i))
     rows = csv.DictReader(open('work/index/node-115-fde.tsv'), delimiter=chr(9))
     fdes = {int(r['start_va'], 16): int(r['end_va'], 16) for r in rows if r['section'] == '.text'}
-    binding = json.loads(BINDING.read_text())['fixed_destinations']
+    binding = json.loads(BINDING.read_text(encoding="utf-8"))['fixed_destinations']
     blob = (HERE / 'bodies.bin').read_bytes()
-    bodies = json.loads((HERE / 'bodies.json').read_text())['bodies']
+    bodies = json.loads((HERE / 'bodies.json').read_text(encoding="utf-8"))['bodies']
     def body(b): return blob[b['offset']:b['offset'] + b['length']]
     vecs = [b for b in bodies if b['kind'] == 'vec_drop']
     elems = {layout(b['symbol']): b for b in bodies if b['kind'] == 'elem_drop'}
@@ -180,7 +180,7 @@ def match(register):
     out = {'schema_version': 1, 'work_item': 'RE-001', 'target': ELF, 'target_sha256': SHA, 'fixed_destinations': binding,
            'fixed_destinations_from': str(BINDING), 'summary': summary, 'records': records,
            'already_registered_controls': controls, 'rejected': rejected, 'captured_binary_executed': False}
-    (HERE / 'windows.json').write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / 'windows.json').write_text(json.dumps(out, indent=1) + chr(10), encoding="utf-8")
     if register: write_shard(reg, records, blob)
     print(json.dumps(summary))
     for k, v in sorted(rejected.items()): print('rejected', k, v)
@@ -200,11 +200,11 @@ def write_shard(reg, records, blob):
                    'source_kind': 'rustc 1.95.0 compiler object (layout-equivalent harness)',
                    'boundary_basis': 'Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body',
                    'evidence': ev, 'relocations': {'path': ev, 'pointer': ['records', i, 'relocations']}})
-    Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':'), ensure_ascii=False) + chr(10))
+    Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':'), ensure_ascii=False) + chr(10), encoding="utf-8")
     if SHARD not in reg['shards']: reg['shards'].append(SHARD)
     reg['evidence_sha256'][ev] = hashlib.sha256((HERE / 'windows.json').read_bytes()).hexdigest()
     reg['evidence_sha256'][str(HERE / 'bodies.bin')] = hashlib.sha256(blob).hexdigest()
-    Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + chr(10))
+    Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + chr(10), encoding="utf-8")
 
 
 if '--generate' in sys.argv: generate()
