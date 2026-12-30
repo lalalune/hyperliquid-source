@@ -118,7 +118,7 @@ def dust(im):
 
 
 def audit(im, roots, first_try=False):
-    fd = json.loads((ad.CLOSURE / 'records.json').read_text())['router_handler_fdes']
+    fd = json.loads((ad.CLOSURE / 'records.json').read_text(encoding="utf-8"))['router_handler_fdes']
     scope = {row['index']: row for row in fd}
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     strings = ad.part(im.blob, im.named['.dynstr'])
@@ -229,7 +229,7 @@ def main():
     for name, text in audit(im, roots).items():
         path = HERE / name
         if args.write:
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
         require(path.read_bytes() == text.encode(), name + ' drift')
 
 
