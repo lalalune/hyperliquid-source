@@ -801,12 +801,12 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     for name, contents in files.items():
         (args.out / name).write_bytes(contents)
-    print(f'Wrote {len(files)} evidence files; input digest verified.')
+    print(f'Wrote {len(files)} evidence files; input digest verified.', flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as exc:
-        print(f'evidence extraction failed: {type(exc).__name__}', file=sys.stderr)
+        print(f'evidence extraction failed: {type(exc).__name__}', file=sys.stderr, flush=True)
         raise SystemExit(1)
