@@ -13,6 +13,41 @@ sys.path.insert(0, 'tools'); import byte_progress
 spec = importlib.util.spec_from_file_location('fclamp', 'research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py')
 B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
+
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
+def _strict_load_and_close(loader, handle, *args, **kwargs):
+    """json.load from a just-opened handle and always close it.
+
+    ``json.load(open(path))`` never closes the file
+    deterministically: the handle is left to
+    refcounting/garbage collection, which Python does not
+    guarantee, and when the parse fails the retained traceback
+    keeps the handle -- and its fd -- alive past the error.
+    Closing in a finally makes the lifetime explicit on success
+    and failure alike; the parsed value is unchanged.
+    """
+    try:
+        return loader(handle, *args, **kwargs)
+    finally:
+        handle.close()
+
 T = B.Target(); md = Cs(CS_ARCH_X86, CS_MODE_64)
 PATH = re.compile(rb'[A-Za-z0-9_./-]+[.]rs')
 reg = byte_progress.load_registry('.')['windows']
@@ -31,11 +66,11 @@ def harness_lines(pk, f):
     """Lines of harness/<f>, or of the file a packet.json crate writes to path f (place_at_line marks applied)."""
     for h in (os.path.join(pk, 'harness', f), os.path.join(pk, f)):
         if os.path.exists(h):
-            return open(h).read().split('\n')
+            return _strict_read_and_close(open(h), 'read').split('\n')
     cfg = os.path.join(pk, 'packet.json')
-    for c in (json.load(open(cfg)).get('crates', []) if os.path.exists(cfg) else []):
+    for c in (_strict_load_and_close(json.load, open(cfg)).get('crates', []) if os.path.exists(cfg) else []):
         if c.get('path') == f and os.path.exists(os.path.join(pk, 'harness', c.get('source', ''))):
-            text = open(os.path.join(pk, 'harness', c['source'])).read()
+            text = _strict_read_and_close(open(os.path.join(pk, 'harness', c['source'])), 'read')
             for mark, line in c.get('place_at_line', {}).items():
                 head, tail = text.split(mark)
                 text = head + '\n' * (line - 1 - head.count('\n')) + tail
