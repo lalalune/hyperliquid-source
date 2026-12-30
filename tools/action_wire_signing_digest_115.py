@@ -379,6 +379,40 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x78 == 0x00 and window[pos + 2] & 7 and window[pos + 3] == 0x72 and window[pos + 4] >> 6 == 3 and not window[pos + 4] & 0x38:
+        # AVX512F/VL vprorq imm8
+        # (66 0F 72 /0 ib), pp01,
+        # m-mmmm=01, masked
+        # register-source form,
+        # dest xmm16-31: dest is
+        # inverted vvvv plus 16
+        # via EVEX.V'=0 (P2 bit3;
+        # R'=1 canonical, ModRM
+        # reg is /0 extension),
+        # writemask aaa=k1-k7, z
+        # merging or zeroing,
+        # EVEX.128 (L'L=00), b=0,
+        # W=1, U=1. Inverted X/B
+        # extend src rm. Unmasked,
+        # dest 0-15 (V'=1), memory
+        # source, b=1, L'L!=00,
+        # W/U/pp/mm/reg or opcode
+        # mismatch, legacy/REX
+        # fall through. cc packs
+        # imm8 | aaa << 8 |
+        # z << 11; width 16.
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        dest = 16 | ((~window[pos + 1] >> 3) & 0xF)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        imm8 = window[pos + 5]
+        pos += 4
+        mod_rm = window[pos]
+        pos += 2
+        operand = ("x", (mod_rm & 7) | evex_x | evex_b)
+        cc = imm8 | aaa << 8 | z << 11
+        return finish("vprorq", ("x", dest), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -814,7 +848,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1463,6 +1498,42 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vprorq":
+            # AVX512F/VL rotate right
+            # packed qwords by imm8,
+            # masked register-source
+            # dest above 15 (cc packs
+            # imm8 | aaa << 8 |
+            # z << 11, width 16, b=0,
+            # EVEX.128). Each qword
+            # lane whose writemask
+            # bit is set is rotated
+            # right by imm8 & 63;
+            # masked-off lane keeps
+            # old dest (merging) or
+            # zero ({z}); upper
+            # zeroed. Mask, src and
+            # old dest read before
+            # write (alias allowed).
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src = self.xmm[row.b[1]]
+            old = self.xmm[row.a[1]]
+            mask = self.k[row.cc >> 8 & 7]
+            count = (row.cc & 0xFF) & 63
+            result = 0
+            for i in range(2):
+                if mask >> i & 1:
+                    lane = (src >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                    lane = ((lane >> count) | (lane << ((-count) & 63))) & 0xFFFFFFFFFFFFFFFF if count else lane
+                elif row.cc >> 11 & 1:
+                    lane = 0
+                else:
+                    lane = (old >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                result |= lane << (64 * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
