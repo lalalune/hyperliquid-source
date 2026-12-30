@@ -112,7 +112,7 @@ def compare():
                          callers=witnesses[a],descriptors=[[hex(k),v[1],v[2],hex(v[3])]
                          for k,v in sorted(descriptors.items()) if v[0]==a]))
     print('19 FDEs',len(descriptors),'descriptors',sum(map(len,witnesses.values())),'caller sites',
-          sum(len(code(a)) for a in targets)-sum(len(r['raw_diff']) for r in rows),'raw-equal bytes')
+          sum(len(code(a)) for a in targets)-sum(len(r['raw_diff']) for r in rows),'raw-equal bytes', flush=True)
     return src['empty']+src['name'],dict(sha256=SHA,source_revision=BASE,records=rows)
 
 
