@@ -211,12 +211,12 @@ for pc in (0x30154c4, 0x30154eb):
     check(ops[pc] == ("shl", "r15, 5") and ops[pc+4] == ("lea", "rsi, [r15 + r15*4]"), pc)
 free = 0x64df4a0
 expected = [table, 0x3025e80, 0x3931ce0, deque, free, free, 0x63f0a50]
-print("stride", 5 << 5, "case offsets", cases)
-print("control differences", sorted(controls.values()))
+print("stride", 5 << 5, "case offsets", cases, flush=True)
+print("control differences", sorted(controls.values()), flush=True)
 register(s, name, "160-byte rows", expected, dict(calls=calls, cases=cases, controls=controls))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
