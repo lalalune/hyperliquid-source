@@ -421,7 +421,7 @@ class Machine:
         self.x = [bytes(16)] * 16
         self.r[7], self.r[6], self.r[2] = OUT_BASE, IN_BASE, len(value)
         self.r[4] = STACK_TOP - 8
-        self.flags = dict(z=0, c=0, s=0, o=0, p=0)
+        self.flags = dict(z=0, c=0, s=0, o=0, p=0, a=0)
         self.calls, self.trace = [], []
         self.err_text, self.freed = None, []
         self.unwind, self.unwinding = unwind, False
@@ -509,13 +509,19 @@ class Machine:
         self.flags['s'] = r >> (w - 1) & 1
         self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
+            # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+            # cleared, SF/ZF/PF from the result); poison it instead of
+            # keeping a stale/uninitialised value.
             self.flags['c'] = self.flags['o'] = 0
+            self.flags['a'] = None
         elif kind == 'sub':
             self.flags['c'] = int(a < b)
             self.flags['o'] = int(sx(a, w) - sx(b, w) != sx(r, w))
+            self.flags['a'] = int((a & 0xF) < (b & 0xF))
         else:
             self.flags['c'] = int(a + b > m)
             self.flags['o'] = int(sx(a, w) + sx(b, w) != sx(r, w))
+            self.flags['a'] = int((a & 0xF) + (b & 0xF) > 0xF)
         return r
 
     def cond(self, cc):
@@ -535,10 +541,12 @@ class Machine:
                 carry = self.flags['c']
                 if op == 'adc':
                     r = self.setf(w, a + b + carry)
+                    self.flags['a'] = int((a & 0xF) + (b & 0xF) + carry > 0xF)
                     self.flags['c'] = int(a + b + carry > (1 << w) - 1)
                     self.flags['o'] = int(sx(a, w) + sx(b, w) + carry != sx(r, w))
                 else:
                     r = self.setf(w, a - b - carry)
+                    self.flags['a'] = int((a & 0xF) < (b & 0xF) + carry)
                     self.flags['c'] = int(a < b + carry)
                     self.flags['o'] = int(sx(a, w) - sx(b, w) - carry != sx(r, w))
             elif op == 'add':
