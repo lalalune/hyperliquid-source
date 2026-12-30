@@ -294,7 +294,7 @@ def main() -> int:
 
     if args.write:
         bodies_path.write_bytes(body1)
-        records_path.write_text(json.dumps(payload, indent=2) + "\n")
+        records_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         manifest_files = [
             "Cargo.toml",
             "Cargo.lock",
@@ -309,12 +309,12 @@ def main() -> int:
             p = HERE / rel
             if p.exists():
                 lines.append(f"{sha256_bytes(p.read_bytes())}  {rel}\n")
-        manifest_path.write_text("".join(lines))
+        manifest_path.write_text("".join(lines), encoding="utf-8")
         print(f"WROTE {WIN_ID}: {FDE_LEN}/{FDE_LEN} B, relocs={len(reloc_records)}, non_reloc_diffs=0, controls={rejected}/{non_reloc_bytes}")
     else:
         if bodies_path.read_bytes() != body1:
             raise RuntimeError("bodies.bin drift vs rebuilt object")
-        existing = json.loads(records_path.read_text())
+        existing = json.loads(records_path.read_text(encoding="utf-8"))
         if existing != payload:
             raise RuntimeError("records.json drift vs rebuilt object")
         print(f"OK {WIN_ID}: {FDE_LEN}/{FDE_LEN} B, relocs={len(reloc_records)}, non_reloc_diffs=0, controls={rejected}/{non_reloc_bytes}")
