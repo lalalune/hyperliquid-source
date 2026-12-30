@@ -13,10 +13,10 @@ for name in sys.argv[1:]:
     hybrid = src/'bin/src/vault/l1_map.rs'
 
     def change(file, old, new):
-        text = file.read_text()
+        text = file.read_text(encoding="utf-8")
         if text.count(old) != 1:
             raise ValueError(old)
-        file.write_text(text.replace(old, new))
+        file.write_text(text.replace(old, new), encoding="utf-8")
 
     change(vault, 'saturating_add(deposit, equity)', 'saturating_add(equity, deposit)')
     change(vault, 'let total = to_f64(total);',
