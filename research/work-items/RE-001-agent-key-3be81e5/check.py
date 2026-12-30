@@ -194,7 +194,7 @@ def check(node, root):
             'reassess parent')
     require(all(bindings[r['target_va']] == r['source_va'] for r in doc['references']), 'binding drift')
     baseline = m.Image(root / 'control')
-    prior = json.loads((trees.HERE / 'allocator.json').read_text())
+    prior = json.loads((trees.HERE / 'allocator.json').read_text(encoding="utf-8"))
     require(digest(baseline.elf.get_section_by_name('.text').data()) == prior['text_sha256'], 'control link')
     fn, = [s for s in baseline.elf.get_section_by_name('.symtab').iter_symbols() if '8maintain17' in s.name]
     require(fn['st_size'] == m.SIZE, 'baseline extent')
