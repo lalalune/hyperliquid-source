@@ -250,6 +250,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0fe1, 0x0fe2):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +777,21 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fe1, 0x0fe2):  # psraw/psrad: arithmetic right shift by count
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            count = (self.xmm[rm[1]] if rm[0] == "r"
+                     else self.load(self.ea(rm, f, va), 8)) & M64
+            a = self.xmm[f["reg"]]
+            width = 16 if op == 0x0fe1 else 32
+            mask = (1 << width) - 1
+            sx = lambda v, bits: v - (1 << bits) if v >> (bits - 1) else v
+            res = 0
+            for i in range(128 // width):
+                lane = sx((a >> (width * i)) & mask, width)
+                res |= ((lane >> min(count, width - 1)) & mask) << (width * i)
+            self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
