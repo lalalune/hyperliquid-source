@@ -228,12 +228,20 @@ def decode_template(data, va):
     _, raw = read_va(data, va, 256)
     i = 0
     while True:
+        # The window is a fixed 256 bytes: a piece whose
+        # length runs past it sliced short, advanced i beyond
+        # the window, and the next raw[i] crashed raw with
+        # IndexError instead of refusing a truncated template.
+        if i >= len(raw):
+            raise ValueError(f'template at {va:#x} is truncated')
         b = raw[i]
         i += 1
         if b == 0:
             return text, raw[:i]
         if b == 0xc0:
             text += '{}'
+            if i >= len(raw):
+                raise ValueError(f'template at {va:#x} is truncated')
             n = raw[i]
             i += 1
             if n == 0:
@@ -242,6 +250,8 @@ def decode_template(data, va):
             n = b
         else:
             raise ValueError(f'template at {va:#x} has an unknown byte {b:#x}')
+        if i + n > len(raw):
+            raise ValueError(f'template at {va:#x} is truncated')
         text += raw[i:i + n].decode()
         i += n
 
