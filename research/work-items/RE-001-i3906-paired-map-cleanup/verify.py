@@ -138,10 +138,10 @@ for pad,parent,small,large,location in [
     a = tables[parent]
     check(elf[a:a+28] == bytes.fromhex("ff9b1901152b05b301003086010000b60108c60101be010e00007f00"),a)
     prior = []
-    print(hex(a),elf[a:a+28].hex())
+    print(hex(a),elf[a:a+28].hex(), flush=True)
     for s,field in [(small,4),(large,1)]:
         local,r = funcs[fields[field]["symbol"].removeprefix(".text.")]
-        print(hex(s),len(local),len(data(s)),len(local)==len(data(s)) and compare(local,data(s),r)["relocation_qualified"])
+        print(hex(s),len(local),len(data(s)),len(local)==len(data(s)) and compare(local,data(s),r)["relocation_qualified"], flush=True)
         w, = [w for w in windows if w["start"] == s and w["end"] == ends[s]]
         src = w["source"]
         off = src["offset"]
@@ -161,7 +161,7 @@ for pad,parent,small,large,location in [
              dict(trees=prior,lsda=a))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
