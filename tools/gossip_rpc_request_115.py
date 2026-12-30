@@ -335,7 +335,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print(f"caller_loads={len(result['caller_plus_0x1268']['loads'])} "
-          f"gossip_calls={len(result['direct_calls'][hex(GOSSIP_RPC)])}")
+          f"gossip_calls={len(result['direct_calls'][hex(GOSSIP_RPC)])}", flush=True)
     return 0
 
 
