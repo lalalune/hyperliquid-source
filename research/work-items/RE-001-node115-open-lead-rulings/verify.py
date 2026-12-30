@@ -123,24 +123,24 @@ def check(x, rows, twins):
 def main():
     x, rows, twins = Facts(), table('rulings.tsv'), table('twins.tsv')
     bad = check(x, rows, twins)
-    print('target sha256', hashlib.sha256(x.image.data).hexdigest())
+    print('target sha256', hashlib.sha256(x.image.data).hexdigest(), flush=True)
     block = [a for a in x.order if BASE_BLOCK[0] <= a <= BASE_BLOCK[1] and x.locations[a]]
-    print(f'base block {BASE_BLOCK[0]:#x}..{BASE_BLOCK[1]:#x}: {len(block)} functions with first-party Locations, all base/')
+    print(f'base block {BASE_BLOCK[0]:#x}..{BASE_BLOCK[1]:#x}: {len(block)} functions with first-party Locations, all base/', flush=True)
     for limit in (50, 300):
         agree, cases, misses = x.leave_one_out(limit)
         print(f'order rule, leave one out, neighbours at most {limit} functions away: {agree} of {cases} same module; misses '
-              + ', '.join(f'{a:#x} ({m}, bracket {b})' for a, m, b in misses))
+              + ', '.join(f'{a:#x} ({m}, bracket {b})' for a, m, b in misses), flush=True)
     count, size = collections.Counter(), collections.Counter()
     for r in rows:
         k = (r['table'], r['strength'], 'as registered' if r['strength'] == 'registered' else r['owner'])
         count[k] += 1
         size[k] += int(r['size'])
     for k in sorted(count):
-        print(f'{k[0]:11} {k[1]:11} {k[2]:22} {count[k]:4} functions {size[k]:8,} bytes')
-    print(f'{len(rows)} rows, {len(twins)} registered variants, by basis:', dict(sorted(collections.Counter(r['basis'] for r in rows).items())))
+        print(f'{k[0]:11} {k[1]:11} {k[2]:22} {count[k]:4} functions {size[k]:8,} bytes', flush=True)
+    print(f'{len(rows)} rows, {len(twins)} registered variants, by basis:', dict(sorted(collections.Counter(r['basis'] for r in rows).items())), flush=True)
     for line in bad:
-        print('DIFFERS', line)
-    print('result:', f'{len(bad)} differences' if bad else 'all cited facts hold')
+        print('DIFFERS', line, flush=True)
+    print('result:', f'{len(bad)} differences' if bad else 'all cited facts hold', flush=True)
     return bool(bad)
 
 
