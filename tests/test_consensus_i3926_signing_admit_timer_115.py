@@ -15,6 +15,8 @@ PACKET = REPO / "research/work-items/RE-008-i3926-signing-admit-timer-115"
 
 class TestConsensusI3926SigningAdmitTimer115(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-i3926-signing-admit-timer-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'consensus_signing_admit.rs', 'consensus_timer.rs', 'offline.log', 'packed_time_alt.rs', 'records.json', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file(), "Missing MANIFEST.sha256")
         entries = 0
