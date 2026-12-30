@@ -125,7 +125,7 @@ control, _ = funcs["second"]
 wide = data(0x29eb2c0)
 check(len(control) == len(wide) == 40 and control[10:12] == bytes.fromhex("7003")
       and wide[10:12] == bytes.fromhex("7109"), "wide pair guard")
-print("104-byte pair", control.hex(), wide.hex())
+print("104-byte pair", control.hex(), wide.hex(), flush=True)
 
 for s, child, location in [(0x2306500, 0x2470ac0, 0x642fba8), (0x594fb00, 0x52431f0, 0x64a36e8)]:
     target = data(child)
@@ -146,10 +146,10 @@ for s, child, location in [(0x2306500, 0x2470ac0, 0x642fba8), (0x594fb00, 0x5243
     register(s, "first", "48-byte pair", [child, slot],
              dict(nested_symbol=nested, prior_window=prior["id"], nested_sha256=sha(tree),
                   tree_differences=diff, tree_references=refs, sizes=sizes))
-    print(hex(s), hex(child), prior["id"], sizes, diff)
+    print(hex(s), hex(child), prior["id"], sizes, diff, flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
