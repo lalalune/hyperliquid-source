@@ -799,7 +799,7 @@ def analyse(data, expected_sha=SHA115):
     require([(x['line'], x['column']) for x in locations] == [(123, 37), (546, 52), (166, 35)],
             'unexpected Location fields')
     for relative, expected_va in ((0x296, 0x64a3730), (0x2a5, 0x64a2b10)):
-        for body, (_, start, _, _) in zip(bodies, BODIES):
+        for body, (_, start, _, _) in zip(bodies, BODIES, strict=True):
             raw = body[relative:relative + 7]
             require(raw[:3] == bytes.fromhex('488d3d'), 'unexpected Location LEA')
             dest = start + relative + 7 + struct.unpack_from('<i', raw, 3)[0]
