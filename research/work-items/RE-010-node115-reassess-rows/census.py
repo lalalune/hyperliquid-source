@@ -60,10 +60,10 @@ def build(profile):
         path = Path(tmp) / "probe"
         shutil.copytree(BASE, path, ignore=shutil.ignore_patterns("target"))
         base = path / "base/src/lib.rs"
-        code = base.read_text().replace("u64, (u64, String)", TYPES)
+        code = base.read_text(encoding="utf-8").replace("u64, (u64, String)", TYPES)
         if profile == "central":
             code = code.replace("        #[inline]\n", "        #[inline(always)]\n")
-        base.write_text(code)
+        base.write_text(code, encoding="utf-8")
         shutil.copyfile(HERE / (profile + ".rs"), path / "exch/src/lib.rs")
         subprocess.run(CARGO, cwd=path, env=dict(os.environ, RUSTFLAGS=LINK,
                        CARGO_TARGET_DIR=str(path / "target")), check=True)
