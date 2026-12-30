@@ -27,6 +27,30 @@ import bole_rate115 as base  # noqa: E402
 from bole_rate115 import (EvidenceError, Halt, Panicked, MASK, RAX, RCX, RDX, RSI, RDI, R8, R9,  # noqa: E402
                           HEAP_BASE, MARK_BASE, decode_range, edits_for, load_image, SHA256)
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 POW = 0x3C4B280
 FLOOR = 0x434F580
 MULFLOOR = 0x434F660
@@ -800,7 +824,7 @@ def generate(out, case_count=24000):
     except UnicodeEncodeError:
         raise ValueError('generate requires an exact out path and non-negative int case_count')
     out = pathlib.Path(out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     image = load_image()
     tables = {target: decode_range(image, *image.exact_fde(target)) for target in TARGETS}
     harness = Harness(image)
