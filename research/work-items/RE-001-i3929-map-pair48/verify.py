@@ -147,10 +147,10 @@ check(ops[s+99].op_str == "r14, 0x38" and ops[0x3d55a00+150].op_str == "0x3904b8
 diff = compare(body, data(0x2824aa0), fields)["non_relocation_difference_offsets"]
 check(diff == [217], diff)
 register(s, name, "56-byte map rows, 48-byte pairs", expected, dict(sites=sites, control=diff))
-print(hex(s), "56 48", diff)
+print(hex(s), "56 48", diff, flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
