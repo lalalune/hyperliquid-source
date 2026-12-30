@@ -68,7 +68,7 @@ def export_rows(image, name, start, end):
     providers = []
     for provider in ('gnu', 'llvm'):
         cursor, rows = start, []
-        for line in (PACKET / f'{name}.{provider}.txt').read_text().splitlines():
+        for line in (PACKET / f'{name}.{provider}.txt').read_text(encoding="utf-8").splitlines():
             match = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}[ \t]+)+)(.*)$', line)
             if not match:
                 continue
@@ -205,7 +205,7 @@ def observe(data, *, body_hashes=True, exports=True):
                     call['qualification'] = 'Register-indirect call; concrete target remains unresolved'
                 row['calls_and_tail_jumps'].append(call)
         bodies.append(row)
-    obligations = json.loads((PACKET / 'obligations.json').read_text())
+    obligations = json.loads((PACKET / 'obligations.json').read_text(encoding="utf-8"))
     for name, r in obligations.items():
         start, end, raw = int(r['va'], 16), int(r['end'], 16), bytes.fromhex(r['bytes'])
         require(len(raw) == end - start and image.get(start, len(raw)) == raw,
@@ -233,7 +233,7 @@ def observe(data, *, body_hashes=True, exports=True):
     if exports:
         frame, = [s for s in image.sections if s['name'] == '.eh_frame']
         headers = re.findall(r'^([0-9a-f]+) .*FDE cie=([0-9a-f]+) pc=([0-9a-f]+)\.\.([0-9a-f]+)$',
-                             (PACKET / 'fdes.readelf.txt').read_text(), re.MULTILINE)
+                             (PACKET / 'fdes.readelf.txt').read_text(encoding="utf-8"), re.MULTILINE)
         actual = sorted(tuple(int(x, 16) for x in row) for row in headers)
         expected = sorted((r['enclosing_fde']['fde'] - frame['address'],
                            r['enclosing_fde']['cie'] - frame['address'],
@@ -256,7 +256,7 @@ def build(data):
 def controls(data):
     image, offsets = Image(data), []
     relocs = image.relocs()
-    for name, r in json.loads((PACKET / 'obligations.json').read_text()).items():
+    for name, r in json.loads((PACKET / 'obligations.json').read_text(encoding="utf-8")).items():
         offsets.append((image.off(int(r['end'], 16) - 1), 'instruction ' + name))
     offsets += [(relocs[s][2] + 16, 'relative ' + hex(s)) for s in SLOTS]
     offsets += [(image.off(a), 'literal ' + name) for name, (a, _) in LITERALS.items()]
@@ -297,9 +297,9 @@ def main():
     for name, value in outputs.items():
         text = encoded(value)
         if args.write:
-            (PACKET / name).write_text(text)
+            (PACKET / name).write_text(text, encoding="utf-8")
         else:
-            require((PACKET / name).read_text() == text, 'regeneration mismatch: ' + name)
+            require((PACKET / name).read_text(encoding="utf-8") == text, 'regeneration mismatch: ' + name)
     print(f"PASS: {len(result['bodies'])} complete FDEs / {result['measured_bytes']} bytes")
     if args.controls:
         print(f"PASS: {len(outputs['controls.json']['rejected'])} deep corruption controls")
