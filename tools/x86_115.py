@@ -459,6 +459,29 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_map == 2 and evex_pp == 1 and not evex_ll
+                and evex_op in (0x4C, 0x4D, 0x4E, 0x4F)
+                and (evex_op in (0x4D, 0x4F) or not evex_v)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            name = {(0x4C, 0): "vrcp14ps", (0x4C, 1): "vrcp14pd",
+                    (0x4D, 0): "vrcp14ss", (0x4D, 1): "vrcp14sd",
+                    (0x4E, 0): "vrsqrt14ps", (0x4E, 1): "vrsqrt14pd",
+                    (0x4F, 0): "vrsqrt14ss",
+                    (0x4F, 1): "vrsqrt14sd"}[(evex_op, evex_w)]
+            return finish(name, ("x", reg), rm, 16, cc=evex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1545,43 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("vrcp14ps", "vrcp14pd", "vrcp14ss", "vrcp14sd",
+                    "vrsqrt14ps", "vrsqrt14pd", "vrsqrt14ss", "vrsqrt14sd"):
+            double = op.endswith(("pd", "sd"))
+            size = 8 if double else 4
+            scalar = op.endswith(("ss", "sd"))
+            source = self.vector(row.b)
+            result = self.xmm[row.cc] if scalar else 0
+            for lane in range(1 if scalar else 16 // size):
+                raw = (source >> (8 * size * lane)) & MASK[size]
+                if double:
+                    value = struct.unpack("<d", struct.pack("<Q", raw))[0]
+                else:
+                    value = struct.unpack("<f", struct.pack("<I", raw))[0]
+                if op.startswith("vrsqrt14"):
+                    if math.isnan(value) or value < 0:
+                        out = float("nan")
+                    elif value == 0:
+                        out = math.copysign(float("inf"), value)
+                    elif math.isinf(value):
+                        out = 0.0
+                    else:
+                        out = 1.0 / math.sqrt(value)
+                elif math.isnan(value):
+                    out = float("nan")
+                elif value == 0:
+                    out = math.copysign(float("inf"), value)
+                elif math.isinf(value):
+                    out = math.copysign(0.0, value)
+                else:
+                    out = 1.0 / value
+                if double:
+                    bits = struct.unpack("<Q", struct.pack("<d", out))[0]
+                else:
+                    bits = struct.unpack("<I", struct.pack("<f", out))[0]
+                result = (result & ~(MASK[size] << (8 * size * lane))
+                          | bits << (8 * size * lane))
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
