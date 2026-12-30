@@ -19,10 +19,10 @@ target = Path("artifacts/node/115/hl-node")
 crate = Path("src/node115-vault-redistribution")
 digest = hashlib.sha256(target.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("RE-001 #3925 part-vaults-04 Linux AMD64 #115", digest)
-print(sys.version.split()[0], "capstone", cs.__version__, "pyelftools", elftools.__version__)
+print("RE-001 #3925 part-vaults-04 Linux AMD64 #115", digest, flush=True)
+print(sys.version.split()[0], "capstone", cs.__version__, "pyelftools", elftools.__version__, flush=True)
 for cmd in (["readelf", "--version"], ["rustc", "+1.95.0", "-V"]):
-    print(sp.check_output(cmd, text=True).splitlines()[0])
+    print(sp.check_output(cmd, text=True).splitlines()[0], flush=True)
 
 ranges = [(0x44ad9e0, 0x44ae31f), (0x44ae810, 0x44af2e1)]
 with sp.Popen(["readelf", "-wf", target], stdout=sp.PIPE, text=True) as proc:
@@ -30,7 +30,7 @@ with sp.Popen(["readelf", "-wf", target], stdout=sp.PIPE, text=True) as proc:
              any(f"pc={a:016x}..{b:016x}" in line for a, b in ranges)]
     assert proc.wait() == 0
 assert len(found) == 2
-print(*found, sep="\n")
+print(*found, sep="\n", flush=True)
 
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
@@ -56,7 +56,7 @@ def decode(raw, bounds):
 
 
 def show(i):
-    print(f"{i.address:x} {i.bytes.hex():20} {i.mnemonic} {i.op_str}")
+    print(f"{i.address:x} {i.bytes.hex():20} {i.mnemonic} {i.op_str}", flush=True)
 
 
 caller = decode(bodies[1], ranges[1])
@@ -69,7 +69,7 @@ for i in body.values():
     if i.group(cs.CS_GRP_JUMP):
         assert i.operands[0].type == cs.CS_OP_IMM and i.operands[0].imm in body
         edges += 1
-print("callee bytes", len(bodies[0]), "instructions", len(body), "internal jumps", edges)
+print("callee bytes", len(bodies[0]), "instructions", len(body), "internal jumps", edges, flush=True)
 
 # Exact decoded dataflow from flat dispatch to the common numerator guard.
 def check_walk(ins):
@@ -129,7 +129,7 @@ for addr, replacement in [(0x44adf96, 0x46), (0x44adfb6, 4), (0x44adfd5, 20)]:
         check_walk(mutated)
     except AssertionError as error:
         assert str(error) == "walk mismatch"
-        print("rejected", hex(addr), hex(replacement))
+        print("rejected", hex(addr), hex(replacement), flush=True)
     else:
         raise AssertionError("accepted damaged walk")
 
@@ -179,5 +179,5 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
 assert len(actual) == len(expected)
 for pos in range(0, len(actual), 28):
     assert actual[pos:pos+28] == expected[pos:pos+28], pos
-print("cases", cases, "crossing end", wraps, "ordered writes", len(actual)//28)
-print("Rust and static reference agree", hashlib.sha256(actual).hexdigest())
+print("cases", cases, "crossing end", wraps, "ordered writes", len(actual)//28, flush=True)
+print("Rust and static reference agree", hashlib.sha256(actual).hexdigest(), flush=True)
