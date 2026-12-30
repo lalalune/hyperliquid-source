@@ -22,7 +22,7 @@ c.FIELDS[SEARCH] = [(off, 4, "7compare17", CMP) for off in (67, 202, 238, 347, 3
 def compile_search(d, text):
     src = d/"search.rs"
     out = d/"search.o"
-    src.write_text(text)
+    src.write_text(text, encoding="utf-8")
     subprocess.run(["rustc", "+1.95.0", "--edition=2024", "--crate-type=lib", "--emit=obj",
                     "-Copt-level=3", "-Ccodegen-units=1", "-Coverflow-checks=yes",
                     src.name, "-o", out.name], cwd=d, check=True)
@@ -88,7 +88,7 @@ def main():
     print("node115", c.TARGET)
     rows = {r["start"]: r for r in c.eh_frame_records(im.blob)[1]}
     refs = links(im, rows)
-    text = (HERE/"search.rs").read_text()
+    text = (HERE/"search.rs").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         d = Path(tmp)
         func = compile_search(d, text)
