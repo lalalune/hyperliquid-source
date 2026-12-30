@@ -60,7 +60,7 @@ def xrefs(t):
         for pc, dest in sites.items():
             i = ins[pc]
             assert i.bytes[0] == 0xe8 and resolve(pc, i.bytes, 1) == dest
-            print(hex(parent), hex(pc), i.bytes.hex(), i.mnemonic, i.op_str)
+            print(hex(parent), hex(pc), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
         if parent == 0x2b41b70:
             assert ins[0x2b42621].op_str == 'qword ptr [rbx + 0x3f0], rax'
             assert ins[0x2b42697].op_str == 'qword ptr [rax + 0x20]'
@@ -94,8 +94,8 @@ def jump_table(t, o, fn, sec, va, base):
         assert kind == 2 and s['st_shndx'] == fn[3] and s['st_value'] == 0
         dest = va + add - off
         assert dest in starts and dest == base + struct.unpack_from('<i', raw, off)[0]
-        print(hex(base+off), 'PC32', add, hex(dest))
-    print('table', hex(base), raw.hex())
+        print(hex(base+off), 'PC32', add, hex(dest), flush=True)
+    print('table', hex(base), raw.hex(), flush=True)
 
 
 def controls(va, code, body, rows):
@@ -116,7 +116,7 @@ def controls(va, code, body, rows):
         altered = code[:i] + struct.pack('<i', other-va-i-4) + code[i+4:]
         assert c.byte_progress.compare(body, altered, rows)['relocation_qualified']
         assert not matches(altered)
-    print('rejected', len(body), 'bit flips,', len(rows), 'redirects, shift and both extent errors')
+    print('rejected', len(body), 'bit flips,', len(rows), 'redirects, shift and both extent errors', flush=True)
 
 
 def compare(t, cies, frames, directory):
@@ -153,7 +153,7 @@ def compare(t, cies, frames, directory):
                     else:
                         assert kind == 4 and LEAVES[dst] in label and (dst == RESUME or dst in t.fde)
                     row['symbol'] = label
-                    print(hex(va), off, kind, add, hex(dst), hex(t.rel.get(dst, 0)), label)
+                    print(hex(va), off, kind, add, hex(dst), hex(t.rel.get(dst, 0)), label, flush=True)
             entry = dict(start=va, end=frame['end'], mode=mode, body_sha256=digest(body),
                          target_body_sha256=digest(code), fde=frame['fde'], cie=frame['cie'], **stats)
             if va not in (ERROR, SMALL):
@@ -161,7 +161,7 @@ def compare(t, cies, frames, directory):
                 entry.update(lsda=frame['lsda'], exception_table=unwind(t, frame, o, fn))
             print(mode, hex(va), hex(frame['fde']), hex(entry.get('lsda', 0)),
                   len(entry.get('exception_table', ''))//2, 'LSDA', len(body),
-                  stats['raw_equal_bytes'], 'raw', len(rows), 'fields', digest(body))
+                  stats['raw_equal_bytes'], 'raw', len(rows), 'fields', digest(body), flush=True)
             if va not in NEW:
                 helpers.append(entry)
                 continue
@@ -180,15 +180,15 @@ def compare(t, cies, frames, directory):
     diff = c.byte_progress.compare(bad[1], t.read(ENTRY, 513), c.rows_for(bad))
     assert diff['non_relocation_difference_offsets'] == [
         8, 112, 116, 247, 252, 256, 260, 286, 290, 314, 369, 374, 417, 439, 443, 469, 473, 497]
-    print('u8 mode', digest(bad[1]), diff['non_relocation_difference_offsets'])
+    print('u8 mode', digest(bad[1]), diff['non_relocation_difference_offsets'], flush=True)
     small = shifted[SETUP][1][1]
     short = select(directory/'omit_option', [WAIT])[WAIT][1][1]
     assert len(small) == 174 and len(short) == 278
-    print('u16 vector', len(small), digest(small), 'omit Option root', len(short), digest(short))
+    print('u16 vector', len(small), digest(small), 'omit Option root', len(short), digest(short), flush=True)
     total = sum(w['end']-w['start'] for w in windows)
     raw = sum(w['raw_equal_bytes'] for w in windows)
     fields = sum(len(w['relocations']) for w in windows)
-    print(len(windows), 'FDEs', total, 'bytes', raw, 'raw', total-4*fields, 'stable', fields, 'fields')
+    print(len(windows), 'FDEs', total, 'bytes', raw, 'raw', total-4*fields, 'stable', fields, 'fields', flush=True)
     doc = dict(target_sha256=c.SHA, windows_total=len(windows), bytes_total=total,
                raw_equal_bytes=raw, windows=windows, uncredited_helpers=helpers)
     return bytes(pool), json.dumps(doc, indent=2).encode()+b'\n'
@@ -201,7 +201,7 @@ def main():
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t = c.Target()
-    print(c.SHA)
+    print(c.SHA, flush=True)
     xrefs(t)
     cies, fs = eh_frame_records(t.raw)
     frames = {f['start']: f for f in fs}
@@ -211,7 +211,7 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
 
 
 if __name__ == '__main__':
