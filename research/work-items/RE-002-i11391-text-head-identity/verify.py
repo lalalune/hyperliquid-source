@@ -67,6 +67,7 @@ def main():
         pass
     else:
         raise SystemExit("FAILED: corrupted window end was accepted")
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
         require(sha256((HERE / name).read_bytes()).hexdigest() == digest, f"manifest {name}")
