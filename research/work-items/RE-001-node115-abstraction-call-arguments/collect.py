@@ -140,5 +140,5 @@ def extract(binary=BINARY, objdump=None):
 if __name__ == '__main__':
     out = extract(objdump=os.environ.get('OBJDUMP', 'objdump'))
     target = Path(__file__).resolve().parent / 'records.json'
-    target.write_text(json.dumps(out, indent=2) + '\n')
+    target.write_text(json.dumps(out, indent=2) + '\n', encoding="utf-8")
     print(f"verified calls={len(out['calls'])} visitors={len({row['visitor_entry'] for row in out['calls']})}")
