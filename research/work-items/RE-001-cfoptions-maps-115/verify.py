@@ -78,7 +78,7 @@ failures = []
 
 
 def check(ok, label):
-    print(("  ok  " if ok else " FAIL ") + label)
+    print(("  ok  " if ok else " FAIL ") + label, flush=True)
     if not ok:
         failures.append(label)
 
@@ -116,7 +116,7 @@ def text_file_offset():
 
 
 def main():
-    print("== 1. artifact digest ==")
+    print("== 1. artifact digest ==", flush=True)
     prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
     entry = next((f for f in prov["files"]
                   if f["path"] == "artifacts/node/115/hl-node"), None)
@@ -125,7 +125,7 @@ def main():
     check(digest == ARTIFACT_SHA256, "provenance digest matches packet")
     check(sha256(BIN) == ARTIFACT_SHA256, "binary file matches digest")
 
-    print("== 2. MANIFEST.sha256 ==")
+    print("== 2. MANIFEST.sha256 ==", flush=True)
     manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
     ok = True
     seen = set()
@@ -137,14 +137,14 @@ def main():
         seen.add(name)
         if not path.exists() or sha256(path) != digest:
             ok = False
-            print(f"  mismatch: {name}")
+            print(f"  mismatch: {name}", flush=True)
     check(ok, "every manifest hash matches")
     packet_files = {p.name for p in HERE.iterdir()
                     if p.is_file() and p.name != "MANIFEST.sha256"}
     check(seen == packet_files,
           f"manifest lists every packet file ({len(seen)} files)")
 
-    print("== 3. excerpt regeneration ==")
+    print("== 3. excerpt regeneration ==", flush=True)
     before = {p.name: p.read_bytes()
               for p in HERE.glob("*.objdump.txt")}
     export_excerpts.main()
@@ -154,7 +154,7 @@ def main():
     check(len(after) == len(export_excerpts.EXCERPTS),
           f"{len(after)} excerpts present")
 
-    print("== 4. census / records reproduction ==")
+    print("== 4. census / records reproduction ==", flush=True)
     tsvs = ["blocks.tsv", "ranges.tsv", "helpers.tsv", "atexit.tsv",
             "specials.tsv", "sections.tsv"]
     before = {n: (HERE / n).read_bytes() for n in tsvs}
@@ -168,7 +168,7 @@ def main():
              (HERE / "entries.tsv").read_bytes()}
     check(before == after, "records.json / entries.tsv reproduce")
 
-    print("== 5. three seeded random gate spots ==")
+    print("== 5. three seeded random gate spots ==", flush=True)
     data = BIN.read_bytes()
     delta = text_file_offset()
     dump = (HERE / "static-initializer-6089b50.objdump.txt").read_text()
@@ -198,7 +198,7 @@ def main():
               and committed.group(3) == m.group(3),
               f"gate spot {addr:#x} matches committed excerpt")
 
-    print("== 6. FDE ranges ==")
+    print("== 6. FDE ranges ==", flush=True)
     frames = (HERE / "frames.txt").read_text()
     out = subprocess.run(
         ["readelf", "--debug-dump=frames-interp", str(BIN)],
@@ -210,10 +210,10 @@ def main():
                            frames):
         if (int(a, 16), int(b, 16)) not in fdes:
             ok = False
-            print(f"  not an FDE: 0x{a}..0x{b}")
+            print(f"  not an FDE: 0x{a}..0x{b}", flush=True)
     check(ok, "every frames.txt range is a real FDE")
 
-    print("== 7. cited instructions ==")
+    print("== 7. cited instructions ==", flush=True)
     for addr, text in CITED:
         start = int(addr, 16)
         fresh = objdump(f"{start:#x}", f"{start + 16:#x}")
@@ -221,40 +221,40 @@ def main():
         check(m is not None and text in m.group(3),
               f"{addr}: {text}")
 
-    print("== 8. model constants vs records.json ==")
+    print("== 8. model constants vs records.json ==", flush=True)
     records = json.loads((HERE / "records.json").read_text())
     ok = True
     for e in records["entries"]:
         entry = model.ENTRIES.get((e["map"], e["name"]))
         if entry is None:
             ok = False
-            print(f"  missing in model: {e['map']}/{e['name']}")
+            print(f"  missing in model: {e['map']}/{e['name']}", flush=True)
             continue
         for key in ("offset", "type", "verification", "flags"):
             if entry[key] != e[key]:
                 ok = False
                 print(f"  mismatch {e['map']}/{e['name']}.{key}: "
-                      f"model {entry[key]} != records {e[key]}")
+                      f"model {entry[key]} != records {e[key]}", flush=True)
     check(ok, "model ENTRIES match records.json")
     check(model.MAPS == {m["name"]: m["global"]
                          for m in records["maps"]},
           "model MAPS match records.json")
 
-    print("== 9. model tests ==")
+    print("== 9. model tests ==", flush=True)
     r = subprocess.run(
         [sys.executable, "-m", "pytest",
          "tests/test_cfoptions_maps_115.py", "-q"],
         cwd=ROOT, capture_output=True, text=True)
-    print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "")
+    print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "", flush=True)
     check(r.returncode == 0, "model tests pass")
 
-    print()
+    print(flush=True)
     if failures:
-        print(f"FAILED: {len(failures)} check(s)")
+        print(f"FAILED: {len(failures)} check(s)", flush=True)
         for f in failures:
-            print(f" - {f}")
+            print(f" - {f}", flush=True)
         return 1
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
