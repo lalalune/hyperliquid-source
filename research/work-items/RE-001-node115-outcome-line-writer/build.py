@@ -53,25 +53,25 @@ def dependencies(out, project):
 
 def edit(project):
     B.specialize(project)
-    text = lambda name: (HERE / name).read_text()
+    text = lambda name: (HERE / name).read_text(encoding="utf-8")
     js = project / 'vendor/serde_json-1.0.154/src/tagged.rs'
-    s = tools.replace_once(js.read_text(), 'macro_rules! tagged_method {\n    () => {\n', 'macro_rules! tagged_method {\n    () => {\n' + text('quad.rs'))
+    s = tools.replace_once(js.read_text(encoding="utf-8"), 'macro_rules! tagged_method {\n    () => {\n', 'macro_rules! tagged_method {\n    () => {\n' + text('quad.rs'))
     s = tools.replace_once(s, 'impl<W: io::Write, F: Formatter> Serializer<W, F> {\n', 'impl<W: io::Write, F: Formatter> Serializer<W, F> {\n' + text('label.rs'))
-    js.write_text(s)
+    js.write_text(s, encoding="utf-8")
     core = project / 'vendor/serde_core-1.0.229/src/ser/mod.rs'
-    trait = (BASE / 'trait.rs').read_text()
-    core.write_text(tools.replace_once(core.read_text(), trait, trait + """
+    trait = (BASE / 'trait.rs').read_text(encoding="utf-8")
+    core.write_text(tools.replace_once(core.read_text(encoding="utf-8"), trait, trait + """
 /// Four fields.
 #[inline]
 fn quad<K: Serialize, A: Serialize, B: Serialize>(self, fields: &(&str, K, A, B)) -> Result<Self::Ok, Self::Error> { fields.serialize(self) }
-"""))
+"""), encoding="utf-8")
     records = project / 'base/src/records.rs'
-    s = tools.replace_once(records.read_text(), '    pub fn text(&mut self', """    /// 0x14c38a0. Appends LF to an owned line.
+    s = tools.replace_once(records.read_text(encoding="utf-8"), '    pub fn text(&mut self', """    /// 0x14c38a0. Appends LF to an owned line.
     #[inline(never)]
     pub fn owned(&mut self, now: NaiveDateTime, mut text: String) { text.push('\\n'); self.line(now, text.as_bytes()); }
 
     pub fn text(&mut self""")
-    records.write_text(s + text('writer.rs'))
+    records.write_text(s + text('writer.rs'), encoding="utf-8")
 
 
 def link(source, args, dest, flags, capture=False):
@@ -85,7 +85,7 @@ def link(source, args, dest, flags, capture=False):
 
 def build(out):
     subprocess.run, tools.deps = run, dependencies
-    row = (HERE / 'row.rs').read_text()
+    row = (HERE / 'row.rs').read_text(encoding="utf-8")
     B.model = lambda: real_model().replace('pub fn retain() {', row + '\npub fn retain() {\n    black_box(outcome_at as *const ());')
     try:
         project = B.q.stream.prepare(out)
@@ -98,7 +98,7 @@ def build(out):
         if len(chosen) != 5:
             raise SystemExit(f'FAILED: expected 5 decisions, got {len(chosen)}')
         log = source / 'decisions.log'
-        log.write_text('\n'.join(chosen) + '\n')
+        log.write_text('\n'.join(chosen) + '\n', encoding="utf-8")
         plain = link(source, args, source / 'default', [])
         return link(source, args, source / 'live', [f'-Cllvm-args=-cgscc-inline-replay={log}']), plain
     finally:
