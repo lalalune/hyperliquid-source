@@ -17,6 +17,15 @@ LEAVES = dict(address=0x298ac30, blob_values=0x21fde40, newtype=0x226c670,
               kind=0x26e5610, value=0x29fe6a0, big=0x2968180, auth_values=0x2258060)
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def extract(obj, name):
     symbols = obj.get_section_by_name('.symtab')
     func, = (s for s in symbols.iter_symbols() if s['st_info']['type'] == 'STT_FUNC'
@@ -125,7 +134,7 @@ def main():
             print('rejected', new, reason)
         else:
             raise ValueError('control passed')
-    check(report == json.loads((HERE / 'records.json').read_text()), 'records changed')
+    check(report == json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_214_2134), 'records changed')
     check(bodies == (HERE / 'bodies.bin').read_bytes(), 'object bytes changed')
     print('rebuild matches records and unmodified object bodies')
 
