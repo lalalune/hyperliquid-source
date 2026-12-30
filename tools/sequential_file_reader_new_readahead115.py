@@ -310,6 +310,15 @@ CALLERS = [
 ]
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def roundup(x, y):
     """Upstream Roundup (util/aligned_buffer.h:62):
     ((x + y - 1) / y) * y, computed by the binary as
@@ -649,8 +658,8 @@ def verify_cases():
             rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
     mismatches = 0
     for row in rows:
-        inputs = json.loads(row["inputs_json"])
-        expected = json.loads(row["expected_json"])
+        inputs = json.loads(row["inputs_json"], object_pairs_hook=_strict_object_pairs_216_2234)
+        expected = json.loads(row["expected_json"], object_pairs_hook=_strict_object_pairs_216_2234)
         got = run_case(inputs)
         if got != expected:
             mismatches += 1
