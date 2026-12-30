@@ -503,9 +503,9 @@ class Machine:
                 raise Fault(f'unaligned {op} m128 at {ins.va:#x}')
             o = self.xget(ins.b, nxt)
             if op == 'pcmpeqb':
-                self.x[ins.a] = bytes(0xff if p == q else 0 for p, q in zip(self.x[ins.a], o))
+                self.x[ins.a] = bytes(0xff if p == q else 0 for p, q in zip(self.x[ins.a], o, strict=True))
             else:
-                self.x[ins.a] = bytes(p & q for p, q in zip(self.x[ins.a], o))
+                self.x[ins.a] = bytes(p & q for p, q in zip(self.x[ins.a], o, strict=True))
         elif op == 'pmovmskb':
             v = self.x[ins.b[1]]
             self.r[ins.a] = sum(1 << i for i, c in enumerate(v) if c & 0x80)
