@@ -131,7 +131,7 @@ def main():
     assert size == 667
     print("without force-import-all", size)
     for mode in ("first", "repeat"):
-        lines = (arc.OUT / mode / "diagnostics.log").read_text().splitlines()
+        lines = (arc.OUT / mode / "diagnostics.log").read_text(encoding="utf-8").splitlines()
         print(mode, "compiler diagnostics", len(lines), "sample", sorted(set(lines))[:2])
     a, rec = compare(src, repeat, target)
     binary, ev = HERE / "body.bin", HERE / "windows.json"
