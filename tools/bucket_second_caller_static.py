@@ -411,6 +411,13 @@ def direct_refs(data, target):
     hits = []
     for m in re.finditer(rb'[\xe8\xe9]', blob):
         i = m.start()
+        # A rel32 call/jump is five bytes: an E8/E9 in the
+        # last four bytes of .text has no complete encoding,
+        # but the short slice still decoded as a small rel
+        # and the census reported a call site that cannot
+        # exist (rip_relative_refs already guards its tail).
+        if i + 5 > len(blob):
+            continue
         rel = int.from_bytes(blob[i + 1:i + 5], 'little',
                              signed=True)
         if base_va + i + 5 + rel == target:
