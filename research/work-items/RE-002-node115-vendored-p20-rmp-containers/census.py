@@ -215,19 +215,19 @@ def windows(doc):
 def register(doc):
     """Write the shard and pin the evidence; refuse any overlap with a window of another packet."""
     path = ROOT / "research/byte-windows.json"
-    index = json.loads(path.read_text())
+    index = json.loads(path.read_text(encoding="utf-8"))
     others = sorted((w["start"], w["end"], w["id"]) for w in load_registry(ROOT)["windows"]
                     if w["target"] == "node115" and not w["id"].startswith(PREFIX))
     rows = [{k: v for k, v in w.items() if v is not None} for w in windows(doc)]
     for w in rows:
         i = bisect_left(others, (w["end"],))
         require(not i or others[i - 1][1] <= w["start"], "overlap " + w["id"])
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n", encoding="utf-8")
     if SHARD not in index["shards"]:
         index["shards"] = sorted(index["shards"] + [SHARD])
     for name in ("bodies.bin", "census.json"):
         index["evidence_sha256"][f"{REL}/{name}"] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     print("registered", len(rows), "windows in", SHARD)
 
 
@@ -238,7 +238,7 @@ def main(argv):
         require(all(r == results[0] for r in results), "builds differ")
         blob, doc = results[0]
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
         print(len(results), "identical builds;", "excluded", doc["excluded"])
     doc = json.loads((HERE / "census.json").read_bytes())
     print("verified", json.dumps(verify(doc, (HERE / "bodies.bin").read_bytes())))
