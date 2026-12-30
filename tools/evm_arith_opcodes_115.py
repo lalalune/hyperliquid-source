@@ -115,6 +115,38 @@ base.decode = decode
 
 
 class XMachine(base.TraceMachine):
+    def reset(self):
+        super().reset()
+        self.af = False
+
+    def flags_add(self, a, b, size):
+        res = super().flags_add(a, b, size)
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
+        return res
+
+    def flags_adc(self, a, b, size):
+        if self.cf is None:
+            self.af = None
+            return super().flags_adc(a, b, size)
+        cin = 1 if self.cf else 0
+        res = super().flags_adc(a, b, size)
+        self.af = (a & 0xF) + (b & 0xF) + cin > 0xF
+        return res
+
+    def flags_sbb(self, a, b, size):
+        if self.cf is None:
+            self.af = None
+            return super().flags_sbb(a, b, size)
+        cin = 1 if self.cf else 0
+        res = super().flags_sbb(a, b, size)
+        self.af = (a & 0xF) < (b & 0xF) + cin
+        return res
+
+    def flags_sub(self, a, b, size):
+        res = super().flags_sub(a, b, size)
+        self.af = (a & 0xF) < (b & 0xF)
+        return res
+
     def flags_logic(self, res, size):
         res = super().flags_logic(res, size)
         self.of = False
@@ -220,6 +252,8 @@ class XMachine(base.TraceMachine):
                 res = ((a >> count) | (c << (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                # AF is undefined after SHLD/SHRD (Intel SDM).
+                self.af = None
                 self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
                 self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
@@ -262,7 +296,18 @@ class XMachine(base.TraceMachine):
         else:
             handled = False
         if not handled:
-            return super().step(va)
+            # AF is undefined after SHL/SHR/SAR/ROL/ROR/RCL/RCR
+            # (Intel SDM); the base evaluator updates the other
+            # flags without touching AF, so poison it here on a
+            # nonzero count (a zero count leaves flags untouched).
+            poison = False
+            if op in (0xc0, 0xc1, 0xd0, 0xd1, 0xd2, 0xd3) and f["reg"] & 7 in (0, 1, 2, 3, 4, 5, 7):
+                raw = f["imm"] if op in (0xc0, 0xc1) else 1 if op in (0xd0, 0xd1) else self.regs[1] & 0xFF
+                poison = bool(raw & (63 if size == 64 else 31))
+            nxt = super().step(va)
+            if poison:
+                self.af = None
+            return nxt
         self.seen.add(va)
         return nxt
 
