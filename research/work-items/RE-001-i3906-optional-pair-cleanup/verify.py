@@ -172,7 +172,7 @@ for kind, alt in [("cow", build(buffer="std::borrow::Cow<'static, str>")),
     diff = compare(candidate, data(s), fields)["non_relocation_difference_offsets"]
     check((not diff) == (kind == "cow"), kind)
     controls.append(dict(kind=kind, symbol=other, sha256=sha(candidate), differences=diff))
-    print(kind, len(candidate), diff)
+    print(kind, len(candidate), diff, flush=True)
 
 lsdas = {int(r["start_va"], 16): int(r["lsda_va"], 16)
          for r in csv.DictReader(fde.decode().splitlines(), delimiter="\t") if r["lsda_va"]}
@@ -192,11 +192,11 @@ for caller in (0x22d02d0, 0x22d3e70, 0x22d4840, 0x22d5210, 0x22d6660):
         check(ops[site].mnemonic == "call" and ops[site].operands[0].imm == s, site)
         paths.append(dict(range=[start, start+length], landing=caller+pad, call=caller+site))
     parents.append(dict(start=caller, lsda=lsdas[caller], paths=paths))
-    print(hex(caller), hex(lsdas[caller]), [hex(p["call"]) for p in paths])
+    print(hex(caller), hex(lsdas[caller]), [hex(p["call"]) for p in paths], flush=True)
 register(s, name, "optional pair", [slot, slot], dict(parents=parents, controls=controls))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
