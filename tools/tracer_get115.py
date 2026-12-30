@@ -268,8 +268,12 @@ def set_payload_map(payload_map, payload_type):
         raise ValueError(
             "set_payload_map requires exact int payload_map "
             "and payload_type")
-    new = (payload_map & 0xFFFFFFFFFFFFFFFF) | (1 << (payload_type & 63))
-    return new & 0xFFFFFFFFFFFFFFFF, new != payload_map
+    masked = payload_map & 0xFFFFFFFFFFFFFFFF
+    new = masked | (1 << (payload_type & 63))
+    # bts setne reads the stored qword bit: comparing against
+    # the unmasked spelling reported changed=True for a bit
+    # that was already set above bit 63's wrap.
+    return new, new != masked
 
 
 def encode_varint32(value):
