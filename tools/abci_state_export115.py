@@ -1018,12 +1018,12 @@ def main():
     args = parser.parse_args()
     historical = check_historical(args.old_elf.read_bytes()) if args.old_elf is not None else None
     result = generate(TARGET.read_bytes(), args.out)
-    print(json.dumps({'current': result, 'historical': historical}, sort_keys=True))
+    print(json.dumps({'current': result, 'historical': historical}, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as error:
-        print('abci_state_export115: ' + str(error), file=sys.stderr)
+        print('abci_state_export115: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
