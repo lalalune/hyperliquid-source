@@ -29,7 +29,7 @@ LIMIT = '-Cllvm-args=-import-instr-limit=125'
 
 
 def source():
-    text = (a.BASE/'probe.rs').read_text()
+    text = (a.BASE/'probe.rs').read_text(encoding="utf-8")
     need(text.count('type K = Payload;') == text.count('Record<Payload, Digest') == 1, 'probe')
     return (text.replace('../../../src/', str(ROOT/'src')+'/')
             .replace('type K = Payload;', 'type K = Digest;')
@@ -38,10 +38,10 @@ def source():
 
 def inner(path, units, payload=False):
     path.mkdir(parents=True)
-    text = source().split('fn main()')[0] + (BASE/'entries.rs').read_text()
+    text = source().split('fn main()')[0] + (BASE/'entries.rs').read_text(encoding="utf-8")
     if payload:
         text = text.replace('type K = Digest;', 'type K = Payload;', 1)
-    (path/'p.rs').write_text(text)
+    (path/'p.rs').write_text(text, encoding="utf-8")
     subprocess.run(['rustc', '+1.95.0', *rows.FLAGS, LIMIT, '--cfg', 'cleanup',
                     f'-Ccodegen-units={units}', '--out-dir', path, path/'p.rs'], check=True)
     objects = [rows.insert.Object(p) for p in sorted(path.glob('*.o'))]
@@ -56,7 +56,7 @@ def inner(path, units, payload=False):
 
 def outer(t, path):
     path.mkdir(parents=True)
-    (path/'probe.rs').write_text(source())
+    (path/'probe.rs').write_text(source(), encoding="utf-8")
     previous = c.HERE
     try:
         c.HERE = path
