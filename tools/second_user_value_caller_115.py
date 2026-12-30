@@ -422,7 +422,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print(f"pins={result['pins']} path=user_states.user_to_state "
-          f"keys={result['keys']['0x4458570']}")
+          f"keys={result['keys']['0x4458570']}", flush=True)
     return 0
 
 
