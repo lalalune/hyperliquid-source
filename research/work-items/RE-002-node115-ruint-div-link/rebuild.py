@@ -22,7 +22,7 @@ LOCK = "74c354eabec4230badf8670b5061be535d743226bd6f2a8b2d5b38a164413e15"
 
 def check(lock):
     require(digest(lock.read_bytes())==LOCK,"scratch lock")
-    package, = [p for p in tomllib.loads(lock.read_text())["package"] if p["name"]=="ruint"]
+    package, = [p for p in tomllib.loads(lock.read_text(encoding="utf-8"))["package"] if p["name"]=="ruint"]
     require(package["version"]=="1.20.0" and package["checksum"]==CRATE,"ruint version")
     require(digest((PACKET/"ruint-1.20.0.crate").read_bytes())==CRATE,"published crate")
     return dict(scratch=LOCK,original=digest((PACKET.parent/A["LOCK"]).read_bytes()),ruint=CRATE)
