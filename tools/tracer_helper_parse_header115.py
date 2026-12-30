@@ -496,10 +496,10 @@ def write_cases(path):
 def _demo():
     payload = (MAGIC + b"\tTrace Version: 1.2.3\t"
                b"RocksDB Version: 8.1.1")
-    print("payload:", payload)
-    print("fields:", split_payload(payload))
+    print("payload:", payload, flush=True)
+    print("fields:", split_payload(payload), flush=True)
     status, tv, rv = parse_trace_header(payload)
-    print("status:", status, "trace_version:", tv, "rocksdb_version:", rv)
+    print("status:", status, "trace_version:", tv, "rocksdb_version:", rv, flush=True)
 
 
 def main(argv=None):
@@ -509,7 +509,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.write_cases:
         n = write_cases(args.write_cases)
-        print(f"wrote {n} cases to {args.write_cases}")
+        print(f"wrote {n} cases to {args.write_cases}", flush=True)
         return 0
     if args.demo:
         _demo()
