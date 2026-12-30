@@ -33,7 +33,7 @@ def same_data(T, O, shn, off, va, depth=0):
                 out.append(dict(pointer_to=nm))
             else:
                 src = O.data(sh2)[val + rel[i][3]:][:300]
-                tgt = T.at(dst, 300) if isinstance(dst, int) else b""
+                tgt = T.at(dst, 300) if (isinstance(dst, int) and not isinstance(dst, bool)) else b""
                 ps, pt = PATH.match(src), PATH.match(tgt)
                 if ps and pt:
                     a, b = ps.group(), pt.group()
@@ -53,7 +53,7 @@ def same_data(T, O, shn, off, va, depth=0):
                     # crashed the whole audit with TypeError/RecursionError
                     # instead of the per-window OPERAND MISMATCH the caller
                     # records for AssertionError.
-                    if not isinstance(dst, int) or depth >= 4:
+                    if not (isinstance(dst, int) and not isinstance(dst, bool)) or depth >= 4:
                         raise AssertionError(
                             "operand target at %#x is not a relocated #115 "
                             "address within depth 4: %r" % (va + i - off, dst))
