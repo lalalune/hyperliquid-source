@@ -17,6 +17,8 @@ class Data(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'compiled.bin', 'data.py', 'harness/stream-connect/Cargo.lock', 'harness/stream-connect/Cargo.toml', 'harness/tcp-reports/Cargo.lock', 'harness/tcp-reports/Cargo.toml', 'offline.log', 'records.json', 'verify.py'])
 
     def test_lock_files_name_no_registry(self):
         for lock in PACKET.rglob('Cargo.lock'):
