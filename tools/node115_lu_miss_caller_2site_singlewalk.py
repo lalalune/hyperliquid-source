@@ -1260,12 +1260,16 @@ def main():
     dyn_total = plt_total = rel_count = 0
     for nm, s in secmap.items():
         if nm == ".rela.dyn":
+            if s[5] % 24:
+                raise ValueError("rela section size %d is not an exact multiple of 24-byte entries" % s[5])
             dyn_total = s[5] // 24
             for j in range(dyn_total):
                 rtype = struct.unpack_from("<Q", node, s[4] + j * 24 + 8)[0] & 0xFFFFFFFF
                 if rtype == 8:
                     rel_count += 1
         if nm == ".rela.plt":
+            if s[5] % 24:
+                raise ValueError("rela section size %d is not an exact multiple of 24-byte entries" % s[5])
             plt_total = s[5] // 24
     check("rela.dyn total 60723", dyn_total == 60723, str(dyn_total))
     check("rela.dyn RELATIVE 59534", rel_count == 59534, str(rel_count))
