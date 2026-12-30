@@ -54,13 +54,13 @@ def obj_functions(b, pattern):
 
 
 def generate():
-    src = PROBE.read_text()
+    src = PROBE.read_text(encoding="utf-8")
     head = src[:src.index('field!(entry0,')]
     tail = src[src.index('pub fn empty_field'):]
     lines = ['field!(entry%d, %d, u64, Field<%d>);' % (s, s, s // 8 - 1) for s in STRIDES]
     text = head.replace('RE-008. Independent ABI probes', 'RE-001 (derived from RE-008 fields.rs). Independent ABI probes')
     (HERE / 'src').mkdir(exist_ok=True)
-    (HERE / 'src/lib.rs').write_text(text + '\n'.join(lines) + '\n\n' + tail)
+    (HERE / 'src/lib.rs').write_text(text + '\n'.join(lines) + '\n\n' + tail, encoding="utf-8")
     print('strides', len(STRIDES))
 
 
@@ -89,7 +89,7 @@ def build():
     rustc = subprocess.run(['rustc', '+1.95.0', '-V'], capture_output=True, text=True).stdout.strip()
     meta = {'rustc': rustc, 'profile': 'release, opt-level 3, overflow-checks, codegen-units 1, --emit=obj, -Crelocation-model=pie; mode optimized adds -Cpasses=default<O3>',
             'bodies': recs}
-    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + '\n')
+    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + '\n', encoding="utf-8")
     print('bodies', len(recs), 'bytes', len(blob))
 
 
@@ -97,7 +97,7 @@ def match(register):
     B = Path(ELF).read_bytes(); assert hashlib.sha256(B).hexdigest() == SHA
     text_va, text_off = 0x1419300, 0x1418300
     def rd(va, n): return B[text_off + va - text_va:text_off + va - text_va + n]
-    reg = json.loads(Path('research/byte-windows.json').read_text())
+    reg = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
     node = [w for w in load_registry('.')['windows'] if w['target'] == 'node115' and not w['id'].startswith(PREFIX)]
     iv = sorted((w['start'], w['end']) for w in node); ivs = [s for s, e in iv]
     def overlaps(s, e):
@@ -106,7 +106,7 @@ def match(register):
     fdes = [(int(r['start_va'], 16), int(r['end_va'], 16)) for r in rows if r['section'] == '.text']
     fde_starts = {s for s, e in fdes}
     blob = (HERE / 'bodies.bin').read_bytes()
-    bodies = json.loads((HERE / 'bodies.json').read_text())['bodies']
+    bodies = json.loads((HERE / 'bodies.json').read_text(encoding="utf-8"))['bodies']
     def dest(va, r):
         P = va + r['offset']; v, = struct.unpack('<i', rd(P, 4)); return P + v - r['addend']
     def free(r): return 'collect' in r['symbol']
@@ -149,7 +149,7 @@ def match(register):
     out = {'schema_version': 1, 'work_item': 'RE-001', 'target': ELF, 'target_sha256': SHA, 'summary': summary,
            'canonical_bindings': sorted(set(allowed.values())), 'registered_reproduced': sorted(reproduced), 'records': records, 'rejected': rejected,
            'captured_binary_executed': False}
-    (HERE / 'windows.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     if register: write_shard(reg, records, blob)
     print(json.dumps(summary, indent=1))
 
@@ -167,11 +167,11 @@ def write_shard(reg, records, blob):
                    'source_kind': 'rustc 1.95.0 compiler object (layout-equivalent harness)',
                    'boundary_basis': 'Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled entry writer of the same length',
                    'evidence': ev, 'relocations': {'path': ev, 'pointer': ['records', i, 'relocations']}})
-    Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':'), ensure_ascii=False) + '\n')
+    Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     if SHARD not in reg['shards']: reg['shards'].append(SHARD)
     reg['evidence_sha256'][ev] = hashlib.sha256((HERE / 'windows.json').read_bytes()).hexdigest()
     reg['evidence_sha256'][str(HERE / 'bodies.bin')] = hashlib.sha256(blob).hexdigest()
-    Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
 
 
 if '--generate' in sys.argv: generate()
