@@ -741,7 +741,7 @@ def main(argv=None):
                    real_kernel_cases=sum(1 for c in cases if c.real_kernel), outcomes=len(kinds),
                    dead_branch_reaches=reach["zero"] + reach["denormal"])
     (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True), flush=True)
     return 0
 
 
