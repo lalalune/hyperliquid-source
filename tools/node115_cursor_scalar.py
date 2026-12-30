@@ -103,9 +103,22 @@ def frame(fde, cie):
 
 
 def direct_target(address, raw):
+    # address is a native 64-bit VA and raw the exact five
+    # instruction bytes: a float/bool address returned a
+    # non-integer target, a bytearray/list raw spelling was
+    # read (or crashed raw in unpack), and a target wrapping
+    # past the address space was returned as-is. Sibling
+    # direct_target helpers already refuse all three.
+    if type(address) is not int or not 0 <= address < 1 << 64:
+        raise ValueError("address must be an exact 64-bit VA")
+    if type(raw) is not bytes:
+        raise ValueError("not a direct rel32 transfer")
     if len(raw) != 5 or raw[0] not in (0xe8, 0xe9):
         raise ValueError("not a direct rel32 transfer")
-    return address + 5 + struct.unpack_from("<i", raw, 1)[0]
+    target = address + 5 + struct.unpack_from("<i", raw, 1)[0]
+    if not 0 <= target < 1 << 64:
+        raise ValueError("target must be an exact 64-bit VA")
+    return target
 
 
 def require_target(address, raw):
