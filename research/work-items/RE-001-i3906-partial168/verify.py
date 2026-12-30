@@ -155,13 +155,13 @@ positions = compare(small, data(s), refs)["non_relocation_difference_offsets"]
 check(positions == [31, 57, 88], positions)
 check(all(body[i] == 168 and small[i] == 152 for i in positions), "strides")
 check(compare(small, data(0x239dc90), refs)["relocation_qualified"], "152-byte sibling")
-print("168 vs 152", positions)
-print("two ranges", hex(parent), "two destructor calls", hex(drop))
+print("168 vs 152", positions, flush=True)
+print("two ranges", hex(parent), "two destructor calls", hex(drop), flush=True)
 register(s, name, "remaining interval", [drop, drop, 0x63f0a50, 0x64df4c0],
          dict(calls=[0x296e128, 0x296e149], stride_offsets=positions))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
