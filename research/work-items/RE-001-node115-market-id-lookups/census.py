@@ -159,7 +159,7 @@ def check():
                             bindings=bindings, relocations=fields, cfa=f["cfa"].hex(), target_cfa=g["cfa"].hex(), cie=f["cie"].hex(),
                             borrowed_length=bad[name]))
         blob += source
-        print(hex(start), name, n, score["raw_equal_bytes"], score["non_relocation_bytes"])
+        print(hex(start), name, n, score["raw_equal_bytes"], score["non_relocation_bytes"], flush=True)
     return blob, dict(work_item="RE-001", target_sha256=reader.SHA, records=records,
                       inclusive_control=alt.hex(), helper_checks=helper_checks(t), object_sha256=sha(data[0]))
 
@@ -189,4 +189,4 @@ if __name__ == "__main__":
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, name)
-        print(sha(data), name)
+        print(sha(data), name, flush=True)
