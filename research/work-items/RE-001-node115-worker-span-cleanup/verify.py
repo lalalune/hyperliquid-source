@@ -95,7 +95,7 @@ def extract(directory):
                 copies[size] += 1
     require(set(templates) == set(map(str, NAMES)), 'missing compiler template')
     require(copies == {35: 5, 123: 5, 149: 5, 305: 1}, 'incomplete compiler build')
-    print('Compiler copies', copies)
+    print('Compiler copies', copies, flush=True)
     return templates
 
 
@@ -292,8 +292,8 @@ def measure(im, templates):
                   tables=len(tables), table_bytes=sum(len(bytes.fromhex(
                       templates[str(r['end']-r['start'])]['lsda'])) for r in tables),
                   call_sites=sum(len(r['unwind']['call_sites']) for r in tables))
-    print('Unlinked', stats)
-    print('Predicted placements', len(records), 'exact FDE bodies,', len(placed), 'bytes', counts)
+    print('Unlinked', stats, flush=True)
+    print('Predicted placements', len(records), 'exact FDE bodies,', len(placed), 'bytes', counts, flush=True)
     return dict(target_sha256=SHA256, resume_slot=slot, unlinked=stats,
                 **counts, placements=records), bytes(placed)
 
@@ -307,7 +307,7 @@ def main():
         parser.error('saving requires fresh worker objects')
     archived = HERE / 'templates.json'
     templates = extract(args.objects) if args.objects else json.loads(archived.read_text())
-    print('Node #115', SHA256)
+    print('Node #115', SHA256, flush=True)
     report, placed = measure(load_image(), templates)
     for name, data in [('templates.json', templates), ('compiler.bin', compiler_bytes(templates)),
                        ('records.json', report), ('placed.bin', placed)]:
