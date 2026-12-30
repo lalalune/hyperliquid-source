@@ -103,9 +103,9 @@ def main():
         if sys.argv[1:] == ["--write"]:
             (HERE/name).write_bytes(result)
         require((HERE/name).read_bytes() == result, name)
-    print(SHA, hex(START), hex(fde["end"]), row["target_body_sha256"])
-    print("opt-level=1 twice: raw 50/50, zero relocations. opt-level=3:", row["opt3_equal"], "/ 50")
-    print("PASS CIE, leaf CFI, 12 GOT calls, all 50 flips, short and long controls")
+    print(SHA, hex(START), hex(fde["end"]), row["target_body_sha256"], flush=True)
+    print("opt-level=1 twice: raw 50/50, zero relocations. opt-level=3:", row["opt3_equal"], "/ 50", flush=True)
+    print("PASS CIE, leaf CFI, 12 GOT calls, all 50 flips, short and long controls", flush=True)
 
 
 if __name__ == "__main__":
