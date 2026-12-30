@@ -123,7 +123,7 @@ def stage(cwd):
 def build():
     version = subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip()
     check(version == "rustc 1.95.0 (59807616e 2026-04-14)", "compiler")
-    print(version)
+    print(version, flush=True)
     work = ROOT / "work/foundation-a"
     work.mkdir(parents=True, exist_ok=True)
     out = work / "foundation-a-vector-target"
@@ -153,7 +153,7 @@ def witness(node, target, image, pc):
     masks = shared.masks(image.fields(pc))
     stats = shared.compare(source, body, masks)
     check(stats["relocation_qualified"], "helper " + hex(target))
-    print(f"{target:#x} {len(body)} B helper witness {image.names[pc]}")
+    print(f"{target:#x} {len(body)} B helper witness {image.names[pc]}", flush=True)
     return dict(source_va=pc, target_va=target, symbol=image.names[pc], source_sha256=digest(source),
                 length=len(body), relocations=masks, raw_equal_bytes=stats["raw_equal_bytes"])
 
@@ -224,8 +224,8 @@ def main():
             (HERE / name).write_bytes(content)
         else:
             check((HERE / name).read_bytes() == content, name + " replay differs")
-    print(f"#115 {shared.SHA} {START:#x}..{END:#x} 504 B, {row['comparison']['raw_equal_bytes']} raw equal")
-    print("448/448 outside 14 fields, CFI and LSDA agree. No helper credit.")
+    print(f"#115 {shared.SHA} {START:#x}..{END:#x} 504 B, {row['comparison']['raw_equal_bytes']} raw equal", flush=True)
+    print("448/448 outside 14 fields, CFI and LSDA agree. No helper credit.", flush=True)
 
 
 if __name__ == "__main__":
