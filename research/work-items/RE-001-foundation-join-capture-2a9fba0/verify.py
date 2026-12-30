@@ -37,7 +37,7 @@ def xrefs(t):
         code = t.read(parent, t.fde[parent] - parent)
         ins = next(i for i in decoder.disasm(code, parent) if i.address == site)
         assert ins.bytes[0] in (0xe8, 0xe9) and ins.size == 5 and resolve(site, ins.bytes, 1) == ROOT
-        print(hex(parent), hex(site), ins.bytes.hex(), ins.mnemonic, ins.op_str)
+        print(hex(parent), hex(site), ins.bytes.hex(), ins.mnemonic, ins.op_str, flush=True)
 
 
 def select(directory):
@@ -70,7 +70,7 @@ def controls(code, body, rows):
         altered = code[:i] + struct.pack('<i', redirect-ROOT-i-4) + code[i+4:]
         assert c.byte_progress.compare(body, altered, rows)['relocation_qualified']
         assert not matches(altered)
-    print('rejected 141 bit flips, 9 redirects, shift and both extent errors')
+    print('rejected 141 bit flips, 9 redirects, shift and both extent errors', flush=True)
 
 
 def compare(t, frames, directory):
@@ -101,7 +101,7 @@ def compare(t, frames, directory):
                 assert t.rel[dest] == address and token in label
             else:
                 assert LEAVES[dest] in label and (dest == RESUME or dest in t.fde)
-            print(hex(va), off, kind, hex(dest), label)
+            print(hex(va), off, kind, hex(dest), label, flush=True)
         if va == STATE:
             assert digest(body) == '9ccffa65e4d4f4ac5772cc8802ab300b813e29254fdc6a449de5d81f06c8af15'
         else:
@@ -110,7 +110,7 @@ def compare(t, frames, directory):
         assert stats['relocation_qualified']
         lsda = unwind(t, frame, o, fn)
         print(hex(va), hex(frame['fde']), hex(frame['lsda']), len(lsda)//2, len(body),
-              stats['raw_equal_bytes'], 'raw', len(rows), 'fields', digest(body))
+              stats['raw_equal_bytes'], 'raw', len(rows), 'fields', digest(body), flush=True)
         entry = dict(start=va, end=frame['end'], body_sha256=digest(body),
                      target_body_sha256=digest(code), exception_table=lsda,
                      **{k: frame[k] for k in ('cie','fde','lsda')}, **stats)
@@ -134,7 +134,7 @@ def main():
     args = parser.parse_args()
     assert len({p.resolve() for p in args.dirs}) == 3
     t = c.Target()
-    print(c.SHA)
+    print(c.SHA, flush=True)
     cies, fs = eh_frame_records(t.raw)
     frames = {f['start']: f for f in fs}
     for va in NAMES:
@@ -145,12 +145,12 @@ def main():
     shifted = select(args.dirs[2])[ROOT][1]
     result = c.byte_progress.compare(shifted[1], t.read(ROOT, 141), c.rows_for(shifted))
     assert result['non_relocation_difference_offsets'] == [34, 44, 98, 108]
-    print('shifted Arc', digest(shifted[1]), result['non_relocation_difference_offsets'])
+    print('shifted Arc', digest(shifted[1]), result['non_relocation_difference_offsets'], flush=True)
     for name, data in zip(('bodies.bin', 'census.json'), first):
         if args.write:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
 
 
 if __name__ == '__main__':
