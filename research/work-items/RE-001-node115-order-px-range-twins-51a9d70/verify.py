@@ -618,11 +618,11 @@ def verify(rebuild: bool = False, controls: bool = False, write: bool = False, q
                 f"non_reloc={r['equal_non_relocation_bytes']}/{r['non_relocation_bytes']} (100.00%), "
                 f"raw_equal={r['raw_equal_bytes']}/{r['bytes']}, relocs=4/4, "
                 f"cfa=exact ({len(EXPECTED_CFA_OPS)} ops), NO-LSDA, callers={len(tw['direct_callers'])}"
-            )
+            , flush=True)
         print(
             f"[{mode}] COMBINED {WORK_ITEM}: 2,454/2,454 B, 2,422/2,422 non-reloc (100.00%), "
             f"8/8 relocs exact, 36/36 CFA ops exact (x2), NO-LSDA, callers={total_callers}, controls_rejected={rejected}"
-        )
+        , flush=True)
     return twin_results, total_callers, rejected
 
 
