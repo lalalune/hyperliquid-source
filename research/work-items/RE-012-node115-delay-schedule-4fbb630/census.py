@@ -179,7 +179,7 @@ def run():
         models = extract(args.build, args.reload)
     else:
         require(not args.write, 'write requires a build')
-        models = {r['start']: r['source'] for r in json.loads(path.read_text())['records']}
+        models = {r['start']: r['source'] for r in json.loads(path.read_text(encoding="utf-8"))['records']}
     data = TARGET.read_bytes()
     require(bp.digest(data) == TARGET_SHA256, 'wrong ELF')
     elf = Elf(data)
@@ -212,10 +212,10 @@ def run():
                              records=records), indent=2) + '\n'
     bodies = bytes.fromhex(models[SNAP]['body'] + models[RELOAD]['body'])
     if args.write:
-        path.write_text(output)
+        path.write_text(output, encoding="utf-8")
         binary.write_bytes(bodies)
     require(binary.read_bytes() == bodies, 'source artifact')
-    require(path.read_text() == output, 'different result')
+    require(path.read_text(encoding="utf-8") == output, 'different result')
 
 
 if __name__ == '__main__':
