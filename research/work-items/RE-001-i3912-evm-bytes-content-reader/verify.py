@@ -174,7 +174,7 @@ def controls(body, edges, captured, caller):
         try:
             compare(b, e, c)
         except ValueError as exc:
-            print("rejected", label, "-", exc)
+            print("rejected", label, "-", exc, flush=True)
         else:
             raise ValueError("control accepted: " + label)
 
@@ -186,12 +186,12 @@ def main():
     check(sha(data) == SHA, "node digest")
     rust = subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip()
     check(rust.startswith("rustc 1.95.0 "), "toolchain")
-    print(HERE.name, SHA, rust, "Python", sys.version.split()[0], "pyelftools", elftools.__version__)
+    print(HERE.name, SHA, rust, "Python", sys.version.split()[0], "pyelftools", elftools.__version__, flush=True)
     tgt = Target(data)
     first = build()
     check(first == build(), "two clean builds differ")
     calls = tgt.direct_calls([s for s, _, _ in FUNCS])
-    print("direct calls", ", ".join("%#x: %d" % kv for kv in sorted(calls.items())))
+    print("direct calls", ", ".join("%#x: %d" % kv for kv in sorted(calls.items())), flush=True)
     captured = [tgt.body(s, e) for s, e, _ in FUNCS]
     controls(*first[SEQ], captured[0], tgt.read(NEIGHBOUR[0], len(captured[0])))
     records, blob, bindings = [], b"", {}
@@ -210,16 +210,16 @@ def main():
                             outside_relocation_equal=len(body) - len(mask), differing_offsets=diffs, relocations=rel))
         blob += body
         print("%#x %d B: %d raw equal, %d/%d outside %d relocation fields equal" % (
-            start, len(body), len(body) - len(diffs), len(body) - len(mask), len(body) - len(mask), len(edges)))
+            start, len(body), len(body) - len(diffs), len(body) - len(mask), len(body) - len(mask), len(edges)), flush=True)
         for r in rel:
-            print("   +%d type %d %s -> %s" % (r["offset"], r["type"], r["source"][:120], r["target"]))
+            print("   +%d type %d %s -> %s" % (r["offset"], r["type"], r["source"][:120], r["target"]), flush=True)
     doc = dict(target_sha256=SHA, toolchain=rust, rustflags=RUSTFLAGS, windows=records)
     text = json.dumps(doc, indent=1) + "\n"
     for fname, content in [("bodies.bin", blob), ("records.json", text.encode())]:
         if "--write" in sys.argv:
             (HERE / fname).write_bytes(content)
         check((HERE / fname).read_bytes() == content, "stale " + fname)
-    print("ok", len(records), "windows", len(blob), "bytes")
+    print("ok", len(records), "windows", len(blob), "bytes", flush=True)
 
 
 if __name__ == "__main__":
