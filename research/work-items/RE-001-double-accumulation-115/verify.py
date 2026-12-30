@@ -85,6 +85,7 @@ def check_digest():
 
 
 def check_manifest():
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(os.path.join(HERE, "MANIFEST.sha256"), encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'census.py', 'excerpts/helper.txt', 'excerpts/leaf.txt', 'excerpts/main.txt', 'export_excerpts.py', 'frames.txt', 'records.json', 'relocations.txt', 'verify.py']
     man = os.path.join(HERE, "MANIFEST.sha256")
     for line in open(man):
         want, _, rel = line.strip().partition("  ")
