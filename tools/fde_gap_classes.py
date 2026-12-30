@@ -358,6 +358,12 @@ def relocation_references(data, secs, islands):
             kind = RELOCATION_KINDS.get(info & 0xffffffff)
             if kind is None:
                 continue
+            if info >> 32:
+                # RELATIVE and IRELATIVE are defined with symbol index
+                # STN_UNDEF (the loader uses B + A, resolving no
+                # symbol); a nonzero index is malformed and must not
+                # credit an island entry or a slot read.
+                raise ValueError(f'{kind} relocation at {slot:#x} carries symbol index {info >> 32}')
             # analyze() resolves slot reads through {source: pointer},
             # so a second credited relocation for one slot would
             # silently decide which target every read of it names.
