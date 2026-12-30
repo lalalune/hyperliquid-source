@@ -13,7 +13,7 @@ import vaults_registry_i3925 as registry
 
 
 def main():
-    records = json.loads((HERE / "records.json").read_text())["records"]
+    records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]
     registered = registry.load()["windows"]
     windows = []
     for idx, rec in enumerate(records):
