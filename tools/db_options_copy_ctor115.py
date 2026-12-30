@@ -235,6 +235,28 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 
 def _require_fields(*names):
@@ -1130,7 +1152,7 @@ def run_case(inputs):
         raise ValueError('case inputs must hold the exact %s keys' % group)
     if "case_id" in inputs:
         case_id = inputs["case_id"]
-        if type(case_id) is not str or not case_id.startswith(group + "-") \
+        if type(case_id) is not str or not _startswith_strict(case_id, group + "-") \
                 or len(case_id) != len(group) + 4 \
                 or not case_id[len(group) + 1:].isascii() \
                 or not case_id[len(group) + 1:].isdigit():
