@@ -361,7 +361,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print(f"interval={result['seed_builders']['seed_values']['+0xd0']} port={result['tick_action']['word_at_plus_0x26']}")
+    print(f"interval={result['seed_builders']['seed_values']['+0xd0']} port={result['tick_action']['word_at_plus_0x26']}", flush=True)
     return 0
 
 
