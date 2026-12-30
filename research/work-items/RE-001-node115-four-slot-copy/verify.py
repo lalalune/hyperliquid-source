@@ -15,7 +15,7 @@ def verify():
         rows.append(hashlib.sha256((HERE / name).read_bytes()).hexdigest() + '  ' + name + '\n')
     if (HERE / 'MANIFEST.sha256').read_text() != ''.join(rows):
         raise ValueError('manifest mismatch')
-    print('Packet manifest verified')
+    print('Packet manifest verified', flush=True)
 
 
 if __name__ == '__main__':
