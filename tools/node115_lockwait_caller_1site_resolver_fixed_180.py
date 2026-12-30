@@ -162,8 +162,13 @@ def canon(reg):
     if r in _REG_CANON:
         return _REG_CANON[r]
     m = re.match(r"^(r\d+)[dwb]?$", r)
-    if m:
+    # Only r8-r15 exist: r0/r16/r99 canonicalised to a
+    # register nobody named, so a malformed operand could
+    # alias a reaching definition instead of refusing.
+    if m and 8 <= int(m.group(1)[1:]) <= 15:
         return m.group(1)
+    if m:
+        return None
     return r
 
 
