@@ -28,8 +28,8 @@ base.HERE = HERE
 
 def occupied():
     """Skip everything outside scope.tsv and everything another packet already registered."""
-    plan = json.loads((HERE / "plan.json").read_text())
-    scope = set(int(x.split("\t")[0], 16) for x in (HERE / "scope.tsv").read_text().splitlines()[1:])
+    plan = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
+    scope = set(int(x.split("\t")[0], 16) for x in (HERE / "scope.tsv").read_text(encoding="utf-8").splitlines()[1:])
     reg = base.byte_progress.load_registry(base.ROOT)
     taken = sorted((w["start"], w["end"]) for w in reg["windows"] if w["target"] == "node115" and not w["id"].startswith(plan["prefix"]))
     starts = [a for a, _ in taken]
@@ -52,7 +52,7 @@ def attribution(symbol, plan, text):
 
 def names(objdir):
     """Find each selected body in a v0-mangled build of the same harness and keep its symbol (labels only)."""
-    doc = json.loads((HERE / "census.json").read_text())
+    doc = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     want = {w["body_sha256"] for w in doc["windows"]}
     found = {}
     for p in base.objects(objdir, doc["crate"]):
@@ -64,7 +64,7 @@ def names(objdir):
     for w in doc["windows"]:
         syms = sorted(found.get(w["body_sha256"], ()))
         rows.append(f"0x{w['start']:x}\t{w['body_sha256']}\t" + " | ".join(base.demangle(syms) if syms else []))
-    (HERE / "names.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "names.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print("named", sum(bool(found.get(w["body_sha256"])) for w in doc["windows"]), "of", len(doc["windows"]))
 
 
@@ -78,11 +78,11 @@ def record_of(symbol):
 
 def attribute():
     """Owner component from plan.json, kept only where the v0-named harness record agrees with the owner table's type."""
-    plan = json.loads((HERE / "plan.json").read_text())
+    plan = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
     owners = {int(r["start"], 16): r for r in plan["owners"]}
-    rows = {int(l.split("\t")[0], 16): l.split("\t")[2] for l in (HERE / "names.tsv").read_text().splitlines()[1:]}
+    rows = {int(l.split("\t")[0], 16): l.split("\t")[2] for l in (HERE / "names.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     path = HERE / "census.json"
-    doc = json.loads(path.read_text())
+    doc = json.loads(path.read_text(encoding="utf-8"))
     for w in doc["windows"]:
         recs = {r for r in map(record_of, rows.get(w["start"], "").split(" | ")) if r}
         bases = {re.sub(r"<.*", "", r) for r in recs}
@@ -91,7 +91,7 @@ def attribute():
             w["component"], w["dependency"] = o["component"], None
         print(hex(w["start"]), sorted(recs), "owner", o and (o["type"], o["component"], o["owner_class"]),
               "->", w["component"], w["dependency"])
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 plain_register = base.register
@@ -100,10 +100,10 @@ plain_register = base.register
 def register():
     """Register as the shared code does, then put the harness record each reader reads into its label."""
     plain_register()
-    plan = json.loads((HERE / "plan.json").read_text())
-    rows = {int(l.split("\t")[0], 16): l.split("\t")[2] for l in (HERE / "names.tsv").read_text().splitlines()[1:]}
+    plan = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
+    rows = {int(l.split("\t")[0], 16): l.split("\t")[2] for l in (HERE / "names.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     path = base.ROOT / plan["shard"]
-    shard = json.loads(path.read_text())
+    shard = json.loads(path.read_text(encoding="utf-8"))
     for w in shard["windows"]:
         recs = sorted({r for r in map(record_of, rows.get(w["start"], "").split(" | ")) if r})
         if recs:
