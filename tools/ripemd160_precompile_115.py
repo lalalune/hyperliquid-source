@@ -20,6 +20,27 @@ import math
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -120,7 +141,7 @@ class Image:
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/"):
             if marker in path:
-                path = path[path.rindex(marker) + 1:]
+                path = path[_search_strict(path, 'rindex', marker) + 1:]
                 break
         return path, line, column
 
@@ -1976,7 +1997,7 @@ def constant_rows(image):
             if k == 0:
                 rows.append((side, rnd, k, 0))
                 continue
-            rows.append((side, rnd, k, code.count(struct.pack("<I", k))))
+            rows.append((side, rnd, k, _search_strict(code, 'count', struct.pack("<I", k))))
     return rows
 
 
@@ -2199,10 +2220,10 @@ def sites_in_block(image):
         if k == 0:
             continue
         pat = struct.pack("<I", k)
-        pos = code.find(pat)
+        pos = _search_strict(code, 'find', pat)
         while pos >= 0:
             const_sites.append((start + pos, k))
-            pos = code.find(pat, pos + 1)
+            pos = _search_strict(code, 'find', pat, pos + 1)
     return rol_sites, const_sites
 
 
@@ -2240,7 +2261,7 @@ def wrapper_patch_sites(image):
     )
     out = []
     for label, pat, at in patterns:
-        pos = code.find(pat)
+        pos = _search_strict(code, 'find', pat)
         if pos < 0:
             raise ToolError("wrapper pattern missing: " + label)
         out.append((label, start + pos + at))
@@ -2544,7 +2565,7 @@ def sha_function_rows(image):
 def sha_constant_rows(image):
     start, end = image.exact_fde(SHA_COMPRESS)
     code = image.blob[image.offset(start):image.offset(start) + end - start]
-    return [(i, "%08x" % k, code.count(struct.pack("<I", k))) for i, k in enumerate(SHA_K)]
+    return [(i, "%08x" % k, _search_strict(code, 'count', struct.pack("<I", k))) for i, k in enumerate(SHA_K)]
 
 
 def run_sha_compress_cases(image, count, sample, seed=0x5EED0003):
@@ -2673,7 +2694,7 @@ def sha_byte_sites(image):
         off = image.offset(start)
         code = bytes(image.blob[off:off + end - start])
         for label, pat, at in patterns:
-            pos = code.find(pat)
+            pos = _search_strict(code, 'find', pat)
             if pos < 0:
                 raise ToolError("sha wrapper pattern missing: " + label)
             out.append((label, start + pos + at))
