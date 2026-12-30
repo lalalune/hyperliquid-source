@@ -150,7 +150,7 @@ def verify(im, directory):
                 _,size,line,col = struct.unpack('<QQII',b.data[sub])
                 path = b.data[file_sec][p+offset:p+offset+size].decode()
                 require(Path(path).resolve() == HERE.parents[2]/'src/node115-base/src/time/modified.rs'
-                        and '.unwrap()' in Path(path).read_text().splitlines()[line-1], 'source unwrap')
+                        and '.unwrap()' in Path(path).read_text(encoding="utf-8").splitlines()[line-1], 'source unwrap')
                 link.update(location=loc,source=[path,line,col])
             elif k == 2 and a in tables:
                 vt, targets = tables[a]
@@ -240,6 +240,6 @@ if __name__ == '__main__':
     controls(image, doc['records']+doc['shared'], data)
     for filename, content in [('records.json', json.dumps(doc, indent=2)+'\n'), ('rebuilt.hex', data.hex()+'\n')]:
         if args.save:
-            (HERE / filename).write_text(content)
+            (HERE / filename).write_text(content, encoding="utf-8")
         else:
-            require((HERE / filename).read_text() == content, f'changed {filename}')
+            require((HERE / filename).read_text(encoding="utf-8") == content, f'changed {filename}')
