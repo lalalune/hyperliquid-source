@@ -2708,7 +2708,7 @@ def generate(out):
     out.mkdir(parents=True, exist_ok=True)
     rig = Rig(image)
     totals, classes = {}, {}
-    with open(out / "cases.tsv", "w", newline="\n") as handle:
+    with open(out / "cases.tsv", "w", newline="\n", encoding="utf-8") as handle:
         handle.write("suite\tcase\tclass\tinput_sha256_12\tsteps\n")
         for number, (name, check, count, stride) in enumerate(SUITES):
             for index, ok, label, digest, steps in suite_cases(rig, check, count, SEED + number):
@@ -2719,10 +2719,10 @@ def generate(out):
                 if index % stride == 0:
                     handle.write("%s\t%d\t%s\t%s\t%d\n" % (name, index, label, digest, steps))
     covered = rig.covered | rig.machine.seen
-    with open(out / "classes.tsv", "w", newline="\n") as handle:
+    with open(out / "classes.tsv", "w", newline="\n", encoding="utf-8") as handle:
         handle.write("suite\tclass\tcases\n")
         write_lines(handle, ["%s\t%s\t%d" % (name, label, count) for (name, label), count in sorted(classes.items())])
-    with open(out / "coverage.tsv", "w", newline="\n") as handle, open(out / "functions.tsv", "w", newline="\n") as functions:
+    with open(out / "coverage.tsv", "w", newline="\n", encoding="utf-8") as handle, open(out / "functions.tsv", "w", newline="\n", encoding="utf-8") as functions:
         handle.write("function\taddress\tsize\top\texecuted\n")
         functions.write("function\tstart\tend\tfde_start\tfde_end\tinstructions\texecuted\n")
         for name, lo, hi in FUNCTIONS:
@@ -2739,7 +2739,7 @@ def generate(out):
     for kind, detail, caught in state_controls(image) + input_controls(image):
         controls.append((kind, "comparison", detail, "rejected" if caught else None))
     equivalent = [(number, entry) for number, entry in enumerate(controls) if entry[3] is None and (entry[0], entry[1], entry[2]) in EQUIVALENT]
-    with open(out / "controls.tsv", "w", newline="\n") as handle:
+    with open(out / "controls.tsv", "w", newline="\n", encoding="utf-8") as handle:
         handle.write("control\tkind\ttarget\tchange\tresult\n")
         for number, (kind, site, detail, found) in enumerate(controls):
             if found is None:
@@ -2748,7 +2748,7 @@ def generate(out):
                 verdict = "detected " + found
             handle.write("c%03d\t%s\t%s\t%s\t%s\n" % (number, kind, site, detail, verdict))
     if equivalent:
-        with open(out / "equivalent-mutants.tsv", "w", newline="\n") as handle:
+        with open(out / "equivalent-mutants.tsv", "w", newline="\n", encoding="utf-8") as handle:
             handle.write("mutant\taddress\treason\n")
             write_lines(handle, ["%s\t%s\t%s" % (entry[2], entry[1], EQUIVALENT[(entry[0], entry[1], entry[2])]) for _, entry in equivalent])
     detected = sum(1 for entry in controls if entry[3] is not None)
@@ -2756,7 +2756,7 @@ def generate(out):
     summary = {"cases": sum(totals.values()), "negative_controls": len(controls), "negative_detected": detected, "equivalent": len(equivalent),
                "undetected_unexplained": len(undetected), "cases_hash": totals["hash"], "cases_entry": totals["entry"],
                "cases_reserve": totals["reserve"], "cases_record": totals["record"]}
-    with open(out / "measure.json", "w", newline="\n") as handle:
+    with open(out / "measure.json", "w", newline="\n", encoding="utf-8") as handle:
         handle.write(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     return summary
 
