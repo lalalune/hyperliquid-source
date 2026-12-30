@@ -59,7 +59,7 @@ def probe(directory, roots, tmp):
         subprocess.run([linker, "-flavor", "gnu", "-pie", "-e", symbols[0], "--gc-sections",
                         "--unresolved-symbols=ignore-all", *["-u" + n for n in symbols[1:]], archive,
                         "-Map=" + str(layout), "-o", result], check=True)
-        return ELFFile(io.BytesIO(result.read_bytes())), layout.read_text().splitlines()
+        return ELFFile(io.BytesIO(result.read_bytes())), layout.read_text(encoding="utf-8").splitlines()
 
     _, negative = link([s for s in roots if s != "LZ4_freeStreamDecode"])
     require(sum(":(.text." in line for line in negative) == 25, "omitted freeStreamDecode")
