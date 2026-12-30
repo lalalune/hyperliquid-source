@@ -118,6 +118,11 @@ def refresh(array_base, shift_dword, selector, seed):
     fallback path).
     """
     selector = _exact(selector, "selector")
+    if not -(1 << 31) <= selector < (1 << 31):
+        # The callee result is a signed 32-bit value (APIC id
+        # or -1): masking a wider spelling flipped which arm
+        # its sign selects.
+        raise ValueError("selector is not a signed 32-bit result")
     _pinned("U32", 0xFFFFFFFF)
     _pinned("U64", 0xFFFFFFFFFFFFFFFF)
     selector &= U32
