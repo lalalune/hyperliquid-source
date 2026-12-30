@@ -101,6 +101,6 @@ if __name__ == "__main__":
     assert (HERE / "bodies.bin").read_bytes() == joined, "bodies.bin is stale"
     assert path.read_text() == text, "records.json is stale"
     for r in result["records"]:
-        print(f"{r['start']:#x} {r['length']} bytes, {r['raw_equal_bytes']} raw equal, {r['relocation_bytes']} relocation bytes, 0 other")
+        print(f"{r['start']:#x} {r['length']} bytes, {r['raw_equal_bytes']} raw equal, {r['relocation_bytes']} relocation bytes, 0 other", flush=True)
     if "--controls" in sys.argv:
-        print(f"{controls(data)} controls rejected")
+        print(f"{controls(data)} controls rejected", flush=True)
