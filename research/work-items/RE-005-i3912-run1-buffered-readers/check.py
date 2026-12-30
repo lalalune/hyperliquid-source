@@ -368,16 +368,16 @@ def main():
         data = json.dumps(doc, separators=(",", ":"), sort_keys=True)+"\n"
         if args.write:
             check(doc, body)
-            record.write_text(data)
+            record.write_text(data, encoding="utf-8")
             binary.write_bytes(body)
         else:
-            assert data == record.read_text() and body == binary.read_bytes()
+            assert data == record.read_text(encoding="utf-8") and body == binary.read_bytes()
             print("independent object replay agrees with the saved records")
-    doc = json.loads(record.read_text())
+    doc = json.loads(record.read_text(encoding="utf-8"))
     if not args.write:
         check(doc, binary.read_bytes())
     if args.candidate:
-        args.candidate.write_text(json.dumps(candidate(doc), separators=(",", ":"))+"\n")
+        args.candidate.write_text(json.dumps(candidate(doc), separators=(",", ":"))+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
