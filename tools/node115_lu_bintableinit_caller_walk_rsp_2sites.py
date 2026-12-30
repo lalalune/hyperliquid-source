@@ -512,7 +512,7 @@ def check(name, ok, detail=""):
         _text(detail, "check detail")
     (passes if ok else fails).append(name)
     print(("PASS " if ok else "FAIL ") + name
-          + ((" -- " + str(detail)) if detail else ""))
+          + ((" -- " + str(detail)) if detail else ""), flush=True)
 
 
 def uleb(data, pos):
@@ -810,7 +810,7 @@ def _collect(obj, out, skipped):
 def main(argv=()):
     if type(argv) not in (list, tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     passes.clear()
@@ -1105,7 +1105,7 @@ def main(argv=()):
             man_ok = False
     check("MANIFEST digests", man_ok, "%d entries" % len(entries))
 
-    print("PASS count: %d, FAIL count: %d" % (len(passes), len(fails)))
+    print("PASS count: %d, FAIL count: %d" % (len(passes), len(fails)), flush=True)
     return 1 if fails else 0
 
 
