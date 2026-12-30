@@ -83,7 +83,7 @@ def unwind(im, row, cie, fde, lsda):
         sites.append(site)
     expected = [[675, 29, 774, 0], [704, 108, 0, 0]] if va == MEMBERS else [[n-98, 14, n-30, 0], [n-84, 84, 0, 0]]
     require(pos == 15 and sites == expected, "cleanup")
-    print("CIE FDE LSDA", len(ci), len(fd), len(lsda), sites)
+    print("CIE FDE LSDA", len(ci), len(fd), len(lsda), sites, flush=True)
     return dict(row=row, cie=cie.hex(), fde=fde.hex(), target_fde=node.hex(), lsda=lsda.hex(), sites=sites)
 
 
@@ -106,10 +106,10 @@ def build_delta(records, bodies_sha, census_sha):
 
 def main():
     im = c.load_image(expected=c.TARGET)
-    print("RE-001 #3906 node115", c.TARGET, "capstone", capstone.__version__)
+    print("RE-001 #3906 node115", c.TARGET, "capstone", capstone.__version__, flush=True)
     subprocess.run(["rustc", "+1.95.0", "-Vv"], check=True)
     for p in [HERE/"rows.rs", HERE/"jem.rs", PRIOR, a.PRIOR, a.v.ring.COMMON]:
-        print(p.relative_to(ROOT), c.digest(p.read_bytes()))
+        print(p.relative_to(ROOT), c.digest(p.read_bytes()), flush=True)
     rows = {r["start"]: r for r in c.eh_frame_records(im.blob)[1]}
     callers = {}
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -119,7 +119,7 @@ def main():
         ins = list(cs.disasm(im.blob[p:p+size], caller))
         require(sum(i.size for i in ins) == size, "caller decode")
         sites = {hex(i.address): i.bytes.hex() for i in ins if i.mnemonic == "call" and i.op_str == hex(va)}
-        print("caller", hex(caller), hex(va), sites)
+        print("caller", hex(caller), hex(va), sites, flush=True)
         require(list(sites) == [hex(site)], "reader and helpers")
         callers[hex(va)] = dict(frame=rows[caller], sites=sites)
     with (ROOT/"artifacts/node/115/hl-node").open("rb") as f:
@@ -163,7 +163,7 @@ def main():
         records.append(record)
         alt = control[va]
         require(len(alt[1]) != size, "alternate extent")
-        print("filter_map" if va == MEMBERS else "non-Copy", hex(va), len(alt[1]))
+        print("filter_map" if va == MEMBERS else "non-Copy", hex(va), len(alt[1]), flush=True)
         controls[hex(va)] = dict(symbol=alt[0], source=alt[1].hex(), ops=alt[2])
     doc = dict(target_sha256=c.TARGET, records=records, slots=slots, callers=callers, controls=controls)
     for path, data in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
