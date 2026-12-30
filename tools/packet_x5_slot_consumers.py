@@ -557,7 +557,7 @@ def objdump_text():
     out = []
     for start, stop in ranges:
         r = subprocess.run(['objdump', '-d', start, stop, str(TARGET)],
-                           capture_output=True, text=True, check=True)
+                           capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL)
         out.append(r.stdout)
     return '\n'.join(out)
 
