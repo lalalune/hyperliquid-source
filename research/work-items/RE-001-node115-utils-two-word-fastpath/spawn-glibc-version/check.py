@@ -10,7 +10,7 @@ log = io.StringIO()
 with contextlib.redirect_stdout(log):
     p = runpy.run_path(str(parent/"check.py"))
 check = p["check"]
-check(log.getvalue() == (parent/"offline.log").read_text(), "parent replay")
+check(log.getvalue() == (parent/"offline.log").read_text(encoding="utf-8"), "parent replay")
 print(p["pin"], "parent replay passed", p["digest"](p["out"]))
 b, rel, w, section, prefix, order, native, prior, builds, objects = (
     p[k] for k in "b rel w section prefix order native prior builds objects".split())
