@@ -46,6 +46,15 @@ LOC_P183 = (0x6450C98, b"/home/ubuntu/hl/code_Mainnet/z_vendor/jsonrpsee-types/s
 LOC_P194 = (0x6450CB0, b"/home/ubuntu/hl/code_Mainnet/z_vendor/jsonrpsee-types/src/params.rs", 194, 18)
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(cond: bool, msg: str) -> None:
     if not cond:
         raise ValueError(msg)
@@ -244,7 +253,7 @@ def main() -> int:
             check(code == committed, "rebuilt bodies.bin differs from committed")
             print("PASS (REBUILD): rebuilt bodies.bin matches committed bytes identically")
 
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     bodies = (PACKET / "bodies.bin").read_bytes()
     cmp = validate(raw, secs, fdes, doc, bodies)
     ctrls = run_negative_controls(raw, secs, fdes, doc, bodies) if args.self_test else []
