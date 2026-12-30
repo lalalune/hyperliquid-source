@@ -141,7 +141,10 @@ def call_target(data, va):
     if type(data) is not bytes or type(va) is not int:
         raise ValueError('call_target requires exact bytes data and int va')
     raw = read_va(data, va, 5)
-    if raw[0] != 0xe8:
+    # A short window is a changed call site, not a crash:
+    # raw[0] on an empty read raised raw IndexError and a
+    # 1..4-byte read reached unpack_from short.
+    if len(raw) != 5 or raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
     return va + 5 + struct.unpack_from('<i', raw, 1)[0]
 
