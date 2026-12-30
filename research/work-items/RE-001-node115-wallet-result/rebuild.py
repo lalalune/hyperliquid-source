@@ -109,7 +109,7 @@ def inputs(obj):
                 assert (off, k, addend, index) == (0, 1, 0, 0)
                 size, line, col = struct.unpack_from("<QII", built.data[sec], 8)
                 assert built.data[path][:size] == b"src/wallet_result.rs"
-                assert ".unwrap()" in (ROOT / "src/node115-base/src/wallet_result.rs").read_text().splitlines()[line-1]
+                assert ".unwrap()" in (ROOT / "src/node115-base/src/wallet_result.rs").read_text(encoding="utf-8").splitlines()[line-1]
             elif role == "prepare":
                 assert name in sym and "7prepare17h" in sym
             elif role in ("reject", "failure_drop"):
