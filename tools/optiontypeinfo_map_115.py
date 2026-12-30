@@ -27,6 +27,27 @@ avoid_unnecessary_blocking_io +0x219, write_dbid_to_manifest +0x21a.
 DBOptions+0x21b..+0x21f is alignment padding before the 8-byte-aligned
 log_readahead_size at +0x220.
 """
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -372,5 +393,5 @@ def map_offset_for_dboptions_tail(dboptions_offset):
         return None
     for dst, srcs in CTOR_PACK.items():
         if dboptions_offset in srcs:
-            return dst + srcs.index(dboptions_offset)
+            return dst + _search_strict(srcs, 'index', dboptions_offset)
     return None
