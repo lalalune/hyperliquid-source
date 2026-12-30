@@ -730,7 +730,7 @@ class Machine:
 
     def run(self, entry, args):
         order = [7, 6, 2, 1, 8, 9]
-        for reg, v in zip(order, args):
+        for reg, v in zip(order, args, strict=True):
             self.regs[reg] = v & M64
         self.push(RETURN_MARK)
         pc = entry
