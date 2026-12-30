@@ -481,17 +481,17 @@ def main() -> int:
     if args.write:
         (PACKET_DIR / "bodies.bin").write_bytes(bodies)
         (PACKET_DIR / "records.json").write_bytes(rec_bytes)
-        print(f"WROTE bodies.bin ({len(bodies)} B) & records.json: {s}")
+        print(f"WROTE bodies.bin ({len(bodies)} B) & records.json: {s}", flush=True)
     else:
         require((PACKET_DIR / "bodies.bin").read_bytes() == bodies, "bodies.bin mismatch")
         require((PACKET_DIR / "records.json").read_bytes() == rec_bytes, "records.json mismatch")
-        print(f"CHECK PASS: {s}")
+        print(f"CHECK PASS: {s}", flush=True)
     if args.stage_check:
         cov = stage_check(REPO_ROOT, bodies, rec_bytes, delta_windows)
         c_l1 = cov["components"]["l1-shared"]
         c_fn = cov["components"]["foundation"]
         print(f"STAGE CHECK PASS: l1-shared windows={c_l1['windows']} bytes={c_l1['bytes']} | "
-              f"foundation(fp) windows={c_fn['windows']} bytes={c_fn['bytes']}")
+              f"foundation(fp) windows={c_fn['windows']} bytes={c_fn['bytes']}", flush=True)
     return 0
 
 
