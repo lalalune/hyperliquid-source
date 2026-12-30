@@ -11,16 +11,16 @@ ctx = runpy.run_path(str(prior/"check.py"))
 o = ctx["o"]
 root = o.root
 ext = root/"ext.rs"
-base = (o.base/"hip3_check.rs").read_text()
+base = (o.base/"hip3_check.rs").read_text(encoding="utf-8")
 boundary = base[base.index("#[repr(u16)]"):base.index("#[repr(C)]")]
-ext.write_text(ext.read_text()+boundary+(o.src/"resume_lookup.rs").read_text())
+ext.write_text(ext.read_text(encoding="utf-8")+boundary+(o.src/"resume_lookup.rs").read_text(encoding="utf-8"), encoding="utf-8")
 src = root/"hip3_check.rs"
-original = src.read_text()
+original = src.read_text(encoding="utf-8")
 wrapper = original[original.index("fn resume_coin("):].replace(
     "resolve_asset(&exchange.chs", "resolve_owned_asset(exchange").replace(
     "LookupError::TooLong =>", "LookupError::ReservedZero(_) | LookupError::Reserve(_) => unreachable!(),\n                LookupError::TooLong =>")
 wrapper = wrapper.replace("fn main() {", "fn main() { core::hint::black_box(resolve_owned_asset as *const ());")
-src.write_text(original.split("// Resume arm after admission.")[0]+(o.src/"resume_owner.rs").read_text()+wrapper)
+src.write_text(original.split("// Resume arm after admission.")[0]+(o.src/"resume_owner.rs").read_text(encoding="utf-8")+wrapper, encoding="utf-8")
 for path in [ext, src]:
     print(path.name, o.sha(path.read_bytes()))
 o.run(*o.flags, "--crate-type=rlib", ext, "--emit=link,obj", "--out-dir", root)
@@ -56,7 +56,7 @@ for va, token, path in [(0x2c4faf0, "resolve_owned_asset", src),
     block = o.run("objdump", "-r", obj).split("RELOCATION RECORDS FOR ["+label+"]:")[1].split("\n\n")[0]
     deps = [s.split() for s in block.splitlines()[2:]]
     print(token, size, len(target), "target", target.hex())
-    (root/(token+".hex")).write_text(raw.hex()+"\n")
+    (root/(token+".hex")).write_text(raw.hex()+"\n", encoding="utf-8")
     result = dict(address=hex(va), target_sha256=o.sha(o.data), target_size=len(target),
                   target_body_sha256=o.sha(target), size=size, label=label,
                   source_sha256=o.sha(path.read_bytes()), compiler_hex=token+".hex",
@@ -82,4 +82,4 @@ for va, token, path in [(0x2c4faf0, "resolve_owned_asset", src),
     else:
         assert bytes.fromhex("66c700a201") in raw
     bodies.append(result)
-(root/"bodies.json").write_text(json.dumps(bodies, indent=2)+"\n")
+(root/"bodies.json").write_text(json.dumps(bodies, indent=2)+"\n", encoding="utf-8")
