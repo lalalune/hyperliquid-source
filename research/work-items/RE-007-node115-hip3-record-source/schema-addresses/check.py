@@ -51,7 +51,7 @@ digits = image.get(0x455d40,16)
 print('digits',digits.hex())
 assert digits == b'0123456789abcdef'
 
-r, = (r for r in json.loads((batch/'records.json').read_text())['records'] if r['start']==start)
+r, = (r for r in json.loads((batch/'records.json').read_text(encoding="utf-8"))['records'] if r['start']==start)
 assert r['end']==ends[start]==0x2bc17b8
 size = ends[start]-start
 offset = r['source_offset']
