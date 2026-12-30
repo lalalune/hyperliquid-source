@@ -406,6 +406,28 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (not vex_w and not vex_l and vex_pp == 1
+                and ((vex_map == 2 and 0xDC <= vex_op <= 0xDF)
+                     or (vex_map == 3 and vex_op == 0x44))):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            if vex_map == 3:
+                value = immediate(1) & 0xFF
+                return finish("vpclmulqdq", ("x", reg), rm, 16,
+                              cc=vex_v, target=value)
+            name = {0xDC: "vaesenc", 0xDD: "vaesenclast",
+                    0xDE: "vaesdec", 0xDF: "vaesdeclast"}[vex_op]
+            return finish(name, ("x", reg), rm, 16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1219,6 +1241,75 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vaesenc", "vaesenclast", "vaesdec",
+                    "vaesdeclast", "vpclmulqdq"):
+            if op == "vpclmulqdq":
+                left = self.xmm[row.cc] >> (64 if row.target & 1 else 0)
+                right = self.vector(row.b) >> (64 if row.target & 0x10 else 0)
+                result = 0
+                for bit in range(64):
+                    if right >> bit & 1:
+                        result ^= (left & MASK[8]) << bit
+                self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            else:
+                def mul(x, y):
+                    out = 0
+                    for _ in range(8):
+                        if y & 1:
+                            out ^= x
+                        x = ((x << 1) ^ 0x1B) & 0xFF if x & 0x80 else x << 1
+                        y >>= 1
+                    return out
+                def sbox(value, inverse=False):
+                    if inverse:
+                        value = (((value << 1 | value >> 7)
+                                  ^ (value << 3 | value >> 5)
+                                  ^ (value << 6 | value >> 2)) & 0xFF) ^ 0x05
+                    inner = 0
+                    if value:
+                        inner = next(y for y in range(1, 256)
+                                     if mul(value, y) == 1)
+                    if inverse:
+                        return inner
+                    out = inner
+                    for shift in (1, 2, 3, 4):
+                        out ^= (inner << shift | inner >> (8 - shift)) & 0xFF
+                    return out ^ 0x63
+                state = list(self.xmm[row.cc].to_bytes(16, "little"))
+                key = self.vector(row.b).to_bytes(16, "little")
+                decrypt = op in ("vaesdec", "vaesdeclast")
+                if decrypt:
+                    state = [state[(r + 4 * ((c - r) % 4))] for c in range(4)
+                             for r in range(4)]
+                    state = [sbox(v, True) for v in state]
+                    if op == "vaesdec":
+                        mixed = []
+                        for c in range(4):
+                            col = state[4 * c:4 * c + 4]
+                            mixed += [mul(col[0], 14) ^ mul(col[1], 11)
+                                      ^ mul(col[2], 13) ^ mul(col[3], 9),
+                                      mul(col[0], 9) ^ mul(col[1], 14)
+                                      ^ mul(col[2], 11) ^ mul(col[3], 13),
+                                      mul(col[0], 13) ^ mul(col[1], 9)
+                                      ^ mul(col[2], 14) ^ mul(col[3], 11),
+                                      mul(col[0], 11) ^ mul(col[1], 13)
+                                      ^ mul(col[2], 9) ^ mul(col[3], 14)]
+                        state = mixed
+                else:
+                    state = [sbox(v) for v in state]
+                    state = [state[(r + 4 * ((c + r) % 4))] for c in range(4)
+                             for r in range(4)]
+                    if op == "vaesenc":
+                        mixed = []
+                        for c in range(4):
+                            col = state[4 * c:4 * c + 4]
+                            mixed += [mul(col[0], 2) ^ mul(col[1], 3) ^ col[2] ^ col[3],
+                                      col[0] ^ mul(col[1], 2) ^ mul(col[2], 3) ^ col[3],
+                                      col[0] ^ col[1] ^ mul(col[2], 2) ^ mul(col[3], 3),
+                                      mul(col[0], 3) ^ col[1] ^ col[2] ^ mul(col[3], 2)]
+                        state = mixed
+                self.xmm[row.a[1]] = int.from_bytes(
+                    bytes(v ^ k for v, k in zip(state, key)), "little")
         else:
             self.step_vector(row, op)
         return row.next
