@@ -28,17 +28,17 @@ def build(output, bare=False):
     with tempfile.TemporaryDirectory(dir=ROOT / 'work') as tmp:
         tree = Path(tmp)
         S.prepare(tree, patch=False)
-        driver = (HERE / 'driver.rs').read_text()
+        driver = (HERE / 'driver.rs').read_text(encoding="utf-8")
         asset = 'crate::vote_global::AssetWire'
         if bare:
             driver = driver.replace('node115_alt_trading_action_serialize::vote_global::AssetWire', 'u32')
         else:
             path = tree / M.PKG / 'src/types.rs'
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             require('pub struct OrderWireSerde {\n    pub a: u32,' in text, 'order model')
             text = text.replace('pub a: u32,', f'pub a: {asset},', 1)
-            path.write_text(text.replace('a: asset,', f'a: {asset}(asset),', 1))
-        (tree / M.HARNESS / 'src/bin/order.rs').write_text(driver)
+            path.write_text(text.replace('a: asset,', f'a: {asset}(asset),', 1), encoding="utf-8")
+        (tree / M.HARNESS / 'src/bin/order.rs').write_text(driver, encoding="utf-8")
         env = dict(os.environ, CARGO_BUILD_JOBS='5', RUSTFLAGS='-C save-temps',
                    CARGO_TARGET_DIR=str(output.resolve()), CARGO_PROFILE_RELEASE_CODEGEN_UNITS='2')
         subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--offline', '--locked',
@@ -165,13 +165,13 @@ def register(image, records):
     require(R.register(image, records) == (4, 4382), 'overlap')
     # Same serializer, different inlining in two callees. Preserve the reuse flag.
     windows = {}
-    for w in json.loads(R.SHARD.read_text())['windows']:
+    for w in json.loads(R.SHARD.read_text(encoding="utf-8"))['windows']:
         if w['start'] in PATHS:
             require(w['evidence'] == R.REL + '/comparison.json', 'owner')
             w['label'] = 'Order as OrderWireSerde in serde Content' + (
                 ' (reused text, different AssetWire and OrderTypeWire helpers)' if w['start'] in REUSE else '')
             windows[w['id']] = w
-    pins = json.loads((ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
+    pins = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['evidence_sha256']
     for file in ('comparison.json', 'bodies.bin'):
         pins[R.REL + '/' + file] = R.digest((HERE / file).read_bytes())
     replace_windows(ROOT, windows, pins)
@@ -184,7 +184,7 @@ def main():
     parser.add_argument('--register', action='store_true')
     args = parser.parse_args()
     image = R.Image(R.NODE.read_bytes())
-    doc = json.loads((HERE / 'comparison.json').read_text())
+    doc = json.loads((HERE / 'comparison.json').read_text(encoding="utf-8"))
     x = (HERE / 'bodies.bin').read_bytes()
     if args.build:
         build(args.build)
