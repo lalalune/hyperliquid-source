@@ -93,8 +93,10 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
         # without being the exact field name.
         if type(node) is not dict or set(node) != {"next", "child"} \
                 or any(type(key) is not str for key in node):
-            raise ValueError(
-                "node is not an exact next/child map: %r" % (node,))
+            # No %r of the rejected node: a field value whose
+            # __repr__ raises escaped as that exception instead
+            # of this refusal.
+            raise ValueError("node is not an exact next/child map")
         nxt = _qword("next", _require(node, "next"))
         child = _qword("child", _require(node, "child"))
         _active.add(node_addr)
