@@ -34,6 +34,8 @@ class Action11BranchLayoutTest(unittest.TestCase):
                                        body, rec["relocations"] if rels is None else rels)
 
     def test_manifest_and_fresh_rebuild(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-action11-branch-layout/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'cfg-evidence.json', 'controls.log', 'offline.log', 'rebuilt.hex', 'records.json', 'relocation-review/README.md', 'relocation-review/replay.log', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
