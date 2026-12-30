@@ -258,8 +258,8 @@ def main(argv=None):
         f"target {SHA256}: joined {len(rows)} Action variant/tag rules to "
         f"{len({row['target_va'] for row in rows})} unique dispatcher arms at {table_base:#x}; "
         f"VoteGlobal below-base default maps to index {DEFAULT_INDEX}"
-    )
-    print("static crosswalk only; runtime object identity is not claimed")
+    , flush=True)
+    print("static crosswalk only; runtime object identity is not claimed", flush=True)
 
 
 if __name__ == "__main__":
