@@ -12,6 +12,8 @@ HERE = ROOT / 'research/work-items/RE-017-i3924-checked-bool-shunt-next'
 
 class Packet(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-017-i3924-checked-bool-shunt-next/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'offline.log', 'records.json', 'register.py'])
         for line in (HERE / 'MANIFEST.sha256').read_text().splitlines():
             digest, path = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((HERE / path).read_bytes()).hexdigest(), digest, path)
