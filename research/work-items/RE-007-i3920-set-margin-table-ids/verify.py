@@ -430,8 +430,8 @@ def main():
         if not changed:
             failures.append('control %s not detected' % what)
     if args.write:
-        ORACLE.write_text(text)
-    elif not ORACLE.exists() or ORACLE.read_text() != text:
+        ORACLE.write_text(text, encoding="utf-8")
+    elif not ORACLE.exists() or ORACLE.read_text(encoding="utf-8") != text:
         failures.append('oracle.tsv differs from the re-derived records')
     print('oracle.tsv sha256 %s' % hashlib.sha256(text.encode()).hexdigest())
     if failures:
