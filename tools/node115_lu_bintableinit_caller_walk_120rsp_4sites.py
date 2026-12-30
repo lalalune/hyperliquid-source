@@ -285,7 +285,7 @@ def ok(name, cond, detail=""):
                          % (name, cond))
     (PASS if cond else FAIL).append(name)
     print(("PASS " if cond else "FAIL ") + name
-          + ("" if cond else " :: " + str(detail)))
+          + ("" if cond else " :: " + str(detail)), flush=True)
 
 
 def _leb(data, off, signed):
@@ -883,7 +883,7 @@ def main(argv=()):
             skipped.append((os.path.basename(os.path.dirname(path)),
                             type(exc).__name__))
     print("prior ranges scanned: %d, skipped prior records: %d %s"
-          % (len(priors), len(skipped), skipped[:5]))
+          % (len(priors), len(skipped), skipped[:5]), flush=True)
     ok("skipped priors are accounted",
        all(type(s) is tuple and len(s) == 2 for s in skipped),
        skipped[:3])
@@ -940,7 +940,7 @@ def main(argv=()):
             man_bad.append(rel_path)
     ok("MANIFEST digests", not man_bad, man_bad)
 
-    print("PASS count: %d, FAIL count: %d" % (len(PASS), len(FAIL)))
+    print("PASS count: %d, FAIL count: %d" % (len(PASS), len(FAIL)), flush=True)
     return 0 if not FAIL else 1
 
 
