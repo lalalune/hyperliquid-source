@@ -1190,7 +1190,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     for name, content in files.items():
         (args.out / name).write_bytes(content)
-    print(json.dumps({'generated': len(files), 'historical': comparison}, sort_keys=True))
+    print(json.dumps({'generated': len(files), 'historical': comparison}, sort_keys=True), flush=True)
     return 0
 
 
@@ -1198,5 +1198,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (OSError, ValueError, struct.error) as error:
-        print('abci_binary_context115: ' + str(error), file=sys.stderr)
+        print('abci_binary_context115: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
