@@ -151,11 +151,11 @@ for s,expected,callers in rows:
     check(outer[0x345].op_str==dec[12].op_str=="rdx, 3","selector")
     check(dec[5].disp==64 and dec[28].op_str==hex(s+135),"empty")
     check(dec[41].disp==dec[67].disp==72 and dec[50].disp==dec[71].disp==80,"pair")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
