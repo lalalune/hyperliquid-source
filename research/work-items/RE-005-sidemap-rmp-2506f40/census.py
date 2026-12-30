@@ -91,7 +91,7 @@ def rebuild(node, folder):
     assert compare(im.body(start), target, rows)["relocation_qualified"]
     names = {r["symbol"] for _, _, fields in pair.values() for r in fields if "pair5token" in r["symbol"]}
     token, = names
-    prior = json.loads((PRIOR / "census.json").read_text())
+    prior = json.loads((PRIOR / "census.json").read_text(encoding="utf-8"))
     cross = []
     for va, (sym, raw, fields) in ((JSON, pair[622]), (TOKEN, next(x for x in built if x[0] == token))):
         saved, = [r for r in prior["records"] if r["start"] == va]
@@ -112,7 +112,7 @@ def rebuild(node, folder):
 
 
 def verify(node, blob, doc):
-    prior = json.loads((PRIOR / "census.json").read_text())
+    prior = json.loads((PRIOR / "census.json").read_text(encoding="utf-8"))
     assert doc["target_sha256"] == SHA == prior["target_sha256"]
     assert doc["callers"] == base["callers"](node)
     r, = doc["records"]
@@ -176,6 +176,6 @@ if __name__ == "__main__":
         assert (blob, doc) == rebuild(node, b)
         if args.write:
             bodies.write_bytes(blob)
-            census.write_text(json.dumps(doc, indent=1) + "\n")
-        assert (blob, doc) == (bodies.read_bytes(), json.loads(census.read_text()))
-    verify(node, bodies.read_bytes(), json.loads(census.read_text()))
+            census.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+        assert (blob, doc) == (bodies.read_bytes(), json.loads(census.read_text(encoding="utf-8")))
+    verify(node, bodies.read_bytes(), json.loads(census.read_text(encoding="utf-8")))
