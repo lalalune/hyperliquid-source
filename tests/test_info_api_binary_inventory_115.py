@@ -50,6 +50,8 @@ class InfoApiBinaryInventory115Test(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
         here = {str(p.relative_to(PKT)) for p in PKT.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual(listed, here - {"MANIFEST.sha256"})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-info-api-binary-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodykeys.py', 'calls.tsv', 'checks.py', 'data.tsv', 'decisions.tsv', 'differences.py', 'differences.tsv', 'features.py', 'glue.py', 'inventory.py', 'inventory.tsv', 'measure.json', 'measure.py', 'moves.tsv', 'offline.log', 'open.tsv', 'scan.py', 'summary.json', 'tables.json', 'tables.py', 'tables/build.sh', 'tables/probe.rs', 'unwind.tsv', 'weak.tsv'])
 
     def test_totals_follow_from_the_table(self) -> None:
         self.assertEqual(len({r["start"] for r in self.rows}), len(self.rows))
