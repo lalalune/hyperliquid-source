@@ -21,6 +21,15 @@ FIELDS = (
 )
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -123,5 +132,5 @@ def calculate(image):
 
 if __name__ == "__main__":
     report = calculate(uc.load_target())
-    require(report == json.loads((HERE / "records.json").read_bytes()), "report")
+    require(report == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_218_2334), "report")
     print("Pending check: 15 fields, 1270 -> 1329 raw-equal bytes")
