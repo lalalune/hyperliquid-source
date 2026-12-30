@@ -153,7 +153,7 @@ def main():
     # 1. Binary digest.
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
-    print("digest ok")
+    print("digest ok", flush=True)
 
     # 2. Manifest.
     manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
@@ -169,7 +169,7 @@ def main():
         actual[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
     if listed != actual:
         fail("manifest mismatch: listed=%s actual=%s" % (sorted(listed), sorted(actual)))
-    print("manifest ok (%d files)" % len(actual))
+    print("manifest ok (%d files)" % len(actual), flush=True)
 
     # 3. Excerpt regeneration byte-for-byte.
     for name, start, stop in WINDOWS:
@@ -177,7 +177,7 @@ def main():
         committed = (PACKET / "excerpts" / name).read_text()
         if fresh != committed:
             fail("excerpt %s differs from fresh objdump" % name)
-    print("excerpts ok (%d windows)" % len(WINDOWS))
+    print("excerpts ok (%d windows)" % len(WINDOWS), flush=True)
 
     # 4. Every excerpt instruction byte-for-byte vs the raw binary.
     all_addrs = []
@@ -189,7 +189,7 @@ def main():
                 fail("excerpt %s instruction at 0x%x mismatches raw binary"
                      % (name, addr))
             all_addrs.append(addr)
-    print("excerpt bytes ok (%d instructions)" % len(all_addrs))
+    print("excerpt bytes ok (%d instructions)" % len(all_addrs), flush=True)
 
     # 5. Three seeded random gate spots vs fresh objdump + raw binary.
     spots = random.Random(115).sample(sorted(set(all_addrs)), 3)
@@ -203,7 +203,7 @@ def main():
         off = vaddr_to_offset(addr)
         if data[off:off + len(got[0][1])] != got[0][1]:
             fail("spot 0x%x mismatches raw binary" % addr)
-    print("gate spots ok (%s)" % ", ".join("0x%x" % s for s in SPOTS))
+    print("gate spots ok (%s)" % ", ".join("0x%x" % s for s in SPOTS), flush=True)
 
     # 6. Frames against a fresh frame dump.
     out = subprocess.run(
@@ -219,7 +219,7 @@ def main():
         have = (int(start, 16), int(stop, 16)) in fdes
         if (status == "FDE") != have:
             fail("frames.txt mismatch for %s" % rng)
-    print("frames ok")
+    print("frames ok", flush=True)
 
     # 7. Relocations against a fresh relocation dump.
     out = subprocess.run(
@@ -243,7 +243,7 @@ def main():
         got = ("0x%x" % addend) if isinstance(addend, int) else "none"
         if got != value:
             fail("relocation 0x%x (%s): %s != %s" % (off, what, got, value))
-    print("relocations ok")
+    print("relocations ok", flush=True)
 
     # 8. Typeinfo names and literals against the raw binary.
     records = json.loads((PACKET / "records.json").read_text())
@@ -274,7 +274,7 @@ def main():
             end = data.find(b"\x00", addr)
             if data[addr:end].decode() != lit["value"]:
                 fail("literal %s mismatch" % lit["addr"])
-    print("typeinfos and literals ok")
+    print("typeinfos and literals ok", flush=True)
 
     # 9. Census reproduction (callers.tsv / relocations.txt / frames.txt).
     with tempfile.TemporaryDirectory() as tmp:
@@ -293,7 +293,7 @@ def main():
         for name in ("callers.tsv", "relocations.txt", "frames.txt"):
             if (tmp_pack / name).read_bytes() != (PACKET / name).read_bytes():
                 fail("census reproduction mismatch for %s" % name)
-    print("census ok")
+    print("census ok", flush=True)
 
     # 10. Records regeneration.
     with tempfile.TemporaryDirectory() as tmp:
@@ -339,7 +339,7 @@ def main():
     for name, _, _ in WINDOWS:
         if (PACKET / "excerpts" / name).stat().st_size == 0:
             fail("empty excerpt %s" % name)
-    print("records ok")
+    print("records ok", flush=True)
 
     # 11. Model behaviour + tests.
     spec = importlib.util.spec_from_file_location(
@@ -369,9 +369,9 @@ def main():
         cwd=ROOT, capture_output=True, text=True)
     if result.returncode != 0:
         fail("model tests failed:\n" + result.stdout + result.stderr)
-    print(result.stdout.strip())
+    print(result.stdout.strip(), flush=True)
 
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
