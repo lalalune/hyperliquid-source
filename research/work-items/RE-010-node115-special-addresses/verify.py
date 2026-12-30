@@ -221,9 +221,9 @@ def verify(write=False, compile_again=False):
     if write or compile_again:
         objects = rebuild(sources)
     else:
-        raw = bytes.fromhex(raw_path.read_text())
+        raw = bytes.fromhex(raw_path.read_text(encoding="utf-8"))
         objects = {}
-        for item in json.loads(record_path.read_text())["records"]:
+        for item in json.loads(record_path.read_text(encoding="utf-8"))["records"]:
             pos = item["source_offset"]
             objects[item["start"]] = (item["source_symbol"], raw[pos:pos+item["source_bytes"]],
                                       item["source_table_offsets"], item["relocations"])
@@ -245,7 +245,7 @@ def verify(write=False, compile_again=False):
             extra.update(table_va=base, target_entries=entries)
             if start == KEYS:
                 require(entries == derived, "jump order")
-                extra["cases"] = key_cases(image, entries, ops, fields, json.loads(ITER.read_text()))
+                extra["cases"] = key_cases(image, entries, ops, fields, json.loads(ITER.read_text(encoding="utf-8")))
             else:
                 traces, skipped = ranges.run(target, ops, entries)
                 other, unused = ranges.run(body, source, derived)
@@ -275,9 +275,9 @@ def verify(write=False, compile_again=False):
     for path, text in [(record_path, json.dumps(packet, indent=2) + "\n"),
                        (raw_path, "\n".join(raw[i:i+64].hex() for i in range(0, len(raw), 64)) + "\n")]:
         if write:
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
         else:
-            require(path.read_text() == text, f"{path.name} differs")
+            require(path.read_text(encoding="utf-8") == text, f"{path.name} differs")
 
 
 if __name__ == "__main__":
