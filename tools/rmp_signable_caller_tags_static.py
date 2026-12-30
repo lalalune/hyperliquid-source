@@ -21,6 +21,27 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-rmp-signable-caller-tags'
@@ -142,24 +163,24 @@ def arm_heads(body, base):
     """Sites of the 27-byte arm-head template: the incoming tag byte is
     captured into ebp (movzx ebp,dl) before the per-variant helper call."""
     sites = []
-    idx = body.find(ARM_HEAD)
+    idx = _search_strict(body, 'find', ARM_HEAD)
     while idx != -1:
         tail = body[idx + len(ARM_HEAD):idx + len(ARM_HEAD) + len(ARM_TAIL)]
         if tail != ARM_TAIL:
             raise ValueError(f'arm head template mismatch at {base + idx:#x}')
         sites.append(base + idx)
-        idx = body.find(ARM_HEAD, idx + 1)
+        idx = _search_strict(body, 'find', ARM_HEAD, idx + 1)
     return sites
 
 
 def branch_sites(body, base, opcode, insn_len, disp_at, target):
     sites = []
-    idx = body.find(opcode)
+    idx = _search_strict(body, 'find', opcode)
     while idx != -1:
         va = base + idx
         if _branch_target(body, base, va, insn_len, disp_at) == target:
             sites.append(va)
-        idx = body.find(opcode, idx + 1)
+        idx = _search_strict(body, 'find', opcode, idx + 1)
     return sites
 
 
@@ -236,7 +257,7 @@ def call_census(data):
     targets = {CALLER_A[0]: 'caller_a', CALLER_B[0]: 'caller_b', SERIALIZER[0]: 'serializer'}
     found = {role: [] for role in targets.values()}
     for opcode in (b'\xe8', b'\xe9'):
-        idx = blob.find(opcode)
+        idx = _search_strict(blob, 'find', opcode)
         while idx != -1:
             site = base + idx
             tgt = site + 5 + struct.unpack_from('<i', blob, idx + 1)[0]
@@ -248,7 +269,7 @@ def call_census(data):
                                             'kind': 'call' if opcode == b'\xe8' else 'jump',
                                             'owner': role,
                                             'owner_start': hex(owner) if owner else None})
-            idx = blob.find(opcode, idx + 1)
+            idx = _search_strict(blob, 'find', opcode, idx + 1)
     return found
 
 
@@ -341,9 +362,9 @@ def analyze(data):
             _pin(body, start, 0x36c285d, GRAND_A_INSPECTION, 'grand_a inspection instance')
             _pin(body, start, grand['success'], GRAND_A_SUCCESS, 'grand_a success block')
             _pin(body, start, 0x36c2911, GRAND_A_LAST_TAIL, 'grand_a last inspection tail')
-            if body.count(bytes.fromhex('81f9a2010000')) != ARM_COUNT:
+            if _search_strict(body, 'count', bytes.fromhex('81f9a2010000')) != ARM_COUNT:
                 raise ValueError('grand_a inspection compare count mismatch')
-            if body.count(bytes.fromhex('8b542413')) != ARM_COUNT:
+            if _search_strict(body, 'count', bytes.fromhex('8b542413')) != ARM_COUNT:
                 raise ValueError('grand_a inspection field load count mismatch')
             entry['equality_gate'] = {
                 'site': hex(grand['gate']), 'discriminant': partition['gate_discriminant'],
