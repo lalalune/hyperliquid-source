@@ -183,6 +183,8 @@ class EvidenceTests(unittest.TestCase):
         self.assertGreaterEqual(measure["negative_controls"], 30)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/l1-shared-f64-to-decimal-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'caller_cases.tsv', 'calls.tsv', 'controls.tsv', 'coverage.tsv', 'kernel_cases.tsv', 'measure.json'])
         for line in (EVIDENCE / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((EVIDENCE / name).read_bytes()).hexdigest(), digest, name)
