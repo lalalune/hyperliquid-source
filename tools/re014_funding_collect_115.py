@@ -884,7 +884,7 @@ def main(argv=None):
     files = render(result)
     for name, text in files.items():
         (out / name).write_text(text)
-    print(files["measure.json"], end="")
+    print(files["measure.json"], end="", flush=True)
     return 0 if result["stats"]["mismatches"] == 0 else 1
 
 
