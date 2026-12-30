@@ -53,6 +53,8 @@ class FeeTiersDiscountsNode115Tests(unittest.TestCase):
             self.assertEqual(got, needle, f"rodata mismatch for {label}")
 
     def test_manifest_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-fee-tiers-discounts/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'evidence.json'])
         manifest = PACKET / "MANIFEST.sha256"
         lines = [
             ln.strip()
