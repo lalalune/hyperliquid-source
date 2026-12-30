@@ -2106,15 +2106,15 @@ def generate(out, per_body=PER_BODY, per_next=PER_NEXT):
     t0 = time.time()
     cases = all_cases(per_body, per_next)
     results, bad = evaluate(image, ext, rows, cases)
-    print(f"evaluated {len(cases)} cases in {time.time() - t0:.0f}s", file=sys.stderr)
+    print(f"evaluated {len(cases)} cases in {time.time() - t0:.0f}s", file=sys.stderr, flush=True)
     if bad:
         c, why = bad[0]
         fail(f"{len(bad)} mismatches; first {c['kind']} {c.get('body') or c.get('fn'):#x} case {c['k']} ({why})")
     cov, seen = coverage(image, ext, rows, cases[::7])
     sites = byte_sites(image, ext, seen)
-    print(f"{len(sites)} byte sites; coverage done at {time.time() - t0:.0f}s", file=sys.stderr)
+    print(f"{len(sites)} byte sites; coverage done at {time.time() - t0:.0f}s", file=sys.stderr, flush=True)
     ctrl, equivalent = controls(image, ext, rows, results, sites)
-    print(f"controls done at {time.time() - t0:.0f}s, {len(equivalent)} flips without witness", file=sys.stderr)
+    print(f"controls done at {time.time() - t0:.0f}s, {len(equivalent)} flips without witness", file=sys.stderr, flush=True)
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -2211,9 +2211,9 @@ def main(argv=None):
     try:
         summary = generate(args.out, args.per_body, args.per_next)
     except ToolError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(f"error: {exc}", file=sys.stderr, flush=True)
         return 1
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
     return 0
 
 
