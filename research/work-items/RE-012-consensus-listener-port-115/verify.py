@@ -345,6 +345,15 @@ FAMILIES = ("fde", "facts", "rip.import", "rip.relative", "rip.bytes", "port_tab
             "registers")
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(condition, label):
     if not condition:
         raise ValueError(label)
@@ -694,7 +703,7 @@ def main():
     if args.write:
         (HERE / "records.json").write_text(rendered)
     else:
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
         for key in [k for k in summary if k not in ("controls", "sole_controls") or "controls" in retained]:
             require(retained.get(key) == summary[key], f"records.json differs at {key}")
     print(json.dumps({k: summary[k] for k in ("facts", "listeners")}, indent=1))
