@@ -305,7 +305,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print('p_p_value=' + ','.join(result['p_p_value_fields'])
-          + ' d_value=' + ','.join(result['d_value_fields']))
+          + ' d_value=' + ','.join(result['d_value_fields']), flush=True)
     return 0
 
 
