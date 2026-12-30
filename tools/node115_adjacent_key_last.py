@@ -220,7 +220,7 @@ def equality_mask(a, b):
     require(len(a) == len(b) == 32, 'Expected complete records')
     first = [0xff if x == y else 0 for x, y in zip(a[:16], b[:16])]
     tail = [0xff if x == y else 0 for x, y in zip(a[16:20], b[16:20])] + [0xff] * 12
-    return sum(((x & y) >> 7) << i for i, (x, y) in enumerate(zip(first, tail)))
+    return sum(((x & y) >> 7) << i for i, (x, y) in enumerate(zip(first, tail, strict=True)))
 
 
 def fixtures():
