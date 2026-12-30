@@ -351,12 +351,12 @@ def main(argv):
     if argv != ["--overlaps"]:
         # A mistyped flag must not read as a clean overlap report:
         # previously any other argument (or none) exited 0 silently.
-        print("usage: vaults_registry_i3925.py --overlaps", file=sys.stderr)
+        print("usage: vaults_registry_i3925.py --overlaps", file=sys.stderr, flush=True)
         return 2
     pairs = overlaps()
     for a, b in pairs:
-        print(a[2], hex(a[0]), hex(a[1]), "overlaps", b[2], hex(b[0]), hex(b[1]))
-    print("node115 window overlaps:", len(pairs))
+        print(a[2], hex(a[0]), hex(a[1]), "overlaps", b[2], hex(b[0]), hex(b[1]), flush=True)
+    print("node115 window overlaps:", len(pairs), flush=True)
     return 1 if pairs else 0
 
 
