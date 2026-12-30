@@ -806,7 +806,7 @@ def objdump(data: bytes, start: int, size: int) -> bytes:
     proc = subprocess.run(
         ["objdump", "-d", f"--start-address={start}",
          f"--stop-address={start + size}", str(TARGET)],
-        check=True, capture_output=True)
+        check=True, capture_output=True, stdin=subprocess.DEVNULL)
     return proc.stdout
 
 
