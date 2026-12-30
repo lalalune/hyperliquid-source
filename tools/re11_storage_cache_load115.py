@@ -304,6 +304,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f5b,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -921,6 +923,29 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f5b,):  # cvtdq2ps / cvttps2dq (66) / cvtps2dq (f3)
+            if f["f2"] or (f["p66"] and f["rep"]):
+                fail(f"unsupported 0f5b form at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            res = 0
+            for i in range(4):
+                lane = (b >> (32 * i)) & 0xFFFFFFFF
+                if not f["p66"] and not f["rep"]:
+                    sv = lane - (1 << 32) if lane >> 31 else lane
+                    bits = struct.unpack("<I", struct.pack("<f", float(sv)))[0]
+                else:
+                    v = struct.unpack("<f", struct.pack("<I", lane))[0]
+                    iv = int(v) if f["p66"] else round(v)
+                    bits = iv & 0xFFFFFFFF if -0x80000000 <= iv <= 0x7FFFFFFF and v == v else 0x80000000
+                res |= bits << (32 * i)
+            self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
