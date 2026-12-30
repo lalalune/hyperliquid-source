@@ -17,6 +17,8 @@ import byte_progress  # noqa: E402
 
 class AgyStorageOwnedDirDrop115Test(unittest.TestCase):
     def test_manifest_and_pins(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-node115-agy-storage-owned-dir-drop/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'harness/app.rs', 'harness/base.rs', 'harness/db.rs', 'offline.log', 'records.json', 'verify.py'])
         lines = (PKT / "MANIFEST.sha256").read_text().splitlines()
         self.assertGreaterEqual(len(lines), 8)
         for line in lines:
