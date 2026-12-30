@@ -14,7 +14,7 @@ if sys.argv[1:]:
     owner['windows'] = [w for w in owner['windows'] if not w['id'].startswith(WINDOW_PREFIX)] + delta['windows']
     reg['evidence_sha256'].update(delta['evidence_sha256'])
     for path, payload in ((index, reg), (shard, owner)):
-        path.write_text(json.dumps(payload, separators=(',', ':')) + chr(10))
+        path.write_text(json.dumps(payload, separators=(',', ':')) + chr(10), encoding="utf-8")
 reg = json.loads(index.read_bytes())
 require(shard.relative_to(ROOT).as_posix() in reg['shards'], 'shard')
 require(delta['evidence_sha256'].items() <= reg['evidence_sha256'].items(), 'pins')
