@@ -21,6 +21,30 @@ import pathlib
 import struct
 import sys
 import time
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2139,7 +2163,7 @@ def generate(out, per_body=PER_BODY, per_next=PER_NEXT):
         if c["kind"] == "body":
             digest.update(got["out"] or b"")
             digest.update(got["result"])
-            short = ",".join(e_[0][0] for e_ in got["events"][:12]) + ("+" + str(len(got["events"]) - 12) if len(got["events"]) > 12 else "")
+            short = _join_fields_strict(e_[0][0] for e_ in got["events"][:12]) + ("+" + str(len(got["events"]) - 12) if len(got["events"]) > 12 else "")
             if c["k"] % SAMPLE_BODY == 0:
                 t = c["tree"]
                 lines.append("\t".join([f"{c['body']:#x}", str(c["k"]), kind, hexs(c["name"]), "-" if t.root is None else str(t.root), str(c["height"]),
