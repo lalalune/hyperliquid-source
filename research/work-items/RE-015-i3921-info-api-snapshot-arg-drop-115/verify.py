@@ -46,7 +46,7 @@ def witnesses(node):
     calls = [POLL + off - 1 for off in (426, 440) if pc(code, POLL, off) == START]
     require(len(calls) == 2, "both cleanup calls")
     siblings = {}
-    for row in json.loads((MODEL / "records.json").read_text())["records"]:
+    for row in json.loads((MODEL / "records.json").read_text(encoding="utf-8"))["records"]:
         start = row["start"]
         if start in GLUE.values():
             require(row["end"] == node.fdes[start], "sibling extent")
@@ -163,9 +163,9 @@ def main():
             rebuilt = generate(node, Path(tmp), witness)
         check(*rebuilt, node, witness)
         if args.generate:
-            records.write_text(json.dumps(rebuilt[0], indent=2) + "\n")
+            records.write_text(json.dumps(rebuilt[0], indent=2) + "\n", encoding="utf-8")
             binary.write_bytes(rebuilt[1])
-    doc, body = json.loads(records.read_text()), binary.read_bytes()
+    doc, body = json.loads(records.read_text(encoding="utf-8")), binary.read_bytes()
     check(doc, body, node, witness)
     if args.rebuild:
         require(rebuilt == (doc, body), "rebuild differs")
