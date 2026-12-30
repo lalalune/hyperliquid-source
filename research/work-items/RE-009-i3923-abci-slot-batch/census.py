@@ -192,8 +192,8 @@ def register_storage():
     storage = json.loads(shard.read_bytes())
     doc["windows"].remove(row)
     storage["windows"].append(row)
-    shard.write_text(json.dumps(storage, separators=(",", ":"))+"\n")
-    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False)+"\n")
+    shard.write_text(json.dumps(storage, separators=(",", ":"))+"\n", encoding="utf-8")
+    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
