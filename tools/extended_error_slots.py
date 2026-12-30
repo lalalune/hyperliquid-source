@@ -497,17 +497,17 @@ def check() -> None:
     require(records == retained, "records regeneration mismatch")
     require((PACKET / "MANIFEST.sha256").read_text() == manifest(PACKET),
             "manifest mismatch")
-    print("check ok")
+    print("check ok", flush=True)
 
 
 def main() -> int:
     if len(sys.argv) != 2 or sys.argv[1] not in ("generate", "check"):
         print("usage: extended_error_slots.py generate|check",
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     if sys.argv[1] == "generate":
         generate()
-        print("generated", PACKET)
+        print("generated", PACKET, flush=True)
     else:
         check()
     return 0
