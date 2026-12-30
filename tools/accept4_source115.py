@@ -272,7 +272,7 @@ def export(args):
                              'exit': p.returncode, 'stdout_sha256': sha(stdout), 'stderr_sha256': sha(stderr)})
     (args.out / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
     print(json.dumps({'bodies': len(result['bodies']), 'bytes': sum(x['bytes'] for x in result['bodies']),
-                      'instructions': sum(x['instructions'] for x in result['bodies']), 'imports': len(IMPORTS)}))
+                      'instructions': sum(x['instructions'] for x in result['bodies']), 'imports': len(IMPORTS)}), flush=True)
 
 
 if __name__ == '__main__':
