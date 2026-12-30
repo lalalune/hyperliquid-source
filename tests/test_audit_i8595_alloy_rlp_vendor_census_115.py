@@ -39,6 +39,8 @@ class AlloyRlpVendorCensus115Tests(unittest.TestCase):
         cls.text, cls.loc_by_va, _, cls.fde_by_start = cls.mod.load_node115_elf(cls.target)
 
     def test_verify_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-alloy-rlp-vendor-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin_alloy/Cargo.toml', 'harness/bin_alloy/src/main.rs', 'harness/lib_alloy/Cargo.toml', 'harness/lib_alloy/src/lib.rs', 'licenses.json', 'offline.log'])
         self.assertEqual(_sha(self.target), TARGET_SHA256)
         self.assertEqual(self.doc["target_sha256"], TARGET_SHA256)
         self.mod.verify()
