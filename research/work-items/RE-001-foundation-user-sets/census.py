@@ -55,7 +55,7 @@ def units(first, second, limit, numbers):
         pattern = f"l{limit}/alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.{i:02}.rcgu.o.rcgu.o"
         (p,), (q,) = [list(Path(base).glob(pattern)) for base in (first, second)]
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-        print("identical objects", limit, i, v.sha(p.read_bytes()))
+        print("identical objects", limit, i, v.sha(p.read_bytes()), flush=True)
         result[i] = v.state.Obj(p)
     return result
 
@@ -72,7 +72,7 @@ def names(t, obj, sym):
         assert (k, add, length) == (1, 0, len(key))
         assert int.from_bytes(t.read(slot+8, 8), "little") == length
         assert obj.bytes(ix)[at:at+length] == key == t.read(t.rel[slot], length)
-        print("variant", i, hex(slot), hex(t.rel[slot]), key)
+        print("variant", i, hex(slot), hex(t.rel[slot]), key, flush=True)
 
 
 def fields(fn):
@@ -101,7 +101,7 @@ def compare_map(t, frames, obj, fn, a, edges, caller, site, offset):
     assert stats["relocation_qualified"]
     counts, bad, literals = v.state.operand_check(t, obj, fn, a)
     assert not bad and literals == ([b"User"] if a == VA else []) + [b"duplicate key"]
-    print(fn[0], counts, literals, stats)
+    print(fn[0], counts, literals, stats, flush=True)
     cfi, lsda = v.unwind(obj, fn, t, frames[a])
     assert destinations(target, a, fn) == edges
     refs, bindings = [], {}
@@ -120,7 +120,7 @@ def compare_map(t, frames, obj, fn, a, edges, caller, site, offset):
         else:
             assert dest in frames
         refs.append(dict(symbol=symbol, destination=dest, resolved=resolved))
-        print(hex(x), k, add, hex(dest), hex(resolved), symbol)
+        print(hex(x), k, add, hex(dest), hex(resolved), symbol, flush=True)
     spans = list(zip([0]+[x+4 for x, *_ in fn[2]], [x for x, *_ in fn[2]]+[n]))
 
     def layout(data):
@@ -134,7 +134,7 @@ def compare_map(t, frames, obj, fn, a, edges, caller, site, offset):
         assert same == [VA, TWIN]
         alt = destinations(t.read(TWIN, n), TWIN, fn)
         assert alt == [OTHER.get(i, d) for i, d in enumerate(edges)]
-        print("twin", hex(TWIN), [hex(d) for d in alt])
+        print("twin", hex(TWIN), [hex(d) for d in alt], flush=True)
         redirects = OTHER
     else:
         assert same == [a], same
@@ -149,7 +149,7 @@ def compare_map(t, frames, obj, fn, a, edges, caller, site, offset):
         bad = bytearray(target)
         bad[i//8] ^= 1 << (i%8)
         assert not matches(bad)
-    print("rejected", n*8, "bit flips,", len(redirects), "redirects, one byte shift and length +/-1")
+    print("rejected", n*8, "bit flips,", len(redirects), "redirects, one byte shift and length +/-1", flush=True)
     return dict(start=a, end=a+n, frame=frames[a], caller=caller, site=site,
                   symbol=fn[0], source_offset=offset, source_body_sha256=v.sha(body), target_body_sha256=v.sha(target),
                   comparison=stats, relocations=rel, references=refs, cfi=cfi, lsda=lsda)
@@ -159,8 +159,8 @@ def main(first, second):
     assert __debug__
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0])
-    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     for caller, site, callee in [(0x1a93c90, 0x1a93dc5, VA), (0x19f5700, 0x19f5835, TWIN),
                                   (0x2d96820, 0x2d96a55, JSON), (0x2d7ac80, 0x2d7aec9, SIGNERS),
@@ -168,36 +168,36 @@ def main(first, second):
         b = t.read(site, 5)
         assert caller <= site <= frames[caller]["end"]-5 and callee in frames
         assert b[0] == 0xe8 and site+5+v.i32(b, 1) == callee
-        print("edge", hex(caller), hex(site), b.hex(), hex(callee))
+        print("edge", hex(caller), hex(site), b.hex(), hex(callee), flush=True)
     with Path("artifacts/node/115/hl-node").open("rb") as file:
         elf = v.ELFFile(file)
         slot = 0x63f0a56 + v.i32(t.read(0x63f0a50, 6), 2)
         r, = [r for r in elf.get_section_by_name(".rela.plt").iter_relocations() if r["r_offset"] == slot]
         assert r["r_info_type"] == 7 and r["r_addend"] == 0
         assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == "_Unwind_Resume"
-        print("PLT", hex(slot), "_Unwind_Resume")
+        print("PLT", hex(slot), "_Unwind_Resume", flush=True)
     small = units(first, second, 60, [0, 3, 8, 11, 12, 13])
     large = units(first, second, 100, [3, 11])
     obj = small[3]
     fn, js = visitor(obj, "rmp_serde"), visitor(obj, "StrRead")
     other = visitor(large[3], "rmp_serde")
     assert fn[0] == other[0] and len(other[1]) == 1168
-    print("limit 100 rejected", len(other[1]), v.sha(other[1]))
+    print("limit 100 rejected", len(other[1]), v.sha(other[1]), flush=True)
     prev, = [r for r in json.loads((prior/"census.json").read_bytes())["records"] if r["start"] == JSON]
     assert v.sha(js[1]) == prev["source_body_sha256"]
     json_edges = destinations(t.read(JSON, len(js[1])), JSON, js)
     assert json_edges == kind.PLAN[JSON][3]
-    print("JSON control", hex(JSON), v.sha(js[1]))
+    print("JSON control", hex(JSON), v.sha(js[1]), flush=True)
     assert t.read(VA+0x26, 4) == struct.pack("<I", (1 << 20)//48)
     record = compare_map(t, frames, obj, fn, VA, EDGES, 0x1a93c90, 0x1a93dc5, 0)
     refs = record["references"]
     for i, j in [(4, 3), (5, 7), (6, 5), (11, 13), (13, 15)]:
         assert EDGES[i] == json_edges[j] and refs[i]["symbol"] == label(obj, js[2][j][2])
-        print("shared JSON referent", hex(EDGES[i]))
+        print("shared JSON referent", hex(EDGES[i]), flush=True)
     for i, unit, extent in [(3, 11, 1993), (5, 3, 743), (6, 8, 675)]:
         f, = [f for f in small[unit].funcs if f[0] == refs[i]["symbol"].removeprefix(".text.")]
         assert len(f[1]) == extent != t.fde[EDGES[i]]-EDGES[i]
-        print("limit 60 mismatch", hex(EDGES[i]), extent, t.fde[EDGES[i]]-EDGES[i], v.sha(f[1]))
+        print("limit 60 mismatch", hex(EDGES[i]), extent, t.fde[EDGES[i]]-EDGES[i], v.sha(f[1]), flush=True)
 
     def follow(objs, unit, symbol, a, jumps=0):
         o = objs[unit]
@@ -208,13 +208,13 @@ def main(first, second):
         result = v.compare(f[1], raw, fields(f))
         count, errors, _ = v.state.operand_check(t, o, f, a)
         assert result["relocation_qualified"] and not errors and count["jump-table"] == jumps, (hex(a), count, errors)
-        print("helper", hex(a), symbol, v.sha(f[1]), v.sha(raw), result, count)
+        print("helper", hex(a), symbol, v.sha(f[1]), v.sha(raw), result, count, flush=True)
         if a in (0x1aea270, 0x17b7f20, 0x1c0eab0, 0x1ee08e0):
             v.unwind(o, f, t, frames[a])
         children = {}
         for (x, k, s, add), dest in zip(f[2], destinations(raw, a, f), strict=True):
             child = label(o, s)
-            print(hex(x), k, add, hex(dest), child)
+            print(hex(x), k, add, hex(dest), child, flush=True)
             if dest == 0x642f400:
                 names(t, o, s)
             if dest == 0x18bf310:
@@ -236,7 +236,7 @@ def main(first, second):
     signs = visitor(obj, "StrRead", "MultiSigSigners")
     control = visitor(large[3], "StrRead", "MultiSigSigners")
     assert signs[0] == control[0] and len(control[1]) == 707
-    print("limit 100 rejected", len(control[1]), v.sha(control[1]))
+    print("limit 100 rejected", len(control[1]), v.sha(control[1]), flush=True)
     sign_record = compare_map(t, frames, obj, signs, SIGNERS, SIGNER_EDGES, 0x2d7ac80, 0x2d7aec9, 1427)
     links = sign_record["references"]
     for i, j in [(0, 0), (1, 1), (8, 9)]:
@@ -249,19 +249,19 @@ def main(first, second):
         f, = [f for f in small[u].funcs if f[0] == links[i]["symbol"].removeprefix(".text.")]
         dest = SIGNER_EDGES[i]
         assert len(f[1]) == extent != t.fde[dest]-dest
-        print("limit 60 mismatch", hex(dest), extent, t.fde[dest]-dest, v.sha(f[1]))
+        print("limit 60 mismatch", hex(dest), extent, t.fde[dest]-dest, v.sha(f[1]), flush=True)
     for site, expected in [(0x1ee0f2e, b"authorizedUsers"), (0x1ee134b, b"threshold")]:
         raw = t.read(site, 7)
         dest = site+7+v.i32(raw, 3)
         assert raw[1] == 0x8d and t.read(dest, len(expected)) == expected
-        print(hex(site), raw.hex(), hex(dest), expected)
+        print(hex(site), raw.hex(), hex(dest), expected, flush=True)
     body = fn[1]+signs[1]
     doc = dict(target_sha256=v.SHA, records=[record, sign_record])
     for name, b in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == "__main__":
