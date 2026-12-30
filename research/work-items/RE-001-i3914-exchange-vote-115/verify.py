@@ -242,7 +242,7 @@ def main():
     check(bytes.fromhex(cases[0]["body"]) == (HERE/"add.bin").read_bytes(), "body")
     result = report(uc.load_target(), *cases)
     check(result == json.loads((HERE/"records.json").read_bytes()), "report")
-    print("exchange vote: 6201 vs 6137, 65 calls, 19/23 helpers outside relocation fields")
+    print("exchange vote: 6201 vs 6137, 65 calls, 19/23 helpers outside relocation fields", flush=True)
 
 
 if __name__ == "__main__":
