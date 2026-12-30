@@ -1534,7 +1534,7 @@ def run_case(m, c):
     sreg = m.add_region(SER_AT, 0x10, bytes(ser))
     st = m.add_region(ST_AT, ST_SIZE, bytes(c["st"]))
     out = m.add_region(OUT_AT, 0x18, b"\x5a" * 0x18)
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6], m.regs[2] = OUT_AT, ST_AT, SER_AT
     m.run(va, limit=20000)
@@ -1563,7 +1563,7 @@ def compare(c, want, got):
     if got["ser"] != bytes(c["ser"]) or got["st"] != bytes(c["st"]):
         return "inputs"
     wcalls, res = want
-    if len(wcalls) != len(got["calls"]) or not all(match_call(w, g) for w, g in zip(wcalls, got["calls"])):
+    if len(wcalls) != len(got["calls"]) or not all(match_call(w, g) for w, g in zip(wcalls, got["calls"], strict=True)):
         return "calls"
     if len(res) == 1:
         expect = res[0].to_bytes(8, "little") + b"\x5a" * 0x10
@@ -1976,7 +1976,7 @@ def inline_run(m, c):
     buf = m.add_region(BUF_AT, BUF_SIZE, c["prefix"])
     st = m.add_region(ST_AT, ST_SIZE, bytes(c["st"]))
     out = m.add_region(OUT_AT, 0x18, b"\x5a" * 0x18)
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6], m.regs[2] = OUT_AT, ST_AT, VEC_AT
     m.run(va, limit=20000)
@@ -1994,7 +1994,7 @@ def inline_compare(c, want, got):
         return "machine"
     if got["st"] != bytes(c["st"]) or got["vec"][0x18:] != bytes(c["ser"][0x18:0x20]):
         return "inputs"
-    if len(calls) != len(got["calls"]) or not all(match_call(w, g) for w, g in zip(calls, got["calls"])):
+    if len(calls) != len(got["calls"]) or not all(match_call(w, g) for w, g in zip(calls, got["calls"], strict=True)):
         return "calls"
     if got["len"] != ln or got["buf"] != c["prefix"] + data or any(got["tail"]):
         return "bytes"
