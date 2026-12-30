@@ -92,8 +92,13 @@ def external(image, build):
 
 def match_helper(body, helper):
     raw = bytes.fromhex(helper["body"])
-    mask = {r["offset"]+i for r in helper["relocations"] for i in range(4)}
-    return len(body) == len(raw) and all(x == y or i in mask for i, (x, y) in enumerate(zip(body, raw)))
+    offsets = sorted(r["offset"] for r in helper["relocations"])
+    if (len(body) != len(raw)
+            or any(o < 0 or o + 4 > len(raw) for o in offsets)
+            or any(b < a + 4 for a, b in zip(offsets, offsets[1:]))):
+        return False
+    mask = {o+i for o in offsets for i in range(4)}
+    return all(x == y or i in mask for i, (x, y) in enumerate(zip(body, raw)))
 
 
 class Census:
@@ -124,6 +129,7 @@ class Census:
         targets = set()
         for addr, off in sites:
             body = self.body(addr)
+            require(1 <= off <= len(body) - 4, "peer extent")
             require(body[off-1] in (0xe8, 0xe9), "peer opcode")
             targets.add(relative(body, addr, off))
         require(len(targets) == 1 and targets <= self.frames.keys(), "peer agreement")
