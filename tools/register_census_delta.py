@@ -279,7 +279,7 @@ def register(packet):
         shown = packet.relative_to(ROOT).as_posix()
     except ValueError:
         shown = str(packet)
-    print("registered %d windows from %s" % (len(added), shown))
+    print("registered %d windows from %s" % (len(added), shown), flush=True)
 
 
 def main():
