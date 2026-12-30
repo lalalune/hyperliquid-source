@@ -109,7 +109,7 @@ EXTRA_HARNESSES_FILE = HERE / 'harness' / 'extra_harnesses.json'
 def harness_map():
     m = dict(HARNESSES)
     if EXTRA_HARNESSES_FILE.is_file():
-        m.update(json.loads(EXTRA_HARNESSES_FILE.read_text()))
+        m.update(json.loads(EXTRA_HARNESSES_FILE.read_text(encoding="utf-8")))
     return m
 
 
@@ -212,7 +212,7 @@ def tier_of(data, text, body, rels, hits):
 # ---------------------------------------------------------------- symbols
 def lock_versions(lock):
     out = {}
-    for block in Path(lock).read_text().split('[[package]]')[1:]:
+    for block in Path(lock).read_text(encoding="utf-8").split('[[package]]')[1:]:
         name = re.search(r'^name = "([^"]+)"', block, re.M).group(1)
         ver = re.search(r'^version = "([^"]+)"', block, re.M).group(1)
         src = re.search(r'^source = "([^"]+)"', block, re.M)
@@ -348,7 +348,7 @@ def generate():
     md.detail = True
     data, text, loc_by_va, fde_by_start, bylen = load_target()
     bucket = {int(f['start'], 16): int(f['end'], 16)
-              for f in json.loads((ROOT / BUCKET).read_text())['fdes']}
+              for f in json.loads((ROOT / BUCKET).read_text(encoding="utf-8"))['fdes']}
     occupied = registry_intervals()
     # fingerprint bucket FDEs
     fp_idx = defaultdict(list)
@@ -436,7 +436,7 @@ def generate():
     (HERE / 'rejections.json').write_text(json.dumps(
         {'note': 'bucket FDEs structurally matched (relocation-qualified) by a compiled template but NOT admitted; '
                  '[start, end, reason, template_hits_in_all_text_fdes, template_symbol]',
-         'rows': rejected}, separators=(',', ':')) + '\n')
+         'rows': rejected}, separators=(',', ':')) + '\n', encoding="utf-8")
     emit(data, text, loc_by_va, templates, rows, versions, reasons, reason_bytes, len(per_fde),
          sum(bucket[s] - s for s in per_fde))
 
@@ -500,7 +500,7 @@ def emit(data, text, loc_by_va, templates, rows, versions, reasons, reason_bytes
     for k in sorted(lic_needed):
         name, ver = k.rsplit(' ', 1)
         lic[k] = crate_license(name, ver)
-    (HERE / 'licenses.json').write_text(json.dumps(lic, indent=1, sort_keys=True) + '\n')
+    (HERE / 'licenses.json').write_text(json.dumps(lic, indent=1, sort_keys=True) + '\n', encoding="utf-8")
     (HERE / 'bodies.bin').write_bytes(bytes(bodies))
     doc = {
         'schema_version': 1,
@@ -518,7 +518,7 @@ def emit(data, text, loc_by_va, templates, rows, versions, reasons, reason_bytes
         'records': records,
         'templates': {k: template_syms[k] for k in sorted(template_syms)},
     }
-    (HERE / 'windows.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
     print(json.dumps(doc['summary'], indent=1))
 
 
@@ -570,14 +570,14 @@ def crate_license(name, ver):
         for reg in sorted(home.iterdir()):
             p = reg / f'{name}-{ver}' / 'Cargo.toml'
             if p.is_file():
-                m = re.search(r'^license\s*=\s*"([^"]+)"', p.read_text(errors='replace'), re.M)
+                m = re.search(r'^license\s*=\s*"([^"]+)"', p.read_text(errors='replace', encoding="utf-8"), re.M)
                 if m:
                     return m.group(1)
     for lp in sorted((ROOT / 'research/work-items').glob('*/licenses.json')):
         if lp.parent == HERE:
             continue
         try:
-            d = json.loads(lp.read_text())
+            d = json.loads(lp.read_text(encoding="utf-8"))
         except Exception:
             continue
         v = d.get(f'{name} {ver}') if isinstance(d, dict) else None
@@ -590,7 +590,7 @@ def crate_license(name, ver):
 
 # ---------------------------------------------------------------- occupancy
 def registry_intervals():
-    ws = json.loads((ROOT / 'research/byte-windows.json').read_text())['windows']
+    ws = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['windows']
     iv = sorted((w['start'], w['end']) for w in ws
                 if w.get('target') == 'node115' and not w['id'].startswith(WAVE20_PREFIX))
     return iv
@@ -624,10 +624,10 @@ def verify(quiet=False, doc=None, bodies=None):
     `doc` / `bodies` override windows.json / bodies.bin (used by the corruption-control tests)."""
     data, text, loc_by_va, fde_by_start, bylen = load_target()
     if doc is None:
-        doc = json.loads((HERE / 'windows.json').read_text())
+        doc = json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     if bodies is None:
         bodies = (HERE / 'bodies.bin').read_bytes()
-    lic = json.loads((HERE / 'licenses.json').read_text())
+    lic = json.loads((HERE / 'licenses.json').read_text(encoding="utf-8"))
     if sha(bodies) != doc['bodies_sha256'] or len(bodies) != doc['bodies_size']:
         raise SystemExit('bodies.bin digest/size mismatch')
     if doc['target_sha256'] != TARGET_SHA256 or doc.get('window_prefix') != PREFIX:
