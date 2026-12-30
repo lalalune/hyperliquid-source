@@ -128,7 +128,7 @@ def check_successors(item, original, body, fields):
 def build():
     plans, binary, base = masked_plans()
     frozen = b"".join(body for _, _, body, _, _ in plans)
-    print("predictions in address order", digest(frozen))
+    print("predictions in address order", digest(frozen), flush=True)
     rows = loads_evidence(SHARD.read_bytes())["windows"]
     records = []
     count = Counter()
@@ -160,7 +160,7 @@ def build():
             destinations.append(dict(offset=off, address=visitor.pc(body, a, off)))
         pos = count["length"]
         raw = report["raw_equal_bytes"]
-        print(hex(a), raw, "->", size, "of", size, "prior differences", report["raw_difference_offsets"])
+        print(hex(a), raw, "->", size, "of", size, "prior differences", report["raw_difference_offsets"], flush=True)
         source = dict(path=str(HERE / "placed.bin"), encoding="binary", offset=pos, length=size,
                       body_sha256=digest(body))
         records.append(dict(id=item["id"], start=a, end=end, source=source,
@@ -169,8 +169,8 @@ def build():
         count.update(length=size, raw=raw, controls=len(fields), alternate=bool(wrong))
     require(count == dict(length=1401, raw=1253, controls=57, alternate=3,
                           intermediate=39, names=12), dict(count))
-    print("before 1253/1401, placed 1401/1401 without masks, 57 single-bit controls and 3 wrong-type controls")
-    print("successors: 39 intermediate placements, 57 named-build operands, 12 compiled name references")
+    print("before 1253/1401, placed 1401/1401 without masks, 57 single-bit controls and 3 wrong-type controls", flush=True)
+    print("successors: 39 intermediate placements, 57 named-build operands, 12 compiled name references", flush=True)
     return frozen, dict(node_sha256=visitor.NODE, predictor_sha256=PROOF_HASH, records=records)
 
 
@@ -181,7 +181,7 @@ def main():
     with redirect_stdout(StringIO()) as capture:
         placed, doc = build()
     log = capture.getvalue()
-    print(log, end="")
+    print(log, end="", flush=True)
     files = {
         HERE / "placed.bin": placed,
         HERE / "records.json": (json.dumps(doc, indent=2) + "\n").encode(),
