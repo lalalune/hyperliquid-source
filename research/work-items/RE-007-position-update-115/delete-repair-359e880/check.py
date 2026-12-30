@@ -3,9 +3,9 @@ from pathlib import Path
 from capstone import Cs,CS_ARCH_X86,CS_MODE_64
 b=Path("artifacts/node/115/hl-node")
 digest=lambda data: hashlib.sha256(data).hexdigest()
-windows=json.loads(Path("research/byte-windows.json").read_text())["windows"]
+windows=json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))["windows"]
 decoder=Cs(CS_ARCH_X86,CS_MODE_64)
-fde=Path(sys.argv[1]).read_text()
+fde=Path(sys.argv[1]).read_text(encoding="utf-8")
 for start in [0x3903700,0x35b8800,0x359e880,0x35255d0,0x352f500,0x352fcb0,0x34af540]:
     x=next(x for x in windows if x['target']=='node115' and x['start']==start and x['dependency']=='rust-alloc')
     end=x['end']
