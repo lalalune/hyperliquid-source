@@ -119,7 +119,7 @@ def error_path(t):
     assert test.hex() == "80bc2498000000000f85e2000000"
     assert frames["rel"](t, 0x376b9c2) == 0x376baa8
     assert t.read(0x376bacd, 7) == ret[:7]
-    print("tuple error", caller.hex(), ret.hex(), test.hex(), "0x376baa8")
+    print("tuple error", caller.hex(), ret.hex(), test.hex(), "0x376baa8", flush=True)
 
 
 def walk(t, folder):
@@ -192,7 +192,7 @@ def layout(t):
     assert raw[:34].hex() == ("488b83900000004885c0741a488bbb98000000"
                              "4889c148c1e107488d34c131d2ff15")
     assert frames["rel"](t, AUTH+0x90) == 0x64df4a0
-    print("authorization", hex(AUTH+0x6e), raw.hex())
+    print("authorization", hex(AUTH+0x6e), raw.hex(), flush=True)
     for n in [0, 1, 2, 255, (2**63-1)//136]:
         assert (n << 7) + n*8 == 136*n
         assert (128*n == 136*n) == (n == 0)
@@ -202,28 +202,28 @@ def main(paths):
     if not __debug__ or len(paths) != 9 or len(set(p.resolve() for p in paths)) != 9:
         raise ValueError("supply distinct split A/B, base, wire, nested, element, array, retain and both builds")
     t = state.Target()
-    print("node115", state.SHA)
+    print("node115", state.SHA, flush=True)
     layout(t)
     error_path(t)
     results, links = walk(t, paths[0])
     assert (results, links) == walk(t, paths[1])
     assert len(links) == 45 and len(results) == 28
     assert all(ok for ok, row in results.values())
-    print("call sites", [(hex(x), hex(y)) for x, y in sorted(links.items())])
+    print("call sites", [(hex(x), hex(y)) for x, y in sorted(links.items())], flush=True)
     print("qualified start end role object_size source_sha target_sha raw outside fields",
-          "(offset, type, destination, RELATIVE) frame bytes [switch]")
+          "(offset, type, destination, RELATIVE) frame bytes [switch]", flush=True)
     rows = []
     for a, (ok, row) in sorted(results.items()):
-        print(ok, *row)
+        print(ok, *row, flush=True)
         if ok:
             rows.append(row)
     twins = defaultdict(list)
     for r in rows:
         twins[r[4]].append(r[0])
-    print("object hashes", len(twins), "reused", [v for v in twins.values() if len(v) > 1])
+    print("object hashes", len(twins), "reused", [v for v in twins.values() if len(v) > 1], flush=True)
     assert all(r[6] < r[3] and r[7]+4*r[8] == r[3] for r in rows)
     print("qualified functions bytes raw outside fields", len(rows),
-          *(sum(r[i] for r in rows) for i in [3, 6, 7, 8]))
+          *(sum(r[i] for r in rows) for i in [3, 6, 7, 8]), flush=True)
     for mode, path, misses in [
         ("base", paths[2], {COLLECT: 484, VECTOR: 413, ROW: 195}),
         ("wire", paths[3], {COLLECT: 484, AUTH: 175}),
@@ -236,12 +236,12 @@ def main(paths):
         other, edges = walk(t, path)
         assert all(links[x] == d for x, d in edges.items())
         assert {a: row[3] for a, (ok, row) in other.items() if not ok} == misses
-        print(mode, "calls", len(edges), "checked", len(other))
+        print(mode, "calls", len(edges), "checked", len(other), flush=True)
         for a, (ok, row) in sorted(other.items()):
             if ok:
                 assert row[4] == results[a][1][4]
             else:
-                print("miss", *row)
+                print("miss", *row, flush=True)
 
 
 if __name__ == "__main__":
