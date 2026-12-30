@@ -1659,17 +1659,17 @@ def main(argv=None):
     if args.check is not None:
         require(read_packet(args.check) == reports,
                 'packet does not match a regeneration')
-        print('Packet matches a regeneration ({} files)'.format(len(reports)))
+        print('Packet matches a regeneration ({} files)'.format(len(reports)), flush=True)
         return
     args.out.mkdir(parents=True, exist_ok=True)
     for name in sorted(reports):
         (args.out / name).write_bytes(reports[name])
-    print('Wrote {} deterministic evidence files'.format(len(reports)))
+    print('Wrote {} deterministic evidence files'.format(len(reports)), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as error:
-        print('abci_greeting_115: {}'.format(error), file=sys.stderr)
+        print('abci_greeting_115: {}'.format(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
