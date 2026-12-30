@@ -28,7 +28,7 @@ def build(A):
     rebuilt = []
     dirs = set()
     for run in ('first', 'second'):
-        directory = Path((rd.WORK/(run+'.path')).read_text().strip())
+        directory = Path((rd.WORK/(run+'.path')).read_text(encoding="utf-8").strip())
         dirs.add(directory.resolve())
         found, defs = rd.find(directory/'build/release/deps')
         obj, sym, path = found[A]
@@ -235,7 +235,7 @@ def main():
     print(v.TARGET_SHA256)
     check_reader(args, data, fs, TRACKER, 5679, 101, 39, '')
     check_reader(args, data, fs, VAULT, 11587, 249, 68, 'vault-')
-    first = Path((rd.WORK/'first.path').read_text().strip())
+    first = Path((rd.WORK/'first.path').read_text(encoding="utf-8").strip())
     controls = rd.rebuild(first/'control',True)
     print('controls',[(hex(r['start']),len(r['source_hex'])//2,r.get('wrong_key')) for r in controls])
 
