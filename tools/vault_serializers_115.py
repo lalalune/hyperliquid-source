@@ -739,7 +739,7 @@ def influence_rows(image, harness):
             got = harness.run(probe)
             if compare(got, model(image, probe)):
                 raise EvidenceError("influence probe disagrees for %s at %#x" % (case.name, offset))
-            changed = [index for index, (a, b) in enumerate(zip(baseline, got["log"])) if a != b]
+            changed = [index for index, (a, b) in enumerate(zip(baseline, got["log"], strict=True)) if a != b]
             if changed:
                 rows.append((case.name, "%#x" % offset, " ".join(str(i) for i in changed),
                              " ".join(baseline[i][0] for i in changed)))
