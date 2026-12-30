@@ -140,7 +140,7 @@ for addr, line, col in [(edges[2], 2489, 9), (edges[3], 169, 43)]:
     off = addr + ro["offset"] - ro["address"]
     check(struct.unpack_from("<QII", elf, off + 8) == (len(location), line, col), line)
     check(elf[relative[addr]:relative[addr]+len(location)] == location, addr)
-    print("hashbrown", line, col, lines[line-1].strip())
+    print("hashbrown", line, col, lines[line-1].strip(), flush=True)
 sites = [(0x4ed2f50, 0x4ed30f6), (0x4edaae0, 0x4edae97), (0x4edaae0, 0x4edaef3),
          (0x4ee04c0, 0x4ee0845), (0x4ee04c0, 0x4ee08b7)]
 for start, pc in sites:
@@ -150,11 +150,11 @@ for count in (6, 24):
     other, fields = build(source.replace("[u64; 12]", f"[u64; {count}]"))["first"]
     diff = compare(other, data(s), fields)["non_relocation_difference_offsets"]
     check(diff == [95, 171] and slots(data(s), s, fields) == edges, diff)
-    print("row bytes", count * 8, "differences", diff)
+    print("row bytes", count * 8, "differences", diff, flush=True)
 register(s, "first", "96-byte entry release", edges, dict(callers=sites, locations=[[2489, 9], [169, 43]]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
