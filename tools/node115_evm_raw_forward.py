@@ -952,12 +952,12 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
     result = generate(TARGET.read_bytes(), args.out)
-    print(json.dumps(result, sort_keys=True))
+    print(json.dumps(result, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, struct.error) as error:
-        print('evidence generation failed: ' + str(error), file=sys.stderr)
+        print('evidence generation failed: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
