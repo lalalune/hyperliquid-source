@@ -21,7 +21,7 @@ for dep in ("rust-alloc", "rust-core"):
     additions = [r for r in rows if (r["start"] == BULK) == (dep == "rust-alloc")]
     assert all(r["component"] == "foundation" and r["dependency"] == dep for r in additions)
     doc["windows"].extend(additions)
-    shard.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    shard.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
 registry["windows"] = [r for r in registry["windows"] if not r["id"].startswith(WINDOW_PREFIX)]
 style = {"indent": 2} if pretty else {"separators": (",", ":")}
-index.write_text(json.dumps(registry, **style) + "\n")
+index.write_text(json.dumps(registry, **style) + "\n", encoding="utf-8")
