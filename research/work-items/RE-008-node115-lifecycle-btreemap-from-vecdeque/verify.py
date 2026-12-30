@@ -51,6 +51,15 @@ GOT = {
 SYM = re.compile(r"BTreeMap.*FromIterator.*from_iter")
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def load():
     data = TARGET.read_bytes()
     assert hashlib.sha256(data).hexdigest() == SHA, "target digest mismatch"
@@ -285,7 +294,7 @@ def main():
                "records": [record]}
     if "--write" in sys.argv:
         (HERE / "records.json").write_text(json.dumps(records, indent=1) + chr(10))
-    assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
+    assert json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_214_2134) == records, "records.json is stale"
     print(json.dumps(report, indent=1))
     return 0
 
