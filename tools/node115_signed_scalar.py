@@ -27,6 +27,15 @@ TABLES = {
 }
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(condition, message):
     # A non-bool condition (1, 'false') passed unchecked, and a
     # non-str message was accepted as the failure text.
@@ -124,7 +133,7 @@ def gnu_rows(text):
 def verify(binary, packet=PACKET):
     blob = Path(binary).read_bytes()
     records = analyze(blob)
-    need(json.loads((packet / "records.json").read_text()) == records, "records differ")
+    need(json.loads((packet / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_216_2234) == records, "records differ")
     _, read = image(blob)
     counts = []
     for start, size, _ in FUNCTIONS:
