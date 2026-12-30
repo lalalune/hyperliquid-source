@@ -127,7 +127,7 @@ def verify(image, objects, roots):
                 "storage transitions")
         add(a, name, edges, caller=caller, scalar=pc, call=call)
         follow(a, edges, refs)
-    print(f"{len(rows)} inserts, {len(code)} bytes, {sum(r['comparison']['raw_equal_bytes'] for r in rows.values())} raw")
+    print(f"{len(rows)} inserts, {len(code)} bytes, {sum(r['comparison']['raw_equal_bytes'] for r in rows.values())} raw", flush=True)
 
     for level in (1, 2):
         following = defaultdict(list)
@@ -142,7 +142,7 @@ def verify(image, objects, roots):
                 edges = secondary(image, objects, a, name, linked(image, a))
                 follow(a, edges, following)
             add(a, name, edges, parents=parents)
-        print(f"Level {level} reproduced {len(refs)} distinct helpers")
+        print(f"Level {level} reproduced {len(refs)} distinct helpers", flush=True)
         refs = following
     require(unresolved == OPEN, "review unequal targets")
     image.blob = bytearray(image.blob)
@@ -159,7 +159,7 @@ def verify(image, objects, roots):
             finally:
                 image.blob[at] ^= 1
     checks = [r["bindings"] for r in rows.values() if r["bindings"] is not None]
-    print(f"Rejected integer ABI, 6 caller changes, {len(checks)} opcodes, {sum(map(len, checks))} redirects.")
+    print(f"Rejected integer ABI, 6 caller changes, {len(checks)} opcodes, {sum(map(len, checks))} redirects.", flush=True)
     registry = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
     old = {w["start"]: w for w in registry["windows"] if w["target"] == "node115"
            and w["evidence"] != str((HERE / "records.json").relative_to(HERE.parents[2]))}
@@ -171,7 +171,7 @@ def verify(image, objects, roots):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.", flush=True)
     return dict(target_sha256=SHA256, records=records, rechecked=rechecked), code
 
 
