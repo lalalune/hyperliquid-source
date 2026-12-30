@@ -72,6 +72,8 @@ class AssetsI3908B4OrderAndPositionTest(unittest.TestCase):
             self.assertFalse(i < len(occ) and occ[i][0] < e, w['id'])
 
     def test_manifest_hashes_match(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-i3908-b4-order-and-position-values/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/asset/mod.rs', 'harness/l1/src/asset/pdi.rs', 'harness/l1/src/assets.rs', 'harness/l1/src/book.rs', 'harness/l1/src/closing.rs', 'harness/l1/src/err.rs', 'harness/l1/src/gate.rs', 'harness/l1/src/lib.rs', 'harness/l1/src/outcome.rs', 'harness/l1/src/perm.rs', 'harness/l1/src/perp_meta.rs', 'harness/l1/src/qty.rs', 'harness/l1/src/qtys/mod.rs', 'harness/l1/src/spot_meta.rs', 'harness/l1/src/trigger.rs', 'harness/l1/src/volume.rs', 'offline.log', 'windows.json'])
         manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
         self.assertGreaterEqual(len(manifest), 10)
         for line in manifest:
