@@ -173,7 +173,7 @@ def main():
             else:
                 raise ValueError('mutation escaped: ' + label)
         result['negative_controls'] = controls
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2), flush=True)
 
 
 if __name__ == '__main__':
