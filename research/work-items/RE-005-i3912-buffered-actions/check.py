@@ -164,7 +164,7 @@ def verify(A, rec, doc, blob):
                 0x36b6980: 'RE-005-i3912-rmp-action-input', 0x36bd1f0: 'RE-005-i3912-rmp-action-input'
                 }.get(a, 'RE-010-alt-action-deserializers')
         packet = PACKETS / path
-        parents = R.unpack(json.loads((packet / 'comparison.json').read_text()))
+        parents = R.unpack(json.loads((packet / 'comparison.json').read_text(encoding="utf-8")))
         parent, = [p for p in parents if p['start'] == a]
         q, = [i for i, f in enumerate(parent['relocations']) if f['offset'] == off and f['kind'] == 4]
         assert parent['refers'][q] == ['symbol', rec['symbol']]
@@ -276,7 +276,7 @@ def register(doc):
     R.PREFIX = "node115-aw-buffered-actions-"
     readers = [r for r in R.unpack(doc) if r["start"] in CASES]
     assert R.register(image, readers) == (12, 52599)
-    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
     for name in ("bodies.bin", "comparison.json"):
         pins[R.REL + "/" + name] = R.digest((HERE / name).read_bytes())
     windows = [R.window(r, image) for r in readers]
@@ -295,11 +295,11 @@ if __name__ == "__main__":
         doc, blob = collect(*args.build)
         check(doc, blob)
         if args.write:
-            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
             data.write_bytes(blob)
-        assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
+        assert json.loads(meta.read_text(encoding="utf-8")) == doc and data.read_bytes() == blob
     else:
-        doc = json.loads(meta.read_text())
+        doc = json.loads(meta.read_text(encoding="utf-8"))
         check(doc, data.read_bytes())
     if args.register:
         register(doc)
