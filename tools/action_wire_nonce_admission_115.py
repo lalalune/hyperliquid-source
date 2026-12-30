@@ -3092,7 +3092,7 @@ def main():
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     measure = {"cases": r["total"], "negative_controls": r["negative"], "negative_detected": r["found"], "equivalent": len(r["equivalent"])}
     (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
