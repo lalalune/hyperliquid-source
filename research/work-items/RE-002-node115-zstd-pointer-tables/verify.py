@@ -25,6 +25,15 @@ SHARD = ROOT / "research/data-windows/dep-native-libraries-zstd-pointer-tables.j
 REL = lambda p: p.relative_to(ROOT).as_posix()
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def byte_windows():
     out = dict()
     for path in sorted((ROOT / "research/byte-windows").glob("*.json")):
@@ -150,7 +159,7 @@ def offline_check():
         for rel in elf.get_section_by_name(name).iter_relocations():
             dyn.setdefault(rel["r_offset"], []).append((rel["r_info_type"], rel["r_addend"]))
     blob = (HERE / "compiled.bin").read_bytes()
-    report = json.loads((HERE / "records.json").read_text())
+    report = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304)
     require(report["compiled_bin_sha256"] == digest(blob), "compiled.bin digest")
     wins = byte_windows()
     nonnull = 0
