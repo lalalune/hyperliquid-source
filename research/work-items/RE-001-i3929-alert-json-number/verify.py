@@ -163,13 +163,13 @@ mem = 0x64df508
 expected = [mem, reserve, esc, digits, mem, esc, digits, reserve, reserve, digits, reserve,
             mem, decimal, mem, 0x7e178d, 0x6496cc0, 0x64df730] + [reserve]*7
 check([x["destination"] for x in packet["bindings"]] == expected, "bindings")
-print(key.decode(), len(key), hex(literal))
-print("reserve", expected.count(reserve), "decimal", hex(decimal), "copy", hex(copy.address))
+print(key.decode(), len(key), hex(literal), flush=True)
+print("reserve", expected.count(reserve), "decimal", hex(decimal), "copy", hex(copy.address), flush=True)
 register(s, name, key.decode(), expected, dict(literal=literal, flow=flow, copy=copy.address,
          escape=relative[esc], digits=relative[digits], rejected_extent=1618))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
