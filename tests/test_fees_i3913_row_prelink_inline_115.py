@@ -15,6 +15,8 @@ class FeesRowPrelinkInlineTests(unittest.TestCase):
         rows = [line.split() for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         self.assertEqual({p.name for p in PACKET.iterdir()} - {'MANIFEST.sha256', '__pycache__'},
                          {name for _, name in rows})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-i3913-fees-row-prelink-inline/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'build.log', 'build.sh', 'offline.log', 'records.json', 'verify.py'])
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
