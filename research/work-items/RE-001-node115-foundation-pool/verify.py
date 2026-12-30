@@ -129,7 +129,7 @@ def bindings(im, a, b, sec, target, symbols, chosen):
                 source = Path(owner.data[path][ptr+add:ptr+add+length].decode())
                 require((off, kind) == (0, 1) and source.resolve() ==
                         HERE.parents[2] / 'src/node115-base/src/worker_pool.rs'
-                        and source.read_text().splitlines()[line-1][col-1:].startswith('unwrap()'),
+                        and source.read_text(encoding="utf-8").splitlines()[line-1][col-1:].startswith('unwrap()'),
                         'builder failure')
                 item['source'] = [source.name, line, col]
             elif dest == 0x459f20:
@@ -242,6 +242,6 @@ if __name__ == "__main__":
                               ("rebuilt.hex", code.hex() + "\n")]:
         path = HERE / filename
         if args.save:
-            path.write_text(content)
+            path.write_text(content, encoding="utf-8")
         else:
-            require(path.read_text() == content, f"changed {filename}")
+            require(path.read_text(encoding="utf-8") == content, f"changed {filename}")
