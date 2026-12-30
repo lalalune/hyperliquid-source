@@ -45,7 +45,7 @@ def decode(node, index):
         instructions = list(decoder.disasm(body, a))
         assert sum(i.size for i in instructions) == n
         code.update((i.address, i) for i in instructions)
-        print(hex(a), hex(f["end"]), hex(f["fde"]), n, r["sha256"], symbol)
+        print(hex(a), hex(f["end"]), hex(f["fde"]), n, r["sha256"], symbol, flush=True)
     return code
 
 
@@ -54,7 +54,7 @@ def excerpt(code, start, end):
     rows = []
     while pc < end:
         i = code[pc]
-        print(f"{pc:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+        print(f"{pc:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
         rows.append(i)
         pc += i.size
     assert pc == end
@@ -90,7 +90,7 @@ def main():
         raise RuntimeError("assertions required")
     node = Path("artifacts/node/115/hl-node").read_bytes()
     assert sha256(node).hexdigest() == NODE
-    print("node #115", NODE, "capstone", capstone.__version__)
+    print("node #115", NODE, "capstone", capstone.__version__, flush=True)
     index = sections(node)
     code = decode(node, index)
     lea, call = excerpt(code, 0x5d84898, 0x5d848a4)
@@ -112,7 +112,7 @@ def main():
         i = code[pc]
         addr = i.address + i.size + i.disp
         assert read_va(node, index, addr, len(expected), False) == expected
-        print(hex(addr), repr(expected))
+        print(hex(addr), repr(expected), flush=True)
     test, cmp = code[0x60d518e], code[0x60d5195]
     assert (test.mnemonic, test.reg_name(test.operands[0].reg)) == ("test", "eax")
     assert (cmp.mnemonic, cmp.reg_name(cmp.operands[0].reg)) == ("cmp", "eax")
@@ -131,7 +131,7 @@ def main():
             assert effects[1] == ("free_node", 0x63f0d80, 24, "cache")
         else:
             assert effects[1:] == [("abort", 0x63f0bf0, eax)]
-    print("verified mutex outcomes", len(cases), "returning EAX values 0, 16, 110")
+    print("verified mutex outcomes", len(cases), "returning EAX values 0, 16, 110", flush=True)
 
 
 if __name__ == "__main__":
