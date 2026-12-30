@@ -1600,7 +1600,7 @@ def run_itoa(m, c):
     m.reset()
     install(m, c)
     buf = m.add_region(ITB_AT, 20, c["fill"])
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6] = c["value"], ITB_AT
     m.run(ITOA, limit=20000)
@@ -1634,7 +1634,7 @@ def run_case(m, c):
     kreg = m.add_region(KEY_AT, 0x40, c.get("key", b""))
     buf = m.add_region(BUF_AT, BUF_SIZE, c["prefix"])
     st = m.add_region(ST_AT, ST_SIZE, bytes(c["st"]))
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     g = c["group"]
     at = ST_AT + c["base"] + FIELD_AT.get(g, 0)
@@ -1684,7 +1684,7 @@ def compare(c, want, got):
     if got["panic"] != want["panic"]:
         return "panic"
     calls = want["calls"]
-    if len(calls) != len(got["calls"]) or any(w != g for w, g in zip(calls, got["calls"])):
+    if len(calls) != len(got["calls"]) or any(w != g for w, g in zip(calls, got["calls"], strict=True)):
         return "calls"
     if got["len"] != want["len"] or got["buf"] != c["prefix"] + want["data"] or any(got["tail"]):
         return "bytes"
