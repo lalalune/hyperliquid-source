@@ -160,11 +160,11 @@ for name,s,offsets,edges,lsda,callers in [
         check([i for i,(x,y) in enumerate(zip(left,right,strict=True)) if x!=y]==[5],s)
     a = tables[s]
     check(elf[a:a+len(lsda)//2]==bytes.fromhex(lsda),a)
-    print(name,hex(s),hex(a),len(callers),len(rel))
+    print(name,hex(s),hex(a),len(callers),len(rel), flush=True)
     register(s,name,"reader success layout",edges,dict(lsda=a,callers=contexts,prior=prior["id"]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
