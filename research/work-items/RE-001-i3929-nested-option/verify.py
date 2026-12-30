@@ -147,10 +147,10 @@ for s, tree, control, caller, site in [
     check(diff == [4] and slots(data(control), control, fields) == expected, diff)
     register(s, name, f"nested option, map at +176 via {tree:#x}", expected,
              dict(parent=caller, site=site, control=control, diff=diff))
-    print(hex(s), hex(tree), diff)
+    print(hex(s), hex(tree), diff, flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
