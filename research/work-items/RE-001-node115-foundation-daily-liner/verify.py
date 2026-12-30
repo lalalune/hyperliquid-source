@@ -237,7 +237,7 @@ def controls(image, funcs):
             require(expected in str(exc), str(exc))
         else:
             raise ValueError(f"accepted mutation at {addr:#x}")
-        print(f"Rejected {addr:#x} mutation ({expected}).")
+        print(f"Rejected {addr:#x} mutation ({expected}).", flush=True)
 
 
 if __name__ == "__main__":
@@ -251,8 +251,8 @@ if __name__ == "__main__":
     report, body = verify(image, funcs)
     for row in report["records"]:
         print(hex(row["start"]), row["comparison"]["raw_equal_bytes"], "raw of",
-              row["source_size"], "bytes,", len(row["bindings"]), "relocations")
-    print(len(report["rechecked"]), "supporting bodies rechecked, no additional credit")
+              row["source_size"], "bytes,", len(row["bindings"]), "relocations", flush=True)
+    print(len(report["rechecked"]), "supporting bodies rechecked, no additional credit", flush=True)
     if args.controls:
         controls(image, funcs)
     for filename, content in [("records.json", json.dumps(report, indent=2)+"\n"),
