@@ -132,7 +132,7 @@ def verify():
         rows = {int(r["start"], 16): r for r in csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE)}
     cases = [("miss", 0, 7), ("closed", 0, 8), ("other", 0, 17), ("ok", LIMIT+1, 18),
              ("ok", 0, "vault"), ("ok", LIMIT, "vault")]
-    print(SHA)
+    print(SHA, flush=True)
     for lea, sub, wrapper, va, offset in COPIES:
         table = check_routes(image, lea, sub, wrapper, va)
         for dest in (sub, wrapper, va):
@@ -153,8 +153,8 @@ def verify():
             require(code.count(pattern) == 1, "closed check")
             altered = {va+code.index(pattern)+2: 0xb5}
             require(probe(image, rel, va, offset, tree, "closed", 0, altered) == "vault", "missed mutation")
-        print(f"{table:#x}  6 -> {sub:#x}  42 -> {wrapper:#x} -> {va:#x}  map +{offset:#x}")
-    print("36 prefixes agree, 6 shifted closed-flag controls detected")
+        print(f"{table:#x}  6 -> {sub:#x}  42 -> {wrapper:#x} -> {va:#x}  map +{offset:#x}", flush=True)
+    print("36 prefixes agree, 6 shifted closed-flag controls detected", flush=True)
 
 
 if __name__ == "__main__":
