@@ -459,6 +459,8 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte == 0xa7 and opsize and not wide:
+        return finish("cmpsw", w=width, cc=1 if rep else 2 if repne else 0)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1524,16 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "cmpsw":
+            while True:
+                self.add_sub(self.memory.read(self.regs[RSI], width), self.memory.read(self.regs[RDI], width), 0, width, True)
+                self.regs[RSI] = (self.regs[RSI] + (-width if getattr(self, "df", False) else width)) & MASK[8]
+                self.regs[RDI] = (self.regs[RDI] + (-width if getattr(self, "df", False) else width)) & MASK[8]
+                if not row.cc:
+                    break
+                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+                if not self.regs[RCX] or (row.cc == 1) != self.zf:
+                    break
         else:
             self.step_vector(row, op)
         return row.next
