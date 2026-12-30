@@ -371,7 +371,7 @@ def main() -> int:
 
     verify_target(args.target)
     prereqs = verify_prerequisites(ROOT)
-    doc = build_fixture() if args.write or not FIXTURE_PATH.is_file() else json.loads(FIXTURE_PATH.read_text())
+    doc = build_fixture() if args.write or not FIXTURE_PATH.is_file() else json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     obs = verify_fixture_doc(doc)
     if args.write:
         FIXTURE_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
