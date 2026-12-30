@@ -473,7 +473,7 @@ class Harness:
             struct.pack_into("<H", blob, at + LEN_AT, node["len"])
             for position, kid in enumerate(node["kids"]):
                 struct.pack_into("<Q", blob, at + EDGES_AT + 8 * position, HEAP + base[id(kid)])
-        for (node, slot), (key, tag, first) in zip(order, rows):
+        for (node, slot), (key, tag, first) in zip(order, rows, strict=True):
             at = base[id(node)]
             struct.pack_into("<Q", blob, at + KEYS_AT + 8 * slot, key)
             struct.pack_into("<QQ", blob, at + VALS_STRIDE * slot, tag, first)
