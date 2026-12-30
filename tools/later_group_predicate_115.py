@@ -15,15 +15,19 @@ returning 0 or 1, exactly the oracle the native loop consults.
 
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
+# Native widths are pinned as literals at every read site
+# below: rebound MASK32/MASK64 globals must not respell
+# group indices or entry qwords (MASK64 = 0 read every
+# nonempty group as empty).
 
 
 def _s32(value):
-    value &= MASK32
+    value &= (1 << 32) - 1
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def _s64(value):
-    value &= MASK64
+    value &= (1 << 64) - 1
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
@@ -66,7 +70,7 @@ class LaterGroupPredicate:
         if type(entries) is not list and type(entries) is not tuple:
             raise ValueError("entries must be an exact list/tuple")
         self.entries = list(entries)
-        self.group = group & MASK32
+        self.group = group & ((1 << 32) - 1)
         # r8d is read only on the group == 0 arm, so carry elem_index
         # untouched here and mask it there; masking eagerly crashed on
         # a non-integer index the predicate never reads.
@@ -95,8 +99,8 @@ class LaterGroupPredicate:
         # Begin/end are qwords in the entry array: the native equality
         # test compares the stored 64-bit patterns, so bits above bit 63
         # in a Python representation cannot make an empty group nonempty.
-        return (_exact_int(begin, "entry begin") & MASK64,
-                _exact_int(end, "entry end") & MASK64)
+        return (_exact_int(begin, "entry begin") & ((1 << 64) - 1),
+                _exact_int(end, "entry end") & ((1 << 64) - 1))
 
     def run(self):
         # The predicate is the modelled record: a subclass can
@@ -112,7 +116,7 @@ class LaterGroupPredicate:
         raw_group = _field(self, "group")
         if type(raw_group) is not int or raw_group < 0:
             raise ValueError("group must be a non-negative index")
-        group = raw_group & MASK32
+        group = raw_group & ((1 << 32) - 1)
         if group == 0:
             begin, end = self._entry(0)
             diff = _s64(end - begin)
@@ -129,8 +133,8 @@ class LaterGroupPredicate:
             if diff < 0 or diff & 7:
                 raise ValueError(
                     "entry 0 span is not a whole-element range")
-            last = ((_s64(diff >> 3) & MASK32) - 1) & MASK32
-            if _exact_int(_field(self, "elem_index"), "elem_index") & MASK32 != last:
+            last = ((_s64(diff >> 3) & ((1 << 32) - 1)) - 1) & ((1 << 32) - 1)
+            if _exact_int(_field(self, "elem_index"), "elem_index") & ((1 << 32) - 1) != last:
                 return 1
             if count <= 1:
                 return 0
