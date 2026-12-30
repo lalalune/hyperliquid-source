@@ -847,7 +847,7 @@ def fail(msg):
     # so the failure record itself was malformed.
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
-    print("FAIL:", msg)
+    print("FAIL:", msg, flush=True)
     sys.exit(1)
 
 
@@ -1241,7 +1241,7 @@ def check_binary():
              "binary sha %s != %s" % (sha, EXPECT_SHA))
     _require(len(data) == EXPECT_SIZE,
              "binary size %d != %d" % (len(data), EXPECT_SIZE))
-    print("binary sha ok (%d bytes)" % EXPECT_SIZE)
+    print("binary sha ok (%d bytes)" % EXPECT_SIZE, flush=True)
     return data
 
 
@@ -1285,7 +1285,7 @@ def check_excerpts(data=None):
         _require(hi1 <= lo2,
                  "exhibits overlap %s/%s" % (n1, n2))
     print("exhibits ok: %d excerpts, %d bytes, %d strict"
-          % (len(EXCERPTS), total_bytes, total_strict))
+          % (len(EXCERPTS), total_bytes, total_strict), flush=True)
     return total_bytes, total_strict
 
 
@@ -1320,7 +1320,7 @@ def check_key_bytes(data=None):
           "splice stores, counter increment, count comparison, "
           "flag/completion byte sets, return load, int3 padding "
           "after the FDE, next-function endbr64, "
-          "11 recorded calls, 8 exhibited jumps, 1 ret")
+          "11 recorded calls, 8 exhibited jumps, 1 ret", flush=True)
 
 
 def scan_targets(text, text_addr, op, target):
@@ -1534,7 +1534,7 @@ def check_body_objdump(data):
     _require(rets == list(RET_SITES),
              "FDE ret sites: %s" % [hex(x) for x in rets])
     print("FDE shape ok: 871B, %d calls, %d internal jumps, 1 ret"
-          % (len(calls), len(jumps)))
+          % (len(calls), len(jumps)), flush=True)
     return calls, jumps
 
 
@@ -1822,7 +1822,7 @@ def check_census(data):
              % [hex(x) for x in hits])
     parse_rela_relative(data)
     print("census ok: %d E8, 0 E9, 0 LEA, 0 GOT, 60723 rela entries"
-          % len(CALLERS))
+          % len(CALLERS), flush=True)
 
 
 def _exhibit_rows():
@@ -1883,7 +1883,7 @@ def check_fde(data):
                  "exhibited jump target %#x outside FDE" % target)
     print("FDE bounds ok: %#x..%#x (871B), %d exhibited calls, "
           "%d exhibited jumps, 1 exhibited ret"
-          % (FDE_START, FDE_END, len(calls), len(jumps)))
+          % (FDE_START, FDE_END, len(calls), len(jumps)), flush=True)
 
 
 def check_disjoint():
@@ -1897,7 +1897,7 @@ def check_disjoint():
     for label, (s, e) in NEIGHBOURS.items():
         if not (e <= FDE_START or s >= FDE_END):
             overlaps.append((label, hex(s), hex(e)))
-    print("note: disjointness ranges checked %d" % len(NEIGHBOURS))
+    print("note: disjointness ranges checked %d" % len(NEIGHBOURS), flush=True)
     _require(overlaps == [],
              "neighbour overlap: %s" % (overlaps[:3],))
     return len(NEIGHBOURS)
@@ -1923,7 +1923,7 @@ def check_manifest():
             _read_file(path, "MANIFEST entry")).hexdigest()
         _require(got == digest, "MANIFEST digest mismatch: %s" % name)
     print("MANIFEST ok: %d/%d entries"
-          % (len(entries), len(MANIFEST_NAMES)))
+          % (len(entries), len(MANIFEST_NAMES)), flush=True)
 
 
 def main():
@@ -1948,7 +1948,7 @@ def main():
           "%d strict, census %d E8 / 0 E9 / 0 LEA, "
           "MANIFEST %d/%d)"
           % (nbytes, nstrict, len(CALLERS),
-             len(MANIFEST_NAMES), len(MANIFEST_NAMES)))
+             len(MANIFEST_NAMES), len(MANIFEST_NAMES)), flush=True)
 
 
 if __name__ == "__main__":
