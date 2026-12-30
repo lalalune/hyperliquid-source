@@ -119,7 +119,7 @@ def join_lock(rows):
 
 def collect(root, packet):
     image = load(root)
-    spec = json.loads((packet / 'spec.json').read_text())
+    spec = json.loads((packet / 'spec.json').read_text(encoding="utf-8"))
     validate(image, spec)
     core = prior(root)
     bodies = []
@@ -164,11 +164,11 @@ def main():
     packet = Path(__file__).resolve().parent
     text = json.dumps(collect(args.root, packet), sort_keys=True, indent=2) + '\n'
     if args.check:
-        if (packet / 'records.json').read_text() != text:
+        if (packet / 'records.json').read_text(encoding="utf-8") != text:
             raise ValueError('Stale static records')
         print('Current-thread release static bindings and native decoders agree.')
     else:
-        (packet / 'records.json').write_text(text)
+        (packet / 'records.json').write_text(text, encoding="utf-8")
 
 
 if __name__ == '__main__':
