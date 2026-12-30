@@ -430,7 +430,7 @@ def check(name, ok, detail=""):
     if type(ok) is not bool:
         raise ValueError("check verdict must be an exact bool: %r" % (ok,))
     _text(detail, "check detail")
-    print(("PASS " if ok else "FAIL ") + name + ((" :: " + detail) if detail else ""))
+    print(("PASS " if ok else "FAIL ") + name + ((" :: " + detail) if detail else ""), flush=True)
     if ok:
         PASSES.append(name)
     else:
@@ -695,7 +695,7 @@ def prior_records():
 def main(argv=()):
     if type(argv) not in (list, tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     data = _read_file(BINARY, "binary")
@@ -918,7 +918,7 @@ def main(argv=()):
     check("manifest excludes itself",
           not any("MANIFEST.sha256" in rel for _d, rel in entries))
 
-    print("PASS count: %d, FAIL count: %d" % (len(PASSES), len(FAILURES)))
+    print("PASS count: %d, FAIL count: %d" % (len(PASSES), len(FAILURES)), flush=True)
     return 1 if FAILURES else 0
 
 
