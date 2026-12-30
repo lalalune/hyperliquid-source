@@ -159,12 +159,12 @@ for s,caller,payload,tree,table,io,sites in [
         check([i.op_str for i in ins if i.mnemonic=="call"]==[hex(tree)],d)
         check(any(i.mnemonic=="mov" and i.op_str==f"rsi, qword ptr [rdi + {disp:#x}]" for i in ins),d)
         check(any(i.mnemonic=="shl" and i.op_str=="rsi, 4" for i in ins),d)
-    print(hex(s),hex(payload),hex(tree),[hex(v) for v in direct],offsets)
+    print(hex(s),hex(payload),hex(tree),[hex(v) for v in direct],offsets, flush=True)
     register(s,"first","wrapped map",[table,io,slot,slot,tree],
              dict(caller=caller,sites=sites,payload=payload,direct=direct,table_offsets=offsets))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
