@@ -24,7 +24,7 @@ def sha(b):
 
 
 def main():
-    doc = json.loads((HERE / "windows.json").read_text())
+    doc = json.loads((HERE / "windows.json").read_text(encoding="utf-8"))
     blob = (HERE / "data.bin").read_bytes()
     rows = []
     for i, w in enumerate(doc["windows"]):
@@ -45,14 +45,14 @@ def main():
                    if w["relocations"] else None)
         rows.append(row)
     (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=rows),
-                                         separators=(",", ":")) + "\n")
+                                         separators=(",", ":")) + "\n", encoding="utf-8")
     reg_path = ROOT / "research/data-windows.json"
-    reg = json.loads(reg_path.read_text())
+    reg = json.loads(reg_path.read_text(encoding="utf-8"))
     for name in ("data.bin", "windows.json"):
         reg["evidence_sha256"][REL + "/" + name] = sha((HERE / name).read_bytes())
     if SHARD not in reg["shards"]:
         reg["shards"].append(SHARD)
-    reg_path.write_text(json.dumps(reg, indent=2) + "\n")
+    reg_path.write_text(json.dumps(reg, indent=2) + "\n", encoding="utf-8")
     print("registered", len(rows), "data windows,", sum(r["size"] for r in rows), "bytes")
 
 
