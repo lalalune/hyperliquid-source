@@ -23,7 +23,7 @@ def build():
     (work / "src").mkdir(exist_ok=True)
     shutil.copyfile(packet / "probe.rs", work / "src/main.rs")
     rows = [f"Wire{i:03} => {json.dumps(name)}" for i, name in enumerate(names)]
-    (work / "src/names.rs").write_text("probes! {\n" + ",\n".join(rows) + "\n}\n")
+    (work / "src/names.rs").write_text("probes! {\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked",
                     "-j2", "--manifest-path", str(work / "Cargo.toml"),
                     "--target-dir", str(work / "target")], check=True)
