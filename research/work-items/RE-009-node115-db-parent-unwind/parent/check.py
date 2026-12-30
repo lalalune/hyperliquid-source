@@ -25,7 +25,7 @@ windows = {
     0x14cc590: [(0x14cc590, 0x14cc60c)],
     0x14cb790: [(0x14cb790, 0x14cb7d2)],
 }
-for row in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for row in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     fields = row.split()
     start = int(fields[0], 16)
     if start not in windows:
