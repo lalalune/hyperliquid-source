@@ -36,9 +36,9 @@ def prepare(crate, seed):
     # Five inlining choices only in temporary source copies.
     def change(path, find, replacement):
         p = crate / path
-        text = p.read_text()
+        text = p.read_text(encoding="utf-8")
         require(text.count(find) == 1, "source mismatch " + find)
-        p.write_text(text.replace(find, replacement))
+        p.write_text(text.replace(find, replacement), encoding="utf-8")
 
     for name in ("indexmap-2.10.0", "hashbrown-0.15.4", "equivalent-1.0.2"):
         path = "../../../src/node115-risk-spot-hold-release/vendor/" + name
@@ -58,7 +58,7 @@ def prepare(crate, seed):
         change(path, old + "    " + stem, f"    #[inline({mode})]\n    " + stem)
     if seed:
         with (crate / "lib.rs").open("a") as out:
-            out.write("\n" + (HERE / "seed.rs").read_text())
+            out.write("\n" + (HERE / "seed.rs").read_text(encoding="utf-8"))
 
 
 def frame(elf, section):
@@ -141,7 +141,7 @@ def independent_targets(im):
     require(first == [0x2b6e540, 0x26fe6d0, 0x26f6bd0, 0x2db5950], "wrong sibling group")
     # These are existing exact sysroot rebuilds, selected by layout and role.
     for shard, start, role in [(1, 0x26d8bf0, "insert_entry"), (2, 0x24ba080, "insert_mut")]:
-        windows = json.loads((ROOT / f"research/byte-windows/dep-rust-alloc-0{shard}.json").read_text())
+        windows = json.loads((ROOT / f"research/byte-windows/dep-rust-alloc-0{shard}.json").read_text(encoding="utf-8"))
         w, = [w for w in windows["windows"] if w["start"] == start]
         s = w["source"]
         b = (ROOT / s["path"]).read_bytes()[s["offset"]:s["offset"] + s["length"]]
