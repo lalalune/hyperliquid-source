@@ -107,6 +107,26 @@ MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
 
+
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: attribute lookup also finds a str-subclass key
+    # hash/eq-matching the field name (and a class attribute
+    # spelling a deleted slot), so the model read a value nobody
+    # stored under the documented name. A respelled or deleted
+    # field refuses like every other malformed spelling; fields
+    # on arms that never read them stay unread.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("missing field %r" % (name,))
+
+
 class Temp:
     """One 0x100-byte record temp exactly as the initializer
     leaves it: only the written slots exist as values; the
@@ -195,15 +215,15 @@ def refresh(dest, source, hooks):
     # spelling feeds its own counter/flag/byte0 reads unchecked.
     if type(dest) is not Dest or type(source) is not Source:
         raise ValueError("dest/source must be exact modelled objects")
-    counter = _exact(source.counter, "counter", MASK32)
+    counter = _exact(_field(source, "counter"), "counter", MASK32)
     if counter == 0:
         # The slow path reads the flag byte; refuse a malformed
         # spelling before the enter hook runs. It is re-read
         # exactly at each native read below.
-        _exact(source.flag, "flag", MASK8)
-    lock = source.lock  # R12 holds the address computed at 0x5d50a7c.
+        _exact(_field(source, "flag"), "flag", MASK8)
+    lock = _field(source, "lock")  # R12 holds the address computed at 0x5d50a7c.
     hooks.enter(lock)
-    counter = _exact(source.counter, "counter", MASK32)
+    counter = _exact(_field(source, "counter"), "counter", MASK32)
     if counter != 0:
         source.counter = (counter + 1) & MASK32
         hooks.exit(lock)
@@ -213,13 +233,13 @@ def refresh(dest, source, hooks):
         old = None
         try:
             # 0x5d50bd8 -> 0x5d50dad. R15 is not a temporary yet.
-            hooks.build(source.field_d40, temp1, lock)
+            hooks.build(_field(source, "field_d40"), temp1, lock)
             temp2 = init_temp()
-            if _exact(source.flag, "flag", MASK8) != 0:
-                hooks.build(source.field_f50, temp2, lock)
-            if _exact(source.counter, "counter", MASK32) == 0:
-                new_ptr = hooks.refresh(source.field_1100)
-                old = source.ptr_field
+            if _exact(_field(source, "flag"), "flag", MASK8) != 0:
+                hooks.build(_field(source, "field_f50"), temp2, lock)
+            if _exact(_field(source, "counter"), "counter", MASK32) == 0:
+                new_ptr = hooks.refresh(_field(source, "field_1100"))
+                old = _field(source, "ptr_field")
                 source.ptr_field = new_ptr
         except BaseException:
             # The LSDA pad tears the temporaries down and exits
@@ -235,18 +255,18 @@ def refresh(dest, source, hooks):
         # The indirect calls at 0x5d50d90 and 0x5d50d98 lie past
         # the protected interval. The zeroed out slot is a no-op.
         dispose_pointer(old, hooks)
-        source.counter = (_exact(source.counter, "counter", MASK32) + 1) & MASK32
+        source.counter = (_exact(_field(source, "counter"), "counter", MASK32) + 1) & MASK32
         try:
-            if _exact(source.flag, "flag", MASK8) != 0:
-                hooks.merge(source.field_f50, temp2)
-            hooks.merge(source.field_d40, temp1)
+            if _exact(_field(source, "flag"), "flag", MASK8) != 0:
+                hooks.merge(_field(source, "field_f50"), temp2)
+            hooks.merge(_field(source, "field_d40"), temp1)
         finally:
             # Normal return and 0x5d50db9 -> 0x5d50a2f share this order.
             hooks.teardown(temp2)
             hooks.teardown(temp1)
             hooks.exit(lock)
     hooks.virtual300(dest, source, 0)
-    if _exact(dest.byte0, "dest byte0", MASK8) != 0:
+    if _exact(_field(dest, "byte0"), "dest byte0", MASK8) != 0:
         try:
             ptr08 = hooks.virtual318(source)
         except BaseException:
@@ -255,7 +275,7 @@ def refresh(dest, source, hooks):
             # resuming on BaseException unwinds too.
             # The pad at 0x5d50da1 uses
             # RBP (the destination), while the normal load uses RSP.
-            array = dest.ptr08
+            array = _field(dest, "ptr08")
             if not _is_null_qword(array):
                 hooks.delete_array(array)
             raise
