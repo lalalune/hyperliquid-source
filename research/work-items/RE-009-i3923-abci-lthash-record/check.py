@@ -267,6 +267,6 @@ if __name__ == "__main__":
     out = HERE/"records.json"
     data = json.dumps(first, indent=2)+"\n"
     if "--save" in sys.argv[3:]:
-        out.write_text(data)
-    require(out.read_text() == data, "replay")
+        out.write_text(data, encoding="utf-8")
+    require(out.read_text(encoding="utf-8") == data, "replay")
     print("two identical links, three stores and three dependencies, six unequal extents")
