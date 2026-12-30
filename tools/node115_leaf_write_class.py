@@ -36,9 +36,9 @@ def check(name, cond, detail=""):
     if type(cond) is not bool:
         raise TypeError('check requires exact bool condition')
     if cond:
-        print(f"PASS {name}")
+        print(f"PASS {name}", flush=True)
     else:
-        print(f"FAIL {name} {detail}")
+        print(f"FAIL {name} {detail}", flush=True)
         ok = False
 
 
@@ -240,7 +240,7 @@ def main():
             if x < b and a < y:
                 overlaps.append((hex(a), hex(b), hex(x), hex(y)))
     check("disjointness", not overlaps, f"overlaps={overlaps}")
-    print(f"INFO claimed ranges scanned: {len(uniq)}")
+    print(f"INFO claimed ranges scanned: {len(uniq)}", flush=True)
 
     # MANIFEST entries (sha256 of every listed file, MANIFEST itself excluded)
     man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
@@ -260,12 +260,12 @@ def main():
             check(f"MANIFEST {rel}", False, f"got {actual}")
         n_entries += 1
     check("MANIFEST entries", n_entries > 0, f"counted {n_entries}")
-    print(f"INFO manifest entries: {n_entries}")
+    print(f"INFO manifest entries: {n_entries}", flush=True)
 
     if ok:
-        print("ALL CHECKS PASSED")
+        print("ALL CHECKS PASSED", flush=True)
         return 0
-    print("CHECKS FAILED")
+    print("CHECKS FAILED", flush=True)
     return 1
 
 
