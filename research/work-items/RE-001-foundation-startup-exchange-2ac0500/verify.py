@@ -59,7 +59,7 @@ def jump_table(t, obj, fn, s):
         k, sym, add = obj.relocs[idx][off]
         assert k == 2 and sym['st_shndx'] == fn[3] and sym['st_value'] == 0
         assert ROOT+add-off == dst
-        print('state', i+3, 'PC32', off, add, target[off:off+4].hex(), hex(dst))
+        print('state', i+3, 'PC32', off, add, target[off:off+4].hex(), hex(dst), flush=True)
 
     def valid(buf):
         return len(buf) == 16 and [TABLE+x for x in struct.unpack('<4i', buf)] == expected
@@ -91,7 +91,7 @@ def controls(t, code, body, rows):
         assert qualified(redirect) and not bound(redirect)
     peers = [a for a in t.bylen[len(body)] if 0x28182e0 <= a < 0x372eed0]
     assert [a for a in peers if qualified(t.read(a, len(body)))] == [ROOT]
-    print(len(peers), 'same-length lane FDEs, one match. Rejected 515 flips, 19 redirects, shift and length errors')
+    print(len(peers), 'same-length lane FDEs, one match. Rejected 515 flips, 19 redirects, shift and length errors', flush=True)
 
 
 def compare(t, frames, directory):
@@ -106,7 +106,7 @@ def compare(t, frames, directory):
         assert stats['relocation_qualified']
         lsda = unwind(t, frame, obj, fn)
         print(hex(va), len(body), stats['raw_equal_bytes'], 'raw', digest(body),
-              hex(frame['fde']), hex(frame['lsda']), len(lsda)//2, 'LSDA bytes')
+              hex(frame['fde']), hex(frame['lsda']), len(lsda)//2, 'LSDA bytes', flush=True)
         for row, (off, kind, s, add), dst in zip(rows, fn[2], EDGES[va], strict=True):
             assert add == -4 and resolve(va, code, off) == dst
             if dst == TABLE:
@@ -128,7 +128,7 @@ def compare(t, frames, directory):
                 else:
                     assert kind == 4 and dst == RESUME and label == '_Unwind_Resume'
             row['symbol'] = label
-            print(off, kind, add, hex(dst), hex(t.rel.get(dst, 0)), label)
+            print(off, kind, add, hex(dst), hex(t.rel.get(dst, 0)), label, flush=True)
 
     assert va == ROOT and frame['end'] == END and stats['raw_equal_bytes'] == 441
     controls(t, code, body, rows)
@@ -139,7 +139,7 @@ def compare(t, frames, directory):
         bad = variant[ROOT][1]
         mismatch = c.byte_progress.compare(bad[1], code, c.rows_for(bad))
         assert mismatch['non_relocation_difference_offsets'] == expected
-        print(mode, len(bad[1]), digest(bad[1]), mismatch['raw_equal_bytes'], expected)
+        print(mode, len(bad[1]), digest(bad[1]), mismatch['raw_equal_bytes'], expected, flush=True)
     record = dict(start=ROOT, end=END, offset=0, component='foundation', dependency='rust-core',
                   symbol='Startup exchange '+c.demangle([fn[0]])[0], body_sha256=digest(body),
                   target_body_sha256=digest(code), relocations=rows, exception_table=lsda,
@@ -159,7 +159,7 @@ def callers(t):
         for addr in sites:
             i = ins[addr]
             assert i.bytes[0] in (0xe8, 0xe9) and resolve(addr, i.bytes, 1) == ROOT
-            print(hex(parent), hex(addr), i.bytes.hex(), i.mnemonic, i.op_str)
+            print(hex(parent), hex(addr), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
 
 
 def main():
@@ -169,7 +169,7 @@ def main():
     args = ap.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t = c.Target()
-    print(c.SHA)
+    print(c.SHA, flush=True)
     callers(t)
     cies, fs = eh_frame_records(t.raw)
     frames = {f["start"]: f for f in fs}
@@ -181,7 +181,7 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
 
 
 if __name__ == '__main__':
