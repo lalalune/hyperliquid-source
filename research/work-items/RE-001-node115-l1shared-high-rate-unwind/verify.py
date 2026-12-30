@@ -137,11 +137,11 @@ def main():
         path.write_text(json.dumps(a, indent=2)+'\n')
     else:
         require(json.loads(path.read_text()) == a, 'saved evidence differs')
-    print('Node #115 '+rates.tag3.SHA)
-    print('Two isolated builds: identical complete ELF and comparison records')
+    print('Node #115 '+rates.tag3.SHA, flush=True)
+    print('Two isolated builds: identical complete ELF and comparison records', flush=True)
     for r in a['records']:
-        print(f"{r['start']:#x}..{r['end']:#x}: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound")
-    print(f"Rejected {len(a['controls'])} mutations; no captured or rebuilt executable run")
+        print(f"{r['start']:#x}..{r['end']:#x}: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound", flush=True)
+    print(f"Rejected {len(a['controls'])} mutations; no captured or rebuilt executable run", flush=True)
 
 if __name__ == '__main__':
     main()
