@@ -382,7 +382,7 @@ def map_regions(c, spec):
 
 
 def rflags_ok(m):
-    return all(m.regs[r] == v for r, v in zip(SAVED_REGS, SAVED)) and m.regs[4] == ENTRY_FRAME
+    return all(m.regs[r] == v for r, v in zip(SAVED_REGS, SAVED, strict=True)) and m.regs[4] == ENTRY_FRAME
 
 
 def run_map(image, spec, c, override=None, shared=None):
@@ -390,7 +390,7 @@ def run_map(image, spec, c, override=None, shared=None):
     m = shared or Mach(image, override)
     m.reset()
     m.regs[4] = ENTRY_FRAME
-    for r, v in zip(SAVED_REGS, SAVED):
+    for r, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[r] = v
     bufs = {base: m.add_region(base, len(buf), bytes(buf)) for base, buf in map_regions(c, spec)}
     m.words[SEED_GOT] = G_AT
@@ -637,7 +637,7 @@ def run_install(image, c, override=None, shared=None):
     m = shared or Mach(image, override)
     m.reset()
     m.regs[4] = ENTRY_FRAME
-    for r, v in zip(SAVED_REGS, SAVED):
+    for r, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[r] = v
     cell_at = image.word(ARC_CELL_GOT)
     bufs = {base: m.add_region(base, len(buf), bytes(buf)) for base, buf in install_regions(c, cell_at)}
