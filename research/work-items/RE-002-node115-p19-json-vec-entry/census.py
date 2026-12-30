@@ -49,14 +49,14 @@ def drop_copies(W):
     mine = set((w["start"], w["end"]) for w in W)
     for rel in COPY_SHARDS:
         p = ROOT / rel
-        d = json.loads(p.read_text())
+        d = json.loads(p.read_text(encoding="utf-8"))
         keep = [w for w in d["windows"] if not (w["id"].startswith(COPY_IDS) and (w["start"], w["end"]) in mine)]
         for w in d["windows"]:
             if w not in keep:
                 print("replaces", w["id"])
         if len(keep) != len(d["windows"]):
             d["windows"] = keep
-            p.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n")
+            p.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def generate(deps):
@@ -114,7 +114,7 @@ def generate(deps):
         rows.append(r)
     (HERE / "bodies.bin").write_bytes(blob)
     only = [dict(start=v, reason=w) for v, w in sorted(refused.items()) if v not in best]
-    (HERE / "records.json").write_text(json.dumps(dict(target_sha256=SHA, refused=only, records=rows), indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(dict(target_sha256=SHA, refused=only, records=rows), indent=1) + "\n", encoding="utf-8")
     summary(rows)
     print("refused:", [(hex(x["start"]), x["reason"]) for x in only])
 
@@ -159,13 +159,13 @@ def readme(rows):
             + "Callee roles against registered labels: " + roles + ".")
     mark = chr(10) + chr(35) * 2 + " "
     p = HERE / "README.md"
-    head, rest = p.read_text().split(mark + "Result" + chr(10), 1)
+    head, rest = p.read_text(encoding="utf-8").split(mark + "Result" + chr(10), 1)
     rest = rest.split(mark, 1)[1]
-    p.write_text(head + mark + "Result" + chr(10) * 2 + text + chr(10) + mark + rest)
+    p.write_text(head + mark + "Result" + chr(10) * 2 + text + chr(10) + mark + rest, encoding="utf-8")
 
 
 def load():
-    return json.loads((HERE / "records.json").read_text())["records"]
+    return json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]
 
 
 def verify():
@@ -216,15 +216,15 @@ def register():
                       boundary_basis="Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC after ThinLTO",
                       evidence=REL + "/records.json",
                       relocations=dict(path=REL + "/records.json", pointer=["records", i, "relocations"])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=W), indent=1) + "\n")
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=W), indent=1) + "\n", encoding="utf-8")
     drop_copies(W)
     p = ROOT / "research/byte-windows.json"
-    m = json.loads(p.read_text())
+    m = json.loads(p.read_text(encoding="utf-8"))
     if SHARD not in m["shards"]:
         m["shards"].append(SHARD)
     for f in ("bodies.bin", "records.json"):
         m["evidence_sha256"][REL + "/" + f] = digest((HERE / f).read_bytes())
-    p.write_text(json.dumps(m, separators=(",", ":"), ensure_ascii=False) + "\n")
+    p.write_text(json.dumps(m, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     readme(load())
     print("registered", len(W))
 
