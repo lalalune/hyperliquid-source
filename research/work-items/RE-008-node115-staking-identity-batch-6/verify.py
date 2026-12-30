@@ -61,7 +61,7 @@ def build(source):
     """The one ThinLTO object that defines the collected vector constructor."""
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
-        (folder / "probe.rs").write_text(source)
+        (folder / "probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", *base.FLAGS, "probe.rs", "-o", "lib.so"], cwd=folder,
                        check=True, capture_output=True, text=True)
         objects = [base.Object(p.read_bytes()) for p in sorted(folder.glob("lib.p.*.rcgu.o"))
