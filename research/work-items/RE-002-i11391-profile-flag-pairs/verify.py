@@ -101,6 +101,7 @@ def main(argv):
     else:
         print("build roots absent: recorded result only")
 
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'pair_build.sh', 'pair_compare.py', 'pairs.json', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         h, name = line.split(maxsplit=1)
         require(hashlib.sha256((HERE / name).read_bytes()).hexdigest() == h, "manifest " + name)
