@@ -115,7 +115,7 @@ def unwind(im, start):
 
 def vector(va):
     target = CALLEE[va]
-    doc = json.loads((VECTOR / "census.json").read_text())
+    doc = json.loads((VECTOR / "census.json").read_text(encoding="utf-8"))
     assert doc["target_sha256"] == SHA
     row, = [r for r in doc["records"] if r["start"] == target]
     pos = row["source_offset"]
@@ -251,6 +251,6 @@ if __name__ == "__main__":
         assert (blob, doc) == rebuild(node, b)
         if args.write:
             bodies.write_bytes(blob)
-            census.write_text(json.dumps(doc, indent=1) + "\n")
-        assert (blob, doc) == (bodies.read_bytes(), json.loads(census.read_text()))
-    verify(node, bodies.read_bytes(), json.loads(census.read_text()))
+            census.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+        assert (blob, doc) == (bodies.read_bytes(), json.loads(census.read_text(encoding="utf-8")))
+    verify(node, bodies.read_bytes(), json.loads(census.read_text(encoding="utf-8")))
