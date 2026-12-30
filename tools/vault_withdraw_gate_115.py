@@ -386,6 +386,27 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and not opsize and not rep and not repne
+            and window[pos] == 0x0F):
+        _mod = window[pos + 1] >> 6
+        _rm = window[pos + 1] & 7
+        _len = 1
+        if _mod != 3:
+            if _rm == 4:
+                _len += 1
+                if window[pos + 2] & 7 == 5 and _mod == 0:
+                    _len += 4
+            elif _rm == 5 and _mod == 0:
+                _len += 4
+            if _mod == 1:
+                _len += 1
+            elif _mod == 2:
+                _len += 4
+        if window[pos + 1 + _len] == 0xae:
+            pos += 1
+            reg, rm = modrm()
+            value = immediate(1) & 0xFF
+            return finish("pfacc", ("m", reg), rm, w=8, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1161,6 +1182,20 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pfacc":
+            regs = getattr(self, "mm", None)
+            if regs is None:
+                regs = self.mm = [0] * 8
+            dest = regs[row.a[1] & 7]
+            if row.b[0] == "r":
+                source = regs[row.b[1] & 7]
+            else:
+                source = self.memory.read(self.address(row.b), 8)
+            a = [struct.unpack("<f", struct.pack("<I", (dest >> (32 * i)) & 4294967295))[0] for i in range(2)]
+            b = [struct.unpack("<f", struct.pack("<I", (source >> (32 * i)) & 4294967295))[0] for i in range(2)]
+            result = (struct.unpack("<I", struct.pack("<f", a[0] + a[1]))[0]
+                      | struct.unpack("<I", struct.pack("<f", b[0] + b[1]))[0] << 32)
+            regs[row.a[1] & 7] = result & 18446744073709551615
         else:
             self.step_vector(row, op)
         return row.next
