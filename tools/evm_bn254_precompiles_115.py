@@ -41,10 +41,23 @@ _base_decode = ev.decode
 
 def decode(code, va):
     """The base decoder plus psrlw (66 0F D1), decoded via the pxor form."""
+    # Empty or prefix-only code ran off the end with a raw
+    # IndexError instead of the decoder's own failure: the
+    # prefix scan, the REX byte, and the 0x0f escape byte each
+    # need a byte present before they are read.
+    if type(code) is not bytes or type(va) is not int \
+            or not 0 <= va <= M64:
+        fail("decode requires exact bytes code and a qword va")
     p = 0
-    while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64, 0xf0):
+    while p < len(code) and code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64, 0xf0):
         p += 1
+    if p >= len(code):
+        fail(f"truncated instruction prefixes at {va:#x}")
     q = p + (1 if 0x40 <= code[p] <= 0x4f else 0)
+    if q >= len(code):
+        fail(f"truncated instruction after REX prefix at {va:#x}")
+    if code[q] == 0x0f and q + 1 >= len(code):
+        fail(f"truncated 0x0f escape at {va:#x}")
     if code[q] == 0x0f and code[q + 1] == 0xd1:
         mandatory = next((b for b in code[:p] if b in (0xf2, 0xf3)),
                          0x66 if 0x66 in code[:p] else None)
