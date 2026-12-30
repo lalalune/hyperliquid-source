@@ -387,13 +387,13 @@ def main(argv):
             bad.append(root)
     path = HERE / "census.tsv"
     if "--write" in argv:
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
         print("wrote", path.name)
         return 0
     if bad:
         print("FAIL: pairing violations or timed lookup reached")
         return 1
-    if not path.exists() or path.read_text() != text:
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
         print("census.tsv differs from the re-derived census")
         return 1
     print("census.tsv: equal")
