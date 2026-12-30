@@ -108,4 +108,4 @@ if __name__ == "__main__":
             (HERE/file).write_text(text)
         else:
             require((HERE/file).read_text() == text, "replay differs: " + file)
-    print(doc["sha256"], hex(START), doc["records"][0]["comparison"])
+    print(doc["sha256"], hex(START), doc["records"][0]["comparison"], flush=True)
