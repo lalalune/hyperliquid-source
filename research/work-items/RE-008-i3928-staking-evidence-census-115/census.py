@@ -52,10 +52,10 @@ def references(img, wanted):
 
 
 def owners():
-    reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+    reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     rows = list(reg["windows"])
     for shard in reg["shards"]:
-        rows += json.loads((ROOT / shard).read_text())["windows"]
+        rows += json.loads((ROOT / shard).read_text(encoding="utf-8"))["windows"]
     return dict((w["start"], (w["component"], w.get("dependency"))) for w in rows if w["target"] == "node115")
 
 
@@ -78,8 +78,8 @@ def main(argv=None):
     text = "start\tbytes\tkinds\ttokens\n" + "".join(
         "%#x\t%d\t%s\t%s\n" % (f, img.fde[f], ",".join(sorted(set(map(kind, n)))), "; ".join(n)) for f, n in sorted(confirmed.items()))
     if args.write:
-        (HERE / "census.tsv").write_text(text)
-    elif (HERE / "census.tsv").read_text() != text:
+        (HERE / "census.tsv").write_text(text, encoding="utf-8")
+    elif (HERE / "census.tsv").read_text(encoding="utf-8") != text:
         raise SystemExit("census.tsv does not reproduce")
     print("%d constants, %d functions by byte scan, %d confirmed by disassembly, %d B"
           % (len(wanted), len(found), len(confirmed), sum(img.fde[f] for f in confirmed)))
