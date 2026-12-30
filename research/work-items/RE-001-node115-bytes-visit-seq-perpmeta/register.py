@@ -11,7 +11,7 @@ SHARD = "research/byte-windows/assets-bytes-visit-seq-perpmeta.json"
 def elsewhere():
     """Extents that another packet registered first. They are matched here too, and get no second window."""
     path = HERE / "registered-elsewhere.txt"
-    return {int(x, 16) for x in path.read_text().split()} if path.exists() else set()
+    return {int(x, 16) for x in path.read_text(encoding="utf-8").split()} if path.exists() else set()
 
 
 def rows(proof, owners, rel):
@@ -38,15 +38,15 @@ def rows(proof, owners, rel):
 
 def main():
     rel = HERE.relative_to(ROOT).as_posix()
-    proof, owners = (json.loads((HERE / n).read_text()) for n in ("records.json", "owners.json"))
+    proof, owners = (json.loads((HERE / n).read_text(encoding="utf-8")) for n in ("records.json", "owners.json"))
     windows = list(rows(proof, owners, rel))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":")) + "\n", encoding="utf-8")
     path = ROOT / "research/byte-windows.json"
-    index = json.loads(path.read_text())
+    index = json.loads(path.read_text(encoding="utf-8"))
     index["shards"] = sorted({*index["shards"], SHARD})
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][f"{rel}/{name}"] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+    path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     print("registered", len(windows), "in", SHARD)
 
 
