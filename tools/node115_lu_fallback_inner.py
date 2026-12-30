@@ -1175,7 +1175,7 @@ def _validate_records(rec):
     exhibits = rec["exhibits"]
     if type(exhibits) is not list or len(exhibits) != 5:
         raise ValueError("records exhibits is not exact")
-    for row, (name, start, stop, strict) in zip(exhibits, EXCERPTS):
+    for row, (name, start, stop, strict) in zip(exhibits, EXCERPTS, strict=True):
         _exact_keys(row, ["bytes", "end", "name", "start",
                           "strict_instrs"], "records exhibit")
         if (row["name"] != name or row["bytes"] != stop - start
