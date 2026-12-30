@@ -58,13 +58,13 @@ def compile_objects(work, deps, change=None):
     for name in SOURCES:
         out = work / name
         out.parent.mkdir(exist_ok=True, parents=True)
-        source = (HERE / name).read_text()
+        source = (HERE / name).read_text(encoding="utf-8")
         if change and change[0] == name:
             _, old, new = change
             if source.count(old) != 1:
                 raise ValueError("source control must replace exactly one expression")
             source = source.replace(old, new)
-        out.write_text(positioned(source))
+        out.write_text(positioned(source), encoding="utf-8")
 
     def run(file, libraries, flags):
         cmd = [*FLAGS, "-L", f"dependency={deps}"]
