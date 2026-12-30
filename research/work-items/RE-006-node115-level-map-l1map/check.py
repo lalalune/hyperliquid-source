@@ -68,14 +68,14 @@ def build(name):
                          target_sha256=hashlib.sha256(tgt).hexdigest(), **c))
         bodies += body
     (HERE / f"bodies{suffix}.bin").write_bytes(bodies)
-    (HERE / f"records{suffix}.json").write_text(json.dumps({"rows": rows}, indent=1, sort_keys=True) + "\n")
+    (HERE / f"records{suffix}.json").write_text(json.dumps({"rows": rows}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def check(name):
     suffix = PROBES[name][2]
     data, text, ends = v.census.load_target()
     bodies = (HERE / f"bodies{suffix}.bin").read_bytes()
-    rows = json.loads((HERE / f"records{suffix}.json").read_text())["rows"]
+    rows = json.loads((HERE / f"records{suffix}.json").read_text(encoding="utf-8"))["rows"]
     ok = True
     for r in rows:
         a = int(r["target"], 16)
@@ -95,7 +95,7 @@ def diff(name, target):
     suffix = PROBES[name][2]
     data, text, ends = v.census.load_target()
     bodies = (HERE / f"bodies{suffix}.bin").read_bytes()
-    r = {r["target"]: r for r in json.loads((HERE / f"records{suffix}.json").read_text())["rows"]}[target]
+    r = {r["target"]: r for r in json.loads((HERE / f"records{suffix}.json").read_text(encoding="utf-8"))["rows"]}[target]
     a = int(target, 16)
     t = v.norm(v.insns(v.census.tbytes(data, text, a, ends[a]), 0), True)
     b = v.norm(v.insns(bodies[r["offset"]:r["offset"] + r["size"]], 0), True)
