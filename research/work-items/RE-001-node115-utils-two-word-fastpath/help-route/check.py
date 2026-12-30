@@ -75,7 +75,7 @@ for path,out in [(packet/"probe.toml","Cargo.toml"),(packet/"probe.lock","Cargo.
                  (packet/"probe.rs","src/main.rs"),(Path("src/hl-node/src/cli.rs"),"src/cli.rs")]:
     print(out,sha(path.read_bytes()))
     (d/out).write_bytes(path.read_bytes())
-(d/"src/names").write_text("\n".join(names))
+(d/"src/names").write_text("\n".join(names), encoding="utf-8")
 cmd = ["cargo","+1.95.0","run","--offline","--locked","--quiet","--manifest-path",str(d/"Cargo.toml")]
 print(*cmd)
 print(subprocess.check_output(cmd).decode(),end="")
