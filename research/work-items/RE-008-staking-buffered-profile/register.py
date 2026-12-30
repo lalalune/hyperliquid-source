@@ -19,4 +19,4 @@ if __name__ == "__main__":
     dep["windows"].extend(rows)
     doc["windows"] = [w for w in doc["windows"] if w not in rows]
     for path, registry in ((shard, dep), (index, doc)):
-        path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False) + "\n")
+        path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
