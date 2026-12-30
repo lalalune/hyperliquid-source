@@ -52,7 +52,7 @@ def ok(cond, msg):
         PASS += 1
     else:
         FAIL += 1
-        print("FAIL:", msg)
+        print("FAIL:", msg, flush=True)
 
 
 def parse_records():
@@ -438,7 +438,7 @@ def main():
                 ok(hashlib.sha256(hf.read()).hexdigest() == digest,
                    "MANIFEST hash mismatch: %s" % path)
 
-    print("VERIFIER OK: %d PASS, %d FAIL (%d prior dirs scanned)" % (PASS, FAIL, ndirs))
+    print("VERIFIER OK: %d PASS, %d FAIL (%d prior dirs scanned)" % (PASS, FAIL, ndirs), flush=True)
     sys.exit(0 if FAIL == 0 else 1)
 
 
