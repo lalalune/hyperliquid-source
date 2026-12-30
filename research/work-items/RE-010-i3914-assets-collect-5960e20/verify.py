@@ -34,6 +34,15 @@ WINDOWS = (
 )
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -391,7 +400,7 @@ def main():
             problems.append("body.bin differs from the build")
         # Mangled-name hashes (17h...E) follow the checkout path of the probe crate; compare without them.
         unhash = lambda text: re.sub(r"17h[0-9a-f]{16}E|(?<=anon\.)[0-9a-f]{32}|\.llvm\.[0-9]+", "", text)
-        if json.loads(unhash((PACKET / "records.json").read_text())) != json.loads(unhash(json.dumps(doc))):
+        if json.loads(unhash((PACKET / "records.json").read_text()), object_pairs_hook=_strict_object_pairs_217_2304) != json.loads(unhash(json.dumps(doc))):
             problems.append("records.json differs from the build")
     for p in problems:
         print("PROBLEM", p)
