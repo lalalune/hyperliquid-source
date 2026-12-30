@@ -636,7 +636,7 @@ def verify(rebuild: bool = False, controls: bool = False, write_artifacts: bool 
                 f"OK [live] {WORK_ITEM}: 2x{TARGET_SIZE}={2*TARGET_SIZE} B, "
                 f"non-reloc {NON_RELOC_BYTES}/{NON_RELOC_BYTES} B (100.00%) on BOTH 0x5a090d0 & 0x2d27720, "
                 f"relocs=10/10, FDE=0x48/NO-LSDA, callers={total_callers}, controls_rejected={rejected}"
-            )
+            , flush=True)
         return results, total_callers, rejected
     else:
         doc = json.loads(ev_path.read_text(encoding="utf-8"))
@@ -648,7 +648,7 @@ def verify(rebuild: bool = False, controls: bool = False, write_artifacts: bool 
                 f"OK [offline] {WORK_ITEM}: 2x{TARGET_SIZE}={2*TARGET_SIZE} B, "
                 f"non-reloc {NON_RELOC_BYTES}/{NON_RELOC_BYTES} B (100.00%) witness on BOTH 0x5a090d0 & 0x2d27720, "
                 f"relocs=10/10, FDE=0x48/NO-LSDA, callers={total_callers}, controls_rejected={rejected}"
-            )
+            , flush=True)
         return cmp_map, total_callers, rejected
 
 
