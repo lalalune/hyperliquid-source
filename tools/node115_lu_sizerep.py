@@ -806,7 +806,7 @@ def _require(cond, msg):
 def fail(msg):
     if type(msg) is not str:
         raise ValueError("fail requires exact str message")
-    print("FAIL: %s" % msg)
+    print("FAIL: %s" % msg, flush=True)
     sys.exit(1)
 
 
@@ -1078,7 +1078,7 @@ def check_binary():
              "binary sha %s != %s" % (sha, EXPECT_SHA))
     _require(len(data) == EXPECT_SIZE,
              "binary size %d != %d" % (len(data), EXPECT_SIZE))
-    print("binary sha ok (%d bytes)" % EXPECT_SIZE)
+    print("binary sha ok (%d bytes)" % EXPECT_SIZE, flush=True)
     return data
 
 
@@ -1109,7 +1109,7 @@ def check_excerpts(data=None):
         total_bytes += stop - start
         total_strict += strict
     print("exhibits ok: %d excerpts, %d bytes, %d strict"
-          % (len(EXCERPTS), total_bytes, total_strict))
+          % (len(EXCERPTS), total_bytes, total_strict), flush=True)
     return total_bytes, total_strict
 
 
@@ -1143,7 +1143,7 @@ def check_key_bytes(data=None):
         _require(site + 7 + disp == target,
                  "%s at %#x: lea target mismatch" % (label, site))
     print("key bytes ok: %d calls, %d opcodes, %d leas"
-          % (len(KEY_CALLS), 8, len(LEAS)))
+          % (len(KEY_CALLS), 8, len(LEAS)), flush=True)
 
 def scan_targets(text, text_addr, op, target):
     """Whole-.text rel32 census for one target, as before, but the
@@ -1373,7 +1373,7 @@ def check_census(data):
              and rec["census"]["rela_entries"] == 60723,
              ".rela.dyn entry count is not exact")
     print("census ok: size rep 4 E8, 0 E9, 0 LEA/GOT, %d rela entries"
-          % len(entries))
+          % len(entries), flush=True)
 
 
 def check_fde(data=None):
@@ -1387,7 +1387,7 @@ def check_fde(data=None):
         _require([fde for fde in fdes if fde[0] == lo] == [(lo, hi)],
                  "FDE bounds %#x..%#x not found exactly once"
                  % (lo, hi))
-    print("FDE bounds ok: %d FDEs" % len(FDES))
+    print("FDE bounds ok: %d FDEs" % len(FDES), flush=True)
 
 
 def check_manifest():
@@ -1410,13 +1410,13 @@ def check_manifest():
             _read_file(path, "MANIFEST entry")).hexdigest()
         _require(got == digest, "MANIFEST digest mismatch: %s" % name)
     print("MANIFEST ok: %d/%d entries"
-          % (len(entries), len(MANIFEST_NAMES)))
+          % (len(entries), len(MANIFEST_NAMES)), flush=True)
 
 
 def main(argv=()):
     if (type(argv) is not list and type(argv) is not tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     try:
         _validate_tables()
@@ -1427,11 +1427,11 @@ def main(argv=()):
         check_fde(data)
         check_manifest()
     except ValueError as exc:
-        print("FAIL: %s" % exc)
+        print("FAIL: %s" % exc, flush=True)
         return 1
     print("verifier: all checks passed (%d excerpts, %d bytes, "
           "%d strict, census 4/0 E8/E9 sites, MANIFEST %d entries)"
-          % (len(EXCERPTS), nbytes, nstrict, len(MANIFEST_NAMES)))
+          % (len(EXCERPTS), nbytes, nstrict, len(MANIFEST_NAMES)), flush=True)
     return 0
 
 
