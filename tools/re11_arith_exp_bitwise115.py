@@ -307,6 +307,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0fc7,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1047,6 +1049,20 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fc7,) and (f["reg"] & 7) == 1 and f["rm"][0] == "m":
+            # cmpxchg8b/16b: compare edx:eax (rdx:rax) with mem, store ecx:ebx (rcx:rbx)
+            wide = bool(f["rex"] & 8)
+            n = 16 if wide else 8
+            mask = (1 << (64 if wide else 32)) - 1
+            want = ((self.regs[2] & mask) << (64 if wide else 32)) | (self.regs[0] & mask)
+            at = self.ea(f["rm"], f, va)
+            cur = self.load(at, n)
+            self.zf = cur == want
+            if self.zf:
+                self.store(at, n, ((self.regs[1] & mask) << (64 if wide else 32)) | (self.regs[3] & mask))
+            else:
+                self.regs[0] = (self.regs[0] & ~mask & M64) | (cur & mask)
+                self.regs[2] = (self.regs[2] & ~mask & M64) | ((cur >> (64 if wide else 32)) & mask)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
