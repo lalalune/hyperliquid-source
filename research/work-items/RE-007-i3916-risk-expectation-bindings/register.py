@@ -7,10 +7,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PREFIX = HERE.relative_to(ROOT).as_posix()
-records = json.loads((HERE / 'records.json').read_text())
+records = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
 rows = {r['start']: (i, r) for i, r in enumerate(records['windows'])}
 path = ROOT / 'research/byte-windows/fp-risk.json'
-registry = json.loads(path.read_text())
+registry = json.loads(path.read_text(encoding="utf-8"))
 seen = set()
 for w in registry['windows']:
     if w['start'] not in rows:
@@ -30,10 +30,10 @@ for w in registry['windows']:
                            'diagnostic formatter, two clean offline locked builds; exact .rodata literal, '
                            'visitor vtable and decoder use site checked; compiler operand remains unplaced')
 assert seen == set(rows)
-path.write_text(json.dumps(registry, separators=(',', ':'))+'\n')
+path.write_text(json.dumps(registry, separators=(',', ':'))+'\n', encoding="utf-8")
 index_path = ROOT / 'research/byte-windows.json'
-index = json.loads(index_path.read_text())
+index = json.loads(index_path.read_text(encoding="utf-8"))
 for filename in ('records.json', 'body.bin'):
     index['evidence_sha256'][PREFIX + '/' + filename] = hashlib.sha256((HERE / filename).read_bytes()).hexdigest()
-index_path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False)+'\n')
+index_path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False)+'\n', encoding="utf-8")
 print('Replaced 7 existing comparisons; 0 new windows, 0 changed gates')
