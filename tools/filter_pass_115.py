@@ -62,6 +62,8 @@ Only established semantics are implemented; the predicate's own
 decision is an oracle input, not a claim of this item.
 """
 
+import numbers
+
 MASK64 = (1 << 64) - 1
 MAX_RECORDS = 0x7FFFFFFFFFFFFFF
 INLINE_SCAN_CAPACITY = 8
@@ -223,6 +225,14 @@ def filter_pass(obj, predicate):
                 break
             if type(base) is int:
                 base = base & MASK64
+            elif isinstance(base, numbers.Number):
+                # A float/bool/Decimal spelling hashes and
+                # compares equal to the integer address it
+                # aliases (1.0 and True both spell base 1),
+                # so the element lookup below read a record
+                # filed under an address nobody named.
+                raise ValueError(
+                    "element base is not a pointer value")
             element = obj.elements.get((base, r12))
             if element is not None and type(element) is not Element:
                 # A duck/subclass element spells the raw qwords
