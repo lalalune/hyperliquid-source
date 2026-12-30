@@ -18,4 +18,4 @@ if __name__ == "__main__":
     rows["windows"].extend(delta)
     doc["windows"] = [w for w in doc["windows"] if not w["id"].startswith(WINDOW_PREFIX)]
     for path, data in ((index, doc), (shard, rows)):
-        path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n")
+        path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
