@@ -160,12 +160,12 @@ def classifier(img):
     offsets = struct.unpack("<92i", read(img, ".rodata", table, 368))
     roles = [arms[table + off - a] for off in offsets]
     assert Counter(roles) == {"other": 67, "nested": 1, "trading": 19, "vault": 5}
-    src = (ROOT/"src/hl-node/src/vault_address.rs").read_text()
+    src = (ROOT/"src/hl-node/src/vault_address.rs").read_text(encoding="utf-8")
     for label in ("TRADING", "VAULT"):
         match = re.search(r"const " + label + r": [^=]+ = \[([0-9, ]+)\]", src)
         assert [int(i) for i in match[1].split(",")] == [i for i,v in enumerate(roles) if v == label.lower()]
     assert roles.index("nested") == 52
-    outer = (HERE/"action.rs").read_text().split("pub enum Action {")[1].split("}")[0]
+    outer = (HERE/"action.rs").read_text(encoding="utf-8").split("pub enum Action {")[1].split("}")[0]
     names = re.findall(r"^    (\w+)", outer, re.M)
     assert len(names) == len(roles) == 92
     expected = {"Noop": "trading", "ClaimRewards": "other", "MultiSig": "nested",
@@ -224,7 +224,7 @@ def local_cfg(ins):
 def data_words(img):
     out = {k: read(img, ".rodata", DEST[k], n) for k,n in DATA.items()}
     assert out["first_group"] == bytes(8)
-    src = (ROOT/"src/hl-node/src/vault_address.rs").read_text()
+    src = (ROOT/"src/hl-node/src/vault_address.rs").read_text(encoding="utf-8")
     for k in ("mainnet", "testnet"):
         value = re.search(r"HLP_" + k.upper() + r': Address = \*b"([^"]+)"', src)
         assert bytes.fromhex(value[1].replace("\\x","")) == out[k]
@@ -496,7 +496,7 @@ def check_candidate(proposal):
             path = workspace/name
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT/name,path)
-        (workspace/"registry.json").write_text(wire(proposal))
+        (workspace/"registry.json").write_text(wire(proposal), encoding="utf-8")
         summary = bp.load_coverage(workspace,"registry.json",[dict(id="abci",artifact="node115")])
         stats = summary["totals"]["node115"]
         assert stats["relocation_qualified_windows"] == 2 and stats["bytes"] == 4900
@@ -523,8 +523,8 @@ def main():
             assert data == (right/name).read_bytes()
             objects.append(data)
         for work in opts.build:
-            assert "9 passed; 0 failed" in (work/"tests.log").read_text()
-            assert "LLVM version: 22.1.2" in (work/"compiler.txt").read_text()
+            assert "9 passed; 0 failed" in (work/"tests.log").read_text(encoding="utf-8")
+            assert "LLVM version: 22.1.2" in (work/"compiler.txt").read_text(encoding="utf-8")
         assert (left/"compiler.txt").read_bytes() == (right/"compiler.txt").read_bytes()
         print("Two independent builds agree on both complete compiler objects and pass nine tests each")
     else:
@@ -551,7 +551,7 @@ def main():
     if opts.candidate:
         proposal = shard(doc)
         print("Isolated registry",check_candidate(proposal))
-        opts.candidate.write_text(wire(proposal))
+        opts.candidate.write_text(wire(proposal), encoding="utf-8")
         print("Proposal",sha(opts.candidate.read_bytes()))
 
 
