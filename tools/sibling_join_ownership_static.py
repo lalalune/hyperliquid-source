@@ -843,7 +843,7 @@ def objdump_range(data, start, end):
     text = subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, encoding="utf-8").stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
 
@@ -855,7 +855,7 @@ def exports(data, role):
 def frame_lines(data):
     text = subprocess.run(['readelf', '-wf', str(TARGET)],
                           check=True, capture_output=True,
-                          text=True).stdout
+                          text=True, encoding="utf-8").stdout
     wanted = []
     for start, end, _ in OWNERS.values():
         needle = (f'pc={start:016x}..{end:016x}')
