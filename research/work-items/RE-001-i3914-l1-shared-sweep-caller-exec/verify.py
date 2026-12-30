@@ -595,9 +595,9 @@ def main():
     fact["previous_time"] = previous_time_binding(image)
     print("previous time: stack +0x480 <- [closure +0x10] <- begin_block 0x2bdf270 copy of exchange +0x60 at entry;",
           "call 0x2bdf499 is the only caller; later slot stores reaching the loads: none of",
-          len(fact["previous_time"]["other_slot_stores_unreachable"]))
+          len(fact["previous_time"]["other_slot_stores_unreachable"]), flush=True)
     print("pending time: stack +0x1c0 <- [closure +0x08] (begin_block's new-time argument);",
-          "&+0x480 escapes only to 0x2bed270, which never stores through it")
+          "&+0x480 escapes only to 0x2bed270, which never stores through it", flush=True)
     funcs = reach(image)
     rng = random.Random(3914_0715)
     cases = fixed_cases() + random_cases(rng, 420)
@@ -622,26 +622,26 @@ def main():
             if model(case, v) != view(case, got):
                 refuted[v] += 1
         lines.append(tsv_line(i, case, got))
-    print("target", SHA)
+    print("target", SHA, flush=True)
     print("slice %s..%s: %d instructions, sha256 %s" % (fact["slice"][0], fact["slice"][1],
-                                                         fact["slice_instructions"], fact["slice_sha256"]))
-    print("executed callee FDEs:", ", ".join("%#x" % f for f in sorted(funcs)))
+                                                         fact["slice_instructions"], fact["slice_sha256"]), flush=True)
+    print("executed callee FDEs:", ", ".join("%#x" % f for f in sorted(funcs)), flush=True)
     seen = h.m.seen
     covered = sum(1 for a in slice_insns if a in seen)
-    print("cases %d: sweep %d, skip %d; mismatches %d" % (len(cases), counts["sweep"], counts["skip"], len(mism)))
+    print("cases %d: sweep %d, skip %d; mismatches %d" % (len(cases), counts["sweep"], counts["skip"], len(mism)), flush=True)
     print("slice instructions visited %d of %d; total visited %d, steps %d" % (covered, len(slice_insns), len(seen),
-                                                                              h.m.steps))
-    print("slice instructions not visited:", " ".join("%#x" % a for a in slice_insns if a not in seen))
+                                                                              h.m.steps), flush=True)
+    print("slice instructions not visited:", " ".join("%#x" % a for a in slice_insns if a not in seen), flush=True)
     for i, case, got, want in mism[:10]:
-        print("MISMATCH", i, case, got, want)
+        print("MISMATCH", i, case, got, want, flush=True)
     for v, n in refuted.items():
-        print("variant %-26s refuted by %d cases" % (v, n))
+        print("variant %-26s refuted by %d cases" % (v, n), flush=True)
     require(not mism, "model and target agree")
     require(all(refuted.values()), "every alternative reading is refuted")
     tags = {}
     for c in cases:
         tags[c["tag"]] = tags.get(c["tag"], 0) + 1
-    print("case tags:", ", ".join("%s %d" % kv for kv in sorted(tags.items())))
+    print("case tags:", ", ".join("%s %d" % kv for kv in sorted(tags.items())), flush=True)
     # target mutants
     mut_rows = []
     for va, data, what in MUTANTS:
@@ -659,7 +659,7 @@ def main():
         control = orig == data
         mut_rows.append(dict(address=hex(va), bytes=data.hex(), original=orig.hex(), what=what, changed=changed,
                              control=control))
-        print("mutant %#x %s -> %s (%s): %d cases changed" % (va, orig.hex(), data.hex(), what, changed))
+        print("mutant %#x %s -> %s (%s): %d cases changed" % (va, orig.hex(), data.hex(), what, changed), flush=True)
         require((changed == 0) if control else (changed > 0), "mutant outcome at %#x" % va)
     text = "\n".join(lines) + "\n"
     header = "# idx\tprev day.sec.nanos\tnow day.sec.nanos\tpacked prev.now\tcounter\tbranch\tpassed\tcounter_out\tfloor\n"
@@ -676,8 +676,8 @@ def main():
     else:
         require(rec_path.read_text() == out, "records.json is current")
         require(VECTORS.read_text() == header + text, "vector file is current")
-    print("records and vectors", "written" if write else "match")
-    print("OK")
+    print("records and vectors", "written" if write else "match", flush=True)
+    print("OK", flush=True)
 
 
 if __name__ == "__main__":
