@@ -15,8 +15,8 @@ import unwind_compare_115 as uc
 def integrate(root, text, lib):
     """Use the map-insert and quorum probes in the same build as the caller."""
     items = root / "research/work-items"
-    alt = (items / "RE-001-node115-alt-l1map-insert/src/l1_map.rs").read_text()
-    quorum = (items / "RE-008-node115-vote-quorum-variants/harness/src/lib.rs").read_text()
+    alt = (items / "RE-001-node115-alt-l1map-insert/src/l1_map.rs").read_text(encoding="utf-8")
+    quorum = (items / "RE-008-node115-vote-quorum-variants/harness/src/lib.rs").read_text(encoding="utf-8")
 
     def span(source, start, end):
         i = source.index(start)
@@ -58,7 +58,7 @@ fn key_set<K: Ord + Clone, V>(m: &L1Map<K, V>) -> BTreeSet<K> {
 def adapt(cwd, sibling, control, root):
     replace = sibling["replace"]
     app, base = cwd / "src/main.rs", cwd / "base/src/lib.rs"
-    text, lib = sibling["traversal"](app.read_text(), base.read_text(), False)
+    text, lib = sibling["traversal"](app.read_text(encoding="utf-8"), base.read_text(encoding="utf-8"), False)
     text = replace(text, "    pub fn count<", "    #[inline(always)]\n    pub fn count<")
     lib = replace(lib, "    fn sat_sum(self)", "    #[inline(always)]\n    fn sat_sum(self)")
     text = replace(text, "type HashSignatures = Tracker<u64, Digest, Digest, Address, Signature, Share>;", """
@@ -112,8 +112,8 @@ pub struct Claim((Digest, u64, u64));""")
         }""")
     if control in ("paired", "replace"):
         text, lib = integrate(root, text, lib)
-    app.write_text(text)
-    base.write_text(lib)
+    app.write_text(text, encoding="utf-8")
+    base.write_text(lib, encoding="utf-8")
 
 
 def clean(name):
@@ -295,8 +295,8 @@ def entries(root):
         shutil.copytree(sibling["SOURCE"], cwd)
         adapt(cwd, sibling, "entries", root)
         main = cwd / "src/main.rs"
-        main.write_text(main.read_text().split("fn main() {")[0] +
-                        Path(__file__).with_name("entry.rs").read_text())
+        main.write_text(main.read_text(encoding="utf-8").split("fn main() {")[0] +
+                        Path(__file__).with_name("entry.rs").read_text(encoding="utf-8"), encoding="utf-8")
         rust = ["rustc", "+1.95.0", "--target=x86_64-unknown-linux-gnu", "-Copt-level=3",
                 "-Coverflow-checks=on", "-Csymbol-mangling-version=v0"]
         subprocess.run(rust + ["--crate-name=base", "--edition=2024", "--crate-type=lib",
