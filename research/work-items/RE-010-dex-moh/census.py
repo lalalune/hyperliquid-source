@@ -57,10 +57,10 @@ def build_delta(records, bodies_sha, census_sha):
 # Keep the parent probe's locked graph. No patches to crate sources.
 def stage(path, control=False):
     shutil.copytree(PROBE, path)
-    toml = (path/'Cargo.toml.in').read_text().replace('@ROOT@', str(ROOT))
-    (path/'Cargo.toml').write_text(toml.replace('@RMPS@', str(ROOT/'src/node-runtime/vendor/rmp-serde-1.3.0')))
+    toml = (path/'Cargo.toml.in').read_text(encoding="utf-8").replace('@ROOT@', str(ROOT))
+    (path/'Cargo.toml').write_text(toml.replace('@RMPS@', str(ROOT/'src/node-runtime/vendor/rmp-serde-1.3.0')), encoding="utf-8")
     main = path/'src/main.rs'
-    src = main.read_text()
+    src = main.read_text(encoding="utf-8")
     for old,new in [
         ('pub struct Guard { a: u64, b: u64 }',
          'pub struct Guard { last_bucket: u64, bucket_millis: NonZeroU64 }'),
@@ -72,14 +72,14 @@ def stage(path, control=False):
         src = src.replace(old,new)
     old = '#[derive(Serialize)]\npub struct DeployerFees { x: Vec<u8>, y: [u64; 3], n: u64, z: [u64; 2] }'
     require(src.count(old)==1,'fees layout')
-    src = src.replace(old,(HERE/'fees.rs').read_text().strip())
+    src = src.replace(old,(HERE/'fees.rs').read_text(encoding="utf-8").strip())
     assoc = path/'src/assoc.rs'
-    assoc.write_text(assoc.read_text()+'\n'+(HERE/'buckets.rs').read_text())
+    assoc.write_text(assoc.read_text(encoding="utf-8")+'\n'+(HERE/'buckets.rs').read_text(encoding="utf-8"), encoding="utf-8")
     if control:
         src = src.replace('"Option::is_none"', '"is_default"').replace(
             '#[derive(Serialize)]\npub struct Hip3StarState',
             '#[derive(Serialize, PartialEq)]\npub struct Hip3StarState')
-    main.write_text(src+'\n'+(HERE/'envelope.rs').read_text())
+    main.write_text(src+'\n'+(HERE/'envelope.rs').read_text(encoding="utf-8"), encoding="utf-8")
     return [digest(p.read_bytes()) for p in (main,assoc)]
 
 
@@ -304,8 +304,8 @@ def run():
                 # Same word size, independent tuple instantiation.
                 stage(dst/'usize')
                 main = dst/'usize/src/main.rs'
-                main.write_text(main.read_text().replace('Buckets<u64, DeployerFeeState>',
-                                                         'Buckets<usize, DeployerFeeState>'))
+                main.write_text(main.read_text(encoding="utf-8").replace('Buckets<u64, DeployerFeeState>',
+                                                         'Buckets<usize, DeployerFeeState>'), encoding="utf-8")
                 old = build(dst/'usize',cache)
                 name, = [n for n,(_,s) in old.items() if '7put_moh17h' in n and s.data_size==1070]
                 prior = []
