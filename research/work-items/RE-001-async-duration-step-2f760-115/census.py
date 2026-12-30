@@ -87,18 +87,18 @@ def main():
             else:
                 rejected.append(site)
         print("routine %#x: direct calls: %s"
-              % (target, sorted("%#x" % c for c in found["call"])))
+              % (target, sorted("%#x" % c for c in found["call"])), flush=True)
         print("routine %#x: tail jumps: %s"
-              % (target, sorted("%#x" % j for j in found["jmp"])))
+              % (target, sorted("%#x" % j for j in found["jmp"])), flush=True)
         if rejected:
             print("routine %#x: rejected candidates: %s"
-                  % (target, sorted("%#x" % r for r in rejected)))
+                  % (target, sorted("%#x" % r for r in rejected)), flush=True)
         qwords = []
         for off in range(0, len(data) - 8, 8):
             if struct.unpack_from("<Q", data, off)[0] == target:
                 qwords.append(off + 0x1000)
         print("routine %#x: stored qwords: %s"
-              % (target, ["%#x" % q for q in qwords]))
+              % (target, ["%#x" % q for q in qwords]), flush=True)
     text = subprocess.run(["readelf", "-r", str(BINARY)],
                           capture_output=True, text=True,
                           check=True).stdout
@@ -107,7 +107,7 @@ def main():
         for line in text.splitlines():
             if ("%x" % target) in line and "RELATIVE" in line:
                 count += 1
-        print("routine %#x: RELATIVE addends: %d" % (target, count))
+        print("routine %#x: RELATIVE addends: %d" % (target, count), flush=True)
 
 
 if __name__ == "__main__":
