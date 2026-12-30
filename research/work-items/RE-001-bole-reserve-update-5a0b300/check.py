@@ -167,8 +167,8 @@ def main():
                              'source': {'offset': len(data), 'body_sha256': sha(body)}, 'relocations': relocations})
                 data += body
             blob.write_bytes(data)
-            path.write_text(json.dumps({'target_sha256': NODE_SHA, 'windows': rows}, indent=1) + '\n')
-        for w in json.loads(path.read_text())['windows']:
+            path.write_text(json.dumps({'target_sha256': NODE_SHA, 'windows': rows}, indent=1) + '\n', encoding="utf-8")
+        for w in json.loads(path.read_text(encoding="utf-8"))['windows']:
             _, body, relocations = found[w['start']]
             assert sha(body) == w['source']['body_sha256'] and relocations == w['relocations'], 'rebuild differs'
         start = MISMATCH[0]
@@ -177,7 +177,7 @@ def main():
         r = compare(body, want, relocations)
         print(f"{start:#x} not credited: compiled {len(body)} B target {len(want)} B, "
               f"{len(r['non_relocation_difference_offsets'])} differing bytes outside relocations")
-    verify(target, json.loads(path.read_text()), blob.read_bytes())
+    verify(target, json.loads(path.read_text(encoding="utf-8")), blob.read_bytes())
 
 
 if __name__ == '__main__':
