@@ -38,7 +38,7 @@ for slot,name in [(0x64df508,"memcpy@"),(0x64ee178,"_Unwind_Resume@")]:
 
 def build(i):
     d = Path(f"work/audit-entry-{i}")
-    clap, = [p for p in tomllib.loads((d/"Cargo.lock").read_text())["package"] if p["name"]=="clap"]
+    clap, = [p for p in tomllib.loads((d/"Cargo.lock").read_text(encoding="utf-8"))["package"] if p["name"]=="clap"]
     assert clap["version"]=="2.34.0"
     print(i,clap["checksum"],sha((d/"src/main.rs").read_bytes()),sha((d/"Cargo.lock").read_bytes()))
     found = []
