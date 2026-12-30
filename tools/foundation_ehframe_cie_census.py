@@ -139,6 +139,8 @@ def read_encoded(buf, off, enc, field_va, end=None):
     _exact_int(field_va, 'encoded pointer field address')
     if not 0 <= enc <= 0xff:
         raise CheckError('DW_EH_PE encoding 0x%x is not a byte' % enc)
+    if enc & 0x80:
+        raise CheckError('indirect DW_EH_PE encoding 0x%02x is not attested' % enc)
     if end is None:
         end = len(buf)
     fmt = enc & 0x0f
