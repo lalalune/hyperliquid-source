@@ -454,6 +454,12 @@ class Case:
                  "length", "add", "align", "esize", "oldcap", "newcap")
 
     def __init__(self, kind, **fields):
+        # An unknown (e.g. mistyped) field was silently
+        # dropped and the intended slot kept its default,
+        # so the case modelled different inputs than written.
+        unknown = sorted(set(fields) - set(self.__slots__[1:]))
+        if unknown:
+            raise ValueError(f'unknown Case field(s): {unknown}')
         self.kind = kind
         for name in self.__slots__[1:]:
             setattr(self, name, fields.get(name, 0 if name not in ("fail_at", "key", "data", "indent") else (None if name == "fail_at" else b"")))
