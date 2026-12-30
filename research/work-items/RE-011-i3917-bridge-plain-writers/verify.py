@@ -51,6 +51,15 @@ PAYLOADS = {(b, t): s for s, (b, t) in WRITERS.items() if 'bridge' not in t}
 PAYLOADS[ADDRESS, 'WithdrawalVote'] = 0x5afe850  # matched in RE-011-i3917-bridge-plain-serde-json
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise SystemExit('plain-writers: ' + message)
@@ -162,7 +171,7 @@ def report(found, target):
 
 
 def check(target):
-    blob, document = (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'records.json').read_text())
+    blob, document = (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_213_2104)
     require(document['target_sha256'] == uc.SHA256 and [r['start'] for r in document['records']] == list(WRITERS), 'other records')
     total = flips = missing = 0
     calls = {}
