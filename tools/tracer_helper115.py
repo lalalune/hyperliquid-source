@@ -432,16 +432,16 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.write_cases:
         n = write_cases(args.write_cases)
-        print(f"wrote {n} cases to {args.write_cases}")
+        print(f"wrote {n} cases to {args.write_cases}", flush=True)
         return 0
     if args.demo:
         tr = Trace(123456789, 1, MAGIC + b"Trace Version: 1.0.0")
         raw = encode_trace(tr)
-        print("encoded:", raw.hex())
+        print("encoded:", raw.hex(), flush=True)
         back = Trace()
-        print("decode:", decode_trace(raw, back), back)
-        print("header:", decode_header(raw, Trace()))
-        print("version:", parse_version_str(b"1.0.0"))
+        print("decode:", decode_trace(raw, back), back, flush=True)
+        print("header:", decode_header(raw, Trace()), flush=True)
+        print("version:", parse_version_str(b"1.0.0"), flush=True)
         return 0
     ap.print_help()
     return 0
