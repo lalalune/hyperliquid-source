@@ -232,12 +232,23 @@ def build_internal_key(key, tag, second=b""):
             "varint_len": len(prefix), "total": len(buf)}
 
 
+def _status_record(status, name="status"):
+    # The status/record layout is exactly 16 mutable bytes.
+    # Slice assignment on a shorter bytearray silently extends
+    # it (and on immutable bytes crashes raw), so a truncated
+    # record was resized into a plausible one instead of being
+    # refused before any byte moved.
+    if type(status) is not bytearray or len(status) != 16:
+        raise ValueError("%s record must be a 16-byte bytearray"
+                         % name)
+    return status
+
+
 def clear_status(status):
     """The window's success store: zeroes bytes 0..5 and
     8..15 of a 16-byte status record; bytes 6..7 are never
     written by this window and are preserved."""
-    if len(status) != 16:
-        raise ValueError("status record must be 16 bytes")
+    _status_record(status)
     status[0:6] = b"\x00" * 6
     status[8:16] = b"\x00" * 8
     return status
@@ -247,6 +258,7 @@ def write_status(status, code):
     """Write a bare status code the way the 0x5f0fad7 /
     arm-0 paths do: dword code, word 0, qword 0; bytes
     6..7 preserved."""
+    _status_record(status)
     status[0:4] = code.to_bytes(4, "little")
     status[4:6] = b"\x00\x00"
     status[8:16] = b"\x00" * 8
@@ -261,6 +273,8 @@ def move_record(dst, src):
     None). A move onto itself is a no-op."""
     if dst is src:
         return None
+    _status_record(dst, "destination")
+    _status_record(src, "source")
     freed = int.from_bytes(dst[8:16], "little")
     dst[0:6] = src[0:6]
     dst[8:16] = src[8:16]
