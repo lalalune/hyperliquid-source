@@ -12,6 +12,27 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-flag-group-write-target'
@@ -98,11 +119,11 @@ def table_methods(data):
 
 def address_as_data_count(data):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    needle=struct.pack('<Q',WRITE);count=0;index=data.find(needle)
+    needle=struct.pack('<Q',WRITE);count=0;index=_search_strict(data, 'find', needle)
     while index!=-1:
         if not (sec['offset']<=index<sec['offset']+sec['size']):
             count+=1
-        index=data.find(needle,index+1)
+        index=_search_strict(data, 'find', needle, index+1)
     return count
 
 
@@ -110,32 +131,32 @@ def slot_call_census(data,fdes):
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     def via_slot(op):
-        out=[];index=body.find(op)
+        out=[];index=_search_strict(body, 'find', op)
         while index!=-1:
             va=base+index
             if va+6+struct.unpack_from('<i',body,index+2)[0]==SLOT_WRITE:
                 out.append(va)
-            index=body.find(op,index+1)
+            index=_search_strict(body, 'find', op, index+1)
         return out
     ff15=via_slot(b'\xff\x15');ff25=via_slot(b'\xff\x25')
     direct=[]
     for op in (b'\xe8',b'\xe9'):
-        index=body.find(op)
+        index=_search_strict(body, 'find', op)
         while index!=-1:
             va=base+index
             if va+5+struct.unpack_from('<i',body,index+1)[0]==WRITE:
                 direct.append(va)
-            index=body.find(op,index+1)
+            index=_search_strict(body, 'find', op, index+1)
     loads=[]
     for prefix,size in ((b'\x48\x8b',7),(b'\x4c\x8b',7),(b'\x8b',6)):
-        index=body.find(prefix)
+        index=_search_strict(body, 'find', prefix)
         while index!=-1:
             va=base+index;modrm=body[index+len(prefix)]
             if size==6 and index>0 and body[index-1] in (0x48,0x4c):
-                index=body.find(prefix,index+1);continue
+                index=_search_strict(body, 'find', prefix, index+1);continue
             if modrm&0xc7==0x05 and va+size+struct.unpack_from('<i',body,index+len(prefix)+1)[0]==SLOT_WRITE:
                 loads.append(va)
-            index=body.find(prefix,index+1)
+            index=_search_strict(body, 'find', prefix, index+1)
     loads.sort()
     def owner_of(va):
         for f in fdes:
