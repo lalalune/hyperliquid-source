@@ -19,7 +19,7 @@ wire, side = 0x46aae30, 0x3c087b0
 sizes = {roots[0]:104, roots[1]:104, wire:526, side:338, 0x46aac00:558}
 code = {}
 print('RE-004 #3908', digest)
-for line in Path('work/index/node-115-fde.tsv').read_text().splitlines()[1:]:
+for line in Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()[1:]:
     start, end, size, sec, *_ = line.split('\t')
     a = int(start, 16)
     if a in sizes:
