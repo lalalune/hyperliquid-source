@@ -42,7 +42,7 @@ with (Path(root) / "artifacts/node/115/hl-node").open("rb") as f:
     target = read(base - 0x1000, length)
     helper = read(0x3032e70 - 0x1000, 155)
 
-log = (work / "RE-007-risk-reference-oracle-guard-drop/offline.log").read_text()
+log = (work / "RE-007-risk-reference-oracle-guard-drop/offline.log").read_text(encoding="utf-8")
 old, = [bytes.fromhex(l.split()[2]) for l in log.splitlines() if l.startswith("reader source ")]
 other = (work / "RE-007-risk-reference-oracle-messagepack/decoder.bin").read_bytes()
 assert sha(old) == "28d19d314a515d445c8f7d6b66b6e3838297025c83529b9ac96b0fb10b3ff712"
