@@ -39,8 +39,8 @@ def compiled():
             "-Ccodegen-units=1", "-Crelocation-model=pie", "--emit=obj", str(PACKET / "row.rs")]
     base = ["rustc", "+1.95.0", "--crate-name=base_types", "--crate-type=rlib", "--edition=2024",
             "--target=x86_64-unknown-linux-gnu", "-Copt-level=3", str(BASE)]
-    print(*base, "-o <fresh work dir>/libbase_types.rlib")
-    print(*args, "--extern base_types=<fresh work dir>/libbase_types.rlib -o <fresh work dir>/row.o")
+    print(*base, "-o <fresh work dir>/libbase_types.rlib", flush=True)
+    print(*args, "--extern base_types=<fresh work dir>/libbase_types.rlib -o <fresh work dir>/row.o", flush=True)
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         types = Path(tmp) / "libbase_types.rlib"
         subprocess.run([*base, "-o", types], check=True)
@@ -68,7 +68,7 @@ def inspect(raw, image, fde):
         assert (rel["r_offset"], rel["r_info_type"], rel["r_addend"]) == (off, kind, -4)
         assert token in name(rel)
         fields.append(dict(offset=off, kind=kind, width=4, addend=-4))
-        print(f"+{off:#x} type {kind} -4 {name(rel)} -> {dest:#x}")
+        print(f"+{off:#x} type {kind} -4 {name(rel)} -> {dest:#x}", flush=True)
 
     refs = {r["r_offset"]: r for r in obj.get_section_by_name(".rela.eh_frame").iter_relocations()}
     frame = obj.get_section_by_name(".eh_frame").data()
@@ -87,7 +87,7 @@ def inspect(raw, image, fde):
     assert c+19+signed(image, c+19) == 0x64efa28
     table = obj.get_section_by_name(lsda).data()
     assert len(table) == 28 and table == image[l:l+28]
-    print("CFI", frame[pos+21:pos+48].hex(), "LSDA", hex(l), table.hex())
+    print("CFI", frame[pos+21:pos+48].hex(), "LSDA", hex(l), table.hex(), flush=True)
     # Negative result for the child. Compare partitions, never substitute table bytes.
     key = name(next(obj.get_section_by_name(".rela" + code.name).iter_relocations()))
     key_code = obj.get_section_by_name(key).data()
@@ -106,7 +106,7 @@ def inspect(raw, image, fde):
     different = [i for i in range(110) if source_groups.index(source_groups[i]) != target_groups.index(target_groups[i])]
     assert different == [12, 14, 102, 109]
     print("Unmatched key drop 758 vs 793. Switch group counts", len(set(source_groups)),
-          len(set(target_groups)), "different first member at table indices", different)
+          len(set(target_groups)), "different first member at table indices", different, flush=True)
     return code.data(), fields
 
 
@@ -117,25 +117,25 @@ def main():
     assert __debug__ and Path.cwd() == ROOT
     image = Path("artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == SHA
-    print("RE-001 #3906 Linux x86-64 #115", SHA, "Python", sys.version.split()[0], "pyelftools", elftools.__version__)
-    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 Linux x86-64 #115", SHA, "Python", sys.version.split()[0], "pyelftools", elftools.__version__, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     for p in (PACKET / "row.rs", BASE, ORDER / "src/action.rs", MAP):
-        print(p, sha(p.read_bytes()))
+        print(p, sha(p.read_bytes()), flush=True)
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name(".text")
     assert text["sh_addr"] <= START < END <= text["sh_addr"] + text["sh_size"]
     assert text["sh_addr"]-text["sh_offset"] == 4096
     frames = {f["start"]: f for f in eh_frame_records(image)[1]}
     assert frames[START]["end"] == END
-    print("FDE", frames[START])
+    print("FDE", frames[START], flush=True)
     for caller, call, dest in [(0x2421da0, 0x2421e6f, 0x24ba4d0), (0x24ba4d0, 0x24ba5d7, START)]:
         assert caller <= call < frames[caller]["end"] and image[call-4096] == 232
         assert call+5+signed(image, call-4095) == dest
-        print(f"{call:#x} -> {dest:#x}")
+        print(f"{call:#x} -> {dest:#x}", flush=True)
     dyn = {r["r_offset"]: r for r in elf.get_section_by_name(".rela.dyn").iter_relocations()}
     for slot, dest in [(0x64df4c0, 0x1680cab), (0x64efa28, 0x5cad7b0)]:
         assert dyn[slot]["r_info_type"] == 8 and dyn[slot]["r_addend"] == dest
-        print(f"RELATIVE {slot:#x} -> {dest:#x}")
+        print(f"RELATIVE {slot:#x} -> {dest:#x}", flush=True)
     plt = 0x63f0a50
     assert image[plt-4096:plt-4094] == b"\xff\x25"
     unwind, = [r for r in elf.get_section_by_name(".rela.plt").iter_relocations()
@@ -144,20 +144,20 @@ def main():
     assert elf.get_section_by_name(".dynsym").get_symbol(unwind["r_info_sym"]).name == "_Unwind_Resume"
     for helper in (0x24b47e0, 0x24acb80):
         end = frames[helper]["end"]
-        print(f"field drop {helper:#x}..{end:#x}", sha(image[helper-4096:end-4096]))
+        print(f"field drop {helper:#x}..{end:#x}", sha(image[helper-4096:end-4096]), flush=True)
     # Deallocation strides for nonempty small maps.
     assert image[0x24acbdb-4096:0x24acbdf-4096] == bytes.fromhex("48c1e605")
     assert image[0x24acc7d-4096:0x24acc85-4096] == bytes.fromhex("48c1e002488d3480")
     obj = compiled()
     assert compiled() == obj
-    print("identical objects", sha(obj))
+    print("identical objects", sha(obj), flush=True)
     raw, fields = inspect(obj, image, frames[START])
     rematch = PACKET.parent / "RE-002-node115-harness-rematch-01/census.json"
     pair, = [r for r in json.loads(rematch.read_bytes())["records"] if r["start"] == START]
     off = pair["source_offset"]
     assert raw == Path(pair["source_path"]).read_bytes()[off:off+len(raw)]
     assert fields == pair["relocations"] and pair["end"] == END
-    print("Generic pair control", pair["symbol"], "same bytes and relocation fields")
+    print("Generic pair control", pair["symbol"], "same bytes and relocation fields", flush=True)
     target = image[START-4096:END-4096]
 
     old = Path("research/work-items/RE-002-i3929-harness-same-extent-census")
@@ -169,7 +169,7 @@ def main():
     result = compare(negative, target, prior["relocations"])
     assert result["non_relocation_difference_offsets"] == [15, 40]
     assert all(signed(negative, o) == 224 and signed(target, o) == 240 for o in (15, 40))
-    print("HTTP candidate, offsets 224 instead of 240", result)
+    print("HTTP candidate, offsets 224 instead of 240", result, flush=True)
 
     def accepts(data):
         return (len(data) == len(raw) and compare(raw, data, fields)["relocation_qualified"]
@@ -180,9 +180,9 @@ def main():
         bad = bytearray(target)
         bad[bit//8] ^= 1 << (bit%8)
         assert not accepts(bad)
-    print("Rejected both length changes and all", len(raw)*8, "single-bit changes")
+    print("Rejected both length changes and all", len(raw)*8, "single-bit changes", flush=True)
     stats = compare(raw, target, fields)
-    print(stats)
+    print(stats, flush=True)
     row = dict(start=START, end=END, source_offset=0, source_body_sha256=sha(raw),
                target_body_sha256=sha(target), relocations=fields, comparison=stats,
                destinations=[hex(d) for _, _, _, d in EDGES])
@@ -191,7 +191,7 @@ def main():
         if "--write" in sys.argv:
             path.write_bytes(data)
         assert path.read_bytes() == data
-        print(path, sha(data))
+        print(path, sha(data), flush=True)
 
 
 if __name__ == "__main__":
