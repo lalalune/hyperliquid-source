@@ -18,6 +18,8 @@ class TestAssetsMetaDeployerQtys115(unittest.TestCase):
         cls.binary = BINARY_PATH.read_bytes()
 
     def test_manifest_and_target_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-assets-meta-deployer-qtys/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'evidence.json'])
         self.assertEqual(
             hashlib.sha256(self.binary).hexdigest(),
             self.evidence["target_sha256"],
