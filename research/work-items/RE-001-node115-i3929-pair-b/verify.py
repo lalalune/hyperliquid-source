@@ -330,12 +330,12 @@ def run():
 with NODE.open('rb') as handle:
     record = run()
 if len(sys.argv) == 2:
-    print(json.dumps(record,sort_keys=True,indent=1))
+    print(json.dumps(record,sort_keys=True,indent=1), flush=True)
 else:
     assert record == load(HERE/'records.json')
     for base in plan:
         w = record['windows'][hex(base)]
         print(f"{base:#x}: {w['raw_equal']}/{w['size']} raw, {w['outside_equal']} outside fields,"
-              f" {len(w['fields'])} fields checked, {w['size']}/{w['size']} conditional")
+              f" {len(w['fields'])} fields checked, {w['size']}/{w['size']} conditional", flush=True)
     print(f"{len(record['fde_ends'])} FDEs, 5 compiler slices, 3 vtables, 1 GOT, 6 switches,"
-          f" {len(controls)} rejected controls")
+          f" {len(controls)} rejected controls", flush=True)
