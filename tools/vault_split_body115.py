@@ -485,7 +485,7 @@ class Harness:
         self.expect(regs[RDX] == 20, "memcmp length")
         left, right = mem.bytes_at(regs[RDI], 20), mem.bytes_at(regs[RSI], 20)
         result = 0
-        for a, b in zip(left, right):
+        for a, b in zip(left, right, strict=True):
             if a != b:
                 result = a - b
                 break
