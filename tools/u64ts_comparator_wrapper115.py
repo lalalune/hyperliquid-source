@@ -594,7 +594,7 @@ def verify(binary_path):
             raise ValueError("unknown kind %r" % kind)
         if got != want:
             mismatches += 1
-            print("mismatch: %r got %r want %r" % (case, got, want))
+            print("mismatch: %r got %r want %r" % (case, got, want), flush=True)
     checks = {
         "compare_timestamp_descending": compare(
             b"abc" + struct.pack("<Q", 5),
@@ -630,9 +630,9 @@ def verify(binary_path):
         if checks[key] != value:
             raise ValueError("check value mismatch: %s = %s"
                              % (key, checks[key]))
-    print("%d cases agree (%d mismatches)" % (len(cases), mismatches))
+    print("%d cases agree (%d mismatches)" % (len(cases), mismatches), flush=True)
     for key, value in checks.items():
-        print("  %s = %s" % (key, value))
+        print("  %s = %s" % (key, value), flush=True)
     return mismatches
 
 
@@ -711,7 +711,7 @@ def main():
         (args.out / "result.json").write_text(
             json.dumps(result, indent=1) + "\n")
         print("wrote %s (%d cases, %d mismatches)"
-              % (args.out / "result.json", len(cases), mismatches))
+              % (args.out / "result.json", len(cases), mismatches), flush=True)
         raise SystemExit(1 if mismatches else 0)
     parser.print_help()
     raise SystemExit(2)
