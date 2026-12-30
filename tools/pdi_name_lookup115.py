@@ -19,6 +19,28 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -1023,7 +1045,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
                             f'caller inside FDE {owner:#x}' if owner else
                             f'{site:#x}\tslot {LOOKUP_SLOT:#x}\t'
                             f'{BODY_START:#x}\tcaller outside every FDE')
-    (outdir / 'call-sites.tsv').write_text('\n'.join(call_lines) + '\n')
+    (outdir / 'call-sites.tsv').write_text(_join_lines_strict(call_lines) + '\n')
     loc_bytes = data[va_to_offset(secs, LOCATION_STR_VA):
                      va_to_offset(secs, LOCATION_STR_VA) + len(LOCATION_STR)]
     (outdir / 'constants.tsv').write_text(
@@ -1043,7 +1065,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
                    f'page={fx.page}')
         outcome_lines.append(f'{name}\t{summary}\t{fmt_outcome(got)}\t'
                              f'{"match" if got == want else "MISMATCH"}')
-    (outdir / 'outcomes.tsv').write_text('\n'.join(outcome_lines) + '\n')
+    (outdir / 'outcomes.tsv').write_text(_join_lines_strict(outcome_lines) + '\n')
     (outdir / 'sweep-outcomes.tsv').write_text(
         'seed\tcases\tmismatches\n20261109\t'
         f'{sweep_count}\t{sweep_mismatches}\n')
@@ -1055,7 +1077,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
         f'{sample["survived"]} survived, {sample["undecodable"]} undecodable '
         f'of {sample["sampled"]}\tsingle-bit flips over the whole extent, '
         'fixed seed 20261109')
-    (outdir / 'controls.tsv').write_text('\n'.join(control_lines) + '\n')
+    (outdir / 'controls.tsv').write_text(_join_lines_strict(control_lines) + '\n')
     measure = {
         'target': 'artifacts/node/115/hl-node',
         'target_sha256': TARGET_SHA256,
