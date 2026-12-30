@@ -12,6 +12,28 @@ from pathlib import Path
 import random
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -874,10 +896,10 @@ def generate(out):
     ctl = controls(image)
     detected = sum(1 for c in ctl if c[2])
     head = 'function\tentry_va\tfde_end\tbytes\tmodel\tcases\tmismatches\tmin_steps\tmax_steps\tinstructions_executed\tbytes_executed\tbody_sha256\n'
-    (out / 'functions.tsv').write_text(head + '\n'.join(rows) + '\n')
+    (out / 'functions.tsv').write_text(head + _join_lines_strict(rows) + '\n')
     (out / 'sample-cases.tsv').write_text('function\tcase\tsteps\tresult\n' + '\n'.join(samples) + '\n')
     (out / 'executed-instructions.tsv').write_text('function\tva\tlength\tdecoded\n' + '\n'.join(listing) + '\n')
-    (out / 'negative-controls.tsv').write_text('kind\tcontrol\tdetected\n' + '\n'.join('%s\t%s\t%d' % (k, d, int(x)) for k, d, x in ctl) + '\n')
+    (out / 'negative-controls.tsv').write_text('kind\tcontrol\tdetected\n' + _join_lines_strict('%s\t%s\t%d' % (k, d, int(x)) for k, d, x in ctl) + '\n')
     (out / 'measure.json').write_text(json.dumps({'cases': total, 'negative_controls': len(ctl), 'negative_detected': detected,
                                                   'functions': len(SPECS), 'seed': SEED}, indent=1, sort_keys=True) + '\n')
     return total, len(ctl), detected
