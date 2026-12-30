@@ -344,11 +344,11 @@ def main():
                     'RE-005-node115-signal-sv1-writer' / 'records.json')
     got = analyze(target.read_bytes())
     want = json.loads(records_path.read_text())
-    print(json.dumps({'matches': got == want}))
+    print(json.dumps({'matches': got == want}), flush=True)
     if got != want:
         for key in want:
             if got.get(key) != want[key]:
-                print('MISMATCH', key, file=sys.stderr)
+                print('MISMATCH', key, file=sys.stderr, flush=True)
         return 1
     return 0
 
