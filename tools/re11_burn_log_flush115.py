@@ -254,7 +254,7 @@ def growvec_addr(k):
 def memcmp_ret(a, b):
     if type(a) not in (bytes, bytearray) or type(b) not in (bytes, bytearray):
         raise ValueError('memcmp_ret requires exact bytes/bytearray a/b')
-    for x, y in zip(a, b):
+    for x, y in zip(a, b, strict=True):
         if x != y:
             return (x - y) & 0xffffffff
     return 0
@@ -565,7 +565,7 @@ def compare(c, want, got, mut_blocks=True):
     if len(want["log"]) != len(got["log"]):
         return False
     n0 = len(c["init"])
-    for i, (w, g) in enumerate(zip(want["log"], got["log"])):
+    for i, (w, g) in enumerate(zip(want["log"], got["log"], strict=True)):
         if (w if i < n0 else w[:0x4c]) != (g if i < n0 else g[:0x4c]):
             return False
     for base, data in want["blocks"]:
@@ -950,7 +950,7 @@ def generate(out):
                 c2 = dict(c, stack_fill=0xa3)
                 g2 = run_case(m, c2, ctx.E[fn], ctx.F.get(fn), fn)
                 pad_checked += 1
-                same = all(a[:0x4c] == b[:0x4c] for a, b in zip(got["log"], g2["log"])) and got["trace"] == g2["trace"]
+                same = all(a[:0x4c] == b[:0x4c] for a, b in zip(got["log"], g2["log"], strict=True)) and got["trace"] == g2["trace"]
                 if not same:
                     bad += 1
                 if got["log"] != g2["log"]:
