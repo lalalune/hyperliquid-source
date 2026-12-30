@@ -158,13 +158,13 @@ for s,k,off,tag,success,table,caller,sites,disps in cases:
     direct = [pc for pc,d,arg in calls if d==success]
     check(len(direct)==2,caller)
     check(data(s)[fields[2]-2]==8*k and data(s)[fields[1]-2]==8*(off+1),s)
-    print(hex(s),cond,8*k,8*off,hex(success),[hex(v) for v in direct])
+    print(hex(s),cond,8*k,8*off,hex(success),[hex(v) for v in direct], flush=True)
     register(s,"first",cond,[table,0x3025e80,success,slot],
              dict(caller=caller,sites=sites,direct=direct,success_offset=8*k,error=8*off,
                   success_sha256=sha(data(success)),table_offsets=offsets))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
