@@ -130,7 +130,7 @@ def unwind(obj, sym, frame, read):
     # Only trailing DW_CFA_nop alignment can vary between object and link.
     n = min(len(src), len(dest))
     assert src[pos:n] == dest[pos:n] and not any(src[n:] + dest[n:])
-    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent')
+    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent', flush=True)
     return dict(source_fde=src.hex(), target_fde=dest.hex(), source_cie=cie.hex(),
                 target_cie=tc.hex(), lsda=lsda.hex())
 
@@ -143,7 +143,7 @@ def trace(objects, frames, read, decoder, text):
         assert start <= site <= frames[start]['end'] - 5
         ins = {i.address: i for i in decoder.disasm(read(start, site+5-start), start)}[site]
         assert ins.bytes[0] == 0xe8 and rel(ins.bytes, 1, site)+4 == ROOT
-        print('caller', hex(start), hex(site), ins.bytes.hex(), '->', hex(ROOT))
+        print('caller', hex(start), hex(site), ins.bytes.hex(), '->', hex(ROOT), flush=True)
 
     def visit(addr):
         if addr in rows:
@@ -159,7 +159,7 @@ def trace(objects, frames, read, decoder, text):
         row = dict(start=addr, end=end, frame=frame, symbol=name, source_length=len(code),
                    source_body_sha256=sha(code), target_body_sha256=sha(target), raw_equal=raw)
         rows[addr] = row
-        print(hex(addr), 'source/target', len(code), len(target), 'raw', raw)
+        print(hex(addr), 'source/target', len(code), len(target), 'raw', raw, flush=True)
         if addr not in MATCHES:
             assert len(code) != len(target) or (addr == 0x53ec4b0 and raw == 281)
             row['status'] = 'unmatched'
@@ -178,7 +178,7 @@ def trace(objects, frames, read, decoder, text):
                 assert ins.bytes[:-4] in (b'\xe8', b'\xe9')
             else:
                 assert ins.bytes[:-4] in (b'\xff\x15', b'\xff\x25', b'\x4c\x8b\x25', b'\x4c\x8b\x3d')
-            print(' ', hex(ins.address), ins.bytes.hex(), ROLES[d], '->', hex(d))
+            print(' ', hex(ins.address), ins.bytes.hex(), ROLES[d], '->', hex(d), flush=True)
             if d in (COPY, MOVE, RESUME, FREE, PANIC, 0x64df588, 0x64df498):
                 continue
             va = SLOTS.get(d, d)
@@ -204,7 +204,7 @@ def trace(objects, frames, read, decoder, text):
             assert not prior.equal(addr, bad, code, fields, dests)
         row.update(status='relocation-qualified', destinations=dests, symbols=symbols,
                    relocations=fields, unwind=unwind(obj, sym, frame, read))
-        print('  outside fields equal', length-4*len(fields), 'rejected short, long and', length, 'bit flips')
+        print('  outside fields equal', length-4*len(fields), 'rejected short, long and', length, 'bit flips', flush=True)
         for va in children:
             visit(va)
 
@@ -226,7 +226,7 @@ def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
-          'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+          'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     run(['rustc', '+1.95.0', '-Vv'])
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name('.text')
@@ -241,7 +241,7 @@ def main():
     for slot, addr in SLOTS.items():
         r = dyn[slot]
         assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
-        print('RELATIVE', hex(slot), hex(addr))
+        print('RELATIVE', hex(slot), hex(addr), flush=True)
     for slot, name in [(0x64dfb50, 'memcmp'), (0x64df508, 'memcpy'), (0x64df568, 'memmove')]:
         r = dyn[slot]
         assert r['r_info_type'] == 6 and r['r_addend'] == 0
@@ -259,13 +259,13 @@ def main():
     assert first == second
     blob, row = first
     rows = [row]
-    print('two builds agree, registered scope', row['raw_equal'], '/', len(blob), 'raw')
+    print('two builds agree, registered scope', row['raw_equal'], '/', len(blob), 'raw', flush=True)
     doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert data == (HERE / name).read_bytes()
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
