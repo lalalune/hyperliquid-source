@@ -161,7 +161,7 @@ def main():
         (HERE / "census.json").write_text(text)
     elif (HERE / "census.json").read_text() != text:
         raise SystemExit("census.json differs")
-    print("census.json holds")
+    print("census.json holds", flush=True)
 
 
 if __name__ == "__main__":
