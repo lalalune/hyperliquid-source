@@ -40,7 +40,7 @@ INPUTS = ["Cargo.toml", "Cargo.lock", "ad_res_unit/Cargo.toml", "ad_res_unit/src
 
 def sources():
     # Retain the original allocator, admission ABI, traits and B-tree instantiation.
-    main = (BASE / "ad_res_unit/src/main.rs").read_text()
+    main = (BASE / "ad_res_unit/src/main.rs").read_text(encoding="utf-8")
     prefix, tail = main.split("#[inline(never)]\nfn sink_res(")
     anchor = "#[inline(never)]\nfn use_into_iter_other("
     prefix += anchor + tail.split(anchor)[1].split("#[inline(never)]\npub fn e2b_1217(")[0]
@@ -48,7 +48,7 @@ def sources():
     require(prefix.count(pad) == prefix.count("    PriorKey =") == 1, "base harness changed")
     prefix = prefix.replace(pad, "pub _pad1: [u8; 10], pub mode: u8, pub _pad2: [u8;0x3ca0-0xb9b],")
     prefix = prefix.replace("    PriorKey =", "    Mode = 0x91,\n    PriorKey =")
-    return prefix + (HERE / "handlers.rs").read_text()
+    return prefix + (HERE / "handlers.rs").read_text(encoding="utf-8")
 
 
 def compile_handlers(deps):
@@ -67,7 +67,7 @@ def compile_handlers(deps):
         args.extend(["--extern", f"{crate}={lib}"])
     with tempfile.TemporaryDirectory(dir=work) as temp:
         out = Path(temp)
-        (out / "main.rs").write_text(sources())
+        (out / "main.rs").write_text(sources(), encoding="utf-8")
         shutil.copy(BASE / "ad_res_unit/src/other.rs", out / "other.rs")
         subprocess.run([*args, "main.rs"], cwd=out, check=True)
         found = {}
@@ -132,15 +132,15 @@ def check(name, start, body, target, rel):
 
 def verify(write=False, rebuild=False, deps=None):
     image = d.read_target(d.NODE.read_bytes())
-    arms = list(csv.DictReader((SWITCH / "arms.tsv").read_text().splitlines(), delimiter="\t"))
+    arms = list(csv.DictReader((SWITCH / "arms.tsv").read_text(encoding="utf-8").splitlines(), delimiter="\t"))
     direct = {int(r["index"]): r for r in arms if r["switch"] == "direct"}
     central = d.previous("router")
     record_path, raw_path = HERE / "records.json", HERE / "rebuilt.hex"
     if write or rebuild or deps:
         objects = compile_handlers(deps)
     else:
-        stored = json.loads(record_path.read_text())["records"]
-        blob = bytes.fromhex(raw_path.read_text())
+        stored = json.loads(record_path.read_text(encoding="utf-8"))["records"]
+        blob = bytes.fromhex(raw_path.read_text(encoding="utf-8"))
         objects = {}
         for r in stored:
             pos = r["source_offset"]
@@ -184,9 +184,9 @@ def verify(write=False, rebuild=False, deps=None):
     for path, text in [(record_path, json.dumps(packet, indent=2) + "\n"),
                        (raw_path, "\n".join(raw[i:i+64].hex() for i in range(0, len(raw), 64)) + "\n")]:
         if write:
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
         else:
-            require(path.read_text() == text, f"{path.name} differs")
+            require(path.read_text(encoding="utf-8") == text, f"{path.name} differs")
 
 
 if __name__ == "__main__":
