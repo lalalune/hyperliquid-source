@@ -219,7 +219,7 @@ def register(records):
         for name in ('census.py', 'census.json', 'bodies.bin'):
             (folder/name).symlink_to(HERE/name)
         path = scratch/'research/byte-windows.json'
-        path.write_text(json.dumps(dict(shard, evidence_sha256={})))
+        path.write_text(json.dumps(dict(shard, evidence_sha256={})), encoding="utf-8")
         previous = register_census_delta.ROOT
         try:
             register_census_delta.ROOT = scratch
@@ -237,7 +237,7 @@ def register(records):
     updated = dict(vote, source=source(row), prior_candidate=vote, evidence=REL+'/census.json',
                    relocations=None, boundary_basis=vote['boundary_basis']+'; outlined outcome call and all fields placed')
     shard['windows'] = result['windows']
-    L.SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False)+'\n')
+    L.SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False)+'\n', encoding="utf-8")
     pins = json.loads(L.INDEX.read_bytes())['evidence_sha256']
     L.replace_windows(ROOT, {vote['id']: updated}, {**pins, **result['evidence_sha256']})
 
