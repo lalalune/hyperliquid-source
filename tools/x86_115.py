@@ -408,6 +408,9 @@ def decode(read, va):
     if byte == 0xE9:
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xD9 and not opsize and not rep and not repne and not rex and window[pos] == 0xE8:
+        pos += 1
+        return finish("fld1", ("r", 0), ("r", 0), 8)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -1522,6 +1525,11 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "fld1":
+            stack = getattr(self, "x87_stack", None)
+            if stack is None:
+                stack = self.x87_stack = []
+            stack.append(1.0)
         else:
             self.step_vector(row, op)
         return row.next
