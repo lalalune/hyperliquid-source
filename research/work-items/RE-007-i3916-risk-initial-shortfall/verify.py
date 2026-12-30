@@ -39,6 +39,15 @@ SIZE = 898
 EXPECTED_RELOCS = 17
 
 
+def _strict_object_pairs_211_2004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
@@ -252,7 +261,7 @@ def verify_committed(rebuild: bool = False, self_test: bool = False) -> None:
     fdes, read_va = load_target_helpers()
     assert fdes.get(VA) == SIZE
     tb = read_va(VA, SIZE)
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_211_2004)
     assert doc["target_sha256"] == TARGET_SHA256
     rec = doc["records"][0]
     body = (HERE / "bodies.bin").read_bytes()
