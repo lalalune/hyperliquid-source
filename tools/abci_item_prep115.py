@@ -12,6 +12,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -554,7 +574,7 @@ def selected_fdes(data, secs):
         frame_by_start.setdefault(row['start'], []).append(row)
     out = []
     for role, start, end, digest in FUNCTIONS:
-        h, f = header_by_start.get(start, []), frame_by_start.get(start, [])
+        h, f = _get_strict(header_by_start, start, []), _get_strict(frame_by_start, start, [])
         if len(h) != 1 or len(f) != 1 or h[0]['fde'] != f[0]['fde'] or f[0]['end'] != end:
             raise ValueError('selected FDE/header extent mismatch')
         for other in frames:
@@ -826,7 +846,7 @@ def model_simple_case(key, joins, *, parent_tag, action_tag, category, map_marke
             or _respelled(joins, ('first_bucket_parent_tag', 'prepared_tag',
                                   'common_selector_threshold',
                                   'high_bit_sentinel', 'mode_skip_value'))
-            or any(type(joins.get(k)) is not int or joins[k] < 0 for k in (
+            or any(type(_get_strict(joins, k)) is not int or joins[k] < 0 for k in (
                 'first_bucket_parent_tag', 'prepared_tag',
                 'common_selector_threshold', 'high_bit_sentinel',
                 'mode_skip_value'))):
