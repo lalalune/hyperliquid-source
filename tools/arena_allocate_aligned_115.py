@@ -140,6 +140,14 @@ class Arena115:
 
     def allocate_aligned(self, size, quantum, logger):
         """Window 0x605d7b0: aligned allocation with huge-block first try."""
+        # Exact Arena115 only, as the sibling async transition
+        # requires an exact Env: a subclass can spell cursor
+        # through a property that swallows the bump store, so
+        # the window reports an allocation while the cursor
+        # never moves and the next call hands out the same
+        # block again.
+        if type(self) is not Arena115:
+            raise ValueError("arena must be an exact Arena115")
         size = _u64(size, "size")
         if _u64(_slot(self, "gate"), "gate") == 0:
             return self._bump(size)
@@ -209,6 +217,8 @@ class Arena115:
 
     def slow_allocate(self, size, consume):
         """Window 0x605d6c0: block install, or the big-path tail jump."""
+        if type(self) is not Arena115:
+            raise ValueError("arena must be an exact Arena115")
         size = _u64(size, "size")
         # test %r13b,%r13b at 0x605d713: only the low byte decides.
         consume = _exact(consume, "consume") & 0xFF
