@@ -274,6 +274,17 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x0F and window[pos] == 0x38 and window[pos + 1] == 0xFC:
+        # RAO-INT remote atomic operations: the mandatory prefix
+        # selects the operation (none AADD, 66 AAND, F2 AOR, F3
+        # AXOR), REX.W the 64-bit form; the destination is memory
+        # only and no value is returned.
+        pos += 2
+        reg, rm = modrm()
+        if rm[0] == "r":
+            raise EvidenceError("RAO-INT register destination at %#x" % va)
+        kind = 3 if rep else 2 if repne else 1 if opsize else 0
+        return finish("raoint", rm, ("r", reg), 8 if wide else 4, target=kind)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1802,18 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "raoint":
+            current = self.memory.read(self.address(row.a), row.width)
+            value = self.regs[row.b[1]] & MASK[row.width]
+            if row.target == 0:
+                result = current + value
+            elif row.target == 1:
+                result = current & value
+            elif row.target == 2:
+                result = current | value
+            else:
+                result = current ^ value
+            self.memory.write(self.address(row.a), row.width, result)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
