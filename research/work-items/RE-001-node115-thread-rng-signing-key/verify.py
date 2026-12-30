@@ -287,7 +287,7 @@ def main():
                   sum(1 for b in bindings if b['marker'] == 'data'), len(data), metrics['relocation_qualified'],
                   len(document['controls']), len(document['controls']))
     if args.variant:
-        print('variant %s: %s' % (facts['symbol'], summary))
+        print('variant %s: %s' % (facts['symbol'], summary), flush=True)
         return
     if args.write:
         require(args.objects is not None, '--write needs --objects')
@@ -302,7 +302,7 @@ def main():
         live = {k: v for k, v in recorded['build'].items() if k != 'toolchain'}
         require(live == json.loads(json.dumps({k: v for k, v in facts.items() if k != 'toolchain'})),
                 'records.json build facts differ')
-    print('0x2e22690 SigningKey::random: %s' % summary)
+    print('0x2e22690 SigningKey::random: %s' % summary, flush=True)
 
 
 if __name__ == '__main__':
