@@ -31,6 +31,15 @@ VTABLE = 0x64b6b40
 BLOCK_DEBUG = (0x5941bb0, 0x5941c58)
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -222,7 +231,7 @@ def main():
     else:
         if (PACKET / "body.bin").read_bytes() != body:
             problems.append("body.bin differs from the build")
-        if json.loads((PACKET / "records.json").read_text()) != json.loads(json.dumps(doc)):
+        if json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_216_2234) != json.loads(json.dumps(doc)):
             problems.append("records.json differs from the build")
     for p in problems:
         print("PROBLEM", p)
