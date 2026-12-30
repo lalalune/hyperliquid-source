@@ -21,4 +21,4 @@ for f in DATA["families"]:
     assert read(f["call"], len(f["call_bytes"]) // 2) == f["call_bytes"]
     assert read(f["terminal"], len(f["terminal_bytes"]) // 2) == f["terminal_bytes"]
     assert read(f["ret"], len(f["ret_bytes"]) // 2) == f["ret_bytes"]
-print(json.dumps({"target_sha256": actual, "families_verified": 4, "captured_code_executed_or_emulated": False}, sort_keys=True))
+print(json.dumps({"target_sha256": actual, "families_verified": 4, "captured_code_executed_or_emulated": False}, sort_keys=True), flush=True)
