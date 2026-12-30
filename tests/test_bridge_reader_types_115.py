@@ -23,6 +23,8 @@ class BridgeReaderTypes(unittest.TestCase):
         cls.records = json.loads((PACKET / "comparison.json").read_text())["records"]
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3917-bridge-reader-types/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'builds.json', 'comparison.json', 'compiled.json', 'extract.py', 'offline.log', 'placed.bin', 'placing.py', 'rebuild.py', 'rows.json', 'vendored.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
