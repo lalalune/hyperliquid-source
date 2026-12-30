@@ -51,30 +51,30 @@ def main(first, second, control):
     assert __debug__ and len({Path(x).resolve() for x in (first, second, control)}) == 3
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0])
-    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     assert frames[START]["end"] == t.fde[START] == END
     caller, site = 0x27d57d0, 0x27d5857
     b = t.read(site, 5)
     assert caller <= site <= frames[caller]["end"]-5
     assert b[0] == 0xe8 and site+5+v.i32(b, 1) == START
-    print("incoming call", hex(caller), hex(site), b.hex(), frames[START])
+    print("incoming call", hex(caller), hex(site), b.hex(), frames[START], flush=True)
     p, q = v.unit(first, "00"), v.unit(second, "00")
     assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-    print("equal CGU 00", v.sha(p.read_bytes()))
+    print("equal CGU 00", v.sha(p.read_bytes()), flush=True)
     obj = v.state.Obj(p)
     fn = visitor(obj)
     name, code, fields, _, _ = fn
     assert len(code) == END-START and "11PhantomDataTuI" in name
     neg = visitor(v.state.Obj(v.unit(control, "00")))
     assert len(neg[1]) == 1166 and "6Hash32" in neg[0]
-    print("Hash32", len(neg[1]), v.sha(neg[1]), neg[0])
-    print("unit", len(code), v.sha(code), name)
+    print("Hash32", len(neg[1]), v.sha(neg[1]), neg[0], flush=True)
+    print("unit", len(code), v.sha(code), name, flush=True)
     cfi, lsda = v.unwind(obj, fn, t, frames[START])
     counts, errors, _ = v.state.operand_check(t, obj, fn, START)
     assert not errors, errors
-    print(counts)
+    print(counts, flush=True)
     # Confirm that the alternate cleanup has the same absolute destinations as
     # the one in the inner reader. Neither cleanup is registered by this packet.
     children = {}
@@ -92,14 +92,14 @@ def main(first, second, control):
         assert dests == key.EDGES[a]
         stats = v.compare(f[1], t.read(va, len(f[1])), rels)
         assert stats["relocation_qualified"]
-        print(hex(va), "child witness", v.sha(f[1]), stats["raw_equal_bytes"], len(f[1]))
+        print(hex(va), "child witness", v.sha(f[1]), stats["raw_equal_bytes"], len(f[1]), flush=True)
     assert "16deserialize_unit" in fields[3][2].name
     pair = children[key.RESULT]
     assert "6ResultTuI" in pair[0]
     inner, = [f for f in obj.funcs if len(f[1]) == 86 and "14UniqueKeyState" in f[0]
               and "6ResultI" in f[0] and "VoteGlobalAction" in f[0]]
     assert inner[0] != pair[0] and inner[1] == pair[1]
-    print("Result symbols", inner[0], pair[0], "same section", inner[3] == pair[3])
+    print("Result symbols", inner[0], pair[0], "same section", inner[3] == pair[3], flush=True)
     for body, addr in ((inner, key.RESULT), (pair, 0x1daa3e0)):
         assert t.fde[addr] == addr + len(body[1])
         assert [addr+x+4+v.i32(t.read(addr+x, 4), 0) for x, *_ in body[2]] == key.EDGES[key.RESULT]
@@ -135,8 +135,8 @@ def main(first, second, control):
     mask = [dict(offset=x, width=4, kind=k, addend=add)]
     stats = v.compare(fmt[1], t.read(start, 25), mask)
     assert stats["relocation_qualified"]
-    print("equal CGU 13", v.sha(p.read_bytes()))
-    print("Expected::fmt", method.name, fmt[1].hex(), t.read(start, 25).hex(), hex(literal), stats)
+    print("equal CGU 13", v.sha(p.read_bytes()), flush=True)
+    print("Expected::fmt", method.name, fmt[1].hex(), t.read(start, 25).hex(), hex(literal), stats, flush=True)
     target = t.read(START, END-START)
     rels, refs, bindings = [], [], {}
     for (x, k, s, add), dest in zip(fields, EDGES, strict=True):
@@ -168,7 +168,7 @@ def main(first, second, control):
                 assert t.read(t.rel[dest], 58).rstrip(b"\0").endswith(b"/src/de.rs")
         else:
             assert dest in frames
-        print(hex(x), k, add, hex(dest), hex(resolved), label)
+        print(hex(x), k, add, hex(dest), hex(resolved), label, flush=True)
         refs.append(dict(symbol=label, destination=dest, resolved=resolved))
         rels.append(dict(offset=x, width=4, kind=k, addend=add))
     spans = list(zip([0]+[x+4 for x, *_ in fields], [x for x, *_ in fields]+[len(code)]))
@@ -189,7 +189,7 @@ def main(first, second, control):
         assert not matches(bad)
     stats = v.compare(code, target, rels)
     assert stats["relocation_qualified"]
-    print("Rejected same-destination twin substitution, shift, length +/-1 and", 8*len(code), "bit flips", stats)
+    print("Rejected same-destination twin substitution, shift, length +/-1 and", 8*len(code), "bit flips", stats, flush=True)
     row = dict(start=START, end=END, frame=frames[START], caller=caller, call=site, symbol=name,
                source_offset=0, source_body_sha256=v.sha(code), target_body_sha256=v.sha(target),
                relocations=rels, references=refs, cfi=cfi, lsda=lsda, comparison=stats)
@@ -198,7 +198,7 @@ def main(first, second, control):
         if "--write" in sys.argv:
             (PACKET/path).write_bytes(data)
         assert (PACKET/path).read_bytes() == data
-        print(path, v.sha(data))
+        print(path, v.sha(data), flush=True)
 
 
 if __name__ == "__main__":
