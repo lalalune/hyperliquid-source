@@ -379,7 +379,7 @@ def authenticate(data):
 
 
 def validate_inputs(physical, raw_head, length, sought):
-    demand(all(isinstance(x, int) and 0 <= x <= U64 for x in
+    demand(all((isinstance(x, int) and not isinstance(x, bool)) and 0 <= x <= U64 for x in
                itertools.chain(physical, (raw_head, length, sought))), 'model requires u64 values')
     if not length:
         return 0
