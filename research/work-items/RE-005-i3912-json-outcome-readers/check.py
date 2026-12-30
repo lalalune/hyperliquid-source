@@ -243,19 +243,19 @@ if __name__ == "__main__":
         check(document, data)
         text = json.dumps(document, separators=(",", ":")) + "\n"
         if args.write:
-            js.write_text(text)
+            js.write_text(text, encoding="utf-8")
             binary.write_bytes(data)
         else:
-            assert text == js.read_text() and data == binary.read_bytes()
+            assert text == js.read_text(encoding="utf-8") and data == binary.read_bytes()
     else:
-        document = json.loads(js.read_text())
+        document = json.loads(js.read_text(encoding="utf-8"))
         check(document, binary.read_bytes())
     if args.register:
         R.REL = P.relative_to(R.ROOT).as_posix()
         assert R.REL == "research/work-items/RE-005-i3912-json-outcome-readers"
         R.PREFIX = "node115-aw-json-outcome-readers-"
         assert R.register(I, R.unpack(document)) == (10, 44292)
-        pins = json.loads((R.ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+        pins = json.loads((R.ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
         for f in (js, binary):
             pins[R.REL + "/" + f.name] = R.digest(f.read_bytes())
         base["base"]["replace_windows"](R.ROOT, {}, pins)
