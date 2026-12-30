@@ -35,7 +35,7 @@ HELPER_START, HELPER_END = 0x5D49910, 0x5D499A2
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -79,7 +79,7 @@ for name, minimum in (("main.txt", 100), ("helper.txt", 40)):
         checked += 1
     if checked < minimum:
         fail(f"too few instructions checked in {name}: {checked}")
-    print(f"instruction bytes checked in {name}: {checked}")
+    print(f"instruction bytes checked in {name}: {checked}", flush=True)
 
 # 5. FDE ranges.
 frames = subprocess.run(
@@ -188,4 +188,4 @@ assert first is None and second is find(tree, 30)
 first, second = mod.get_insert_hint_unique_pos(tree, find(tree, 30), 12)
 assert first is None and second is find(tree, 15)
 
-print("ALL CHECKS PASSED")
+print("ALL CHECKS PASSED", flush=True)
