@@ -3,6 +3,27 @@ from pathlib import Path
 import hashlib, itertools, json, subprocess, time, struct
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -210,7 +231,7 @@ def verify(rustc,output):
         require(evaluate(machine,args)==native.step(*args),'Compiled transition mismatch');count+=1
     controls=[]
     for name,before,after in [('empty','if remaining == 0 {','if remaining == 1 {'),('pending','if status == 2 {','if status == 3 {'),('borrow','if value > remaining {','if value >= remaining {'),('pointer','pointer.wrapping_add(value)','pointer.wrapping_sub(value)'),('zero','argument: 0x1700000003','argument: 0x1700000004'),('charge','counter.wrapping_add(length)','counter.wrapping_sub(length)')]:
-        require(source.count(before)==1,'Mutant anchor changed');obj=build(name,source.replace(before,after));m,_,_=own_machine(obj);witness=None
+        require(_search_strict(source, 'count', before)==1,'Mutant anchor changed');obj=build(name,source.replace(before,after));m,_,_=own_machine(obj);witness=None
         for args in corpus():
             actual=evaluate(m,args);expected=native.step(*args)
             if actual!=expected:witness=dict(inputs=list(args),expected=expected,changed=actual);break
