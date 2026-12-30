@@ -220,9 +220,26 @@ PINS = {
     0x2B90B12: '80bb8001000003',      # caller: cmp BYTE [rbx+0x180],3
 }
 
-STORE_MNEMS = {'mov', 'movq', 'movl', 'movw', 'movb', 'movups',
-               'movaps', 'movsd', 'cmpxchg', 'xchg', 'xadd',
-               'decq', 'incq', 'or'}
+STORE_MNEMS = (
+    {'mov', 'movq', 'movl', 'movw', 'movb', 'movups', 'movaps',
+     'movsd', 'movss', 'movd', 'movdqa', 'movdqu', 'movlps',
+     'movhps', 'movlpd', 'movhpd', 'movnti', 'movntps', 'movntpd',
+     'movntdq', 'cmpxchg', 'cmpxchg8b', 'cmpxchg16b', 'xchg',
+     'xadd', 'pop', 'popq'}
+    # Read-modify-write forms: objdump spells these with a size
+    # suffix (addq, incb, ...); the bare base is kept so the
+    # byte-store census, which strips the suffix, still matches.
+    | {base + suffix
+       for base in ('add', 'sub', 'and', 'or', 'xor', 'adc', 'sbb',
+                    'inc', 'dec', 'neg', 'not', 'shl', 'shr', 'sar',
+                    'rol', 'ror', 'rcl', 'rcr', 'bts', 'btr', 'btc')
+       for suffix in ('', 'b', 'w', 'l', 'q')}
+    # setcc writes a byte to its sole (memory) operand.
+    | {'seta', 'setae', 'setb', 'setbe', 'setc', 'sete', 'setg',
+       'setge', 'setl', 'setle', 'setna', 'setnae', 'setnb',
+       'setnbe', 'setnc', 'setne', 'setng', 'setnge', 'setnl',
+       'setnle', 'setno', 'setnp', 'setns', 'setnz', 'seto',
+       'setp', 'setpe', 'setpo', 'sets', 'setz'})
 
 
 def check(condition, message):
@@ -473,7 +490,8 @@ def byte_store_census(data, start, end):
         dst = operands[-1]
         if '(' not in dst and not dst.startswith('%fs:'):
             continue
-        is_byte = mnem.endswith('b')
+        is_byte = (mnem.endswith('b')
+                   or mnem.startswith('set'))
         if not is_byte and operands[0].startswith('%'):
             is_byte = operands[0][1:] in BYTE_REGS
         if not is_byte:
