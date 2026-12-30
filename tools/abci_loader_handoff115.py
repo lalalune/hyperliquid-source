@@ -11,6 +11,26 @@ import mmap
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -543,8 +563,8 @@ def selected_fdes(data, secs):
         raise ValueError('duplicate FDE address or start')
     out = []
     for label, start, end in FUNCTIONS:
-        f = by_start.get(start)
-        h = by_header.get(start)
+        f = _get_strict(by_start, start)
+        h = _get_strict(by_header, start)
         if f is None or h is None or f['end'] != end or h['fde'] != f['fde']:
             raise ValueError('selected FDE mismatch: ' + label)
         sec, off = mapping(secs, start, end - start)
@@ -686,7 +706,7 @@ def locations_table(data, secs, relocations):
         raise ValueError('invalid Location relocations')
     rows = []
     for label, va, path, expected_line, expected_col in LOCATIONS:
-        entry = relocations.get(va)
+        entry = _get_strict(relocations, va)
         if type(entry) not in (list, tuple) or len(entry) != 4:
             raise ValueError('invalid Location relocation: ' + label)
         reloc_off, typ, sym, string_va = entry
@@ -773,7 +793,7 @@ def copies_table(data, secs):
             load = read_va(data, secs, load_va, 7)
             registers = {b'\x4c\x8b\x2d': b'\x41\xff\xd5',
                          b'\x4c\x8b\x3d': b'\x41\xff\xd7'}
-            expected_call = registers.get(load[:3])
+            expected_call = _get_strict(registers, load[:3])
             if expected_call is None:
                 raise ValueError('copy function load changed')
             slot = load_va + len(load) + struct.unpack_from('<i', load, 3)[0]
