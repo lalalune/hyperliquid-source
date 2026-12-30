@@ -33,6 +33,8 @@ class HashbrownIndexmapTlsCensus115Tests(unittest.TestCase):
         cls.text, cls.loc_by_va, _, cls.fde_by_start = cls.mod.load_node115_elf(cls.target)
 
     def test_verify_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-hashbrown-indexmap-tls-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin_hi/Cargo.toml', 'harness/bin_hi/src/main.rs', 'harness/lib_hi/Cargo.toml', 'harness/lib_hi/src/lib.rs', 'licenses.json', 'offline.log'])
         self.assertEqual(hashlib.sha256(self.target).hexdigest(), TARGET_SHA256)
         self.mod.verify()
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
