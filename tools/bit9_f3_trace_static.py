@@ -772,7 +772,7 @@ def classify_region(region_insns, table_va, body_insns):
         if insn.mnemonic == "and" and len(ops) == 2 \
                 and parse_operand(ops[1]) == ("imm", 0xF):
             and0f += 1
-        if insn.mnemonic in ("shr", "sar") and len(ops) == 2 \
+        if insn.mnemonic == "shr" and len(ops) == 2 \
                 and parse_operand(ops[1]) == ("imm", 4):
             shr4 += 1
         if insn.mnemonic.startswith("j") and ops:
@@ -819,9 +819,14 @@ def classify_region(region_insns, table_va, body_insns):
                         lookups += 1
             if lookups:
                 table_ref = "lea-in-body"
+    order = nibble_order(region_insns, table_va)
     verdict = "other"
+    # The scalar form stores the looked-up characters hi-nibble
+    # first; a region that never stores them, or stores lo-first,
+    # is not that form however many lookups it makes.
     if table_ref is not None and lookups >= 2 and lookups % 2 == 0 \
-            and and0f >= 1 and shr4 >= 1:
+            and and0f >= 1 and shr4 >= 1 and byte_stores >= 2 \
+            and order == "hi-first":
         verdict = "scalar-hex-table"
     return {
         "verdict": verdict,
@@ -833,7 +838,7 @@ def classify_region(region_insns, table_va, body_insns):
         "byte_stores": byte_stores,
         "bytes_processed": lookups // 2 if (lookups and not has_loop)
         else None,
-        "nibble_order": nibble_order(region_insns, table_va),
+        "nibble_order": order,
     }
 
 
@@ -870,7 +875,7 @@ def nibble_order(region_insns, table_va):
                 and dst[0] == "reg":
             tags[dst[1]] = "and"
             continue
-        if insn.mnemonic in ("shr", "sar") and src == ("imm", 4) \
+        if insn.mnemonic == "shr" and src == ("imm", 4) \
                 and dst[0] == "reg":
             tags[dst[1]] = "shr"
             continue
