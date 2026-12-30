@@ -153,7 +153,7 @@ def unwind(obj, sym, frame, read):
     # Only trailing DW_CFA_nop alignment can vary between object and link.
     n = min(len(src), len(dest))
     assert src[pos:n] == dest[pos:n] and not any(src[n:] + dest[n:])
-    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent')
+    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent', flush=True)
     return dict(source_fde=src.hex(), target_fde=dest.hex(), source_cie=cie.hex(),
                 target_cie=tc.hex(), lsda=lsda.hex())
 
@@ -180,9 +180,9 @@ def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
-          'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+          'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     for path in [HERE / 'discard.rs', BASE / 'jem.rs', MAP / 'src/l1_map/mod.rs', MAP / 'src/l1_map/entry.rs']:
-        print(path, sha(path.read_bytes()))
+        print(path, sha(path.read_bytes()), flush=True)
     run(['rustc', '+1.95.0', '-Vv'])
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name('.text')
@@ -198,15 +198,15 @@ def main():
                        (0x64efa28, 0x5cad7b0), (0x647dc88, 0x4402cd)]:
         r = dyn[slot]
         assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
-        print('RELATIVE', hex(slot), hex(addr))
+        print('RELATIVE', hex(slot), hex(addr), flush=True)
     for slot, kind, name in [(0x64ee178, 7, '_Unwind_Resume')]:
         r = dyn[slot]
         assert r['r_info_type'] == kind and r['r_addend'] == 0
         assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name
-        print(hex(slot), name)
+        print(hex(slot), name, flush=True)
     stub = read(0x63f0a50, 6)
     assert stub[:2] == b'\xff\x25' and rel(stub, 2, 0x63f0a50)+4 == 0x64ee178
-    print('unwind PLT verified')
+    print('unwind PLT verified', flush=True)
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         root = Path(tmp).resolve().relative_to(Path.cwd())
@@ -225,10 +225,10 @@ def main():
                 assert (setup.mnemonic, setup.op_str) == ('xor', 'edx, edx')
             else:
                 assert (setup.mnemonic, setup.op_str) == ('mov', 'edx, 1')
-            print('byte argument', hex(setup.address), setup.bytes.hex(), setup.mnemonic, setup.op_str)
+            print('byte argument', hex(setup.address), setup.bytes.hex(), setup.mnemonic, setup.op_str, flush=True)
             insn = calls[site]
             assert insn.bytes[0] == 0xe8 and rel(insn.bytes, 1, site)+4 == a
-            print('caller', hex(start), hex(site), insn.bytes.hex(), '->', hex(a))
+            print('caller', hex(start), hex(site), insn.bytes.hex(), '->', hex(a), flush=True)
         target = read(a, end-a)
         samples = []
         for build_result, definitions in builds:
@@ -236,7 +236,7 @@ def main():
             for wrapper in ['update', 'flag']:
                 obj, sym, sec = build_result[wrapper]
                 fields, names = extract(obj, sec, roles, read, definitions)
-                print(wrapper, sym.name, sha(sec.data()))
+                print(wrapper, sym.name, sha(sec.data()), flush=True)
                 pair.append((sym.name, sec.data(), fields, names, unwind(obj, sym, frame, read)))
             assert pair[0][1:3] == pair[1][1:3]
             samples.append(pair)
@@ -245,7 +245,7 @@ def main():
         for name, (kind, role, d) in zip(samples[0][3], roles, strict=True):
             if kind == 4 and d != 0x63f0a50:
                 helper = definitions[name][2]
-                print(role, hex(d), 'object size', helper.data_size, 'target size', frames[d]['end']-d)
+                print(role, hex(d), 'object size', helper.data_size, 'target size', frames[d]['end']-d, flush=True)
         symbol, code, fields, names, cfi = samples[0]
         dests = [d for _, _, d in roles]
         assert equal(a, target, code, fields, dests)
@@ -253,7 +253,7 @@ def main():
         swapped = dests.copy()
         swapped[0], swapped[3] = swapped[3], swapped[0]
         assert not equal(a, target, code, fields, swapped)
-        print('shift and swapped from_iter bindings rejected')
+        print('shift and swapped from_iter bindings rejected', flush=True)
         for bad in [target[:-1], target+b'\x00']:
             assert not equal(a, bad, code, fields, dests)
         for i in range(len(target)):
@@ -264,10 +264,10 @@ def main():
             detail = ''
             if f['kind'] == 4 and d != 0x63f0a50:
                 detail = 'target size ' + str(frames[d]['end']-d)
-            print(hex(f['offset']), name, '->', hex(d), detail or 'slot/data/PLT')
+            print(hex(f['offset']), name, '->', hex(d), detail or 'slot/data/PLT', flush=True)
         raw = sum(x == y for x, y in zip(target, code))
         print('two builds agree', sha(code), 'raw', raw, '/', len(code), 'outside fields equal',
-              len(code)-4*len(fields), 'rejected short, long and', len(code), 'bit flips')
+              len(code)-4*len(fields), 'rejected short, long and', len(code), 'bit flips', flush=True)
         rows.append(dict(start=a, end=end, method=label, symbol=symbol, callers=callers, raw_equal=raw,
                          source_offset=len(blob), source_body_sha256=sha(code), target_body_sha256=sha(target),
                          relocations=fields, destinations=dests, symbols=names, frame=frame, unwind=cfi))
@@ -277,7 +277,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert data == (HERE / name).read_bytes()
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
