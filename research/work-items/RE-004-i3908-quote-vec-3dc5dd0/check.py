@@ -43,7 +43,7 @@ def frame(value):
 
 
 def shim(mode):
-    text = SHIM.read_text()
+    text = SHIM.read_text(encoding="utf-8")
     if mode != "pointer":
         text = text.replace("fn _rjem_malloc(size: usize) -> *mut c_void;",
                             "fn _rjem_malloc(size: usize) -> usize;")
@@ -76,7 +76,7 @@ def compile_probe(mode="main"):
     with TemporaryDirectory() as tmp:
         out = Path(tmp)
         (out / "q.rs").write_bytes((HERE / "probe.rs").read_bytes())
-        (out / "jem_shim.rs").write_text(shim(mode))
+        (out / "jem_shim.rs").write_text(shim(mode), encoding="utf-8")
         subprocess.run([*flags, "--crate-type=rlib", "jem_shim.rs"], cwd=tmp, check=True)
         subprocess.run([*flags, "--crate-type=cdylib", "--emit=obj", "-Clto=thin",
                         "--extern", "jem_shim=libjem_shim.rlib", *extra, "q.rs"], cwd=tmp, check=True)
@@ -188,7 +188,7 @@ def main():
         require((HERE / filename).read_bytes() == data, filename)
     registry = register(placed)
     if args.capture:
-        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n")
+        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n", encoding="utf-8")
     else:
         require(json.loads(Path(SHARD).read_bytes()) == registry, "registry")
     print(SHA256)
