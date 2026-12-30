@@ -13,6 +13,25 @@ import shutil
 import subprocess
 
 import wire_qty_normal_form as native
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENT = ROOT / 'src/node115-quantity-preparation'
@@ -158,8 +177,7 @@ def build(binary, rustc, output, controls=False):
         for kind, raw in [('stdout', process.stdout), ('stderr', process.stderr)]:
             (output/(label+'.'+kind)).write_bytes(raw)
         calls.append({'label': label, 'exit': process.returncode,
-                      'argv': [str(a).replace(str(output), '$OUTPUT').replace(str(ROOT), '$REPO')
-                               .replace(str(rustc), '$RUSTC').replace(linker, '$LINKER') for a in args],
+                      'argv': [_replace_strict(_replace_strict(_replace_strict(_replace_strict(str(a), str(output), '$OUTPUT'), str(ROOT), '$REPO'), str(rustc), '$RUSTC'), linker, '$LINKER') for a in args],
                       'stdout_sha256': digest(process.stdout),
                       'stderr_sha256': digest(process.stderr)})
         need(process.returncode != 0 if fail else process.returncode == 0,
@@ -210,7 +228,7 @@ def build(binary, rustc, output, controls=False):
             folder = output/('source-'+name)
             folder.mkdir()
             path = folder/'lib.rs'
-            path.write_text(source.replace(old, new))
+            path.write_text(_replace_strict(source, old, new))
             (folder/'target-vectors.tsv').write_bytes(expected['fixture'])
             result, flags, built = compile_and_compare('mutant-'+name, path, 0)
             need(not result['matches'] and result['mismatches'] > 0 and result['output_lines'] == expected['count'],
