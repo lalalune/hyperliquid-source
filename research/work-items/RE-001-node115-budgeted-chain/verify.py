@@ -11,4 +11,4 @@ if {p.name for p in root.iterdir()} != expected:
 manifest = ''.join(hashlib.sha256((root/name).read_bytes()).hexdigest() + '  ' + name + '\n' for name in names)
 if (root/'MANIFEST.sha256').read_text(encoding='ascii') != manifest:
     raise SystemExit('manifest mismatch')
-print('packet manifest OK')
+print('packet manifest OK', flush=True)
