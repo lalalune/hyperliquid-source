@@ -139,11 +139,11 @@ def main():
                  truth_table_rows=len(paths),remainder_vectors=len(values),corruption_controls=rejected,boundary_controls=8,
                  truth_table_sha256=hashlib.sha256(json.dumps(paths).encode()).hexdigest())
     if '--write' in sys.argv:
-        (P/'records.json').write_text(json.dumps(records,indent=2)+'\n')
+        (P/'records.json').write_text(json.dumps(records,indent=2)+'\n', encoding="utf-8")
         excerpt=[]
         for a,b in [(0x24e5fd0,0x24e613f),(0x2be3e9c,0x2be406b),(0x2be4139,0x2be414f)]:
             excerpt += [f'{i.address:#x} {i.bytes.hex():24} {i.mnemonic} {i.op_str}' for i in ins.values() if a<=i.address<b]
-        (P/'observations.asm').write_text('\n'.join(excerpt)+'\n')
-    else: assert records==json.loads((P/'records.json').read_text())
+        (P/'observations.asm').write_text('\n'.join(excerpt)+'\n', encoding="utf-8")
+    else: assert records==json.loads((P/'records.json').read_text(encoding="utf-8"))
     print(json.dumps(dict(target_sha256=DIGEST,capstone=capstone.__version__,fde_ranges=len(RANGES),truth_table_rows=len(paths),remainder_vectors=len(values),corruption_controls=rejected,boundary_controls=8,result='PASS'),sort_keys=True))
 if __name__=='__main__': main()
