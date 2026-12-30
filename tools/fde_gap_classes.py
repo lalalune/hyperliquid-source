@@ -18,6 +18,30 @@ from elf_index import sections
 from fde_extents import fde_extents
 from gnu_binutils import validated_banner
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SHT_RELA, SHT_NOBITS = 4, 8
 SHF_WRITE, SHF_ALLOC = 1, 2
@@ -516,7 +540,7 @@ def report(data, fde_summary, classes, islands, refs, version):
 
 
 def write(prefix, summary, classes, refs):
-    prefix.parent.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(prefix.parent, parents=True)
     with prefix.with_name(prefix.name + '-gap-classes.tsv').open('w', newline='') as handle:
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(['gap_start_va', 'gap_end_va', 'size', 'class', 'islands', 'leading_fill_bytes',
