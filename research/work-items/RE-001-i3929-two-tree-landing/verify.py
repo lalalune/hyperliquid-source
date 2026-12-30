@@ -152,11 +152,11 @@ for s,callers in rows:
     check(dec[415].op_str==dec[434].op_str==hex(item),"landing")
     check(dec[387].op_str==dec[439].op_str=="rbx, 0x50","last")
     check(dec[403].op_str==dec[446].op_str==hex(tail),"tail")
-    print(hex(s),hex(step),hex(item),hex(tail),len(callers))
+    print(hex(s),hex(step),hex(item),hex(tail),len(callers), flush=True)
     register(s,name,"second and third fields",[free,0x51ded00,step,step,tail,item,item,tail,0x63f0a50,0x64df4c0],dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
