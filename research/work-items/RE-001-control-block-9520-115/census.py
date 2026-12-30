@@ -114,26 +114,26 @@ def main():
             else:
                 rejected.append(site)
         print("routine %#x: direct calls: %s"
-              % (target, sorted("%#x" % c for c in found["call"])))
+              % (target, sorted("%#x" % c for c in found["call"])), flush=True)
         print("routine %#x: tail jumps: %s"
-              % (target, sorted("%#x" % j for j in found["jmp"])))
+              % (target, sorted("%#x" % j for j in found["jmp"])), flush=True)
         if rejected:
             print("routine %#x: rejected candidates: %s"
-                  % (target, sorted("%#x" % r for r in rejected)))
+                  % (target, sorted("%#x" % r for r in rejected)), flush=True)
         for site in sorted(found["call"]):
             enclosing = [f for f in fdes if f[0] <= site < f[1]]
             enclosing.sort(key=lambda f: f[1] - f[0])
             if enclosing:
                 print("site %#x caller %#x..%#x"
-                      % (site, enclosing[0][0], enclosing[0][1]))
+                      % (site, enclosing[0][0], enclosing[0][1]), flush=True)
             else:
-                print("site %#x caller NONE" % site)
+                print("site %#x caller NONE" % site, flush=True)
         qwords = []
         for off in range(0, len(data) - 8, 8):
             if struct.unpack_from("<Q", data, off)[0] == target:
                 qwords.append(off + 0x1000)
         print("routine %#x: stored qwords: %s"
-              % (target, ["%#x" % q for q in qwords]))
+              % (target, ["%#x" % q for q in qwords]), flush=True)
         dump = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % ROUTINE_START,
              "--stop-address=%#x" % ROUTINE_STOP, str(BINARY)],
@@ -178,13 +178,13 @@ def main():
                         or not (ROUTINE_START <= dest_value < ROUTINE_STOP)):
                     internal["jmp"].add(address)
         print("routine %#x: internal calls: %s"
-              % (target, sorted("%#x" % c for c in internal["call"])))
+              % (target, sorted("%#x" % c for c in internal["call"])), flush=True)
         print("routine %#x: internal tail jumps: %s"
-              % (target, sorted("%#x" % j for j in internal["jmp"])))
+              % (target, sorted("%#x" % j for j in internal["jmp"])), flush=True)
         print("routine %#x: internal indirect calls: %s"
-              % (target, sorted("%#x" % c for c in internal["icall"])))
+              % (target, sorted("%#x" % c for c in internal["icall"])), flush=True)
         print("routine %#x: internal indirect tail jumps: %s"
-              % (target, sorted("%#x" % j for j in internal["ijmp"])))
+              % (target, sorted("%#x" % j for j in internal["ijmp"])), flush=True)
     text = subprocess.run(["readelf", "-r", str(BINARY)],
                           capture_output=True, text=True,
                           check=True).stdout
@@ -193,7 +193,7 @@ def main():
         for line in text.splitlines():
             if ("%x" % target) in line and "RELATIVE" in line:
                 count += 1
-        print("routine %#x: RELATIVE addends: %d" % (target, count))
+        print("routine %#x: RELATIVE addends: %d" % (target, count), flush=True)
 
 
 if __name__ == "__main__":
