@@ -149,12 +149,12 @@ def main() -> int:
     try:
         metrics = verify()
     except (OSError, ValueError) as error:
-        print(f"re010_display_name_decision115: {error}", file=sys.stderr)
+        print(f"re010_display_name_decision115: {error}", file=sys.stderr, flush=True)
         return 1
-    print(f"target_sha256={TARGET_SHA256}")
-    print(f"fde_body_bytes={metrics['body_bytes']}")
-    print(f"selected_windows={metrics['selected_windows']}")
-    print(f"branch_vectors={metrics['branch_vectors']}")
+    print(f"target_sha256={TARGET_SHA256}", flush=True)
+    print(f"fde_body_bytes={metrics['body_bytes']}", flush=True)
+    print(f"selected_windows={metrics['selected_windows']}", flush=True)
+    print(f"branch_vectors={metrics['branch_vectors']}", flush=True)
     return 0
 
 
