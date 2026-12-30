@@ -144,8 +144,8 @@ def main():
                        for args, (result, _) in results.items())
         path = HERE / 'cases.tsv'
         if sys.argv[1:] == ['--record']:
-            path.write_text(rows)
-        assert path.read_text() == rows
+            path.write_text(rows, encoding="utf-8")
+        assert path.read_text(encoding="utf-8") == rows
         print(len(results), "rows", collections.Counter(x[0] for x in results.values()))
         for args, result in results.items():
             if args[1] == 4:
