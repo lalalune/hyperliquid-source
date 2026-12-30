@@ -89,7 +89,7 @@ def compare(node_names, node_arms, source, compiled):
 
 def compiled_record(t, objdir):
     """The function of the fresh build whose code is the landed body, and the names behind its operand."""
-    saved = {w['start']: w for w in json.loads((W / 'RE-008-alt-global-votes/census.json').read_text())['windows']}
+    saved = {w['start']: w for w in json.loads((W / 'RE-008-alt-global-votes/census.json').read_text(encoding="utf-8"))['windows']}
     want = saved[READERS[0]]
     assert all(saved[a]['body_sha256'] == want['body_sha256'] for a in READERS)
     for p in census.objects(objdir, 'alt_state_decode'):
@@ -122,18 +122,18 @@ def refused(*args):
 
 def check(record=None):
     t = census.Target()
-    record = record or json.loads((HERE / 'rebuilt.json').read_text())
+    record = record or json.loads((HERE / 'rebuilt.json').read_text(encoding="utf-8"))
     names = [reader_names(t, a) for a in READERS]
     arms = [writer_arms(t, a) for a in WRITERS]
     assert names[1:] == names[:-1] and arms[0] == arms[1]
-    source = source_variants(SOURCE.read_text())
+    source = source_variants(SOURCE.read_text(encoding="utf-8"))
     compare(names[0], arms[0], source, record['variant_names'])
     old = [['d', 'unit'], ['b', 'unit'], ['l', 'fields', 'a'], ['L', 'bool'], ['i', 'map'], ['o', 'bool']]
     draft = [['l', 'unit'], ['L', 'unit'], ['i', 'fields', 'a'], ['d', 'bool'], ['b', 'map'], ['o', 'bool']]
     assert refused(names[0], arms[0], old, record['variant_names']), 'the old order passes'
     assert refused(names[0], arms[0], draft, record['variant_names']), 'the names moved without their payloads pass'
     assert refused(names[0], arms[0], source, [v[0] for v in old]), 'an object with the old order passes'
-    saved = {w['start']: w for w in json.loads((W / 'RE-008-alt-global-votes/census.json').read_text())['windows']}
+    saved = {w['start']: w for w in json.loads((W / 'RE-008-alt-global-votes/census.json').read_text(encoding="utf-8"))['windows']}
     bodies = (W / 'RE-008-alt-global-votes/bodies.bin').read_bytes()
     for a in READERS:
         w = saved[a]
@@ -144,9 +144,9 @@ def check(record=None):
 
 
 def copies():
-    good = [v[0] for v in source_variants(SOURCE.read_text())]
+    good = [v[0] for v in source_variants(SOURCE.read_text(encoding="utf-8"))]
     for p in sorted(W.glob('*/**/src/*.rs')):
-        if p == SOURCE or 'enum SetUsdcEvmContract' not in (text := p.read_text(errors='replace')):
+        if p == SOURCE or 'enum SetUsdcEvmContract' not in (text := p.read_text(errors='replace', encoding="utf-8")):
             continue
         got = re.findall(r'rename = "(\w+)"', re.search(r'enum SetUsdcEvmContract \{(.*?)\n\}', text, re.S)[1])
         print('same' if [g for g in got if g in good] == good else 'old ', p.relative_to(W))
@@ -163,9 +163,9 @@ if __name__ == '__main__':
         r = compiled_record(census.Target(), a.rebuild or a.write)
         print(json.dumps(r, indent=1))
         if a.write:
-            (HERE / 'rebuilt.json').write_text(json.dumps(r, indent=1) + '\n')
+            (HERE / 'rebuilt.json').write_text(json.dumps(r, indent=1) + '\n', encoding="utf-8")
         else:
-            assert r == json.loads((HERE / 'rebuilt.json').read_text()), 'the build gives another record'
+            assert r == json.loads((HERE / 'rebuilt.json').read_text(encoding="utf-8")), 'the build gives another record'
     if a.check:
         check()
     if a.copies:
