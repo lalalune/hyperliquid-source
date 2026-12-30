@@ -36,6 +36,8 @@ def module(name):
 
 class Files(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3912-branch-port/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'data.bin', 'data.json', 'data.py', 'offline.log', 'place.py', 'placed.bin', 'records.json', 'register.py', 'specs.json'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertEqual({line.split("  ")[1] for line in lines},
                          {p.name for p in PACKET.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"})
