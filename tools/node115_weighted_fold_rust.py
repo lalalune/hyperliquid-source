@@ -3,6 +3,30 @@ First provider result is an explicit register boundary; no helper is substituted
 """
 import sys,hashlib,json
 from pathlib import Path
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import weighted_comparison_static as native
@@ -74,7 +98,7 @@ def oracle(binary=native.TARGET):
  for status,basis,split,values in sorted(stimuli):
   first,second=values[:split],values[split:];result,trace=evaluate(image,status,basis,first,second)
   assert result==model(status,basis,first,second),(status,basis,split,values,result)
-  inputs.append(f'{status}\t{basis}\t{split}\t'+(','.join(map(str,values)) or '-')+'\n');expected.append(result+'\n');seen.update(trace)
+  inputs.append(f'{status}\t{basis}\t{split}\t'+(_join_fields_strict(map(str,values)) or '-')+'\n');expected.append(result+'\n');seen.update(trace)
  controls=[]
  for name,va,new,args in [('carry-bypass',0x422e2f9,0,(1,1,(cpu.U64,1),())),('right-factor',0x422e3de,2,(1,1,(1,),())),('wide-condition',0x422e3ef,0x93,(1,2,(3,),())),('first-status',0x422e3d0,2,(1,1,(),()))]:
   changed=bytearray(blob);off=image.file_offset(va);old=changed[off];changed[off]=new;private=Image(bytes(changed))
