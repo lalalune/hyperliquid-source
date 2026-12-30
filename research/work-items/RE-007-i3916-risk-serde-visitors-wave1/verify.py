@@ -81,6 +81,15 @@ WINDOWS = [
 ]
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def elf_sections_full(blob: bytes):
     shoff, = struct.unpack_from("<Q", blob, 0x28)
     entsize, count, strndx = struct.unpack_from("<HHH", blob, 0x3A)
@@ -231,7 +240,7 @@ def check_committed():
     fdes = {r["start"]: r for r in eh_frame_records(image)[1]}
     text = {s["name"]: s for s in sections(image)}[".text"]
     delta = text["offset"] - text["address"]
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304)
     require(doc["target_sha256"] == SHA, "doc target digest")
     bodies = (HERE / "bodies.bin").read_bytes()
     for name, want in doc["sources"].items():
