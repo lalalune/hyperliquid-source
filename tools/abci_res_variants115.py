@@ -15,6 +15,28 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _endswith_strict(value, suffix, *args):
+    """endswith() that refuses an empty computed suffix.
+
+    value.endswith(suffix) with a computed suffix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".endswith("") is True, so a suffix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the suffix was
+    produced. Reject an empty suffix; a non-empty suffix (including
+    a tuple of non-empty suffixes and the optional start/end slice
+    arguments) delegates unchanged to value.endswith.
+    """
+    suffixes = suffix if isinstance(suffix, tuple) else (suffix,)
+    if not suffixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in suffixes):
+        raise ValueError(
+            "endswith suffix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.endswith(suffix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -429,7 +451,7 @@ def location(image, loc, reference, line, column, compare, compare_bytes):
     require(0 < length <= 128, 'unexpected Location length')
     source = image.read(pointer, length)
     suffix = b'l1/src/abci/state.rs'
-    require(source == suffix or source.endswith(b'/' + suffix), 'unexpected Location source')
+    require(source == suffix or _endswith_strict(source, b'/' + suffix), 'unexpected Location source')
     require((actual_line, actual_column) == (line, column), 'unexpected Location line or column')
     raw = image.read(reference, 7)
     require(raw[:2] == b'\x48\x8d' and raw[2] in (0x0d, 0x15), 'unexpected Location LEA')
