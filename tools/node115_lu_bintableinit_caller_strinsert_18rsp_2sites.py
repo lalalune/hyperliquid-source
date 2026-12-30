@@ -432,7 +432,7 @@ def check(name, cond, detail=""):
     else:
         FAIL += 1
         FAILURES.append("%s %s" % (name, detail))
-        print("FAIL: %s %s" % (name, detail))
+        print("FAIL: %s %s" % (name, detail), flush=True)
 
 
 def _is_header(line):
@@ -859,7 +859,7 @@ def _collect(obj, out, skipped, self_window):
 def main(argv=()):
     if type(argv) not in (list, tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     global PASS, FAIL
@@ -1147,7 +1147,7 @@ def main(argv=()):
     bad = [(m, p) for m in mine for p in priors
            if m[0] < p[1] and p[0] < m[1]]
     check("disjointness NONE", bad == [], "got %s" % bad[:5])
-    print("disjointness priors scanned: %d" % len(priors))
+    print("disjointness priors scanned: %d" % len(priors), flush=True)
 
     # slug uniqueness: this packet is the one slug directory here, and
     # no other worktree carries the slug with a different window.  (The
@@ -1205,10 +1205,10 @@ def main(argv=()):
           "regen %d lines vs exhibit body %d"
           % (len(disassembly_body(regen)), len(disassembly_body(txt))))
 
-    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
+    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL), flush=True)
     if FAIL:
         for f in FAILURES:
-            print("FAILED:", f)
+            print("FAILED:", f, flush=True)
         return 1
     return 0
 
