@@ -124,6 +124,21 @@ def _exact_obj(obj):
     return obj
 
 
+def _field(obj, name):
+    """Read a modelled Obj slot, refusing a deleted one.
+
+    Construction sets every slot, but deleting one afterwards
+    used to crash the queries with a raw AttributeError instead
+    of the ValueError every other malformed shape gets. Only
+    slots on the arm actually read go through here, so the
+    zero-out arm still never reads the callees or the pair.
+    """
+    state = object.__getattribute__(obj, "__dict__")
+    if type(state) is not dict or name not in state:
+        raise ValueError("obj is missing field %r" % (name,))
+    return state[name]
+
+
 def _callable(value, name):
     if not callable(value):
         raise ValueError("%s must be callable" % name)
@@ -151,9 +166,9 @@ def limit_check(obj):
     """The 0x61b1910 limit check: 1 exactly when the limit at
     obj+0x08 is below the target slot +0x20 return (unsigned)."""
     _exact_obj(obj)
-    _callable(obj.slot20, "slot +0x20")
-    return 1 if _qword(obj.limit8, "limit at obj+0x08") \
-        < _qword(obj.slot20(), "slot +0x20 return") else 0
+    slot20 = _callable(_field(obj, "slot20"), "slot +0x20")
+    return 1 if _qword(_field(obj, "limit8"), "limit at obj+0x08") \
+        < _qword(slot20(), "slot +0x20 return") else 0
 
 
 def gate(obj, tag):
@@ -167,10 +182,10 @@ def gate(obj, tag):
     if limit_check(obj):
         return False
     mask = TAG_MASK.get(tag)
-    if mask is not None and _qword(obj.flags18, "flag bits") & mask:
+    if mask is not None and _qword(_field(obj, "flags18"), "flag bits") & mask:
         return False
-    counter = (_qword(obj.counter30, "throttle counter") + 1) & MASK64
-    limit10 = _qword(obj.limit10, "throttle limit")
+    counter = (_qword(_field(obj, "counter30"), "throttle counter") + 1) & MASK64
+    limit10 = _qword(_field(obj, "limit10"), "throttle limit")
     obj.counter30 = counter
     if counter < limit10:
         return False
@@ -281,11 +296,13 @@ def tag3_query(obj, pair, handler=None, deliver=None):
     _callable(handler, "handler")
     _callable(deliver, "deliver")
     _pair(pair)
-    index = pick_handler(obj.chain_head)
+    chain_head = _field(obj, "chain_head")
+    target = _field(obj, "target")
+    index = pick_handler(chain_head)
     value = handler(index)
     message = build_message_tag3(pair)
     framed = frame(value, 3, message)
-    deliver(out, obj.target, framed)
+    deliver(out, target, framed)
     return out, framed
 
 
@@ -303,9 +320,11 @@ def tag4_query(obj, slot18, pair, handler=None, deliver=None):
     _callable(handler, "handler")
     _callable(deliver, "deliver")
     _pair(pair)
-    index = pick_handler(obj.chain_head)
+    chain_head = _field(obj, "chain_head")
+    target = _field(obj, "target")
+    index = pick_handler(chain_head)
     value = handler(index)
     message = build_message_tag4(slot18(), pair)
     framed = frame(value, 4, message)
-    deliver(out, obj.target, framed)
+    deliver(out, target, framed)
     return out, framed
