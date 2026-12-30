@@ -113,8 +113,11 @@ class Status:
         return self.code == K_OK
 
     def __eq__(self, other):
+        # A Status subclass can spell code/message through
+        # properties it never stored; only an exact Status is
+        # the modelled value (as in the sibling tracer model).
         return (
-            isinstance(other, Status)
+            type(self) is Status and type(other) is Status
             and self.code == other.code
             and self.message == other.message
         )
