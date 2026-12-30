@@ -16,6 +16,28 @@ records were changed back, 0 otherwise. Read-only.
 """
 import argparse, json, subprocess, sys
 from pathlib import PurePosixPath, PureWindowsPath
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 REG = "research/byte-windows.json"
 DATA_REG = "research/data-windows.json"
@@ -190,7 +212,7 @@ def file_loss(base, parents, merged):
     lost = set()
     for pf in parents:
         for path in set(pf) | set(base):
-            if path in GENERATED or path.startswith(GENERATED_PREFIXES):
+            if path in GENERATED or _startswith_strict(path, GENERATED_PREFIXES):
                 continue
             if pf.get(path) != base.get(path) and merged.get(path) == base.get(path):
                 lost.add(path)
