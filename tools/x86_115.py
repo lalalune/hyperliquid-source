@@ -464,6 +464,15 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0xC7 and window[pos] >> 6 != 3 \
+                and (window[pos] >> 3) & 7 == 3:
+            # XRSTORS (0F C7 /3, supervisor XSAVE): restore
+            # supervisor state components selected by EDX:EAX
+            # from memory; REX.W is the 64-bit form. Other
+            # group-9 forms (XSAVEC /4, XSAVES /5) are
+            # different instructions not decoded here.
+            reg, rm = modrm()
+            return finish("xrstors", rm, w=8 if wide else 4)
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
@@ -1260,6 +1269,10 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op == "xrstors":
+            # Supervisor XSAVE state is not modeled, so
+            # refuse instead of inventing a state restore.
+            raise Halt("unmodeled xrstors at %#x" % row.va)
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
         elif op == "cbw":
