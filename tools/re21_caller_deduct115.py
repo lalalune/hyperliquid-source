@@ -300,6 +300,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xdf,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -809,6 +811,119 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0xdf,):  # x87-df-int-bcd
+            import math as _math
+            import struct as _st
+            if not hasattr(self, "x87"):
+                self.x87 = []
+            st = self.x87
+            kind = f["reg"] & 7
+            rm = f["rm"]
+            def push(v):
+                if len(st) >= 8:
+                    fail(f"x87 stack overflow at {va:#x}")
+                st.append(float(v))
+            def top():
+                if not st:
+                    fail(f"x87 stack underflow at {va:#x}")
+                return st[-1]
+            def sti(i):
+                if i >= len(st):
+                    fail(f"x87 register st({i}) empty at {va:#x}")
+                return st[-1 - i]
+            def set_sti(i, v):
+                if i >= len(st):
+                    fail(f"x87 register st({i}) empty at {va:#x}")
+                st[-1 - i] = float(v)
+            def pop():
+                v = top()
+                st.pop()
+                return v
+            def fdiv(a, b):
+                if b == 0.0:
+                    if a == 0.0 or a != a:
+                        return float("nan")
+                    return _math.copysign(float("inf"), a * _math.copysign(1.0, b))
+                return a / b
+            def compare(a, b):
+                if a != a or b != b:
+                    self.x87_cc = (1, 1, 1)
+                elif a > b:
+                    self.x87_cc = (0, 0, 0)
+                elif a < b:
+                    self.x87_cc = (0, 0, 1)
+                else:
+                    self.x87_cc = (1, 0, 0)
+            def compare_eflags(a, b):
+                compare(a, b)
+                if a != a or b != b:
+                    self.zf = self.pf = self.cf = True
+                elif a > b:
+                    self.zf = self.pf = self.cf = False
+                elif a < b:
+                    self.zf = self.pf = False
+                    self.cf = True
+                else:
+                    self.zf = True
+                    self.pf = self.cf = False
+                self.sf = self.of = False
+            def arith(a, v, k):
+                return (a + v, a * v, None, None, a - v, v - a, fdiv(a, v), fdiv(v, a))[k]
+            def mem_float(n):
+                raw = self.load(self.ea(rm, f, va), n)
+                return _st.unpack("<f" if n == 4 else "<d", raw.to_bytes(n, "little"))[0]
+            def mem_int(n):
+                raw = self.load(self.ea(rm, f, va), n)
+                return raw - (1 << (8 * n)) if raw >> (8 * n - 1) else raw
+            def store_float(n, v):
+                raw = _st.unpack("<I" if n == 4 else "<Q",
+                                 _st.pack("<f" if n == 4 else "<d", v))[0]
+                self.store(self.ea(rm, f, va), n, raw)
+            def store_int(n, v):
+                iv = int(v) if v == v else -(1 << (8 * n - 1))
+                iv = max(-(1 << (8 * n - 1)), min((1 << (8 * n - 1)) - 1, iv))
+                self.store(self.ea(rm, f, va), n, iv & ((1 << (8 * n)) - 1))
+            if rm[0] == "m":
+                if kind == 0:
+                    push(float(mem_int(2)))
+                elif kind in (1, 2):
+                    store_int(2, top())
+                elif kind == 3:
+                    store_int(2, pop())
+                elif kind == 4:  # fbld: packed BCD, 18 digits + sign byte
+                    raw = self.load(self.ea(rm, f, va), 8)
+                    sign = self.load(self.ea(rm, f, va) + 8, 2)
+                    digits = 0
+                    for pos in range(18):
+                        digits = digits * 10 + ((raw >> (4 * (17 - pos))) & 0xF if pos < 16
+                                                else (sign >> (4 * (pos - 16))) & 0xF)
+                    push(float(-digits if sign >> 15 else digits))
+                elif kind == 5:
+                    push(float(mem_int(8)))
+                elif kind == 6:  # fbstp
+                    v = int(pop())
+                    digits = abs(v)
+                    raw = 0
+                    for pos in range(16):
+                        raw |= (digits % 10) << (4 * pos)
+                        digits //= 10
+                    self.store(self.ea(rm, f, va), 8, raw)
+                    self.store(self.ea(rm, f, va) + 8, 2,
+                               (digits % 10) | ((digits // 10 % 10) << 4)
+                               | (0x8000 if v < 0 else 0))
+                else:
+                    store_int(8, pop())
+            else:
+                i = rm[1] & 7
+                if kind == 0:
+                    if i < len(st):
+                        st[-1 - i] = 0.0
+                    pop()
+                elif kind in (5, 6):
+                    compare_eflags(top(), sti(i))
+                    pop()
+                else:
+                    fail(f"unsupported df form at {va:#x}")
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
