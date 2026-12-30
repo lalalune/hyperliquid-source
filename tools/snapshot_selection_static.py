@@ -51,6 +51,12 @@ def parameters(data,a):
 def local_route(p,word,count):
     """Abstract branch predicate for valid raw words; not an instruction emulator."""
     if type(p) is not dict or type(p.get('condition')) is not int or type(p.get('threshold')) is not int:raise ValueError('selector parameters must be exact ints')
+    # threshold is the sign-extended imm8 parameters() reads, so
+    # it is a raw u64 word like word/count: a negative threshold
+    # made count >= threshold always true (permanent limit-exit)
+    # and one above U64 made it always false, each silently
+    # pinning the route instead of being refused.
+    if not 0<=p['threshold']<=U64:raise ValueError('selector threshold outside raw u64 domain')
     if type(word) is not int or type(count) is not int or not 0<=word<=U64 or not 0<=count<=U64:raise ValueError('outside raw u64 domain')
     overflow=word==1<<63  # exact 64-bit NEG overflow condition
     if p['condition']==0x81:explicit=not overflow
