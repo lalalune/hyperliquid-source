@@ -26,6 +26,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2666,7 +2688,7 @@ def generate(out, scale=1.0):
     if missed:
         fail(f"undetected controls: {missed}")
     out.mkdir(parents=True, exist_ok=True)
-    w = lambda name, lines: (out / name).write_text("\n".join(lines) + "\n")
+    w = lambda name, lines: (out / name).write_text(_join_lines_strict(lines) + "\n")
 
     rows = ["function\trole\tstart\tend\tbytes\tinstructions\texecuted\truns_as"]
     ins = ["function\taddress\tlength\tbytes\truns"]
