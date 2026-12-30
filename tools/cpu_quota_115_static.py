@@ -357,6 +357,6 @@ def main():
     args = parser.parse_args()
     report = export(args.binary, args.output) if args.output else analyze(args.binary.read_bytes())
     print(json.dumps({'primary_bytes': report['primary_bytes'], 'fdes': len(report['bodies']),
-                      'captured_binary_executed': False}))
+                      'captured_binary_executed': False}), flush=True)
 
 if __name__ == '__main__': main()
