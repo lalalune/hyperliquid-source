@@ -16,6 +16,26 @@ from pathlib import Path
 import random
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import elf_index  # noqa: E402
@@ -104,7 +124,7 @@ class Machine:
     # memory
     def rd(self, a, n):
         m = self.m
-        return int.from_bytes(bytes(m.get(a + i, 0) for i in range(n)), 'little')
+        return int.from_bytes(bytes(_get_strict(m, a + i, 0) for i in range(n)), 'little')
 
     def wr(self, a, n, v):
         for i, b in enumerate((v & ((1 << (8 * n)) - 1)).to_bytes(n, 'little')):
@@ -115,7 +135,7 @@ class Machine:
             self.m[a + i] = b
 
     def get(self, a, n):
-        return bytes(self.m.get(a + i, 0) for i in range(n))
+        return bytes(_get_strict(self.m, a + i, 0) for i in range(n))
 
     # registers
     def setr(self, i, size, v):
@@ -238,7 +258,7 @@ class Machine:
 
     def do_call(self, key):
         _require_fields('Fail')
-        stub = self.stubs.get(key)
+        stub = _get_strict(self.stubs, key)
         if stub is None:
             raise Fail('call to unmodelled target %#x' % key)
         stub(self)
@@ -676,17 +696,17 @@ def make_stubs(st, log, tail_target):
             m.put(m.r[7] + 1, st['payload'])
 
     def hasher(m):
-        rec('hash', m.r[7], m.r[6], m.get(m.r[2], KEY_LEN))
+        rec('hash', m.r[7], m.r[6], _get_strict(m, m.r[2], KEY_LEN))
         m.r[0] = st['hash']
 
     def probe(m):
-        rec('probe', m.r[7], m.r[6], m.get(m.r[2], KEY_LEN))
+        rec('probe', m.r[7], m.r[6], _get_strict(m, m.r[2], KEY_LEN))
         m.r[0] = st['probe_hit']
         m.r[2] = st['probe_idx']
 
     def result(name, flag):
         def f(m):
-            rec(name, m.r[7], m.r[6], m.get(m.r[2], KEY_LEN), m.r[1], m.r[8] if name == 'second' else 0)
+            rec(name, m.r[7], m.r[6], _get_strict(m, m.r[2], KEY_LEN), m.r[1], m.r[8] if name == 'second' else 0)
             if st[flag]:
                 m.wr(m.r[7], 2, OK_CODE)
             else:
@@ -698,10 +718,10 @@ def make_stubs(st, log, tail_target):
         m.wr(m.r[7], 8, 0)
 
     def tail(m):
-        rec('tail@%#x' % tail_target, m.r[7], m.r[6], m.get(m.r[2], KEY_LEN), m.r[1])
+        rec('tail@%#x' % tail_target, m.r[7], m.r[6], _get_strict(m, m.r[2], KEY_LEN), m.r[1])
 
     def memcmp(m):
-        a, b = m.get(m.r[7], m.r[2]), m.get(m.r[6], m.r[2])
+        a, b = _get_strict(m, m.r[7], m.r[2]), _get_strict(m, m.r[6], m.r[2])
         m.r[0] = ((a > b) - (a < b)) & M64
 
     def panic(m):
@@ -813,7 +833,7 @@ def run_case(code, entry, tail_target, st, probe=None):
         panicked = False
     except Panic:
         panicked = True
-    return panicked, m.get(OUT, 0x80), log
+    return panicked, _get_strict(m, OUT, 0x80), log
 
 
 # --------------------------------------------------------------------------- verification driver
@@ -823,7 +843,7 @@ class PatchedCode(Code):
         self.patches = patches
 
     def byte_at(self, va):
-        return self.patches.get(va, super().byte_at(va))
+        return _get_strict(self.patches, va, super().byte_at(va))
 
 
 def kind_of(panicked, out, log):
@@ -951,7 +971,7 @@ def generate(data, text, cases_per_clone=CASES_PER_COPY):
             stats['semantic'] += st['tree'] is not None and not mod[0]
             stats['semantic_bad'] += not ok
             kd = kind_of(*mod[:3])
-            stats['kinds'][kd] = stats['kinds'].get(kd, 0) + 1
+            stats['kinds'][kd] = _get_strict(stats['kinds'], kd, 0) + 1
             if k % 14 == 0:
                 sample.append((a, k, kd, sinks[a], len(mod[2]), digest(*mod[:3])))
             if a == COPIES[0] and k < CONTROL_CASES:
@@ -976,7 +996,7 @@ def evaluate_with_marks(code, entry, sink, st, fields, jcc):
         fields.add(f - entry)
     for j in m.jcc:
         jcc.add(j - entry)
-    real = (panicked, m.get(OUT, 0x80), log)
+    real = (panicked, _get_strict(m, OUT, 0x80), log)
     mod = model(st, reader_for(st), sink)
     return real == mod[:3], real, mod
 
