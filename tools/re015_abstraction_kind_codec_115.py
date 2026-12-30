@@ -320,7 +320,7 @@ def decode(image, va):
 
 
 class Machine:
-    """Interpreter for the decoded subset.  Flags kept: ZF and CF."""
+    """Interpreter for the decoded subset.  Flags kept: ZF, CF and AF."""
 
     def __init__(self, image, stubs):
         self.image = image
@@ -329,6 +329,7 @@ class Machine:
         self.xmm = {n: 0 for n in range(16)}
         self.mem = {}
         self.zf = self.cf = False
+        self.af = False
         self.calls = []
         self.trace = []
 
@@ -401,24 +402,41 @@ class Machine:
                     a, b, dst = self.regs[ins.reg] & m, self.get(ins.rm, size), ('reg', ins.reg)
                 else:
                     a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
+                # AF: add/adc define the bit-3 carry, sub/cmp/sbb the
+                # bit-3 borrow (including carry-in); AND/OR/XOR/TEST
+                # leave AF undefined (Intel SDM: OF/CF cleared, SF/ZF/PF
+                # from the result), so poison it instead of keeping a
+                # stale/uninitialised value.
                 if op in ('add', 'adc'):
-                    r = a + b + (1 if op == 'adc' and self.cf else 0)
+                    if op == 'adc' and self.cf is None:
+                        self.af = None
+                        raise Reject('adc with undefined carry flag')
+                    carry = 1 if op == 'adc' and self.cf else 0
+                    r = a + b + carry
+                    self.af = (a & 0xF) + (b & 0xF) + carry > 0xF
                     self.setflags(r, size, r > m)
                     self.put(dst, r, size)
                 elif op == 'sbb':
+                    if self.cf is None:
+                        self.af = None
+                        raise Reject('sbb with undefined carry flag')
                     carry = 1 if self.cf else 0
                     r = (a - b - carry) & m
+                    self.af = (a & 0xF) < (b & 0xF) + carry
                     self.setflags(r, size, a < b + carry)
                     self.put(dst, r, size)
                 elif op in ('sub', 'cmp'):
                     r = (a - b) & m
+                    self.af = (a & 0xF) < (b & 0xF)
                     self.setflags(r, size, a < b)
                     if op == 'sub':
                         self.put(dst, r, size)
                 elif op == 'test':
+                    self.af = None
                     self.setflags(a & b, size)
                 else:
                     r = {'xor': a ^ b, 'or': a | b, 'and': a & b}[op]
+                    self.af = None
                     self.setflags(r, size)
                     self.put(dst, r, size)
             elif op == 'mov':
@@ -463,7 +481,9 @@ class Machine:
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(1 << k for k in range(16) if (v >> (8 * k + 7)) & 1)
             elif op == 'inc':
-                r = (self.get(ins.rm, size) + 1) & m
+                a = self.get(ins.rm, size)
+                r = (a + 1) & m
+                self.af = (a & 0xF) == 0xF
                 self.zf = r == 0
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja'):
