@@ -15,6 +15,25 @@ import subprocess
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from fde_extents import eh_frame_records
 from elf_index import sections
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -262,12 +281,12 @@ def export(args):
             argv = [str(exe), '-d', '--start-address=' + hex(start), '--stop-address=' + hex(end), str(args.target)]
             p = subprocess.run(argv, capture_output=True)
             need(p.returncode == 0, name + ' disassembler failed')
-            stdout = p.stdout.replace(str(args.target).encode(), b'<authenticated-node115>')
-            stderr = p.stderr.replace(str(args.target).encode(), b'<authenticated-node115>')
+            stdout = _replace_strict(p.stdout, str(args.target).encode(), b'<authenticated-node115>')
+            stderr = _replace_strict(p.stderr, str(args.target).encode(), b'<authenticated-node115>')
             prefix = f'{start:x}.{name}'
             (args.out / (prefix + '.stdout')).write_bytes(stdout)
             (args.out / (prefix + '.stderr')).write_bytes(stderr)
-            commands.append({'argv': [v.replace(str(args.target), '<authenticated-node115>') for v in argv],
+            commands.append({'argv': [_replace_strict(v, str(args.target), '<authenticated-node115>') for v in argv],
                              'target_filename_presentation_normalized': True,
                              'exit': p.returncode, 'stdout_sha256': sha(stdout), 'stderr_sha256': sha(stderr)})
     (args.out / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
