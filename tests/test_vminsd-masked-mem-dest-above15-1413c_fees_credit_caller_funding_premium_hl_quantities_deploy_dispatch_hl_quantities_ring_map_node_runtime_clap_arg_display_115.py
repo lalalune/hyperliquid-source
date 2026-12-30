@@ -1,0 +1,100 @@
+import struct, sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import fees_credit_caller_115  # noqa: E402
+import funding_premium115  # noqa: E402
+import hl_quantities_deploy_dispatch_115  # noqa: E402
+import hl_quantities_ring_map_115  # noqa: E402
+import node_runtime_clap_arg_display_115  # noqa: E402
+MODULES = [fees_credit_caller_115, funding_premium115, hl_quantities_deploy_dispatch_115, hl_quantities_ring_map_115, node_runtime_clap_arg_display_115]
+
+class FakeMemory:
+    def __init__(self): self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count): self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0) for i in range(count)), "little")
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, bytes([0x90]))
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+def machine(mod, zmm=None, k=None, mem=None, regs=None):
+    m = mod.Machine.__new__(mod.Machine)
+    m.regs = [0] * 16; m.xmm = [0] * 32; m.k = [0] * 8; m.zmm = [0] * 32
+    m.memory = FakeMemory(); m.intercepts = {}
+    m.cf = m.zf = m.sf = m.of = m.pf = m.af = False
+    for i, v in (regs or {}).items(): m.regs[i] = v
+    for i, v in (zmm or {}).items(): m.zmm[i] = v; m.xmm[i] = v & ((1 << 128) - 1)
+    for i, v in (k or {}).items(): m.k[i] = v
+    for addr, (count, value) in (mem or {}).items(): m.memory.write(addr, count, value)
+    return m
+
+def f64bits(x): return struct.unpack("<Q", struct.pack("<d", x))[0]
+DUPPER = (0xD000000000000003 << 64)
+SUPPER = (0x5000000000000001 << 64)
+def model(dbits, sbits, mbits, maskbit, zero):
+    if maskbit:
+        s = struct.unpack("<d", struct.pack("<Q", sbits))[0]
+        m = struct.unpack("<d", struct.pack("<Q", mbits))[0]
+        if (s == 0 and m == 0) or s != s or m != m or s > m:
+            bits = mbits
+        else:
+            bits = sbits
+    elif zero:
+        bits = 0
+    else:
+        bits = dbits
+    return SUPPER | bits
+
+class MaskedMemDestAbove15Vminsd(unittest.TestCase):
+    def test_decode(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                cases = [
+                    ([0x62, 0xE1, 0xD7, 0x0A, 0x5D, 0x48, 0x04], "vminsd", 17, ("m", 0, None, 1, 32, False), 16, 2 | 5 << 8, 7),
+                    ([0x62, 0x21, 0xAF, 0x83, 0x5D, 0x4C, 0x81, 0x08], "vminsd", 25, ("m", 1, 8, 4, 64, False), 16, 3 | 8 | 26 << 8, 8),
+                    ([0x62, 0x61, 0x8F, 0x87, 0x5D, 0x38], "vminsd", 31, ("m", 0, None, 1, 0, False), 16, 7 | 8 | 30 << 8, 6),
+                    ([0x62, 0xE1, 0xD7, 0x0A, 0x5D, 0x48, 0x08], "vminsd", 17, ("m", 0, None, 1, 64, False), 16, 2 | 5 << 8, 7),
+                    ([0x62, 0x61, 0x8F, 0x07, 0x5D, 0x38], "vminsd", 31, ("m", 0, None, 1, 0, False), 16, 7 | 30 << 8, 6),
+                    ([0x62, 0xE1, 0xD7, 0x8A, 0x5D, 0x48, 0x04], "vminsd", 17, ("m", 0, None, 1, 32, False), 16, 2 | 8 | 5 << 8, 7),
+                ]
+                for raw, op, a, b, width, cc, size in cases:
+                    r = dec(mod, raw)
+                    self.assertEqual((r.op, r.a, r.b, r.width, r.cc, r.size),
+                        (op, ("x", a), b, width, cc, size))
+                base = [0x62, 0xE1, 0xD7, 0x0A, 0x5D, 0x48, 0x04]
+                bad = []
+                for idx, val in [(1, 0xF1), (1, 0xE2), (1, 0xE0), (1, 0xE3),
+                                 (2, 0x57), (2, 0xD3), (2, 0xD5), (2, 0xD6),
+                                 (2, 0xD4), (3, 0x1A), (3, 0x08), (3, 0x2A),
+                                 (3, 0x4A), (3, 0x6A), (4, 0x58), (4, 0x5E),
+                                 (4, 0x99), (5, 0xC8)]:
+                    b = list(base); b[idx] = val; bad.append(b)
+                bad.append([0xF3] + base); bad.append([0x48] + base)
+                for raw in bad:
+                    with self.assertRaises(Exception):
+                        dec(mod, raw)
+
+    def test_execute(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                for sbits, mbits in [(0x3FF8000000000000, 0xC000000000000000), (0xC000000000000000, 0x3FF8000000000000),
+                                     (0x0000000000000000, 0x8000000000000000), (0x8000000000000000, 0x0000000000000000),
+                                     (0x7FF8000000000001, 0x3FF8000000000000), (0x3FF8000000000000, 0x7FF8000000000001),
+                                     (0x7FF0000000000001, 0x3FF8000000000000), (0x3FF8000000000000, 0x7FF0000000000001),
+                                     (0xFFF0000000000000, 0x7FF0000000000000)]:
+                    for mask, z in [(1, 0), (0xFFFF, 1), (0, 0), (0xFFFE, 0), (0, 1)]:
+                        m = machine(mod, zmm={17: DUPPER | f64bits(2.5) | (0xFF << 200),
+                                              5: SUPPER | sbits},
+                                    k={2: mask}, mem={32: (8, mbits)})
+                        m.step(dec(mod, [0x62, 0xE1, 0xD7, 0x0A | (z << 7), 0x5D, 0x48, 0x04]))
+                        want = model(f64bits(2.5), sbits, mbits, mask & 1, bool(z))
+                        self.assertEqual(m.zmm[17], want)
+                        self.assertEqual(m.xmm[17], want)
+                m = machine(mod, zmm={31: DUPPER | f64bits(2.5), 30: SUPPER | f64bits(-2.0)},
+                            k={7: 1}, mem={0: (8, f64bits(1.5))})
+                m.step(dec(mod, [0x62, 0x61, 0x8F, 0x87, 0x5D, 0x38]))
+                self.assertEqual(m.zmm[31], model(f64bits(2.5), 0xC000000000000000, 0x3FF8000000000000, 1, True))
+if __name__ == "__main__":
+    unittest.main()
