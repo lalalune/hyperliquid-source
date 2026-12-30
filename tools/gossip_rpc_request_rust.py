@@ -65,7 +65,7 @@ def main():
   output=run([exe],f'probe-opt{opt}',inputs).stdout
   if output!=expected:
    actual=output.decode().splitlines();wanted=expected.decode().splitlines()
-   mismatch=[{'row':i,'input':rows[i][:4],'expected':e,'actual':v} for i,(e,v) in enumerate(zip(wanted,actual)) if e!=v]
+   mismatch=[{'row':i,'input':rows[i][:4],'expected':e,'actual':v} for i,(e,v) in enumerate(zip(wanted,actual, strict=True)) if e!=v]
    (a.output/'mismatches.json').write_bytes((json.dumps(mismatch[:20],indent=2)+'\n').encode())
    raise AssertionError('frozen corpus mismatch')
   assert run([exe],f'probe-repeat-opt{opt}',inputs).stdout==output
@@ -86,7 +86,7 @@ def main():
   exe=a.output/(label+'.exe')
   run([a.rustc,C/'probe.rs',*common,*link,*ext,'--extern','node115_gossip_rpc_request='+str(lib),'-o',exe],'mutant-probe-'+label)
   actual=run([exe],'mutant-run-'+label,inputs).stdout.decode().splitlines();wanted=expected.decode().splitlines()
-  differences=[i for i,(x,y) in enumerate(zip(actual,wanted)) if x!=y]
+  differences=[i for i,(x,y) in enumerate(zip(actual,wanted, strict=True)) if x!=y]
   assert differences,label+' not killed'
   i=differences[0];mutants.append({'mutation':label,'differingRows':len(differences),'firstInput':rows[i][:4],'expected':wanted[i],'mutated':actual[i]})
  # Native-byte controls are below authentication only for corruption testing.
