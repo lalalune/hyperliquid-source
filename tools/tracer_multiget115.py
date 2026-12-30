@@ -383,7 +383,7 @@ def build_multiget_payload(cf_ids, keys):
     assert len(cf_ids) == len(keys)
     cfids_payload = b""
     keys_payload = b""
-    for cf_id, key in zip(cf_ids, keys):
+    for cf_id, key in zip(cf_ids, keys, strict=True):
         # Exact int cf_id only, as with the key buffers below:
         # put_fixed32 masks with &, so a bool spells cf 1 and an
         # int subclass can mask its own value away through
