@@ -14,7 +14,7 @@ read,digest,require,fields = (S[k] for k in ("read","digest","require","fields")
 
 def compare(args):
     p,tables,archive = G["load"](args.deps,args.tables)
-    numeric = {int(r["start"],16):r for r in csv.DictReader((args.tables/"placements.tsv").read_text().splitlines(),
+    numeric = {int(r["start"],16):r for r in csv.DictReader((args.tables/"placements.tsv").read_text(encoding="utf-8").splitlines(),
                                                           delimiter="\t") if r["remaining_relocations"]=="1"}
     require(len(numeric)==4,"four numeric functions with one field beyond the table")
     tables.update(numeric)
