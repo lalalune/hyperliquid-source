@@ -1792,7 +1792,7 @@ def main(argv=None):
     print(f"bodies={summary['bit9_bodies']} "
           f"sequences={summary['sequences']} "
           f"targets={summary['distinct_set_targets']} "
-          f"groups={summary['sequence_pair_groups']}")
+          f"groups={summary['sequence_pair_groups']}", flush=True)
     return 0
 
 
