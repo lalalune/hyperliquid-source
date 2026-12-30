@@ -176,15 +176,15 @@ def main():
                0x5a774fc, 0x5a77516, 0x5a77549, 0x5a775d2, 0x5a7767d, 0x5a776af,
                0x5a781bd, 0x5a781c8, 0x5a78207, 0x5a78232, 0x5a78329, 0x5a783a3):
         op = code[pc]
-        print(f"{pc:#x} {op.bytes.hex()} {op.mnemonic} {op.op_str}")
-    print(f"node #115 {SHA256} poll {POLL:#x}")
-    print(f"{name.decode()} ({len(name)} bytes) +0x528 -> +0x1470 -> +0xf00")
-    print("5.0 f64 +0xa18 -> +0x1480 -> +0x1488")
-    print(clocks)
-    print("pending: tags 3/3/3 -> 0x5a776bf, bypass initialization")
-    print("work completion: +0xf10/+0xf18 vs 0x5a783b5 via 0x5c84210")
-    print(f"timeout format inputs predict: {text}")
-    print("adjacent label: Rpc connection timed out (24 bytes)")
+        print(f"{pc:#x} {op.bytes.hex()} {op.mnemonic} {op.op_str}", flush=True)
+    print(f"node #115 {SHA256} poll {POLL:#x}", flush=True)
+    print(f"{name.decode()} ({len(name)} bytes) +0x528 -> +0x1470 -> +0xf00", flush=True)
+    print("5.0 f64 +0xa18 -> +0x1480 -> +0x1488", flush=True)
+    print(clocks, flush=True)
+    print("pending: tags 3/3/3 -> 0x5a776bf, bypass initialization", flush=True)
+    print("work completion: +0xf10/+0xf18 vs 0x5a783b5 via 0x5c84210", flush=True)
+    print(f"timeout format inputs predict: {text}", flush=True)
+    print("adjacent label: Rpc connection timed out (24 bytes)", flush=True)
     for pc, index in (
         (0x5a773ba, "imm"), (0x5a77458, "disp"), (0x5a77a94, "disp"),
         (0x5a77a67, "disp"), (0x5a77549, "imm"), (0x5a7755f, "last"),
@@ -202,7 +202,7 @@ def main():
         try:
             replay(image, {**code, pc: changed})
         except ValueError as err:
-            print(f"rejected {pc:#x} {err}")
+            print(f"rejected {pc:#x} {err}", flush=True)
         else:
             raise ValueError(f"accepted corruption at {pc:#x}")
 
