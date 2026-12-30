@@ -143,7 +143,7 @@ def project():
 def compile_probes():
     version = subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip()
     check(version == "rustc 1.95.0 (59807616e 2026-04-14)", "compiler")
-    print(version)
+    print(version, flush=True)
     work = ROOT / "work" / "foundation-a"
     work.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as tmp:
@@ -160,7 +160,7 @@ def compile_probes():
             subprocess.run(["cargo", "+1.95.0", "rustc", "--offline", "--locked", "--release",
                             "-j4", "--target", target, "--", "-C", "link-arg=-Wl,--emit-relocs"],
                            cwd=cwd, env=env, check=True)
-            print(f"{units} CGU, edition 2021, ThinLTO, opt 3, checked overflow, tikv-jemallocator 0.6.0")
+            print(f"{units} CGU, edition 2021, ThinLTO, opt 3, checked overflow, tikv-jemallocator 0.6.0", flush=True)
             yield Image(out / target / "release/entry-probe")
 
 
@@ -170,7 +170,7 @@ def witnesses(node, main, other):
         va = build.symbols[name]
         stats = compare(build.body(va), node.body(addr), masks(build.fields(va)))
         check(stats["relocation_qualified"], "callee witness " + name)
-        print(f"{name} at {addr:#x} witnessed across {len(node.body(addr))} bytes")
+        print(f"{name} at {addr:#x} witnessed across {len(node.body(addr))} bytes", flush=True)
     packet = ROOT / "research/work-items/RE-002-node115-sysroot-residual-census"
     row, = [r for r in json.loads((packet / "census.json").read_text())["records"] if r["start"] == RING]
     check(row["demangled"].endswith("::D128b>>::insert_mut"), "deque symbol")
@@ -179,7 +179,7 @@ def witnesses(node, main, other):
     check(digest(src) == row["source_body_sha256"] and digest(node.body(RING)) == row["target_body_sha256"],
           "deque witness")
     check(compare(src, node.body(RING), row["relocations"])["relocation_qualified"], "deque comparison")
-    print(f"{DQ} at {RING:#x} witnessed across {len(src)} bytes (RE-002 unplaced object)")
+    print(f"{DQ} at {RING:#x} witnessed across {len(src)} bytes (RE-002 unplaced object)", flush=True)
 
 
 def rebuild(node):
@@ -216,8 +216,8 @@ def run():
             (HERE / name).write_bytes(data)
         else:
             check((HERE / name).read_bytes() == data, name + " replay differs")
-    print(f"#115 {SHA} {START:#x}..{END:#x} 543 B, {record['comparison']['raw_equal_bytes']} raw equal")
-    print("523/523 non-relocation bytes, five bindings and CFI checked. No callee or identity credit.")
+    print(f"#115 {SHA} {START:#x}..{END:#x} 543 B, {record['comparison']['raw_equal_bytes']} raw equal", flush=True)
+    print("523/523 non-relocation bytes, five bindings and CFI checked. No callee or identity credit.", flush=True)
 
 
 if __name__ == "__main__":
