@@ -241,12 +241,12 @@ for s,k,off,success,table in cases:
                  if i.mnemonic=="call" and i.op_str==hex(s)]
         check(calls==[(pc,"lea","rdi, [rsp + "+(hex(d) if d>9 else str(d))+"]")
                       for pc,d in zip(sites,disps,strict=True)],calls)
-    print(hex(s),cond,8*off,hex(success),len(callers[s]),offsets)
+    print(hex(s),cond,8*off,hex(success),len(callers[s]),offsets, flush=True)
     register(s,"first",cond,[success,table,0x3025e80,slot],
              dict(callers=callers[s],error=8*off,table_offsets=offsets))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
