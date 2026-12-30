@@ -403,7 +403,7 @@ def analyze(data):
 
 
 def executable(path, args, marker=None):
-    out = subprocess.run([path, *args], check=True, stdout=subprocess.PIPE).stdout.decode()
+    out = subprocess.run([path, *args], check=True, stdout=subprocess.PIPE, stdin=subprocess.DEVNULL).stdout.decode()
     if 'LLVM' in out or (marker is not None and marker not in out):
         raise ValueError(f'unexpected {path} output')
     return out
