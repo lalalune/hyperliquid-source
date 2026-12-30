@@ -14,7 +14,7 @@ print("RE-012 node #115", sha(elf), sys.version.split()[0], run("rustc","-V").st
       run("objdump","-v").splitlines()[0])
 base = 0x2486360
 census = here.parents[1] / "RE-002-node115-sysroot-residual-census"
-row = json.loads((census/"census.json").read_text())["records"][611]
+row = json.loads((census/"census.json").read_text(encoding="utf-8"))["records"][611]
 assert row["start"] == base and row["end"] == base+1058
 prior = here.parents[1] / "RE-002-node115-sysroot-imports-link"
 old = (prior/"linked-code.bin").read_bytes()[343391:343391+1058]
@@ -128,6 +128,6 @@ print("raw",raw.hex())
 print("target",target.hex())
 output = here/"linked.hex"
 if output.exists():
-    assert bytes.fromhex(output.read_text())==link(dest)
+    assert bytes.fromhex(output.read_text(encoding="utf-8"))==link(dest)
 else:
-    output.write_text(link(dest).hex()+"\n")
+    output.write_text(link(dest).hex()+"\n", encoding="utf-8")
