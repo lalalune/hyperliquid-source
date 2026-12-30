@@ -458,6 +458,29 @@ class HashLinkListRep(object):
         bucket, _tkey = self._bucket_index(key)
         buckets = _field(self, "buckets")
         head = buckets[bucket]
+        # One record object is one chain node: re-inserting a
+        # record already in this bucket spliced it before
+        # itself, leaving a self-cycle (record.next is record)
+        # that every later chain walk or conversion then loops
+        # on forever. Refuse a record already present in the
+        # bucket -- chain or converted sub-index -- and a
+        # chain that already cycles, before linking anything.
+        if isinstance(head, IndexNode):
+            index = _field(head, "index")
+            if type(index) is not list or any(
+                    node is record for node in index):
+                raise ValueError("record already in sub-index")
+        elif not _is_null_qword(head):
+            if not isinstance(head, (Record, CountNode)):
+                raise ValueError("bucket head is not a modelled node")
+            node = _field(head, "next") if isinstance(
+                head, CountNode) else head
+            seen = set()
+            while not _is_null_qword(node):
+                if node is record or id(node) in seen:
+                    raise ValueError("record already in bucket chain")
+                seen.add(id(node))
+                node = _field(node, "next")
         if _is_null_qword(head):
             record.next = None
             buckets[bucket] = record
