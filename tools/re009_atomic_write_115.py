@@ -144,7 +144,7 @@ def role_table(image):
 class Machine(cpu.Machine):
     def __init__(self, image, case, roles):
         super().__init__(image)
-        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
+        self.af = None  # tri-state: AF undefined until a defining op; poisoned after shifts/logic
         self.case, self.log = case, []
         self.by_target = {t: r for r, t in roles.items()}
 
@@ -162,6 +162,8 @@ class Machine(cpu.Machine):
                     self.af=((left&0xF)+(right&0xF)+carry)>0xF
                 else:
                     self.af=(left&0xF)<(right&0xF)+carry
+        elif kind in (1,4,6):
+            self.af=None  # AF undefined after OR/AND/XOR (and TEST via kind 4)
         return super().alu(kind,left,right,bits)
     def shift(self,kind,value,count,bits):
         # AF is undefined after SHL/SHR/SAR/ROL/ROR/RCL/RCR (Intel SDM);

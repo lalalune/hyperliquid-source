@@ -10,7 +10,7 @@ class ShiftUndefAf(unittest.TestCase):
         assert hashlib.sha256(data).hexdigest() == re009.SHA256 == boot.SHA
         cls.image = boot.cpu.Image(data)
     def check(self, m):
-        self.assertIs(m.af, False)
+        self.assertIsNone(m.af)  # undefined until a defining op
         m.alu(0, 0x0F, 0x01, 64); self.assertIs(m.af, True)    # add defines AF
         m.shift(4, 0x1234, 1, 64); self.assertIsNone(m.af)     # SHL poisons AF
         m.alu(5, 0x10, 0x01, 64); self.assertIs(m.af, True)    # sub defines AF
@@ -20,6 +20,9 @@ class ShiftUndefAf(unittest.TestCase):
         m.flags[0] = True; m.alu(3, 0x10, 0x0F, 64); self.assertIs(m.af, True)   # sbb borrow-in
         m.shift(4, 0x1234, 0, 64); self.assertIs(m.af, True)   # zero count keeps flags
         m.alu(7, 0x10, 0x01, 64); self.assertIs(m.af, True)    # cmp defines AF
+        for kind in (1, 4, 6):  # or/and/xor (TEST via kind 4): AF undefined
+            m.alu(0, 0x0F, 0x01, 64); self.assertIs(m.af, True)
+            m.alu(kind, 0xF0, 0x0F, 64); self.assertIsNone(m.af)
     def test_bootstrap(self):
         self.check(boot.Machine(self.image))
     def test_re009(self):
