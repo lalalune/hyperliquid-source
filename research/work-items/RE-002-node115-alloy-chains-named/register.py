@@ -9,16 +9,16 @@ WHAT = dict(named_chain_from_chain_id="alloy-chains 0.2.37 NamedChain::from_chai
 
 
 def dump(path, value):
-    path.write_text(json.dumps(value, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(value, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def main():
     rel = HERE.as_posix()
     index_path = Path("research/byte-windows.json")
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     if SHARD not in index["shards"]:
         index["shards"].append(SHARD)
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     windows = []
     for i, r in enumerate(doc["records"]):
         f = doc["functions"][r["function"]]
