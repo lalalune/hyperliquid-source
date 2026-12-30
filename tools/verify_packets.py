@@ -119,10 +119,15 @@ def entry_key(relative):
     if (relative.startswith('/') or '\\' in relative or ':' in relative
             or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in relative)):
         raise ValueError(f'Invalid manifest entry path: {relative!r}')
+    reserved = {'CON', 'PRN', 'AUX', 'NUL', 'CONIN$', 'CONOUT$'} | {
+        f'{prefix}{digit}' for prefix in ('COM', 'LPT')
+        for digit in '123456789'}
     for segment in relative.split('/'):
         if segment in ('', '.', '..'):
             continue  # '//' and a trailing '/' collapse in the key below.
-        if segment != segment.strip() or segment.endswith('.'):
+        if (segment != segment.strip() or segment.endswith('.')
+                or any(ch in '<>"|?*' for ch in segment)
+                or segment.split('.')[0].rstrip(' .').upper() in reserved):
             raise ValueError(f'Invalid manifest entry path: {relative!r}')
     return unicodedata.normalize('NFC', os.path.normpath(relative))
 
