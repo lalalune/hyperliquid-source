@@ -274,6 +274,26 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0xC4 and pos == 1 and not (opsize or rep or repne) and not rex:
+        # VCVTNEEBF162PS/VCVTNEOBF162PS/VCVTNEEPH2PS/VCVTNEOPH2PS
+        # (VEX.0F38 B0, pp selects even/odd BF16 or FP16): convert
+        # the even or odd 16-bit lanes of an m128 source to four
+        # FP32 lanes. Only the unmasked 128-bit form is modeled:
+        # mm=10 (0F38), W=0, L=0 and VEX.vvvv=1111 (unused); the
+        # source is memory-only, so a register ModRM stays
+        # undecodable, as do the ymm/zmm lengths. The inverted
+        # VEX.R/X/B bits extend the ModRM fields like REX.R/X/B.
+        p0, p1, opcode = window[pos:pos + 3]
+        if p0 & 0x1F != 0x02 or p1 & 0xFC != 0x78 or opcode != 0xB0:
+            raise EvidenceError("undecodable vex opcode %#x at %#x" % (opcode, va))
+        pos += 3
+        rex = ((~p0 >> 7) & 1) << 2 | ((~p0 >> 6) & 1) << 1 | ((~p0 >> 5) & 1)
+        reg, rm = modrm(True)
+        if rm[0] == "x":
+            raise EvidenceError("vcvtne register operand at %#x" % va)
+        return finish({0: "vcvtneoph2ps", 1: "vcvtneeph2ps",
+                       2: "vcvtneebf162ps", 3: "vcvtneobf162ps"}[p1 & 3],
+                      ("x", reg), rm, 16)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1788,6 +1808,18 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("vcvtneoph2ps", "vcvtneeph2ps",
+                    "vcvtneebf162ps", "vcvtneobf162ps"):
+            data = self.memory.bytes_at(self.address(row.b), 16)
+            halves = struct.unpack("<8H", data)[1 if op[6] == "o" else 0::2]
+            if "bf16" in op:
+                lanes = [half << 16 for half in halves]
+            else:
+                lanes = [struct.unpack("<I", struct.pack(
+                    "<f", struct.unpack("<e", struct.pack("<H", half))[0]))[0]
+                    for half in halves]
+            self.xmm[row.a[1]] = sum(lane << (32 * index)
+                                     for index, lane in enumerate(lanes))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
