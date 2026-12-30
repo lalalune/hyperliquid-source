@@ -241,12 +241,12 @@ def main():
         BIN.write_bytes(blob)
         DOC.write_bytes(record)
     check(blob == BIN.read_bytes() and record == DOC.read_bytes(), "stale replay")
-    print("RE-001 #115", DIGEST, "two identical comparisons")
+    print("RE-001 #115", DIGEST, "two identical comparisons", flush=True)
     windows = []
     for i,r in enumerate(rows):
         a = r["start"]
         print(hex(a), r["raw_equal_bytes"], "/", r["end"]-a, "raw,", r["equal_non_relocation_bytes"],
-              "outside 5 fields, calls",len(r["callers"]), "one-unit raw",controls[i]["raw_equal_bytes"])
+              "outside 5 fields, calls",len(r["callers"]), "one-unit raw",controls[i]["raw_equal_bytes"], flush=True)
         label = (f"core::ptr::drop_in_place Result with L1Map at +{r['map_offset']}, "
                  f"{r['stride']}-byte rows and boxed error (layout representatives)")
         windows.append(dict(id=f"node115-json-map-result-drop-{a:x}", component="foundation",
@@ -257,8 +257,8 @@ def main():
             source=dict(path=str(BIN.relative_to(ROOT)), encoding="binary", offset=r["source_offset"],
                         length=r["end"]-a, body_sha256=r["source_body_sha256"]),
             relocations=dict(path=str(DOC.relative_to(ROOT)), pointer=["records",i,"relocations"])))
-    print("Existing error drop",hex(ERROR),error["raw_equal_bytes"],"/ 242 raw, no credit")
-    print("Rejected truncation, flipped opcodes, all 20 operand redirects and four equal-length controls")
+    print("Existing error drop",hex(ERROR),error["raw_equal_bytes"],"/ 242 raw, no credit", flush=True)
+    print("Rejected truncation, flipped opcodes, all 20 operand redirects and four equal-length controls", flush=True)
     if args.register or not args.record:
         pins = {str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in (BIN,DOC)}
         for w in windows:
