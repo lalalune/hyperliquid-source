@@ -165,7 +165,7 @@ def check(root):
     path = data[0x4366e1:0x4366e1+64]
     assert path.endswith(b'/serde_core/src/de/value.rs')
     local = Path('src/node-runtime/vendor/serde_core-1.0.229/src/de/value.rs')
-    assert local.read_text().splitlines()[1095][16:] == 'self.count += 1;'
+    assert local.read_text(encoding="utf-8").splitlines()[1095][16:] == 'self.count += 1;'
     rec, blob = measure(root/'first', data, elf, frame)
     assert (rec, blob) == measure(root/'repeat', data, elf, frame)
     decoder = check_decoder(root/'first', data, elf, frames, relative, rec['relocations'][3]['symbol'])
