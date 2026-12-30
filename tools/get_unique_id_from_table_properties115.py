@@ -61,6 +61,15 @@ import struct
 from pathlib import Path
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -823,7 +832,7 @@ def census_targets():
     """Map start address -> census target_body_sha256."""
     _require_fields('CENSUS_PATH', 'Path', 'json')
     root = Path(__file__).resolve().parents[1]
-    census = json.loads((root / CENSUS_PATH).read_text())
+    census = json.loads((root / CENSUS_PATH).read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     return {r["start"]: r["target_body_sha256"] for r in census["records"]}
 
 
