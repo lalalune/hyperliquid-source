@@ -42,8 +42,8 @@ def main():
     assert hashlib.sha256(node).hexdigest() == elf.SHA256
     secs = elf.sections(node)
     slots = elf.got_slots(node, secs)
-    canon = json.loads((CANON / 'records.json').read_text())['records']
-    blob = bytes.fromhex((CANON / 'rebuilt.hex').read_text().strip())
+    canon = json.loads((CANON / 'records.json').read_text(encoding="utf-8"))['records']
+    blob = bytes.fromhex((CANON / 'rebuilt.hex').read_text(encoding="utf-8").strip())
     body_map = {PAIRS[0][1]: PAIRS[0][2]}
     records = []
     for index, cstart, tstart, size in PAIRS:
@@ -78,9 +78,9 @@ def main():
                             call_sites_equal_canonical=sites_c == sites_t, comparison=comparison))
     text = json.dumps(dict(target_sha256=elf.SHA256, records=records), indent=1) + '\n'
     if '--write' in sys.argv:
-        (HERE / 'records.json').write_text(text)
+        (HERE / 'records.json').write_text(text, encoding="utf-8")
     else:
-        assert (HERE / 'records.json').read_text() == text, 'records.json differs'
+        assert (HERE / 'records.json').read_text(encoding="utf-8") == text, 'records.json differs'
     for r in records:
         c = r['comparison']
         print(json.dumps(dict(start=hex(r['start']), canonical=hex(r['canonical_start']), bytes=c['bytes'],
