@@ -51,10 +51,10 @@ def prepare(work, edits=True):
     dst = usd.prepare(work, True)
     if edits:
         p = dst / "l/src/oracle_hip3.rs"
-        s = p.read_text()
+        s = p.read_text(encoding="utf-8")
         assert s.count(OLD_HIP3) == 1 and s.count(usd.RUN) == 1
         s = s.replace(OLD_HIP3, NEW_HIP3) + FEE_TYPES
-        p.write_text(s.replace(usd.RUN, usd.RUN + "".join(PINS)))
+        p.write_text(s.replace(usd.RUN, usd.RUN + "".join(PINS)), encoding="utf-8")
     return dst
 
 
