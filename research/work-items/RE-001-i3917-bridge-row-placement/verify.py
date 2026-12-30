@@ -205,7 +205,7 @@ def main():
                 and old["start"] == row["start"] == start and old["id"] == row["id"], "prior row")
         peers = sum(int(f["witness"], 16) != start for f in r["placements"])
         print(hex(start), r["before"], "->", r["after"], "other sites", peers, "of", len(r["placements"]),
-              "wrong sibling differs at", r["wrong_sibling_differences"])
+              "wrong sibling differs at", r["wrong_sibling_differences"], flush=True)
 
 
 if __name__ == "__main__":
