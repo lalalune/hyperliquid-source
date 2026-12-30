@@ -559,6 +559,10 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x37 and opsize and not (rep or repne):
+                # 66 0F38 37 PCMPGTQ xmm, xmm/m128 (SSE4.2).
+                reg, rm = modrm(True)
+                return finish("pcmpgtq", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1694,6 +1698,16 @@ class Machine:
                 two = two - (1 << (8 * size)) if two & SIGN[size] else two
                 if one > two:
                     value |= MASK[size] << shift
+            self.xmm[row.a[1]] = value
+        elif op == "pcmpgtq":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            value = 0
+            for shift in (0, 64):
+                one, two_ = (left >> shift) & MASK[8], (right >> shift) & MASK[8]
+                one = one - (1 << 64) if one & SIGN[8] else one
+                two_ = two_ - (1 << 64) if two_ & SIGN[8] else two_
+                if one > two_:
+                    value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
         elif op == "pinsrw":
             source = self.get(row.b, 2) if row.b[0] != "r" else self.regs[row.b[1]] & 0xFFFF
