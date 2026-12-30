@@ -48,7 +48,7 @@ def check(ok, msg):
 
 image = TARGET.read_bytes()
 check(sha(image) == DIGEST, "digest")
-print("node115", DIGEST, "capstone", cs.__version__, "elftools", elftools.__version__)
+print("node115", DIGEST, "capstone", cs.__version__, "elftools", elftools.__version__, flush=True)
 with TARGET.open("rb") as stream:
     elf = ELFFile(stream)
     text, ro, eh = [elf.get_section_by_name(k).header for k in
@@ -124,7 +124,7 @@ def xrefs():
         i = cfg(p)[site]
         check(hits[dest] == [site] and i.mnemonic == "call" and
               i.operands[0].imm == dest, "direct xref")
-        print(f"caller {p:x} @ {site:x} -> {dest:x} ({len(body(dest))})")
+        print(f"caller {p:x} @ {site:x} -> {dest:x} ({len(body(dest))})", flush=True)
 
 
 def compile_bodies(tmp):
@@ -199,11 +199,11 @@ def reconcile():
     vault = {k for k, w in by_range.items() if w["component"] == "vaults"}
     print("snapshot mapped", len(mapped), "vault windows", len(vault),
           "intersection", len(mapped & vault), "other", len((mapped & by_range.keys()) - vault),
-          "missing", len(mapped - by_range.keys()), "vault outside", len(vault-mapped))
+          "missing", len(mapped - by_range.keys()), "vault outside", len(vault-mapped), flush=True)
     for a in [PARENT, *FIELDS]:
         end = index[a][0]
         print(f"{a:x} mapped={(a,end) in mapped} overlaps=",
-              [w["id"] for w in windows if w["start"] < end and a < w["end"]])
+              [w["id"] for w in windows if w["start"] < end and a < w["end"]], flush=True)
     external = set(CALLS.values()) - set(FIELDS)
     for _, _, collect, reserve in FIELDS.values():
         external.update((collect, reserve))
@@ -212,7 +212,7 @@ def reconcile():
         w = by_range[a, a+len(raw)]
         check(w["target_body_sha256"] == sha(raw) and w["relocation_qualified"],
               "catalogue target")
-        print(f"{a:x} {w['component']} {w['id']}")
+        print(f"{a:x} {w['component']} {w['id']}", flush=True)
 
 
 def keys():
@@ -229,27 +229,27 @@ def keys():
     check(key == b"lockup_duration" and code[0x293d9be].operands[1].imm == 0xcb,
           "duration encoding")
     check(cfg(PARENT)[0x28b9bfa].op_str == "rdx, qword ptr [r15 + 0x78]", "load")
-    print("293d950 key", key.decode(), "marker cb")
+    print("293d950 key", key.decode(), "marker cb", flush=True)
     for a, pc, literal in [(0x293cfd0, 0x293cfea, b"evm_contract"),
                            (0x44fa1f0, 0x44fa217, b"R")]:
         nodes = cfg(a)
         i = nodes[pc]
         n = nodes[pc+i.size].operands[1].imm
         check(read(ro, pc+i.size+i.disp, n) == literal, "neighbor literal")
-        print(f"{a:x} named key {literal.decode()}")
+        print(f"{a:x} named key {literal.decode()}", flush=True)
     for a, pc, marker, dest in [(0x44fa140, 0x44fa16e, 99, 0x449a870),
                                 (0x44fa020, 0x44fa052, 98, 0x36ae930)]:
         nodes = cfg(a)
         check(nodes[pc].operands[1].imm == marker and any(
             i.mnemonic == "jmp" and i.operands[0].imm == dest for i in nodes.values()),
             "neighbor tail")
-        print(f"{a:x} immediate {chr(marker)} tail {dest:x}")
+        print(f"{a:x} immediate {chr(marker)} tail {dest:x}", flush=True)
 
 
 def verify():
     xrefs()
     keys()
-    print(subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip())
+    print(subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(), flush=True)
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         builds = compile_bodies(tmp)
         check(builds == compile_bodies(tmp), "rebuild")
@@ -266,9 +266,9 @@ def verify():
         count, equal, unmasked = compare(a, raw, code, slots, targets)
         print(f"{a:x} FDE={index[a][1]:x} bytes={len(raw)} reachable={count} "
               f"raw_equal_bytes={equal} rel32={len(slots)} unmasked_equal={unmasked} "
-              f"object_body_sha256={sha(code)}")
+              f"object_body_sha256={sha(code)}", flush=True)
         print(" ".join(f"+{k:x}={v.decode() if isinstance(v, bytes) else v}"
-                       f"@{a+k+4+rel(raw,k):x}" for k, v in slots.items()))
+                       f"@{a+k+4+rel(raw,k):x}" for k, v in slots.items()), flush=True)
         for k, reason in [(0, "body"), (next(iter(slots)), "callee")] + (
                 [(next(k for k,v in slots.items() if v == b"Time"), "literal")]
                 if a == PARENT else []):
@@ -280,7 +280,7 @@ def verify():
                 check(str(err) == reason, "wrong rejection")
             else:
                 raise ValueError("accepted corruption")
-    print("PASS double build, 4 FDEs, 9 rejected target mutations")
+    print("PASS double build, 4 FDEs, 9 rejected target mutations", flush=True)
 
 
 if __name__ == "__main__":
