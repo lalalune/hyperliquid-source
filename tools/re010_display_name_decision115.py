@@ -114,7 +114,18 @@ def verify_vectors(text: str) -> int:
     ]:
         raise ValueError("wrong branch-vector columns")
     rows = 0
+    seen = set()
     for row in reader:
+        # The exact row count alone does not pin coverage: a
+        # duplicated vector row replacing a dropped one kept the
+        # count, and surplus fields were parked under the None
+        # key and ignored. Reject both.
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError(f"malformed vector row: {row}")
+        key = tuple(row[name] for name in reader.fieldnames)
+        if key in seen:
+            raise ValueError(f"duplicate vector row: {key}")
+        seen.add(key)
         length = int(row["length"])
         if not 0 <= length < 1 << 64:
             raise ValueError(f"length outside u64: {length}")
