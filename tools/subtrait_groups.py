@@ -111,11 +111,30 @@ def read(data: bytes, va: int, size: int) -> bytes:
 
 
 def relocations(data: bytes) -> dict:
-    sec = next(s for s in sections(data) if s["name"] == ".rela.dyn")
+    # The RELA table is a run of whole 24-byte entries, one per
+    # relocated slot. Unchecked, a second entry for an offset
+    # already seen silently overwrote the first, so cell()
+    # resolved the slot through whichever entry came last, a
+    # partial trailing entry crashed raw in struct.unpack_from,
+    # a section running past the image sliced short without a
+    # word, and a missing .rela.dyn raised StopIteration.
+    if type(data) is not bytes:
+        raise ValueError("relocations requires exact bytes data")
+    sec = next((s for s in sections(data)
+                if s["name"] == ".rela.dyn"), None)
+    if sec is None or type(sec.get("offset")) is not int \
+            or type(sec.get("size")) is not int \
+            or sec["offset"] < 0 or sec["size"] < 0 \
+            or sec["offset"] + sec["size"] > len(data) \
+            or sec["size"] % 24:
+        raise ValueError("relocations requires a whole .rela.dyn "
+                         "table inside the image")
     out = {}
     raw = data[sec["offset"]:sec["offset"] + sec["size"]]
     for i in range(0, len(raw), 24):
         off, info, addend = struct.unpack_from("<QQq", raw, i)
+        if off in out:
+            raise ValueError("duplicate relocation offset")
         out[off] = {"type": info & 0xFFFFFFFF, "addend": addend}
     return out
 
