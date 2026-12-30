@@ -21,6 +21,27 @@ import multiprocessing
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -121,7 +142,7 @@ class Image:
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/"):
             if marker in path:
-                path = path[path.rindex(marker) + 1:]
+                path = path[_search_strict(path, 'rindex', marker) + 1:]
                 break
         return path, line, column
 
@@ -1973,7 +1994,7 @@ def unwrap_site(image, entry, blob=None):
     if blob is not None:
         base = image.offset(start)
         code = bytes(blob[base:base + BODY_SIZE])
-    mark = code.find(bytes.fromhex("be2b000000"))
+    mark = _search_strict(code, 'find', bytes.fromhex("be2b000000"))
     if mark < 26 or code[mark + 5:mark + 7] != b"\xff\x15" or start + mark + 11 + struct.unpack_from("<i", code, mark + 7)[0] != UNWRAP_SLOT:
         raise EvidenceError("expect-failure call not found in %#x" % entry)
     pointers = []
@@ -1991,8 +2012,8 @@ def cell_offsets(image, entry, blob=None):
     if blob is not None:
         base = image.offset(start)
         code = bytes(blob[base:base + BODY_SIZE])
-    test, load = code.find(bytes.fromhex("4983be")), code.find(bytes.fromhex("4d8bbe"))
-    if test < 0 or load < 0 or code[test + 7] != 0 or code.find(bytes.fromhex("4983be"), test + 1) >= 0 or code.find(bytes.fromhex("4d8bbe"), load + 1) >= 0:
+    test, load = _search_strict(code, 'find', bytes.fromhex("4983be")), _search_strict(code, 'find', bytes.fromhex("4d8bbe"))
+    if test < 0 or load < 0 or code[test + 7] != 0 or _search_strict(code, 'find', bytes.fromhex("4983be"), test + 1) >= 0 or _search_strict(code, 'find', bytes.fromhex("4d8bbe"), load + 1) >= 0:
         raise EvidenceError("cell test or load not unique in %#x" % entry)
     return struct.unpack_from("<I", code, test + 3)[0], struct.unpack_from("<I", code, load + 3)[0]
 
@@ -2257,11 +2278,11 @@ def damage_jobs(image):
     for name, entry in BODIES:
         start, code = body_code(image, entry)
         site = slot_sites(start, code, LOOKUP_SLOT)[0]
-        mark = code.find(bytes.fromhex("be2b000000"))
+        mark = _search_strict(code, 'find', bytes.fromhex("be2b000000"))
         for delta, what in ((site - 7 + 1, "lea displacement byte"), (site - 8, "lea register byte"), (mark - 26 + 3, "message pointer"),
                             (mark - 19 + 4, "vtable pointer"), (mark - 12 + 5, "location pointer"), (mark + 1, "message length"),
-                            (code.find(bytes.fromhex("4983be")) + 3, "count cell displacement"),
-                            (code.find(bytes.fromhex("4d8bbe")) + 3, "head cell displacement")):
+                            (_search_strict(code, 'find', bytes.fromhex("4983be")) + 3, "count cell displacement"),
+                            (_search_strict(code, 'find', bytes.fromhex("4d8bbe")) + 3, "head cell displacement")):
             jobs.append((name, entry, delta, what))
     return jobs
 
