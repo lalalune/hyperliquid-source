@@ -111,7 +111,7 @@ def helper(objects, name, addr, frames, read):
         assert (len(source), len(target)) == (958, 938)
     else:
         assert info['outside_differences'] == 0
-    print('support', hex(addr), len(source), len(target), info.get('outside_differences', 'extent'))
+    print('support', hex(addr), len(source), len(target), info.get('outside_differences', 'extent'), flush=True)
     return info
 
 
@@ -133,7 +133,7 @@ def compare(out, frames, read, decoder, text):
             assert caller <= site <= frames[caller]['end'] - 5
             call = {i.address: i for i in decoder.disasm(read(caller, site+5-caller), caller)}[site]
             assert call.bytes[0] == 0xe8 and rel(call.bytes, 1, site)+4 == addr
-            print('caller', hex(caller), hex(site), call.bytes.hex(), '->', hex(addr))
+            print('caller', hex(caller), hex(site), call.bytes.hex(), '->', hex(addr), flush=True)
         roles = ['6remove', '16binary_search_by', '9from_iter', '10dying_next', '9wrap_copy', '_Unwind_Resume']
         if addr == TAG:
             roles[2:5] = [roles[4], roles[2], roles[3]]
@@ -156,7 +156,7 @@ def compare(out, frames, read, decoder, text):
             ins, = [i for i in insns if i.address + i.size == addr + f['offset'] + 4]
             assert ins.bytes[:-4] == (b'\xff\x15' if d in (FREE, MEMCMP) else b'\xe8') or (
                 addr == OWNER and d == FREE and ins.bytes[:-4] == b'\x48\x8b\x2d')
-            print(' ', hex(ins.address), ins.bytes.hex(), '->', hex(d))
+            print(' ', hex(ins.address), ins.bytes.hex(), '->', hex(d), flush=True)
         if addr == OWNER:
             assert [(i.address-addr, i.op_str) for i in insns if i.mnemonic == 'call' and i.op_str == 'rbp'] == [(0x294, 'rbp')]
         equal = nested.prior.equal
@@ -176,7 +176,7 @@ def compare(out, frames, read, decoder, text):
             assert not equal(addr, bad, code, fields, dests)
         raw = sum(x == y for x, y in zip(target, code))
         print(hex(addr), label, raw, '/', size, 'raw, equal outside', len(fields),
-              'fields. Rejected short, long, shifted, wrong destination and', size, 'bit flips')
+              'fields. Rejected short, long, shifted, wrong destination and', size, 'bit flips', flush=True)
         rows.append(dict(start=addr, end=addr+size, frame=frame, symbol=sym.name, method=label,
                          status='relocation-qualified', source_length=size, source_offset=len(blob),
                          source_body_sha256=sha(code), target_body_sha256=sha(target), raw_equal=raw,
@@ -189,7 +189,7 @@ def compare(out, frames, read, decoder, text):
     if out.name == 'first':
         _, _, extra = root(compile_layout(out/'exported', 'exported'), 'exported')
         neg = extra.data()
-        print('exported control', len(neg), sha(neg), neg[730:733].hex())
+        print('exported control', len(neg), sha(neg), neg[730:733].hex(), flush=True)
         assert len(neg) == 790 and neg[730:733].hex() == '4c89f0'
         owner = next(row for row in rows if row['start'] == OWNER)['source_offset']
         assert neg[:730] == blob[owner:owner+730] and neg[733:] == blob[owner+730:owner+787]
@@ -204,7 +204,7 @@ def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
-          'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+          'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     run(['rustc', '+1.95.0', '-Vv'])
     elf = ELFFile(io.BytesIO(image))
     frames = {f['start']: f for f in eh_frame_records(image)[1]}
@@ -217,7 +217,7 @@ def main():
              if r['r_offset'] == MEMCMP]
     assert slot['r_info_type'] == 6 and not slot['r_addend']
     assert elf.get_section_by_name('.dynsym').get_symbol(slot['r_info_sym']).name == 'memcmp'
-    print('GLOB_DAT', hex(MEMCMP), 'memcmp')
+    print('GLOB_DAT', hex(MEMCMP), 'memcmp', flush=True)
     for slot, dest in [(FREE, 0x635de30), (0x64efa28, 0x5cad7b0)]:
         r, = [r for r in elf.get_section_by_name('.rela.dyn').iter_relocations() if r['r_offset'] == slot]
         assert r['r_info_type'] == 8 and r['r_addend'] == dest
@@ -230,7 +230,7 @@ def main():
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for path in [HERE / 'rows.rs', BASE / 'driver.rs', PRIOR, nested.PRIOR,
                  Path('src/node115-base/src/l1_map.rs')]:
-        print(path, sha(path.read_bytes()))
+        print(path, sha(path.read_bytes()), flush=True)
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         first, second = [compare(Path(tmp) / part, frames, read, decoder,
                                  elf.get_section_by_name('.text')) for part in ('first', 'second')]
@@ -241,7 +241,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert data == (HERE / name).read_bytes()
-        print('two builds agree', name, sha(data))
+        print('two builds agree', name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
