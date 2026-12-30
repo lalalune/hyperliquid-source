@@ -374,6 +374,94 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 3 and window[pos + 1] & 7 == 5 and window[pos + 2] & 0x10 == 0 and window[pos + 2] & 7 and window[pos + 2] >> 5 & 3 != 3 and window[pos + 3] in (0x03, 0x25) and not (window[pos + 3] == 0x25 and window[pos + 1] & 0x80) and window[pos + 4] >> 6 != 3:
+        # AVX512F/VL valignd/
+        # valignq/vpternlogd
+        # (66 0F3A 03 W0/W1 and
+        # 66 0F3A 25 W0, pp01),
+        # masked memory-source
+        # imm8 forms, dest above
+        # 15, writemask k1-k7
+        # merging/zeroing per
+        # dword (valignd and
+        # vpternlogd) or qword
+        # (valignq), b=0, widths
+        # EVEX.128/256/512. P0
+        # low bits fix R'=0 (dest
+        # 16-31), m-mmmm=0F3A,
+        # inverted X/B extend SIB
+        # index/base. P1: W per
+        # opcode above, vvvv is
+        # src2 low bits inverted,
+        # U=1, pp=01. P2: b=0,
+        # V' inverted extends
+        # src2 to 16-31, aaa=k1-k7,
+        # z either, L'L width.
+        # Source3 is r/m memory
+        # (mod != 3, SIB/RIP-rel),
+        # disp8 scaled by vector
+        # width 16/32/64, imm8
+        # after addressing. Dest
+        # 0-15 (R'=1), unmasked,
+        # register source3, b=1,
+        # L'L=11, pp/U/W/m-mmmm
+        # mismatch, other opcode,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # aaa | z << 3 | L'L << 4
+        # | kind << 6 | imm8 << 8
+        # | src2 << 16 (kind
+        # 0=valignd, 1=valignq,
+        # 2=vpternlogd); width is
+        # vector bytes 16/32/64.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        ll = window[pos + 2] >> 5 & 3
+        src2 = (~(window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        if window[pos + 3] == 0x25:
+            kind = 2
+        else:
+            kind = 1 if window[pos + 1] & 0x80 else 0
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8) | 16
+        operand = None
+        base, index_gpr, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index_gpr = ((sib >> 3) & 7) | evex_x
+            if index_gpr == 4:
+                index_gpr = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index_gpr, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * (16 << ll)
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index_gpr, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        cc = aaa | z << 3 | ll << 4 | kind << 6 | imm8 << 8 | src2 << 16
+        name = ("valignd", "valignq", "vpternlogd")[kind]
+        return finish(name, ("x", dest), operand, 16 << ll, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -819,7 +907,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -913,7 +1003,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1489,6 +1579,82 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("valignd", "valignq", "vpternlogd"):
+            # AVX512F/VL valignd/q
+            # and vpternlogd, masked
+            # memory-source imm8
+            # forms, dest above 15
+            # (cc packs aaa | z << 3
+            # | L'L << 4 | kind << 6
+            # | imm8 << 8 | src2 <<
+            # 16, width vector bytes
+            # 16/32/64, b=0). valign:
+            # count = imm8 modulo
+            # lanes, element i takes
+            # combined[i + count]
+            # where combined is
+            # memory elements (low)
+            # followed by src2
+            # elements (high), i.e.
+            # concat src2:mem.
+            # vpternlogd: per dword,
+            # bit = imm8 truth table
+            # indexed by (old dest
+            # bit << 2) | (src2 bit
+            # << 1) | memory bit.
+            # Writemask per dword
+            # (valignd/vpternlogd) or
+            # qword (valignq);
+            # masked-off merge old
+            # or zero with z=1, bits
+            # above width zeroed.
+            # 32 vector regs, low 128
+            # of zmm synced with xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            kind = (row.cc >> 6) & 3
+            imm8 = (row.cc >> 8) & 0xFF
+            src2reg = (row.cc >> 16) & 31
+            elem = 8 if kind == 1 else 4
+            lanes = row.width // elem
+            ebits = 8 * elem
+            emask = (1 << ebits) - 1
+            writemask = self.k[row.cc & 7] & ((1 << lanes) - 1)
+            mem = self.memory.read(self.address(row.b), row.width)
+            src2 = (self.zmm[src2reg] & ~((1 << 128) - 1)) | self.xmm[src2reg]
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | self.xmm[row.a[1]]
+            count = imm8 % lanes
+            result = 0
+            for lane in range(lanes):
+                if writemask >> lane & 1:
+                    if kind == 2:
+                        a = old >> (32 * lane) & 0xFFFFFFFF
+                        b = src2 >> (32 * lane) & 0xFFFFFFFF
+                        c = mem >> (32 * lane) & 0xFFFFFFFF
+                        value = 0
+                        for idx in range(8):
+                            if imm8 >> idx & 1:
+                                sel = (a if idx & 4 else ~a) & (b if idx & 2 else ~b) & (c if idx & 1 else ~c)
+                                value |= sel & 0xFFFFFFFF
+                    else:
+                        srcidx = lane + count
+                        if srcidx < lanes:
+                            value = mem >> (ebits * srcidx) & emask
+                        else:
+                            value = src2 >> (ebits * (srcidx - lanes)) & emask
+                elif row.cc & 8:
+                    value = 0
+                else:
+                    value = old >> (ebits * lane) & emask
+                result |= value << (ebits * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
