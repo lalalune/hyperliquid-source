@@ -152,11 +152,32 @@ def read(data: bytes, va: int, size: int) -> bytes:
 
 
 def relocations(data: bytes) -> dict:
-    secs = {s["name"]: s for s in sections(data)}
+    # Each relocation table is a run of 24-byte Elf64_Rela entries
+    # inside the image. Unchecked, a missing table crashed raw
+    # with KeyError, a duplicated section name silently shadowed
+    # the earlier table, a size that is not a multiple of 24
+    # crashed raw with struct.error on the tail entry, and a
+    # table extending past the image silently dropped its
+    # out-of-bounds entries (an empty slice read as no
+    # relocations at all). Refuse those shapes with ValueError.
+    if type(data) is not bytes:
+        raise ValueError("relocations requires exact bytes data")
+    rows = sections(data)
+    if type(rows) not in (list, tuple):
+        raise ValueError("section table must be a list or tuple")
     mapping: dict[int, int] = {}
     for name in (".rela.dyn", ".rela.plt"):
-        rela = secs[name]
-        blob = data[rela["offset"]:rela["offset"] + rela["size"]]
+        matches = [s for s in rows
+                   if type(s) is dict and s.get("name") == name]
+        if len(matches) != 1:
+            raise ValueError(f"expected exactly one {name} section")
+        rela = matches[0]
+        offset, size = rela.get("offset"), rela.get("size")
+        if type(offset) is not int or type(size) is not int \
+                or offset < 0 or size < 0 or size % 24 \
+                or offset + size > len(data):
+            raise ValueError(f"{name} is not a whole in-image Rela table")
+        blob = data[offset:offset + size]
         for off in range(0, len(blob), 24):
             addr, info, addend = struct.unpack_from("<QQq", blob, off)
             if info & 0xFFFFFFFF == 8:  # RELATIVE
