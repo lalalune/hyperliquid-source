@@ -50,7 +50,7 @@ def leaf_keys(image, helpers):
 
 def build(source, test):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-        Path(tmp, "tx.rs").write_text(source)
+        Path(tmp, "tx.rs").write_text(source, encoding="utf-8")
         cmd = ["rustc", "+1.95.0", "--edition=2021", "tx.rs", "-O", "-Ccodegen-units=1"]
         if test:
             subprocess.run(cmd + ["--test"], cwd=tmp, check=True)
@@ -154,7 +154,7 @@ def register():
         owner["windows"].append(row)
     for p, data in [(index, doc), (shard, owner)]:
         style = dict(indent=2) if p.read_bytes().startswith(b"{\n") else dict(separators=(",", ":"))
-        p.write_text(json.dumps(data, **style) + "\n")
+        p.write_text(json.dumps(data, **style) + "\n", encoding="utf-8")
 
 
 def census(image, source, test=False):
@@ -193,7 +193,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     image = v.Image(v.TARGET.read_bytes())
     print("RE-011 #3918 node #115", v.TARGET_SHA)
-    source = (HERE / "hyper.rs").read_text()
+    source = (HERE / "hyper.rs").read_text(encoding="utf-8")
     result, body = census(image, source, True)
     controls(image, source)
     check(census(image, source) == (result, body), "second build")
