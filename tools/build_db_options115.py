@@ -134,6 +134,41 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
+def _strict_load_and_close(loader, handle, *args, **kwargs):
+    """json.load from a just-opened handle and always close it.
+
+    ``json.load(open(path))`` never closes the file
+    deterministically: the handle is left to
+    refcounting/garbage collection, which Python does not
+    guarantee, and when the parse fails the retained traceback
+    keeps the handle -- and its fd -- alive past the error.
+    Closing in a finally makes the lifetime explicit on success
+    and failure alike; the parsed value is unchanged.
+    """
+    try:
+        return loader(handle, *args, **kwargs)
+    finally:
+        handle.close()
+
+
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 PACKET = Path(__file__).resolve().parents[1] / "research" / "work-items" / \
@@ -892,7 +927,7 @@ def live_engine_check():
     try:
         root = Path(__file__).resolve().parents[1]
         bin_path = root / "artifacts" / "node" / "115" / "hl-node"
-        data = open(bin_path, "rb").read()
+        data = _strict_read_and_close(open(bin_path, "rb"), 'read')
         assert hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256
         # Leg 1: FDE body hash matches the binary.
         body = data[_va_to_off(bin_path, FDE_START):
@@ -902,7 +937,7 @@ def live_engine_check():
         report["legs"].append({"leg": "fde_body_hash", "ok": True})
         # Leg 2: the source hash reproduces by zeroing the 19
         # census relocations (kinds 2/4/42).
-        census = json.load(open(
+        census = _strict_load_and_close(json.load, open(
             root / "research" / "work-items" /
             "RE-002-node115-vendor-census" / "census.json"))["records"]
         rec = {r["start"]: r for r in census}[FDE_START]
@@ -940,7 +975,7 @@ def live_engine_check():
         # Leg 4: the caller census re-runs from the live binary
         # (12 direct calls, 0 jumps, 0 LEA refs).
         callers = PACKET / "callers.tsv"
-        rows = open(callers).read().strip().split("\n")[1:]
+        rows = _strict_read_and_close(open(callers), 'read').strip().split("\n")[1:]
         assert len(rows) == 12, len(rows)
         sites = sorted(r.split("\t")[3] for r in rows)
         assert sites == sorted(CALLER_SITES), sites
