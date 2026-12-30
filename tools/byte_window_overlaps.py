@@ -18,7 +18,7 @@ DATA_REG = 'research/data-windows.json'
 
 
 def malformed(path, what):
-    print(f'byte_window_overlaps: {path} {what}', file=sys.stderr)
+    print(f'byte_window_overlaps: {path} {what}', file=sys.stderr, flush=True)
     sys.exit(2)
 
 
@@ -183,7 +183,7 @@ def collect(read):
 
 def main(argv):
     if len(argv) > 2:
-        print('usage: byte_window_overlaps.py [GIT_REV]', file=sys.stderr)
+        print('usage: byte_window_overlaps.py [GIT_REV]', file=sys.stderr, flush=True)
         return 2
     rev = argv[1] if len(argv) > 1 else None
 
@@ -221,18 +221,18 @@ def main(argv):
             capture_output=True, text=True)
         if r.returncode != 0:
             print(f'byte_window_overlaps: unknown revision {rev}',
-                  file=sys.stderr)
+                  file=sys.stderr, flush=True)
             return 2
     try:
         ws = collect(read)
     except _Unreadable as error:
         print(f'byte_window_overlaps: {error.path} exists but '
-              'is not readable', file=sys.stderr)
+              'is not readable', file=sys.stderr, flush=True)
         return 2
     if ws is None:
         where = f'at {rev}' if rev else 'in the worktree'
         print(f'byte_window_overlaps: {REG} not readable {where}',
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     ws.sort()
     bad = 0
@@ -241,7 +241,7 @@ def main(argv):
         if a is not None and b[0] < a[1]:
             bad = 1
             print(f'{a[2]}@{a[3]} [{a[0]:#x},{a[1]:#x}) overlaps '
-                  f'{b[2]}@{b[3]} [{b[0]:#x},{b[1]:#x})')
+                  f'{b[2]}@{b[3]} [{b[0]:#x},{b[1]:#x})', flush=True)
         if a is None or b[1] > a[1]:
             a = b
     return bad
