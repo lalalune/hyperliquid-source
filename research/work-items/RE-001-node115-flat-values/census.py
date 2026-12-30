@@ -240,13 +240,13 @@ if __name__ == "__main__":
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
-    print("RE-001 #115", DIGEST, "two identical builds")
+    print("RE-001 #115", DIGEST, "two identical builds", flush=True)
     for r in results:
-        print(len(r["callers"]), "direct calls", r["masked_fde_matches"])
+        print(len(r["callers"]), "direct calls", r["masked_fde_matches"], flush=True)
         print(hex(r["start"]), r["raw_equal_bytes"], "/", r["bytes"], "raw equal,",
               len(r["relocations"]), "relocations, non-relocation differences",
-              r["non_relocation_difference_offsets"])
-        print("opcode and short-body controls passed, masked redirect detected at", r["redirected_operand"])
+              r["non_relocation_difference_offsets"], flush=True)
+        print("opcode and short-body controls passed, masked redirect detected at", r["redirected_operand"], flush=True)
 
     if args.register:
         from register_census_delta import register
