@@ -297,8 +297,7 @@ def disasm_rows(data, start, end):
     finally:
         Path(name).unlink()
     rows = []
-    pat = re.compile(r'^\s+([0-9a-f]+):\t((?:[0-9a-f]{2} )+)'
-                     r'\s*\t(.*)$')
+    pat = re.compile('^\\s+([0-9a-f]+):\\t((?:[0-9a-f]{2} )+)\\s*\\t(.*)\\Z', flags=re.ASCII)
     for line in text.splitlines():
         m = pat.match(line)
         if m:
@@ -336,7 +335,7 @@ def store_census(data, start, end, bases=None):
         if dst.startswith('%fs:'):
             base, disp = 'fs', None
         else:
-            m = re.match(r'^(.*)\(%(\w+)', dst)
+            m = re.match('^(.*)\\(%(\\w+)', dst, flags=re.ASCII)
             check(m is not None, f'unparsed store dst {dst}')
             raw_disp, base = m.group(1), m.group(2)
             if raw_disp in ('', '+'):
