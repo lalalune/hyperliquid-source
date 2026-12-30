@@ -39,7 +39,7 @@ SRC2 = [0xFF, 0xFF, 0xF0, 0x0F, 0x55, 0x55, 0x80, 0x01] * 4
 def model(s1, s2, mask):
     out = 0
     for i in range(32):
-        if mask >> i & 1 and (~s1[i] & s2[i] & 0xFF): out |= 1 << i
+        if mask >> i & 1 and not (s1[i] & s2[i] & 0xFF): out |= 1 << i
     return out
 
 class MaskedRegSrc1Above15Vptestnmb(unittest.TestCase):
