@@ -303,7 +303,7 @@ def main():
     check_census(data)
     check_records()
     model_assertions = check_model()
-    print("ALL CHECKS PASSED (model self-test: %d assertions)" % model_assertions)
+    print("ALL CHECKS PASSED (model self-test: %d assertions)" % model_assertions, flush=True)
 
 
 if __name__ == "__main__":
