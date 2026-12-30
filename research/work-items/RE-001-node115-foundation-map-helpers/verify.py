@@ -146,8 +146,8 @@ def verify(image, deps):
                          target_body_sha256=sha(target), relocations=masks, comparison=metrics))
         source_bytes.extend(body)
     require(rows, "no alloc matches")
-    print(f"{len(rows)}/{len(calls)} distinct insertion and removal targets, {len(source_bytes)} bytes")
-    print(Counter(row["parents"][0]["method"] for row in rows))
+    print(f"{len(rows)}/{len(calls)} distinct insertion and removal targets, {len(source_bytes)} bytes", flush=True)
+    print(Counter(row["parents"][0]["method"] for row in rows), flush=True)
     for start, refs in sorted(children.items()):
         _, end = image.exact_fde(start)
         target = read_at(image, start, end - start)
@@ -158,7 +158,7 @@ def verify(image, deps):
                          source_offset=len(source_bytes), source_body_sha256=sha(body),
                          target_body_sha256=sha(target), relocations=masks, comparison=metrics))
         source_bytes.extend(body)
-    print(f"{len(children)} additional second-level target bodies, {len(source_bytes)} bytes total")
+    print(f"{len(children)} additional second-level target bodies, {len(source_bytes)} bytes total", flush=True)
     # Older censuses reserve every interval listed under "records". Compare
     # every function first, then report existing witnesses separately.
     registry = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
@@ -173,7 +173,7 @@ def verify(image, deps):
             require(old["end"] == row["end"] and old["target_body_sha256"] == row["target_body_sha256"],
                     "prior target mismatch")
             rechecked.append(dict(row, prior_id=old["id"]))
-    print(f"{len(additions)} new, {len(rechecked)} checked again")
+    print(f"{len(additions)} new, {len(rechecked)} checked again", flush=True)
     return dict(target_sha256=SHA256, records=additions, rechecked=rechecked, unmatched=misses), source_bytes
 
 
@@ -192,7 +192,7 @@ def controls(image, objects, build, name, start, target, source, masks, bindings
             require(str(exc) == error, f"unexpected {key} control failure")
         else:
             raise ValueError(f"accepted redirected {key}")
-    print("Rejected mutated opcode, redirected literal and redirected Location.")
+    print("Rejected mutated opcode, redirected literal and redirected Location.", flush=True)
 
 
 def main():
