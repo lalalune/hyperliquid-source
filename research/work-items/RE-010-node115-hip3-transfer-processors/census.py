@@ -44,12 +44,12 @@ FIELDS = [
 def build(deps, recording, control=False):
     lib, = deps.glob("libtikv_jemallocator-*.rlib")
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as folder:
-        src = (HERE / "transfer.rs").read_text()
+        src = (HERE / "transfer.rs").read_text(encoding="utf-8")
         if control:
             require(src.count("name.len() < 101") == 1, "control source")
             src = src.replace("name.len() < 101", "name.len() < 100")
         cfg = ["--cfg", "recording"] if recording else []
-        Path(folder, "transfer.rs").write_text(src)
+        Path(folder, "transfer.rs").write_text(src, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", *FLAGS, *cfg, "--extern", f"tikv_jemallocator={lib}",
                         f"-Ldependency={deps}", "transfer.rs"], cwd=folder, check=True)
         objects = [p.read_bytes() for p in Path(folder).glob("transfer.transfer.*.rcgu.o")]
@@ -221,7 +221,7 @@ def main(write):
     bodies, census = HERE / "bodies.bin", HERE / "census.json"
     if write:
         bodies.write_bytes(blob)
-        census.write_text(json.dumps(doc, indent=2)+"\n")
+        census.write_text(json.dumps(doc, indent=2)+"\n", encoding="utf-8")
     require(bodies.read_bytes() == blob, "compiler body")
     require(replay_shape(json.loads(census.read_bytes())) == replay_shape(json.loads(json.dumps(doc))), "archive")
 
