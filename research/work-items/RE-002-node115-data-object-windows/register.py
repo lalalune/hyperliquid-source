@@ -302,17 +302,17 @@ def main(write):
         print('dry run: nothing written; run with --write to register and check')
         return
     if write:
-        text = (ROOT / INDEX).read_text()
+        text = (ROOT / INDEX).read_text(encoding="utf-8")
         index = json.loads(text, object_pairs_hook=bp.unique_object)
         require(json.dumps(index, indent=2) + '\n' == text, 'index layout changed; refusing to rewrite it')
         require(index['targets']['node115']['sha256'] == scan.SHA256, 'target')
         (ROOT / SOURCE).write_bytes(bytes(data))
         (ROOT / REPORT).write_bytes(report)
-        (ROOT / SHARD).write_text(json.dumps(shard, indent=1) + '\n')
+        (ROOT / SHARD).write_text(json.dumps(shard, indent=1) + '\n', encoding="utf-8")
         index['evidence_sha256'].update({SOURCE: digest(bytes(data)), REPORT: digest(report)})
         if SHARD not in index['shards']:
             index['shards'].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + '\n')
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + '\n', encoding="utf-8")
     components = json.loads((ROOT / 'research/components.json').read_bytes())['components']
     covered = isolated_check(components)
     require(len(covered) == len(rows) and all(r['raw_equal'] for r in covered), 'catalogue comparison')
@@ -344,7 +344,7 @@ def isolated_check(components):
     small = dict(schema_version=1, targets=index['targets'],
                  evidence_sha256={p: digest((ROOT / p).read_bytes()) for p in (SOURCE, REPORT)},
                  data_windows=[], shards=[SHARD])
-    (check / INDEX).write_text(json.dumps(small, indent=2) + '\n')
+    (check / INDEX).write_text(json.dumps(small, indent=2) + '\n', encoding="utf-8")
     try:
         return [r for r in bp.load_coverage(check, INDEX, components)['data_windows'] if r['evidence'] == REPORT]
     finally:
