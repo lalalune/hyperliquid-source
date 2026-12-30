@@ -91,7 +91,7 @@ def fail(msg):
     # so the failure record itself was malformed.
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
-    print("FAIL " + msg)
+    print("FAIL " + msg, flush=True)
     return False
 
 
@@ -108,12 +108,12 @@ def main():
     if len(data) != BINARY_SIZE:
         fail(f"binary size {len(data)}"); ok = False
     else:
-        print(f"PASS binary size {BINARY_SIZE}")
+        print(f"PASS binary size {BINARY_SIZE}", flush=True)
     sha = hashlib.sha256(data).hexdigest()
     if sha != BINARY_SHA:
         fail("binary sha256"); ok = False
     else:
-        print("PASS binary sha256")
+        print("PASS binary sha256", flush=True)
 
     rec = json.load(open(os.path.join(pdir, "records.json")))
     ex_by_name = {}
@@ -128,7 +128,7 @@ def main():
         if raw != sl:
             fail(f"{name}.hex bytes"); ok = False
             continue
-        print(f"PASS {name}.hex bytes {len(raw)} bytes")
+        print(f"PASS {name}.hex bytes {len(raw)} bytes", flush=True)
         e = ex_by_name[name]
         if e["range"] != [hex(start), hex(end)] or e["bytes"] != end - start:
             fail(f"{name} records range/bytes"); ok = False
@@ -144,13 +144,13 @@ def main():
         elif len(fresh) != e["strict"]:
             fail(f"{name} strict count {len(fresh)} != {e['strict']}"); ok = False
         else:
-            print(f"PASS {name} objdump + strict {len(fresh)}")
+            print(f"PASS {name} objdump + strict {len(fresh)}", flush=True)
 
     for va, want, desc in SPOTS:
         got = data[va - 0x1000:va - 0x1000 + len(want)]
         if got != want:
             fail(f"spot {desc} at {hex(va)}"); ok = False
-    print("PASS spot checks" if ok else "spot checks had failures")
+    print("PASS spot checks" if ok else "spot checks had failures", flush=True)
 
     # Single-pass raw E8/E9 census over .text.
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
@@ -166,7 +166,7 @@ def main():
         g8, g9 = found[tgt]
         if g8 != e8 or g9 != e9:
             fail(f"census {hex(tgt)} E8 {g8} E9 {g9}"); ok = False
-    print("PASS E8/E9 census")
+    print("PASS E8/E9 census", flush=True)
 
     # Tree walk via readelf -r RELATIVE map.
     rela = {}
@@ -210,7 +210,7 @@ def main():
     if got != want:
         fail(f"tree leaf set ({len(got)} vs {len(want)})"); ok = False
     else:
-        print(f"PASS tree leaves {len(got)}")
+        print(f"PASS tree leaves {len(got)}", flush=True)
 
     # Disjointness: recursive range/fde collector over this worktree,
     # excluding own dir and census/cited-only subtrees.
@@ -250,7 +250,7 @@ def main():
     if overlaps:
         fail(f"disjointness overlaps {overlaps}"); ok = False
     else:
-        print(f"PASS disjointness vs merged tree {len(ranges)} unique claimed ranges, 0 overlaps")
+        print(f"PASS disjointness vs merged tree {len(ranges)} unique claimed ranges, 0 overlaps", flush=True)
 
     # MANIFEST entries.
     man = open(os.path.join(pdir, "MANIFEST.sha256")).read().splitlines()
@@ -270,9 +270,9 @@ def main():
     if bad:
         fail(f"MANIFEST mismatches {bad}"); ok = False
     else:
-        print(f"PASS MANIFEST entries {len(listed)}")
+        print(f"PASS MANIFEST entries {len(listed)}", flush=True)
 
-    print("ALL CHECKS PASSED" if ok else "CHECKS FAILED")
+    print("ALL CHECKS PASSED" if ok else "CHECKS FAILED", flush=True)
     return 0 if ok else 1
 
 
