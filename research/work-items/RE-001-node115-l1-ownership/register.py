@@ -42,7 +42,7 @@ SHARD = f'research/byte-windows/fp-{component}.json'
 
 def main():
     registry = load_registry(ROOT)
-    check(SHARD in json.loads((ROOT / 'research/byte-windows.json').read_text())['shards'], SHARD)
+    check(SHARD in json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['shards'], SHARD)
     evidence = (PACKET / ('outcome.json' if record_index else 'comparison.json')).relative_to(ROOT).as_posix()
     excerpt = ((HERE / 'order/outcome.bin') if record_index else PACKET / 'wrapper.bin').relative_to(ROOT).as_posix()
     doc = json.loads((ROOT / evidence).read_bytes())
@@ -80,23 +80,23 @@ def main():
         base = Path(tmp)
         (base / 'research').mkdir()
         index = base / 'research/byte-windows.json'
-        index.write_text(json.dumps(dict(schema_version=1, windows=existing, evidence_sha256={})))
+        index.write_text(json.dumps(dict(schema_version=1, windows=existing, evidence_sha256={})), encoding="utf-8")
         packet = base / 'delta'
         packet.mkdir()
-        (packet / 'census.json').write_text(json.dumps(dict(records=[row])))
+        (packet / 'census.json').write_text(json.dumps(dict(records=[row])), encoding="utf-8")
         (packet / 'bodies.bin').write_bytes(source)
         (packet / 'census.py').write_text(
             f"WINDOW_PREFIX = {ID!r}\n"
             "def build_delta(records, bodies_sha, census_sha):\n"
-            "    return dict(windows=records, evidence_sha256={})\n")
+            "    return dict(windows=records, evidence_sha256={})\n", encoding="utf-8")
         census.ROOT = base
         census.register(packet)
         result = json.loads(index.read_bytes())
         check(result['windows'] == existing + [row], 'unexpected delta')
         del result['evidence_sha256']
-        pretty = (ROOT / SHARD).read_text().startswith('{\n')
+        pretty = (ROOT / SHARD).read_text(encoding="utf-8").startswith('{\n')
         style = {'indent': 2} if pretty else {'separators': (',', ':')}
-        (ROOT / SHARD).write_text(json.dumps(result, **style) + '\n')
+        (ROOT / SHARD).write_text(json.dumps(result, **style) + '\n', encoding="utf-8")
     pins = registry['evidence_sha256']
     pins.update(extra)
     pins.update({path: sha((ROOT / path).read_bytes()) for path in (excerpt, evidence)})
