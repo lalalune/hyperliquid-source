@@ -10,7 +10,7 @@ IP = HERE.parents[2] / 'src/net-utils/src/ip_semaphore'
 
 
 def build(messages, directory, control):
-    rows = [json.loads(line) for line in messages.read_text().splitlines()]
+    rows = [json.loads(line) for line in messages.read_text(encoding="utf-8").splitlines()]
     args = ['rustc', '+1.95.0', '--edition=2024', '-Copt-level=3', '-Coverflow-checks=yes']
     deps = set()
     for key in ('node115_base', 'chrono', 'tikv_jemallocator', 'parking_lot',
@@ -29,15 +29,15 @@ def build(messages, directory, control):
                          '-o', str(lib)], check=True)
     # As in the factory comparison, only the module boundary changes. Keep
     # the source lines intact for the registration and acquisition Locations.
-    source = IP.with_suffix('.rs').read_text()
+    source = IP.with_suffix('.rs').read_text(encoding="utf-8")
     if control:
         start = source.index('            profile: match')
         end = source.index('        }\n    }', start)
-        source = source[:start] + (HERE/'observer-first.txt').read_text() + source[end:]
+        source = source[:start] + (HERE/'observer-first.txt').read_text(encoding="utf-8") + source[end:]
     declaration = '#[path = "ip_semaphore/observer.rs"]\nmod observer;'
     if source.count(declaration) != 1:
         raise ValueError('observer declaration')
-    (directory/'ip_semaphore.rs').write_text(source.replace(declaration, 'extern crate observer;\n'))
+    (directory/'ip_semaphore.rs').write_text(source.replace(declaration, 'extern crate observer;\n'), encoding="utf-8")
     (directory/'ip_semaphore').mkdir()
     shutil.copyfile(IP/'profile.rs', directory/'ip_semaphore/profile.rs')
     shutil.copyfile(HERE/'main.rs', directory/'main.rs')
