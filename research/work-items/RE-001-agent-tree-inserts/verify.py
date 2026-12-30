@@ -277,23 +277,23 @@ def main():
                      for name in ("first", "second")]
     require(first == second, "build drift")
     doc, bodies = first
-    print("node #115", SHA)
+    print("node #115", SHA, flush=True)
     if args.growth:
         doc["reserve_exact"] = exact_control(args.directory / "exact/release/pending_prune")
-        print("reserve_exact control, linked grow_one 48 / 100 bytes, extent mismatch")
-    print("two maintenance builds, .text", doc["text_sha256"])
-    print("target VA / linked VA / bytes / raw equal / equal outside fields / fields / rejected")
+        print("reserve_exact control, linked grow_one 48 / 100 bytes, extent mismatch", flush=True)
+    print("two maintenance builds, .text", doc["text_sha256"], flush=True)
+    print("target VA / linked VA / bytes / raw equal / equal outside fields / fields / rejected", flush=True)
     totals = [0] * 5
     for r in doc["functions"]:
         metrics = r["comparison"]
         stats = [metrics["bytes"], metrics["raw_equal_bytes"], metrics["equal_non_relocation_bytes"],
                  len(r["fields"]), r["rejected"]]
-        print(hex(r["start"]), hex(r["linked"]), *stats)
+        print(hex(r["start"]), hex(r["linked"]), *stats, flush=True)
         totals = [v + w for v, w in zip(totals, stats)]
-    print("total", *totals)
-    print("recursive insertion VA / leaf allocation / internal allocation")
+    print("total", *totals, flush=True)
+    print("recursive insertion VA / leaf allocation / internal allocation", flush=True)
     for va, sizes in ALLOCATIONS.items():
-        print(hex(va), *sizes)
+        print(hex(va), *sizes, flush=True)
     for name, data in (("bodies.bin", bodies), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
         if args.growth:
             name = "growth-" + name
