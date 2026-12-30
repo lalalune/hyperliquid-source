@@ -130,13 +130,13 @@ if __name__ == "__main__":
     require(CORE in w["label"] and w["end"] == t.fde[DISPLAY] == DISPLAY+len(helper)
             and helper == t.read(DISPLAY, len(helper)) and sha(helper) == src["body_sha256"], "helper")
     doc = dict(target_sha256=SHA, records=[record], helper_sha256=sha(helper))
-    print("node115", SHA, "two builds identical")
+    print("node115", SHA, "two builds identical", flush=True)
     for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
-        print(name, sha(data))
-    print(hex(ENTRY), body.hex(), record["target_hex"], record["comparison"])
-    print("callee", hex(DISPLAY), len(helper), "raw equal")
+        print(name, sha(data), flush=True)
+    print(hex(ENTRY), body.hex(), record["target_hex"], record["comparison"], flush=True)
+    print("callee", hex(DISPLAY), len(helper), "raw equal", flush=True)
     for r in record["callers"]:
-        print(hex(r["start"]), hex(r["site"]), r["load"])
+        print(hex(r["start"]), hex(r["site"]), r["load"], flush=True)
