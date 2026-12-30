@@ -12,6 +12,8 @@ class SharedSourceRuleHCensus(unittest.TestCase):
         cls.doc = json.loads((PKT / "census.json").read_text())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-shared-source-rule-h-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'breakdown.py', 'census.json', 'census.py', 'offline.log', 'run.sh', 'spot.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             h, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / name.strip()).read_bytes()).hexdigest(), h, name)
