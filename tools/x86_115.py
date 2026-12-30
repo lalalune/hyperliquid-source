@@ -459,6 +459,27 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_map == 3 and evex_pp == 1 and not evex_ll
+                and not evex_v and evex_op in (0x66, 0x67)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            name = {(0x66, 0): "vfpclassps", (0x66, 1): "vfpclasspd",
+                    (0x67, 0): "vfpclassss",
+                    (0x67, 1): "vfpclasssd"}[(evex_op, evex_w)]
+            imm8 = immediate(1) & 0xFF
+            return finish(name, ("x", reg), rm, 16, cc=imm8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1543,42 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("vfpclassps", "vfpclasspd", "vfpclassss", "vfpclasssd"):
+            if not hasattr(self, "kmask"):
+                self.kmask = [0] * 8
+            double = op in ("vfpclasspd", "vfpclasssd")
+            size = 8 if double else 4
+            count = 1 if op in ("vfpclassss", "vfpclasssd") else 16 // size
+            source = self.vector(row.b)
+            mask = 0
+            for lane in range(count):
+                raw = (source >> (8 * size * lane)) & MASK[size]
+                sign = raw >> (8 * size - 1)
+                if double:
+                    exponent = (raw >> 52) & 0x7FF
+                    fraction = raw & ((1 << 52) - 1)
+                    quiet = (raw >> 51) & 1
+                    exponent_max = 0x7FF
+                else:
+                    exponent = (raw >> 23) & 0xFF
+                    fraction = raw & ((1 << 23) - 1)
+                    quiet = (raw >> 22) & 1
+                    exponent_max = 0xFF
+                classes = 0
+                if exponent == exponent_max and fraction:
+                    classes |= 1 << (0 if quiet else 7)
+                elif exponent == exponent_max:
+                    classes |= 1 << (4 if sign else 3)
+                elif exponent == 0 and not fraction:
+                    classes |= 1 << (2 if sign else 1)
+                else:
+                    if exponent == 0:
+                        classes |= 1 << 5
+                    if sign:
+                        classes |= 1 << 6
+                if classes & row.cc:
+                    mask |= 1 << lane
+            self.kmask[row.a[1] & 7] = mask
         else:
             self.step_vector(row, op)
         return row.next
