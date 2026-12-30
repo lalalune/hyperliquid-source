@@ -26,7 +26,7 @@ def h(b):
 
 
 def rows():
-    record, = json.loads((HERE / 'records.json').read_text())['records']
+    record, = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records']
     placed, table = (HERE / 'placed.bin').read_bytes(), (HERE / 'table.bin').read_bytes()
     # Nothing is registered, or accepted as registered, that compare.py does not accept.
     node = compare.Node()
@@ -51,7 +51,7 @@ def rows():
 
 
 def load(path):
-    return json.loads((ROOT / path).read_text())
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
 def span(row):
@@ -76,15 +76,15 @@ def apply():
         if shard not in index['shards']:
             index['shards'].append(shard)
         document = dict(schema_version=1, windows=new) if key == 'windows' else dict(schema_version=1, windows=[], data_windows=new)
-        (ROOT / shard).write_text(json.dumps(document, separators=(',', ':')) + '\n')
+        (ROOT / shard).write_text(json.dumps(document, separators=(',', ':')) + '\n', encoding="utf-8")
         text = json.dumps(index, separators=(',', ':'), ensure_ascii=False) if key == 'windows' else json.dumps(index, indent=2, separators=(',', ': '))
-        (ROOT / INDEX[key]).write_text(text + '\n')
+        (ROOT / INDEX[key]).write_text(text + '\n', encoding="utf-8")
     print('registered')
 
 
 def bound():
     """Every function and data destination lies in a registered window, a function at its start; imports are named by the loader."""
-    record, = json.loads((HERE / 'records.json').read_text())['records']
+    record, = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records']
     windows = {key: [span(row) for path in [None, *load(INDEX[key])['shards']]
                      for row in load(path or INDEX[key]).get(key) or [] if row.get('target') == 'node115'] for key in INDEX}
     starts, count = {a for a, _ in windows['windows']}, 0
