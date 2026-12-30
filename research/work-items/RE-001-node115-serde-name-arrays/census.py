@@ -140,7 +140,7 @@ def render(sites, arrays):
 
 
 def load():
-    sites, arrays = ((HERE / f).read_text().splitlines() for f in ('sites.tsv', 'arrays.tsv'))
+    sites, arrays = ((HERE / f).read_text(encoding="utf-8").splitlines() for f in ('sites.tsv', 'arrays.tsv'))
     own_require(sites[0] == SITES and arrays[0] == ARRAYS, 'header')
     return ([tuple(int(x, 0) for x in line.split('\t')) for line in sites[1:]],
             [(int(a, 0), int(n), int(u), x.split(',')) for a, n, u, x in (r.split('\t') for r in arrays[1:])])
@@ -160,8 +160,8 @@ def main():
         texts = render(sites, summarize(image, sites))
         for name, text in zip(('sites.tsv', 'arrays.tsv'), texts):
             if args.write:
-                (HERE / name).write_text(text)
-            own_require((HERE / name).read_text() == text, f'{name} differs from the scan')
+                (HERE / name).write_text(text, encoding="utf-8")
+            own_require((HERE / name).read_text(encoding="utf-8") == text, f'{name} differs from the scan')
     totals = check(image, dict(fdes), *load())
     print('functions {}, sites {}, arrays {}, distinct lists {}'.format(*totals))
 
