@@ -802,6 +802,15 @@ LIMITS = (
     'no field types are guessed.')
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def read(va, data, size=None):
     if type(va) is not int or type(data) is not bytes or (size is not None and (type(size) is not int or size <= 0)):
         raise ValueError('read requires exact int va, exact bytes data and positive exact int size')
@@ -1322,7 +1331,7 @@ def main():
         generate(data)
         return
     records = analyze(data)
-    expected = json.loads((OUT / 'records.json').read_text())
+    expected = json.loads((OUT / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     check(records == expected, 'records.json is stale')
     for role in EXPORTED:
         check((OUT / f'{role}.objdump.txt').read_text() ==
