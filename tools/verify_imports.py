@@ -188,12 +188,12 @@ def verify(root):
             git(root, repo['path'], *options, 'read-tree', '--no-sparse-checkout', 'HEAD', env=env)
             if git(root, repo['path'], *options, 'status', '--porcelain', '--untracked-files=all', env=env):
                 raise ValueError(f"Modified source reference: {repo['path']}")
-    print(f"Verified {len(manifest['files'])} imported files and all pinned source repositories.")
+    print(f"Verified {len(manifest['files'])} imported files and all pinned source repositories.", flush=True)
 
 
 if __name__ == '__main__':
     try:
         verify(Path(__file__).resolve().parents[1])
     except (ValueError, OSError) as error:
-        print(f'verify_imports: {error}', file=sys.stderr)
+        print(f'verify_imports: {error}', file=sys.stderr, flush=True)
         sys.exit(1)
