@@ -27,6 +27,8 @@ class BridgeRelocations(unittest.TestCase):
         cls.previous = json.loads((PACKET / "previous.json").read_text())["windows"]
 
     def test_manifests(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3917-bridge-relocations-final/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'comparison.json', 'contradicted.json', 'offline.log', 'packet.json', 'placed.bin', 'previous.json', 'rebuild.py', 'witnesses.json'])
         for packet in (PACKET,):
             lines = [line.split("  ") for line in (packet / "MANIFEST.sha256").read_text().splitlines()]
             for digest, name in lines:
