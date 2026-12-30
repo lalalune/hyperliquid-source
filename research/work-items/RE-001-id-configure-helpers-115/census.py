@@ -69,7 +69,7 @@ def main() -> int:
             rows.append(f"{target:#x}\t{target:#x}\t{site:#x}\t{role}")
     for site in sorted(MAP_CLEAR_SITES):
         rows.append(f"0x5d5b300\t0x5d5b300\t{site:#x}\tunordered_map clear ({MAP_CLEAR_SITES[site]})")
-    (OUT / "callers.tsv").write_text("\n".join(rows) + "\n")
+    (OUT / "callers.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     # Slot 9 (offset 0x48) in both Configurable vtables.
     relocs: dict[int, int] = {}
@@ -82,12 +82,12 @@ def main() -> int:
     for vt in (0x64D39B8, 0x64CDAD0):
         tgt = relocs.get(vt + 0x48)
         rows.append(f"{vt:#x}\t9\t0x48\t{tgt if tgt is None else hex(tgt)}\t{'BBT Configurable vtable' if vt == 0x64D39B8 else 'second Configurable vtable'}; slot 9 = 0x609d0e0 (shared)")
-    (OUT / "slot9-vtables.tsv").write_text("\n".join(rows) + "\n")
+    (OUT / "slot9-vtables.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     # Binary-wide count of map-clear callers (not enumerated in callers.tsv).
     n_clear = len(call_sites(data, 0x5D5B300))
     (OUT / "map-clear-count.txt").write_text(
-        f"0x5d5b300 direct call sites binary-wide: {n_clear}\n")
+        f"0x5d5b300 direct call sites binary-wide: {n_clear}\n", encoding="utf-8")
     print("callers.tsv:", sum(1 for _ in open(OUT / 'callers.tsv')) - 1, "sites")
     print("slot9-vtables.tsv: 2 slots")
     print("map-clear binary-wide:", n_clear, "sites")
