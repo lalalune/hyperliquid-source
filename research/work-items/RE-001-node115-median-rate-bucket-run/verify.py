@@ -164,7 +164,7 @@ def evaluate(node, bodies):
                          relocations=[dict(r, destination=p[3]) for r, p in zip(relocations, plan)]))
         print("%#x %s: %d/%d outside %d relocations, %d/%d raw equal" % (
             start, name, result["equal_non_relocation_bytes"], result["non_relocation_bytes"],
-            len(relocations), result["raw_equal_bytes"], result["bytes"]))
+            len(relocations), result["raw_equal_bytes"], result["bytes"]), flush=True)
     return rows
 
 
@@ -182,7 +182,7 @@ def byte_controls(node, rows, codes):
             changed[at] ^= 0x01
             if not compare(bytes(changed), target, row["relocations"])["relocation_qualified"]:
                 rejected += 1
-    print("byte controls rejected: %d/%d" % (rejected, total))
+    print("byte controls rejected: %d/%d" % (rejected, total), flush=True)
     require(rejected == total, "byte controls")
 
 
@@ -223,7 +223,7 @@ def main():
     if args.static:
         evaluate(node, bodies)
     byte_controls(node, saved, codes)
-    print("ok")
+    print("ok", flush=True)
 
 
 if __name__ == "__main__":
