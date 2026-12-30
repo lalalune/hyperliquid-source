@@ -16,6 +16,24 @@ import struct
 import subprocess
 import sys
 
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = DEFAULT_ROOT
 PACKET = os.path.join(ROOT, "research", "work-items", "RE-001-node115-lu-leaf-write-class")
@@ -128,7 +146,7 @@ def main():
     for e in exhibits:
         name = e["name"]
         a, b = int(e["range"][0], 16), int(e["range"][1], 16)
-        raw = open(os.path.join(PACKET, name + ".hex"), "rb").read()
+        raw = _strict_read_and_close(open(os.path.join(PACKET, name + ".hex"), "rb"), 'read')
         check(f"{name} bytes", raw == data[a - 0x1000: a - 0x1000 + (b - a)] and len(raw) == b - a,
               f"len {len(raw)} want {b - a}")
         sc = strict_count(os.path.join(PACKET, name + ".objdump.txt"))
@@ -137,7 +155,7 @@ def main():
         out = subprocess.run(["objdump", "-d", f"--start-address={hex(a)}",
                               f"--stop-address={hex(b)}", BIN],
                              capture_output=True, text=True).stdout
-        saved = open(os.path.join(PACKET, name + ".objdump.txt")).read()
+        saved = _strict_read_and_close(open(os.path.join(PACKET, name + ".objdump.txt")), 'read')
         check(f"{name} objdump regeneration", strip_header(out) == strip_header(saved))
         total_b += b - a
         total_s += e["strict"]
@@ -243,7 +261,7 @@ def main():
     print(f"INFO claimed ranges scanned: {len(uniq)}")
 
     # MANIFEST entries (sha256 of every listed file, MANIFEST itself excluded)
-    man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
+    man = _strict_read_and_close(open(os.path.join(PACKET, "MANIFEST.sha256")), 'read').splitlines()
     n_entries = 0
     for line in man:
         line = line.strip()
