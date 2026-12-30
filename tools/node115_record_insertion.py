@@ -607,9 +607,9 @@ def main():
     try:
         records = generate(args.binary, args.out)
     except (ValueError, OSError) as error:
-        print(f'record-insertion: {error}', file=sys.stderr)
+        print(f'record-insertion: {error}', file=sys.stderr, flush=True)
         return 1
-    print(json.dumps(records['metrics'], sort_keys=True))
+    print(json.dumps(records['metrics'], sort_keys=True), flush=True)
     return 0
 
 
