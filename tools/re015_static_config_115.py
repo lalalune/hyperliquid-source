@@ -12,6 +12,27 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -770,11 +791,11 @@ def compare_94(data, names):
         'historical_table_va':hex(0x5668288),'historical_marker_va':hex(marker_va),
         'historical_count':len(old),'target_count':len(new),
         'shared_names':len(set(old)&set(new)),
-        'shifted_shared_names':sum(old.index(name)!=i for i,name in enumerate(new) if name in old),
+        'shifted_shared_names':sum(_search_strict(old, 'index', name)!=i for i,name in enumerate(new) if name in old),
         'added':[{'index':i,'name':name} for i,name in enumerate(new) if name not in old],
         'removed':[{'index':i,'name':name} for i,name in enumerate(old) if name not in new],
         'historical_default':{'site_va':hex(0x164fc56),'bytes':default_raw.hex(),'index':default,'name':old[default]},
-        'target_default':{'index':new.index(old[default]),'name':old[default]},
+        'target_default':{'index':_search_strict(new, 'index', old[default]),'name':old[default]},
         'historical_templates':historical_templates,
     }
 
