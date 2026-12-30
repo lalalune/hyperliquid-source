@@ -125,7 +125,7 @@ def _exact_equal(recorded, derived):
     if isinstance(derived, list):
         return (len(recorded) == len(derived) and all(
             _exact_equal(left, right)
-            for left, right in zip(recorded, derived)))
+            for left, right in zip(recorded, derived, strict=True)))
     return recorded == derived
 
 
