@@ -86,7 +86,7 @@ LINE_RE = re.compile(r"^\s*([0-9a-f]+):\t([0-9a-f ]+)\t")
 
 
 def fail(msg):
-    print("FAIL: " + msg)
+    print("FAIL: " + msg, flush=True)
     sys.exit(1)
 
 
@@ -126,7 +126,7 @@ def main():
         fail("provenance digest mismatch: %r" % digest)
     if hashlib.sha256(data).hexdigest() != TARGET_SHA256:
         fail("binary digest mismatch")
-    print("digest OK")
+    print("digest OK", flush=True)
 
     # 2. Manifest (recursive: every file under the packet).
     manifest = {}
@@ -146,7 +146,7 @@ def main():
         actual = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
         if actual != digest_hex:
             fail("manifest hash mismatch for %s" % name)
-    print("manifest OK (%d files)" % len(manifest))
+    print("manifest OK (%d files)" % len(manifest), flush=True)
 
     # 3 + 4. Excerpt regeneration and raw bytes.
     all_lines = []  # (address, bytes, text) for the random gate spots
@@ -169,7 +169,7 @@ def main():
                 fail("excerpt %s line %#x bytes mismatch" % (name, addr))
             all_lines.append((addr, raw, line))
     print("excerpts OK (%d windows, %d instruction lines byte-checked)"
-          % (len(WINDOWS), len(all_lines)))
+          % (len(WINDOWS), len(all_lines)), flush=True)
 
     # 5. Fixed spots + three seeded random gate spots.
     by_addr = {addr: line for addr, _raw, line in all_lines}
@@ -184,7 +184,7 @@ def main():
             fail("random gate spot %#x bytes mismatch" % addr)
     print("spots OK (%d fixed + 3 random: %s)"
           % (len(SPOTS),
-             ", ".join("%#x" % addr for addr, _r, _l in chosen)))
+             ", ".join("%#x" % addr for addr, _r, _l in chosen)), flush=True)
 
     # 6. Frames.
     frames_text = subprocess.run(
@@ -193,7 +193,7 @@ def main():
     for line in (PACKET / "frames.txt").read_text().splitlines():
         if line.strip() and line.strip() not in frames_text:
             fail("frames.txt line missing from fresh readelf: %s" % line)
-    print("frames OK")
+    print("frames OK", flush=True)
 
     # 7. Relocations.
     reloc_text = subprocess.run(
@@ -202,7 +202,7 @@ def main():
     for line in (PACKET / "relocations.txt").read_text().splitlines():
         if line.strip() and line.strip() not in reloc_text:
             fail("relocations.txt line missing from fresh readelf: %s" % line)
-    print("relocations OK")
+    print("relocations OK", flush=True)
 
     # 8. Literals (prefix match at the recorded address).
     for literal in records["literals"]:
@@ -211,7 +211,7 @@ def main():
         off = va_to_off(segments, addr)
         if data[off:off + len(want)] != want:
             fail("literal at %s mismatch" % literal["address"])
-    print("literals OK (%d)" % len(records["literals"]))
+    print("literals OK (%d)" % len(records["literals"]), flush=True)
 
     # 9. Census reproduction.
     before = (PACKET / "callers.tsv").read_bytes()
@@ -242,7 +242,7 @@ def main():
             if got[kind] != want:
                 fail("census %s %s: got %d, want %d"
                      % (name, kind, got[kind], want))
-    print("census OK (%d rows)" % data_rows)
+    print("census OK (%d rows)" % data_rows, flush=True)
 
     # 10. GOT rows re-derived from relocations.txt.
     # Each vtables.tsv row is (slot, target, kind): for a GLOB_DAT
@@ -308,7 +308,7 @@ def main():
     for label, got, want in checks:
         if got != want:
             fail("model %s: got %#x, want %#x" % (label, got, want))
-    print("vtables OK (%d rows) + model constants OK" % vtable_rows)
+    print("vtables OK (%d rows) + model constants OK" % vtable_rows, flush=True)
 
     # 11. Model tests.
     result = subprocess.run(
@@ -317,9 +317,9 @@ def main():
         capture_output=True, text=True, cwd=ROOT)
     if result.returncode != 0:
         fail("model tests failed:\n" + result.stdout + result.stderr)
-    print("model tests OK: " + result.stdout.strip().splitlines()[-1])
+    print("model tests OK: " + result.stdout.strip().splitlines()[-1], flush=True)
 
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
