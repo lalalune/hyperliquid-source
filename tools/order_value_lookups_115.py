@@ -252,9 +252,9 @@ class Machine(cpu.Machine):
         if left is None or right is None:
             fail("vector operation on an unknown value")
         if op == 0x74:
-            self.xmm[reg] = bytes(0xff if a == b else 0 for a, b in zip(left, right))
+            self.xmm[reg] = bytes(0xff if a == b else 0 for a, b in zip(left, right, strict=True))
         else:
-            self.xmm[reg] = bytes(a & b for a, b in zip(left, right))
+            self.xmm[reg] = bytes(a & b for a, b in zip(left, right, strict=True))
 
 
 def new_machine(image, hooks):
