@@ -2485,7 +2485,7 @@ def main(argv=None):
     files = render(analyse(load_image(), full=not options.quick))
     write_outputs(options.out, files)
     for name in sorted(files):
-        print(name, hashlib.sha256(files[name].encode()).hexdigest())
+        print(name, hashlib.sha256(files[name].encode()).hexdigest(), flush=True)
     return 0
 
 
