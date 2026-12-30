@@ -1659,7 +1659,7 @@ def main():
     check((OUT / 'frames.txt').read_text() ==
           ''.join(frame_lines(data)), 'frames.txt is stale')
     print(json.dumps({'packet': WORK_ITEM, 'matches': True},
-                     sort_keys=True))
+                     sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
