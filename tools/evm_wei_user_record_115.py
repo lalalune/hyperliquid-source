@@ -2105,10 +2105,10 @@ def main(argv=None):
     try:
         s = generate(a.out, a.scale)
     except ToolError as e:
-        print(f"error: {e}", file=sys.stderr)
+        print(f"error: {e}", file=sys.stderr, flush=True)
         return 1
     print(f"{s['cases']} cases, {s['mismatches']} mismatches, {s['controls_detected']}/{s['controls']} controls, "
-          f"{s['body_instructions_reached']}/{s['body_instructions']} body instructions")
+          f"{s['body_instructions_reached']}/{s['body_instructions']} body instructions", flush=True)
     return 0
 
 
