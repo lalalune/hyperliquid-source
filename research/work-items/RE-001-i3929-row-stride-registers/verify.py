@@ -169,11 +169,11 @@ for s,expected,callers in rows:
     check(dec[123 if wide else 121].op_str==dec[293].op_str=="r13","slow call")
     wrong,=[v for k,v in funcs.items() if k!=name]
     check(len(compare(wrong[0],data(s),wrong[1])["non_relocation_difference_offsets"])>11,"cross-layout")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
