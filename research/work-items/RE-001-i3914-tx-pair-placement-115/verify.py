@@ -139,4 +139,4 @@ def calculate(image):
 if __name__ == "__main__":
     linked, record = calculate(uc.load_target())
     check(linked == (HERE / "linked.bin").read_bytes() and record == read(HERE / "records.json"), "replay")
-    print("Transaction pair: 23 predicted fields, 875 -> 965 / 965 raw equal")
+    print("Transaction pair: 23 predicted fields, 875 -> 965 / 965 raw equal", flush=True)
