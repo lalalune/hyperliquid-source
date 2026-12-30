@@ -1115,7 +1115,7 @@ def main():
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args()
     measure = generate(args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True), flush=True)
     return 0 if measure["mismatches"] == 0 and measure["negative_controls"] == measure["negative_detected"] else 1
 
 
