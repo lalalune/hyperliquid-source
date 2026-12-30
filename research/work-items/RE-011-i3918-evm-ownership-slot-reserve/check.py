@@ -183,10 +183,10 @@ out={'target_sha256':DIGEST,'capstone':cs.__version__,
      'limits':'Static transfer slices only; allocator, probe completeness, runtime seeds and whole-node identity unproved.'}
 encoded=json.dumps(out,indent=2,sort_keys=True)+'\n'
 if '--record' in sys.argv:
-    (HERE/'observations.json').write_text(encoded)
+    (HERE/'observations.json').write_text(encoded, encoding="utf-8")
     ranges=MOVES+[(0x3ee1c36,0x3ee1c8b,'publish-release')]
     (HERE/'selected-disassembly.txt').write_text('\n'.join(
         f'{i.address:08x} {i.bytes.hex():32s} {i.mnemonic} {i.op_str}'
-        for a,b,_ in ranges for i in md.disasm(read(a,b-a),a))+'\n')
-else: assert (HERE/'observations.json').read_text()==encoded, 'retained observations drift'
+        for a,b,_ in ranges for i in md.disasm(read(a,b-a),a))+'\n', encoding="utf-8")
+else: assert (HERE/'observations.json').read_text(encoding="utf-8")==encoded, 'retained observations drift'
 print(f'PASS: FDE {START:#x}..{END:#x}; {len(ins)} instructions; 3 transfers / 416 byte labels; {controls} rejected displacement controls; 8 layout boundaries')
