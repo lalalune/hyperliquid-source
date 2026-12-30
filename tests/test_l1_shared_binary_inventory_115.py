@@ -45,6 +45,8 @@ class L1SharedBinaryInventory115Test(unittest.TestCase):
             digest, rel = line.split(None, 1)
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-l1-shared-binary-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodykeys.py', 'calls.tsv', 'checks.py', 'data.tsv', 'decisions.tsv', 'differences.tsv', 'features.py', 'inventory.tsv', 'l1_shared_inventory.py', 'l1_shared_moves.py', 'measure.json', 'measure.py', 'moved.tsv', 'moves.tsv', 'offline.log', 'on-hold.tsv', 'open.tsv', 'operands.tsv', 'peer-yes.tsv', 'registered-near.tsv', 'scan.py', 'shapes.py', 'spec.py', 'summary.json', 'undecided.tsv', 'unwind.tsv'])
         self.assertEqual(listed, {p.name for p in PKT.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
 
     def test_totals_and_tables_follow_from_the_inventory(self) -> None:
