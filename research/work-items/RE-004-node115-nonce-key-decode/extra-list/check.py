@@ -19,7 +19,7 @@ ranges=[(0x1e30adf,0x1e30b54),(0x2679b60,0x2679c34),(0x1f535bd,0x1f535ef),
         (0x1f538b1,0x1f538c6),(0x1f53a03,0x1f53a51),(0x1f53b21,0x1f53bb1),
         (0x1f53c08,0x1f53c70),(0x1f53cce,0x1f53d2b),(0x1f53dab,0x1f53dd8),
         (0x1e41b9c,0x1e41c32),(0x242576b,0x2425787)]
-for line in Path('work/extra-list-fdes').read_text().splitlines():
+for line in Path('work/extra-list-fdes').read_text(encoding="utf-8").splitlines():
     a,b=[int(x,16) for x in line.split('pc=')[1].split('..')]
     raw=elf[a-4096:b-4096]
     print(line,b-a,sha(raw))
