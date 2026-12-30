@@ -75,7 +75,7 @@ def verify(builds=None):
         require(pc in sites and data[off] == 0xE8 and dest in node.fdes and
                 pc + 5 + struct.unpack_from("<i", data, off + 1)[0] == dest, f"edge {pc:#x}")
     print("checked direct edges", len(EDGES), "loader calls", [hex(a+b) for a, b, c in EDGES if c == START])
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     row, = doc["records"]
     raw = (HERE / "bodies.bin").read_bytes()
     require(doc["target_sha256"] == SHA and (row["start"], row["end"]) == (START, END)
@@ -100,8 +100,8 @@ def verify(builds=None):
         require(len(other) == 2249 and control["lsda"] != frame["lsda"], "partition control")
         print("two builds agree, control bytes", len(other), "control LSDA differs")
         if not saved.exists():
-            saved.write_text(json.dumps(first[1], indent=1) + "\n")
-    require(json.loads(saved.read_text()) == frame, "compiler frame")
+            saved.write_text(json.dumps(first[1], indent=1) + "\n", encoding="utf-8")
+    require(json.loads(saved.read_text(encoding="utf-8")) == frame, "compiler frame")
     print("CFA bytes", len(frame["cfa"]) // 2, "LSDA bytes", len(frame["lsda"]) // 2,
           "call sites", len(frame["sites"]))
 
