@@ -384,7 +384,7 @@ def check_records():
     records = json.loads((PACKET / "records.json").read_text())
     if records["exceptions"] != exception_record():
         fail("duration exception map")
-    print("duration LSDA 0x3e3eac: 10 ranges, 14 calls")
+    print("duration LSDA 0x3e3eac: 10 ranges, 14 calls", flush=True)
     if records["task"] != "RE-001":
         fail("records task mismatch")
     if records["artifact_sha256"] != DIGEST:
@@ -441,7 +441,7 @@ def main():
     check_census()
     check_records()
     check_model_tests()
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
