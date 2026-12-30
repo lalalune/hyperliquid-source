@@ -159,11 +159,11 @@ for s,expected,callers in rows:
     check(dec[13].op_str=="r14d, r14d" and dec[23].op_str=="r14, qword ptr [rsp]" and dec[27].mnemonic=="jno" and dec[27].op_str==hex(s+62),"overflow condition")
     check([dec[i].operands[j].mem.disp for i,j in [(39,1),(44,1),(49,0),(53,0),(57,0)]]==[8,24,24,8,0],"payload and tag")
     check(dec[60].op_str==hex(s+73) and dec[62].op_str=="rsi, rsp" and dec[65].op_str=="rdi, rbx","second call or join")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
