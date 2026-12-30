@@ -128,8 +128,8 @@ def main():
         else: raise AssertionError("mutation accepted: "+name)
     out["rejected_mutations"]=controls
     rendered=json.dumps(out,indent=2,sort_keys=True)+"\n"
-    if "--write" in sys.argv: (PACKET/"observations.json").write_text(rendered)
-    else: assert (PACKET/"observations.json").read_text()==rendered
+    if "--write" in sys.argv: (PACKET/"observations.json").write_text(rendered, encoding="utf-8")
+    else: assert (PACKET/"observations.json").read_text(encoding="utf-8")==rendered
     print("Python",platform.python_version(),"Capstone",capstone.__version__)
     print("PASS: 2 FDEs; 2 direct caller edges; 7 named tags;",out["algebraic_cases"],"algebraic boundary cases;",len(controls),"rejected corruptions; no target execution")
 if __name__=="__main__": main()
