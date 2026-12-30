@@ -27,6 +27,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -657,7 +679,7 @@ def generate(out):
             inp += f",p1={c['p1']:#x}"
         lg = "|".join(e[0] for e in want[5]) if len(want) > 5 else "-"
         lines.append(f"{i}\t{c['func']:#x}\t{c['kind']}\t{inp}\t{oc}\t{(got[1] if len(got) > 1 else 0):#x}\t{lg}\t{digest(got)}\t{'yes' if ok else 'NO'}")
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases.tsv").write_text(_join_lines_strict(lines) + "\n")
     (out / "outcome-classes.tsv").write_text("class\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     seen = m.seen
     rows = ["function\taddress\tlength\tbytes\topcode\texecuted"]
@@ -667,7 +689,7 @@ def generate(out):
         covered[f"{f:#x}"] = [hit, len(insns)]
         for va, fm in insns:
             rows.append(f"{f:#x}\t{va:#x}\t{fm['len']}\t{fm['bytes'].hex()}\t{fm['op']:#x}\t{int(va in seen)}")
-    (out / "decoded-instructions.tsv").write_text("\n".join(rows) + "\n")
+    (out / "decoded-instructions.tsv").write_text(_join_lines_strict(rows) + "\n")
     ctl, dead = controls(image, decoded, sample)
     (out / "negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
