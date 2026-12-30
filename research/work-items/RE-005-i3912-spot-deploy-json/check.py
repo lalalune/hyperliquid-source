@@ -24,9 +24,9 @@ def build(out, compact):
         M.prepare(tree, False)
         if compact:
             path = tree / M.HARNESS / 'src/main.rs'
-            src = path.read_text()
+            src = path.read_text(encoding="utf-8")
             require(src.count('serde_json::to_vec_pretty(a)') == 1, 'harness')
-            path.write_text(src.replace('serde_json::to_vec_pretty(a)', 'serde_json::to_vec(a)'))
+            path.write_text(src.replace('serde_json::to_vec_pretty(a)', 'serde_json::to_vec(a)'), encoding="utf-8")
         M.compile_objects(tree, out)
 
 
@@ -125,7 +125,7 @@ def main():
     parser.add_argument('--register', action='store_true')
     args = parser.parse_args()
     image = R.Image(R.NODE.read_bytes())
-    doc = json.loads((HERE / 'comparison.json').read_text())
+    doc = json.loads((HERE / 'comparison.json').read_text(encoding="utf-8"))
     data = (HERE / 'bodies.bin').read_bytes()
     if args.build:
         dirs = [args.build / 'compact', args.build / 'pretty']
@@ -139,7 +139,7 @@ def main():
         R.REL = HERE.relative_to(ROOT).as_posix()
         rows = [dict(r, symbol=r['instance']) for r in doc['records']]
         require(R.register(image, rows) == (2, 13458), 'window count')
-        pins = json.loads((ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
+        pins = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['evidence_sha256']
         for f in ('bodies.bin', 'comparison.json'):
             pins[R.REL + '/' + f] = R.digest((HERE / f).read_bytes())
         replace_windows(ROOT, {}, pins)
