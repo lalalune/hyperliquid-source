@@ -45,7 +45,7 @@ def verify():
     for name, expected in producer.payloads(record).items():
         if (PACKET / name).read_bytes() != expected:
             raise ValueError('regenerated evidence mismatch: ' + name)
-    print(f"Verified node #115 {producer.START:#x}: {entries} manifest entries; byte-identical evidence.")
+    print(f"Verified node #115 {producer.START:#x}: {entries} manifest entries; byte-identical evidence.", flush=True)
 
 
 if __name__ == '__main__':
