@@ -171,6 +171,12 @@ def match_hash(node, query):
         raise ValueError(
             "bucket wrapper with null head would fault reading its key")
     _need(cur, ChainEntry, "chain entry")
+    # Every later entry's key is required to be an exact
+    # KeyRecord below, but the first entry's key was only
+    # identity-compared: a chain headed by a foreign key
+    # spelling still reported a match on a later entry.
+    _need(_attr(cur, "key", "chain entry"), KeyRecord,
+          "chain entry key")
     if _attr(cur, "key", "chain entry") is node:
         return not _is_null_qword(_attr(slot, "head", "bucket"))
     while True:
