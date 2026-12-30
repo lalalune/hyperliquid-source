@@ -594,7 +594,7 @@ def main():
     payload = generate(TARGET, Path(args.output))
     for owner in payload['owners']:
         print(owner['role'], owner['start'], owner['end'],
-              owner['bytes'], owner['sha256'])
+              owner['bytes'], owner['sha256'], flush=True)
 
 
 if __name__ == '__main__':
