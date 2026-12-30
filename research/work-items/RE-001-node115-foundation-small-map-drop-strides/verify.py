@@ -136,8 +136,8 @@ def main():
     if a.objdirs and not a.write:
         again, p2 = build_census(a.objdirs)
         byte_progress.require([w['start'] for w in again['windows']] == [w['start'] for w in c['windows']] and p2 == pool, 'rebuild drift')
-    print(HERE.name, census.SHA)
-    print('windows', c['window_count'], 'bytes', c['total_bytes'], 'raw equal', c['total_raw_equal_bytes'], 'controls rejected', c['window_count'])
+    print(HERE.name, census.SHA, flush=True)
+    print('windows', c['window_count'], 'bytes', c['total_bytes'], 'raw equal', c['total_raw_equal_bytes'], 'controls rejected', c['window_count'], flush=True)
 
 
 if __name__ == '__main__':
