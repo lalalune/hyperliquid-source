@@ -358,13 +358,13 @@ def main():
     for key, name, p in [("probe", n, x) for n, x in report["probe"].items()] + [("lto", n, x) for n, x in report["lto"].items()]:
         print(key + " %s %s..%s: %d B, %d RELA fields (%d B), %d non-relocation differences, %d distinct call targets"
               % (name, p["start"], p["end"], p["bytes"], p["relocation_fields"], p["relocation_bytes"],
-                 p["non_relocation_differences"], p["distinct_call_targets"]))
+                 p["non_relocation_differences"], p["distinct_call_targets"]), flush=True)
     for name, c in report["control"].items():
         print("control %s: %d B, %d RELA fields, %d non-relocation differences, first at %s"
-              % (name, c["bytes"], c["relocation_fields"], c["non_relocation_differences"], c["first_difference"]))
+              % (name, c["bytes"], c["relocation_fields"], c["non_relocation_differences"], c["first_difference"]), flush=True)
     for name, p in list(report["probe"].items()) + list(report["lto"].items()):
         for r in p["relocations"]:
-            print("  %s +0x%04x t%d %s -> %s  %s" % (name, r["offset"], r["type"], r["destination"], r["check"], r["symbol"][:100]))
+            print("  %s +0x%04x t%d %s -> %s  %s" % (name, r["offset"], r["type"], r["destination"], r["check"], r["symbol"][:100]), flush=True)
 
 
 if __name__ == "__main__":
