@@ -492,5 +492,12 @@ def accessor(skip, index, value=None):
     if index == 0:
         return entry["accessor_index0"]
     if index == 1:
-        return value
+        # Index 1 stores the caller's qword, but it was
+        # returned verbatim: True spelled the stored value 1,
+        # 1.0/'x' were stored as-is, and a missing value
+        # returned None -- indistinguishable from an index
+        # that stores nothing. Read it as an exact qword,
+        # like every other native field in this model; the
+        # value stays unread on the other arms.
+        return _exact(value, "accessor value")
     return None
