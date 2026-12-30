@@ -550,6 +550,9 @@ class Machine:
                     rot = n % bits
                     r = ((a << rot) | (a >> (bits - rot))) & m if rot else a
                     if n:
+                        # AF is undefined after a rotate with a nonzero
+                        # count (count 0 leaves flags untouched).
+                        self.af = None
                         # CF is the last bit rotated; OF is defined for
                         # count 1. SF/ZF are not affected by rotates.
                         self.cf = bool(r & 1)

@@ -59,6 +59,8 @@ TEST = b"\x85\xc0"              # test eax,eax
 INC = b"\xff\xc0"               # inc eax
 ADC0 = b"\x83\xd0\x00"          # adc eax,0
 SHL1 = b"\xc1\xe0\x01"          # shl eax,1
+ROL1 = b"\xc1\xc0\x01"          # rol eax,1
+ROL0 = b"\xc1\xc0\x00"          # rol eax,0
 RET = b"\xc3"
 
 
@@ -91,6 +93,12 @@ class LogicUndefAfVoteBridge(unittest.TestCase):
             m.run(ENTRY)
         self.assertIsNone(m.af)
         self.assertIsNone(run(vote, ADD1 + SHL1 + RET, eax=0xF).af)
+
+    def test_rol_poison_af_nonzero_count_only(self):
+        # AF is undefined after a rotate with a nonzero masked count;
+        # count 0 leaves flags untouched.
+        self.assertIsNone(run(vote, ADD1 + ROL1 + RET, eax=0xF).af)
+        self.assertIs(run(vote, ADD1 + ROL0 + RET, eax=0xF).af, True)
 
 
 if __name__ == "__main__":
