@@ -44,5 +44,5 @@ for a,fs in sorted(refs.items()):
     c=covered(a); n=sec(a)
     st[(n,'cov:'+str(c[2]) if c else 'uncovered')]+=1
     if not c: unc.append((a,n,sorted(fs)))
-for k,v in sorted(st.items(),key=str): print(k,v)
-print('uncovered',len(unc))
+for k,v in sorted(st.items(),key=str): print(k,v, flush=True)
+print('uncovered',len(unc), flush=True)
