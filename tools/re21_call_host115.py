@@ -1105,9 +1105,9 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name, content in result.items():
         (args.out / name).write_bytes(content)
-    print("generated", len(result), "evidence files")
+    print("generated", len(result), "evidence files", flush=True)
     if legacy is not None:
-        print("legacy:", json.dumps(legacy, sort_keys=True, separators=(",", ":")))
+        print("legacy:", json.dumps(legacy, sort_keys=True, separators=(",", ":")), flush=True)
     return 0
 
 
@@ -1115,5 +1115,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except (OSError, ValueError, struct.error) as exc:
-        print("re21_call_host115:", exc, file=sys.stderr)
+        print("re21_call_host115:", exc, file=sys.stderr, flush=True)
         raise SystemExit(1)
