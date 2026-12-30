@@ -203,7 +203,12 @@ def _ieee_div_mul(g, acc, rem):
     ad = unsigned_to_double(acc)
     rd = unsigned_to_double(rem)
     if ad == 0.0:
-        q = math.inf  # g > 0 on this path, so g / 0 is +inf
+        # g > 0 on the run() path, so g / 0 is +inf there;
+        # but the helper itself must keep IEEE semantics:
+        # 0 / 0 is NaN, and returning +inf turned a zero
+        # group over a zero accumulator into a huge addend
+        # instead of the NaN the hardware produces.
+        q = math.inf if gd > 0.0 else math.nan
     else:
         q = gd / ad
     q = q + 1.0
