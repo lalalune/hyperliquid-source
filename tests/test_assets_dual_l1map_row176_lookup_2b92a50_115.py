@@ -82,6 +82,8 @@ class AssetsDualL1MapRow176Lookup2b92a50Test(unittest.TestCase):
         self.assertEqual(found[0]["target_body_sha256"], self.doc["target"]["body_sha256"])
 
     def test_manifest_hashes_match(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-dual-l1map-row176-lookup-2b92a50/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'body.hex', 'evidence.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'verify.py'])
         lines = [
             ln for ln in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
             if ln.strip() and not ln.strip().startswith("#")
