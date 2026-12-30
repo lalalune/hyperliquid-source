@@ -538,13 +538,13 @@ def main(argv=None):
               f"({created} create); "
               f"create(b'') = {create(b'')}; "
               f"create(b'FileChecksumCrc32c') = {create(EXPECTED_NAME)}; "
-              f"create(b'FileChecksumCrc32') = {create(b'FileChecksumCrc32')}")
+              f"create(b'FileChecksumCrc32') = {create(b'FileChecksumCrc32')}", flush=True)
         if args.out is None:
             return 0
     result = generate(data, args.out)
     print(f"wrote packet to {args.out}: "
           f"{result['cases']['count']} cases, aggregate "
-          f"{result['cases']['aggregate_sha256'][:16]}...")
+          f"{result['cases']['aggregate_sha256'][:16]}...", flush=True)
     return 0
 
 
