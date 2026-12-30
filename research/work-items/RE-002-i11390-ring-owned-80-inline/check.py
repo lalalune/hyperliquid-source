@@ -43,12 +43,12 @@ def frame(value):
 
 
 def sources(mode):
-    source = (HARNESS / "map.rs").read_text().replace("tikv_jemallocator", "jem_abi")
+    source = (HARNESS / "map.rs").read_text(encoding="utf-8").replace("tikv_jemallocator", "jem_abi")
     source = source.replace("fn main() {", "#[unsafe(no_mangle)] pub fn run() {")
     source = source.replace("    extras();", '    extras();\n    include!("keep.rs");')
     if mode == "shorter":
         source = source.replace(">, 5>;", ">, 4>;")
-    shim = SHIM.read_text().replace("JemShim", "Jemalloc")
+    shim = SHIM.read_text(encoding="utf-8").replace("JemShim", "Jemalloc")
     if mode != "pointer":
         shim = shim.replace("fn _rjem_malloc(size: usize) -> *mut c_void;",
                             "fn _rjem_malloc(size: usize) -> usize;")
@@ -217,7 +217,7 @@ def main():
         require((HERE / name).read_bytes() == value, name)
     registry = register(placed)
     if args.capture:
-        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n")
+        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n", encoding="utf-8")
     else:
         require(json.loads(Path(SHARD).read_bytes()) == registry, "registry")
 
