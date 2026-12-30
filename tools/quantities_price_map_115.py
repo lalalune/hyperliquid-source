@@ -1693,6 +1693,30 @@ class Machine:
 
 import decimal_from_f64_115 as dec_tool  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 kernel_spec = dec_tool.spec_kernel
 
 
@@ -2376,7 +2400,7 @@ def equivalent_reason(address, kind, outcome_map):
 
 def build(out, counts, sample):
     image = load_image()
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     harness = Harness(image)
     rows = [("id", "case", "outcome", "events", "inserted")]
     outcomes, failures, pool, total = {}, [], [], 0
