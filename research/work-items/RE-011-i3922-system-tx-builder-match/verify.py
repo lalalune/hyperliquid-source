@@ -45,6 +45,15 @@ POOL = {0x4507f0: '05' + '00' * 15, 0x450f20: '22' * 16}
 LABEL, TABLES, LOCATION = 0x5eb259, 0x5ea758, 0x642dc60
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(condition, message):
     if not condition:
         raise ValueError(message)
@@ -215,7 +224,7 @@ def main():
         (HERE / 'body.bin').write_bytes(body)
         (HERE / 'records.json').write_text(json.dumps(records, separators=(',', ':')) + '\n')
         return
-    check((body, records) == ((HERE / 'body.bin').read_bytes(), json.loads((HERE / 'records.json').read_text())),
+    check((body, records) == ((HERE / 'body.bin').read_bytes(), json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_213_2104)),
           'committed evidence differs')
     print('PASS', 'offline rebuild' if args.rebuild else 'committed evidence', SHA)
 
