@@ -196,11 +196,11 @@ for key, parent, site, offset, s, expected in [
     check(elf[start:start+length].endswith(b"serde_json/src/ser.rs") and (line, column) == (664, 42), point)
     other, = [funcs[n] for t, n in keys.items() if t != key]
     check(compare(other[0], data(s), other[1])["non_relocation_difference_offsets"] == [28], key)
-    print(key, len(key), hex(offset))
+    print(key, len(key), hex(offset), flush=True)
     register(s, keys[key], key, expected, dict(parent=parent, call=site, value=offset, swap=[28]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 # ThinLTO may give both imported panic constants a different module ID.
 # Keep the original artifact, including its ordinals and sharing pattern.
 pinned = evidence.read_bytes()
