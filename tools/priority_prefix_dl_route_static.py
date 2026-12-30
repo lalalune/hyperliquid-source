@@ -458,7 +458,7 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, encoding="utf-8")
         specs=[v['fde'][0:2] for v in ALTS.values()]
         specs+=[v['fde'][0:2] for v in CALLERS.values()]
         specs+=[v['fde'][0:2] for v in PARENTS.values()]
@@ -477,7 +477,7 @@ def generate(binary,output):
             a,b,_=spec['fde']
             asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',
                                          f'--start-address={a:#x}',f'--stop-address={b:#x}',
-                                         str(snapshot)],text=True)
+                                         str(snapshot)],text=True, encoding="utf-8")
             ins=decode_export(asm,a,b,read(data,a,b-a)[1])
             required={a+OFF['tail'],a+0xe67,a+0xe69,a+OFF['state'],a+OFF['call'],
                       a+OFF['alt'],a+OFF['alt']+9,a+OFF['site2'],a+OFF['site2_gate_call'],
@@ -492,7 +492,7 @@ def generate(binary,output):
             a,b=spec['fde']
             asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',
                                          f'--start-address={a:#x}',f'--stop-address={b:#x}',
-                                         str(snapshot)],text=True)
+                                         str(snapshot)],text=True, encoding="utf-8")
             ins=decode_export(asm,a,b,read(data,a,b-a)[1])
             if set(ins)|{b}!={a+i for i in range(0,b-a)} and len(ins)<20:
                 raise ValueError(f'{key} dl route export decode disagreement')
