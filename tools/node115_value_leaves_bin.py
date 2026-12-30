@@ -127,7 +127,7 @@ def main():
         regen = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % hex(s),
              "--stop-address=%s" % hex(e), binary],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
         strip = lambda t: "\n".join(
             l for l in t.splitlines() if "file format" not in l)
         if strip(regen) != strip(txt):
@@ -169,7 +169,7 @@ def main():
     # 5. full-.text raw census
     text_va, text_off, text_size = None, None, None
     out = subprocess.run(["readelf", "-S", binary],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     m = re.search(r"\.text\s+\w+\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)", out)
     if not m:
         fail("cannot locate .text section")
@@ -202,7 +202,7 @@ def main():
 
     # 6. .rela.dyn slots
     rela = subprocess.run(["readelf", "-r", binary],
-                          capture_output=True, text=True).stdout
+                          capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     slots = {
         0x64dea80: 0x63737c0, 0x64de8a0: 0x63721c0,
         0x64deea8: 0x6377dc0, 0x64def48: 0x63749f0,
