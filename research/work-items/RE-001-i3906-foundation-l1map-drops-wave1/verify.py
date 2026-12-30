@@ -655,7 +655,7 @@ def main() -> int:
         f"non_reloc_diffs={s['non_reloc_diff_bytes']} | "
         f"placed={s['placed_reloc_count']}/{s['reloc_count']} | "
         f"raw_equal={s['raw_equal_bytes']:,}/{s['total_bytes']:,} ({s['raw_equal_ratio']*100:.2f}%)"
-    )
+    , flush=True)
     return 0
 
 
