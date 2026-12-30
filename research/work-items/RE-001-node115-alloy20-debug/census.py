@@ -67,7 +67,7 @@ def verify(t, image, a, obj, name, targets):
         require((f["offset"], f["kind"], f["addend"]) == (off, kind, -4), "relocation")
         require(a+off+4+struct.unpack_from("<i", raw, off)[0] == expected, "destination")
     target = image.frame(a)
-    print(hex(a), unwind.differences(frame,target), frame["cfa"].hex(), target["cfa"].hex())
+    print(hex(a), unwind.differences(frame,target), frame["cfa"].hex(), target["cfa"].hex(), flush=True)
     if a not in SITES:
         require(unwind.differences(frame, target) == ["cfa"], "helper difference")
         short, long = sorted([frame["cfa"], target["cfa"]], key=len)
@@ -161,11 +161,11 @@ if __name__ == "__main__":
     obj = observe(args.first)
     require(obj == observe(args.second), "build agreement")
     body, doc = evidence(Target(), obj)
-    print("node115", SHA, "two builds identical")
+    print("node115", SHA, "two builds identical", flush=True)
     for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
     for r in doc["records"] + [doc["helper"],doc["encoder"]]:
-        print(hex(r["start"]), r["comparison"], [hex(a) for a in r["destinations"]])
+        print(hex(r["start"]), r["comparison"], [hex(a) for a in r["destinations"]], flush=True)
