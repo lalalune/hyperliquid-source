@@ -138,7 +138,7 @@ def check(root):
         assert (n, line, col) == (59, *coord)
         assert data[0x449ad3:0x449ad3+n].endswith(b'/serde_json/src/ser.rs')
     path = BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
-    row, = [line.split('\t') for line in path.read_text().splitlines() if line.startswith(hex(VA)+'\t')]
+    row, = [line.split('\t') for line in path.read_text(encoding="utf-8").splitlines() if line.startswith(hex(VA)+'\t')]
     assert not row[-1] and int(row[1], 16) == frames[VA]['end']
     caller = 0x4344cf0
     md = Cs(CS_ARCH_X86, CS_MODE_64)
@@ -190,7 +190,7 @@ def register(doc, files):
                           evidence={str(f): digest(b) for f, b in files.items()})
     # Preserve the existing EVM shard's indentation after the compact registry writer.
     if multiline:
-        shard.write_text(json.dumps(json.loads(shard.read_bytes()), indent=2)+'\n')
+        shard.write_text(json.dumps(json.loads(shard.read_bytes()), indent=2)+'\n', encoding="utf-8")
 
 
 
