@@ -449,32 +449,32 @@ def main(argv=None):
     problems = compare(recorded, derived)
     controls = run_controls(derived)
     literal = derived['literal']
-    print('target_sha256: %s' % derived['target']['sha256'])
-    print('size_bytes: %d' % derived['target']['size_bytes'])
+    print('target_sha256: %s' % derived['target']['sha256'], flush=True)
+    print('size_bytes: %d' % derived['target']['size_bytes'], flush=True)
     for name in SCAN_SECTIONS:
         section = derived['sections'][name]
         print('section %s: va=%s..%s file_offset=%s size=%d' % (
             name, section['va_start'], section['va_end'],
-            section['file_offset'], section['size']))
+            section['file_offset'], section['size']), flush=True)
     print('rela_dyn_entries: %d relative_relocations: %d' % (
-        derived['rela_dyn']['entries'], derived['rela_dyn']['relative_relocations']))
-    print('literal %s: occurrences=%d' % (literal['token'], literal['occurrences']))
+        derived['rela_dyn']['entries'], derived['rela_dyn']['relative_relocations']), flush=True)
+    print('literal %s: occurrences=%d' % (literal['token'], literal['occurrences']), flush=True)
     for record in literal['printed_occurrences']:
         print('  va=%s file_offset=%s section=%s bytes=%s relative_slots=%d' % (
             record['va'], record['file_offset'], record['section'],
-            record['bytes_hex'], record['relative_slots']))
-    print('corruption_controls: %d' % controls)
+            record['bytes_hex'], record['relative_slots']), flush=True)
+    print('corruption_controls: %d' % controls, flush=True)
     if problems:
         for problem in problems:
-            print('mismatch: %s' % problem)
+            print('mismatch: %s' % problem, flush=True)
         return 1
-    print('evidence_matches_pinned_bytes: True')
+    print('evidence_matches_pinned_bytes: True', flush=True)
     if args.output:
         out = Path(args.output)
         report = _output_report(out)
         out.mkdir(parents=True, exist_ok=True)
         report.write_text(json.dumps(derived, indent=2, sort_keys=True) + '\n', encoding='utf-8')
-        print('wrote: %s' % report)
+        print('wrote: %s' % report, flush=True)
     return 0
 
 
