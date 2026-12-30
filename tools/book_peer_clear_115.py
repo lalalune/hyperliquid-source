@@ -3119,7 +3119,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     image = load_image()
     measure = generate(image, args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True), flush=True)
     return 0
 
 
@@ -3127,5 +3127,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except (EvidenceError, OSError, struct.error) as error:
-        print("book peer clear:", error, file=sys.stderr)
+        print("book peer clear:", error, file=sys.stderr, flush=True)
         raise SystemExit(1)
