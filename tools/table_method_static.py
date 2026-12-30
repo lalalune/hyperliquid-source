@@ -11,6 +11,27 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-table-method'
@@ -162,11 +183,11 @@ def memcpy_binding(data):
 
 def address_as_data_count(data,va):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    needle=struct.pack('<Q',va);count=0;index=data.find(needle)
+    needle=struct.pack('<Q',va);count=0;index=_search_strict(data, 'find', needle)
     while index!=-1:
         if not (sec['offset']<=index<sec['offset']+sec['size']):
             count+=1
-        index=data.find(needle,index+1)
+        index=_search_strict(data, 'find', needle, index+1)
     return count
 
 
@@ -181,15 +202,15 @@ def rip_refs(data,target):
     for op in (0x8b,0x89,0x8d):
         pats.append((bytes([op]),1,6))
     for pat,modrm_off,length in pats:
-        index=body.find(pat)
+        index=_search_strict(body, 'find', pat)
         while index!=-1:
             va=base+index
             if length==6 and index>0 and 0x40<=body[index-1]<=0x4f:
-                index=body.find(pat,index+1);continue
+                index=_search_strict(body, 'find', pat, index+1);continue
             if body[index+modrm_off]&0xc7==0x05 and \
                va+length+struct.unpack_from('<i',body,index+modrm_off+1)[0]==target:
                 refs.append(va)
-            index=body.find(pat,index+1)
+            index=_search_strict(body, 'find', pat, index+1)
     return sorted(set(refs))
 
 
@@ -198,12 +219,12 @@ def reference_census(data):
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     direct=[]
     for op in (b'\xe8',b'\xe9'):
-        index=body.find(op)
+        index=_search_strict(body, 'find', op)
         while index!=-1:
             va=base+index
             if va+5+struct.unpack_from('<i',body,index+1)[0]==METHOD:
                 direct.append(va)
-            index=body.find(op,index+1)
+            index=_search_strict(body, 'find', op, index+1)
     return {'method_direct':sorted(direct),
             'method_rip_relative_refs':rip_refs(data,METHOD),
             'method_address_as_data':address_as_data_count(data,METHOD),
