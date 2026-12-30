@@ -40,11 +40,20 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _field(holder, name):
+    # Only an exact str key is the documented holder field: a
+    # str-subclass key hash-equals elements/begin_nonnull/
+    # buffer_bytes, so plain subscript read the walk, the
+    # reload, and the buffer size from keys nobody stored
+    # under those names (the element maps already pin this).
+    for key in holder:
+        if type(key) is str and key == name:
+            return holder[key]
+    raise ValueError("holder is missing %r" % name)
+
+
 def _begin_nonnull(holder):
-    try:
-        value = holder["begin_nonnull"]
-    except KeyError:
-        raise ValueError("holder is missing 'begin_nonnull'")
+    value = _field(holder, "begin_nonnull")
     if type(value) is not bool:
         raise ValueError("begin_nonnull must be a bool")
     return value
@@ -73,10 +82,7 @@ def nested_array_teardown(holder):
     # held (e.g. begin_nonnull flipping on the second read).
     if type(holder) is not dict:
         raise ValueError("holder is not a map")
-    try:
-        elements = holder["elements"]
-    except KeyError:
-        raise ValueError("holder is missing 'elements'")
+    elements = _field(holder, "elements")
     if type(elements) is not list:
         raise ValueError("elements is not a list")
     begin = _begin_nonnull(holder)
@@ -108,10 +114,7 @@ def nested_array_teardown(holder):
     if walked:
         begin = _begin_nonnull(holder)
     if begin:
-        try:
-            buffer_bytes = holder["buffer_bytes"]
-        except KeyError:
-            raise ValueError("holder is missing 'buffer_bytes'")
+        buffer_bytes = _field(holder, "buffer_bytes")
         size = _qword("buffer_bytes", buffer_bytes)
         ops.append(("free_buffer", size))
     ops.append(("free_inner", INNER_SIZE))
