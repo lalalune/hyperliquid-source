@@ -920,11 +920,11 @@ def main(argv=None):
         comparison = compare_historical(image, args.compare_94.read_bytes())
     summary = produce(image, args.out)
     if comparison is not None:
-        print(json.dumps(comparison, indent=2, sort_keys=True))
+        print(json.dumps(comparison, indent=2, sort_keys=True), flush=True)
     else:
         print(json.dumps({'binary_sha256': summary['binary_sha256'],
                           'selected_fde_count': summary['selected_fde_count'],
-                          'selected_branch_count': summary['selected_branch_count']}, sort_keys=True))
+                          'selected_branch_count': summary['selected_branch_count']}, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
