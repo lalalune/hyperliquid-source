@@ -278,7 +278,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     r = result['recorder']
-    print(f"recorder_calls={r['slot_calls']} map_refs={r['map_references']}")
+    print(f"recorder_calls={r['slot_calls']} map_refs={r['map_references']}", flush=True)
     return 0
 
 
