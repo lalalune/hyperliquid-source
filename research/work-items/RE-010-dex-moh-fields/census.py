@@ -113,13 +113,13 @@ def json_sequences(tmp, field_rows):
     j.stage(p, False)
     ext = ROOT/'research/work-items/RE-002-i3929-json-collect-seq-p10/harness/ext'
     toml = p/'Cargo.toml'
-    toml.write_text(toml.read_text().replace('[dependencies]',
+    toml.write_text(toml.read_text(encoding="utf-8").replace('[dependencies]',
         '[dependencies]\njson-seq-ext = { path = "'+str(ext)+'" }').replace(
-        'node-runtime/vendor/itoa-1.0.19', 'node115-risk-question-entry/vendor/itoa-1.0.11'))
+        'node-runtime/vendor/itoa-1.0.19', 'node115-risk-question-entry/vendor/itoa-1.0.11'), encoding="utf-8")
     (p/'Cargo.lock').write_bytes((HERE/'Cargo.lock.in').read_bytes())
     main = p/'src/main.rs'
-    main.write_text(main.read_text().replace('Buckets<u64, DeployerFeeState>',
-        'Buckets<FeeKey, DeployerFeeState>')+'use json_seq_ext::X2 as FeeKey;\n')
+    main.write_text(main.read_text(encoding="utf-8").replace('Buckets<u64, DeployerFeeState>',
+        'Buckets<FeeKey, DeployerFeeState>')+'use json_seq_ext::X2 as FeeKey;\n', encoding="utf-8")
     funcs = m.build(p, cache)
     units = list(j.objects(cache))
     name, = [n for n,(o,s) in funcs.items() if 'serialize_field' in n and s.data_size == 196
