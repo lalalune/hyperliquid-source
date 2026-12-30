@@ -324,10 +324,10 @@ def check(name, cond, detail=""):
                          % (name, cond))
     if cond:
         PASS += 1
-        print("PASS %s" % name)
+        print("PASS %s" % name, flush=True)
     else:
         FAIL += 1
-        print("FAIL %s %s" % (name, detail))
+        print("FAIL %s %s" % (name, detail), flush=True)
 
 
 def parse_addr(line):
@@ -780,7 +780,7 @@ def main(argv):
                     or (len(argv) == 2 and argv[0] == "--root"
                         and argv[1])):
         print("usage: node115_lu_bintableinit_caller_walk_60rsp_4sites.py "
-              "[--root <repo-root>]", file=sys.stderr)
+              "[--root <repo-root>]", file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     PASS, FAIL = 0, 0
@@ -964,7 +964,7 @@ def main(argv):
             skipped.append((os.path.basename(os.path.dirname(rfile)),
                             type(exc).__name__))
     print("prior ranges scanned: %d, skipped prior records: %d %s"
-          % (len(priors), len(skipped), skipped[:5]))
+          % (len(priors), len(skipped), skipped[:5]), flush=True)
     check("skipped-priors-accounted",
           all(type(s) is tuple and len(s) == 2 for s in skipped),
           skipped[:3])
@@ -1030,7 +1030,7 @@ def main(argv):
             man_bad.append(rel_path)
     check("manifest-digests", not man_bad, man_bad)
 
-    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
+    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL), flush=True)
     return 0 if FAIL == 0 else 1
 
 
