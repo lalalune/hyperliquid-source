@@ -214,6 +214,15 @@ def move_record(dst, src):
     # the header keeps the destination's buffer type.
     old_pointer = None if dst[1] is None else _exact(
         dst[1], "old record pointer")
+    # The destination header is the same 6-byte field as the
+    # source's: it was never read, so a short/non-buffer/
+    # subclass destination header was silently overwritten
+    # and the move reported success over a record shape the
+    # source arm refuses. Validate it before either record
+    # changes, like the source header above.
+    dst_header = _bytes_like(dst[0], "record destination header")
+    if len(dst_header) != 6:
+        raise ValueError("record destination header must be 6 bytes")
     dst[0] = bytearray(header) if isinstance(dst[0], bytearray) \
         else header
     dst[1] = pointer
