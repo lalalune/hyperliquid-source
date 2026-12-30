@@ -190,10 +190,10 @@ def verify(im,directory):
         changed = bytearray(target)
         changed[pos] ^= 1
         require(not compare(raw,changed,masks)['relocation_qualified'],'control')
-    print('Four direct callers, two schedules, 19 checked operands, seven code mutations rejected.')
-    print('Retry',metrics)
-    print('New',summarize([r['comparison'] for r in records]))
-    print('Rechecked',summarize([r['comparison'] for r in rechecked]))
+    print('Four direct callers, two schedules, 19 checked operands, seven code mutations rejected.', flush=True)
+    print('Retry',metrics, flush=True)
+    print('New',summarize([r['comparison'] for r in records]), flush=True)
+    print('Rechecked',summarize([r['comparison'] for r in rechecked]), flush=True)
     return dict(target_sha256=SHA256,records=records,rechecked=rechecked,
                 differences=differences,callers=incoming),code
 if __name__ == '__main__':
