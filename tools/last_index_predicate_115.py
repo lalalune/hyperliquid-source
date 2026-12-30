@@ -38,8 +38,13 @@ def last_index_predicate(link_byte, index, flag_byte, count):
     if (_exact_int(link_byte, "link_byte") & 0xFF) == 0:
         return 0
     index = _exact_int(index, "index")
-    if not (_s32(index) > 0
-            or (_exact_int(flag_byte, "flag_byte") & 0xFF) != 0):
+    # Validate the flag spelling before the gate: the
+    # short-circuit accepted a bool/float/str flag
+    # whenever index > 0, although _exact_int's contract
+    # is to refuse non-integer spellings rather than let
+    # them alias a flag byte.
+    flag_byte = _exact_int(flag_byte, "flag_byte")
+    if not (_s32(index) > 0 or (flag_byte & 0xFF) != 0):
         return 0
     if _u32(_exact_int(count, "count") - 1) == _u32(index):
         return 1
