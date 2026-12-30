@@ -16,6 +16,25 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -445,8 +464,8 @@ def export(binary, output):
                 args += ['-M', 'intel', '--insn-width=16'] if label == 'gnu' else ['--x86-asm-syntax=intel']
                 args.append(str(snapshot))
                 process = subprocess.run(args, capture_output=True)
-                stdout = process.stdout.replace(str(snapshot).encode(), b'<authenticated-node115>')
-                stderr = process.stderr.replace(str(snapshot).encode(), b'<authenticated-node115>')
+                stdout = _replace_strict(process.stdout, str(snapshot).encode(), b'<authenticated-node115>')
+                stderr = _replace_strict(process.stderr, str(snapshot).encode(), b'<authenticated-node115>')
                 require(process.returncode == 0, f'{label} export failed: {stderr.decode(errors="replace")}')
                 (output / f'{name}.{label}.txt').write_bytes(stdout)
                 if stderr:
@@ -456,7 +475,7 @@ def export(binary, output):
                 require(rows == expected, f'{label} {name} instruction boundaries/bytes disagree')
                 exports[f'{name}.{label}.txt'] = stdout
                 commands.append({'provider': label, 'name': name,
-                    'argv': [str(x).replace(str(snapshot), '<authenticated-node115>') for x in args],
+                    'argv': [_replace_strict(str(x), str(snapshot), '<authenticated-node115>') for x in args],
                     'exit_code': process.returncode, 'stdout_sha256': digest(stdout),
                     'stderr_hex': stderr.hex(), 'instruction_rows': len(rows),
                     'display_joins': [hex(a) for a in LLVM_LOCK_JOINS if start <= a < end] if label == 'llvm' else []})
