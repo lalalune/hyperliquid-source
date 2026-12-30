@@ -51,6 +51,8 @@ class TestFoundationI3906AddressSetAndBuildModeDebug(unittest.TestCase):
     def test_manifest_and_hygiene(self) -> None:
         entries = verify_packets.parse_manifest(MANIFEST_PATH)
         self.assertGreaterEqual(len(entries), 14)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3906-foundation-address-set-and-build-mode-debug/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/addr_set/Cargo.toml', 'probe/addr_set/src/lib.rs', 'probe/build_mode/Cargo.toml', 'probe/build_mode/src/lib.rs', 'probe/crate_enum/Cargo.toml', 'probe/crate_enum/src/lib.rs', 'probe/driver/Cargo.toml', 'probe/driver/src/main.rs', 'records.json', 'verify.py'])
         listed = set()
         for digest, rel in entries:
             fp = PKT / rel
