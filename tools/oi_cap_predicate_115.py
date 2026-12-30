@@ -18,6 +18,28 @@ import pathlib
 import re
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2570,12 +2592,12 @@ def render(image, state):
     evidence, sites = evidence_for(image, state)
     files = {"evidence.json": (json.dumps(evidence, indent=2, sort_keys=True) + "\n").replace("\x40", "[at]")}
     lines = ["target\tsite\tcall\tcaller_fde\tcaller_fde_end"] + ["%#x\t%#x\t%s\t%#x\t%#x" % row for row in sites]
-    files["call_sites.tsv"] = "\n".join(lines) + "\n"
+    files["call_sites.tsv"] = _join_lines_strict(lines) + "\n"
     files["cases.tsv"] = "\n".join(["index\tlabel\toutcome"] + state["samples"]) + "\n"
     lines = ["function\tva\tkind\tresult"] + ["%#x\t%#x\t%s\t%s" % (row["function"], row["va"], row["kind"], row["result"]) for row in state["results"]]
-    files["mutations.tsv"] = "\n".join(lines) + "\n"
+    files["mutations.tsv"] = _join_lines_strict(lines) + "\n"
     lines = ["control\tdetected"] + ["%s\t%s" % (name, "yes" if ok else "no") for name, ok in state["controls"]]
-    files["controls.tsv"] = "\n".join(lines) + "\n"
+    files["controls.tsv"] = _join_lines_strict(lines) + "\n"
     tally = evidence["mutations"]
     files["measure.json"] = json.dumps({"cases": state["cases"], "negative_controls": len(state["controls"]), "negative_detected": sum(1 for _, ok in state["controls"] if ok),
                                         "mutants_killed": tally["killed"], "mutants_survived": tally["survived"], "mutants_unreached": tally["unreached"]}, indent=2, sort_keys=True) + "\n"
