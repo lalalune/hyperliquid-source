@@ -82,9 +82,16 @@ def offset(va):
 def validate_sections(data):
     if data[:16] != bytes.fromhex('7f454c46020101000000000000000000'):
         raise ValueError('unsupported ELF identification')
+    # A truncated header/table is a malformed image, not a
+    # crash: unpacking past the end raised struct.error raw
+    # instead of the ValueError every other geometry refusal
+    # in this reader raises.
+    if len(data) < 64:
+        raise ValueError('truncated ELF header')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count, strings_index = struct.unpack_from('<HHH', data, 58)
-    if entsize != 64 or not 0 < strings_index < count:
+    if (entsize != 64 or not 0 < strings_index < count
+            or shoff + count * entsize > len(data)):
         raise ValueError('unsupported ELF section table')
     def section(i):
         return struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * entsize)
