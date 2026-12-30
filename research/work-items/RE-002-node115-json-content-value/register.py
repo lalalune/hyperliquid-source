@@ -18,13 +18,13 @@ if sys.argv[1:]:
     # The shared writer checks overlaps and pins evidence. The rows then move to the shard.
     reg = json.loads(index.read_bytes())
     reg['shards'] = [s for s in reg['shards'] if s != SHARD]
-    index.write_text(json.dumps(reg, separators=(',', ':')) + '\n')
+    index.write_text(json.dumps(reg, separators=(',', ':')) + '\n', encoding="utf-8")
     register(HERE)
     reg = json.loads(index.read_bytes())
     reg['windows'] = [w for w in reg['windows'] if not w['id'].startswith(WINDOW_PREFIX)]
     reg['shards'] = [*reg['shards'], SHARD]
-    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': delta['windows']}, separators=(',', ':')) + '\n')
-    index.write_text(json.dumps(reg, separators=(',', ':')) + '\n')
+    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': delta['windows']}, separators=(',', ':')) + '\n', encoding="utf-8")
+    index.write_text(json.dumps(reg, separators=(',', ':')) + '\n', encoding="utf-8")
 reg = json.loads(index.read_bytes())
 assert SHARD in reg['shards'] and delta['evidence_sha256'].items() <= reg['evidence_sha256'].items()
 assert json.loads((ROOT / SHARD).read_bytes())['windows'] == delta['windows']
