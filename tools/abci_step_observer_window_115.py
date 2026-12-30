@@ -319,8 +319,13 @@ def byte_stores(data, disp):
     """`mov byte [reg+disp32], imm8` (C6 /0) and `mov byte [reg+disp32], r8` (88), optional REX, in .text."""
     if type(data) is not bytes or type(disp) is not int:
         raise ValueError('byte-store census requires exact bytes data and int disp')
+    # disp is a disp32 field: packing it as unsigned crashed
+    # with raw struct.error for a negative or over-wide value
+    # instead of the ValueError this census raises elsewhere.
+    if not -(1 << 31) <= disp < 1 << 31:
+        raise ValueError('byte-store census requires a disp32 disp')
     base, raw = text(data)
-    pattern = struct.pack('<I', disp)
+    pattern = struct.pack('<i', disp)
     sites = []
     start = 0
     while True:
