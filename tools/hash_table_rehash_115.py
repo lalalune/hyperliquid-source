@@ -100,6 +100,16 @@ def _allocate_buckets(count):
     return [None] * count
 
 
+def _field(obj, name):
+    # A field deleted after construction is a malformed
+    # spelling like any other this model refuses: reading it
+    # raw crashed with AttributeError instead of ValueError.
+    try:
+        return object.__getattribute__(obj, name)
+    except AttributeError:
+        raise ValueError("missing field %r" % name) from None
+
+
 def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     """Rebuild the table, restoring the caller's snapshot on allocation failure.
 
@@ -111,7 +121,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         # embedded-slot flag (and head) through properties, so the
         # value deciding freed_old_array is not the stored flag.
         raise ValueError("table is not an exact Table")
-    embedded = table.embedded
+    embedded = _field(table, "embedded")
     if type(embedded) is not bool:
         # The embedded flag records whether buckets is the +0x30
         # single slot; it is a plain boolean, but truthiness lets
@@ -131,8 +141,8 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     # before allocation (so a bad layout also precedes the landing
     # pad's field_0x28 restore); the old slot contents stay unread,
     # as in-window. The count is a qword, read at qword width.
-    buckets = table.buckets
-    old_count = table.bucket_count
+    buckets = _field(table, "buckets")
+    old_count = _field(table, "bucket_count")
     if type(buckets) is not list:
         raise ValueError(
             "old buckets is not an exact list")
@@ -183,7 +193,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
 
     nodes = []
     seen = set()
-    cur = table.head
+    cur = _field(table, "head")
     while not _is_null_qword(cur):
         if type(cur) is not Node:
             # Exact Node only, like the exact Table above: a duck
@@ -203,7 +213,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         # second value -- or crash mid-loop, after the detach and
         # earlier splices have already rewired the chain this
         # pre-validation exists to protect.
-        hash_code = cur.hash_code
+        hash_code = _field(cur, "hash_code")
         if type(hash_code) is not int:
             # Exact int only: the hash is a plain qword (node+0x20),
             # but an int subclass masks through its own __and__, so
@@ -212,7 +222,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
             raise ValueError(
                 "hash code is not an integer qword")
         nodes.append((cur, hash_code & MASK64))
-        cur = cur.next
+        cur = _field(cur, "next")
 
     # Detach the old list (this+0x10 = 0) and walk it in order.
     table.head = None
