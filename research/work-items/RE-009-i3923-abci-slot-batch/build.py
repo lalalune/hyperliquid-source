@@ -17,7 +17,7 @@ def model(source):
     src = scan.model(source)
     first = src.index("mod builders {")
     last = src.index("    pub(super) fn get(", first)
-    return src[:first] + (HERE / "parts.rs").read_text() + src[last:]
+    return src[:first] + (HERE / "parts.rs").read_text(encoding="utf-8") + src[last:]
 
 
 def configure(p, commands):
@@ -36,7 +36,7 @@ def compare(p, node, target, source, commands):
         shutil.copy(f, dest/f.name)
     record = dict(commands=commands[:2]+commands[2]+commands[3:],
                   inputs={f.name: sha(f.read_bytes()) for f in files if f.suffix == ".rs"})
-    (dest/"build.json").write_text(json.dumps(record, indent=1)+"\n")
+    (dest/"build.json").write_text(json.dumps(record, indent=1)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
