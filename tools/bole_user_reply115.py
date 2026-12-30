@@ -22,6 +22,25 @@ import pathlib
 import struct
 import sys
 import tempfile
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -232,7 +251,7 @@ class Layout:
 
     def word(self, addr):
         _require_fields('HEAP_BASE', 'struct')
-        return struct.unpack_from("<Q", self.data, addr - HEAP_BASE)[0]
+        return _unpack_from_strict("<Q", self.data, addr - HEAP_BASE)[0]
 
     def inside(self, addr, size):
         _require_fields('HEAP_BASE', 'USED')
@@ -468,7 +487,7 @@ def spec(case, layout, m=frozenset()):
         writes[ALLOCS] = TEXT
         out[0], out[1], out[2], out[3] = 0, size, ALLOCS, size
         return done()
-    token = struct.unpack_from("<Q", block, 8 if "token_at_8" in m else 0x20)[0]
+    token = _unpack_from_strict("<Q", block, 8 if "token_at_8" in m else 0x20)[0]
     addr = block[0x10:0x24] if "addr_at_10" in m else block[8:0x1C]
 
     def message(code, extra, second):
@@ -563,7 +582,7 @@ def spec(case, layout, m=frozenset()):
                     return fault(entry_at)
     if entry_at is None:
         return message(CODE_MISS, miss_extra, "user_miss_fmt_a" not in m)
-    v0, v8, v10, v18 = struct.unpack_from("<4Q", layout.data, entry_at - HEAP_BASE)
+    v0, v8, v10, v18 = _unpack_from_strict("<4Q", layout.data, entry_at - HEAP_BASE)
 
     # 0x46df170: two halves, each looks the same token up in S+0x58 and scales one value word by one record word
     form = case.store
@@ -892,7 +911,7 @@ def compare(harness, case, m=frozenset()):
 
 def classify(after, events, panicked):
     _require_fields('ALLOCS', 'HEAP_BASE', 'OUT', 'OUT_OF_GAS', 'TEXT', 'struct')
-    words = struct.unpack_from("<5Q", after, OUT - HEAP_BASE)
+    words = _unpack_from_strict("<5Q", after, OUT - HEAP_BASE)
     if panicked:
         return "panic", words
     if words[0] == 0:
@@ -1490,7 +1509,7 @@ def table_rows(image):
 def dynamic_symbol(image, index):
     _require_fields('struct')
     table, names = image.named[".dynsym"], image.named[".dynstr"]
-    name = struct.unpack_from("<I", image.blob, table["offset"] + 24 * index)[0]
+    name = _unpack_from_strict("<I", image.blob, table["offset"] + 24 * index)[0]
     start = names["offset"] + name
     return bytes(image.blob[start:image.blob.index(b"\0", start)]).decode()
 
@@ -1510,7 +1529,7 @@ def slot_rows(image):
     if relative.get(LAZY) != LAZY_INIT:
         raise EvidenceError("lazy static does not start with its init function")
     rows.append(("%#x" % LAZY, "R_X86_64_RELATIVE (lazy value, before init)", "%#x" % LAZY_INIT))
-    state = struct.unpack_from("<I", image.blob, image.offset(LAZY_STATE))[0]
+    state = _unpack_from_strict("<I", image.blob, image.offset(LAZY_STATE))[0]
     if state != LAZY_FILE_STATE:
         raise EvidenceError("lazy state in the file")
     rows.append(("%#x" % LAZY_STATE, "file word (once state)", str(state)))
