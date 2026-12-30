@@ -326,15 +326,15 @@ if __name__ == "__main__":
     rows = analyze(args.first, t, image)
     require(rows == analyze(args.second, t, image), "two builds")
     doc = dict(target_sha256=SHA, records=rows, callers=context(t))
-    print("RE-001 node115", SHA, "two builds identical")
-    print(len(doc["callers"]), "call sites, complete FDEs, opcode flips, all field redirects and shortened FDE controls passed")
-    print("VA bytes raw-equal stable-equal fields")
+    print("RE-001 node115", SHA, "two builds identical", flush=True)
+    print(len(doc["callers"]), "call sites, complete FDEs, opcode flips, all field redirects and shortened FDE controls passed", flush=True)
+    print("VA bytes raw-equal stable-equal fields", flush=True)
     for r in rows:
         m = r["comparison"]
-        print(hex(r["start"]), m["bytes"], m["raw_equal_bytes"], m["equal_non_relocation_bytes"], len(r["references"]))
+        print(hex(r["start"]), m["bytes"], m["raw_equal_bytes"], m["equal_non_relocation_bytes"], len(r["references"]), flush=True)
     for name, data in [("bodies.bin", b"".join(bytes.fromhex(r["compiler_hex"]) for r in rows)),
                        ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
