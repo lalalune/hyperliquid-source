@@ -21,6 +21,8 @@ class VoteTrackerNew(unittest.TestCase):
         self.mod.main([])        # recompares bodies.bin with #115, byte flips and operand omissions
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3917-bridge-vote-tracker-new/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'functions.py', 'objects.py', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/app/Cargo.toml', 'probe/app/src/main.rs', 'probe/support/Cargo.toml', 'probe/support/src/lib.rs', 'probe/votes/Cargo.toml', 'probe/votes/src/l1_map.rs', 'probe/votes/src/lib.rs', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
