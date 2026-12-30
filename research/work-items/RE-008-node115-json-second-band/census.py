@@ -24,7 +24,7 @@ def load(here, base=BASE):
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     m.HERE = here
-    plan = json.loads((here / "plan.json").read_text())
+    plan = json.loads((here / "plan.json").read_text(encoding="utf-8"))
     skip = {int(a, 16) for a in plan.get("skip", ())}
 
     def objects(objdir, crate):
@@ -59,7 +59,7 @@ def load(here, base=BASE):
         """Compare, then take the component of each function from the owner table where that names one."""
         plain(dirs)
         path = here / "census.json"
-        doc = json.loads(path.read_text())
+        doc = json.loads(path.read_text(encoding="utf-8"))
         owners = {}
         table = m.ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz"
         with gzip.open(table, "rt") as f:
@@ -70,7 +70,7 @@ def load(here, base=BASE):
             if kind == "component" and w["dependency"] in (None, "vendored-crates"):
                 w["component"] = name
             print(hex(w["start"]), w["end"] - w["start"], w["component"], w["dependency"], w["symbol"][:150])
-        path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        path.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
     m.write = write
     return m
 
