@@ -93,6 +93,11 @@ def require(condition, message):
 
 def relocations(data):
     sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    # A size that is not a multiple of 24 left a truncated
+    # tail entry: unpack_from read past the section end and
+    # fabricated a relocation from the following bytes.
+    if sec['size'] % 24:
+        raise ValueError('.rela.dyn size is not a multiple of 24')
     by_offset = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
         r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, off)
