@@ -52,7 +52,7 @@ def build(label):
  env=os.environ.copy();env.update(CARGO_TARGET_DIR=str(dest),CARGO_BUILD_JOBS='2',RUSTFLAGS='-C save-temps')
  cmd=['cargo','+1.95.0','build','--offline','--locked','--release','-j','2','--manifest-path',str(PRIOR/'Cargo.toml')]
  r=subprocess.run(cmd,cwd=ROOT,env=env,capture_output=True,text=True)
- (OUT/(label+'.log')).write_text(r.stdout+r.stderr);assert r.returncode==0,r.stderr
+ (OUT/(label+'.log')).write_text(r.stdout+r.stderr, encoding="utf-8");assert r.returncode==0,r.stderr
  for p in sorted((dest/'release/deps').glob('node115_solvency_match*.o')):
   data=p.read_bytes()
   if not data.startswith(b'\x7fELF'):continue
@@ -86,7 +86,7 @@ floors=candidates(floor);arrays=candidates(scales)
 assert len(floors)==len(arrays)==1
 # A separately reconstructed helper authenticates the FMA entry. Credit belongs
 # to that dependency packet; this packet establishes its fee-owner references.
-deps=json.loads((ROOT/'research/byte-windows/dep-other.json').read_text())
+deps=json.loads((ROOT/'research/byte-windows/dep-other.json').read_text(encoding="utf-8"))
 if isinstance(deps,dict):deps=deps['windows']
 fm=[r for r in deps if r.get('id')=='node115-std-63f0210'];assert len(fm)==1
 fm=fm[0];spec=fm['source'];fma= fm['start']
@@ -159,12 +159,12 @@ record=dict(target_sha256=SHA,source_commit='1adeb7f9141e8f00ffc700769619bc631a1
  tools={'capstone':capstone.__version__,'objdump':subprocess.check_output(['objdump','--version'],text=True).splitlines()[0]},
  limitations=['Second-pass helper in prior Rust is a stand-in, not recovered behavior','LazyLock payload and initializer not reconstructed','20 unresolved operand references remain','source-built FMA dispatcher does not establish runtime FP environment','No whole-function raw identity or fee-component gate'])
 if (P/'comparison.json').exists():
- archived=json.loads((P/'comparison.json').read_text())
+ archived=json.loads((P/'comparison.json').read_text(encoding="utf-8"))
  for key in ['compiler_body_sha256','placed_body_sha256','target_body_sha256','raw_equal_before','raw_equal_after','resolved_relocations','residual_relocations','unmasked_equal_bytes','predictions','residual']:
   assert archived[key]==record[key],key
  assert (P/'partial.bin').read_bytes()==placed
-(OUT/'comparison.json').write_text(json.dumps(record,indent=2)+'\n')
+(OUT/'comparison.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
 (OUT/'partial.bin').write_bytes(placed)
-(OUT/'observations.txt').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins if any(i.address <= START+r['offset'] < i.address+i.size for r in predicted))+'\n')
-(OUT/'target-disassembly.txt').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins)+'\n')
+(OUT/'observations.txt').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins if any(i.address <= START+r['offset'] < i.address+i.size for r in predicted))+'\n', encoding="utf-8")
+(OUT/'target-disassembly.txt').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins)+'\n', encoding="utf-8")
 print(json.dumps({k:record[k] for k in ['total_bytes','raw_equal_before','raw_equal_after','resolved_relocations','residual_relocations','unmasked_equal_bytes']},indent=2))
