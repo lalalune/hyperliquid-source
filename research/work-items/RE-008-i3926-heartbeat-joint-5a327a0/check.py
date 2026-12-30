@@ -64,7 +64,7 @@ def check_search(name, funcs, local, node, im):
 
 def check_callback(va, name, funcs, local, node, im, names):
     folder = ITEMS/('RE-001-node115-foundation-' + ('ema-lookup' if va == HIT else 'latency-status'))
-    row, = json.loads((folder/'records.json').read_text())['records']
+    row, = json.loads((folder/'records.json').read_text(encoding="utf-8"))['records']
     raw, fields = funcs[name]
     target = im.body(va)
     addr = local.symbols[name]
