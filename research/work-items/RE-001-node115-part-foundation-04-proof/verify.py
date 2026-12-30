@@ -49,7 +49,7 @@ def function(image, fde, expected_start, expected_end):
             pending.append(pc+i.size)
     require(seen == ins.keys(), "unreachable instructions")
     print(f"FDE {fde:#x} [{start:#x},{start+size:#x}) {size} bytes CFG {len(seen)} instructions",
-          hashlib.sha256(code).hexdigest())
+          hashlib.sha256(code).hexdigest(), flush=True)
     return ins, code
 
 
@@ -136,7 +136,7 @@ def compare(expected):
             got = subprocess.check_output([exe], text=True).splitlines()
             require(len(got) == 256, "row count")
             errors = [(x, y) for x, y in zip(expected, got) if x != y]
-            print("Rust opt", opt, "rows", len(got), "mismatches", len(errors), errors[:1])
+            print("Rust opt", opt, "rows", len(got), "mismatches", len(errors), errors[:1], flush=True)
             require(not errors, "Rust mismatch")
 
 
@@ -144,13 +144,13 @@ def main():
     path = Path("artifacts/node/115/hl-node")
     image = path.read_bytes()
     require(hashlib.sha256(image).hexdigest() == SHA, "digest")
-    print("RE-001 #3906 node #115", SHA)
-    print("python3 -B", Path(__file__).relative_to(Path.cwd()))
+    print("RE-001 #3906 node #115", SHA, flush=True)
+    print("python3 -B", Path(__file__).relative_to(Path.cwd()), flush=True)
     print(platform.python_version(), platform.machine(), "capstone", cs.__version__,
           "pyelftools", elftools.__version__, subprocess.check_output(
-              ["rustc", "+1.95.0", "-V"], text=True).strip())
-    print("lib.rs sha256", hashlib.sha256((SRC/"lib.rs").read_bytes()).hexdigest())
-    print("decimal_divisor.rs sha256", hashlib.sha256((SRC/"decimal_divisor.rs").read_bytes()).hexdigest())
+              ["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
+    print("lib.rs sha256", hashlib.sha256((SRC/"lib.rs").read_bytes()).hexdigest(), flush=True)
+    print("decimal_divisor.rs sha256", hashlib.sha256((SRC/"decimal_divisor.rs").read_bytes()).hexdigest(), flush=True)
     with path.open("rb") as stream:
         elf = ELFFile(stream)
         for section, bias in [(".text", 4096), (".eh_frame", 0)]:
@@ -165,20 +165,20 @@ def main():
     panic, _ = function(image, 0xcc32b0, 0x1681dc0, 0x1681dd9)
     msg = rip(panic[0x1681dc7])
     require(image[msg:msg+33] == b"attempt to multiply with overflow", "overflow literal")
-    print(hex(msg), image[msg:msg+33].decode())
+    print(hex(msg), image[msg:msg+33].decode(), flush=True)
     for pc, dst in [(0x5c44cea, 0x63efec0), (0x5c44d31, LEAF), (0x5c44dd7, 0x1681dc0)]:
         slot = rip(ins[pc])
         require(ins[pc].mnemonic == "call" and rel[slot] == dst, "call relocation")
-        print(f"{pc:#x} -> {slot:#x} RELATIVE {dst:#x}")
+        print(f"{pc:#x} -> {slot:#x} RELATIVE {dst:#x}", flush=True)
     for pc in [0x5c44c5f, 0x5c44cb4, 0x5c44cc9]:
         require(ins[pc].operands[0].imm == 0x5c44dd0, "overflow edge")
     for i in [*ins.values(), *leaf.values(), *panic.values()]:
         if i.address <= 0x5c44d41 or i.address >= 0x5c44dd0:
-            print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+            print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
     expected, counts = oracle(ins)
-    print("edge counts", dict(counts))
+    print("edge counts", dict(counts), flush=True)
     for s in [0, 1, 19, 20, 23, 28, 29, 31, 32, 38, 39, 64, 96, 255]:
-        print(expected[s], classify(ins, s)[0])
+        print(expected[s], classify(ins, s)[0], flush=True)
     compare(expected)
     # Change only the high limb immediate after authentication and repeat analysis.
     corrupt = bytearray(code)
@@ -186,7 +186,7 @@ def main():
     mutant = {i.address: i for i in md.disasm(bytes(corrupt), BASE)}
     altered, _ = oracle(mutant)
     mismatch = [s for s in range(256) if altered[s] != expected[s]]
-    print("corrupt factor at 0x5c44c8a rejected for scales", mismatch, "sample", altered[32])
+    print("corrupt factor at 0x5c44c8a rejected for scales", mismatch, "sample", altered[32], flush=True)
     require(mismatch == list(range(32, 39)), "factor mutation escaped")
 
 
