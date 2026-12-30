@@ -146,11 +146,11 @@ for ops,at in ((owner,122),(nested,87)):
     check(ops[at].op_str=="rax, 4" and ops[at+4].op_str=="rsi, [rax + rax*2]","48")
 check(owner[182].op_str==dec[230].op_str==nested[150].op_str==hex(step),"tree")
 check(dec[332].op_str==hex(item),"landing")
-print(hex(s),hex(step),hex(item),len(callers))
+print(hex(s),hex(step),hex(item),len(callers), flush=True)
 register(s,name,"length and capacity shifts",[free,step,free,item,free,0x63f0a50,panic],dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
