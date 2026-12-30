@@ -17,6 +17,25 @@ import json
 import pathlib
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -496,7 +515,7 @@ def _decode_psadbw(read, va):
                 index = None
             base = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
-                disp = struct.unpack_from("<i", window, pos)[0]
+                disp = _unpack_from_strict("<i", window, pos)[0]
                 pos += 4
                 return cpu.Insn(va, pos, "psadbw", ("x", reg), ("m", None, index, scale, disp, False), 16)
         elif rm == 5 and mod == 0:
@@ -505,10 +524,10 @@ def _decode_psadbw(read, va):
             base = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
-            disp = struct.unpack_from("<b", window, pos)[0]
+            disp = _unpack_from_strict("<b", window, pos)[0]
             pos += 1
         elif mod == 2 or rip:
-            disp = struct.unpack_from("<i", window, pos)[0]
+            disp = _unpack_from_strict("<i", window, pos)[0]
             pos += 4
         if rip:
             disp = va + pos + disp
@@ -872,14 +891,14 @@ def constant_rows(image):
     rows = []
     offset = image.offset(POW_TABLE)
     for index in range(10):
-        value = struct.unpack_from("<Q", image.blob, offset + 8 * index)[0]
+        value = _unpack_from_strict("<Q", image.blob, offset + 8 * index)[0]
         expected = 10 ** (9 - index) if index else 0
         rows.append(("pow-table", "%#x" % (POW_TABLE + 8 * index), str(index), str(value), "match" if value == expected else "DIFFERENT"))
     relative = image.relative()
     table = image.offset(LONG_TABLE)
     for index in range(12):
         slot = LONG_TABLE + 16 * index
-        pointer, size = struct.unpack_from("<QQ", image.blob, table + 16 * index)
+        pointer, size = _unpack_from_strict("<QQ", image.blob, table + 16 * index)
         target = relative.get(slot, pointer)
         suffix = bytes(image.blob[image.offset(target):image.offset(target) + size]) if size else b""
         expected = LONG_MONTHS[index][3:]
