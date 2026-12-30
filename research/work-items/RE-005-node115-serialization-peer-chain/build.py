@@ -20,9 +20,9 @@ def allocator(out):
 
 def fork():
     scalar = WI / 'RE-005-node115-bincode-fork-cross-cgu-reloc-placements/harness/z_forks/bincode-fork/src'
-    lib = (scalar/'lib.rs').read_text()
-    de = (scalar/'de.rs').read_text()
-    codec = (HARNESS/'lib_decode.rs').read_text()
+    lib = (scalar/'lib.rs').read_text(encoding="utf-8")
+    de = (scalar/'de.rs').read_text(encoding="utf-8")
+    codec = (HARNESS/'lib_decode.rs').read_text(encoding="utf-8")
 
     def part(s, a, b):
         return s[s.index(a):s.index(b, s.index(a))]
@@ -39,19 +39,19 @@ def fork():
     base = codec[:codec.index('impl Decode for u64')]
     base += part(codec, '#[inline]\npub fn decode_slice_len', 'impl<T: Decode> Decode for Vec')
     base += part(codec, 'impl Decode for u8', '#[inline(never)]\npub fn decode_vec_fn')
-    return base + constants + slow + fast + (HERE/'roots.rs').read_text()
+    return base + constants + slow + fast + (HERE/'roots.rs').read_text(encoding="utf-8")
 
 
 def compile_probe(out, jem, upper, push=True, hypothesis=False, units=16):
-    types = (HARNESS/'types_map.rs').read_text()
+    types = (HARNESS/'types_map.rs').read_text(encoding="utf-8")
     types = types.replace('#[derive', 'pub use ip::NodeIp;\nmod ip { use super::*;\n#[derive')
     types = types.replace('pub struct Peer', '}\npub use rpc::PeerConnectionStatus;\nmod rpc {use super::*;\npub struct Peer')
     types = types.replace('#[inline]', '}\n#[inline]')
-    main = (HARNESS/'map_decode.rs').read_text().replace('decode_vec_fn', 'decode_vec_with')
+    main = (HARNESS/'map_decode.rs').read_text(encoding="utf-8").replace('decode_vec_fn', 'decode_vec_with')
     main = main.replace('jem_shim::JemShim', 'tikv_jemallocator::Jemalloc')
     roots = ['types_crate::tree as *const ()']
     if upper:
-        main += (TREE/'split.rs').read_text()
+        main += (TREE/'split.rs').read_text(encoding="utf-8")
         roots.append('split as *const ()')
     roots.extend(t+'::decode::<DecoderImpl<SliceReader, Configuration>> as *const ()'
                  for t in ('usize', 'u64', 'u32'))
@@ -65,8 +65,8 @@ pub fn push(v: &mut Vec<(NodeIp, PeerConnectionStatus)>, x: (NodeIp, PeerConnect
         roots.append('types_crate::push as *const ()')
     main = main.replace('fn main() {', 'fn main() {\n' + ''.join(
         '    std::hint::black_box('+s+');\n' for s in roots))
-    (out/'types_map.rs').write_text(types + (TREE/'tree.rs').read_text())
-    (out/'map_decode.rs').write_text(main)
+    (out/'types_map.rs').write_text(types + (TREE/'tree.rs').read_text(encoding="utf-8"), encoding="utf-8")
+    (out/'map_decode.rs').write_text(main, encoding="utf-8")
     codec = fork()
     env = os.environ.copy()
     if hypothesis:
@@ -74,7 +74,7 @@ pub fn push(v: &mut Vec<(NodeIp, PeerConnectionStatus)>, x: (NodeIp, PeerConnect
         codec = codec.replace('#![forbid(unsafe_code)]', '#![feature(rustc_attrs)] #![forbid(unsafe_code)]')
         codec = codec.replace('#[cold] #[inline(never)]', '#[cold] #[inline(never)] #[rustc_nounwind]')
         env['RUSTC_BOOTSTRAP'] = 'bincode_fork'
-    (out/'fork.rs').write_text(codec)
+    (out/'fork.rs').write_text(codec, encoding="utf-8")
     flags = ['rustc', '+1.95.0', '-Copt-level=3', '-Coverflow-checks=yes',
              '-Csymbol-mangling-version=v0', '--edition=2021', '-Clto=thin']
 
