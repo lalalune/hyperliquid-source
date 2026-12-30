@@ -1471,7 +1471,7 @@ def run_case(m, c, eofs, variant=None):
 def events_text(ev):
     if type(ev) not in (list, tuple):
         raise ValueError('events_text requires exact list/tuple ev')
-    return ';'.join(','.join(hx(x) if isinstance(x, int) else (doc_text(x) if isinstance(x, tuple) else str(x))
+    return ';'.join(','.join(hx(x) if (isinstance(x, int) and not isinstance(x, bool)) else (doc_text(x) if isinstance(x, tuple) else str(x))
                              for x in e) for e in ev) or '-'
 
 
