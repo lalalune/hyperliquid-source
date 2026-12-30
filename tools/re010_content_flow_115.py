@@ -42,6 +42,30 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1471,7 +1495,7 @@ def run_case(m, c, eofs, variant=None):
 def events_text(ev):
     if type(ev) not in (list, tuple):
         raise ValueError('events_text requires exact list/tuple ev')
-    return ';'.join(','.join(hx(x) if isinstance(x, int) else (doc_text(x) if isinstance(x, tuple) else str(x))
+    return ';'.join(_join_fields_strict(hx(x) if isinstance(x, int) else (doc_text(x) if isinstance(x, tuple) else str(x))
                              for x in e) for e in ev) or '-'
 
 
@@ -1621,7 +1645,7 @@ def generate(out_dir, data=None, rows_every=None):
                 tsv['cases'].append('\t'.join([str(si), str(idx)] + case_row(c) + [
                     key, (doc_text(res[1]) if res[0] == 'ok' else res[1].hex()[:64]) if got[0] == 'ret' else '-',
                     events_text(got[2] if got[0] == 'ret' else got[1])[:200],
-                    ','.join(hx(x) for x in got[3]) if got[0] == 'ret' else '-']))
+                    _join_fields_strict(hx(x) for x in got[3]) if got[0] == 'ret' else '-']))
     anchor = sets[0]
     for kind, fn in list(anchor.items()) + [('prim', prim)]:
         for i in fn.insns:
