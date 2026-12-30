@@ -195,6 +195,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep}
 
     def modrm(q):
@@ -283,6 +286,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f38c8,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -753,6 +758,23 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0x0f38c8,):  # sha1nexte: dest top dword = src top dword + rol30(dest top dword), rest from src
+            if f["p66"] or f["rep"] or f["f2"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            dw = lambda v, i: (v >> (32 * i)) & 0xFFFFFFFF
+            pack = lambda ws: sum((w & 0xFFFFFFFF) << (32 * i) for i, w in enumerate(ws))
+            rol = lambda v, n: ((v << n) | (v >> (32 - n))) & 0xFFFFFFFF
+            self.xmm[f["reg"]] = pack([dw(b, 0), dw(b, 1), dw(b, 2),
+                                        (dw(b, 3) + rol(dw(a, 3), 30)) & 0xFFFFFFFF])
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
