@@ -311,6 +311,9 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xe4, 0xe5, 0xe6, 0xe7):
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -980,6 +983,9 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xe4, 0xe5, 0xe6, 0xe7):  # in/out al/eax, imm8: no port state, reads return zero
+            if op in (0xe4, 0xe5):
+                self.set_reg(0, 8 if op == 0xe4 else size, 0, f)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
