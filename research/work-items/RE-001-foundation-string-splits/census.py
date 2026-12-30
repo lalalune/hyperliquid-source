@@ -62,7 +62,7 @@ def compare(t, index, objects, obj, fn, a, expected, callee=None):
     u = unwind(obj, fn, t, frame)
     assert u['object_lsda'] == u['target_lsda'] and len(u['object_lsda']) == (56 if callee else 168)
     assert u['object_cfi'] == u['target_cfi'] + ('00000000' if callee else '')
-    print(hex(a), len(code), v.sha(code), result['raw_equal_bytes'], result['non_relocation_bytes'], u)
+    print(hex(a), len(code), v.sha(code), result['raw_equal_bytes'], result['non_relocation_bytes'], u, flush=True)
     refs, bindings = [], {}
     for (x, k, s, add), dest in zip(reloc, expected, strict=True):
         label = s.name or obj.sections[s['st_shndx']].name
@@ -87,7 +87,7 @@ def compare(t, index, objects, obj, fn, a, expected, callee=None):
             else:
                 assert x == 0x4c and label == callee and dest in CASES
             resolved = dest
-        print(hex(x), k, label, hex(dest), resolved)
+        print(hex(x), k, label, hex(dest), resolved, flush=True)
         refs.append(dict(destination=dest, symbol=label, resolved=resolved))
     offsets = [r['offset'] for r in rels]
     spans = list(zip([0]+[x+4 for x in offsets], offsets+[len(raw)]))
@@ -106,7 +106,7 @@ def compare(t, index, objects, obj, fn, a, expected, callee=None):
         bad = bytearray(raw)
         bad[x] ^= 1
         assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
-    print('rejected bit mutations', 8*len(raw), 'masked redirects', len(offsets), 'boundary controls 4')
+    print('rejected bit mutations', 8*len(raw), 'masked redirects', len(offsets), 'boundary controls 4', flush=True)
     return dict(start=a, end=frame['end'], frame=frame, symbol=name, source_body_sha256=v.sha(code),
                 target_body_sha256=v.sha(raw), comparison=result, relocations=rels, references=refs, unwind=u)
 
@@ -115,7 +115,7 @@ def main(root):
     assert __debug__
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print('RE-001 #3906 node #115', v.SHA)
+    print('RE-001 #3906 node #115', v.SHA, flush=True)
     frames = v.eh_frame_records(t.raw)[1]
     index = {frame['start']: frame for frame in frames}
     with Path('artifacts/node/115/hl-node').open('rb') as file:
@@ -129,7 +129,7 @@ def main(root):
             r, = [r for r in elf.get_section_by_name(table).iter_relocations() if r['r_offset'] == va]
             assert r['r_info_type'] == kind and r['r_addend'] == 0
             assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == symbol
-            print('import', hex(va), symbol)
+            print('import', hex(va), symbol, flush=True)
     records, blob = [], b''
     for a, (n, layout, caller, size, miss) in CASES.items():
         path = root/layout
@@ -143,7 +143,7 @@ def main(root):
         assert [(x['start'], x['slots']) for x in peers] == [(a, EDGES[a])]
         sites = guard['incoming'](text, base, a, frames)
         assert [(x['site'], x['caller'], x['opcode']) for x in sites] == [(caller+0x4b, caller, 'call')]
-        print('caller', sites, 'unique masked peer', hex(a))
+        print('caller', sites, 'unique masked peer', hex(a), flush=True)
         parent, cf = shared['select'](objects, shared['ENTRY'], '5Value')
         assert len(cf[1]) == size and v.sha(cf[1]) == CALLERS[caller]
         edges = [a, 0x64df480, 0x64df490, 0x4585c0, 0x641fab8, 0x64df730, 0x64df4a0, 0x63f0a50]
@@ -151,7 +151,7 @@ def main(root):
         controls, negatives = load(path/'control')
         _, alt = shared['select'](controls, shared['INSERT'], '5Value')
         assert len(alt[1]) == miss != n
-        print('import limit 10', miss, v.sha(alt[1]))
+        print('import limit 10', miss, v.sha(alt[1]), flush=True)
         row.update(source_offset=len(blob), objects=hashes, peers=peers, callers=sites, entry=entry,
                    control=dict(objects=negatives, length=miss, sha256=v.sha(alt[1]), relocations=fields(alt)))
         records.append(row)
@@ -161,7 +161,7 @@ def main(root):
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
-        print(name, v.sha(data))
+        print(name, v.sha(data), flush=True)
 
 
 if __name__ == '__main__':
