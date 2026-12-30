@@ -767,12 +767,12 @@ def main():
     current = TARGET.read_bytes()
     if args.legacy is not None:
         cross_release_check(current, args.legacy.read_bytes())
-        print('Historical and current address-key and callback anchors verified.')
+        print('Historical and current address-key and callback anchors verified.', flush=True)
     contents = collect(current)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, content in contents.items():
         (args.out / name).write_bytes(content)
-    print('Generated', len(contents), 'evidence files for node 115.')
+    print('Generated', len(contents), 'evidence files for node 115.', flush=True)
 
 
 if __name__ == '__main__':
