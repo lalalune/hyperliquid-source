@@ -76,12 +76,20 @@ ORDERED = {
                   2: "kCompactionStyleFIFO", 3: "kCompactionStyleNone"},
 }
 
+# Pinned read-only: the registries are the as-built .bss
+# contents, so no importer can rewrite a name/value/type
+# before parse/serialize read it.
+from types import MappingProxyType as _MappingProxyType
+TYPES = _MappingProxyType(TYPES)
+UNORDERED = _MappingProxyType({k: _MappingProxyType(v) for k, v in UNORDERED.items()})
+ORDERED = _MappingProxyType({k: _MappingProxyType(v) for k, v in ORDERED.items()})
+
 # Hash-path threshold and seed from the parse helpers.
 HASH_THRESHOLD = 20
 HASH_SEED = 0xC70F6907
 
 # Field widths (bytes) of the stored enum value per OptionType.
-FIELD_BYTES = {t: w for t, (_, _, w) in TYPES.items()}
+FIELD_BYTES = _MappingProxyType({t: w for t, (_, _, w) in TYPES.items()})
 
 
 def _registry_for_type(option_type):
