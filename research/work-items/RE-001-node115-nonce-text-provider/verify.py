@@ -229,4 +229,4 @@ if __name__ == '__main__':
     parser.add_argument('--gnu', default='/opt/homebrew/opt/binutils/bin/objdump')
     parser.add_argument('--llvm', default='/usr/bin/objdump')
     args = parser.parse_args()
-    print(json.dumps(main(args.gnu, args.llvm), indent=2))
+    print(json.dumps(main(args.gnu, args.llvm), indent=2), flush=True)
