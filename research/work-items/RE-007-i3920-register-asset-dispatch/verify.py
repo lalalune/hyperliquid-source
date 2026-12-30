@@ -304,7 +304,7 @@ def run_one(runner, v):
 
 
 def joined_rows():
-    lines = J.ORACLE.read_text().splitlines()
+    lines = J.ORACLE.read_text(encoding="utf-8").splitlines()
     head = lines[0].split("\t")
     return {f[0]: dict(zip(head, f)) for f in (line.split("\t") for line in lines[1:])}
 
@@ -406,9 +406,9 @@ def main():
     if args.self_test:
         self_test(rows)
     if args.write:
-        ORACLE.write_text(text)
+        ORACLE.write_text(text, encoding="utf-8")
     elif args.check:
-        if ORACLE.read_text() != text:
+        if ORACLE.read_text(encoding="utf-8") != text:
             raise SystemExit("dispatch.tsv differs from the #115 run")
     else:
         sys.stdout.write(text)
