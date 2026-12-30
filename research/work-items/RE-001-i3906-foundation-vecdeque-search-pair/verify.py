@@ -338,7 +338,7 @@ def main() -> int:
     print(
         f"PASS {PACKET_ID}: 2 windows (0x24c8c30, 0x57f57e0), "
         f"1368/1368 B (100.00% raw-equal), 0 relocs, 0 diffs"
-    )
+    , flush=True)
     return 0
 
 
