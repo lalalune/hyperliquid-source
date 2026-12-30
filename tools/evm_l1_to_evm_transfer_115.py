@@ -296,6 +296,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0fc7,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1039,6 +1041,19 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fc7,) and ((f["reg"] & 7) in (3, 5, 6, 7)):
+            # vmptrld/vmptrst/xsaves/xrstors (mem) and rdpid (f3, reg): no VMX/XSAVE state
+            kind, rm = f["reg"] & 7, f["rm"]
+            if f["rep"] and kind == 7 and rm[0] == "r":  # rdpid
+                self.put(rm, size, 0, f, va)
+            elif rm[0] == "m" and not f["rep"]:
+                at = self.ea(rm, f, va)
+                if kind == 7:  # vmptrst stores the VMCS pointer (zero here)
+                    self.store(at, 8, 0)
+                elif kind == 5:  # xsaves stores zeroed header
+                    self.store(at, 64, 0)
+            else:
+                fail(f"unsupported 0fc7 form at {va:#x}")
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
