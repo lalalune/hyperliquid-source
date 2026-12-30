@@ -44,6 +44,8 @@ class NodeRuntimeBinaryInventory115Test(unittest.TestCase):
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
         self.assertEqual(listed, {p.name for p in PKT.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-node-runtime-binary-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'calls.tsv', 'data.tsv', 'decisions.tsv', 'facts.py', 'fields.tsv', 'inventory.tsv', 'measure.json', 'moves.tsv', 'node_runtime_checks.py', 'node_runtime_inventory.py', 'node_runtime_measure.py', 'node_runtime_operands.py', 'offline.log', 'open.tsv', 'operands-counts.json', 'operands-evidence.json.xz', 'operands.tsv', 'reuse.tsv', 'summary.json', 'undecided.tsv', 'unwind.tsv', 'weak.tsv'])
 
     def test_totals_follow_from_the_table(self) -> None:
         self.assertEqual(len({r["start"] for r in self.rows}), len(self.rows))
