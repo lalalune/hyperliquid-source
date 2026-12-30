@@ -18,6 +18,30 @@ import struct
 import sys
 
 from elf_index import sections
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -816,7 +840,7 @@ def shape_of(i):
     if i in ARG_LOADS:
         rcx, r8 = ARG_LOADS[i]
         parts = ['rcx=[%d:%d]' % rcx] + (['r8=[%d:%d]' % r8] if r8 else [])
-        return 'loads(%s)' % ','.join(sorted(parts))
+        return 'loads(%s)' % _join_fields_strict(sorted(parts))
     return 'none' if i in NO_EXTRA else 'tag_pointer' if i in TAG_POINTER else 'tag_pointer_plus_8'
 
 
@@ -867,7 +891,7 @@ def decode_arm(image, index):
     if loads and (plus8 or has_rcx):
         raise ValueError('arm %d mixes loaded and pointer arguments' % index)
     if loads:
-        shape = 'loads(%s)' % ','.join('%s=[%d:%d]' % (r, loads[r][0], loads[r][1]) for r in sorted(loads))
+        shape = 'loads(%s)' % _join_fields_strict('%s=[%d:%d]' % (r, loads[r][0], loads[r][1]) for r in sorted(loads))
     else:
         shape = ('tag_pointer_plus_8' if plus8 else 'tag_pointer') if has_rcx else 'none'
     return arm, handler, shape, join
