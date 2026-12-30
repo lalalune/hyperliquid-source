@@ -37,7 +37,7 @@ def oracle(d, duration):
     packet("oracle-entries")["source"](d, False)
     path = d/"l1_map.rs"
     signature = "pub fn entry(&mut self, key: K)"
-    before, tail = path.read_text().split(signature)
+    before, tail = path.read_text(encoding="utf-8").split(signature)
     entry, after = tail.split("\n    }", 1)
     for old, new in [
         ("self.demote_if_small(Self::ENTRY_LIMIT / 2);",
@@ -48,7 +48,7 @@ def oracle(d, duration):
         if entry.count(old) != 1:
             raise ValueError("oracle entry source changed")
         entry = entry.replace(old, new)
-    path.write_text(before+signature+entry+"\n    }"+after)
+    path.write_text(before+signature+entry+"\n    }"+after, encoding="utf-8")
     compile_map(d, 16, *(["--cfg", "duration"] if duration else ["-Cllvm-args=-import-instr-limit=45"]))
 
 
@@ -57,18 +57,18 @@ def retain(d, leverage, units):
     model = packet("leverage-retain")
     base = model["a"]
     copyfile(base.BASE, d/"l1_map.rs")
-    jem = (base.CLEAN/"cleanup.rs").read_text().split("mod jem {\n")[1].split("\n}\n")[0]
-    (d/"jem.rs").write_text(jem)
-    src = model["SPOT"].read_text()
+    jem = (base.CLEAN/"cleanup.rs").read_text(encoding="utf-8").split("mod jem {\n")[1].split("\n}\n")[0]
+    (d/"jem.rs").write_text(jem, encoding="utf-8")
+    src = model["SPOT"].read_text(encoding="utf-8")
     if leverage:
         methods = src[src.index("impl<K:"):src.index("#[unsafe(no_mangle)]")]
-        src = (model["HERE"]/"leverage.rs").read_text().replace("// MAP_METHODS", methods)
+        src = (model["HERE"]/"leverage.rs").read_text(encoding="utf-8").replace("// MAP_METHODS", methods)
         meta = model["ASSETS"]
-        (d/"meta.rs").write_text(meta.read_text().replace("pub enum Leverage", "#[derive(PartialEq)]\npub enum Leverage"))
+        (d/"meta.rs").write_text(meta.read_text(encoding="utf-8").replace("pub enum Leverage", "#[derive(PartialEq)]\npub enum Leverage"), encoding="utf-8")
         part = Path("l1/src/perp_meta.rs")
         (d/part).parent.mkdir(parents=True)
         copyfile(meta.parent/part, d/part)
-    (d/"entry.rs").write_text(src)
+    (d/"entry.rs").write_text(src, encoding="utf-8")
     compile_map(d, units, *(["--cfg", "outlined"] if leverage else []))
 
 
