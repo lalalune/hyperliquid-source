@@ -1255,7 +1255,7 @@ def _json_exact_equal(a, b):
             _json_exact_equal(a[k], b[k]) for k in a)
     if type(a) is list:
         return len(a) == len(b) and all(
-            _json_exact_equal(x, y) for x, y in zip(a, b))
+            _json_exact_equal(x, y) for x, y in zip(a, b, strict=True))
     return a == b
 
 
@@ -1264,7 +1264,7 @@ def _validate_tables():
         raise ValueError("exhibit table is not exact")
     total_b = total_s = 0
     for (name, node, group, value_va, file_value, offset), want in \
-            zip(LEAVES, EXHIBIT_NAMES):
+            zip(LEAVES, EXHIBIT_NAMES, strict=True):
         start, end, strict, sha = EXHIBITS[name]
         _range_pair(start, end, "exhibit range")
         if name != want or end - start != 535 or strict != 147 \
