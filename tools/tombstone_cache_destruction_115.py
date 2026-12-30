@@ -193,6 +193,15 @@ def dispose(cache, flag_set):
     # deleted index/cleanable_head/invoked used to crash the
     # teardown after flag_set was cleared and the index replaced.
     cleanable_head = _field(cache, "cleanable_head", "cache")
+    # The cleanable entries run midway through the teardown,
+    # after the flag arm has replaced the index, invoked the
+    # entry destructors and cleared the chain: a non-callable
+    # entry (or a string/dict spelling iterated as entries)
+    # crashed raw there and left a half-torn-down cache.
+    # Validate the whole list before any phase mutates.
+    if type(cleanable_head) not in (list, tuple) or \
+            not all(callable(fn) for fn in cleanable_head):
+        raise ValueError("cleanable head must be a list of callables")
     if _byte_flag("flag_set", flag_set):
         index = _field(cache, "index", "cache")
         _field(cache, "invoked", "cache")
