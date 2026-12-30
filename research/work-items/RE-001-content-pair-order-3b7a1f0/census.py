@@ -166,13 +166,13 @@ def main():
 
     one, two = map(Path, sys.argv[1:3])
     assert one.resolve() != two.resolve()
-    print("node #115", pair.SHA, sys.version.split()[0], cs.__version__, pair.elftools.__version__)
+    print("node #115", pair.SHA, sys.version.split()[0], cs.__version__, pair.elftools.__version__, flush=True)
     rows, blob = [], b""
     for name in control.cases:
         src, row = inspect(one, name, frames, read, dynamic)
         assert (src, row) == inspect(two, name, frames, read, dynamic)
         assert text["sh_addr"] <= row["start"] < row["end"] <= text["sh_addr"]+text.data_size
-        print(name, hex(row["start"]), len(src), row["raw_equal"], row["outside_fields"])
+        print(name, hex(row["start"]), len(src), row["raw_equal"], row["outside_fields"], flush=True)
         row["source_offset"] = len(blob)
         blob += src
         rows.append(row)
@@ -181,7 +181,7 @@ def main():
         if sys.argv[3:] == ["--write"]:
             (HERE/file).write_bytes(raw)
         assert (HERE/file).read_bytes() == raw
-        print(file, pair.sha(raw))
+        print(file, pair.sha(raw), flush=True)
 
 
 if __name__ == "__main__":
