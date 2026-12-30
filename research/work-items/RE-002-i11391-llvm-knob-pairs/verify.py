@@ -147,6 +147,7 @@ def main(argv):
         require(json.dumps(res, indent=1, sort_keys=True) + "\n" == (HERE / "wrapper-pairs.json").read_text(),
                 f"rebuild {root} differs from wrapper-pairs.json")
         print("rebuild root equals knob-pairs.json")
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'knob-census.json', 'knob-pairs.json', 'knob_build.sh', 'knob_census.py', 'knob_compare.py', 'knob_wrapper.sh', 'offline.log', 'verify.py', 'wrapper-pairs.json', 'wrapper_build.sh', 'wrapper_compare.py']
     subprocess.run(["sha256sum", "--quiet", "-c", "MANIFEST.sha256"], cwd=HERE, check=True)
     print("MANIFEST OK\nverify OK")
 
