@@ -102,7 +102,7 @@ class Object:
 
 def collect(folder):
     """Write bodies.bin and records.json from the objects."""
-    image, plan = engine.Image(), json.loads((HERE / "plan.json").read_text())
+    image, plan = engine.Image(), json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
     blob, records = bytearray(), []
     wanted = {}
     for row in plan["windows"]:
@@ -131,7 +131,7 @@ def collect(folder):
                         "source_offset": kept[body], "source_body_sha256": sha(body), "relocations": fields})
     (HERE / "bodies.bin").write_bytes(blob)
     lines = ",\n".join(json.dumps(r, ensure_ascii=False) for r in records)
-    (HERE / "records.json").write_text('{"target_sha256": "%s", "records": [\n%s\n]}\n' % (engine.SHA256, lines))
+    (HERE / "records.json").write_text('{"target_sha256": "%s", "records": [\n%s\n]}\n' % (engine.SHA256, lines), encoding="utf-8")
 
 
 def contents(image, start, fields):
@@ -147,7 +147,7 @@ def contents(image, start, fields):
 
 
 def check():
-    image, doc, blob = engine.Image(), json.loads((HERE / "records.json").read_text()), (HERE / "bodies.bin").read_bytes()
+    image, doc, blob = engine.Image(), json.loads((HERE / "records.json").read_text(encoding="utf-8")), (HERE / "bodies.bin").read_bytes()
     need(doc["target_sha256"] == engine.SHA256, "another target")
     total, flips, wrong = [0, 0, 0], 0, 0
     for r in doc["records"]:
@@ -189,7 +189,7 @@ def replaced(w, records, rel):
 
 
 def own_records():
-    return {r["start"]: (i, r) for i, r in enumerate(json.loads((HERE / "records.json").read_text())["records"])}
+    return {r["start"]: (i, r) for i, r in enumerate(json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"])}
 
 
 def apply():
@@ -197,10 +197,10 @@ def apply():
     rel = "research/work-items/" + HERE.name
     need(HERE == (ROOT / rel).resolve(), "apply only from " + rel)
     records = own_records()
-    index = json.loads((ROOT / engine.INDEX).read_text())
+    index = json.loads((ROOT / engine.INDEX).read_text(encoding="utf-8"))
     pins, seen, files = index["evidence_sha256"], set(), []
     for path in index["shards"]:
-        text = (ROOT / path).read_text()
+        text = (ROOT / path).read_text(encoding="utf-8")
         doc, touched = json.loads(text), False
         for i, w in enumerate(doc.get("windows", [])):
             if w["target"] != "node115" or w["start"] not in records:
@@ -214,17 +214,17 @@ def apply():
             indent = len(lines[1]) - len(lines[1].lstrip()) if len(lines) > 1 else None
             new = json.dumps(doc, ensure_ascii=text.isascii(), **(dict(indent=indent) if indent else dict(separators=(",", ":")))) + "\n" * text.endswith("\n")
             need(path not in pins or pins[path] == sha(text.encode()), path + ": the index pins other bytes")
-            (ROOT / path).write_text(new)
+            (ROOT / path).write_text(new, encoding="utf-8")
             if path in pins:
                 pins[path] = sha(new.encode())
             files.append(path)
     need(seen == set(records), "windows not registered: %s" % [hex(s) for s in set(records) - seen])
     for name in ("bodies.bin", "records.json"):
         pins[rel + "/" + name] = sha((HERE / name).read_bytes())
-    text = (ROOT / engine.INDEX).read_text()
+    text = (ROOT / engine.INDEX).read_text(encoding="utf-8")
     lines = text.strip().split("\n")
     indent = len(lines[1]) - len(lines[1].lstrip()) if len(lines) > 1 else None
-    (ROOT / engine.INDEX).write_text(json.dumps(index, ensure_ascii=text.isascii(), **(dict(indent=indent) if indent else dict(separators=(",", ":")))) + "\n" * text.endswith("\n"))
+    (ROOT / engine.INDEX).write_text(json.dumps(index, ensure_ascii=text.isascii(), **(dict(indent=indent) if indent else dict(separators=(",", ":")))) + "\n" * text.endswith("\n"), encoding="utf-8")
     print("registry: %d rows in %d files" % (len(seen), len(files)))
     print("\n".join(files))
 
