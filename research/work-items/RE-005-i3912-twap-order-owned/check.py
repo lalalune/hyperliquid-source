@@ -176,7 +176,7 @@ def register(records):
     R.REL = HERE.relative_to(R.ROOT).as_posix()
     assert HERE.parent == Path("research/work-items").resolve()
     assert R.register(image, records) == (1, 1499)
-    pins = json.loads(Path("research/byte-windows.json").read_text())["evidence_sha256"]
+    pins = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
     for filename in ("comparison.json", "bodies.bin"):
         pins[R.REL + "/" + filename] = R.digest((HERE / filename).read_bytes())
     base["replace_windows"](R.ROOT, {}, pins)
@@ -193,11 +193,11 @@ if __name__ == "__main__":
         doc, blob = collect(args.objects)
         check(doc, blob)
         if args.write:
-            meta.write_text(json.dumps(doc, indent=2) + "\n")
+            meta.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
             data.write_bytes(blob)
-        assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
+        assert json.loads(meta.read_text(encoding="utf-8")) == doc and data.read_bytes() == blob
     else:
-        doc = json.loads(meta.read_text())
+        doc = json.loads(meta.read_text(encoding="utf-8"))
         check(doc, data.read_bytes())
     if args.register:
         register(doc["records"])
