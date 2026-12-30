@@ -29,6 +29,9 @@ class StakingVoteAndLinkRelocations(unittest.TestCase):
             lines = [line.split("  ") for line in (packet / "MANIFEST.sha256").read_text().splitlines()]
             for digest, name in lines:
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-i3928-staking-vote-and-link-relocations-final/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'offline.log', 'operands.py', 'operands.tsv', 'packet.json', 'placed.bin', 'previous.json', 'rebuild.py', 'witnesses.json'])
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-relocation-engine/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'engine.py', 'offline.log'])
 
     def test_recomputed_result_and_controls(self):
         with contextlib.redirect_stdout(io.StringIO()):
