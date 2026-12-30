@@ -24,6 +24,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1675,7 +1697,7 @@ def rd_generate(out):
         classes[oc] = classes.get(oc, 0) + 1
         lines.append(f"{i}\t{c['op']:#x}\t{RD_BODIES[c['op']][1]}\t{c['mode']}\t{c['interp'][RD_I_SPEC]:#x}\t{c['n']}\t"
                      f"{rd_wtag(c['top'][-1] if c['top'] else None)}\t{oc}\t{res}\t{'yes' if ok else 'NO'}")
-    (out / "context-reads-cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "context-reads-cases.tsv").write_text(_join_lines_strict(lines) + "\n")
     (out / "context-reads-outcome-classes.tsv").write_text(
         "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     lines = ["function\taddress\tbytes\texecuted"]
@@ -1690,7 +1712,7 @@ def rd_generate(out):
             total += 1
             lines.append(f"{start:#x}\t{va:#x}\t{f['bytes'].hex()}\t{run}")
         covered[f"{start:#x}"] = [hit, total]
-    (out / "context-reads-instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "context-reads-instructions.tsv").write_text(_join_lines_strict(lines) + "\n")
     ctl = rd_controls(image, cases)
     (out / "context-reads-negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
@@ -2457,9 +2479,9 @@ def mr_generate(out):
             str(want["len"]), str(want["words"]), f"{want['cost']:#x}", f"{want['gas']:#x}", f"{want['mlen']:#x}",
             "-" if res is None else f"{res:064x}",
             hashlib.sha256(bytes(want["mem"])).hexdigest()[:16], "yes" if ok else "no"]))
-    (out / "memory-range-cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "memory-range-cases.tsv").write_text(_join_lines_strict(lines) + "\n")
     oc_lines = ["opcode\toutcome\tcases"] + [f"{a}\t{b}\t{n}" for (a, b), n in sorted(classes.items())]
-    (out / "memory-range-outcome-classes.tsv").write_text("\n".join(oc_lines) + "\n")
+    (out / "memory-range-outcome-classes.tsv").write_text(_join_lines_strict(oc_lines) + "\n")
     ins_lines = ["opcode\tva\tbytes\texecuted"]
     total = hit = 0
     for op in MR_OPS:
@@ -2467,7 +2489,7 @@ def mr_generate(out):
             total += 1
             hit += va in seen
             ins_lines.append(f"{mr_name(op)}\t{va:#x}\t{mr_hexs(f['bytes'])}\t{'yes' if va in seen else 'no'}")
-    (out / "memory-range-decoded-instructions.tsv").write_text("\n".join(ins_lines) + "\n")
+    (out / "memory-range-decoded-instructions.tsv").write_text(_join_lines_strict(ins_lines) + "\n")
     fn = ["role\tname\tstart\tend\tsize\tsha256\tstatus"]
     for op in MR_OPS:
         s, e = fdes[MR_BODIES[op]]
@@ -2502,7 +2524,7 @@ def mr_generate(out):
     }
     (out / "memory-range-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
-    (out / "memory-range-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
+    (out / "memory-range-negative-controls.tsv").write_text(_join_lines_strict(ctl_lines) + "\n")
     summary = {
         "binary_sha256": SHA256,
         "cases": len(rows), "matches": sum(1 for r in rows if r[3]),
@@ -3272,7 +3294,7 @@ def lg_generate(out):
         lines.append(f"{i}\t{c['op']:#x}\t{LG_BODIES[c['op']][1]}\t{c['mode']}\t{n}\t{off}\t{ln}\t"
                      f"{lg_le(c['interp'], LG_I_GAS, 8):#x}\t{c['per_byte']:#x}\t{c['per_topic']:#x}\t{oc}\t{res}\t"
                      f"{'yes' if ok else 'NO'}")
-    (out / "log-emit-cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "log-emit-cases.tsv").write_text(_join_lines_strict(lines) + "\n")
     (out / "log-emit-outcome-classes.tsv").write_text(
         "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     lines = ["function\taddress\tbytes\trole\texecuted"]
@@ -3291,7 +3313,7 @@ def lg_generate(out):
             role = "landing-pad" if va >= pad else ("after-noreturn" if va in dead else "body")
             lines.append(f"{start:#x}\t{va:#x}\t{f['bytes'].hex()}\t{role}\t{run}")
         covered[f"{start:#x}"] = [hit, total]
-    (out / "log-emit-instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "log-emit-instructions.tsv").write_text(_join_lines_strict(lines) + "\n")
     ctl = lg_controls(image, cases)
     (out / "log-emit-negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
