@@ -368,6 +368,77 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x9F == 0x92 and window[pos + 1] & 0x87 == 0x86 and window[pos + 2] & 0xF8 == 0x00 and window[pos + 2] & 7 and window[pos + 3] == 0x27 and window[pos + 4] >> 6 != 3:
+        # AVX512DQ/VL vptestnmq
+        # (F3 0F38 27 W1), pp10,
+        # m-mmmm=02, masked
+        # memory-source form,
+        # k dest, writemask
+        # aaa=k1-k7, z=0 invalid
+        # otherwise, EVEX.128
+        # (L'L=00), b=0, first
+        # source xmm16-31 via
+        # V'=0 (the above-15
+        # slice; k dest has no
+        # merging/zeroing form).
+        # P0 R=R'=1 (k dest),
+        # reserved bits 0,
+        # m-mmmm 0F38, inverted
+        # X/B extend SIB; P1
+        # W=1, vvvv inverted
+        # src1 low bits, U=1,
+        # pp=10; P2 z=0, L'L=00,
+        # b=0, V'=0, aaa=k1-k7.
+        # Source2 is r/m mem128
+        # only (mod != 3, SIB/
+        # RIP-rel), disp8 scaled
+        # by 16. Unmasked, z,
+        # src1 0-15 (V'=1),
+        # register source, b=1,
+        # L'L!=00, W/U/pp/R/R'
+        # or opcode mismatch,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # src1 | aaa << 5;
+        # width 16.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 15) | 16
+        aaa = window[pos + 2] & 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        base, index_gpr, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index_gpr = ((sib >> 3) & 7) | evex_x
+            if index_gpr == 4:
+                index_gpr = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index_gpr, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * 16
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index_gpr, scale, disp, rip)
+        cc = src1 | aaa << 5
+        return finish("vptestnmq", ("k", reg), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -778,7 +849,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1438,6 +1510,43 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vptestnmq":
+            # AVX512DQ/VL packed
+            # qword AND-zero test
+            # to mask, masked
+            # memory-source form
+            # first source above
+            # 15 (row.cc packs
+            # src1 | aaa << 5,
+            # width 16, b=0,
+            # EVEX.128, z=0, V'=0).
+            # Dest k bit i set iff
+            # writemask bit i set
+            # and (src1 qword i
+            # AND mem128 qword i)
+            # == 0; masked-off and
+            # upper bits zeroed,
+            # old dest ignored (k
+            # dest has no merging
+            # form); writemask
+            # read before dest
+            # write (alias
+            # allowed), native-
+            # verified. Vector
+            # file widened to 32.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            mem = self.memory.read(self.address(row.b), 16)
+            src1 = self.xmm[row.cc & 31]
+            result = 0
+            for i in range(2):
+                a = (src1 >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                b = (mem >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                if a & b == 0:
+                    result |= 1 << i
+            self.k[row.a[1]] = result & self.k[row.cc >> 5 & 7] & 0x3
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
