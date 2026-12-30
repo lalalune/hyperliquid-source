@@ -24,10 +24,10 @@ COUNTED = {'A', 'B', 'C', 'M', 'P', 'T'}
 
 
 def data_windows():
-    idx = json.loads((ROOT / 'research/data-windows.json').read_text())
+    idx = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     ws = list(idx['data_windows'])
     for shard in idx['shards']:
-        d = json.loads((ROOT / shard).read_text())
+        d = json.loads((ROOT / shard).read_text(encoding="utf-8"))
         ws += d.get('data_windows', d.get('windows', []))
     ws = [w for w in ws if w.get('target') == 'node115' and 'address' in w]
     ws.sort(key=lambda w: w['address'])
@@ -35,10 +35,10 @@ def data_windows():
 
 
 def code_components():
-    idx = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    idx = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     ws = list(idx['windows'])
     for shard in idx['shards']:
-        ws += json.loads((ROOT / shard).read_text())['windows']
+        ws += json.loads((ROOT / shard).read_text(encoding="utf-8"))['windows']
     out = collections.defaultdict(set)
     for w in ws:
         if w['target'] == 'node115':
@@ -148,7 +148,7 @@ def main():
             f.write('\t'.join(build.reverse[0]) + '\n')
             for r in build.reverse:
                 f.write('\t'.join(str(v) for v in r.values()) + '\n')
-        (PKT / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
+        (PKT / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
