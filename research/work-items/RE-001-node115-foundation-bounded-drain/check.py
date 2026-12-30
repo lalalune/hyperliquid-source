@@ -105,7 +105,7 @@ def main():
     assert target.body(RX)[0xf3:0xf6] == bytes.fromhex("ff5018")
     subprocess.run(["bash", str(HERE / "build.sh")], check=True)
     for mode in ("plain", "first", "again"):
-        diag = (arc.OUT / mode / "diagnostics.log").read_text().splitlines()
+        diag = (arc.OUT / mode / "diagnostics.log").read_text(encoding="utf-8").splitlines()
         print(mode, "import diagnostics", len(diag), sorted(set(diag))[:2])
     plain, src, again = map(arc.Build, ("plain", "first", "again"))
     assert src.data == again.data
