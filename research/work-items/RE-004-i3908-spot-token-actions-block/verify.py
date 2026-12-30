@@ -44,6 +44,7 @@ def main():
         copy[va - 0x1000 + 1] ^= 1
         if check(bytes(copy)) != [hex(va)]:
             bad.append("control " + hex(va))
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'mutations.sh', 'offline.log', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, rel = line.split(None, 1)
         if hashlib.sha256((HERE / rel).read_bytes()).hexdigest() != digest:
