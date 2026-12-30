@@ -410,8 +410,8 @@ def main():
     for path, lines in ((HERE / "oracle.tsv", table), (HERE / "maturity.tsv", due)):
         text = "\n".join(lines) + "\n"
         if args.write:
-            path.write_text(text)
-        elif path.read_text() != text:
+            path.write_text(text, encoding="utf-8")
+        elif path.read_text(encoding="utf-8") != text:
             raise SystemExit("%s differs from the interpreted target bytes" % path.name)
         print(path.name, "rows", len(lines) - 1, "sha256", hashlib.sha256(text.encode()).hexdigest())
     kinds = {}
