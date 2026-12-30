@@ -300,6 +300,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f77, 0x0f0e):
+        pass
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -809,6 +811,8 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0x0f77, 0x0f0e):  # emms/femms: empty MMX state; no MMX registers modelled
+            pass
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
