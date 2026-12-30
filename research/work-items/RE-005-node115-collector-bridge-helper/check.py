@@ -87,7 +87,7 @@ def main():
     FRAMES = sh("readelf", "--debug-dump=frames", str(ELF))
     RELATIVE = [l for l in sh("readelf", "-rW", str(ELF)).splitlines() if "R_X86_64_RELATIVE" in l]
     g = dict(__file__=str(SHAPE / "variants.py"), __name__="variants")
-    exec(compile((SHAPE / "variants.py").read_text().replace("\nmain()\n", "\n"), "variants.py", "exec"), g)
+    exec(compile((SHAPE / "variants.py").read_text(encoding="utf-8").replace("\nmain()\n", "\n"), "variants.py", "exec"), g)
     with tempfile.TemporaryDirectory() as top:
         for variant, targets in (("rayon", TARGETS), ("rayon-cgu1", TARGETS_CGU1)):
             d = Path(top) / variant
@@ -97,12 +97,12 @@ def main():
     if "--write" in sys.argv:
         (HERE / "bodies.bin").write_bytes(bytes(BODIES))
         import json
-        (HERE / "records.json").write_text(json.dumps(dict(target=str(ELF.relative_to(ROOT)), sha256=SHA, source="bodies.bin", records=RECORDS), indent=1) + chr(10))
+        (HERE / "records.json").write_text(json.dumps(dict(target=str(ELF.relative_to(ROOT)), sha256=SHA, source="bodies.bin", records=RECORDS), indent=1) + chr(10), encoding="utf-8")
 
 
 def build(d, g, blob, sg, variant, targets):
     shutil.copytree(HERE / variant, d / "p")
-    (d / "p/src/tags.rs").write_text(g["tags"]())
+    (d / "p/src/tags.rs").write_text(g["tags"](), encoding="utf-8")
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-q"], cwd=d / "p", check=True,
                    env=dict(os.environ, CARGO_TARGET_DIR=str(d / "t"), RUSTFLAGS="--cap-lints=allow"))
     (d / "o").mkdir()
