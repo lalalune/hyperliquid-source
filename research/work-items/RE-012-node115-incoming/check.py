@@ -150,7 +150,7 @@ def compare_all(directory):
         item = select(groups[crate], fragment, 0)
         require(children(poll, fragment) == [stable(item[1])], 'accept child ' + fragment)
         rebuilt[addr] = item
-    baseline = json.loads((HERE.parent / 'RE-012-node115-tcp-stream-polls/records.json').read_text())
+    baseline = json.loads((HERE.parent / 'RE-012-node115-tcp-stream-polls/records.json').read_text(encoding="utf-8"))
     require(baseline['target_sha256'] == SHA256, 'stream target')
     chunks, offset = [], 0
     for pc, (obj, name, sec, code) in rebuilt.items():
@@ -195,9 +195,9 @@ if __name__ == '__main__':
     report, raw = compare_all(args.directory)
     for filename, data in [('records.json', json.dumps(report, indent=2)+'\n'), ('rebuilt.hex', raw)]:
         if args.write:
-            (HERE / filename).write_text(data)
+            (HERE / filename).write_text(data, encoding="utf-8")
         else:
-            require((HERE / filename).read_text() == data, filename+' differs')
+            require((HERE / filename).read_text(encoding="utf-8") == data, filename+' differs')
     print(SHA256, len(report['calls']), 'calls, 52 dispatch, 12 branch, 3 opcode and 3 import mutations')
     print('address target_size source_size raw_equal unmasked_difference_offsets')
     for row in report['records']:
