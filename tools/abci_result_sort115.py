@@ -13,6 +13,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _endswith_strict(value, suffix, *args):
+    """endswith() that refuses an empty computed suffix.
+
+    value.endswith(suffix) with a computed suffix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".endswith("") is True, so a suffix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the suffix was
+    produced. Reject an empty suffix; a non-empty suffix (including
+    a tuple of non-empty suffixes and the optional start/end slice
+    arguments) delegates unchanged to value.endswith.
+    """
+    suffixes = suffix if isinstance(suffix, tuple) else (suffix,)
+    if not suffixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in suffixes):
+        raise ValueError(
+            "endswith suffix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.endswith(suffix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -333,7 +355,7 @@ def location(data, secs, rows, address, expected_line, expected_col, expected_su
     if n == 0 or n > 256:
         raise ValueError('invalid Location path length')
     path = read_va(data, secs, row['addend'], n)
-    if not path.endswith(expected_suffix) or (line, col) != (expected_line, expected_col):
+    if not _endswith_strict(path, expected_suffix) or (line, col) != (expected_line, expected_col):
         raise ValueError('Location record mismatch')
     return {'va': hex(address), 'file_offset': hex(mapped_offset(data, secs, address, 24)),
             'path_va': hex(row['addend']), 'path_length': n,
