@@ -22,7 +22,7 @@ def resolve(release, metadata):
         directory = release / '.fingerprint'
         match, = [f for alias in {crate, crate.replace('_', '-')}
                   for f in directory.glob(alias + '-*/lib-*')
-                  if not f.name.endswith('.json') and f.read_text() == expected]
+                  if not f.name.endswith('.json') and f.read_text(encoding="utf-8") == expected]
         stem = 'lib' + crate + '-' + match.parent.name.split('-')[-1] + '.rlib'
         links[name] = release / 'deps' / stem
     return links
@@ -83,7 +83,7 @@ def main():
         rmp = dep/'.fingerprint'/deps['rmp_serde'].stem[3:].replace('rmp_serde','rmp-serde')/'lib-rmp_serde.json'
         binding = resolve(dep, json.loads(rmp.read_bytes()))['rmp']
         lock = '0.8.15' if variant=='rmp15' else '0.8.14'
-        require('/rmp-'+lock+'/' in binding.with_suffix('.d').with_name(binding.stem[3:]+'.d').read_text(),
+        require('/rmp-'+lock+'/' in binding.with_suffix('.d').with_name(binding.stem[3:]+'.d').read_text(encoding="utf-8"),
                 'RMP depfile')
         print('rmp',lock,digest(binding.read_bytes()),flush=True)
         work = out / variant
