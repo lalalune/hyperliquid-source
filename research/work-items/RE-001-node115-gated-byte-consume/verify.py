@@ -28,7 +28,7 @@ def main():
         record = binding.extract(data)
     if (HERE / 'records.json').read_text() != json.dumps(record, indent=2) + '\n':
         raise ValueError('semantic record differs')
-    print('Manifest and authenticated semantic record verified.')
+    print('Manifest and authenticated semantic record verified.', flush=True)
 
 
 if __name__ == '__main__':
