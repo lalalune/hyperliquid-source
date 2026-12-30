@@ -20,6 +20,7 @@ def main(argv):
     if subprocess.run([sys.executable, "-B", str(HERE / "lto_compare.py"), *roots]).returncode:
         print("FAILED: lto_compare.py")
         return 1
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'lto-modes.json', 'lto_build.sh', 'lto_compare.py', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
         if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != digest:
