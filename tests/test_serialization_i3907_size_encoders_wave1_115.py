@@ -73,6 +73,8 @@ def _windows_from_records(doc: dict) -> list[dict]:
 
 class SerializationSizeEncodersWave1Test(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3907-serialization-size-encoders-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['Cargo.lock', 'Cargo.toml', 'README.md', 'app/Cargo.toml', 'app/src/main.rs', 'bincode_fork/Cargo.toml', 'bincode_fork/src/lib.rs', 'bodies.bin', 'rebuild.py', 'records.json'])
         manifest = PACKET / "MANIFEST.sha256"
         entries = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(entries), 9)
