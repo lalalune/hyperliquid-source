@@ -309,7 +309,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print('mode calls=%d move calls=%d' % (result['mode_call_0x5609fb0']['direct_calls'],
-                                           result['move_0x5580d10']['direct_calls']))
+                                           result['move_0x5580d10']['direct_calls']), flush=True)
     return 0
 
 
