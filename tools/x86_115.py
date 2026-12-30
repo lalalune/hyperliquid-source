@@ -274,6 +274,32 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x8F and pos == 1 and window[pos] & 31 in (8, 9, 10):
+        # XOP prefix: 8F is POP r/m64 in legacy mode, but a second
+        # byte whose low five bits name XOP map 8, 9 or 10 makes it
+        # an XOP prefix (the POP forms with those ModRM bytes are
+        # the XOP encodings on XOP hardware). Other 8F bytes fall
+        # through to the legacy POP decode below. The inverted
+        # R/X/B bits and W fold into rex like VEX.
+        first, second = window[pos], window[pos + 1]
+        pos += 2
+        vex_map = first & 31
+        vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+        vex_w = second >> 7
+        vex_v = ~second >> 3 & 15
+        vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 9 and not vex_l and vex_pp == 0 and opcode in (0x01, 0x02):
+            reg, rm = modrm()
+            kind = (opcode, reg & 7)
+            if kind not in ((1, 1), (1, 2), (1, 3), (1, 4), (1, 5),
+                            (1, 6), (1, 7), (2, 1), (2, 6)):
+                raise EvidenceError("unsupported TBM group at %#x" % va)
+            return finish("vtbm", ("r", vex_v), rm, 8 if vex_w else 4,
+                          target=opcode << 3 | (reg & 7))
+        raise EvidenceError("undecodable XOP opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1817,36 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vtbm":
+            bits = 8 * row.width
+            mask = MASK[row.width]
+            x = self.get(row.b, row.width)
+            kind = (row.target >> 3, row.target & 7)
+            if kind == (1, 1):      # BLCFILL
+                result = x | (x + 1)
+            elif kind == (1, 5):    # BLCI
+                result = ~x & (x + 1)
+            elif kind == (1, 6):    # BLCIC
+                result = x | ~(x + 1)
+            elif kind == (2, 1):    # BLCMSK
+                result = x ^ (x + 1)
+            elif kind == (1, 3):    # BLCS
+                result = x | (~x & (x + 1))
+            elif kind == (1, 2):    # BLSFILL
+                result = x | (x - 1)
+            elif kind == (2, 6):    # BLSIC
+                result = ~(x & -x)
+            elif kind == (1, 7):    # T1MSKC
+                result = ~x | (x + 1)
+            else:                   # TZMSK (1, 4)
+                result = ~x & (x - 1)
+            result &= mask
+            self.put(row.a, row.width, result)
+            self.zf = result == 0
+            self.sf = bool(result >> (bits - 1) & 1)
+            self.of = False
+            self.unsupported_flags.difference_update(("zf", "sf", "of"))
+            self.unsupported_flags.update(("cf", "pf", "af"))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
