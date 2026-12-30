@@ -125,11 +125,11 @@ def verify(im,directory):
     row = dict(start=INIT,end=end,method='stream flush interval',dependency=None,symbol=name,
                source_offset=0,source_body_sha256=digest(raw),target_body_sha256=digest(linked),
                comparison=metrics,relocations=masks,bindings=links)
-    print('Period cell, two failure sites, parse error vtable, 20 identical LSDA bytes.')
-    print('Rejected 11 code changes and 15 redirects.')
-    print('Initializer',summarize([metrics]))
-    print('Rechecked',summarize([x['comparison'] for x in helpers.values()]))
-    print('Environment helper 519 versus 489.')
+    print('Period cell, two failure sites, parse error vtable, 20 identical LSDA bytes.', flush=True)
+    print('Rejected 11 code changes and 15 redirects.', flush=True)
+    print('Initializer',summarize([metrics]), flush=True)
+    print('Rechecked',summarize([x['comparison'] for x in helpers.values()]), flush=True)
+    print('Environment helper 519 versus 489.', flush=True)
     return dict(target_sha256=SHA256,records=[row],rechecked=helpers,negative=negative,
                 cell=dict(address=CELL,state=state.hex(),symbol=cell),exception_table=lsda),raw
 
