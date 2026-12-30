@@ -158,7 +158,7 @@ def verify(image, deps):
             "incomplete traversal")
     for group in (records, checks):
         print(len(group), "bodies,", sum(r["end"]-r["start"] for r in group), "bytes,",
-              sum(r["comparison"]["raw_equal_bytes"] for r in group), "raw equal")
+              sum(r["comparison"]["raw_equal_bytes"] for r in group), "raw equal", flush=True)
     return dict(target_sha256=SHA256, calls=sites, records=records, rechecked=checks), code
 
 
@@ -179,7 +179,7 @@ def controls(image, deps):
             require(str(exc) == failure, "unexpected control failure: " + str(exc))
         else:
             raise ValueError("accepted changed " + failure)
-    print("Rejected opcode, caller, literal, TypeId, dispatch, formatter GOT and layout mutations.")
+    print("Rejected opcode, caller, literal, TypeId, dispatch, formatter GOT and layout mutations.", flush=True)
 
 
 if __name__ == "__main__":
