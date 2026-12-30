@@ -196,7 +196,7 @@ def audit(s, length, width, parents, calls, expected, fixed):
     results = {name: compare(body, data(s), fields)["non_relocation_difference_offsets"]
                for name, (body, fields) in funcs.items() if len(body) == length}
     name, = [k for k, v in results.items() if not v]
-    print(hex(s), hex(table), len(calls), width)
+    print(hex(s), hex(table), len(calls), width, flush=True)
     register(s, name, f"{width}-byte rows", expected, dict(calls=calls, cases=cases, width=width))
     return name, results
 
@@ -214,7 +214,7 @@ k301d090, d301d090 = audit(0x301d090, 271, 304, [0x31baf10],
     ])
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
