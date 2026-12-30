@@ -398,8 +398,13 @@ def map_copy(dst, src):
     cleared first)."""
     if type(dst) is not dict or type(src) is not dict:
         raise ValueError("map copy needs exact dicts")
+    # Snapshot before clearing: when dst and src are the same
+    # map (a self-copy through an alias), clearing first also
+    # emptied the source, so the copy silently destroyed every
+    # entry instead of leaving the map as it was.
+    snapshot = dict(src)
     dst.clear()
-    dst.update(dict(src))
+    dst.update(snapshot)
 
 
 def lower_bound_position(entries, key):
