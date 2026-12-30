@@ -145,11 +145,11 @@ for s,expected,callers in rows:
     check(dec[27].operands[1].imm % (1<<64)==1<<63 and dec[97].op_str==dec[119].op_str=="rsi, r12","optional marker")
     check([dec[i].op_str for i in (83,100,105,122,127)]==[hex(s+j) for j in (93,115,115,64,64)],"skip destinations")
     check(all(dec[i].op_str=="rbp" for i in (91,113,135)) and dec[147].operands[2].imm==168 and dec[173].mnemonic=="jmp","inner calls and outer tail")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
