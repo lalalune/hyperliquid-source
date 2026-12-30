@@ -179,6 +179,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -302,6 +305,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f382a,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1040,6 +1045,13 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f382a,):  # movntdqa: non-temporal 16-byte load, memory only
+            if not f["p66"] or f["rm"][0] == "r":
+                fail(f"unsupported 0f382a form at {va:#x}")
+            at = self.ea(f["rm"], f, va)
+            if at % 16:
+                fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+            self.xmm[f["reg"]] = self.load(at, 16)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
