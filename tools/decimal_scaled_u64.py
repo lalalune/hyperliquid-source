@@ -311,7 +311,7 @@ class Machine:
         self.known = [0] * 16
         self.mem = {}
         self.xmm = [None] * 16
-        self.flags = [None, None, None, None, None]
+        self.flags = [None, None, None, None, None, None]
         self.pc = 0
         self.notes = 0
         self.seen = set()
@@ -457,7 +457,7 @@ class Machine:
     def alu(self, kind, left, right, bits):
         """kind: 0 add 1 or 2 adc 3 sbb 4 and 5 sub 6 xor 7 cmp. Returns the result."""
         if left is None or right is None:
-            self.flags = [None, None, None, None, None]
+            self.flags = [None, None, None, None, None, None]
             return None
         mask = (1 << bits) - 1
         sign = 1 << (bits - 1)
@@ -470,23 +470,23 @@ class Machine:
         if kind in (0, 2):
             full = left + right + carry
             res = full & mask
-            self.flags = [full > mask, res == 0, bool(res & sign), bool(~(left ^ right) & (left ^ res) & sign), bin(res & 0xFF).count('1') % 2 == 0]  # PF: even parity of low byte
+            self.flags = [full > mask, res == 0, bool(res & sign), bool(~(left ^ right) & (left ^ res) & sign), bin(res & 0xFF).count('1') % 2 == 0, (left & 0xF) + (right & 0xF) + carry > 0xF]  # PF: even parity of low byte; AF: bit-3 carry
             return res
         if kind in (3, 5, 7):
             full = left - right - carry
             res = full & mask
-            self.flags = [full < 0, res == 0, bool(res & sign), bool((left ^ right) & (left ^ res) & sign), bin(res & 0xFF).count('1') % 2 == 0]
+            self.flags = [full < 0, res == 0, bool(res & sign), bool((left ^ right) & (left ^ res) & sign), bin(res & 0xFF).count('1') % 2 == 0, (left & 0xF) < (right & 0xF) + carry]  # AF: bit-3 borrow
             return res
         res = {1: left | right, 4: left & right, 6: left ^ right}[kind]
-        self.flags = [False, res == 0, bool(res & sign), False, bin(res & 0xFF).count('1') % 2 == 0]
+        self.flags = [False, res == 0, bool(res & sign), False, bin(res & 0xFF).count('1') % 2 == 0, None]  # AF undefined after and/or/xor
         return res
 
     def logic_flags(self, res, bits):
-        self.flags = [False, res == 0, bool(res >> (bits - 1)), False, bin(res & 0xFF).count('1') % 2 == 0]
+        self.flags = [False, res == 0, bool(res >> (bits - 1)), False, bin(res & 0xFF).count('1') % 2 == 0, None]  # AF undefined after test/and
 
     def shift(self, kind, value, count, bits):
         if value is None or count is None:
-            self.flags = [None, None, None, None, None]
+            self.flags = [None, None, None, None, None, None]
             return None
         count &= 63 if bits == 64 else 31
         if count == 0:
@@ -512,7 +512,7 @@ class Machine:
                 of = bool(value >> (bits - 1))
             else:
                 of = False
-        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count('1') % 2 == 0]
+        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count('1') % 2 == 0, None]  # AF undefined after shift
         return res
 
     def condition(self, code):
@@ -532,7 +532,7 @@ class Machine:
             self.notes += 1
             for reg in CALLER_SAVED:
                 self.put(reg, 64, None)
-            self.flags = [None, None, None, None, None]
+            self.flags = [None, None, None, None, None, None]
             return
         if target in self.image.panic_targets:
             raise Done("panic", where)
@@ -661,7 +661,7 @@ class Machine:
             kind = key >> 3
             if kind == 6 and first == second:
                 self.write(first, width, 0, rex)
-                self.flags = [False, True, False, False, True]  # xor r,r: result 0, PF=1
+                self.flags = [False, True, False, False, True, None]  # xor r,r: result 0, PF=1, AF undefined
                 return
             res = self.alu(kind, self.read(first, width, rex), self.read(second, width, rex), width)
             if kind != 7:
@@ -680,7 +680,7 @@ class Machine:
             left = self.read(self.operand(insn), width, rex)
             right = self.get(((data[insn.modrm] >> 3) & 7) | rexr, width, rex)
             if left is None or right is None:
-                self.flags = [None, None, None, None, None]
+                self.flags = [None, None, None, None, None, None]
             else:
                 self.logic_flags(left & right, width)
             return
@@ -689,7 +689,7 @@ class Machine:
             imm = self.immediate(insn, 1 if width == 8 else 2 if width == 16 else 4, width)
             left = self.get(RAX, width)
             if left is None:
-                self.flags = [None, None, None, None, None]
+                self.flags = [None, None, None, None, None, None]
             else:
                 self.logic_flags(left & imm, width)
             return
@@ -764,7 +764,7 @@ class Machine:
     def signed_multiply(self, reg, left, right, bits):
         if left is None or right is None:
             self.put(reg, bits, None)
-            self.flags = [None, None, None, None, None]
+            self.flags = [None, None, None, None, None, None]
             return
         sign = 1 << bits
         a = left - sign if left >> (bits - 1) else left
@@ -773,7 +773,7 @@ class Machine:
         res = full & (sign - 1)
         wide = res - sign if res >> (bits - 1) else res
         self.put(reg, bits, res)
-        self.flags = [wide != full, None, None, wide != full, None]  # PF undefined after imul
+        self.flags = [wide != full, None, None, wide != full, None, None]  # PF/AF undefined after imul
 
     def unary(self, insn, key, bits, here):
         kind = (self.image.data[insn.modrm] >> 3) & 7
@@ -783,7 +783,7 @@ class Machine:
         if kind == 0:
             imm = self.immediate(insn, 1 if width == 8 else 2 if width == 16 else 4, width)
             if value is None:
-                self.flags = [None, None, None, None, None]
+                self.flags = [None, None, None, None, None, None]
             else:
                 self.logic_flags(value & imm, width)
             return
@@ -804,7 +804,7 @@ class Machine:
             mask = (1 << width) - 1
             self.put(RAX, width, full & mask)
             self.put(RDX, width, full >> width)
-            self.flags = [full >> width != 0, None, None, full >> width != 0, None]  # PF undefined after mul
+            self.flags = [full >> width != 0, None, None, full >> width != 0, None, None]  # PF/AF undefined after mul
             return
         if kind == 6:
             high = self.get(RDX, width)
@@ -817,7 +817,7 @@ class Machine:
                 fail(f"divide overflow at {here:#x}")
             self.put(RAX, width, q)
             self.put(RDX, width, r)
-            self.flags = [None, None, None, None, None]
+            self.flags = [None, None, None, None, None, None]
             return
         fail(f"unary form {kind} at {here:#x}")
 
@@ -873,7 +873,7 @@ class Machine:
                 else:
                     res = ((value >> count) | (fill << (bits - count))) & mask
                 self.write(operand, bits, res)
-                self.flags = [None, res == 0, bool(res >> (bits - 1)), None, bin(res & 0xFF).count('1') % 2 == 0]  # shld/shrd define PF
+                self.flags = [None, res == 0, bool(res >> (bits - 1)), None, bin(res & 0xFF).count('1') % 2 == 0, None]  # shld/shrd define PF; AF undefined
             return
         if two == 0xbd or two == 0xbc:
             value = self.read(self.operand(insn), bits)
@@ -883,14 +883,14 @@ class Machine:
             if insn.rep == 0xf3:
                 count = bits if value == 0 else bits - value.bit_length() if two == 0xbd else (value & -value).bit_length() - 1
                 self.put(reg, bits, count)
-                self.flags = [value == 0, count == 0, False, False, None]  # PF undefined after tzcnt/lzcnt
+                self.flags = [value == 0, count == 0, False, False, None, None]  # PF/AF undefined after tzcnt/lzcnt
                 return
             if value == 0:
                 # 0x4eae576 presets the destination, so a zero source keeps it.
-                self.flags = [None, True, None, None, None]
+                self.flags = [None, True, None, None, None, None]
                 return
             self.put(reg, bits, value.bit_length() - 1 if two == 0xbd else (value & -value).bit_length() - 1)
-            self.flags = [None, False, None, None, None]
+            self.flags = [None, False, None, None, None, None]
             return
         if two in (0x10, 0x11, 0x28, 0x29, 0x6f, 0x7f, 0x57):
             if two in (0x6f, 0x7f) and not (insn.wide16 or insn.rep == 0xf3):

@@ -234,13 +234,16 @@ def flags_arith(cpu, kind, a, b, bits):
         r = (a + b) & mask
         cpu.cf = (a + b) > mask
         cpu.of = bool(((a ^ r) & (b ^ r)) >> top & 1)
+        cpu.af = bool((a ^ b ^ r) >> 4 & 1)  # AF: bit-3 carry
     elif kind in ('sub', 'cmp'):
         r = (a - b) & mask
         cpu.cf = a < b
         cpu.of = bool(((a ^ b) & (a ^ r)) >> top & 1)
+        cpu.af = bool((a ^ b ^ r) >> 4 & 1)  # AF: bit-3 borrow
     else:
         r = {'and': a & b, 'or': a | b, 'xor': a ^ b}[kind] & mask
         cpu.cf = cpu.of = False
+        cpu.af = None  # AF undefined after and/or/xor/test
     cpu.zf, cpu.sf = r == 0, bool(r >> top & 1)
     cpu.pf = bin(r & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
     return r
@@ -597,6 +600,7 @@ class Cpu:
         self.image, self.mem = image, Memory(image)
         self.r, self.x = [0] * 16, [0] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False
         self.pc = 0
         self.heap = HEAP_BASE
         self.alloc_count, self.alloc_fail = 0, set(alloc_fail)
