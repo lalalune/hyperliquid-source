@@ -128,7 +128,7 @@ def register(document):
     plain(document)
     # rebuild.py knows a type only from an expectation string. Here the literal is the newtype name.
     rows = {}
-    for w in json.loads(R.SHARD.read_text())['windows']:
+    for w in json.loads(R.SHARD.read_text(encoding="utf-8"))['windows']:
         if w['id'].startswith(M.PREFIX):
             name, error, _, caller = READERS[w['start']]
             w['component'] = 'action-wire'
