@@ -131,7 +131,7 @@ def controls(im):
             raise ValueError(f"accepted corruption at {a:#x}")
         finally:
             im.blob[pos] ^= 1
-    print("Rejected 16 mutations of gates, operands, arithmetic, assertions and readers.")
+    print("Rejected 16 mutations of gates, operands, arithmetic, assertions and readers.", flush=True)
 
 
 if __name__ == "__main__":
@@ -142,8 +142,8 @@ if __name__ == "__main__":
     image = load_image()
     doc = record(image, args.directory)
     for item in doc["chrono"]:
-        print(f"{item['destination']:#x} {item['comparison']['bytes']} bytes, relocation-qualified")
-    print("Update unmatched", doc["unmatched"]["size"], "versus", doc["unmatched"]["target_size"])
+        print(f"{item['destination']:#x} {item['comparison']['bytes']} bytes, relocation-qualified", flush=True)
+    print("Update unmatched", doc["unmatched"]["size"], "versus", doc["unmatched"]["target_size"], flush=True)
     controls(image)
     data = json.dumps(doc, indent=2) + "\n"
     path = HERE / "records.json"
