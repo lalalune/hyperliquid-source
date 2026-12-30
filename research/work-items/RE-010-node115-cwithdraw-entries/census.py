@@ -213,7 +213,7 @@ def main(write):
     binary, census = HERE / "bodies.bin", HERE / "census.json"
     if write:
         binary.write_bytes(bodies)
-        census.write_text(json.dumps(doc, indent=2) + "\n")
+        census.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     require(binary.read_bytes() == bodies and json.loads(census.read_bytes()) == json.loads(json.dumps(doc)),
             "recorded evidence")
     print("Verified both builds, six calls, all three complete entries and unwind records.")
