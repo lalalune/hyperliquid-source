@@ -15,18 +15,18 @@ s = runpy.run_path(str(seq/'check.py'))
 A,O,I,body,machine,sha = (s[k] for k in 'A O I body machine sha'.split())
 with contextlib.redirect_stdout(io.StringIO()) as log:
     built = runpy.run_path(str(advance/'check.py'),run_name='__main__')
-assert log.getvalue()==(advance/'results.log').read_text()
+assert log.getvalue()==(advance/'results.log').read_text(encoding="utf-8")
 compiled = bytes(built['expected'])
 print('RE-009 #115',sha(s['d']['prior']['data']),sha(log.getvalue().encode()))
 print('advance',hex(A),sha(body(A)),sha(compiled),compiled.hex())
 print('owner',hex(O),sha(body(O)))
-source = (seq/'outer.rs').read_text().split('fn main()')[0]+(here/'remainder.rs').read_text()
+source = (seq/'outer.rs').read_text(encoding="utf-8").split('fn main()')[0]+(here/'remainder.rs').read_text(encoding="utf-8")
 
 def probe():
     with TemporaryDirectory(dir='work') as tmp:
         src = Path(tmp)/'probe.rs'
         exe = Path(tmp)/'probe'
-        src.write_text(source)
+        src.write_text(source, encoding="utf-8")
         subprocess.run(['rustc','-O',src,'-o',exe],check=True)
         return subprocess.check_output([exe],text=True)
 
