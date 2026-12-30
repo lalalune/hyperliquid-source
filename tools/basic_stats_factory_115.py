@@ -311,6 +311,13 @@ def submatch(mode, pattern, query, pos):
             return -1
     else:
         found = pos + 1
+    if found > len(query):
+        # An empty pattern at the very end of the query has no
+        # token character to consume: the unchecked modes
+        # returned len(query) + 1, a position past the text
+        # they were given (the integer/float modes already
+        # refused this through their found check below).
+        return -1
     if mode == 3 or mode == 4:
         # Validate the token before the record text
         # (0x61f8330 integer / 0x61f82d9 float): optional '-'
