@@ -9,7 +9,7 @@ import capstone
 prior = Path(__file__).resolve().parent.parent/'epoch-cleanup-placement'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     ep = runpy.run_path(str(prior/'check.py'))
-assert log.getvalue() == (prior/'offline.log').read_text()
+assert log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8")
 ds, node, sha = (ep[k] for k in ('ds','node','sha'))
 print('RE-008 #3928 #115', ds['pair']['r']['DIGEST'], 'placement replay', sha(log.getvalue().encode()))
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
