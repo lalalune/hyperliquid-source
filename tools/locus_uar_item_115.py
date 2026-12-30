@@ -149,7 +149,12 @@ def jumps(data):
 def lea_to(data, site, addr):
     if type(data) is not bytes or type(site) is not int or type(addr) is not int:
         raise ValueError('lea requires exact bytes data and int site/addr')
-    if read_va(data, site, 3)[1:2] != b'\x8d' or rel_target(data, site, 7) != addr:
+    raw = read_va(data, site, 3)
+    # A RIP-relative lea is REX.W/WR + 8d + modrm(mod=00, rm=101):
+    # checking only the 8d byte certified e.g. 00 8d 05 or a
+    # register-direct 48 8d c5 spelling as the table/name lea.
+    if len(raw) != 3 or raw[0] not in (0x48, 0x4c) or raw[1] != 0x8d \
+            or raw[2] & 0xc7 != 0x05 or rel_target(data, site, 7) != addr:
         raise ValueError(f'lea at {site:#x} is not to {addr:#x}')
 
 
