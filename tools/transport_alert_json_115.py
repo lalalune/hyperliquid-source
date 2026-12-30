@@ -851,7 +851,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     for name, text in render(result).items():
         (out / name).write_text(text)
-    print(render(result)["measure.json"], end="")
+    print(render(result)["measure.json"], end="", flush=True)
     return 0 if result["stats"]["mismatches"] == 0 else 1
 
 
