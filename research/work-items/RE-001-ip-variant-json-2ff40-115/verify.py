@@ -31,7 +31,7 @@ MAIN_START, MAIN_END = 0x5A2FF40, 0x5A300AD
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -72,7 +72,7 @@ for line in (HERE / "main.txt").read_text().splitlines():
     checked += 1
 if checked < 30:
     fail(f"too few instructions checked in main.txt: {checked}")
-print(f"instruction bytes checked in main.txt: {checked}")
+print(f"instruction bytes checked in main.txt: {checked}", flush=True)
 
 # 5. FDE ranges.
 frames = subprocess.run(
@@ -162,4 +162,4 @@ assert mod.write_ip_variant(None, [buf], writer(b"12345678")) == 0
 assert buf.bytes() == b'{"Ip":12345678}'
 assert buf.grow_calls == [(1, 1, 1)]
 
-print("ALL CHECKS PASSED")
+print("ALL CHECKS PASSED", flush=True)
