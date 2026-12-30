@@ -57,13 +57,13 @@ def main(root):
     assert __debug__ and not (root/'a').samefile(root/'b')
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA == guard['DIGEST']
-    print('RE-001 #3906 node #115', v.SHA)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip())
+    print('RE-001 #3906 node #115', v.SHA, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip(), flush=True)
     print('Python', sys.version.split()[0], 'pyelftools', v.elftools.__version__,
-          'capstone', guard['capstone'].__version__)
+          'capstone', guard['capstone'].__version__, flush=True)
     objects, hashes = load(root/'a')
     assert load(root/'b')[1] == hashes
-    print('equal objects', hashes)
+    print('equal objects', hashes, flush=True)
     frames = v.eh_frame_records(t.raw)[1]
     index = {f['start']: f for f in frames}
     with Path('artifacts/node/115/hl-node').open('rb') as file:
@@ -74,7 +74,7 @@ def main(root):
         r, = [r for r in elf.get_section_by_name('.rela.plt').iter_relocations() if r['r_offset'] == slot]
         assert r['r_info_type'] == 7 and r['r_addend'] == 0
         assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
-        print('unwind import', hex(slot))
+        print('unwind import', hex(slot), flush=True)
     controls, _ = load(root/'control')
     negative, offsets, records, blob = {}, {}, [], b''
     for a, (size, method, callers) in CASES.items():
@@ -88,11 +88,11 @@ def main(root):
         sites = guard['incoming'](text, base, a, frames)
         assert [(s['caller'], s['site']) for s in sites] == callers
         assert all(s['opcode'] == 'call' for s in sites)
-        print(hex(a), size, method, 'raw', stats['raw_equal_bytes'], 'calls', sites)
+        print(hex(a), size, method, 'raw', stats['raw_equal_bytes'], 'calls', sites, flush=True)
         tables = unwind(obj, fn, t, frame)
         assert tables['object_lsda'] == tables['target_lsda'] and len(tables['object_lsda']) == 56
         assert tables['object_cfi'] == tables['target_cfi']
-        print('unwind', tables)
+        print('unwind', tables, flush=True)
         edges = EDGES[a]
         twins = guard['twins'](text, base, code, rels, frames)
         assert {r['start']: r['slots'] for r in twins} == {
@@ -114,7 +114,7 @@ def main(root):
                     assert len(helper) == 1
                     assert helper[0][-1] == (role == 'insertion_sort_shift_left')
             refs.append(dict(destination=dest, resolved=resolved, symbol=label, helpers=helper))
-            print(hex(x), k, hex(dest), hex(resolved), role, helper)
+            print(hex(x), k, hex(dest), hex(resolved), role, helper, flush=True)
         spans = list(zip([0]+[x+4 for x, *_ in reloc], [x for x, *_ in reloc]+[size]))
 
         def accepts(b):
@@ -131,7 +131,7 @@ def main(root):
             bad = bytearray(raw)
             bad[x] ^= 1
             assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
-        print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels))
+        print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels), flush=True)
         if name not in offsets:
             offsets[name] = len(blob)
             blob += code
@@ -141,7 +141,7 @@ def main(root):
             assert code[:start] == ctl[1][:start] and code[start] != ctl[1][start]
             negative[method] = dict(length=len(ctl[1]), first_difference=start, body=ctl[1].hex(),
                                     relocations=fields(ctl))
-            print('default inlining', method, len(ctl[1]), 'first difference', hex(start))
+            print('default inlining', method, len(ctl[1]), 'first difference', hex(start), flush=True)
         assert code == blob[offsets[name]:offsets[name]+size]
         records.append(dict(start=a, end=a+size, frame=frame, symbol=name, callers=sites,
             source_body_sha256=v.sha(code), target_body_sha256=v.sha(raw), source_offset=offsets[name],
@@ -152,7 +152,7 @@ def main(root):
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == '__main__':
