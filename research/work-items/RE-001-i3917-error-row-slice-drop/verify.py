@@ -169,7 +169,18 @@ def rows_for_registry(document):
     return out
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rustc +1.95.0 --version', 'rustc 1.95.0 (59807616e 2026-04-14)', 'exit 0', '$ python3 verify.py --build', 'two clean builds agree, 1094 compiled bytes', '0x36d3e10 320 bytes, 288 equal outside 8 operands: drop_in_place::<[Vec<Option<Error>>]>, 112-byte error rows (u16 tag, empty row = niche 0x1a2) [stand-in names]', '0x36d5b50 487 bytes, 447 equal outside 10 operands: drop_in_place::<JobResult<CollectResult<Vec<Option<Error>>>>>, rayon job result of 112-byte error-row vectors [stand-in names]', '0x420ca80 287 bytes, 267 equal outside 5 operands: order status result to reply status: Ok variants copied, Err(e) -> Error(describe(&e, flag)), 112-byte error [stand-in names]', "3 functions, 1094 bytes; {'byte_flips_rejected': 1094, 'omitted_operands_rejected': 23}", 'exit 0', '$ python3 verify.py', '0x36d3e10 320 bytes, 288 equal outside 8 operands: drop_in_place::<[Vec<Option<Error>>]>, 112-byte error rows (u16 tag, empty row = niche 0x1a2) [stand-in names]', '0x36d5b50 487 bytes, 447 equal outside 10 operands: drop_in_place::<JobResult<CollectResult<Vec<Option<Error>>>>>, rayon job result of 112-byte error-row vectors [stand-in names]', '0x420ca80 287 bytes, 267 equal outside 5 operands: order status result to reply status: Ok variants copied, Err(e) -> Error(describe(&e, flag)), 112-byte error [stand-in names]', "3 functions, 1094 bytes; {'byte_flips_rejected': 1094, 'omitted_operands_rejected': 23}", 'exit 0', '$ python3 -c \'import json; r = [x for x in json.load(open("records.json"))["records"] if x["start"] == 0x420ca80][0]; [print(o["offset"], o["destination"], o["role"]) for o in r["relocations"]]\'', '176 0x46de430 0x46de430', '207 0x42320d0 0x42320d0', '269 0x42320d0 0x42320d0', '277 0x63f0a50 PLT stub of _Unwind_Resume', '283 0x64df4c0 0x1680cab', 'exit 0']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main(argv=None):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", action="store_true")
     parser.add_argument("--write", action="store_true")
