@@ -43,4 +43,4 @@ rawin=''.join(inputs).encode();rawout=''.join(outputs).encode();out=Path(sys.arg
 f={'base':'8fd8db680ec4bfef40996e5616bce3d5156d0b86','target_sha256':SHA,'rows':len(rows),'rows_per_lane':counts,'distinct_two_class_inputs':len(logical),'input_sha256':hashlib.sha256(rawin).hexdigest(),'expected_sha256':hashlib.sha256(rawout).hexdigest(),'visited_instructions':len(seen),'new115_source_exists':(ROOT/'src/node115-exchange-freeze-prelude/lib.rs').exists(),'historical94_admission_preexisted':True,'captured_process_executed':False,'helper_calls':0,'secondary_domain':'strictly positive u64; zero/trap/caller reachability unclosed','active_flags':'one byte each; upper temporary padding excluded from scalar projection','missing_freeze_fields_periodic_outer2':'all three lanes reach sentinel word without those fields'}
 (out/'inputs.tsv').write_bytes(rawin);(out/'expected.tsv').write_bytes(rawout)
 for name,obj in [('FREEZE.json',f),('owners.json',owners),('native-controls.json',controls),('selected-instructions.json',selected)]: (out/name).write_text(json.dumps(obj,indent=2)+'\n')
-print(json.dumps(f))
+print(json.dumps(f), flush=True)
