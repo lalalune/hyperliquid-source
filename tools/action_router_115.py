@@ -975,7 +975,7 @@ def main(argv=None):
     (out / 'measure.json').write_text(json.dumps({
         'cases': cases, 'negative_controls': len(controls), 'negative_detected': detected,
     }, indent=1, sort_keys=True) + '\n')
-    print('cases', cases, 'controls', len(controls), 'detected', detected)
+    print('cases', cases, 'controls', len(controls), 'detected', detected, flush=True)
 
 
 if __name__ == '__main__':
