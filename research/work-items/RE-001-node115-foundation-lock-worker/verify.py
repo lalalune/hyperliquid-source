@@ -76,7 +76,7 @@ def context(im):
         checks[hex(a)] = dict(tls=hex(sites[0]), message=hex(literals[0]),
                               target_sha256=row['target_sha256'])
     require(len(checks) == 145, 'worker count')
-    print(f'{len(checks)} worker checks with matching diagnostic literal.')
+    print(f'{len(checks)} worker checks with matching diagnostic literal.', flush=True)
     return checks
 
 
@@ -171,8 +171,8 @@ def verify(im, directory):
                comparison=metrics,relocations=masks,bindings=links)
     controls(im,raw,target,masks)
     other, = [u.data[s] for n,(u,s) in tracks.items() if n != name]
-    print(f"{ROOT:#x} {metrics['raw_equal_bytes']}/{len(raw)} raw, {len(links)} bindings.")
-    print(f"{len(support)-1} matching support bodies. Payload unequal. Pair return {len(other)}/501.")
+    print(f"{ROOT:#x} {metrics['raw_equal_bytes']}/{len(raw)} raw, {len(links)} bindings.", flush=True)
+    print(f"{len(support)-1} matching support bodies. Payload unequal. Pair return {len(other)}/501.", flush=True)
     return dict(target_sha256=SHA256,records=[row],supporting=support,
                 context={hex(a):s for a,s in SITES.items()},checks=checks,
                 pair_return=dict(address='0x154c0c0',source_hex=other.hex(),target_bytes=501)),raw
@@ -207,7 +207,7 @@ def controls(im,raw,target,masks):
             else:
                 raise ValueError('accepted TLS opcode mutation')
             mod[p-2] ^= 1
-    print(f'Rejected {len(SITES)} site changes, one opcode, a TLS rewrite and {len(masks)} redirects.')
+    print(f'Rejected {len(SITES)} site changes, one opcode, a TLS rewrite and {len(masks)} redirects.', flush=True)
 
 
 if __name__ == '__main__':
