@@ -213,7 +213,7 @@ def main():
         for kind in ("call", "jmp"):
             for site in calls[target][kind]:
                 tsv_lines.append("0x%x\t%s\t0x%x" % (target, kind, site))
-    (HERE / "callers.tsv").write_text("\n".join(tsv_lines) + "\n")
+    (HERE / "callers.tsv").write_text("\n".join(tsv_lines) + "\n", encoding="utf-8")
     rel_lines = []
     for name, target in TARGETS.items():
         rel_lines.append("0x%x relative_records:%s" % (
@@ -223,7 +223,7 @@ def main():
             target, (" " + " ".join(
                 "0x%x%s" % (v, " (in .rela.dyn, addend field)" if r else "")
                 for v, r in stored[target])) if stored[target] else " none"))
-    (HERE / "relocations.txt").write_text("\n".join(rel_lines) + "\n")
+    (HERE / "relocations.txt").write_text("\n".join(rel_lines) + "\n", encoding="utf-8")
     for name, target in TARGETS.items():
         print("%s 0x%x: calls=%s jmps=%s rel=%s stored=%s" % (
             name, target, [hex(s) for s in calls[target]["call"]],
