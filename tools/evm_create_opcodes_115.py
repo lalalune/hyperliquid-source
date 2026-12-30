@@ -250,6 +250,10 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0fc2,):
+        p = modrm(p)
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +779,33 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fc2,):  # cmpps/cmppd/cmpss/cmpsd, imm8 predicate 0-7
+            if sum((f["p66"], f["rep"], f["f2"])) > 1:
+                fail(f"unsupported SSE prefix combination at {va:#x}")
+            fmt, width, lanes = ("d", 64, 2) if f["p66"] else ("f", 32, 1) if f["rep"] else ("d", 64, 1) if f["f2"] else ("f", 32, 4)
+            rm = f["rm"]
+            a = self.xmm[f["reg"]]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            elif lanes > 1:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            else:
+                b = self.load(self.ea(rm, f, va), width // 8)
+            mask = (1 << width) - 1
+            code = "<I" if width == 32 else "<Q"
+            res = a & ~((1 << (width * lanes)) - 1) & M128
+            pred = f["imm"] & 7
+            for i in range(lanes):
+                x = struct.unpack("<" + fmt, struct.pack(code, (a >> (width * i)) & mask))[0]
+                y = struct.unpack("<" + fmt, struct.pack(code, (b >> (width * i)) & mask))[0]
+                hit = (x == y, x < y, x <= y, x != x or y != y,
+                       x != y, not x < y, not x <= y, x == x and y == y)[pred]
+                if hit:
+                    res |= mask << (width * i)
+            self.xmm[f["reg"]] = res & M128
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
