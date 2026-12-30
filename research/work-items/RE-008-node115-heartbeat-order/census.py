@@ -46,16 +46,16 @@ def sha(data):
 def compile_model(deps, folder, variant):
     src = HERE / "src/main.rs"
     if variant:
-        text = src.read_text()
+        text = src.read_text(encoding="utf-8")
         if variant == "cutoff":
             text = text.replace("v.len() > 64", "v.len() > 63")
         else:
             # Inline the storage choice at source, as in the earlier experiment.
             start = text.index("        from_sorted_unique(v)")
             text = text[:start] + text[text.index("        if v.len() > 64"):]
-        check(text != src.read_text(), "control not applied")
+        check(text != src.read_text(encoding="utf-8"), "control not applied")
         src = folder / "main.rs"
-        src.write_text(text)
+        src.write_text(text, encoding="utf-8")
     allocator, = deps.glob("libtikv_jemallocator-*.rlib")
     subprocess.run(["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3",
                     "-Coverflow-checks=yes", "-Crelocation-model=pie", "--crate-name=query",
