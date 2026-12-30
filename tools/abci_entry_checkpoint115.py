@@ -712,7 +712,7 @@ def main(argv=None):
     authenticate(data)
     if args.historical is not None:
         historical = check_historical(args.historical)
-        print('historical anchor verified:', json.dumps(historical, sort_keys=True))
+        print('historical anchor verified:', json.dumps(historical, sort_keys=True), flush=True)
     files = generate(data)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, body in files.items():
@@ -724,5 +724,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (ValueError, OSError, struct.error) as error:
-        print('abci_entry_checkpoint115:', str(error), file=sys.stderr)
+        print('abci_entry_checkpoint115:', str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
