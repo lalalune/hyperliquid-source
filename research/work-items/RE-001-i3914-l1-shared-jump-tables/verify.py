@@ -159,10 +159,10 @@ def main():
         raise ValueError("records.json differs from the rebuild")
     for row in rows:
         arms = sum(len(t["arms"]) for t in row["target_tables"])
-        print(f"{row['start']} {row['name']}: {len(row['target_tables'])} table, {arms} arms, equal={row['equal']}")
+        print(f"{row['start']} {row['name']}: {len(row['target_tables'])} table, {arms} arms, equal={row['equal']}", flush=True)
     for path, rows2 in census.items():
-        print(f"jump-table operands checked by {path}: {rows2}")
-    print(f"controls rejected {live['controls_rejected']}/{len(rows)}")
+        print(f"jump-table operands checked by {path}: {rows2}", flush=True)
+    print(f"controls rejected {live['controls_rejected']}/{len(rows)}", flush=True)
     if not all(r["equal"] for r in rows) or live["controls_rejected"] != len(rows):
         raise ValueError("a table differs or a control was accepted")
 
@@ -171,5 +171,5 @@ if __name__ == "__main__":
     try:
         main()
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
-        print(f"verify: {error}", file=sys.stderr)
+        print(f"verify: {error}", file=sys.stderr, flush=True)
         sys.exit(1)
