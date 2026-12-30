@@ -22,7 +22,7 @@ def verify():
             raise ValueError('hash mismatch: '+name)
     if seen != EXPECTED or {x.name for x in HERE.iterdir()} != EXPECTED | {'MANIFEST.sha256'}:
         raise ValueError('packet whitelist mismatch')
-    print('Verified packet whitelist and hashes')
+    print('Verified packet whitelist and hashes', flush=True)
 
 if __name__ == '__main__':
     verify()
