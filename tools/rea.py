@@ -310,7 +310,7 @@ def main(argv=None):
             name = CONFIG['default_target']
         if name not in CONFIG['targets']:
             raise ValueError('Unknown target; use 115 or visor')
-        print(json.dumps(target(name), indent=2))
+        print(json.dumps(target(name), indent=2), flush=True)
         return
     profile = None
     if args[:1] == ['--profile']:
