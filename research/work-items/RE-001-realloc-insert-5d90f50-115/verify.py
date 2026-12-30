@@ -63,7 +63,7 @@ EXTRA = {
 def ok(cond, msg):
     if not cond:
         raise SystemExit("FAIL: " + msg)
-    print("ok:", msg)
+    print("ok:", msg, flush=True)
 
 
 def at(data, va, n=16):
@@ -162,7 +162,7 @@ def main():
         import unicorn  # noqa: F401
     except ImportError:
         print("note: differential step skipped (rerun verify.py with "
-              "a unicorn-capable python)")
+              "a unicorn-capable python)", flush=True)
     else:
         out = subprocess.run(
             [sys.executable, os.path.join(HERE, "differential.py")],
@@ -171,7 +171,7 @@ def main():
            "unicorn differential passes (%s)"
            % out.stdout.strip().splitlines()[-1])
 
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
