@@ -18,6 +18,15 @@ import unwind_compare_115 as uc
 START, END = 0x561b550, 0x561b84f
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, message):
     if not ok:
         raise ValueError(message)
@@ -145,5 +154,5 @@ if __name__ == "__main__":
         rebuild()
     data, result = calculate(uc.load_target())
     check(data == (HERE / "linked.bin").read_bytes(), "linked output")
-    check(result == json.loads((HERE / "records.json").read_bytes()), "report")
+    check(result == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_213_2104), "report")
     print("Owner filter: 751 -> 767/767, 5 fields, 8 matching search helpers")
