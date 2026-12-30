@@ -8,7 +8,7 @@ from pathlib import Path
 p = Path(__file__).parent.parent
 with contextlib.redirect_stdout(io.StringIO()) as log:
     build = runpy.run_path(str(p/'quorum-selection-callees/check.py'))
-assert log.getvalue() == (p/'quorum-selection-callees/trace.log').read_text()
+assert log.getvalue() == (p/'quorum-selection-callees/trace.log').read_text(encoding="utf-8")
 ctx = build['old']['ctx']
 read, refs, u32, disp, index, eh, h, cleanup, slot = (
     ctx[k] for k in ('read','relocations','u32','disp','index','eh','h','cleanup','slot'))
