@@ -174,6 +174,19 @@ def decode(image, va):
 class Machine(B.Machine):
     """Same interpreter; run() adds imul, cmovae/b, setcc and movsd."""
 
+    # AF: add defines the bit-3 carry, sub/cmp the bit-3 borrow;
+    # AND/OR/XOR/TEST leave AF undefined (Intel SDM: OF/CF cleared,
+    # SF/ZF/PF from the result), so poison it instead of keeping a
+    # stale/uninitialised value.  The base evaluator tracks no AF,
+    # so Machine carries it here; logic/test call sites pass no af.
+    def __init__(self, image, stubs):
+        super().__init__(image, stubs)
+        self.af = False
+
+    def setflags(self, result, size, cf=False, of=False, af=None):
+        super().setflags(result, size, cf, of)
+        self.af = af
+
     def run(self, entry, limit=2000):
         self.regs[4] = B.STACK_TOP - 8
         self.store(self.regs[4], B.RETURN_SENTINEL, 8)
@@ -194,11 +207,13 @@ class Machine(B.Machine):
                 top = 1 << (8 * size - 1)
                 if op == 'add':
                     r = a + b
-                    self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & top))
+                    self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & top),
+                                  af=(a & 0xF) + (b & 0xF) > 0xF)
                     self.put(dst, r, size)
                 elif op in ('sub', 'cmp'):
                     r = (a - b) & m
-                    self.setflags(r, size, a < b, bool((a ^ b) & (a ^ r) & top))
+                    self.setflags(r, size, a < b, bool((a ^ b) & (a ^ r) & top),
+                                  af=(a & 0xF) < (b & 0xF))
                     if op == 'sub':
                         self.put(dst, r, size)
                 elif op == 'test':
@@ -213,6 +228,7 @@ class Machine(B.Machine):
                 # IMUL CF=OF=1 iff the full product does not fit the
                 # truncated sign-extended result; cmovb/setb read CF.
                 self.cf = self.of = full != sx(r, 8 * size)
+                self.af = None  # AF undefined after IMUL (Intel SDM)
                 self.put(('reg', ins.reg), r, size)
             elif op in ('cmovae', 'cmovb'):
                 take = (not self.cf) if op == 'cmovae' else self.cf
@@ -287,6 +303,8 @@ class Machine(B.Machine):
                 self.sf = bool(r >> (8 * size - 1))
                 top = 1 << (8 * size - 1)
                 self.of = a == (top - 1 if op == 'inc' else top)
+                # INC/DEC define AF (bit-3 carry/borrow), preserve CF.
+                self.af = (a & 0xF) == (0xF if op == 'inc' else 0)
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
                 le = self.zf or (self.sf != self.of)
