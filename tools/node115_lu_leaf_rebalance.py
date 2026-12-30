@@ -53,6 +53,28 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 SLUG = "RE-001-node115-lu-leaf-rebalance"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1862,7 +1884,7 @@ def relocations(binary_path):
         raw = "%x %s %s %x" % (slot, typ, sym or "", addend)
         lines.append(raw)
         out[slot] = (typ, "%x" % addend if sym is None else None, raw)
-    return "\n".join(lines), out
+    return _join_lines_strict(lines), out
 
 
 def _e8_census_scan(text_bytes, text_va, target):
