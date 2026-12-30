@@ -1649,6 +1649,30 @@ import argparse
 import collections
 import json
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 DISPATCH = 0x50D3530
 DISPATCH_END = 0x50D3F39
 VEC_BUILDER = 0x5ACC8C0
@@ -2549,7 +2573,7 @@ LANDING_PAD = {"dispatch": 0x50D3E65, "vector-builder": 0x5ACC9D6, "dex-by-name-
 def generate(out):
     image = load_image(BINARY, SHA256)
     root = pathlib.Path(out)
-    root.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(root, parents=True)
     rows = decode_range(image, DISPATCH, DISPATCH_END)
     regions = {"dispatch": rows}
     for name, entry in (("vector-builder", VEC_BUILDER), ("dex-by-name-a", DEX_BY_NAME_A),
