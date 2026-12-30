@@ -78,7 +78,7 @@ def specialize(root, tmp):
         dest = tmp / name
         shutil.copytree(root / "src/node-runtime/vendor" / name, dest)
         path = dest / rel
-        lines = path.read_text().splitlines(True)
+        lines = path.read_text(encoding="utf-8").splitlines(True)
         for number, attr in attrs.items():
             i = number - 1
             require("fn " in lines[i], "vendor version")
@@ -87,15 +87,15 @@ def specialize(root, tmp):
                 lines[i-1] = lines[i-1].replace("#[inline]", hint)
             else:
                 lines[i] = hint + " " + lines[i]
-        path.write_text("".join(lines))
+        path.write_text("".join(lines), encoding="utf-8")
 
 
 
     impl = tmp / "serde_core-1.0.229/src/ser/impls.rs"
-    lines = impl.read_text().splitlines(True)
+    lines = impl.read_text(encoding="utf-8").splitlines(True)
     require(lines[102].strip()=="#[inline]", "Option version")
     lines[102] = lines[102].replace("inline","inline(always)")
-    impl.write_text("".join(lines))
+    impl.write_text("".join(lines), encoding="utf-8")
 
 
 
