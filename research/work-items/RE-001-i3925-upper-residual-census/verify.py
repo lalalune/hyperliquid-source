@@ -83,15 +83,15 @@ def main():
     if args.write:
         (HERE/'records.json').write_text(json.dumps(doc,indent=2)+'\n')
     assert doc == json.loads((HERE/'records.json').read_text())
-    print('Node #115',V['SHA'])
-    print('Candidate FDEs',len(records),'counts',dict(counts),'negative controls',controls)
-    print('Unregistered upper candidates:')
+    print('Node #115',V['SHA'], flush=True)
+    print('Candidate FDEs',len(records),'counts',dict(counts),'negative controls',controls, flush=True)
+    print('Unregistered upper candidates:', flush=True)
     for r in records:
         if r['status']!='exact-registration':
-            print(hex(r['start']),r['bytes'],r['kind'],r['status'],r['evidence'])
+            print(hex(r['start']),r['bytes'],r['kind'],r['status'],r['evidence'], flush=True)
     changes = [(hex(r['start']),r['status'],classify(r['start'],r['end'],live_before)[0])
                for r in records if r['status'] != classify(r['start'],r['end'],live_before)[0]]
-    print('Live registry status changes since snapshot:',changes)
+    print('Live registry status changes since snapshot:',changes, flush=True)
     if args.current:
         assert not changes
     if args.builds:
@@ -102,7 +102,7 @@ def main():
                                 '--manifest-path',str(ROOT/'src/vaults/Cargo.toml')],
                                env=dict(os.environ,CARGO_TARGET_DIR=tmp),check=True)
     assert registrations()==live_before
-    print('PASS: snapshot re-derived; registry unchanged; no new compiled-byte credit or gate change')
+    print('PASS: snapshot re-derived; registry unchanged; no new compiled-byte credit or gate change', flush=True)
 
 if __name__=='__main__':
     main()
