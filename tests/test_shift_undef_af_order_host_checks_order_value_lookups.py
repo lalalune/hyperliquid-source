@@ -20,6 +20,9 @@ class ShiftUndefAf(unittest.TestCase):
         m.flags[0] = True; m.alu(3, 0x10, 0x0F, 64); self.assertIs(m.af, True)   # sbb borrow-in
         m.shift(4, 0x1234, 0, 64); self.assertIs(m.af, True)   # zero count keeps flags
         m.alu(7, 0x10, 0x01, 64); self.assertIs(m.af, True)    # cmp defines AF
+        for kind in (1, 4, 6):                                  # or/and/xor: AF undefined
+            m.alu(0, 0x0F, 0x01, 64); self.assertIs(m.af, True)
+            m.alu(kind, 0xFF, 0x0F, 64); self.assertIsNone(m.af, kind)
     def test_host(self):
         self.check(host.Machine(self.image, {}))
     def test_lookups(self):

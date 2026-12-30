@@ -190,6 +190,8 @@ class Machine(cpu.Machine):
                     self.af = ((left & 0xF) + (right & 0xF) + carry) > 0xF
                 else:
                     self.af = (left & 0xF) < (right & 0xF) + carry
+        elif kind in (1, 4, 6):
+            self.af = None  # AF is undefined after OR/AND/XOR (Intel SDM)
         return super().alu(kind, left, right, bits)
     def shift(self, kind, value, count, bits):
         # AF is undefined after SHL/SHR/SAR/ROL/ROR/RCL/RCR (Intel SDM);
