@@ -1140,7 +1140,7 @@ def main():
     for name, info in result["sections"].items():
         print("%s: %d rows, %d/%d reachable insns, %d controls (%s..%s)" % (
             name, info["rows"]["count"], info["executed_reachable"], info["reachable_instructions"],
-            len(info["controls"]), info["start"], info["end"]))
+            len(info["controls"]), info["start"], info["end"]), flush=True)
 
 
 if __name__ == "__main__":
