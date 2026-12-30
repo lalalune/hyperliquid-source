@@ -85,12 +85,12 @@ def routers(out):
     out.mkdir()
     for file in ("slots.rs", "cases.rs"):
         (out / file).write_bytes((guard.BASE / file).read_bytes())
-    roots = (guard.BASE / "roots.rs").read_text()
+    roots = (guard.BASE / "roots.rs").read_text(encoding="utf-8")
     start = roots.index("#[inline(never)]\nfn elapsed(")
     end = roots.index("impl<const T: bool> Timing", start)
-    helper = (ITEMS / (PREFIX + "dispatch-switches") / "unwind/elapsed.rs").read_text()
-    (out / "roots.rs").write_text(roots[:start] + helper + roots[end:])
-    (out / "dispatch_aligned.rs").write_text(guard.source())
+    helper = (ITEMS / (PREFIX + "dispatch-switches") / "unwind/elapsed.rs").read_text(encoding="utf-8")
+    (out / "roots.rs").write_text(roots[:start] + helper + roots[end:], encoding="utf-8")
+    (out / "dispatch_aligned.rs").write_text(guard.source(), encoding="utf-8")
     rust = ["rustc", "+1.95.0", *guard.d.FLAGS]
     subprocess.run([*rust, "--crate-type=rlib", "slots.rs", "-o", "libslots.rlib"], cwd=out, check=True)
     subprocess.run([*rust, "--extern", "slots=libslots.rlib", "roots.rs", "--crate-type=bin",
