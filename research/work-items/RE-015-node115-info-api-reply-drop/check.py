@@ -100,7 +100,7 @@ def check(doc, blob, node=None):
 
 
 def load():
-    return json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    return json.loads((HERE / 'records.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
 
 
 def record(target_dir):
@@ -115,7 +115,7 @@ def record(target_dir):
                         'relocation_symbols': names}]}
     print('verified', check(doc, code, node))
     (HERE / 'bodies.bin').write_bytes(code)
-    (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
 
 
 def rebuild(target_dir):
