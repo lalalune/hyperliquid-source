@@ -10,6 +10,25 @@ from fde_extents import eh_frame_records
 import evm_amount_scale as engine
 import ip_permit_state_static as native
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_OP_REG, CS_OP_IMM, CS_OP_MEM
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -250,7 +269,7 @@ def verify(rustc, output):
     for label, before, after, probe, word, schedule in mutations:
         if source.count(before) != 1:
             raise ValueError('Mutation anchor changed')
-        machine, _ = own_machine(build(label, source.replace(before, after)), probe)
+        machine, _ = own_machine(build(label, _replace_strict(source, before, after)), probe)
         actual = evaluate(machine, word, schedule)
         expected = (expected_init(parameters, word) if schedule is None
                     else expected_step(parameters, word, schedule))
