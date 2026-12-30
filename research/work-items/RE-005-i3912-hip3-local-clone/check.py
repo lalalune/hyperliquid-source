@@ -46,7 +46,7 @@ def sha(data):
 
 def historical():
     """Accept the original registry entry or that whole entry underneath its replacement."""
-    (w,) = json.loads(SHARD.read_text())["windows"]
+    (w,) = json.loads(SHARD.read_text(encoding="utf-8"))["windows"]
     old = w
     while "prior_candidate" in old:
         old = old["prior_candidate"]
@@ -307,7 +307,7 @@ def verify(t, evidence, blob, controls=False):
     helpers = {k: r for k, r in by_start.items() if k not in MODELS}
     require(MISSES.keys() <= helpers.keys(), "missing VecDeque results")
     check_references(t, by_start[HIP], helpers, evidence["literals"])
-    previous = json.loads((PEER / "records.json").read_text())
+    previous = json.loads((PEER / "records.json").read_text(encoding="utf-8"))
     peer_code = (PEER / "bodies.bin").read_bytes()
     cursor = 0
     for start, r in by_start.items():
@@ -414,18 +414,18 @@ def main():
     if args.objects:
         evidence, blob = extract(t, args.objects)
     else:
-        evidence, blob = json.loads(records.read_text()), bodies.read_bytes()
+        evidence, blob = json.loads(records.read_text(encoding="utf-8")), bodies.read_bytes()
     verify(t, evidence, blob, args.controls)
     if args.write:
-        records.write_text(json.dumps(evidence, indent=2) + "\n")
+        records.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
         bodies.write_bytes(blob)
     elif args.objects:
-        require(blob == bodies.read_bytes() and normalized(evidence) == normalized(json.loads(records.read_text())),
+        require(blob == bodies.read_bytes() and normalized(evidence) == normalized(json.loads(records.read_text(encoding="utf-8"))),
                 "independent build changed")
         print(f"Reproduced {len(blob)} bytes, sha256 {sha(blob)}.")
     if args.candidate:
         require(args.candidate.resolve().is_relative_to((ROOT / "work").resolve()), "use ignored work/")
-        args.candidate.write_text(json.dumps(candidate(evidence), indent=2) + "\n")
+        args.candidate.write_text(json.dumps(candidate(evidence), indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
