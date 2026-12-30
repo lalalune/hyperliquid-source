@@ -24,8 +24,17 @@ PACKET_EVIDENCE_SHA256 = {
 }
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def audit():
-    data = json.loads((HERE / "records.json").read_text())
+    data = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
     blob = (HERE / "bodies.bin").read_bytes()
     target, native, native_rows, native_error = record.native_analysis()
     candidate_row = data["candidate"]
