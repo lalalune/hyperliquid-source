@@ -28,7 +28,7 @@ ROUTES = {2: (batch, "route_2", 0x2c12050, 1595),
 
 
 def comparison_inputs(mod):
-    prior = json.loads((mod.HERE / "records.json").read_text())
+    prior = json.loads((mod.HERE / "records.json").read_text(encoding="utf-8"))
     require(prior["target_sha256"] == d.SHA and prior["flags"] == mod.FLAGS
             and prior["cargo"] == mod.CARGO, "baseline options")
     require(prior["harness_sha256"] == {p: d.digest((mod.BASE / p).read_bytes())
@@ -108,8 +108,8 @@ def verify(write=False, rebuild=False, deps=None):
     record_path, raw_path = HERE / "records.json", HERE / "rebuilt.hex"
     build = write or rebuild or deps is not None
     if not build:
-        stored = json.loads(record_path.read_text())["records"]
-        data = bytes.fromhex(raw_path.read_text())
+        stored = json.loads(record_path.read_text(encoding="utf-8"))["records"]
+        data = bytes.fromhex(raw_path.read_text(encoding="utf-8"))
     raw, records, inputs = bytearray(), [], {}
     for i, (index, (mod, name, start, size)) in enumerate(ROUTES.items()):
         prior = comparison_inputs(mod)
@@ -118,7 +118,7 @@ def verify(write=False, rebuild=False, deps=None):
                 and int(central[index]["handler_va"], 0) == start, "router binding")
         offset = image.offset(start)
         target = image.blob[offset:offset+size]
-        prev = bytes.fromhex((mod.HERE / "rebuilt.hex").read_text())
+        prev = bytes.fromhex((mod.HERE / "rebuilt.hex").read_text(encoding="utf-8"))
         pos = old["source_offset"]
         previous = prev[pos:pos+size]
         require(d.digest(previous) == old["source_body_sha256"]
@@ -150,9 +150,9 @@ def verify(write=False, rebuild=False, deps=None):
     for path, text in [(record_path, json.dumps(packet, indent=2) + "\n"),
                        (raw_path, "\n".join(raw[i:i+64].hex() for i in range(0, len(raw), 64)) + "\n")]:
         if write:
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
         else:
-            require(path.read_text() == text, f"{path.name} differs")
+            require(path.read_text(encoding="utf-8") == text, f"{path.name} differs")
 
 
 if __name__ == "__main__":
