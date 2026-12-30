@@ -1154,7 +1154,7 @@ def main(argv=None):
     summary = records["summary"]
     print(f"f4_sequences={summary['f4_sequences']} "
           f"bodies={summary['f4_bodies']} "
-          f"verdicts={summary['clear_verdicts']}")
+          f"verdicts={summary['clear_verdicts']}", flush=True)
     return 0
 
 
