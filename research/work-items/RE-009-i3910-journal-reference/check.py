@@ -141,7 +141,7 @@ def controls(target, data):
         raise SystemExit("accepted " + label)
 
     by_start = {r["start"]: r for r in data["records.json"]}
-    old = json.loads((HERE / "legacy.json").read_text())
+    old = json.loads((HERE / "legacy.json").read_text(encoding="utf-8"))
     count = 0
     for row in old:
         for wrong in row["fields"]:
@@ -195,9 +195,9 @@ def main():
             controls(target, built)
             args.emit.mkdir()
             for name, obj in built.items():
-                (args.emit / name).write_text(json.dumps(obj, sort_keys=True, indent=2) + "\n")
+                (args.emit / name).write_text(json.dumps(obj, sort_keys=True, indent=2) + "\n", encoding="utf-8")
             return
-    data = {name: json.loads((HERE / name).read_text())
+    data = {name: json.loads((HERE / name).read_text(encoding="utf-8"))
             for name in ("records.json", "helpers.json", "unplaced.json", "control.json")}
     if args.objects:
         for name in built:
