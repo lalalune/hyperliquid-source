@@ -23,6 +23,7 @@ class Machine(cpu.Machine):
     carry=int(self.flags[0]) if kind in (2,3) else 0
     if kind in (0,2):self.af=((left&0xF)+(right&0xF)+carry)>0xF
     else:self.af=(left&0xF)<(right&0xF)+carry
+  elif kind in (1,4,6):self.af=None  # AF undefined after OR/AND/XOR (Intel SDM)
   return super().alu(kind,left,right,bits)
  def _poison_shld(self,insn,key,bits):
   # AF is undefined after SHLD/SHRD with a nonzero masked count (Intel SDM).
