@@ -222,7 +222,7 @@ def differential(image):
                  different_override=sum(a != b for a, b in (v.split() for v in matched)),
                  max_rows=max(len(c[2]) for c in inputs))
     for name, data in [("inputs", payload), ("rust", results), ("target", "\n".join(matched)+"\n")]:
-        (OUT / (name+".txt")).write_text(data)
+        (OUT / (name+".txt")).write_text(data, encoding="utf-8")
         stats[name+"_sha256"] = digest(data.encode())
     entries = {}
     for start in [SELECT, COUNT, PAST, *CLOCK.values()]:
@@ -260,8 +260,8 @@ def main():
     proof = dict(node115_sha256=TARGET, caller=edge, records=[record], **differential(image))
     for name, data in [("bindings.json", json.dumps(proof, indent=2, sort_keys=True)), ("rebuilt.hex", body.hex())]:
         if args.save:
-            (HERE / name).write_text(data+"\n")
-        require((HERE / name).read_text() == data+"\n", "HIP-3 count proof "+name)
+            (HERE / name).write_text(data+"\n", encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == data+"\n", "HIP-3 count proof "+name)
     print("node #115", TARGET, "counter checked with both calendar helpers")
 
 
