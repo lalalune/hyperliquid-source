@@ -693,7 +693,7 @@ def analyze(data, binary=TARGET):
             'objdump', '-d', '-M', 'intel', '--insn-width=16',
             f'--start-address={start:#x}', f'--stop-address={end:#x}',
             str(binary),
-        ], text=True)
+        ], text=True, stdin=subprocess.DEVNULL)
         rows = decode_export(asm, start, end, body)
         site_vas = [va for va, _ in spec['exact'].values()]
         site_vas += [va for va, _ in spec['calls'].values()]
@@ -872,7 +872,7 @@ def generate(binary, output):
     authenticate(data)
     report = analyze(data, binary)
     output.mkdir(parents=True, exist_ok=True)
-    raw = subprocess.check_output(['readelf', '-wf', str(binary)], text=True)
+    raw = subprocess.check_output(['readelf', '-wf', str(binary)], text=True, stdin=subprocess.DEVNULL)
     ranges = [
         (spec['range'][0], spec['range'][1])
         for spec in list(CALLERS.values()) + list(TWINS.values())
@@ -894,7 +894,7 @@ def generate(binary, output):
                 f'--start-address={win_start:#x}',
                 f'--stop-address={win_end:#x}',
                 str(binary),
-            ], text=True)
+            ], text=True, stdin=subprocess.DEVNULL)
             safe_name = f'{name}_{window_name}_{win_start:x}_{win_end:x}_objdump.txt'
             rendered = asm.replace(str(binary), '<authenticated-node115>')
             (output / safe_name).write_text(rendered)
