@@ -55,7 +55,7 @@ FAILURES = []
 
 
 def check(name, ok, detail=""):
-    print(("PASS " if ok else "FAIL ") + name + (" " + detail if detail else ""))
+    print(("PASS " if ok else "FAIL ") + name + (" " + detail if detail else ""), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -152,7 +152,7 @@ def main():
         want, name = line.split(None, 1)
         if sha256_file(PACKET / name.strip()) != want:
             manifest_ok = False
-            print("  manifest mismatch: %s" % name)
+            print("  manifest mismatch: %s" % name, flush=True)
     check("manifest", manifest_ok)
 
     # 3. excerpt regeneration.
@@ -165,7 +165,7 @@ def main():
             cwd=str(ROOT), check=True, capture_output=True, text=True).stdout
         if out != (PACKET / name).read_text():
             regen_ok = False
-            print("  regeneration mismatch: %s" % name)
+            print("  regeneration mismatch: %s" % name, flush=True)
     check("excerpt regeneration", regen_ok,
           "%d excerpts" % len(export_mod.EXCERPTS))
 
@@ -183,7 +183,7 @@ def main():
             off = vaddr_to_offset(loads, addr, len(raw))
             if off is None or data[off:off + len(raw)] != raw:
                 bytes_ok = False
-                print("  byte mismatch at %#x in %s" % (addr, name))
+                print("  byte mismatch at %#x in %s" % (addr, name), flush=True)
     check("excerpt bytes", bytes_ok, "%d instructions" % n_instr)
 
     # 5. FDE lines.
@@ -253,7 +253,7 @@ def main():
             cwd=str(ROOT), check=True, capture_output=True, text=True).stdout
         if line.strip() not in out:
             spot_ok = False
-            print("  spot check failed at %#x in %s" % (addr, name))
+            print("  spot check failed at %#x in %s" % (addr, name), flush=True)
     # Level-0 ratio correction, computed independently from the
     # recorded formula: (70+30)/(400+100) = 0.2, not 0.0.
     level = bytearray(192)
@@ -320,13 +320,13 @@ def main():
                       b"%.1f seconds\n\x00")):
         if read_vaddr(addr, len(want_bytes)) != want_bytes:
             lit_ok = False
-            print("  literal mismatch at %#x" % addr)
+            print("  literal mismatch at %#x" % addr, flush=True)
     for addr, want in ((0x459C48, 2.0 ** -30), (0x459638, 2.0 ** -20),
                        (0x4599A0, 1e6), (0x459AF0, 0.001)):
         got = struct.unpack("<d", read_vaddr(addr, 8))[0]
         if got != want:
             lit_ok = False
-            print("  double mismatch at %#x: %r" % (addr, got))
+            print("  double mismatch at %#x: %r" % (addr, got), flush=True)
     check("literals", lit_ok)
 
     # 10. section order re-derived from main.txt.
@@ -358,7 +358,7 @@ def main():
           "calls=%s fmts=%s" % (calls_ok, fmts_ok))
 
     print("ALL CHECKS PASSED" if not FAILURES
-          else "FAILURES: %s" % ", ".join(FAILURES))
+          else "FAILURES: %s" % ", ".join(FAILURES), flush=True)
     sys.exit(1 if FAILURES else 0)
 
 
