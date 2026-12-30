@@ -67,17 +67,17 @@ def main() -> int:
         image.exact_fde(start)
     if bad := check(data, at):
         sys.exit("\n".join(bad))
-    pinned = {line.split()[1].rsplit("/", 1)[-1]: line.split()[0] for line in NAMED_MANIFEST.read_text().splitlines()}
+    pinned = {line.split()[1].rsplit("/", 1)[-1]: line.split()[0] for line in NAMED_MANIFEST.read_text(encoding="utf-8").splitlines()}
     if hashlib.sha256(NAMED.read_bytes()).hexdigest() != pinned.get("named.tsv"):
         sys.exit("named.tsv differs from its packet manifest")
-    rows = [line.split("\t") for line in NAMED.read_text().splitlines()[1:]]
+    rows = [line.split("\t") for line in NAMED.read_text(encoding="utf-8").splitlines()[1:]]
     for i, name in ADDED.items():
         mine = [r for r in rows if int(r[0]) == i]
         if sorted(r[2] for r in mine) != ["0", "3"]:
             sys.exit(f"index {i}: named.tsv lacks cases 0 and 3")
         if {type_of(bytes.fromhex(r[4])) for r in mine} != {name}:
             sys.exit(f"index {i}: named.tsv rows are not {name}")
-    m = re.search(r"pub const COVERED: \[usize; (\d+)\] = \[([0-9,\s]+)\];", SOURCE.read_text())
+    m = re.search(r"pub const COVERED: \[usize; (\d+)\] = \[([0-9,\s]+)\];", SOURCE.read_text(encoding="utf-8"))
     covered = [int(x) for x in m[2].replace("\n", " ").split(",") if x.strip()] if m else []
     if not set(FIRST + list(ADDED)) <= set(covered) or int(m[1]) != len(covered):
         sys.exit("COVERED in l1_action_body.rs lacks indices of the three packets")
