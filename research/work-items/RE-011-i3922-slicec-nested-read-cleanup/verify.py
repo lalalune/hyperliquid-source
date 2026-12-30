@@ -132,7 +132,7 @@ def main():
             sources = build(source, tmp / 'a')
             require(sources == build(source, tmp / 'b'), 'two independent object builds')
             print('PASS two clean rustc 1.95.0 object builds; no linked target operands')
-        old = None if args.write else json.loads((HERE / 'records.json').read_text())
+        old = None if args.write else json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
         saved = b'' if args.write else (HERE / 'bodies.bin').read_bytes()
         records, blob = [], bytearray()
         target_asm, source_asm = '', ''
@@ -199,14 +199,14 @@ def main():
                 require(len(code) == 38, 'default PIC negative extent')
                 rejected(lambda: compare(code, at(start, 37), rels, start), 'default PIC')
             print('REJECT default PIC build: 4/4 bodies are 38 B with GOT-indirect tail branch')
-            original = (HERE / 'harness/src/lib.rs').read_text()
+            original = (HERE / 'harness/src/lib.rs').read_text(encoding="utf-8")
             for label, src in [
                 ('wrong_suspended_tag', original.replace('== 3', '== 2')),
                 ('wrong_inner_state_offset', original.replace('add(0x131)', 'add(0x130)').replace('add(0x121)', 'add(0x120)')),
                 ('wrong_child_offset', original.replace('drop_archive_point(frame.add(0x60))', 'drop_archive_point(frame.add(0x61))')
                                              .replace('drop_archive_point(frame.add(0x50))', 'drop_archive_point(frame.add(0x51))')),
             ]:
-                path = tmp / (label + '.rs'); path.write_text(src)
+                path = tmp / (label + '.rs'); path.write_text(src, encoding="utf-8")
                 built = build(path, tmp / label)
                 for name, start, *_ in ROWS:
                     code, rels = built[name]
