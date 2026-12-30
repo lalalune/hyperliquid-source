@@ -102,9 +102,9 @@ def main():
         alt = d/"probe"
         shutil.copytree(HERE/"probe", alt)
         shared = alt/"base/src/lib.rs"
-        shared.write_text(shared.read_text().replace("../../../../", str(HERE.parent)+"/"))
+        shared.write_text(shared.read_text(encoding="utf-8").replace("../../../../", str(HERE.parent)+"/"), encoding="utf-8")
         src = alt/"exch/src/lib.rs"
-        src.write_text(src.read_text().split("#[unsafe(no_mangle)]\npub fn drain")[0])
+        src.write_text(src.read_text(encoding="utf-8").split("#[unsafe(no_mangle)]\npub fn drain")[0], encoding="utf-8")
         wrong, _ = event.build(d/"bad", alt, NAMES)
     print("two clean builds agree")
     rows = c.eh_frame_records(im.blob)[1]
