@@ -123,11 +123,11 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(bodies))
+    print(model.SHA, "two builds", digest(bodies), flush=True)
     for r in (records[0], records[0]["helper"]):
         print(hex(r["start"]), hex(r["end"]), "raw", r["raw_equal"], "/", r["end"]-r["start"],
-              "outside fields equal", r["outside"], "control offsets", r["control_differences"])
-    print("PASS caller, memcmp, CFI, length, bit flips, bindings and 176-byte control")
+              "outside fields equal", r["outside"], "control offsets", r["control_differences"], flush=True)
+    print("PASS caller, memcmp, CFI, length, bit flips, bindings and 176-byte control", flush=True)
 
 
 if __name__ == "__main__":
