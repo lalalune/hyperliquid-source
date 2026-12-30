@@ -72,7 +72,7 @@ SPOT_BYTES = {
 
 def check(ok, label):
     if not ok:
-        print("FAIL %s" % label)
+        print("FAIL %s" % label, flush=True)
         sys.exit(1)
 
 
@@ -285,7 +285,7 @@ def main():
     check_records()
     check_model_tests()
     check_manifest()
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
