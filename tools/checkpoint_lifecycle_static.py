@@ -157,10 +157,10 @@ def generate(target, output):
         exports = {}
         for start, end in BOUNDS:
             command = ['objdump', '-d', '-M', 'intel', f'--start-address={start}', f'--stop-address={end}', 'node115']
-            raw = subprocess.run(command, cwd=directory, check=True, capture_output=True, text=True).stdout
+            raw = subprocess.run(command, cwd=directory, check=True, capture_output=True, text=True, encoding="utf-8").stdout
             decode_export(raw, start, end, read(start, end - start)[1])
             exports[f'{start:x}.objdump.txt'] = '\n'.join(line.rstrip() for line in raw.splitlines()) + '\n'
-        version = subprocess.run(['objdump', '--version'], check=True, capture_output=True, text=True).stdout.splitlines()[0]
+        version = subprocess.run(['objdump', '--version'], check=True, capture_output=True, text=True, encoding="utf-8").stdout.splitlines()[0]
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
