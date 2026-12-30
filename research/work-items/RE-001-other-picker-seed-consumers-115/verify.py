@@ -79,7 +79,7 @@ RELOC_SLOTS = (
 
 
 def fail(msg):
-    print("FAIL:", msg)
+    print("FAIL:", msg, flush=True)
     sys.exit(1)
 
 
@@ -144,7 +144,7 @@ def main():
         off = va - 0x1000
         if data[off:off + len(bytes.fromhex(want))].hex() != want:
             fail("random gate spot %s raw binary mismatch" % hex(va))
-        print("gate spot OK: 0x%x (%s)" % (va, want))
+        print("gate spot OK: 0x%x (%s)" % (va, want), flush=True)
     # Frames rows vs fresh objdump frames dump
     frames = subprocess.run(
         ["objdump", "--dwarf=frames", BIN],
@@ -244,7 +244,7 @@ def main():
     )
     if tests.returncode != 0 or "\nOK" not in tests.stderr:
         fail("model tests failed:\n%s%s" % (tests.stdout, tests.stderr))
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
