@@ -148,6 +148,12 @@ def bind(data, fdes):
     if frame(fdes, 0x5a055f2) != WRAP_A or frame(fdes, 0x5a06e2a) != WRAP_B:
         raise ValueError('wrapper frames changed')
     node_loc = location(data, LOC_NODE)
+    # The tracked-read packet pins this Location as node.rs:623:40
+    # (see the module docstring); bind emitted whatever the
+    # relocation spelled into the evidence args, while the engine
+    # Location below is pinned exactly. Pin this one the same way.
+    if not node_loc[0].endswith('node.rs') or node_loc[1:] != (623, 40):
+        raise ValueError('node Location changed')
     engine_loc = location(data, LOC_ENGINE)
     if engine_loc != ('l1/src/abci/engine.rs', 262, 17):
         raise ValueError('engine Location changed')
