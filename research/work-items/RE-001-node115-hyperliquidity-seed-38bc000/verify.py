@@ -129,7 +129,7 @@ def main():
     one, two = build(), build()
     digest = lambda r: {k: sha(v) for k, v in r.items()}
     need(digest(one) == digest(two), 'two builds differ')
-    print(f'built twice: {len(one)} identical objects')
+    print(f'built twice: {len(one)} identical objects', flush=True)
     obj = Objects(one)
     records, bodies = [], bytearray()
     for role, va, needle in WINDOWS:
@@ -184,9 +184,9 @@ def main():
         bodies += code
         print(f"{va:#x} {role}: {got['bytes']} bytes, raw-equal {got['raw_equal_bytes']}, outside fields "
               f"{got['equal_non_relocation_bytes']}/{got['non_relocation_bytes']}, {len(rel)} operands, "
-              f"exception table {f'{len(lsda)} bytes equal' if lsda else 'none in both'}, {rejected} bit flips rejected")
+              f"exception table {f'{len(lsda)} bytes equal' if lsda else 'none in both'}, {rejected} bit flips rejected", flush=True)
         for r in rows:
-            print(f"  +{r['offset']:#05x} -> {r['target_destination']:#x} {r['check']}")
+            print(f"  +{r['offset']:#05x} -> {r['target_destination']:#x} {r['check']}", flush=True)
     doc = json.dumps(dict(node_sha256=SHA, build=[' '.join(RUSTC + a) for a in (LIB, BIN)], records=records,
                           inputs={f.name: sha(f.read_bytes()) for f in sorted((HERE / 'harness').iterdir())}),
                      indent=1).encode() + b'\n'
@@ -194,7 +194,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         need((HERE / name).read_bytes() == data, name + ' not reproduced')
-    print('packet reproduced')
+    print('packet reproduced', flush=True)
 
 
 if __name__ == '__main__':
