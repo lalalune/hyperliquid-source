@@ -3781,6 +3781,12 @@ def _value_writes(rows, reg, before):
         mnem, ops = _split_ops(text)
         if mnem in ('push', 'pop') or not ops:
             continue
+        base_mnem = mnem[:-1] if mnem[-1:] in 'bwlq' else mnem
+        if mnem in ('cmp', 'test', 'bt') or \
+                base_mnem in ('cmp', 'test', 'bt'):
+            # Comparisons and bit tests read the destination register;
+            # they do not write it, so they are not value writes.
+            continue
         dst = ops[-1]
         if dst.startswith('%') and dst[1:] in aliases:
             out.append(addr)
