@@ -89,7 +89,7 @@ def controls(root, sets, records):
         assert fn[1] == ref[1] and fields(fn) == fields(ref)
         if a == RECORD:
             assert alt[1] == select(clean, a)[1][1][:179]
-        print(mode, 'miss', hex(a), size, 'unchanged iterator cleanup', len(fn[1]))
+        print(mode, 'miss', hex(a), size, 'unchanged iterator cleanup', len(fn[1]), flush=True)
         results[mode] = dict(objects=hashes, start=a, length=size, body=alt[1].hex(),
                              relocations=fields(alt), cleanup_sha256=v.sha(fn[1]))
     return results
@@ -105,7 +105,7 @@ def check_set(t, objects):
     raw = t.read(OWNER, t.fde[OWNER]-OWNER)
     assert len(child[1]) == len(raw) == 730
     stats = v.compare(child[1], raw, fields(child))
-    print('set drop via wrapper', stats)
+    print('set drop via wrapper', stats, flush=True)
     return dict(wrapper=owner[1].hex(), symbol=s.name, body=child[1].hex(),
                 comparison=stats, relocations=fields(child))
 
@@ -132,7 +132,7 @@ def references(t, objects, obj, fn, a, raw, index):
                 helper = maps['child'](t, objects, label, d)
                 assert len(helper) == 1
                 assert helper[0][-1] == (d in (0x28286e0, 0x2825260, 0x1cbef10, RECORD, SET))
-        print(hex(x), k, hex(d), hex(resolved), ROLES.get(d), helper, data)
+        print(hex(x), k, hex(d), hex(resolved), ROLES.get(d), helper, data, flush=True)
         refs.append(dict(destination=d, resolved=resolved, symbol=label, helpers=helper, data=data))
     return refs
 
@@ -156,7 +156,7 @@ def corruptions(a, code, raw, rels, twins, t):
         bad = bytearray(raw)
         bad[x] ^= 1
         assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
-    print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels))
+    print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels), flush=True)
     for peer in twins:
         if peer['start'] == a:
             continue
@@ -168,23 +168,23 @@ def corruptions(a, code, raw, rels, twins, t):
                 assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
                 changed.append(x)
         assert changed == [0x3f, 0x4c, 0x8d, 0x95]
-        print('rejected peer', hex(peer['start']), changed)
+        print('rejected peer', hex(peer['start']), changed, flush=True)
 
 
 def main(root):
     assert __debug__
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA == guard['DIGEST']
-    print('RE-001 #3906 node #115', v.SHA)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip())
+    print('RE-001 #3906 node #115', v.SHA, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip(), flush=True)
     print('Python', sys.version.split()[0], 'pyelftools', v.elftools.__version__,
-          'capstone', guard['capstone'].__version__)
+          'capstone', guard['capstone'].__version__, flush=True)
     hashes, builds = {}, {}
     for kind, path in [('set', root), ('record', root/'record')]:
         assert not (path/'a').samefile(path/'b')
         builds[path], hashes[kind] = load(path/'a')
         assert load(path/'b')[1] == hashes[kind]
-    print('equal objects', hashes)
+    print('equal objects', hashes, flush=True)
     negative = controls(root, builds[root], builds[root/'record'])
     child = check_set(t, builds[root])
     assert child['comparison']['equal_non_relocation_bytes'] == 692
@@ -198,7 +198,7 @@ def main(root):
         r, = [r for r in elf.get_section_by_name('.rela.plt').iter_relocations() if r['r_offset'] == slot]
         assert r['r_info_type'] == 7 and r['r_addend'] == 0
         assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
-        print('unwind import', hex(slot))
+        print('unwind import', hex(slot), flush=True)
     records, offsets, blob = [], {}, b''
     for a, (size, label, callers) in CASES.items():
         objects = builds[root if a in (BULK, SET) else root/'record']
@@ -214,11 +214,11 @@ def main(root):
         assert [(s['caller'], s['site']) for s in sites] == [
             (caller, x) for caller, xs in callers.items() for x in xs]
         assert all(s['opcode'] == ('jmp' if s['site'] == 0x1c57816 else 'call') for s in sites)
-        print(hex(a), size, label, 'raw', stats['raw_equal_bytes'], 'calls', sites)
+        print(hex(a), size, label, 'raw', stats['raw_equal_bytes'], 'calls', sites, flush=True)
         tables = unwind(obj, fn, t, frame)
         assert tables['object_cfi'] == tables['target_cfi']
         assert tables['object_lsda'] == tables['target_lsda'] and tables['object_lsda']
-        print('unwind', tables)
+        print('unwind', tables, flush=True)
         twins = guard['twins'](text, base, code, rels, frames)
         family = list(CHILDREN) if a in CHILDREN else [a]
         assert [(row['start'], row['slots']) for row in twins] == [(d, EDGES[d]) for d in family]
@@ -231,7 +231,7 @@ def main(root):
                 site = d+off
                 assert t.read(site, 1) == b'\xe8' and site+5+v.i32(t.read(site, 5), 1) == edge
                 nested.append((site, edge))
-                print('nested', hex(site), hex(edge))
+                print('nested', hex(site), hex(edge), flush=True)
         corruptions(a, code, raw, rels, twins, t)
         if code not in offsets:
             offsets[code] = len(blob)
@@ -246,7 +246,7 @@ def main(root):
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == '__main__':
