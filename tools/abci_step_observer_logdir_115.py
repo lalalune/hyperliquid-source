@@ -222,7 +222,11 @@ def lea_rdi(window, j):
     if k + width > len(window):
         return None
     disp = struct.unpack_from('<i' if width == 4 else '<b', window, k)[0]
-    on_stack = rm == 4 and (window[j + 3] & 7) == 4 and not rex & 1
+    # Only SIB 0x24 (scale 0, no index, rsp base) is the plain
+    # stack lea: a scaled-index SIB such as lea rdi,[rsp+rcx*2+d]
+    # also has base field 4 but addresses through the index
+    # register, so the writer census counted it as a stack copy.
+    on_stack = rm == 4 and window[j + 3] == 0x24 and not rex & 1
     return disp, on_stack
 
 
