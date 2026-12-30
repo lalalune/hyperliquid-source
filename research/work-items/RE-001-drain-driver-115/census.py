@@ -81,7 +81,7 @@ def main():
             "relative_addend_hits": rela_hits,
             "qword_hits_whole_file": whole_file,
         }
-    print(json.dumps(result, indent=1))
+    print(json.dumps(result, indent=1), flush=True)
 
 
 if __name__ == "__main__":
