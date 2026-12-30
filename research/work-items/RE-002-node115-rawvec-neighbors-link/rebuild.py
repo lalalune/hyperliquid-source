@@ -35,7 +35,7 @@ def section(obj, index):
 
 def inputs(root, overlay, fixed):
     groups, sources, _ = T["select"]()
-    selected = set((HERE / "input-ids.txt").read_text().splitlines())
+    selected = set((HERE / "input-ids.txt").read_text(encoding="utf-8").splitlines())
     directories = [root / "thinlto-surge/x86_64-unknown-linux-gnu/release/deps",
                    *sorted(root.glob("pr-merger-1-*/release/deps"))]
     if overlay:
