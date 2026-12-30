@@ -122,8 +122,8 @@ jem = here.parent / "RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.
 funcs = {}
 with tempfile.TemporaryDirectory(dir="work") as folder:
     p = Path(folder)
-    src = base.read_text().replace("[u64; 11]", "[u64; 5]").replace("else { 96 }", "else { 48 }")
-    (p / "main.rs").write_text(src)
+    src = base.read_text(encoding="utf-8").replace("[u64; 11]", "[u64; 5]").replace("else { 96 }", "else { 48 }")
+    (p / "main.rs").write_text(src, encoding="utf-8")
     rust = ["rustc", "+1.95.0", "--edition=2021", "--target", "x86_64-unknown-linux-gnu",
             "-Copt-level=3", "-Coverflow-checks=yes", "--out-dir", str(p)]
     subprocess.run(rust + ["--crate-name=tikv_jemallocator", "--crate-type=rlib", str(jem)], check=True)
