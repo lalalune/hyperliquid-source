@@ -96,7 +96,7 @@ def main():
     m.need(plt[:2]==b"\xff\x25","unwind PLT opcode")
     slot=0x63f0a56+struct.unpack("<i",plt[2:])[0]
     m.need(imports.get(slot)=="_Unwind_Resume","unwind PLT import")
-    old=None if args.write else json.loads((P/"records.json").read_text())
+    old=None if args.write else json.loads((P/"records.json").read_text(encoding="utf-8"))
     built=candidates(args.objects) if args.objects else {r["id"]:(bytes.fromhex(r["source_hex"]),r["relocations"]) for r in old["windows"]}
     rows=[];asm=[]
     for key,start,_,_ in WINDOWS:
@@ -117,8 +117,8 @@ def main():
         xrefs.append({"caller":hex(start),"callee":hex(wanted),"sites":found})
     doc={"target_sha256":m.SHA256,"coordinate_system":"ELF linked virtual address","windows":rows,"bounded_caller_xrefs":xrefs,"unwind_import":{"plt":"0x63f0a50","slot":hex(slot),"symbol":imports[slot]}}
     if args.write:
-        (P/"records.json").write_text(json.dumps(doc,indent=2)+"\n")
-        (P/"observations.asm").write_text("\n".join(asm)+"\n")
+        (P/"records.json").write_text(json.dumps(doc,indent=2)+"\n", encoding="utf-8")
+        (P/"observations.asm").write_text("\n".join(asm)+"\n", encoding="utf-8")
     else:m.need(doc==old,"record reproduction")
     start=0x41d4eb0;end=ext[start];body,rels=built["event-triple"]
     m.rejected(lambda:qualify(image,start,end,bytes([body[0]^1])+body[1:],rels,ext),"non-relocation")
