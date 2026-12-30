@@ -13,6 +13,28 @@ import math
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2493,7 +2515,7 @@ def flow_report(harness, targets):
         shown = "-" if out is None else "tag %#05x" % int.from_bytes(out[:2], "little")
         lines.append("- result: %s, %s" % (run[0], shown))
         lines.append("")
-    return "\n".join(lines)
+    return _join_lines_strict(lines)
 
 
 def write_out(out, image):
@@ -2504,8 +2526,8 @@ def write_out(out, image):
         (out / name).write_bytes(text.encode())
 
     header = "index\tarm\tinput\toutcome\tout_tag\tcalls\tsteps\tcall_log_sha\n"
-    put("cases.tsv", header + "\n".join(r for r in result["rows"][::SAMPLE_STRIDE] if "\tR\t" not in r) + "\n")
-    put("range-cases.tsv", header + "\n".join(r for r in result["rows"] if "\tR\t" in r) + "\n")
+    put("cases.tsv", header + _join_lines_strict(r for r in result["rows"][::SAMPLE_STRIDE] if "\tR\t" not in r) + "\n")
+    put("range-cases.tsv", header + _join_lines_strict(r for r in result["rows"] if "\tR\t" in r) + "\n")
     chunks = {}
     for name, start, end in (("range", RANGE_FN, RANGE_END), ("root", FN, FN_END), ("table", TABLE, TABLE + 4 * 14)):
         raw = image.blob[image.offset(start):image.offset(start) + end - start].hex()
@@ -2522,7 +2544,7 @@ def write_out(out, image):
     for row in decode_rows(image):
         target = "" if row.target is None else "%#x" % row.target
         lines.append("%#x\t%d\t%s\t%s\t%s\t%s\t%d" % (row.va, row.size, row.data.hex(), row.op, row.width, target, row.va in result["seen"]))
-    put("instructions.tsv", "\n".join(lines) + "\n")
+    put("instructions.tsv", _join_lines_strict(lines) + "\n")
     calls = ["site\tkind\ttarget\tname"]
     for row in decode_rows(image):
         if row.op == "call":
