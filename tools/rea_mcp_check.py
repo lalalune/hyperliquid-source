@@ -220,7 +220,7 @@ def main(argv=None):
                 report['native_evidence_id'] = record['evidence_id']
                 report['native_profile'] = 'native-smoke (reduced analysis)'
             (work / 'mcp-handshake.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8', newline='\n')
-            print(f"REA {expected} stdio MCP handshake passed; Ghidra {ghidra['availability']['status']}.")
+            print(f"REA {expected} stdio MCP handshake passed; Ghidra {ghidra['availability']['status']}.", flush=True)
         finally:
             cleanup_error = None
             if opened and child.poll() is None:
