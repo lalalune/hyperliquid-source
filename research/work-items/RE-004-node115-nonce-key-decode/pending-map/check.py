@@ -5,7 +5,7 @@ elf = Path(sys.argv[1]).read_bytes()
 print(capstone.__version__)
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 code = {}
-for line in Path('work/map-fdes').read_text().splitlines():
+for line in Path('work/map-fdes').read_text(encoding="utf-8").splitlines():
     print(line)
     a,b = [int(v,16) for v in line.split('pc=')[1].split('..')]
     raw = elf[a-4096:b-4096]
