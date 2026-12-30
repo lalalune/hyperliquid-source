@@ -7,9 +7,9 @@ from freeze_snapshot_115 import read_va,relative_relocations,rip_target
 from elf_index import unwind_index
 from fde_extents import eh_frame_records
 def native():
- for name,digest in json.loads((P/'source-hashes.json').read_text()).items():
+ for name,digest in json.loads((P/'source-hashes.json').read_text(encoding="utf-8")).items():
   assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest, name
- d=(ROOT/'artifacts/node/115/hl-node').read_bytes(); e=json.loads((P/'native.json').read_text())
+ d=(ROOT/'artifacts/node/115/hl-node').read_bytes(); e=json.loads((P/'native.json').read_text(encoding="utf-8"))
  assert hashlib.sha256(d).hexdigest()==e['target_sha256']=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
  s,h=unwind_index(d); _,f=eh_frame_records(d,s); ix={(x['start'],x['fde']) for x in h}
  bounds={(x['start'],x['end']) for x in f if (x['start'],x['fde']) in ix}
