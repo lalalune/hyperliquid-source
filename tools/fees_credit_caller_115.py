@@ -2884,9 +2884,9 @@ def UNEXECUTED_REASON(va):
 
 def main(argv):
     if len(argv) == 3 and argv[1] == "--out":
-        print(json.dumps(generate(argv[2]), sort_keys=True))
+        print(json.dumps(generate(argv[2]), sort_keys=True), flush=True)
         return 0
-    print("usage: fees_credit_caller_115.py --out <folder>")
+    print("usage: fees_credit_caller_115.py --out <folder>", flush=True)
     return 2
 
 
