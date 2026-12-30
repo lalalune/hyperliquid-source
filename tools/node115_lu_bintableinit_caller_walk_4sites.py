@@ -551,7 +551,13 @@ _ENC_SIZE = {0x02: 2, 0x03: 4, 0x04: 8, 0x0A: 2, 0x0B: 4, 0x0C: 8}
 
 
 def _read_encoded(data, off, enc, limit):
-    if type(enc) is not int or enc == 0xFF:
+    # A negative off/limit would let a fixed-size format return an
+    # end at or below the limit without any bytes being present.
+    if type(off) is not int or type(limit) is not int \
+            or not 0 <= off <= limit <= len(data):
+        raise ValueError("encoded pointer span is not exact: %r..%r"
+                         % (off, limit))
+    if type(enc) is not int or not 0 <= enc <= 0xFF or enc == 0xFF:
         raise ValueError("encoded pointer format is not exact: %r" % (enc,))
     fmt = enc & 0x0F
     if fmt == 0x01:  # DW_EH_PE_uleb128
