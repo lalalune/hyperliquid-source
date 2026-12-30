@@ -137,7 +137,11 @@ def field_table(data):
     if type(data) is not bytes:
         raise ValueError('field table requires exact bytes data')
     base, code = text(data)
-    if not base <= 0x4e34d06 <= base + len(code):
+    # The whole pinned range must lie in .text: checking
+    # only the start let the slice below truncate at the
+    # end of a short .text and return a partial field
+    # census as if the table really ended there.
+    if not base <= 0x4e34d06 < 0x4e35155 <= base + len(code):
         raise ValueError('field table range is outside .text')
     seg = code[0x4e34d06 - base:0x4e35155 - base]
     offsets = []
@@ -152,7 +156,10 @@ def preset_slots(data):
     if type(data) is not bytes:
         raise ValueError('preset slots requires exact bytes data')
     base, code = text(data)
-    if not base <= 0x4e35173 <= base + len(code):
+    # Same truncated-slice arm as field_table: a .text
+    # ending inside the pinned range yielded a partial
+    # preset count instead of refusing the short range.
+    if not base <= 0x4e35173 < 0x4e352fd <= base + len(code):
         raise ValueError('preset slot range is outside .text')
     seg = code[0x4e35173 - base:0x4e352fd - base]
     return len(re.findall(rb'\x4c\x89\x60.|\x4c\x89\xa0....|\x4c\x89\x20', seg, re.S))
