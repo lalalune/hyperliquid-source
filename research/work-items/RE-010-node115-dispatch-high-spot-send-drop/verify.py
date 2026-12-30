@@ -21,6 +21,15 @@ COMMAND = ["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "-
 INPUTS = ("Cargo.toml", "Cargo.lock", "release.rs")
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, why):
     if not ok:
         raise ValueError(why)
@@ -169,7 +178,7 @@ def measure():
 if __name__ == "__main__":
     print(HERE.name, SHA)
     record = measure()
-    check(json.loads((HERE / "records.json").read_text()) == record, "record drift")
+    check(json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_216_2234) == record, "record drift")
     check((HERE / "rebuilt.hex").read_text().strip() == record["linked"]["body"], "body drift")
     print("two identical windows", record["source_body_sha256"])
     print(hex(START), hex(END), "raw equal", record["raw_equal"], "of 33, non-relocation 25 of 25")
