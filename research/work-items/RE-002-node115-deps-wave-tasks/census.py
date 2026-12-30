@@ -195,7 +195,7 @@ def windows(doc):
 def main(argv):
     if argv == ["--previous"]:
         rows = archive(json.loads((HERE / "census.json").read_bytes()))
-        (HERE / "previous.json").write_text(json.dumps(dict(rows=rows), separators=(",", ":")) + "\n")
+        (HERE / "previous.json").write_text(json.dumps(dict(rows=rows), separators=(",", ":")) + "\n", encoding="utf-8")
         print("archived", len(rows), "unmatched candidates,", sum(w["end"] - w["start"] for w in rows), "bytes")
         return
     if argv[:1] == ["--write"]:
@@ -204,7 +204,7 @@ def main(argv):
         require(all(r == results[0] for r in results), "builds differ")
         blob, doc = results[0]
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
         print(len(results), "identical builds;", "excluded", doc["excluded"])
     doc = json.loads((HERE / "census.json").read_bytes())
     print("verified", json.dumps(verify(doc, (HERE / "bodies.bin").read_bytes())))
