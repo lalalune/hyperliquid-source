@@ -603,7 +603,7 @@ def write_evidence(out, image, data):
     summary = {"kernel_cases": 0, "kernel_mismatch": 0, "kernel_refused": 0, "caller_cases": 0, "caller_mismatch": 0}
     seen = set()
     per_class = {}
-    with open(out / "kernel_cases.tsv", "w", newline="\n") as kf:
+    with open(out / "kernel_cases.tsv", "w", newline="\n", encoding="utf-8") as kf:
         kf.write("class\tlo\tmid\thi\te2\tpositive\tis64\tround\tresult\tflags\thi_word\tlo_mid\n")
         rng = random.Random(115)
         for kind, count in kernel_plan():
@@ -623,7 +623,7 @@ def write_evidence(out, image, data):
                 if i % 11 == 0:
                     row = ("refused", "", "", "") if got is None else ("ok", "%#010x" % got[0], got[1], got[2])
                     kf.write("\t".join(map(str, (kind,) + args + row)) + "\n")
-    with open(out / "caller_cases.tsv", "w", newline="\n") as cf:
+    with open(out / "caller_cases.tsv", "w", newline="\n", encoding="utf-8") as cf:
         cf.write("index\tcontent_tag\tparse_error\tbits\tresult\tpayload\tkernel_args\ttrace\n")
         rng = random.Random(116)
         for i in range(1800):
@@ -638,17 +638,17 @@ def write_evidence(out, image, data):
                                     tag_name(real[0]), real[1].hex() if real[1] else "-", str(real[3]),
                                     ";".join(x[0] for x in real[2]))) + "\n")
     extents = program_extents(image, data)
-    with open(out / "coverage.tsv", "w", newline="\n") as vf:
+    with open(out / "coverage.tsv", "w", newline="\n", encoding="utf-8") as vf:
         vf.write("function\tinstructions\treached\tunreached_addresses\n")
         for start, (end, vas) in extents.items():
             missing = [va for va in vas if va not in seen]
             vf.write("%#x\t%d\t%d\t%s\n" % (start, len(vas), len(vas) - len(missing), ",".join("%#x" % v for v in missing)))
-    with open(out / "calls.tsv", "w", newline="\n") as lf:
+    with open(out / "calls.tsv", "w", newline="\n", encoding="utf-8") as lf:
         lf.write("function\tcall_site\tkind\ttarget_or_slot\n")
         for start, va, kind, target in call_rows(image, extents):
             lf.write("%#x\t%#x\t%s\t%#x\n" % (start, va, kind, target))
     controls = detected = 0
-    with open(out / "controls.tsv", "w", newline="\n") as tf:
+    with open(out / "controls.tsv", "w", newline="\n", encoding="utf-8") as tf:
         tf.write("name\tkind\tdetected\n")
         for name, kind, ok in control_results(image, data):
             controls += 1
@@ -657,7 +657,7 @@ def write_evidence(out, image, data):
     cases = summary["kernel_cases"] + summary["caller_cases"]
     if summary["kernel_mismatch"] or summary["caller_mismatch"]:
         raise cpu.ToolError("specification differs from the binary: %r" % summary)
-    with open(out / "measure.json", "w", newline="\n") as mf:
+    with open(out / "measure.json", "w", newline="\n", encoding="utf-8") as mf:
         json.dump({"cases": cases, "negative_controls": controls, "negative_detected": detected,
                    "kernel_cases": summary["kernel_cases"], "kernel_refusals": summary["kernel_refused"],
                    "caller_cases": summary["caller_cases"], "class_counts": per_class,
