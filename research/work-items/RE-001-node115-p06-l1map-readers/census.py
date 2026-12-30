@@ -50,7 +50,7 @@ def keep(old_path):
     doc["unique_bodies"] = len(where)
     (HERE / "bodies.bin").write_bytes(bytes(new))
     (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
-    print("kept", len(old), "bytes; bodies.bin now", len(new), "bytes")
+    print("kept", len(old), "bytes; bodies.bin now", len(new), "bytes", flush=True)
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
@@ -68,4 +68,4 @@ if __name__ == "__main__":
         C.register()
     if a.verify:
         d = C.verify(a.rebuild)
-        print("verified", d["windows_total"], "windows", d["bytes_total"], "bytes", d["raw_equal_bytes"], "raw-equal")
+        print("verified", d["windows_total"], "windows", d["bytes_total"], "bytes", d["raw_equal_bytes"], "raw-equal", flush=True)
