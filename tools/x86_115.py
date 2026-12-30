@@ -170,6 +170,57 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def lane_values(value, size):
+    mask = (1 << (8 * size)) - 1
+    return [(value >> (8 * size * i)) & mask for i in range(16 // size)]
+
+
+def pack_lanes(values, size):
+    mask = (1 << (8 * size)) - 1
+    return sum((v & mask) << (8 * size * i) for i, v in enumerate(values))
+
+
+def signed_lane(value, size):
+    bits = 8 * size
+    return value - (1 << bits) if value >> (bits - 1) & 1 else value
+
+
+def fp_lane_value(bits, size):
+    if size == 4:
+        return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+    return to_float(bits)
+
+
+def fp_lane_bits(value, size):
+    if size == 4:
+        return struct.unpack("<I", struct.pack("<f", value))[0]
+    return to_bits(value)
+
+
+def fp_is_nan(bits, size):
+    if size == 4:
+        return (bits >> 23) & 0xFF == 0xFF and bits & 0x7FFFFF
+    return (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1)
+
+
+def cvt_to_int(value, bits, unsigned, truncate):
+    """Float to int with x86 indefinite handling: overflow/NaN give
+    the indefinite value (sign bit only signed, all ones unsigned);
+    negative inputs to an unsigned conversion clamp to zero."""
+    if value != value:
+        return (1 << bits) - 1 if unsigned else 1 << (bits - 1)
+    rounded = math.trunc(value) if truncate else round(value)
+    if unsigned:
+        if rounded < 0:
+            return 0
+        if rounded > (1 << bits) - 1:
+            return (1 << bits) - 1
+        return rounded
+    if not -(1 << (bits - 1)) <= rounded < (1 << (bits - 1)):
+        return 1 << (bits - 1)
+    return rounded & ((1 << bits) - 1)
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +325,35 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the 128-bit,
+        # unmasked, non-broadcast forms with registers below xmm16
+        # are decoded; LL != 0, an opmask, broadcast, or a register
+        # at or above xmm16 (the inverted R' and V' bits) stays
+        # undecodable, like VEX.L=1 in the VEX decoder. Bits 3:2 of
+        # the first payload byte are the FP16 extension selector
+        # (01b) and must be 00b for ordinary EVEX forms.
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        evex_ext = p0 >> 2 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        if p2 >> 5 & 3 or p2 & 7 or p2 >> 4 & 1 or p2 >> 7 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if evex_ext == 0 and vex_map == 1 and ((opcode in (0x78, 0x79) and vex_pp == 0) or
+                                                (opcode == 0x7A and not vex_w and vex_pp in (2, 3))):
+            reg, rm = modrm(True)
+            return finish("vevexcvtudq", ("x", reg), rm, 16, target=opcode | vex_pp << 8 | vex_w << 16)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1871,19 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vevexcvtudq":
+            opcode, pp, w = row.target & 0xFF, row.target >> 8 & 3, row.target >> 16
+            source = self.vector(row.b)
+            if opcode == 0x7A:
+                size = 4 if pp == 3 else 8
+                values = lane_values(source, 4)[:16 // size]
+                self.xmm[row.a[1]] = pack_lanes(
+                    [fp_lane_bits(float(v), size) for v in values], size)
+            else:
+                size = 8 if w else 4
+                values = [fp_lane_value(b, size) for b in lane_values(source, size)]
+                self.xmm[row.a[1]] = pack_lanes(
+                    [cvt_to_int(v, 32, True, opcode == 0x78) for v in values], 4)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
