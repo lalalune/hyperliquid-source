@@ -14,7 +14,7 @@ with contextlib.redirect_stdout(log):
 p = pid["p"]
 check, digest, b, w, builds, objects, native, prior, rel, slot, prefix = (
     p[k] for k in "check digest b w builds objects native prior rel slot prefix".split())
-check(log.getvalue() == (prev/"offline.log").read_text(), "waitid replay")
+check(log.getvalue() == (prev/"offline.log").read_text(encoding="utf-8"), "waitid replay")
 print(p["pin"], digest(log.getvalue().encode()))
 create, capture, callback = 0x5c8ae00, 0x5c8afb0, 0x5c80f90
 peers = [create, capture, callback, 0x5c81950, 0x5c74b90, 0x5c9a340]
@@ -63,7 +63,7 @@ for t, count in [(create, 10), (capture, 7)]:
     check(len(raw) == len(target), "extent")
     print("compiler", raw.hex())
     ref = w[t]["relocations"]
-    residual = json.loads(Path(ref["path"]).read_text())
+    residual = json.loads(Path(ref["path"]).read_text(encoding="utf-8"))
     for k in ref["pointer"]:
         residual = residual[k]
     pending = {f["offset"]: f for f in residual}
