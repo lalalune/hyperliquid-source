@@ -33,6 +33,28 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import RELATIVE, TARGET, SHA256, read_va, fixed, relative_relocations, text, direct_calls
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-hex-digest-callers-115'
 SLOT, ENCODER, TABLE = 0x64e4d08, 0x2eabb50, 0x455d40
@@ -182,7 +204,7 @@ def string_ties(data, fdes, functions):
                 head = read_va(data, target, 16)
             except ValueError:
                 continue
-            seen.update(t.decode() for t in TAGS if head.startswith(t))
+            seen.update(t.decode() for t in TAGS if _startswith_strict(head, t))
         ties.update(seen)
     return dict(sorted(ties.items()))
 
