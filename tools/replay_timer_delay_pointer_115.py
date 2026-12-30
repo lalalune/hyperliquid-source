@@ -220,7 +220,7 @@ def main():
         for name, (start, end) in FDE_SPECS.items():
             raw = subprocess.check_output([
                 'objdump', '-d', '-M', 'intel', f'--start-address={start:#x}',
-                f'--stop-address={end:#x}', str(TARGET.relative_to(ROOT))], cwd=ROOT)
+                f'--stop-address={end:#x}', str(TARGET.relative_to(ROOT))], cwd=ROOT, stdin=subprocess.DEVNULL)
             (PACKET / f'{name}.asm').write_bytes(
                 b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n')
     elif (PACKET / 'records.json').read_text(encoding='utf-8') != rendered:
