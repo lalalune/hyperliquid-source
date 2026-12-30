@@ -64,7 +64,7 @@ def compare(objs):
     assert ring.digest(data) == ring.SHA
     elf = ring.ELFFile(io.BytesIO(data))
     frames = {r["start"]: r for r in ring.fde_extents.eh_frame_records(data)[1]}
-    prior = json.loads((ring.HERE / "comparison.json").read_text())
+    prior = json.loads((ring.HERE / "comparison.json").read_text(encoding="utf-8"))
     assert prior["target"] == ring.SHA
 
     def read(section, va, size):
@@ -206,6 +206,6 @@ if __name__ == "__main__":
     output = json.dumps(result, indent=2) + "\n"
     path = HERE / "records.json"
     if sys.argv[1:] == ["--write"]:
-        path.write_text(output)
-    assert output == path.read_text()
+        path.write_text(output, encoding="utf-8")
+    assert output == path.read_text(encoding="utf-8")
     print("two builds agree, byte and landing pad controls passed")
