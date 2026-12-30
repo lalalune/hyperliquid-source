@@ -580,7 +580,7 @@ def write_delta(doc: dict, delta_path: Path):
         "windows": windows,
     }
     delta_path.parent.mkdir(parents=True, exist_ok=True)
-    delta_path.write_text(json.dumps(delta, indent=2) + "\n")
+    delta_path.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
 
 
 def main():
@@ -598,10 +598,10 @@ def main():
         doc, bodies = build_and_extract(args.target_dir, target_bytes)
         verify_records(target_bytes, doc, bodies)
         (PACKET_DIR / "bodies.bin").write_bytes(bodies)
-        (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+        (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
         print(f"WROTE bodies.bin ({len(bodies)} B, sha256={doc['summary']['bodies_bin_sha256']}) and records.json ({doc['summary']['windows']} windows)")
     else:
-        doc = json.loads((PACKET_DIR / "records.json").read_text())
+        doc = json.loads((PACKET_DIR / "records.json").read_text(encoding="utf-8"))
         bodies = (PACKET_DIR / "bodies.bin").read_bytes()
         verify_records(target_bytes, doc, bodies)
         if args.rebuild:
