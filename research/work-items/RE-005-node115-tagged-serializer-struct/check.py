@@ -66,7 +66,7 @@ def symtab(obj):
 def registry():
     out = {}
     for f in sorted((ROOT / "research/byte-windows").glob("*.json")) + [ROOT / "research/byte-windows.json"]:
-        for w in json.loads(f.read_text()).get("windows", []):
+        for w in json.loads(f.read_text(encoding="utf-8")).get("windows", []):
             if isinstance(w.get("start"), int) and w.get("target", "node115") == "node115":
                 out[w["start"]] = w
     return out
@@ -218,7 +218,7 @@ def main():
                     E.compare("NOT MATCHED: PrettyFormatter copy %#x (%d B) vs candidate %d B" % (va, n, cn), E.rd(va, n), E.secbytes(syms[s][0], ".text." + s))
     if "--write" in sys.argv:
         (HERE / "bodies.bin").write_bytes(bodies)
-        (HERE / "records.json").write_text(json.dumps(dict(target_sha256=E.SHA, records=records), indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(dict(target_sha256=E.SHA, records=records), indent=1) + "\n", encoding="utf-8")
     tot = sum(r["bytes"] for r in records)
     print("TOTAL %d functions, %d bytes, all equal outside relocations" % (len(records), tot))
 
