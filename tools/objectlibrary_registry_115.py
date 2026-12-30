@@ -29,6 +29,27 @@ hash. Bucket placement (hash % bucket_count), the chain walk
 modelled exactly; the stand-in only changes WHICH bucket a key
 lands in, never whether it is found.
 """
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 # --- constants pinned by the binary -----------------------------------
 
@@ -315,7 +336,7 @@ def _elem_match(entry, pos, query, mode, elem):
     if len(text) == 0:
         found = start
     else:
-        found = query_b.find(text, start)
+        found = _search_strict(query_b, 'find', text, start)
     if found == -1:
         return -1
     if mode == 3:
