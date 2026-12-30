@@ -188,7 +188,7 @@ def verify(rustc, output):
     compiler_hash = hashlib.sha256(rustc.read_bytes()).hexdigest()
     if rustc.is_relative_to(ROOT / 'artifacts') or compiler_hash in forbidden:
         raise ValueError('Captured artifact cannot be a compiler')
-    version = subprocess.run([str(rustc), '-Vv'], check=True, capture_output=True, text=True).stdout
+    version = subprocess.run([str(rustc), '-Vv'], check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     if not version.startswith('rustc 1.94.1 '):
         raise ValueError('Pinned Rust 1.94.1 required')
     data = (ROOT / BINARY).read_bytes()
@@ -211,7 +211,7 @@ def verify(rustc, output):
         rust.write_text(text, encoding='utf8', newline='\n')
         obj = folder / 'own.o'
         subprocess.run([str(rustc), *flags, str(rust), '-o', str(obj)],
-                       check=True, capture_output=True)
+                       check=True, capture_output=True, stdin=subprocess.DEVNULL)
         return obj
 
     first = build('first', source)
