@@ -940,7 +940,7 @@ def main():
     records = analyze(data)
     if args.write:
         write_packet(records)
-    print(json.dumps(records, indent=1, sort_keys=True))
+    print(json.dumps(records, indent=1, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
