@@ -25,6 +25,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item  # noqa: E402
@@ -101,7 +121,7 @@ LOCATION_LEAS = (0x5584dff, 0x5584e36, 0x5584e6d)
 def location(data, rel, va):
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
         raise ValueError('location requires exact bytes data, dict rel and int va')
-    ptr = rel.get(va)
+    ptr = _get_strict(rel, va)
     if ptr is None:
         raise ValueError(f'no relocation for Location {va:#x}')
     length = struct.unpack('<Q', read_va(data, va + 8, 8))[0]
@@ -115,7 +135,7 @@ def bind(data, fdes):
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     rel = relative_relocations(data)
-    if rel.get(GATE_SLOT) != GATE:
+    if _get_strict(rel, GATE_SLOT) != GATE:
         raise ValueError('gate slot changed')
     calls = direct_calls(data, ACTION)
     if sorted(calls) != sorted(CALL_SITES):
