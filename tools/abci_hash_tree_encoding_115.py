@@ -345,7 +345,7 @@ def main(argv=None):
         raise SystemExit('evidence.json does not match the committed packet')
     ex = result['derived_example']
     print('node_calls=%d element_calls=%d example_len=%d' % (
-        len(result['node']['direct_calls']), len(result['element']['direct_calls']), ex['length']))
+        len(result['node']['direct_calls']), len(result['element']['direct_calls']), ex['length']), flush=True)
     return 0
 
 
