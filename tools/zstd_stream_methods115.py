@@ -769,11 +769,11 @@ def _bindings_checks():
     data = _read_binary()
     census = json.load(open(
         ROOT / "research" / "work-items" / "RE-002-node115-vendor-census"
-        / "census.json"))["records"]
+        / "census.json", encoding="utf-8"))["records"]
     by_start = {r["start"]: r for r in census}
-    packet_census = json.load(open(PACKET / "census.json"))
+    packet_census = json.load(open(PACKET / "census.json", encoding="utf-8"))
     callers = {}
-    for row in open(PACKET / "callers.tsv").read().splitlines()[1:]:
+    for row in open(PACKET / "callers.tsv", encoding="utf-8").read().splitlines()[1:]:
         parts = row.split("\t")
         callers.setdefault(parts[0], []).append(parts)
 
@@ -1185,7 +1185,7 @@ def main(argv=None):
     if argv and argv[0] == "gen-cases":
         out = PACKET / "cases.tsv"
         rows = cases_tsv_rows()
-        with open(out, "w") as fh:
+        with open(out, "w", encoding="utf-8") as fh:
             fh.write("id\tgroup\tfamily\tscenario\tparam\texpected\n")
             for r in rows:
                 fh.write("\t".join(str(x) for x in r) + "\n")
