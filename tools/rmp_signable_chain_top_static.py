@@ -24,6 +24,27 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-rmp-signable-chain-top'
@@ -174,7 +195,7 @@ def call_census(data, targets):
     by_va = {va: role for role, va in targets.items()}
     found = {role: [] for role in targets}
     for opcode in (b'\xe8', b'\xe9'):
-        idx = blob.find(opcode)
+        idx = _search_strict(blob, 'find', opcode)
         while idx != -1:
             site = base + idx
             tgt = site + 5 + struct.unpack_from('<i', blob, idx + 1)[0]
@@ -185,7 +206,7 @@ def call_census(data, targets):
                                           'kind': 'call' if opcode == b'\xe8' else 'jump',
                                           'owner': role,
                                           'owner_start': hex(own) if own else None})
-            idx = blob.find(opcode, idx + 1)
+            idx = _search_strict(blob, 'find', opcode, idx + 1)
     return found
 
 
@@ -200,17 +221,17 @@ def rip_relative_refs(data, target):
     base = text['address']
     found = []
     for opcode, kind in ((b'\xff\x15', 'call'), (b'\xff\x25', 'jump')):
-        idx = blob.find(opcode)
+        idx = _search_strict(blob, 'find', opcode)
         while idx != -1:
             site = base + idx
             if site + 6 + struct.unpack_from('<i', blob, idx + 2)[0] == target:
                 found.append({'site': hex(site), 'kind': kind, 'encoding': opcode.hex()})
-            idx = blob.find(opcode, idx + 1)
+            idx = _search_strict(blob, 'find', opcode, idx + 1)
     for rex in (b'\x48', b'\x4c'):
         for op in (b'\x8b', b'\x8d'):
             for modrm in (0x05, 0x0d, 0x15, 0x1d, 0x2d, 0x35, 0x3d):
                 pat = rex + op + bytes([modrm])
-                idx = blob.find(pat)
+                idx = _search_strict(blob, 'find', pat)
                 while idx != -1:
                     site = base + idx
                     if idx + 7 <= len(blob) and \
@@ -218,7 +239,7 @@ def rip_relative_refs(data, target):
                         found.append({'site': hex(site),
                                       'kind': 'mov' if op == b'\x8b' else 'lea',
                                       'encoding': pat.hex()})
-                    idx = blob.find(pat, idx + 1)
+                    idx = _search_strict(blob, 'find', pat, idx + 1)
     return sorted(found, key=lambda r: int(r['site'], 16))
 
 
@@ -228,10 +249,10 @@ def raw_occurrences(data, va):
     for width, fmt in ((8, '<Q'), (4, '<I')):
         needle = struct.pack(fmt, va)
         offs = []
-        idx = data.find(needle)
+        idx = _search_strict(data, 'find', needle)
         while idx != -1:
             offs.append(idx)
-            idx = data.find(needle, idx + 1)
+            idx = _search_strict(data, 'find', needle, idx + 1)
         out[width] = offs
     return out
 
@@ -362,8 +383,8 @@ def analyze(data):
     _pin(tbody, TOP[0], TOP_LOOP_BACK, '0f85cdfeffff', 'element loop back branch')
     if _branch_target(tbody, TOP[0], TOP_LOOP_BACK, 6, 2) != 0x3713360:
         raise ValueError('top loop back branch does not reach the loop head')
-    if tbody.count(bytes.fromhex('4889442418')) != 1 or \
-            tbody.count(bytes.fromhex('488b442418')) != 1:
+    if _search_strict(tbody, 'count', bytes.fromhex('4889442418')) != 1 or \
+            _search_strict(tbody, 'count', bytes.fromhex('488b442418')) != 1:
         raise ValueError('top tag pointer frame slot is written or read more than once')
     # Grand_b_caller FDE: the tag-argument provenance at the indirect
     # call, and the convergence of both entry paths above the call.
@@ -381,7 +402,7 @@ def analyze(data):
     if _branch_target(gbody, GRAND_B_CALLER[0], GBC_CALL_SITE, 6, 2) != GRAND_B_SLOT:
         raise ValueError('grand_b_caller indirect call does not target the grand_b slot')
     for pat in ('0fb6ae1d010000', '40886c240f', '0fb654240f'):
-        if gbody.count(bytes.fromhex(pat)) != 1:
+        if _search_strict(gbody, 'count', bytes.fromhex(pat)) != 1:
             raise ValueError(f'grand_b_caller tag byte pattern {pat} is not unique')
     # Top_caller FDE (boundary): the container it passes to the top FDE
     # is assembled on its own stack immediately before the call. Its
