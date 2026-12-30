@@ -420,13 +420,13 @@ def main(argv=None):
         rows = run_cases(generate_cases(args.cases), tables)
         print(f"verified: body {checked['body_hash'][:16]}...; "
               f"{len(rows)} cases agree with the bitwise reference; "
-              f"check value {crc32c_extend(0, b'123456789', tables):#010x}")
+              f"check value {crc32c_extend(0, b'123456789', tables):#010x}", flush=True)
         if args.out is None:
             return 0
     result = generate(data, args.out)
     print(f"wrote packet to {args.out}: "
           f"{result['cases']['count']} cases, aggregate "
-          f"{result['cases']['aggregate_sha256'][:16]}...")
+          f"{result['cases']['aggregate_sha256'][:16]}...", flush=True)
     return 0
 
 
