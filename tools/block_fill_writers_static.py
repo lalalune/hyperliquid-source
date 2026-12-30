@@ -77,6 +77,27 @@ from pathlib import Path
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105_896_032
@@ -780,12 +801,12 @@ def access_census(data):
         text = objdump_text(data, role)
         zero, exact = {}, {}
         for pattern in ZERO_PATTERNS[role]:
-            count = text.count(pattern)
+            count = _search_strict(text, 'count', pattern)
             check(count == 0,
                   f'census pattern {pattern} hit in {role}: {count}')
             zero[pattern] = 0
         for pattern, want in EXACT_COUNTS.get(role, {}).items():
-            count = text.count(pattern)
+            count = _search_strict(text, 'count', pattern)
             check(count == want,
                   f'census count {pattern} in {role}: {count} != {want}')
             exact[pattern] = count
@@ -837,14 +858,14 @@ def caller_census(data):
         i = body.find(b'\xe9', i + 1)
     lea_refs = {name: [] for name in CENSUS_SUBJECTS.values()}
     for prefix in (b'\x48\x8d', b'\x4c\x8d'):
-        j = body.find(prefix)
+        j = _search_strict(body, 'find', prefix)
         while j != -1:
             if j + 7 <= size:
                 target = (base + j + 7 +
                           struct.unpack_from('<i', body, j + 3)[0])
                 if target in CENSUS_SUBJECTS:
                     lea_refs[CENSUS_SUBJECTS[target]].append(hex(base + j))
-            j = body.find(prefix, j + 1)
+            j = _search_strict(body, 'find', prefix, j + 1)
     lea_refs = {k: sorted(set(v)) for k, v in lea_refs.items()}
     for name, sites in calls.items():
         check(sites == EXPECTED_CALLERS[name],
@@ -888,10 +909,10 @@ def slot_census(data):
     """The b-side caller's invocation boundary, from the relocations."""
     needle = struct.pack('<q', B_SIDE_CALLER)
     occurrences = []
-    pos = data.find(needle)
+    pos = _search_strict(data, 'find', needle)
     while pos != -1:
         occurrences.append(pos)
-        pos = data.find(needle, pos + 1)
+        pos = _search_strict(data, 'find', needle, pos + 1)
     check(len(occurrences) == 1,
           'b-side caller address occurrence count changed')
     rela = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
