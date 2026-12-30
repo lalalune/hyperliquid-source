@@ -33,7 +33,7 @@ for lo, hi, family in [(0x2cc1120, 0x2cc971b, None), (0x5acbae0, 0x5acbde6, "sel
     body = read(lo, hi)
     print(line, sha256(body).hexdigest())
     if family:
-        assert bytes.fromhex((packet.parent/family/"linked.hex").read_text()) == body
+        assert bytes.fromhex((packet.parent/family/"linked.hex").read_text(encoding="utf-8")) == body
 
 # The branch predicates and def-use edges below are decoded from the caller.
 spans = [(0x2cc6451, 0x2cc6470), (0x2cc65c4, 0x2cc669b), (0x2cc6902, 0x2cc6935),
