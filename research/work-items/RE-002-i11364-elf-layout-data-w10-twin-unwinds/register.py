@@ -94,7 +94,7 @@ def packet_records(packet):
     base = ROOT / 'research/work-items' / packet
     sources = {s: (base / n).read_bytes() if (base / n).exists() else b'' for s, n in R.SOURCES.items()}
     cursor, rows = Counter(), []
-    for line in (base / 'records.tsv').read_text().splitlines()[1:]:
+    for line in (base / 'records.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         section, va, size, start, component, dependency, fields = line.split('\t')
         size = int(size)
         blob = sources[section][cursor[section]:cursor[section] + size]
@@ -147,7 +147,7 @@ def collect(layout, windows, others):
     taken = set()
     for packet in SOURCE_PACKETS:
         taken |= {int(l.split('\t')[3], 16) for l in
-                  (ROOT / 'research/work-items' / packet / 'records.tsv').read_text().splitlines()[1:]}
+                  (ROOT / 'research/work-items' / packet / 'records.tsv').read_text(encoding="utf-8").splitlines()[1:]}
     for start in sorted(layout.target.fdes):
         if start in taken or start in compiled:
             continue
@@ -206,14 +206,14 @@ R.outputs = outputs
 
 def read_twins():
     out = {}
-    for line in (HERE / 'twins.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'twins.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         start, source, packet, digest = line.split('\t')
         out[int(start, 16)] = (int(source, 16), packet, digest)
     return out
 
 
 def doc_pin(name):
-    doc = json.loads((ROOT / 'research/data-windows.json').read_text())
+    doc = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     return doc['evidence_sha256'].get(f'{R.PACKET}/{name}') == R.sha((HERE / name).read_bytes())
 
 
@@ -328,13 +328,13 @@ def main():
         return
     if args.check:
         rows, stale = R.committed(layout, windows)
-        summary = json.loads((HERE / 'summary.json').read_text())
+        summary = json.loads((HERE / 'summary.json').read_text(encoding="utf-8"))
         files, shards = R.outputs(layout, rows, Counter(summary['left_out']))
         for name, blob in files.items():
             unwind.require((HERE / name).read_bytes() == blob, f'{name} differs')
         for path, doc in shards.items():
-            unwind.require((ROOT / path).read_text() == R.compact(doc), f'{path} differs')
-        doc = json.loads((ROOT / 'research/data-windows.json').read_text())
+            unwind.require((ROOT / path).read_text(encoding="utf-8") == R.compact(doc), f'{path} differs')
+        doc = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
         unwind.require(all(R.SHARDS[s] in doc['shards'] for s in R.REGISTERED), 'shards not listed')
         for name in ('records.tsv', *(R.SOURCES[s] for s in R.REGISTERED)):
             unwind.require(doc['evidence_sha256'].get(f'{R.PACKET}/{name}') == R.sha((HERE / name).read_bytes()),
@@ -353,10 +353,10 @@ def main():
     files, shards = R.outputs(layout, rows, skipped)
     files['twins.tsv'] = twins_text(rows)
     R.write(files, shards)
-    doc = json.loads((ROOT / 'research/data-windows.json').read_text())
+    doc = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     doc['evidence_sha256'][f'{R.PACKET}/twins.tsv'] = R.sha(files['twins.tsv'])
-    (ROOT / 'research/data-windows.json').write_text(json.dumps(doc, indent=2) + '\n')
-    print((HERE / 'summary.json').read_text(), end='')
+    (ROOT / 'research/data-windows.json').write_text(json.dumps(doc, indent=2) + '\n', encoding="utf-8")
+    print((HERE / 'summary.json').read_text(encoding="utf-8"), end='')
 
 
 if __name__ == '__main__':
