@@ -49,6 +49,7 @@ def main() -> int:
 
     # 2. Manifest: every packet file listed, hashes match.
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'export_excerpts.py', 'fn-6097630.objdump.txt', 'fn-6098510.objdump.txt', 'fn-60985e0.objdump.txt', 'frames.txt', 'gen_records.py', 'literals.tsv', 'records.json', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         if not line.strip():
             continue
