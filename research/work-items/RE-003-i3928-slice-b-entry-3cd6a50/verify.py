@@ -22,6 +22,15 @@ VARIANTS = {'nested': 'Vec<(String, String)>', 'plain': 'Vec<u8>',
             'large': 'Vec<(String, [u64; 78])>'}
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def run(cmd, **kwargs):
     return subprocess.run(cmd, check=True, capture_output=True, text=True, **kwargs).stdout
 
@@ -117,7 +126,7 @@ def main():
     if args.write:
         (HERE / 'records.json').write_text(out)
     else:
-        assert json.loads((HERE / 'records.json').read_text()) == result, 'records drift'
+        assert json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_219_0004) == result, 'records drift'
     print(out)
 
 if __name__ == '__main__':
