@@ -3260,7 +3260,7 @@ def lg_generate(out):
             res = got["error"]
         elif got["panic"]:
             arg = got["panic"][1]
-            res = f"panic-{got['panic'][0]}@" + (f"{arg:#x}" if isinstance(arg, int) else f"{arg[0]},{arg[1]:#x}")
+            res = f"panic-{got['panic'][0]}@" + (f"{arg:#x}" if (isinstance(arg, int) and not isinstance(arg, bool)) else f"{arg[0]},{arg[1]:#x}")
         else:
             res = f"ret={got['ret']:#x},n={got['n']},gas={got['gas']:#x}"
             if got.get("log") is not None:
