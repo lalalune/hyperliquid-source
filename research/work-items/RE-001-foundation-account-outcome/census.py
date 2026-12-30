@@ -68,7 +68,7 @@ def trace(t, frames):
         assert caller <= site <= frames[caller]["end"]-5 and dest in frames
         raw = t.read(site, 5)
         assert raw[0] == 0xe8 and site+5+v.i32(raw, 1) == dest
-        print("call", hex(caller), hex(site), raw.hex(), hex(dest))
+        print("call", hex(caller), hex(site), raw.hex(), hex(dest), flush=True)
     for site, dest, text in [
         (0x2678c7f, 0x5f6d09, b"SubAccount"), (0x2773afb, 0x79c5b4, b"struct SubAccount"),
         (0x27b5e3b, 0x5f6f62, b"OutcomeSubDeployerActionVariant"),
@@ -78,7 +78,7 @@ def trace(t, frames):
         raw = t.read(site, 7)
         assert raw[1] == 0x8d and site+7+v.i32(raw, 3) == dest
         assert text is None or t.read(dest, len(text)) == text, t.read(dest, 35)
-        print("lea", hex(site), raw.hex(), hex(dest), text)
+        print("lea", hex(site), raw.hex(), hex(dest), text, flush=True)
     for base, keys in [(0x643b010, b"n name s sub_account_user m master"),
                        (0x643ae90, b"registerAndAssociateNamedOutcomeFromTemplate registerQuestionFromTemplate "
                                     b"registerStandaloneOutcomeFromTemplate settleOutcome settleQuestion")]:
@@ -86,7 +86,7 @@ def trace(t, frames):
             slot = base+16*i
             assert int.from_bytes(t.read(slot+8, 8), "little") == len(key)
             assert t.read(t.rel[slot], len(key)) == key
-            print(hex(slot), hex(t.rel[slot]), key)
+            print(hex(slot), hex(t.rel[slot]), key, flush=True)
 
 
 def data(t, objs, obj, sym, dest):
@@ -110,7 +110,7 @@ def data(t, objs, obj, sym, dest):
         else:
             assert pos == 24 and len(buf) == 32 and t.rel[dest+24] == 0x2773af0
             assert "SubAccount" in src.name and "8Expected3fmt" in src.name
-            print("Expected", buf.hex(), hex(t.rel[dest+24]), src.name)
+            print("Expected", buf.hex(), hex(t.rel[dest+24]), src.name, flush=True)
         return
     expected = {0x453720: b"sub_account_user", 0x5d1fff: b"n", 0x5d1e84: b"s",
                 0x5d1ee9: b"m", 0x5f7454: b"duplicate key"}[dest]
@@ -121,7 +121,7 @@ def main(first, second):
     assert __debug__
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0])
+    print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0], flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     trace(t, frames)
     objs = s.units(first, second, 60, [0, 3, 8, 11, 12, 13, 14])
@@ -142,7 +142,7 @@ def main(first, second):
 
         fn, other = select(obj), select(control[unit])
         assert fn[0] == other[0] and len(other[1]) == short
-        print("limit 100 rejected", hex(a), short, v.sha(other[1]))
+        print("limit 100 rejected", hex(a), short, v.sha(other[1]), flush=True)
         body, rel = fn[1], s.fields(fn)
         assert len(body) == size and frames[a]["end"] == t.fde[a] == a+size
         raw = t.read(a, size)
@@ -150,7 +150,7 @@ def main(first, second):
         assert stats["relocation_qualified"] and s.destinations(raw, a, fn) == edges
         counts, errors, _ = v.state.operand_check(t, obj, fn, a)
         assert not errors and counts["jump-table"] == int(a == SUB)
-        print(hex(a), fn[0], counts, stats)
+        print(hex(a), fn[0], counts, stats, flush=True)
         cfi, lsda = v.unwind(obj, fn, t, frames[a])
         refs = []
         for (x, k, sym, add), dest in zip(fn[2], edges, strict=True):
@@ -182,7 +182,7 @@ def main(first, second):
                     assert len(children) == 1 and children[0][3] == (dest not in misses), (name, children)
                     if dest in misses:
                         assert children[0][1] == misses[dest]
-            print(hex(x), k, add, hex(dest), hex(resolved), children, name)
+            print(hex(x), k, add, hex(dest), hex(resolved), children, name, flush=True)
             refs.append(dict(symbol=name, destination=dest, resolved=resolved, helpers=children))
         if a == MAP:
             value, = [f for f in control[0].funcs if f[0] == refs[2]["symbol"]]
@@ -192,16 +192,16 @@ def main(first, second):
             result = v.compare(value[1], t.read(addr, 1304), s.fields(value))
             count, errors, _ = v.state.operand_check(t, control[0], value, addr)
             assert result["relocation_qualified"] and not errors
-            print("limit 100 value", hex(addr), v.sha(value[1]), result, count)
+            print("limit 100 value", hex(addr), v.sha(value[1]), result, count, flush=True)
             v.unwind(control[0], value, t, frames[addr])
             for (x, k, sym, add), dest in zip(value[2], s.destinations(t.read(addr, 1304), addr, value), strict=True):
-                print(hex(x), k, add, hex(dest), s.label(control[0], sym))
+                print(hex(x), k, add, hex(dest), s.label(control[0], sym), flush=True)
             iterator, = [f for f in control[8].funcs if f[0] == refs[5]["symbol"]]
             assert len(iterator[1]) == 938 == t.fde[edges[5]]-edges[5]
             rejected = v.compare(iterator[1], t.read(edges[5], 938), s.fields(iterator))
             diff = rejected["non_relocation_difference_offsets"]
             assert not rejected["relocation_qualified"] and len(diff) == 766
-            print("limit 100 iterator rejected", hex(edges[5]), v.sha(iterator[1]), len(diff), diff[:10])
+            print("limit 100 iterator rejected", hex(edges[5]), v.sha(iterator[1]), len(diff), diff[:10], flush=True)
         spans = list(zip([0]+[r["offset"]+4 for r in rel], [r["offset"] for r in rel]+[size]))
 
         def layout(b):
@@ -211,12 +211,12 @@ def main(first, second):
             return layout(b) and s.destinations(b, a, fn) == edges
 
         same = sorted(p for p in t.bylen[size] if layout(t.read(p, size)))
-        print("same layout", [hex(p) for p in same])
+        print("same layout", [hex(p) for p in same], flush=True)
         if a == MAP:
             assert same == [TWIN, MAP, 0x3728550, 0x372dcf0]
             for twin in same:
                 targets = s.destinations(t.read(twin, size), twin, fn)
-                print(hex(twin), [hex(x) for x in targets])
+                print(hex(twin), [hex(x) for x in targets], flush=True)
                 assert (targets == edges) == (twin == MAP)
             redirects = {1: 0x2cec1a0, 3: 0x64e6700, 7: 0x2da2f60}
             assert s.destinations(t.read(TWIN, size), TWIN, fn) == [redirects.get(i, d) for i, d in enumerate(edges)]
@@ -233,7 +233,7 @@ def main(first, second):
             bad = bytearray(raw)
             bad[i//8] ^= 1 << (i%8)
             assert not matches(bad)
-        print("rejected", size*8, "bit flips, shift, length +/-1 and", len(redirects), "redirections")
+        print("rejected", size*8, "bit flips, shift, length +/-1 and", len(redirects), "redirections", flush=True)
         records.append(dict(start=a, end=a+size, frame=frames[a], symbol=fn[0], comparison=stats,
                             cfi=cfi, lsda=lsda, source_offset=len(bodies), relocations=rel, references=refs,
                             source_body_sha256=v.sha(body), target_body_sha256=v.sha(raw)))
@@ -247,7 +247,7 @@ def main(first, second):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == "__main__":
