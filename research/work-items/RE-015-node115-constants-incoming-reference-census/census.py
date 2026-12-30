@@ -127,7 +127,7 @@ def main():
         r = next(x for x in res["fdes"] if x["start"] == s["start"])
         print(" ", s["start"], s["size"], s["component"] or "unregistered", s["window"] or "-", json.dumps(r["refs"], sort_keys=True))
     if "--write" in sys.argv:
-        (HERE / "census.json").write_text(json.dumps(dict(scan=res, summary=summ), indent=1, sort_keys=True) + "\n")
+        (HERE / "census.json").write_text(json.dumps(dict(scan=res, summary=summ), indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
