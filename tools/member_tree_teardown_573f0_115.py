@@ -71,8 +71,22 @@ def _masked_map(mapping):
     return out
 
 
+def _pinned():
+    # FRAME_LEVELS/MANUAL_LEVELS split the manual and
+    # _M_dispose idioms, MEMBER_CALL/NODE_SIZE name the member
+    # call and sized delete: rebound constants disposed
+    # strings by the wrong idiom or reported a foreign
+    # call/size.
+    if globals().get("FRAME_LEVELS") != 9 or \
+            globals().get("MANUAL_LEVELS") != 5 or \
+            globals().get("MEMBER_CALL") != 0x5D35C30 or \
+            globals().get("NODE_SIZE") != 0x58:
+        raise ValueError("teardown constants are not pinned")
+
+
 def _idiom(depth):
     """String-disposal idiom for a node at absolute depth `depth`."""
+    _pinned()
     return "manual" if (depth % FRAME_LEVELS) < MANUAL_LEVELS else "m_dispose"
 
 
@@ -94,6 +108,7 @@ def _dispose_string(node_id, string, depth):
 
 
 def _destroy_node(node_id, node, depth, ops):
+    _pinned()
     ops.append(("member_call", node_id, MEMBER_CALL))
     ops.append(_dispose_string(node_id, node["string"], depth))
     ops.append(("free_node", node_id, NODE_SIZE))
