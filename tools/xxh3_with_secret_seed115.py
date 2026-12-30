@@ -107,10 +107,21 @@ def _u32(buf, off):
 
 
 def _rotl64(x, r):
+    # A rotate count of 0/64/negative or an operand wider
+    # than the qword silently produced a non-rotation (or a
+    # huge shift) instead of refusing a spelling the native
+    # rol instruction never takes.
+    if type(x) is not int or not 0 <= x <= M64 \
+            or type(r) is not int or not 1 <= r <= 63:
+        raise ValueError("rotate requires a qword and count 1..63")
     return ((x << r) | (x >> (64 - r))) & M64
 
 
 def _bswap64(x):
+    # An out-of-qword or negative operand crashed raw with
+    # struct.error instead of the model's ValueError.
+    if type(x) is not int or not 0 <= x <= M64:
+        raise ValueError("bswap requires an exact qword")
     return struct.unpack("<Q", struct.pack(">Q", x))[0]
 
 
