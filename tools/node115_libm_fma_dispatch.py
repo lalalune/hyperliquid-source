@@ -30,6 +30,15 @@ FMA4_ENTRY = 0x63F0690
 FALLBACK_ENTRY = 0x63F0230
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 class EvidenceError(ValueError):
     pass
 
@@ -77,7 +86,7 @@ def _relocations(data: bytes) -> dict[int, tuple[int, int, int]]:
 
 
 def _census_records() -> dict[str, dict]:
-    records = json.loads(CENSUS.read_text(encoding="utf-8"))["records"]
+    records = json.loads(CENSUS.read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_216_2234)["records"]
     selected = {}
     for label, (start, end) in WINDOWS.items():
         hits = [r for r in records if r.get("start") == start and r.get("end") == end]
