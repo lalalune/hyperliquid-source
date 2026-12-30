@@ -228,6 +228,7 @@ class Machine(B.Machine):
                 # IMUL CF=OF=1 iff the full product does not fit the
                 # truncated sign-extended result; cmovb/setb read CF.
                 self.cf = self.of = full != sx(r, 8 * size)
+                self.af = None  # AF undefined after IMUL (Intel SDM)
                 self.put(('reg', ins.reg), r, size)
             elif op in ('cmovae', 'cmovb'):
                 take = (not self.cf) if op == 'cmovae' else self.cf
@@ -302,6 +303,8 @@ class Machine(B.Machine):
                 self.sf = bool(r >> (8 * size - 1))
                 top = 1 << (8 * size - 1)
                 self.of = a == (top - 1 if op == 'inc' else top)
+                # INC/DEC define AF (bit-3 carry/borrow), preserve CF.
+                self.af = (a & 0xF) == (0xF if op == 'inc' else 0)
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
                 le = self.zf or (self.sf != self.of)

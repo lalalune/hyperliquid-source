@@ -36,6 +36,36 @@ class BridgeAfTest(unittest.TestCase):
         m.setflags(0x10, 1, af=False)
         self.assertIs(m.af, False)
 
+    def run_code(self, code, eax=0, af=False, cf=False):
+        class Img:
+            cache = {}
+            def read(self, va, n):
+                return (code + b"\x00" * 16)[va - 0x1000:va - 0x1000 + n]
+        m = bridge.Machine(Img(), {})
+        m.regs[0] = eax
+        m.af = af
+        m.cf = cf
+        m.run(0x1000)
+        return m
+
+    def test_imul_poisons_af(self):
+        # mov eax,0xF; add eax,1 (defines AF); imul eax,eax,3; ret
+        # AF is undefined after IMUL, so it must not stay defined.
+        m = self.run_code(bytes.fromhex("b80f00000083c0016bc003c3"))
+        self.assertIsNone(m.af)
+
+    def test_inc_dec_define_af_preserving_cf(self):
+        # inc eax; ret -- bit-3 carry defines AF, CF preserved.
+        m = self.run_code(bytes.fromhex("ffc0c3"), eax=0x0F, af=None, cf=True)
+        self.assertIs(m.af, True)
+        self.assertIs(m.cf, True)
+        m = self.run_code(bytes.fromhex("ffc0c3"), eax=0x0E, af=None, cf=True)
+        self.assertIs(m.af, False)
+        # dec eax; ret -- bit-3 borrow defines AF, CF preserved.
+        m = self.run_code(bytes.fromhex("ffc8c3"), eax=0x10, af=None, cf=True)
+        self.assertIs(m.af, True)
+        self.assertIs(m.cf, True)
+
 
 class EvmAfTest(unittest.TestCase):
     def machine(self):
@@ -75,6 +105,19 @@ class EvmAfTest(unittest.TestCase):
         m.cf = None
         with self.assertRaises(evm.ToolError):
             m.flags_sbb(0, 0, 8)
+        self.assertIsNone(m.af)
+
+
+    def test_bt_poisons_af(self):
+        # BT defines CF only; AF is undefined, so it must be poisoned.
+        m = self.machine()
+        m.af = True
+        m.fetch = lambda va: {"op": 0x0FA3, "size": 32, "reg": 1,
+                              "rm": ("r", 0), "len": 3}
+        m.reg = lambda reg, size, f: 1
+        m.get = lambda rm, size, f, va: 0b10
+        m.step(0)
+        self.assertIs(m.cf, True)
         self.assertIsNone(m.af)
 
 

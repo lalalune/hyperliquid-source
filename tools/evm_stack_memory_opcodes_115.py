@@ -188,6 +188,7 @@ class Machine(base.Machine):
                 off = raw - (1 << size) if raw >> (size - 1) else raw
                 byte = self.load((self.ea(f["rm"], f, va) + (off >> 3)) & M64, 1)
                 self.cf = bool((byte >> (off & 7)) & 1)
+            self.af = None  # AF undefined after BT (Intel SDM)
             return nxt
         if op == 0x0feb:
             rm = f["rm"]
