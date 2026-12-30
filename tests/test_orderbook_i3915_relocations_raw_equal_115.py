@@ -38,6 +38,8 @@ class TestOrderbookRelocationsRawEqual115(unittest.TestCase):
     def test_manifest_digests_and_no_runtime_version_drift(self) -> None:
         manifest = (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
         self.assertGreaterEqual(len(manifest), 5)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'placed.bin', 'rebuild.py', 'rejected.bin'])
         for line in manifest:
             expected_hex, rel = line.split(None, 1)
             actual_hex = hashlib.sha256((PACKET_DIR / rel).read_bytes()).hexdigest()
