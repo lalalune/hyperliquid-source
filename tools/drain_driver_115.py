@@ -155,6 +155,11 @@ def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
         popped &= 0xffffffff
     refresh_fn(outer)
     # 0x5f141cf compares the current byte after refresh (0x5f141be).
+    # A refresh that deleted the flag field left no byte to
+    # compare: refuse with ValueError like every other
+    # malformed shape here instead of crashing raw KeyError.
+    if not any(type(k) is str and k == "flag" for k in outer):
+        raise ValueError("outer is missing field flag")
     flag = _flag_byte(outer["flag"])
     outer["flag"] = 0 if flag == 1 else flag
     return popped
