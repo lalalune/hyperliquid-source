@@ -28,12 +28,14 @@ class FakeImage:
         return None
 
 
+_FakeImage = FakeImage
+
 A, B, C, D = (bytes([v] * 16) for v in (0x11, 0x22, 0x81, 0x11))
 
 
 class SseRexRegisters(unittest.TestCase):
     def machine(self, code):
-        m = mod.Machine(FakeImage(bytes.fromhex(code)), {})
+        m = mod.Machine(_FakeImage(bytes.fromhex(code)), {})
         m.xmm[0], m.xmm[1], m.xmm[8], m.xmm[9] = A, B, C, C
         m.set_reg(mod.RAX, 0)
         m.pc = BASE
