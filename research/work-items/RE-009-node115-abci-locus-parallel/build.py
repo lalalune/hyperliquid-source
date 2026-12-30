@@ -88,11 +88,11 @@ def compile_model(root, cmd, profile, *, omit=False, swapped=False):
     out.mkdir()
     for path in SOURCES:
         shutil.copyfile(path, out / path.name)
-    source = WRITER.read_text().split("pub enum Node {")[0]
+    source = WRITER.read_text(encoding="utf-8").split("pub enum Node {")[0]
     (out / "layout.rs").write_text(source + """
 #[cfg(test)]
 pub fn blank() -> Sink { Sink { _head: [0; 18], open: 0, _tail: [0; 441] } }
-""")
+""", encoding="utf-8")
     if profile == "tests":
         for opt in ["0", "3"]:
             subprocess.run([*cmd, "--test", "-Ccodegen-units=1", "-Clto=thin", "-Copt-level="+opt,
@@ -104,10 +104,10 @@ pub fn blank() -> Sink { Sink { _head: [0; 18], open: 0, _tail: [0; 441] } }
     if swapped:
         # Exchange equal-size same-type inputs. The count and all descriptors survive.
         path = out / "nested.rs"
-        code = path.read_text()
+        code = path.read_text(encoding="utf-8")
         order = "    next_oid,\n    next_lid,"
         require(code.count(order) == 1, "swap marker")
-        path.write_text(code.replace(order, "    next_lid,\n    next_oid,"))
+        path.write_text(code.replace(order, "    next_lid,\n    next_oid,"), encoding="utf-8")
     subprocess.run([*cmd, "--crate-name=parallel", "-O", *MODELS[profile],
                     *(["--cfg=omit_root"] if omit else []), "parallel.rs"], cwd=out, check=True)
     if profile == "fields":
