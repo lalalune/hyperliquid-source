@@ -24,8 +24,8 @@ base.HERE = HERE
 
 def occupied():
     """Skip everything outside scope.tsv and everything another packet already registered."""
-    plan = json.loads((HERE / "plan.json").read_text())
-    scope = set(int(x.split("\t")[0], 16) for x in (HERE / "scope.tsv").read_text().splitlines()[1:])
+    plan = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
+    scope = set(int(x.split("\t")[0], 16) for x in (HERE / "scope.tsv").read_text(encoding="utf-8").splitlines()[1:])
     reg = base.byte_progress.load_registry(base.ROOT)
     taken = sorted((w["start"], w["end"]) for w in reg["windows"] if w["target"] == "node115" and not w["id"].startswith(plan["prefix"]))
     starts = [a for a, _ in taken]
@@ -42,9 +42,9 @@ plain_register = base.register
 def register():
     """Register as the shared code does; the labels name the source crate and the stand-in key."""
     plain_register()
-    plan = json.loads((HERE / "plan.json").read_text())
+    plan = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
     path = base.ROOT / plan["shard"]
-    shard = json.loads(path.read_text())
+    shard = json.loads(path.read_text(encoding="utf-8"))
     for w in shard["windows"]:
         w["label"] = ("core (rustc 1.95.0) " + re.sub(r"::h[0-9a-f]{16}", "", w["label"]).replace("mtprobe::", "")
                       + " [MarginTable, L1Map, MarginTier: src/node115-risk-margin-table-serde; MarginTableId(NonZeroU32) is a stand-in]")
