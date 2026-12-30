@@ -44,7 +44,7 @@ def build(tmp, new):
             assert s.count(old) == 1
             s = s.replace(old, replacement)
         p.write_text(s)
-    print("attempts.rs", sha(p.read_bytes()))
+    print("attempts.rs", sha(p.read_bytes()), flush=True)
     env = dict(os.environ, TMPDIR=str(tmp), CARGO_HOME=str(tmp / "home"),
                CARGO_TARGET_DIR=str(tmp / "target"), CARGO_INCREMENTAL="0",
                CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=str(link),
@@ -95,17 +95,17 @@ def differences(b, t, rows):
 
 
 def report(pc, b, t, rows):
-    print(hex(pc), "object", len(b), sha(b), "target", len(t), sha(t))
+    print(hex(pc), "object", len(b), sha(b), "target", len(t), sha(t), flush=True)
     if len(b) != len(t):
-        print("unequal extents, no aligned comparison")
+        print("unequal extents, no aligned comparison", flush=True)
         return
     diff, outside = differences(b, t, rows)
     print("raw equal", len(b)-len(diff), "masked", 4*len(rows),
-          "outside differences", len(outside), "of", len(b)-4*len(rows))
+          "outside differences", len(outside), "of", len(b)-4*len(rows), flush=True)
     if pc != PC:
         assert not outside
     else:
-        print("outside offsets (hex)", " ".join(f"{i:x}" for i in outside))
+        print("outside offsets (hex)", " ".join(f"{i:x}" for i in outside), flush=True)
 
 
 def forwarding(b, slot, lookup):
@@ -139,15 +139,15 @@ def verify(items, node, new, constants):
         report(pc, b, t, rows)
         (off, key), = [(o, k) for o, (kind, k) in rows.items() if "5retry8attempts" in k and kind == 4]
         assert destination(t, pc, off) == addr
-        print("caller", hex(pc+off-1), "->", hex(addr), key)
+        print("caller", hex(pc+off-1), "->", hex(addr), key, flush=True)
         b, rows = items[key]
         t = node(addr, size)
         assert len(b) == (908 if addr == PC and not new else size)
         report(addr, b, t, rows)
-    print("object hex", b.hex())
-    print("target hex", t.hex())
+    print("object hex", b.hex(), flush=True)
+    print("target hex", t.hex(), flush=True)
     for off, (kind, name) in sorted(rows.items()):
-        print(f"rel +{off:x}", kind, name.split(".llvm.")[0] if not name.startswith("anon.") else "anon")
+        print(f"rel +{off:x}", kind, name.split(".llvm.")[0] if not name.startswith("anon.") else "anon", flush=True)
     if not new:
         assert all("search_tree" not in k and "binary_search_by" not in k for _, k in rows.values())
         return
@@ -161,7 +161,7 @@ def verify(items, node, new, constants):
         kind, name = rows[field]
         assert kind == 4 and tag in name and b[field-1] == 0xe8
         assert destination(t, PC, target_field) == addr
-        print(f"object +{field-1:x} {tag} paired with {PC+target_field-1:#x} -> {addr:#x}")
+        print(f"object +{field-1:x} {tag} paired with {PC+target_field-1:#x} -> {addr:#x}", flush=True)
         if length:
             helper, rel = items[name]
             assert not rel and helper == node(addr, length)
@@ -169,14 +169,14 @@ def verify(items, node, new, constants):
     # Ring lookup through the checked sum. One call displacement.
     assert [i for i in differences(b, t, rows)[1] if 0x400 <= i < 0x455] == []
     assert [o for o in rows if 0x400 <= o < 0x455] == [0x406]
-    print("ring +400..455 outside equal 81/81")
+    print("ring +400..455 outside equal 81/81", flush=True)
     forwarding(t, 0x18, 0x396)
     forwarding(b, 0x10, 0x390)
     for field, target_field, percent in [(0x22e, 0x211, 90), (0x224, 0x227, 95)]:
         va = PC + target_field + 4 + int.from_bytes(t[target_field:target_field+4], "little", signed=True)
         raw = constants[key, field]
         assert raw == node(va, 16) == (1).to_bytes(8, "little") + (percent * 10**12).to_bytes(8, "little")
-        print(f"constant +{field:x} -> {va:#x}", raw.hex())
+        print(f"constant +{field:x} -> {va:#x}", raw.hex(), flush=True)
     for off in (0x415, 0x436, 0x482, 0x4a2):
         changed = bytearray(b)
         changed[off] ^= 1
@@ -188,7 +188,7 @@ def verify(items, node, new, constants):
                 pass
             else:
                 raise AssertionError("accepted changed forwarding")
-        print(f"detected bit flip +{off:x}")
+        print(f"detected bit flip +{off:x}", flush=True)
 
 
 if __name__ == "__main__":
@@ -197,7 +197,7 @@ if __name__ == "__main__":
     new = sys.argv[1] == "candidate"
     with open("artifacts/node/115/hl-node", "rb") as f, tempfile.TemporaryDirectory() as d:
         assert hashlib.file_digest(f, "sha256").hexdigest() == DIGEST
-        print(sys.argv[1], DIGEST, subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+        print(sys.argv[1], DIGEST, subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
 
         def node(a, n):
             f.seek(a if a < 0x500000 else a - 0x1000)
