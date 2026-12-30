@@ -48,11 +48,11 @@ FIELDS = [
 def build(deps, control=False):
     lib, = deps.glob("libtikv_jemallocator-*.rlib")
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as folder:
-        src = (HERE / "spot.rs").read_text()
+        src = (HERE / "spot.rs").read_text(encoding="utf-8")
         if control:
             src = src.replace("label.as_deref().map", "label.map")
             require("let label = label.map" in src, "control source")
-        Path(folder, "spot.rs").write_text(src)
+        Path(folder, "spot.rs").write_text(src, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", *FLAGS, "--extern", f"tikv_jemallocator={lib}",
                         f"-Ldependency={deps}", "spot.rs"], cwd=folder, check=True)
         objects = [p.read_bytes() for p in Path(folder).glob("spot.spot.*.rcgu.o")]
@@ -228,7 +228,7 @@ def main(write):
     bodies, census = HERE / "bodies.bin", HERE / "census.json"
     if write:
         bodies.write_bytes(body)
-        census.write_text(json.dumps(doc, indent=2)+"\n")
+        census.write_text(json.dumps(doc, indent=2)+"\n", encoding="utf-8")
     require(bodies.read_bytes() == body, "compiler body")
     require(replay_shape(json.loads(census.read_bytes())) == replay_shape(json.loads(json.dumps(doc))), "archive")
 
