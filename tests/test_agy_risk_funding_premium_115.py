@@ -23,6 +23,8 @@ def have_rustc_195() -> bool:
 
 class TestAgyRiskFundingPremium115(unittest.TestCase):
     def test_manifest_hygiene_and_self_test(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-agy-risk-funding-premium/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/hl_base/Cargo.toml', 'harness/hl_base/src/lib.rs', 'harness/src/main.rs', 'placed.bin', 'rebuilt.bin', 'records.json', 'verify.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             h, fn = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / fn).read_bytes()).hexdigest(), h, fn)
