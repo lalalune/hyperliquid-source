@@ -11,6 +11,27 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-out-buffer-owner'
@@ -204,22 +225,22 @@ def _rip_target(body,base,va,insn_len,disp_at):
 def access_census(body):
     census={}
     for role,(hexpat,count) in CENSUS_PATTERNS.items():
-        pat=bytes.fromhex(hexpat);sites=[];index=body.find(pat)
+        pat=bytes.fromhex(hexpat);sites=[];index=_search_strict(body, 'find', pat)
         while index!=-1:
             sites.append(OWNER+index)
-            index=body.find(pat,index+1)
+            index=_search_strict(body, 'find', pat, index+1)
         if len(sites)!=count:
             raise ValueError('out slot access census changed')
         census[role]=[hex(s) for s in sites]
     direct={}
     for op in (b'\xe8',):
-        sites=[];index=body.find(op)
+        sites=[];index=_search_strict(body, 'find', op)
         while index!=-1:
             va=OWNER+index
             target=va+5+struct.unpack_from('<i',body,index+1)[0]
             if target in (CALLEE,MAP_INSERT):
                 sites.append((va,target))
-            index=body.find(op,index+1)
+            index=_search_strict(body, 'find', op, index+1)
         direct=sites
     if [s for s,_ in direct if _==CALLEE]!=CALLEE_CALLS:
         raise ValueError('callee call census changed')
@@ -584,9 +605,9 @@ def generate(binary,output):
         body=read(data,OWNER,OWNER_END-OWNER)[1]
         pinned=set()
         for (hexpat,_) in CENSUS_PATTERNS.values():
-            pat=bytes.fromhex(hexpat);index=body.find(pat)
+            pat=bytes.fromhex(hexpat);index=_search_strict(body, 'find', pat)
             while index!=-1:
-                pinned.add(OWNER+index);index=body.find(pat,index+1)
+                pinned.add(OWNER+index);index=_search_strict(body, 'find', pat, index+1)
         for name,wa,wb in WINDOWS:
             asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={wa:#x}',f'--stop-address={wb:#x}',str(snapshot)],text=True)
             ins=decode_export(asm,wa,wb,read(data,wa,wb-wa)[1])
