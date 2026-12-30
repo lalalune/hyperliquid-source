@@ -80,7 +80,7 @@ def evaluate(machine, data, mode, limit, count, alignment):
         machine.setreg(register, value)
     arguments = [engine.BUFFER, input_address, len(data), mode, limit, count]
     registers = [engine.RDI, engine.RSI, engine.RDX, engine.RCX, engine.R8, engine.R9]
-    for register, value in zip(registers, arguments):
+    for register, value in zip(registers, arguments, strict=True):
         machine.setreg(register, value)
     if machine.run(0x100000, limit=1000) != engine.RET_MAGIC:
         raise ValueError('Own probe did not return')
