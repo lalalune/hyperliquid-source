@@ -135,8 +135,13 @@ def text_slot_loads(data, slot):
     The encodings are 48/4c 8b, 48/4c 8d with a RIP modrm, and ff 15 / ff 25.
     Other encodings are outside this count.
     """
-    if type(data) is not bytes or type(slot) is not int:
-        raise ValueError('slot-load census requires exact bytes data and int slot')
+    # A slot is a qword address: a negative or over-wide
+    # spelling can never be named by a RIP-relative load,
+    # so the census returned [] and certified 'no loads'
+    # for an address that cannot exist.
+    if type(data) is not bytes or type(slot) is not int \
+            or not 0 <= slot <= (1 << 64) - 1:
+        raise ValueError('slot-load census requires exact bytes data and u64 slot')
     texts = [s for s in sections(data) if s['name'] == '.text']
     if len(texts) != 1:
         raise ValueError('expected exactly one .text section')
