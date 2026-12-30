@@ -181,10 +181,10 @@ def main():
     rustc_ver = subprocess.check_output(RUSTC + ["-V"], text=True).strip()
     need(rustc_ver.startswith("rustc 1.95.0 "), "unexpected rustc: " + rustc_ver)
     test_summary = run_tests()
-    print("tests", test_summary)
+    print("tests", test_summary, flush=True)
     one, two = build(), build()
     need(one == two, "two clean builds differ")
-    print(f"2 independent builds identical ({len(one)} B object, sha256={sha(one)[:16]})")
+    print(f"2 independent builds identical ({len(one)} B object, sha256={sha(one)[:16]})", flush=True)
 
     name, code, rel, lsda, unwind = extract_obj(one)
     frame = node.fde(VA)
@@ -257,9 +257,9 @@ def main():
         f"outside fields {got['equal_non_relocation_bytes']}/{got['non_relocation_bytes']}, "
         f"{len(rel)} operands, exception table none in both, "
         f"{len(unwind)} bytes of unwind instructions equal, {rejected} bit flips rejected"
-    )
+    , flush=True)
     for r in rows:
-        print(f"  +{r['offset']:#05x} -> {r['target_destination']:#x} {r['check']}")
+        print(f"  +{r['offset']:#05x} -> {r['target_destination']:#x} {r['check']}", flush=True)
 
     inputs = sorted(p for p in (HERE / "harness").rglob("*") if p.is_file())
     doc = (
@@ -280,7 +280,7 @@ def main():
         if "--write" in sys.argv:
             (HERE / fname).write_bytes(payload)
         need((HERE / fname).read_bytes() == payload, fname + " not reproduced")
-    print("packet reproduced")
+    print("packet reproduced", flush=True)
 
 
 if __name__ == "__main__":
