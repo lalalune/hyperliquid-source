@@ -31,6 +31,28 @@ import unicodedata
 from pathlib import Path
 
 from byte_windows_io import _load_registry_file, _shard_paths, _unique_object
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = "research/byte-windows.json"
@@ -100,7 +122,7 @@ def _data_rows(registry, what, prefix):
     rows = registry.get("data_windows", [])
     for row in rows:
         if isinstance(row, dict) and isinstance(row.get("id"), str) \
-                and row["id"].startswith(prefix):
+                and _startswith_strict(row["id"], prefix):
             _fail("%s data window %s carries the census prefix but is "
                   "not replaced by registration" % (what, row["id"]))
     return rows
@@ -138,7 +160,7 @@ def register(packet):
     for row in _rows(delta["windows"], "census delta"):
         # A delta row outside the prefix could never be replaced by
         # re-registering the packet, so it would duplicate on the next run.
-        if not row["id"].startswith(prefix):
+        if not _startswith_strict(row["id"], prefix):
             _fail("census delta window %s does not carry prefix %s"
                   % (row["id"], prefix))
         added.append({k: v for k, v in row.items() if v is not None})
@@ -146,7 +168,7 @@ def register(packet):
     packet_dir = "research/work-items/%s/" % packet.resolve().name
 
     def replaced(row):
-        if not row["id"].startswith(prefix):
+        if not _startswith_strict(row["id"], prefix):
             return False
         if row["id"] in delta_ids:
             return True
@@ -155,7 +177,7 @@ def register(packet):
                  source.get("path") if isinstance(source, dict) else None]
         return not any(isinstance(x, str)
                        and x.startswith("research/work-items/")
-                       and not x.startswith(packet_dir) for x in paths)
+                       and not _startswith_strict(x, packet_dir) for x in paths)
 
     root = ROOT.resolve()
     try:
