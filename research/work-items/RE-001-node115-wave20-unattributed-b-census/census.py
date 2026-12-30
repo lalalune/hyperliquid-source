@@ -197,7 +197,7 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
 
 
 def load_registry_intervals():
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     iv = sorted((w['start'], w['end']) for w in bw['windows']
                 if w.get('target') == 'node115' and not w.get('id', '').startswith(WINDOW_PREFIX))
     return iv
@@ -270,7 +270,7 @@ def generate(deps: dict, bucket: Path):
     text, loc_by_va, fde_by_start = load_node115_elf(data)
     t_va, t_off = text['address'], text['offset']
     occupied = load_registry_intervals()
-    bucket_fdes = json.loads(bucket.read_text())['fdes']
+    bucket_fdes = json.loads(bucket.read_text(encoding="utf-8"))['fdes']
     cands_by_len = {}
     for f in bucket_fdes:
         s, e = int(f['start'], 16), int(f['end'], 16)
@@ -369,7 +369,7 @@ def generate(deps: dict, bucket: Path):
         'windows': windows,
         'records': records,
     }
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(f'GENERATED: {len(windows):,} windows / {total:,} B ({raw:,} raw-equal), '
           f'{len(body_index)} unique bodies ({len(bodies):,} B), rejected_fp_loc={rejected_loc}')
     print('by_family:', doc['by_family'])
@@ -397,7 +397,7 @@ def verify(rebuild: bool = False, bodies_override: bytes = None):
     text, loc_by_va, fde_by_start = load_node115_elf(data)
     t_va, t_off = text['address'], text['offset']
     occupied = load_registry_intervals()
-    doc = json.loads((HERE / 'windows.json').read_text())
+    doc = json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     bodies = bodies_override if bodies_override is not None else (HERE / 'bodies.bin').read_bytes()
     if bodies_override is None and (sha(bodies) != doc['bodies_bin_sha256'] or len(bodies) != doc['bodies_bin_bytes']):
         raise SystemExit('bodies.bin SHA-256/size mismatch')
