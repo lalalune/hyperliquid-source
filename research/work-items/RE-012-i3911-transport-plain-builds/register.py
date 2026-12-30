@@ -11,23 +11,23 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = Path.cwd()                       # the checkout whose registry is edited
 REL = HERE.relative_to(HERE.parents[2]).as_posix()
-SHARDS = json.loads((HERE / 'rows.json').read_text())      # shard -> {address: how the body was built}
+SHARDS = json.loads((HERE / 'rows.json').read_text(encoding="utf-8"))      # shard -> {address: how the body was built}
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
 def dump(path, value, old):
     lines = re.match(r'\{\n( +)"', old)
     text = json.dumps(value, indent=len(lines[1])) if lines else json.dumps(value, separators=(',', ':'), ensure_ascii=False)
-    path.write_text(text + '\n')
+    path.write_text(text + '\n', encoding="utf-8")
 
 
 def main():
     placed = (HERE / 'placed.bin').read_bytes()
-    records = {r['address']: r for r in json.loads((HERE / 'records.json').read_text())['functions']}
+    records = {r['address']: r for r in json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['functions']}
     done = 0
     for shard, kinds in SHARDS.items():
         path = ROOT / 'research/byte-windows' / shard
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         data = json.loads(text)
         for address, kind in kinds.items():
             r, start = records[address], int(address, 16)
@@ -53,7 +53,7 @@ def main():
         dump(path, data, text)
     assert done == len(records), 'a function has no row'
     path = ROOT / 'research/byte-windows.json'
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     index = json.loads(text)
     for name in ('placed.bin', 'records.json'):
         index['evidence_sha256'][f'{REL}/{name}'] = sha((HERE / name).read_bytes())
