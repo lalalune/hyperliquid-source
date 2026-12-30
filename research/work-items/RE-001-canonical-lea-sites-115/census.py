@@ -230,7 +230,7 @@ def main():
             len(jumps), " ".join("%#x" % j for j in jumps),
             len(leas), " ".join("%#x" % l for l in leas),
             len(qw), " ".join("%#x" % q for q in qw),
-            len(rel), " ".join("%#x" % r for r in rel)))
+            len(rel), " ".join("%#x" % r for r in rel)), flush=True)
         for site in calls:
             rows.append((site, target, "call"))
         for site in jumps:
@@ -254,7 +254,7 @@ def main():
     with open(PACKET / "relocations.txt", "w") as handle:
         for line in kept:
             handle.write(line + "\n")
-    print("relocations kept: %d" % len(kept))
+    print("relocations kept: %d" % len(kept), flush=True)
 
 
 if __name__ == "__main__":
