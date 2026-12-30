@@ -65,7 +65,7 @@ def build(control=False):
         print("clean build", *cmd, flush=True)
         run = subprocess.run(cmd, env=env, cwd=HERE, capture_output=True, text=True)
         if run.returncode:
-            print(run.stderr, file=sys.stderr)
+            print(run.stderr, file=sys.stderr, flush=True)
             run.check_returncode()
         subprocess.run(["ar", "x", "release/libnode115_error_drop.a"], cwd=tmp, check=True)
         return extract(Path(tmp).glob("node115_error_drop-*.node115_error_drop.*.o"))
@@ -91,7 +91,7 @@ def bindings(frames):
     assert (0x44ACB25, 5, "call", hex(OUTER)) in code
     assert (0x44ACB13, 7, "mov", "word ptr [rsp + 0x60], 0xb0") in code
     assert (0x44ACB20, 5, "lea", "rdi, [rsp + 0x60]") in code
-    print("0x44acb25 calls", hex(OUTER), "with tag 176, sdallocx GOT and unwind PLT verified")
+    print("0x44acb25 calls", hex(OUTER), "with tag 176, sdallocx GOT and unwind PLT verified", flush=True)
 
 
 def verify_operands(row, rows, start, target, frames):
@@ -150,7 +150,7 @@ def report(rows, control):
                     continue
                 raise AssertionError(("missed mutation", a, i))
         print(hex(a), "size", size, "raw", comparison["raw_equal_bytes"], "rejected", size,
-              "CIE/CFI/LSDA equal", dests)
+              "CIE/CFI/LSDA equal", dests, flush=True)
         records.append(dict(row, start=a, end=a+size, source_offset=len(blob),
                             source_body_sha256=hashlib.sha256(body).hexdigest(),
                             target_body_sha256=hashlib.sha256(target).hexdigest(),
@@ -161,7 +161,7 @@ def report(rows, control):
     result = compare(bytes.fromhex(bad["body"]), frames.read(OUTER, 842), bad["relocations"])
     assert result["non_relocation_difference_offsets"] == [300, 301, 381, 382, 449]
     print("225 jump labels equal. Control without io_drop rejected at",
-          result["non_relocation_difference_offsets"])
+          result["non_relocation_difference_offsets"], flush=True)
     return blob, dict(target_sha256=d.SHA, records=records, control=result)
 
 
@@ -191,14 +191,14 @@ def verify_records(archived, replay):
                     assert name in renames, "unbound drop reference"
                     field["symbol"] = prefix + renames[name] + plus + suffix
     assert (json.dumps(actual, indent=2) + "\n").encode() == archived
-    print("verified three drop symbols and their section references")
+    print("verified three drop symbols and their section references", flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    print(HERE.name, d.SHA, "capstone", capstone.__version__)
+    print(HERE.name, d.SHA, "capstone", capstone.__version__, flush=True)
     compiled = build()
     assert compiled == build(), "object rebuild differs"
     blob, doc = report(compiled, build(control=True))
@@ -209,4 +209,4 @@ if __name__ == "__main__":
             verify_records((HERE / name).read_bytes(), content)
         else:
             assert (HERE / name).read_bytes() == content
-    print("two clean builds and negative build verified")
+    print("two clean builds and negative build verified", flush=True)
