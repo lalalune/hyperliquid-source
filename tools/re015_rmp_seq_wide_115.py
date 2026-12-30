@@ -18,6 +18,27 @@ import itertools
 import json
 import pathlib
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -377,7 +398,7 @@ def controls_b(image, ext, rows, results, writers):
     for va, label, at, bit in writer_sites(image, ext, writers):
         cases = [c for c, _, _ in results if rows[c["body"]]["direct"] == va or rows[c["body"]]["compound"] == va]
         _, bad = evaluate_b(image, ext, rows, cases[::2], override={at: image.code(at, 1)[0] ^ bit}, stop_on_first=True)
-        hit = cases[::2].index(bad[0][0]) if bad else None
+        hit = _search_strict(cases[::2], 'index', bad[0][0]) if bad else None
         (out if hit is not None else undetected).append(("uint-bytes", f"{label}@{at:#x}", hit))
     for _, name, _ in undetected:  # only the returned Marker byte may be unobservable from the body
         if "-ok-marker@" not in name:
