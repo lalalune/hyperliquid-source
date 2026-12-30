@@ -49,19 +49,19 @@ def makers(own):
             # The lock of the packet is older than the change of net-utils to serde_json 1.0.152.
             source, copy = ITEMS / packet, out / 'crate'
             copy.mkdir()
-            text = (source / 'Cargo.toml').read_text().replace('"=1.0.154"', '"=1.0.152"')
+            text = (source / 'Cargo.toml').read_text(encoding="utf-8").replace('"=1.0.154"', '"=1.0.152"')
             text = re.sub(r'path = "([^"]+)"', lambda m: f'path = "{(source / m[1]).resolve()}"', text)
-            (copy / 'Cargo.toml').write_text(text)
-            lock = (source / 'Cargo.lock').read_text().replace('"1.0.154"', '"1.0.152"')
-            (copy / 'Cargo.lock').write_text(lock.replace(*SERDE_JSON))
+            (copy / 'Cargo.toml').write_text(text, encoding="utf-8")
+            lock = (source / 'Cargo.lock').read_text(encoding="utf-8").replace('"1.0.154"', '"1.0.152"')
+            (copy / 'Cargo.lock').write_text(lock.replace(*SERDE_JSON), encoding="utf-8")
             said = subprocess.run(['cargo', '+1.95.0', 'build', '--manifest-path', str(copy / 'Cargo.toml'), '--offline', '--release',
                                    '--locked', '--message-format=json', '-j4', *words], env=base, stdout=subprocess.PIPE, check=True).stdout
             (out / 'm.json').write_bytes(said.replace(b'/x86_64-unknown-linux-gnu/release/', b'/release/'))
             # daily_liner.rs refers to three more modules of node115-base than the packet's stream.rs passes on.
             for name in ('build.py', 'line.rs', 'stream.rs'):
-                text = (ITEMS / 'RE-012-node115-report-lines' / name).read_text().replace('"../../../src/', f'"{ITEMS.parents[1]}/src/')
+                text = (ITEMS / 'RE-012-node115-report-lines' / name).read_text(encoding="utf-8").replace('"../../../src/', f'"{ITEMS.parents[1]}/src/')
                 text = text.replace('HERE.parents[2]', f'Path({str(ITEMS.parents[1])!r})')
-                (copy / name).write_text(text.replace('source_base::{', 'source_base::{latency_ema_projection, limited_display, time_producer, '))
+                (copy / name).write_text(text.replace('source_base::{', 'source_base::{latency_ema_projection, limited_display, time_producer, '), encoding="utf-8")
             subprocess.run(['python3', '-B', str(copy / 'build.py'), str(out / 't'), str(out / 'm.json'),
                             str(out / 'probe')], check=True)
             return [out / 'probe']
