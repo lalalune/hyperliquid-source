@@ -185,6 +185,11 @@ def _field(record, name):
 def value_of(obj):
     """Value leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
     _exact_record(obj, "object")
+    # The leaf is field10 + 62 exactly: a rebound addend
+    # silently summed a different value per distinct key.
+    if type(globals().get("LEAF_ADDEND")) is not int or \
+            globals().get("LEAF_ADDEND") != 62:
+        raise ValueError("leaf addend is not the pinned 62")
     return (_u64(_field(obj, "field10")) + LEAF_ADDEND) & MASK64
 
 
