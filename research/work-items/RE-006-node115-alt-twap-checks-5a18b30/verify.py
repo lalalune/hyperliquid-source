@@ -35,6 +35,15 @@ GOT_KINDS, CALL_KINDS = (9, 41, 42), (2, 4)
 TLS_KIND = 22  # R_X86_64_GOTTPOFF: the linker rewrites the load to an immediate, checked byte for byte by byte_progress.compare
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Failed(Exception):
     pass
 
@@ -553,7 +562,7 @@ def main():
             (HERE / 'records.json').write_bytes(text)
         need((HERE / 'bodies.bin').read_bytes() == bodies and (HERE / 'records.json').read_bytes() == text, 'rebuild differs')
         print('two builds agree with bodies.bin and records.json')
-    bodies, document = (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'records.json').read_bytes())
+    bodies, document = (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'records.json').read_bytes(), object_pairs_hook=_strict_object_pairs_216_2234)
     check(target, bodies, document)
     for r in document['records']:
         print('%#x..%#x %d bytes, %d raw-equal, 0 differences outside %d operand bytes'
