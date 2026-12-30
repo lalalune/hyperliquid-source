@@ -179,7 +179,7 @@ def main():
     report = dict(target_sha256=SHA, target=observation, compiler=version, cargo=CARGO,
                   sources=sources, builds=2, compiled=info, relocations=fields,
                   raw_target_hex=captured.hex(), comparison=result, rejected=rejected)
-    print(info, fields, result, "rejected", rejected)
+    print(info, fields, result, "rejected", rejected, flush=True)
     for name, content in (("body.bin", body), ("records.json", (json.dumps(report, indent=2) + "\n").encode())):
         path = HERE / name
         if args.write:
