@@ -2240,7 +2240,7 @@ class FlowRun(TimeoutRun):
         length = machine.regs[RDX]
         left = self.memory.bytes_at(machine.regs[RDI], length)
         right = self.memory.bytes_at(machine.regs[RSI], length)
-        result = next((a - b for a, b in zip(left, right) if a != b), 0)
+        result = next((a - b for a, b in zip(left, right, strict=True) if a != b), 0)
         machine.regs[RAX] = result & 0xffffffff
 
     def drop_filtered(self, machine):
@@ -2368,7 +2368,7 @@ def independent_flow(case):
     pattern = case.get("keep_pattern")
     choices = [pattern[index % len(pattern)] if pattern else case.get("keep", True)
                for index in range(len(messages))]
-    accepted = tuple(message for message, keep in zip(messages, choices) if keep)
+    accepted = tuple(message for message, keep in zip(messages, choices, strict=True) if keep)
     kept = accepted if not case.get("closed", False) else ()
     routed = []
     if case["fresh"]:
@@ -2395,7 +2395,7 @@ def independent_flow(case):
         routed.extend(("chunk", i) for i in range(len(accepted)))
     # The filter sees the first qword 0x48 bytes into each message.
     filtered = []
-    for (tag, data), keep in zip(messages, choices):
+    for (tag, data), keep in zip(messages, choices, strict=True):
         filtered.append(("filter", qword(data, 0x40)))
         if not keep:
             filtered.append(("drop", tag))
