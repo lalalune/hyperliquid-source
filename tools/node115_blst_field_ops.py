@@ -1066,7 +1066,7 @@ def main():
     ap.add_argument('--binary', default=str(TARGET))
     args = ap.parse_args()
     code = build_context(args.binary)
-    print(json.dumps(write_evidence(args.out, code), sort_keys=True))
+    print(json.dumps(write_evidence(args.out, code), sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
