@@ -141,6 +141,7 @@ def main(argv):
         root2 = argv[argv.index('--rebuild-root') + 1]
         r = subprocess.run([sys.executable, '-B', str(HERE / 'pkg_override.py'), '--compare', root2])
         require(r.returncode == 0, 'independent rebuild')
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'bodies.bin', 'inline-pairs.json', 'inline_build.sh', 'inline_compare.py', 'offline.log', 'pkg_override.py', 'variants.json', 'verify.py']
     for line in (HERE / 'MANIFEST.sha256').read_text().splitlines():
         h, name = line.split(maxsplit=1)
         require(hashlib.sha256((HERE / name).read_bytes()).hexdigest() == h, 'manifest ' + name)
