@@ -567,6 +567,8 @@ class Machine:
             elif op == 'movd':
                 self.xmm[ins.reg] = self.get(ins.rm, ins.size)
             elif op == 'pcmpeqb':
+                if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('pcmpeqb misaligned m128 source at 0x%x' % pc)
                 a, b = self.xmm[ins.reg], self.xget(ins.rm)
                 r = 0
                 for k in range(16):
@@ -574,11 +576,15 @@ class Machine:
                         r |= 0xff << (8 * k)
                 self.xmm[ins.reg] = r
             elif op == 'pand':
+                if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('pand misaligned m128 source at 0x%x' % pc)
                 self.xmm[ins.reg] &= self.xget(ins.rm)
             elif op == 'punpcklbw':
                 # PUNPCKLBW xmm1, xmm2/m128 (66 0F 60): interleave the low
                 # eight bytes, destination byte k then source byte k into
                 # result bytes 2k/2k+1; high halves are dropped, flags kept.
+                if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('punpcklbw misaligned m128 source at 0x%x' % pc)
                 a, b = self.xmm[ins.reg], self.xget(ins.rm)
                 self.xmm[ins.reg] = sum((((a >> (8 * k)) & 0xff) |
                                          (((b >> (8 * k)) & 0xff) << 8)) << (16 * k)
