@@ -136,6 +136,8 @@ class TestSlowDealloc(unittest.TestCase):
                   "../../../tests/test_node115_lu_slow_dealloc.py",
                   "../../../tests/test_node115_lu_slow_dealloc_identity.py"}
         self.assertEqual(set(listed), expect)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-slow-dealloc/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['../../../tests/test_node115_lu_slow_dealloc.py', '../../../tests/test_node115_lu_slow_dealloc_identity.py', '../../../tools/node115_lu_slow_dealloc.py', 'EVIDENCE.md', 'README.md', 'dispatch.hex', 'dispatch.objdump.txt', 'full.hex', 'full.objdump.txt', 'page.hex', 'page.objdump.txt', 'records.json'])
         for path, digest in listed.items():
             blob = (PACKET / path).read_bytes()
             self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, path)
