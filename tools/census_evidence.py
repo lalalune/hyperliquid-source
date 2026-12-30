@@ -344,6 +344,10 @@ def copies_registered_row(row, owner):
     instance to cite an existing helper) repeats it. The copy must equal the
     registered row field for field, with or without its prior_candidate.
     """
-    if not isinstance(row, dict) or not owner:
+    # The owner is the live registry row, a dict: a non-dict
+    # owner (a stray string/list from a malformed packet) fell
+    # through to owner.items() below and crashed raw with
+    # AttributeError instead of simply not being a copy.
+    if not isinstance(row, dict) or not isinstance(owner, dict) or not owner:
         return False
     return row == owner or row == {k: v for k, v in owner.items() if k != 'prior_candidate'}
