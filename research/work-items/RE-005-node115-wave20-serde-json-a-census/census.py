@@ -68,7 +68,7 @@ def sha(data: bytes) -> str:
 
 def load_licenses():
     out = {}
-    for k, v in json.loads((HERE / 'licenses.json').read_text()).items():
+    for k, v in json.loads((HERE / 'licenses.json').read_text(encoding="utf-8")).items():
         name, ver = k.rsplit(' ', 1)
         out[name.replace('-', '_')] = (name, ver, v)
     return out
@@ -189,7 +189,7 @@ def load_fdes():
         _, fdes, _ = fde_extents((ROOT / TARGET).read_bytes())
         return {f['start']: f['end'] for f in fdes if f['section'] == '.text'}
     out = {}
-    for line in FDE_TSV.read_text().splitlines()[1:]:
+    for line in FDE_TSV.read_text(encoding="utf-8").splitlines()[1:]:
         p = line.split('\t')
         if len(p) >= 4 and p[3] == '.text':
             out[int(p[0], 16)] = int(p[1], 16)
@@ -197,7 +197,7 @@ def load_fdes():
 
 
 def load_registry_intervals():
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     iv = sorted((w['start'], w['end']) for w in bw['windows']
                 if w.get('target') == 'node115' and not w['id'].startswith(WINDOW_PREFIX))
     return iv
@@ -248,7 +248,7 @@ def generate(deps: Path, worklist: Path):
     t_va, t_off = text['address'], text['offset']
     fdes = load_fdes()
     occupied = load_registry_intervals()
-    wl = json.loads(worklist.read_text())
+    wl = json.loads(worklist.read_text(encoding="utf-8"))
     if wl.get('target_sha256') != TARGET_SHA256:
         raise SystemExit('Work list bound to another target')
     by_len = {}
@@ -326,7 +326,7 @@ def generate(deps: Path, worklist: Path):
         'records': records,
     }
     BODIES_PATH.write_bytes(bytes(bodies))
-    WINDOWS_PATH.write_text(json.dumps(doc, indent=1) + '\n')
+    WINDOWS_PATH.write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(f'GENERATED {len(windows)} windows / {doc["summary"]["bytes"]:,} B, '
           f'{len(index)} unique bodies ({len(bodies):,} B), rejected_fp_loc={rejected}')
 
@@ -370,7 +370,7 @@ def verify(do_rebuild=False, quiet=False):
     t_va, t_off = text['address'], text['offset']
     fdes = load_fdes()
     occupied = load_registry_intervals()
-    doc = json.loads(WINDOWS_PATH.read_text())
+    doc = json.loads(WINDOWS_PATH.read_text(encoding="utf-8"))
     bodies = BODIES_PATH.read_bytes()
     assert doc['target_binary']['sha256'] == TARGET_SHA256, 'windows.json bound to another target'
     assert sha(bodies) == doc['bodies_sha256'] and len(bodies) == doc['bodies_size'], 'bodies.bin digest/size'
