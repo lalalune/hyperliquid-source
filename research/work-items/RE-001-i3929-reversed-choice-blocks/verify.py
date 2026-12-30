@@ -165,11 +165,11 @@ for s,expected,callers in rows:
     check(dec[36].disp==80 and dec[83].disp==64,"handle offsets")
     check(dec[186].op_str=="rdi, rbx" and dec[196].op_str=="0x2abc7e0","dynamic offset")
     check(dec[211].op_str==dec[234].op_str=="0x2abc7e0","landing helper")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
