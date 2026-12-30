@@ -219,7 +219,13 @@ def run_case(rig: emu.Rig, row: dict) -> dict:
 
 def verify() -> dict:
     vectors = json.loads(VECTORS.read_text())
+    # The packet verifies three synthetic vectors: an emptied
+    # cases list ran no case at all yet returned a passing
+    # report with zero vectors beside the fixed closure.
+    require(type(vectors) is dict, "vector file must be an exact dict")
     require(vectors["targetSha256"] == emu.SHA256, "vector target digest")
+    require(type(vectors.get("cases")) is list and len(vectors["cases"]) == 3,
+            "expected exactly three signing vectors")
     image = emu.load_image()
     rig = emu.Rig(image)
     rig.real_extra.update(HELPER_CLOSURE)
