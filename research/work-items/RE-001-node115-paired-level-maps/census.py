@@ -379,14 +379,14 @@ if __name__ == "__main__":
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
-    print("RE-001 #115", DIGEST, "two identical builds per probe")
+    print("RE-001 #115", DIGEST, "two identical builds per probe", flush=True)
     for r in results+helpers:
         print(hex(r["start"]), r["raw_equal_bytes"], "/", r["bytes"], "raw equal,",
               len(r["relocations"]), "relocations, non-relocation differences",
-              r["non_relocation_difference_offsets"])
+              r["non_relocation_difference_offsets"], flush=True)
     for g in gaps:
-        print("paired build", hex(g["start"]), g["source_bytes"], "vs", g["target_bytes"], "extent mismatch")
-    print("opcode, short symbol, separate fields (419 bytes), wrong stride and all 36 root redirect controls passed")
+        print("paired build", hex(g["start"]), g["source_bytes"], "vs", g["target_bytes"], "extent mismatch", flush=True)
+    print("opcode, short symbol, separate fields (419 bytes), wrong stride and all 36 root redirect controls passed", flush=True)
     if args.register:
         from register_census_delta import register
         register(HERE)
