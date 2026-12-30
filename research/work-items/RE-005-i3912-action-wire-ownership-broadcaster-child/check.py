@@ -138,8 +138,8 @@ def main():
     need(hashlib.sha256(data).hexdigest()==DIGEST,'target digest')
     im=Image(data);actual=collect(im)
     out=PACKET/'observations.json'
-    if '--write' in sys.argv:out.write_text(json.dumps(actual,indent=2)+'\n')
-    need(actual==json.loads(out.read_text()),'saved observation mismatch')
+    if '--write' in sys.argv:out.write_text(json.dumps(actual,indent=2)+'\n', encoding="utf-8")
+    need(actual==json.loads(out.read_text(encoding="utf-8")),'saved observation mismatch')
     # Reuse parsed sections/FDEs to test mutations without relying on digest.
     saved=im.data
     for va in [0x5eac0a,0x642d138,0x22ec904,0x22ec872,0x22ec76c]:
