@@ -208,8 +208,8 @@ def main():
         encoded = json.dumps(doc, indent=2, sort_keys=True, default=bytes.decode) + "\n"
         if args.write:
             binary.write_bytes(raw)
-            report.write_text(encoded)
-        assert report.read_text() == encoded and binary.read_bytes() == raw
+            report.write_text(encoded, encoding="utf-8")
+        assert report.read_text(encoding="utf-8") == encoded and binary.read_bytes() == raw
     else:
         assert not args.write
     check_tree(node)
