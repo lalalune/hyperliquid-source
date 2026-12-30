@@ -11,6 +11,8 @@ PACKET = ROOT / "research" / "work-items" / "RE-006-node115-btree-mutation-byte-
 
 class TestBtreeMutationByteMatches115(unittest.TestCase):
     def test_manifest_covers_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-btree-mutation-byte-matches/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'main.rs', 'records.json', 'verify.py'])
         entries = dict(
             reversed(line.split(None, 1))
             for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
