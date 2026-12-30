@@ -142,6 +142,11 @@ def discriminant(tag):
     """The routine's effective discriminant for a tag word:
     the tag with its sign bit flipped when the tag is
     negative as a signed qword, else the constant 4."""
+    # Sign bit/mask are pinned: rebound, tags took a
+    # foreign discriminant arm.
+    if globals().get("SIGN_BIT") != 0x8000000000000000 or \
+            globals().get("MASK64") != 0xFFFFFFFFFFFFFFFF:
+        raise ValueError("error wrap constants are not pinned")
     tag = _exact_qword(tag, "tag")
     if tag & SIGN_BIT:
         return tag ^ SIGN_BIT
@@ -151,6 +156,12 @@ def discriminant(tag):
 def build_descriptor(out, value):
     """The 32-byte stack descriptor the routine passes to
     the wrap callee, as a tuple of four qwords."""
+    # Descriptor thunk/fn/id are pinned: rebound, the
+    # wrap descriptor pointed foreign.
+    if globals().get("DESCRIPTOR_ID") != 0x44E417 or \
+            globals().get("DESCRIPTOR_THUNK") != 0x5616320 or \
+            globals().get("DESCRIPTOR_FN") != 0x5C3F000:
+        raise ValueError("descriptor constants are not pinned")
     return (_exact_qword(out, "out"), DESCRIPTOR_THUNK,
             _exact_qword(value, "value"), DESCRIPTOR_FN)
 
