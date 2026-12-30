@@ -99,7 +99,7 @@ def _is_null_pointer(value):
     (bool/int-subclass, float, complex, Decimal, Fraction) hash and
     compare equal to the exact qwords they spell, so they are refused
     rather than read as live pointers."""
-    if type(value) is bool or (isinstance(value, int)
+    if type(value) is bool or ((isinstance(value, int) and not isinstance(value, bool))
                                and type(value) is not int) or \
             isinstance(value, (float, complex, Decimal, Fraction)):
         raise ValueError("pointer is not an exact qword spelling")
