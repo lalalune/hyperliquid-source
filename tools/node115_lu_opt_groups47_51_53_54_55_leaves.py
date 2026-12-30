@@ -423,6 +423,7 @@ def main():
 
     # MANIFEST hashes
     with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
+        assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(os.path.join(PACKET, "MANIFEST.sha256"), encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['../../../tests/test_node115_lu_opt_groups47_51_53_54_55_leaves.py', '../../../tools/node115_lu_opt_groups47_51_53_54_55_leaves.py', 'EVIDENCE.md', 'README.md', 'lg_extent_max_active_fit.hex', 'lg_extent_max_active_fit.objdump.txt', 'lg_prof_interval.hex', 'lg_prof_interval.objdump.txt', 'prof_final.hex', 'prof_final.objdump.txt', 'prof_gdump.hex', 'prof_gdump.objdump.txt', 'prof_thread_active_init.hex', 'prof_thread_active_init.objdump.txt', 'records.json']
         for line in f:
             line = line.strip()
             if not line:
