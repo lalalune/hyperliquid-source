@@ -250,19 +250,19 @@ def main():
     assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
     doc, body = build(t, frames, Path(sys.argv[1]))
     assert (doc, body) == build(t, frames, Path(sys.argv[2]))
-    print('node115', c.SHA)
+    print('node115', c.SHA, flush=True)
     for a, rec in doc['comparisons'].items():
         print(a, rec['bytes'], 'raw', rec['raw_equal_bytes'], 'outside fields', rec['non_relocation_bytes'],
-              'LSDA', len(rec['frame']['lsda_hex'])//2)
+              'LSDA', len(rec['frame']['lsda_hex'])//2, flush=True)
     for name, tree in [('pending','0x392ffe0'), ('owned','0x5246b60')]:
         report = doc[name]['direct']
         for addr, targets in report['fields'].items():
             good = sum(report['helpers'][a]['relocation_qualified'] for a in targets)
-            print(addr, 'direct helpers', good, '/', len(targets))
+            print(addr, 'direct helpers', good, '/', len(targets), flush=True)
         print('frames', len(report['metadata']), 'with LSDA',
-              sum(bool(v['frame']['lsda_hex']) for v in report['metadata'].values()))
-        print('pending path', report['pending_path'])
-        print('open', tree, doc[name]['helpers'][tree]['non_relocation_difference_offsets'])
+              sum(bool(v['frame']['lsda_hex']) for v in report['metadata'].values()), flush=True)
+        print('pending path', report['pending_path'], flush=True)
+        print('open', tree, doc[name]['helpers'][tree]['non_relocation_difference_offsets'], flush=True)
     for name, blob in [('bodies.bin', body), ('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
         path = HERE/name
         if '--write' in sys.argv:
