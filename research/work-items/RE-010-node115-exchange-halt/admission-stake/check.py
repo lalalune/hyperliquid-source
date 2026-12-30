@@ -119,7 +119,7 @@ p["args"].extend(["--extern", f"exchange={lib}/libexchange.rlib", "-L", f"depend
 for file in (o.src/"admission_stake.rs", Path("src/exchange/src/stake_requirement.rs"), Path("src/exchange/Cargo.lock")):
     print(file.name, o.sha(file.read_bytes()))
 code = t["source"].replace("chunks_exact(112)", "chunks_exact(120)")
-code = code[:code.index("        let decision = admitted_resume")]+(here/"snapshot.rs").read_text()+code[code.index("        let early: u16"):]
-code += (o.src/"admission_stake.rs").read_text()
+code = code[:code.index("        let decision = admitted_resume")]+(here/"snapshot.rs").read_text(encoding="utf-8")+code[code.index("        let early: u16"):]
+code += (o.src/"admission_stake.rs").read_text(encoding="utf-8")
 assert mem.bytes_at(0x2c598df,1) == b"\x72"
 expected = check(list(fixtures()), code, stake, {0x2c598df:0x76})
