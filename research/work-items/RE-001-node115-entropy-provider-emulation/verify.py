@@ -362,7 +362,7 @@ def main():
         need((P / 'verification.json').read_text() == text, 'verification.json drift')
     print(json.dumps({'cases': len(rows), 'executed': len(addresses & seen), 'instructions': len(insns),
                       'statuses': {k: len(v) for k, v in result['statuses'].items()},
-                      'controls': {k: v['rows_changed'] for k, v in controls.items()}}))
+                      'controls': {k: v['rows_changed'] for k, v in controls.items()}}), flush=True)
 
 
 if __name__ == '__main__':
