@@ -104,9 +104,17 @@ class StringField:
             raise ValueError("inline must be an exact bool")
         if inline:
             return None
-        return (_qword("capacity",
-                       _field(self, "capacity", "string field"))
-                + 1) & MASK64
+        capacity = _qword("capacity",
+                          _field(self, "capacity", "string field"))
+        data = _field(self, "data", "string field")
+        # Construction required capacity >= length, but the
+        # field stays assignable: a capacity shrunk below the
+        # string (or spelled 2**64-1, wrapping the delete size
+        # to 0) freed fewer bytes than the heap string holds.
+        if type(data) is not bytes or capacity < len(data) \
+                or capacity == MASK64:
+            raise ValueError("heap string capacity is below its length")
+        return capacity + 1
 
 
 class Node:
