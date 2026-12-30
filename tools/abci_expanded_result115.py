@@ -14,6 +14,26 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -406,8 +426,8 @@ def select_fdes(data, sec_rows):
         raise ValueError('duplicate unwind record or start')
     result = []
     for role, start, end, expected in FDE_SPECS:
-        entry = by_start.get(start)
-        rec = by_record.get(entry['fde']) if entry else None
+        entry = _get_strict(by_start, start)
+        rec = _get_strict(by_record, entry['fde']) if entry else None
         if rec is None or rec['start'] != start or rec['end'] != end:
             raise ValueError('selected FDE/header mismatch')
         if end > entry['next_index_upper_bound']:
@@ -740,7 +760,7 @@ def verify_joins(values, transfer_records):
                 0x5a6ea10: 0x4f122c0, 0x5a6ead6: 0x4f1ec10, 0x5a6eaf6: 0x5a6ebb5,
                 0x5b3255c: 0x5865d80, 0x5866042: 0x54851a0,
                 0x548580d: 0x55f4760, 0x58682c6: 0x5961310}
-    if any(edges.get(site) != target for site, target in expected.items()):
+    if any(_get_strict(edges, site) != target for site, target in expected.items()):
         raise ValueError('selected direct-call join changed')
     return {
         'worker_callback_owner_offset': hex(values['worker_captured_owner']),
