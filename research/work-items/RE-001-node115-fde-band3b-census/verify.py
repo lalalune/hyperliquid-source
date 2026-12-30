@@ -160,7 +160,7 @@ def main():
     smallest = min(actual, key=lambda item: item[2])
     verify_window((PACKET / "window.txt").read_text(encoding="utf-8"), smallest, address, offset)
     verify_manifest()
-    print(f"verified fdes={len(actual)} band={BAND_START:#x}..{BAND_END:#x} smallest={smallest[0]}..{smallest[1]}")
+    print(f"verified fdes={len(actual)} band={BAND_START:#x}..{BAND_END:#x} smallest={smallest[0]}..{smallest[1]}", flush=True)
 
 
 if __name__ == "__main__":
