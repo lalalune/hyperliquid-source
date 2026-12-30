@@ -164,12 +164,12 @@ for s,cursor,item,size,parent,off in rows:
         op = dec[pos]
         check(op.mnemonic=="cmp" and op.disp==(0 if big else 24) and op.operands[1].imm==last,"tag")
     check(dec[45 if big else 47].op_str==dec[64 if big else 68].op_str==hex(item),"exits")
-    print(hex(s),hex(cursor),hex(item),size,last)
+    print(hex(s),hex(cursor),hex(item),size,last, flush=True)
     register(s,name,f"cursor at {size}, max tag {last}",[cursor,item,item,0x63f0a50,0x64df4c0],
              dict(caller=parent,offset=off,last=last))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
