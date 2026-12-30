@@ -188,7 +188,7 @@ def analyze(data, objects):
         damaged[frame["fde"]+17] ^= 1
         reject(unwind,"CFI",elf,sym,frame,damaged)
         print(hex(va), metrics["raw_equal_bytes"], "/", len(body), "raw,",
-              len(body)-len(fields), "outside",len(masks),"RELA, matched FDEs",len(copies))
+              len(body)-len(fields), "outside",len(masks),"RELA, matched FDEs",len(copies), flush=True)
     return records,blob
 
 
@@ -233,8 +233,8 @@ if __name__ == "__main__":
     elf, sym = select(build(lib,True),TRY)
     negative = elf.get_section(sym["st_shndx"]).data()
     check(len(negative) == 807,"control length")
-    print("RE-001 #115",DIGEST,"two identical builds,",len(objects),"objects")
-    print("bit flips, redirects, truncation and CFI rejected. Without Vec bound:",len(negative),"bytes")
+    print("RE-001 #115",DIGEST,"two identical builds,",len(objects),"objects", flush=True)
+    print("bit flips, redirects, truncation and CFI rejected. Without Vec bound:",len(negative),"bytes", flush=True)
     files = [HERE/"probe.rs",HELPERS,HARNESS/"Cargo.lock",HARNESS/"Cargo.toml",LEDGER]
     doc = dict(target_sha256=DIGEST,cargo=CARGO,rustflags=FLAGS,rustc=RUST,compiler=version,builds=2,
                control=dict(flags="--cfg control",length=len(negative),sha256=sha(negative)),
