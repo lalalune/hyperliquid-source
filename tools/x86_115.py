@@ -459,6 +459,18 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0x62 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 18 and window[pos + 1] & 0x87 == 5 and window[pos + 1] & 0x78 == 0x78
+            and window[pos + 2] & 0x88 == 0x88 and window[pos + 2] & 7
+            and window[pos + 2] & 0x70 == 0x20
+            and window[pos + 3] == 0x88):
+        evex_aaa = window[pos + 2] & 7
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 4
+        reg, rm = modrm(vector=True)
+        return finish("vexpandps", ("x", reg), rm, w=32, cc=evex_aaa)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1534,31 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "vexpandps":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            bits = 256 if row.width == 32 else 128
+            mask = (1 << bits) - 1
+            src1 = (ymm[row.cc] if row.width == 32 else self.xmm[row.cc]) & mask
+            if row.b[0] == "x":
+                src2 = (ymm[row.b[1]] if row.width == 32
+                        else self.xmm[row.b[1]]) & mask
+            else:
+                src2 = self.memory.read(self.address(row.b), row.width) & mask
+            masks = getattr(self, "k", None)
+            if masks is None:
+                masks = self.k = [0] * 8
+            mask_value = masks[row.cc & 7]
+            result = 0
+            src_index = 0
+            for index in range(256 // 32):
+                if (mask_value >> index) & 1:
+                    lane = (src2 >> (32 * src_index)) & 4294967295
+                    result |= lane << (32 * index)
+                    src_index += 1
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
