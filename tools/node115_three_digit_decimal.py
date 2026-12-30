@@ -237,7 +237,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     result = generate(args.target, args.out)
-    print(json.dumps(result['counts'], sort_keys=True))
+    print(json.dumps(result['counts'], sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
