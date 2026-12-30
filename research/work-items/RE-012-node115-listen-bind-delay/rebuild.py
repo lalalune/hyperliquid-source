@@ -51,7 +51,7 @@ def describe(units, func):
                 path = files.data[where][at+refs[0][2]:][:size].decode()
                 row.update(role='location', path=path, line=line, column=column)
                 if path.endswith('listener.rs'):
-                    source = (HERE.parents[2]/'src/net-utils/src/tcp/listener.rs').read_text().splitlines()
+                    source = (HERE.parents[2]/'src/net-utils/src/tcp/listener.rs').read_text(encoding="utf-8").splitlines()
                     text = source[line-1]
                     row['location'] = ('call' if 'tokio::time::sleep' in text else
                                        'wait' if text.startswith('async fn wait') else 'outer')
