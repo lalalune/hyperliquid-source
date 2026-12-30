@@ -786,17 +786,17 @@ def demo():
     writer = FakeWriter()
     tracer = Tracer(clock, writer=writer)
     print("multiget([0, 1], ['key1', 'key2']) ->",
-          tracer.multiget([0, 1], [b"key1", b"key2"]))
-    print("record:", writer.written[0].hex())
+          tracer.multiget([0, 1], [b"key1", b"key2"]), flush=True)
+    print("record:", writer.written[0].hex(), flush=True)
     print("payload:",
-          build_multiget_payload([0, 1], [b"key1", b"key2"]).hex())
+          build_multiget_payload([0, 1], [b"key1", b"key2"]).hex(), flush=True)
     print("multiget([0, 1], ['only']) ->",
-          tracer.multiget([0, 1], [b"only"]))
+          tracer.multiget([0, 1], [b"only"]), flush=True)
     skipped = Tracer(FakeClock(1), skip_flags=0x10,
                      writer=FakeWriter())
     print("multiget(flagged) ->",
           skipped.multiget([0], [b"key"]),
-          "clock calls:", skipped.clock.calls)
+          "clock calls:", skipped.clock.calls, flush=True)
 
 
 def main(argv=None):
@@ -806,7 +806,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.write_cases:
         n = write_cases(args.write_cases)
-        print(f"wrote {n} cases to {args.write_cases}")
+        print(f"wrote {n} cases to {args.write_cases}", flush=True)
         return 0
     if args.demo:
         demo()
