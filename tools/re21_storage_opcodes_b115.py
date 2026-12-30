@@ -297,6 +297,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f12, 0x0f16, 0x0ff0):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -917,6 +919,28 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f12, 0x0f16, 0x0ff0):  # movddup (f2 0f12), movsldup (f3 0f12), movshdup (f3 0f16), lddqu (f2 0ff0)
+            rm = f["rm"]
+            if op == 0x0ff0:
+                if not f["f2"] or rm[0] == "r":
+                    fail(f"unsupported 0ff0 form at {va:#x}")
+                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 16)
+            elif f["f2"] and op == 0x0f12:
+                b = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 8)
+                lo = b & 0xFFFFFFFFFFFFFFFF
+                self.xmm[f["reg"]] = lo | (lo << 64)
+            elif f["rep"] and op in (0x0f12, 0x0f16):
+                if rm[0] == "r":
+                    b = self.xmm[rm[1]]
+                else:
+                    at = self.ea(rm, f, va)
+                    if at % 16:
+                        fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                    b = self.load(at, 16)
+                pick = (0, 0, 2, 2) if op == 0x0f12 else (1, 1, 3, 3)
+                self.xmm[f["reg"]] = sum(((b >> (32 * pick[i])) & 0xFFFFFFFF) << (32 * i) for i in range(4))
+            else:
+                fail(f"unsupported {op:#x} dup form at {va:#x}")
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
