@@ -51,6 +51,28 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _endswith_strict(value, suffix, *args):
+    """endswith() that refuses an empty computed suffix.
+
+    value.endswith(suffix) with a computed suffix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".endswith("") is True, so a suffix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the suffix was
+    produced. Reject an empty suffix; a non-empty suffix (including
+    a tuple of non-empty suffixes and the optional start/end slice
+    arguments) delegates unchanged to value.endswith.
+    """
+    suffixes = suffix if isinstance(suffix, tuple) else (suffix,)
+    if not suffixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in suffixes):
+        raise ValueError(
+            "endswith suffix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.endswith(suffix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-001-node115-lu-coop-context"
@@ -1575,7 +1597,7 @@ def _check_packet(packet):
               for r in records["location_records"]]
              == [(hex(slot), length, line, col)
                  for slot, _sfx, length, line, col in LOC_EXPECTED]
-             and all(r["file"].endswith("/" + suffix)
+             and all(_endswith_strict(r["file"], "/" + suffix)
                      for r, (_slot, suffix, _l, _ln, _c)
                      in zip(records["location_records"], LOC_EXPECTED)),
              "records Location records are not exact")
@@ -1731,8 +1753,8 @@ def main():
             if fptr >= len(data):
                 fail(f"Location 0x{slot_va:x} file mismatch")
             end = data.find(b"\0", fptr)
-            if end < 0 or not data[fptr:end].decode(
-                    errors="replace").endswith(suffix):
+            if end < 0 or not _endswith_strict(data[fptr:end].decode(
+                    errors="replace"), suffix):
                 fail(f"Location 0x{slot_va:x} file mismatch")
 
         # Census byte-scans over .text, exact site lists.
