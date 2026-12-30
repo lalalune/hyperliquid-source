@@ -30,6 +30,25 @@ import tempfile
 import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER
 from fee_schedule_sources_static import match, disp
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-finite'
 CALLEE = (0x3d3b6c0, 0x3d3bb55)
@@ -328,7 +347,7 @@ def generate(binary, output):
                 bases = store_bases(asm)
                 calls = sorted(set(re.findall(r'\tcall\s+([0-9a-f]+)', asm)))
                 require(bases == ['r14', 'rbx'] and calls == ['37c7260'], 'callee writes outside its state or calls elsewhere')
-            (output/f'{name}.objdump.txt').write_bytes(asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
+            (output/f'{name}.objdump.txt').write_bytes(_replace_strict(asm, str(snap), '<authenticated-node115>').encode('utf-8'))
     (output/'frames.txt').write_bytes((rows[0]+'\n').encode('utf-8'))
     (output/'callee-effects.json').write_bytes((json.dumps({'store_base_registers': bases, 'r14': 'rbx+0x8 (lea at 0x3d3ba2f)',
                                                            'direct_calls': ['0x' + c for c in calls], 'indirect_calls': 0}, indent=2)+'\n').encode('utf-8'))
