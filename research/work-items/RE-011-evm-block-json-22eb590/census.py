@@ -52,17 +52,17 @@ def build(work, test):
     h = work/"h"
     shutil.copytree(BASE, h)
     for path in list(h.rglob("Cargo.toml")) + [h/"Cargo.lock"]:
-        text = path.read_text().replace("../../../../../src/", str(ROOT)+"/src/")
+        text = path.read_text(encoding="utf-8").replace("../../../../../src/", str(ROOT)+"/src/")
         text = text.replace("../../../../", str(ROOT)+"/")
         text = text.replace("src/node-runtime/vendor/serde_json-1.0.154",
                             "src/global-constants/vendor/serde_json-1.0.152")
-        path.write_text(text.replace("1.0.154", "1.0.152"))
+        path.write_text(text.replace("1.0.154", "1.0.152"), encoding="utf-8")
     node = h/"l/src/node.rs"
-    node.write_text(node.read_text() + (HERE/"retain.rs").read_text())
+    node.write_text(node.read_text(encoding="utf-8") + (HERE/"retain.rs").read_text(encoding="utf-8"), encoding="utf-8")
     lib = h/"l/src/lib.rs"
     head = "    use_it::<HyperEvm>(b);"
-    check(lib.read_text().count(head) == 1, "entry")
-    lib.write_text(lib.read_text().replace(head, head+"\n    node::keep_errors::<u8>();"))
+    check(lib.read_text(encoding="utf-8").count(head) == 1, "entry")
+    lib.write_text(lib.read_text(encoding="utf-8").replace(head, head+"\n    node::keep_errors::<u8>();"), encoding="utf-8")
     flags = f"-Csave-temps -Csymbol-mangling-version=v0 --remap-path-prefix={vendor}={LOCATION}"
     env = dict(os.environ, RUSTFLAGS=flags, CARGO_INCREMENTAL="0")
     args = ["--offline", "--release", "--locked", "-j5",
@@ -290,7 +290,7 @@ def register():
         outputs[shard]["windows"].append(row)
     for p, data in outputs.items():
         style = dict(indent=2) if p.name in pretty else dict(separators=(",", ":"))
-        p.write_text(json.dumps(data, **style) + "\n")
+        p.write_text(json.dumps(data, **style) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
