@@ -21,9 +21,9 @@ archive = Path(sys.argv[1])
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 assert hashlib.sha256(target.read_bytes()).hexdigest() == digest
 assert hashlib.sha256(archive.read_bytes()).hexdigest() == "3e75f6a532d0fd9f7f13144f392b6ad56a32696bfcd9c78f797f16bbb6f072d6"
-print(packet.name, digest)
+print(packet.name, digest, flush=True)
 print(platform.system(), platform.machine(), platform.python_version(),
-      "capstone", cs.__version__, "pyelftools", elftools.__version__)
+      "capstone", cs.__version__, "pyelftools", elftools.__version__, flush=True)
 f = target.open("rb")
 elf = ELFFile(f)
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
@@ -45,7 +45,7 @@ def body(record, start, size):
     assert read(cie+(16 if cie == 0xca6ed8 else 24), 1) == b"\x1b"
     assert record+8+delta == start and length == size
     data = read(start, size)
-    print(f"FDE {record:x} [{start:x},{start+size:x})", size, hashlib.sha256(data).hexdigest())
+    print(f"FDE {record:x} [{start:x},{start+size:x})", size, hashlib.sha256(data).hexdigest(), flush=True)
     return data
 
 
@@ -59,7 +59,7 @@ def decode(data, start):
 
 
 def show(i):
-    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
 
 
 parser = body(0xcb1bd0, 0x150d640, 769)
@@ -67,7 +67,7 @@ rows = body(0x1051014, 0x155cd10, 439)
 iterator = body(0xfdee6c, 0x5c4dab0, 953)
 linked = packet.parent / "RE-002-node115-primitive-types-link/linked-code.bin"
 assert iterator == linked.read_bytes()[7267:8220]
-print("prior linked iterator 953/953 raw")
+print("prior linked iterator 953/953 raw", flush=True)
 ins = decode(parser, 0x150d640)
 it = decode(iterator, 0x5c4dab0)
 row = {i.address: i for i in md.disasm(rows, 0x155cd10)}
@@ -79,7 +79,7 @@ for i, slot in [(row[0x155cdab], 0x64dff40), (row[0x155cdc2], 0x64e0b88),
                 (ins[0x150d7a2], 0x64e0b90), (ins[0x150d801], 0x64e0b90)]:
     assert i.address+i.size+i.disp == slot
     show(i)
-    print(f"RELATIVE {slot:x} -> {slots[slot]:x}")
+    print(f"RELATIVE {slot:x} -> {slots[slot]:x}", flush=True)
 for a in (0x155cdc8, 0x155cdcd):
     show(row[a])
 
@@ -97,7 +97,7 @@ bad[0x150d691-0x150d640] ^= 1
 try:
     split_check(decode(bytes(bad), 0x150d640))
 except ValueError as error:
-    print("rejected jle->jg:", error)
+    print("rejected jle->jg:", error, flush=True)
 else:
     raise AssertionError("corruption escaped")
 for va in (0x150d667, 0x150d675, 0x150d679, 0x150d68c, 0x150d690, 0x150d6a3,
@@ -114,11 +114,11 @@ for va, data in [(0x150d73c, b"0x"), (0x150d846, b"invalid Address"),
     i = ins[va]
     addr = va+i.size+i.disp
     assert read(addr, len(data)) == data
-    print(f"{va:x} -> {addr:x}", data)
+    print(f"{va:x} -> {addr:x}", data, flush=True)
 f.close()
 
 rust = ["rustc", "+1.95.0"]
-print(subprocess.check_output(rust+["--version"], text=True).strip())
+print(subprocess.check_output(rust+["--version"], text=True).strip(), flush=True)
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     d = Path(tmp)
     with tarfile.open(archive) as crate:
@@ -129,7 +129,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     with (d/"rustc_hex.o").open("rb") as obj:
         sizes = [s["st_size"] for s in ELFFile(obj).get_section_by_name(".symtab").iter_symbols()
                  if "FromHexIter" in s.name and "4next" in s.name and s["st_size"]]
-        print("standalone iterator extents", sizes, "target 953")
+        print("standalone iterator extents", sizes, "target 953", flush=True)
     subprocess.run(rust+["--edition=2024", "--crate-name=node115_shortstring_intern",
                          "--crate-type=rlib", "--out-dir", tmp, str(src/"lib.rs")], check=True)
     for mutant in (False, True):
@@ -146,5 +146,5 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
                              "--extern", f"cid_address={d}/libcid_address.rlib", "-L", tmp,
                              "-o", str(d/"compare")], check=True)
         result = subprocess.run([str(d/"compare")], capture_output=True, text=True)
-        print("omit inner strip" if mutant else "actual", result.stdout.strip())
+        print("omit inner strip" if mutant else "actual", result.stdout.strip(), flush=True)
         assert result.returncode == (2 if mutant else 0), result.stderr
