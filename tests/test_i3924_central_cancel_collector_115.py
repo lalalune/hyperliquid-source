@@ -22,6 +22,8 @@ class Packet(unittest.TestCase):
         cls.bodies = (HERE / 'bodies.bin').read_bytes()
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-027-i3924-central-cancel-collector/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/src/main.rs', 'offline.log', 'records.json', 'spec.json', 'verify.py'])
         for line in (HERE / 'MANIFEST.sha256').read_text().splitlines():
             digest, path = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((HERE / path).read_bytes()).hexdigest(), digest, path)
