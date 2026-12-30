@@ -462,6 +462,14 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x73 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if reg & 7 != 2:
+                raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish("psrlqmm", rm, ("i", value), 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1522,6 +1530,10 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "psrlqmm":
+            value = self.xmm[row.a[1]] & 0xFFFFFFFFFFFFFFFF
+            low = 0 if row.b[1] > 63 else value >> row.b[1]
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~0xFFFFFFFFFFFFFFFF) | low
         else:
             self.step_vector(row, op)
         return row.next
