@@ -161,7 +161,7 @@ def main():
         r["shard"] = str(p.relative_to(ROOT)) if p else ""
         r["keys_loaded"] = str(len(keys) - len(missing)) + "/" + str(len(keys))
         rows.append(r)
-        print(m["start_va"], m["size"], m["type"], m["to"], r["keys_loaded"], r["verdict"])
+        print(m["start_va"], m["size"], m["type"], m["to"], r["keys_loaded"], r["verdict"], flush=True)
     cols = ["start_va", "size", "window_id", "type", "to", "check", "keys", "keys_loaded", "found_by", "callers", "shard", "verdict"]
     with (PACKET / "review.tsv").open("w", newline="") as fh:
         wr = csv.DictWriter(fh, cols, delimiter="\t", lineterminator="\n")
@@ -169,7 +169,7 @@ def main():
         for r in rows:
             wr.writerow({k: r.get(k, "") for k in cols})
     ok = [r for r in rows if r["verdict"] in ("move", "at its owner")]
-    print(len(ok), "of", len(rows), "windows checked for their owner,", sum(int(r["size"]) for r in ok), "B")
+    print(len(ok), "of", len(rows), "windows checked for their owner,", sum(int(r["size"]) for r in ok), "B", flush=True)
     if "--apply" in sys.argv:
         table = []
         for p, w, to in todo:
@@ -179,7 +179,7 @@ def main():
         if table:
             with MOVED.open("a") as fh:
                 fh.write("".join(table))
-        print("moved", len(table))
+        print("moved", len(table), flush=True)
 
 
 if __name__ == "__main__":
