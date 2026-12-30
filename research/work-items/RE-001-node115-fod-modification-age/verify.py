@@ -96,9 +96,9 @@ def main():
             assert va(addr, len(raw)) == raw, hex(addr)
             rows += 1
     assert rows > 400
-    print(f"PASS {TARGET_SHA256}: {len(extents)} containing FDEs and {rows} instruction rows")
-    print("PASS mtime/clock, recursive listing, own fallback, minimum, and strict caller threshold")
-    print("PASS 2,000,000 bucket endpoints; lowered reciprocal control rejected")
+    print(f"PASS {TARGET_SHA256}: {len(extents)} containing FDEs and {rows} instruction rows", flush=True)
+    print("PASS mtime/clock, recursive listing, own fallback, minimum, and strict caller threshold", flush=True)
+    print("PASS 2,000,000 bucket endpoints; lowered reciprocal control rejected", flush=True)
 
 
 if __name__ == "__main__":
