@@ -1891,7 +1891,7 @@ def _regen_rows(binary_path, start, stop):
     out = subprocess.run(
         ["objdump", "-d", "-Mintel", "--start-address=%s" % hex(start),
          "--stop-address=%s" % hex(stop), path],
-        capture_output=True, text=True, check=True).stdout
+        capture_output=True, text=True, check=True, encoding="utf-8").stdout
     lines = []
     for ln in out.splitlines():
         if _is_header(ln):
