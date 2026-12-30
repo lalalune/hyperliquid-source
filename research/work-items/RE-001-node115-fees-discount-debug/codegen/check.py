@@ -20,7 +20,7 @@ def output(*cmd):
 
 def build(src, folder):
     folder.mkdir()
-    (folder / "probe.rs").write_text(src)
+    (folder / "probe.rs").write_text(src, encoding="utf-8")
     subprocess.run(FLAGS.split(), cwd=folder, check=True)
     obj, = folder.glob("probe.probe*.rcgu.o")
     data = obj.read_bytes()
@@ -124,7 +124,7 @@ for operand, dest in [(0x36ccdbe, 0x79dc9e), (0x36cccbd, 0x646a1e0)]:
 assert elf[0x79dc9e:0x79dc9e+18] == b"max_stake_discount"
 assert (0x646a1e0 + 24, 8, 0x3713980) in struct.iter_unpack("<QQq", elf[0x6be8:0x6be8+0x163cc8])
 print("max_stake_discount 0x79dc9e vtable 0x646a1e0 RELATIVE +24 -> 0x3713980")
-src = (HERE / "discount.rs").read_text()
+src = (HERE / "discount.rs").read_text(encoding="utf-8")
 baseline = src[src.index("#[derive"):].replace("Discount(Rate)", "Discount(f64)").replace(
     "Discount(Rate(value))", "Discount(value)")
 assert digest(baseline.encode()) == "2626c5c9415d85469d9789d34fcd57a7c6d86c9438a6f9089cdab9269ef97892"
