@@ -316,6 +316,10 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f71, 0x0f72, 0x0f73):
+        p = modrm(p)
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1077,6 +1081,38 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f71, 0x0f72, 0x0f73):  # psrl/psra/psll xmm, imm8 (0f71/72/73 groups)
+            if not f["p66"] or f["rm"][0] != "r":
+                fail(f"unsupported SSE shift form {op:#x} at {va:#x}")
+            kind, count = f["reg"] & 7, f["imm"]
+            a = self.xmm[f["rm"][1]]
+            sx = lambda v, bits: v - (1 << bits) if v >> (bits - 1) else v
+            if op == 0x0f73 and kind in (3, 7):  # psrldq / pslldq byte shifts
+                if count >= 16:
+                    res = 0
+                elif kind == 3:
+                    res = a >> (8 * count)
+                else:
+                    res = (a << (8 * count)) & ((1 << 128) - 1)
+                self.xmm[f["rm"][1]] = res
+            elif kind in (2, 4, 6):
+                width = {0x0f71: 16, 0x0f72: 32, 0x0f73: 64}[op]
+                if kind == 4 and width == 64:
+                    fail(f"unsupported psraq form at {va:#x}")
+                mask = (1 << width) - 1
+                res = 0
+                for i in range(128 // width):
+                    lane = (a >> (width * i)) & mask
+                    if kind == 2:
+                        lane = lane >> count if count < width else 0
+                    elif kind == 6:
+                        lane = (lane << count) & mask if count < width else 0
+                    else:
+                        lane = (sx(lane, width) >> min(count, width - 1)) & mask
+                    res |= lane << (width * i)
+                self.xmm[f["rm"][1]] = res
+            else:
+                fail(f"unsupported SSE shift form {op:#x} at {va:#x}")
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
