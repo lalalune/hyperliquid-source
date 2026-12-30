@@ -7,6 +7,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -559,7 +579,7 @@ def select_functions(fdes, index):
     ranges = []
     for role, start, end in FUNCTIONS:
         r = selected[start]
-        table = index_by_start.get(start)
+        table = _get_strict(index_by_start, start)
         if r['end'] != end or table is None or table['fde'] != r['fde'] or table['section'] != '.text':
             raise ValueError('selected FDE differs from unwind table or expected range')
         ranges.append((start, end))
@@ -571,7 +591,7 @@ def select_functions(fdes, index):
 
 def split_pivot(index, facts):
     if (type(facts) is not dict or any(
-            type(facts.get(k)) is not int or facts[k] < 0 for k in (
+            type(_get_strict(facts, k)) is not int or facts[k] < 0 for k in (
                 'leaf_entry_limit', 'split_lower_cut', 'split_upper_cut',
                 'split_left_pivot', 'split_mid_pivot', 'split_right_pivot'))
             or type(facts.get('split_right_adjust')) is not int
@@ -599,7 +619,7 @@ def transition(tree, count, lookup_nonzero, facts):
     if type(count) is not int or not 0 <= count < 1 << 64:
         raise ValueError('count outside u64')
     if type(facts) is not dict or any(
-            type(facts.get(k)) is not int or not 0 <= facts[k] < 1 << 64
+            type(_get_strict(facts, k)) is not int or not 0 <= facts[k] < 1 << 64
             for k in ('tree_to_ring_threshold', 'ring_to_tree_threshold')):
         raise ValueError('transition thresholds must be exact u64')
     if tree and count < facts['tree_to_ring_threshold']:
@@ -683,7 +703,7 @@ def collect(data):
         if len(hits) != 1:
             raise ValueError('context window has no unambiguous FDE')
         fde = hits[0]
-        table = index_by_start.get(fde['start'])
+        table = _get_strict(index_by_start, fde['start'])
         if table is None or table['fde'] != fde['fde'] or fde['start'] in selected:
             raise ValueError('invalid context FDE')
         context_hits.setdefault(fde['start'], (fde, []))[1].append(name)
