@@ -23,7 +23,7 @@ OWNERS = census.ROOT / 'research/work-items/RE-001-node115-function-owners/owner
 
 
 def functions():
-    rows = [x.split('\t') for x in (HERE / 'functions.tsv').read_text().splitlines()[1:]]
+    rows = [x.split('\t') for x in (HERE / 'functions.tsv').read_text(encoding="utf-8").splitlines()[1:]]
     return {int(a, 16): (t, c, d) for a, t, c, d in rows}
 
 
@@ -61,7 +61,7 @@ def discover(objdirs):
     t, own = census.base.Target(), owners()
     old = {}
     if (HERE / 'functions.tsv').exists():
-        old = {int(x.split('\t')[0], 16): x for x in (HERE / 'functions.tsv').read_text().splitlines()[1:]}
+        old = {int(x.split('\t')[0], 16): x for x in (HERE / 'functions.tsv').read_text(encoding="utf-8").splitlines()[1:]}
     hit = census.occupied()
     wanted = [a for a in t.fde if a not in old and t.fde[a] - a >= 60 and not hit(a, t.fde[a])]
     for a, found in census.candidates(t, objdirs, wanted).items():
@@ -71,7 +71,7 @@ def discover(objdirs):
             if where and type_of(name) and not census.operands(t, obj, fn, a)[1]:
                 old[a] = f'{a:#x}\t{type_of(name)}\t{where[0]}\t{where[1]}'
                 break
-    (HERE / 'functions.tsv').write_text('\n'.join(['start\ttype\tcomponent\tdependency'] + [old[a] for a in sorted(old)]) + '\n')
+    (HERE / 'functions.tsv').write_text('\n'.join(['start\ttype\tcomponent\tdependency'] + [old[a] for a in sorted(old)]) + '\n', encoding="utf-8")
     print(len(old), 'functions', sum(t.fde[a] - a for a in old), 'bytes')
 
 
