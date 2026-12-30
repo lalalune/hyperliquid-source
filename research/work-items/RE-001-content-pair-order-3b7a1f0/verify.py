@@ -240,7 +240,7 @@ def main():
 
     one, two = map(Path, sys.argv[1:3])
     assert one.resolve() != two.resolve()
-    print("node #115", pair.SHA, sys.version.split()[0], cs.__version__, pair.elftools.__version__)
+    print("node #115", pair.SHA, sys.version.split()[0], cs.__version__, pair.elftools.__version__, flush=True)
     rows = []
     for name in cases:
         row = inspect(one, name, frames, read, dynamic)
@@ -249,13 +249,13 @@ def main():
         for b in row["builds"]:
             print(name, hex(row["reader"]["start"]), b["mir"], len(b["source"])//2,
                   len(row["target"])//2, b.get("raw_equal"), b.get("outside_fields"),
-                  len(b["mismatches"]) if b["extent_equal"] else "extent mismatch")
+                  len(b["mismatches"]) if b["extent_equal"] else "extent mismatch", flush=True)
     out = (json.dumps(dict(sha256=pair.SHA, records=rows), indent=2)+"\n").encode()
     path = here/"records.json"
     if sys.argv[3:] == ["--write"]:
         path.write_bytes(out)
     assert path.read_bytes() == out
-    print("Four unmatched controls, two builds agree.", pair.sha(out))
+    print("Four unmatched controls, two builds agree.", pair.sha(out), flush=True)
 
 
 if __name__ == "__main__":
