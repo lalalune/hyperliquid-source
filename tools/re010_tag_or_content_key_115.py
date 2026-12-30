@@ -1510,7 +1510,7 @@ def main():
     ap.add_argument('--binary', default=str(BINARY))
     a = ap.parse_args()
     s = generate(a.out, Path(a.binary).read_bytes())
-    print(json.dumps({'cases': s['cases'], 'copies': s['copies'], 'mutants': s['mutants']}, sort_keys=True))
+    print(json.dumps({'cases': s['cases'], 'copies': s['copies'], 'mutants': s['mutants']}, sort_keys=True), flush=True)
     total = s['mutants']['model'] + s['mutants']['image']
     return 0 if s['mutants']['killed'] == total else 1
 
