@@ -7,7 +7,7 @@ sys.dont_write_bytecode=True
 here=Path(__file__).resolve().parent
 with redirect_stdout(io.StringIO()) as log:
     old=runpy.run_path(str(here.parent/'initial-account/check.py'))
-assert (here.parent/'initial-account/offline.log').read_text().startswith(log.getvalue())
+assert (here.parent/'initial-account/offline.log').read_text(encoding="utf-8").startswith(log.getvalue())
 print(*log.getvalue().splitlines()[:5],sep='\n')
 from check import src,elf,records,node,run
 ext=[(0x297bb50,0x297bcaf),(0x446af70,0x446b06e)]
