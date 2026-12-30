@@ -111,8 +111,8 @@ def main():
    assert machine==model;cases+=1
  out.update(rejected_mutations=controls,tag_pair_cases=cases)
  rendered=json.dumps(out,indent=2,sort_keys=True)+'\n'
- if '--write' in sys.argv:(P/'observations.json').write_text(rendered)
- else:assert rendered==(P/'observations.json').read_text()
+ if '--write' in sys.argv:(P/'observations.json').write_text(rendered, encoding="utf-8")
+ else:assert rendered==(P/'observations.json').read_text(encoding="utf-8")
  print('Python',platform.python_version(),'Capstone',capstone.__version__,'numpy',np.__version__)
  print('PASS: 2 FDEs; 1 GOT caller; no direct callers; dead flag read; 65536 tag pairs; 12 rejected mutations; static only')
 if __name__=='__main__':main()
