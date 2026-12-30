@@ -78,5 +78,5 @@ record = dict(component='orderbook',label='TWAP narrow detail',dependency=None,
     source_sha256=digest((p/'writer.rs').read_bytes()),section=sec,offset=0,source_size=len(raw),
     compiler_hex=raw.hex(),compiler_body_sha256=digest(raw),raw_equal=False,
     raw_equal_positions=None,relocations=rel)
-(w/'candidate.json').write_text(json.dumps(record,indent=2)+'\n')
+(w/'candidate.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
 print('different extents',len(raw),n,'numeric references and mutations',controls)
