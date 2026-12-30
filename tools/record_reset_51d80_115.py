@@ -159,6 +159,12 @@ def record_reset(obj, record, build, emit, events):
     temp = build("temp-slot", record)
     if type(temp) is not TempString or type(temp.inline) is not bool:
         raise ValueError("build must return an exact TempString")
+    # The disposal rule is pointer vs the temp's own +0x10 slot:
+    # an inline flag contradicting the pointer would emit through
+    # a heap pointer yet free nothing (or delete[] the inline
+    # slot), so refuse the contradiction before emit runs.
+    if temp.inline != (temp.pointer == "temp+0x10"):
+        raise ValueError("temp inline flag contradicts its pointer")
     events.append("build called")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
