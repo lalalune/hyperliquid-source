@@ -304,6 +304,6 @@ def export(output,gnu,llvm):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--export',type=Path);p.add_argument('--gnu',default='/opt/homebrew/opt/binutils/bin/objdump');p.add_argument('--llvm',default='/usr/bin/objdump');args=p.parse_args()
     report=export(args.export,args.gnu,args.llvm) if args.export else analyze(TARGET.read_bytes())
-    print(json.dumps(dict(bodies=len(report['bodies']),bytes=report['complete_bytes'],instructions=report['instructions'],writers=len(report['bindings']))))
+    print(json.dumps(dict(bodies=len(report['bodies']),bytes=report['complete_bytes'],instructions=report['instructions'],writers=len(report['bindings']))), flush=True)
 
 if __name__=='__main__':main()
