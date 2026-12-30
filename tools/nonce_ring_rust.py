@@ -6,6 +6,15 @@ import nonce_ordering_static as native
 ROOT=Path(__file__).resolve().parents[1]
 CRATE=ROOT/'src/node115-nonce-ring'
 PACKET=ROOT/'research/work-items/RE-001-node115-nonce-ring-rust'
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 class NoExternalMemory:
     def in_rodata(self,*args): return False
     def read(self,*args): raise engine.Unmodelled('Only initialized own RAM is permitted')
@@ -108,7 +117,7 @@ def measured_inputs():
     if not source.endswith(ARRAY_EXPORT):
         raise ValueError('Unexpected nonce-ring module boundary')
     scalar = source[:-len(ARRAY_EXPORT)]
-    measured = json.loads((PACKET/'migration-validation.json').read_bytes())['source_sha256']
+    measured = json.loads((PACKET/'migration-validation.json').read_bytes(), object_pairs_hook=_strict_object_pairs_216_2234)['source_sha256']
     for name, data in (('src/lib.rs',scalar),('Cargo.toml',files['Cargo.toml']),('Cargo.lock',files['Cargo.lock'])):
         if hashlib.sha256(data).hexdigest()!=measured[name]:
             raise ValueError('Changed measured input: '+name)
@@ -157,7 +166,7 @@ def verify(rustc,output,*,live_195=False):
     if live!=build('live-independent',source,full=True).read_bytes():
         raise ValueError('Repeated live objects differ')
     check_live_section(live,body)
-    if hashlib.sha256(body).hexdigest()!=json.loads((PACKET/'migration-validation.json').read_bytes())['own_code_sha256']:
+    if hashlib.sha256(body).hexdigest()!=json.loads((PACKET/'migration-validation.json').read_bytes(), object_pairs_hook=_strict_object_pairs_216_2234)['own_code_sha256']:
         raise ValueError('Changed compiled predicate')
     original,params=bind_native(native.TARGET.read_bytes())
     started=time.monotonic();counts={'exhaustive':0,'layouts':0};max_steps=0
