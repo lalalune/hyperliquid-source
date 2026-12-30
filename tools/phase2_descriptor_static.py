@@ -676,7 +676,7 @@ def bind_trace(data):
         'consumer_call': {
             'path': bind_path(0),
             'output_under_file_initial_state':
-                {k: (hex(v) if isinstance(v, int) else v)
+                {k: (hex(v) if (isinstance(v, int) and not isinstance(v, bool)) else v)
                  for k, v in bind_consumer_call_output(0).items()
                  if k != 'word_0x18'},
             'note': ('word +0x18 is the boxed second record '
