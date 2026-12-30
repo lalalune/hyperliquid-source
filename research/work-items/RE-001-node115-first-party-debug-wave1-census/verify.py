@@ -7892,7 +7892,7 @@ def main() -> int:
             f"WROTE {WINDOWS_PATH} & {BODIES_PATH} ({len(live_bodies)} B deduplicated across "
             f"{live['unique_bodies']} unique bodies): windows={live['summary']['windows']}, "
             f"total_bytes={live['summary']['total_bytes']}, raw_equal={live['summary']['raw_equal_bytes']}"
-        )
+        , flush=True)
         return 0
 
     recorded = json.loads(WINDOWS_PATH.read_text(encoding="utf-8"))
@@ -7908,7 +7908,7 @@ def main() -> int:
         f"debug_fmt={bk['debug_fmt']['windows']}w/{bk['debug_fmt']['bytes']}B, "
         f"visitor_expecting={bk['visitor_expecting']['windows']}w/{bk['visitor_expecting']['bytes']}B, "
         f"components={len(sm['by_component'])}), {neg}/4 negative controls rejected"
-    )
+    , flush=True)
     return 0
 
 
