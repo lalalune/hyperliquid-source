@@ -13,7 +13,7 @@ digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 node = Path("artifacts/node/115/hl-node")
 raw = node.read_bytes()
 assert hashlib.sha256(raw).hexdigest() == digest
-print("RE-001 #3906 node #115", digest, "capstone", cs.__version__)
+print("RE-001 #3906 node #115", digest, "capstone", cs.__version__, flush=True)
 with node.open("rb") as stream:
     elf = ELFFile(stream)
     assert elf["e_machine"] == "EM_X86_64"
@@ -43,7 +43,7 @@ def body(fde, start, size):
     code = read(start, size)
     ins = list(md.disasm(code, start))
     assert ins[-1].address + ins[-1].size == start+size
-    print(f"fde {fde:#x} [{start:#x},{start+size:#x}) {size} bytes")
+    print(f"fde {fde:#x} [{start:#x},{start+size:#x}) {size} bytes", flush=True)
     return code, ins
 
 
@@ -54,7 +54,7 @@ def rip(i):
 
 
 def show(i):
-    print(f" {i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+    print(f" {i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
 
 
 _, recorder = body(0x12aa518, 0x4524e40, 369)
@@ -109,7 +109,7 @@ def check(code, start, kind, wide, verbose):
                 f"je {call.address+call.size:#x}"], "mask"
             window = seq[:3] + ins[j-9:j+1]
         if verbose:
-            print(f" {call.address:#x} via {slot:#x} -> {rel[slot]:#x} K{kind} Location {a:#x} hash_signature_tracker.rs:{ln}:{c}")
+            print(f" {call.address:#x} via {slot:#x} -> {rel[slot]:#x} K{kind} Location {a:#x} hash_signature_tracker.rs:{ln}:{c}", flush=True)
             if start == 0x27606d0:
                 for i in window:
                     show(i)
