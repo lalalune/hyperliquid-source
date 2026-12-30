@@ -224,7 +224,7 @@ def main():
             del helper[key]
     doc = dict(target_sha256=R.SHA,build=build,record=row)
     if args.record:
-        proof.write_text(json.dumps(doc,indent=2)+'\n')
+        proof.write_text(json.dumps(doc,indent=2)+'\n', encoding="utf-8")
     require(json.loads(proof.read_bytes()) == doc, 'replay')
     print('comparison.json',R.digest(proof.read_bytes()))
     if args.record:
