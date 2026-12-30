@@ -56,6 +56,15 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 R_X86_64_RELATIVE = 8
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok: bool, msg: str) -> None:
     if not ok:
         raise ValueError(f"FAIL: {msg}")
@@ -438,7 +447,7 @@ def compute_audit(
 def self_test(root: Path = ROOT) -> None:
     ctx = build_context(root)
     res = compute_audit(root, ctx=ctx)
-    committed = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    committed = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_218_2334)
     check(res == committed, "live audit differs from committed records.json")
 
     pinned = load_pinned_functions(HERE)
