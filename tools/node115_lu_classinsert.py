@@ -847,7 +847,7 @@ def fail(msg):
     # so the failure record itself was malformed.
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
-    print(f"FAIL: {msg}", file=sys.stderr)
+    print(f"FAIL: {msg}", file=sys.stderr, flush=True)
     sys.exit(1)
 
 
@@ -942,9 +942,9 @@ def check(cond, msg):
     if type(cond) is not bool or type(msg) is not str:
         raise TypeError('check requires exact bool condition and str message')
     if cond:
-        print("ok:", msg)
+        print("ok:", msg, flush=True)
     else:
-        print("FAIL:", msg)
+        print("FAIL:", msg, flush=True)
         failures.append(msg)
 
 
@@ -1177,7 +1177,7 @@ def check_binary():
              "binary sha %s != %s" % (sha, EXPECT_SHA))
     _require(len(data) == EXPECT_SIZE,
              "binary size %d != %d" % (len(data), EXPECT_SIZE))
-    print("binary sha ok (%d bytes)" % EXPECT_SIZE)
+    print("binary sha ok (%d bytes)" % EXPECT_SIZE, flush=True)
     return data
 
 
@@ -1208,7 +1208,7 @@ def check_excerpts(data=None):
         total_bytes += stop - start
         total_strict += strict
     print("exhibits ok: %d excerpts, %d bytes, %d strict"
-          % (len(EXCERPTS), total_bytes, total_strict))
+          % (len(EXCERPTS), total_bytes, total_strict), flush=True)
     return total_bytes, total_strict
 
 
@@ -1231,7 +1231,7 @@ def check_key_bytes(data=None):
                  "%s at %#x: target %#x != %#x"
                  % (label, site, got, target))
     print("key bytes ok: %d key sites, %d rel32 tail jump"
-          % (len(KEY_BYTES), len(KEY_CALLS)))
+          % (len(KEY_BYTES), len(KEY_CALLS)), flush=True)
 
 
 def scan_targets(text, text_addr, op, target):
@@ -1479,7 +1479,7 @@ def check_census(data):
              % (FDE_START, [hex(x) for x in hits]))
     parse_rela_relative(data)
     print("census ok: E8 empty, E9 [0x63d88a3], LEA empty, "
-          "GOT empty, %d rela entries" % len(entries))
+          "GOT empty, %d rela entries" % len(entries), flush=True)
 
 
 def _fde_rows(lines, claimed):
@@ -1522,7 +1522,7 @@ def check_fde(data):
                  "jump at %#x targets %#x outside the FDE"
                  % (site, target))
     print("FDE ok: %#x..%#x, %d rets, zero calls, %d internal jumps"
-          % (FDE_START, FDE_END, len(rets), len(jumps)))
+          % (FDE_START, FDE_END, len(rets), len(jumps)), flush=True)
 
 
 def _neighbour_ranges(rec, what):
@@ -1595,7 +1595,7 @@ def check_neighbours(root=None):
                 _require(hi <= start or lo >= stop,
                          "neighbour %s range %#x..%#x overlaps "
                          "exhibit %#x..%#x" % (name, lo, hi, start, stop))
-    print("neighbours ok: %d claimed ranges disjoint" % checked)
+    print("neighbours ok: %d claimed ranges disjoint" % checked, flush=True)
     return checked
 
 
@@ -1628,13 +1628,13 @@ def check_manifest():
             _read_file(path, "MANIFEST entry")).hexdigest()
         _require(got == digest, "MANIFEST digest mismatch: %s" % name)
     print("MANIFEST ok: %d/%d entries"
-          % (len(entries), len(MANIFEST_NAMES)))
+          % (len(entries), len(MANIFEST_NAMES)), flush=True)
 
 
 def main(argv=()):
     if (type(argv) is not list and type(argv) is not tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     try:
         _validate_tables()
@@ -1646,15 +1646,15 @@ def main(argv=()):
         check_neighbours()
         check_manifest()
         if failures:
-            print("verifier: %d checks failed" % len(failures))
+            print("verifier: %d checks failed" % len(failures), flush=True)
             return 1
     except ValueError as exc:
-        print("FAIL: %s" % exc)
+        print("FAIL: %s" % exc, flush=True)
         return 1
     print("verifier: all checks passed "
           "(%d excerpts, %d bytes, %d strict, census 1 E9 site, "
           "MANIFEST %d entries)"
-          % (len(EXCERPTS), nbytes, nstrict, len(MANIFEST_NAMES)))
+          % (len(EXCERPTS), nbytes, nstrict, len(MANIFEST_NAMES)), flush=True)
     return 0
 
 
