@@ -17,6 +17,8 @@ class SpotSlabEntry(unittest.TestCase):
         files = {p.name for p in PACKET.iterdir() if p.is_file()} - {"MANIFEST.sha256"}
         rows = [line.split() for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
         self.assertEqual(files, {name for _, name in rows})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11389-spot-slab-entry/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'entry.rs', 'offline.log', 'records.json', 'verify.py'])
         for sha, name in rows:
             self.assertEqual(sha, hashlib.sha256((PACKET / name).read_bytes()).hexdigest())
 
