@@ -15,7 +15,7 @@ names = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(names)
 shared = names.shared
 shared.HERE = HERE
-PLAN = json.loads((HERE / "plan.json").read_text())
+PLAN = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
 STARTS = {int(a, 16) for a in PLAN["starts"]}
 TEXTS = {}
 target_pair = names.target_pair
@@ -47,10 +47,10 @@ def candidates(t, objdir, crate):
 def write(objdir):
     shared.write(objdir)
     path = HERE / "census.json"
-    doc = json.loads(path.read_text())
+    doc = json.loads(path.read_text(encoding="utf-8"))
     for w in doc["windows"]:
         w["texts"] = TEXTS[w["start"], w["body_sha256"]]
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def verify(objdir=None):
