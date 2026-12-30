@@ -1017,16 +1017,16 @@ def main():
     for name,contents in files.items():
         (args.out / name).write_bytes(contents)
     print('Collected %d functions, %d selected transfers and %d names.' %
-          (summary['function_count'],summary['selected_transfer_count'],summary['name_count']))
+          (summary['function_count'],summary['selected_transfer_count'],summary['name_count']), flush=True)
     if args.compare_94 is not None:
         secs=sections(data)
         names,_,_=name_rows(data,secs,relative_relocations(data,secs))
-        print(json.dumps(compare_94(args.compare_94.read_bytes(),names),indent=2,sort_keys=True))
+        print(json.dumps(compare_94(args.compare_94.read_bytes(),names),indent=2,sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (OSError,ValueError,struct.error) as exc:
-        print('re015_static_config_115: '+str(exc),file=sys.stderr)
+        print('re015_static_config_115: '+str(exc),file=sys.stderr, flush=True)
         raise SystemExit(1)
