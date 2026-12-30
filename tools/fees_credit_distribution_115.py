@@ -22,6 +22,28 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
@@ -1879,7 +1901,7 @@ def analyse(data, patches=None, vectors=all_vectors, controls=True):
                        'status': dict(sorted(statuses.items())), 'mismatches': 0,
                        'instructions_executed': len(insns) - len(missed),
                        'instructions_not_executed': [{'va': hex(i.va), 'op': i.op} for i in missed],
-                       'all_rows_sha256': hashlib.sha256('\n'.join(rows).encode()).hexdigest()},
+                       'all_rows_sha256': hashlib.sha256(_join_lines_strict(rows).encode()).hexdigest()},
     }
     ctl = []
     if controls:
@@ -1914,12 +1936,12 @@ def write(out, result, img, insns, rows, ctl):
     out.mkdir(parents=True, exist_ok=True)
     (out / 'evidence.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     lines = ['va\tsize\tbytes\tdecoded'] + [f'{i.va:#x}\t{i.size}\t{i.raw.hex()}\t{show(i)}' for i in insns]
-    (out / 'instructions.tsv').write_text('\n'.join(lines) + '\n')
+    (out / 'instructions.tsv').write_text(_join_lines_strict(lines) + '\n')
     head = 'index\tgroup\tfn\tkey\tsecondary_total\tfractions\tstatus\thooks\tcell_touches\tfinal_cells_sha12'
     keep = [r for r in rows if int(r.split('\t')[0]) % 7 in (0, 3)]
     (out / 'vectors.tsv').write_text('\n'.join([head] + keep) + '\n')
     lines = ['control\toutcome'] + [f'{n}\t{o}' for n, o in ctl]
-    (out / 'controls.tsv').write_text('\n'.join(lines) + '\n')
+    (out / 'controls.tsv').write_text(_join_lines_strict(lines) + '\n')
     killed = sum(o.startswith('killed') for _, o in ctl)
     survivors = sum(o.startswith('equivalent') for _, o in ctl)
     measure = {'cases': result['evaluation']['vectors'], 'negative_controls': killed,
