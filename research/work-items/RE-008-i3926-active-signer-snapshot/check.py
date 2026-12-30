@@ -54,7 +54,7 @@ class Node:
                     self.slots[r['r_offset']] = (r['r_addend'] if r['r_info_type'] == 8
                                                  else symbols.get_symbol(r['r_info_sym']).name)
         self.ends = {}
-        for line in (ROOT / 'work/index/node-115-fde.tsv').read_text().splitlines():
+        for line in (ROOT / 'work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines():
             if line.startswith('0x'):
                 start, end = line.split('\t')[:2]
                 self.ends[int(start, 16)] = int(end, 16)
@@ -212,7 +212,7 @@ def rows(here, targets, records, component, shard, register, kind):
     if register:
         registry.upsert_windows(out, shard=shard, evidence={
             f'{here}/{n}': digest((ROOT / here / n).read_bytes()) for n in ('bodies.bin', 'records.json')})
-    known = json.loads((ROOT / shard).read_text())['windows']
+    known = json.loads((ROOT / shard).read_text(encoding="utf-8"))['windows']
     return all(row in known for row in out)
 
 
