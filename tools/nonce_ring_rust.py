@@ -3,6 +3,28 @@ from pathlib import Path
 import hashlib,itertools,json,random,subprocess,time
 import evm_amount_scale as engine
 import nonce_ordering_static as native
+def _endswith_strict(value, suffix, *args):
+    """endswith() that refuses an empty computed suffix.
+
+    value.endswith(suffix) with a computed suffix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".endswith("") is True, so a suffix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the suffix was
+    produced. Reject an empty suffix; a non-empty suffix (including
+    a tuple of non-empty suffixes and the optional start/end slice
+    arguments) delegates unchanged to value.endswith.
+    """
+    suffixes = suffix if isinstance(suffix, tuple) else (suffix,)
+    if not suffixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in suffixes):
+        raise ValueError(
+            "endswith suffix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.endswith(suffix, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 CRATE=ROOT/'src/node115-nonce-ring'
 PACKET=ROOT/'research/work-items/RE-001-node115-nonce-ring-rust'
@@ -105,7 +127,7 @@ def measured_inputs():
             '5c5c6e9c7cdb2ed33ed5f2fdfc728df813b9ba206a9240c746fdde6f5626be73'):
         raise ValueError('Changed array_prefix module')
     source = files['src/lib.rs']
-    if not source.endswith(ARRAY_EXPORT):
+    if not _endswith_strict(source, ARRAY_EXPORT):
         raise ValueError('Unexpected nonce-ring module boundary')
     scalar = source[:-len(ARRAY_EXPORT)]
     measured = json.loads((PACKET/'migration-validation.json').read_bytes())['source_sha256']
