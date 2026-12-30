@@ -784,7 +784,7 @@ def write_cases(path=CASES):
             fh.write(f"{group}\t{case_id}\t"
                      f"{json.dumps(inputs, separators=(',', ':'))}\t"
                      f"{json.dumps(expected, separators=(',', ':'))}\n")
-    print(f"wrote {len(rows)} cases to {path}")
+    print(f"wrote {len(rows)} cases to {path}", flush=True)
     return rows
 
 
@@ -808,11 +808,11 @@ def verify_cases(path=CASES):
                 mismatches.append((case_id, f"got {got} want {expected}"))
     if mismatches:
         for m in mismatches[:10]:
-            print("MISMATCH", m, file=sys.stderr)
+            print("MISMATCH", m, file=sys.stderr, flush=True)
         print(f"{len(mismatches)} mismatches / {len(rows)} cases",
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 1
-    print(f"{len(rows)} cases, 0 mismatches")
+    print(f"{len(rows)} cases, 0 mismatches", flush=True)
     return 0
 
 
@@ -915,7 +915,7 @@ def live_check():
 
     def leg(ok, label):
         legs.append((bool(ok), label))
-        print(("PASS " if ok else "FAIL ") + label)
+        print(("PASS " if ok else "FAIL ") + label, flush=True)
         return ok
 
     BIN = _bin_path()
@@ -1177,7 +1177,7 @@ def live_check():
             "set / sev reset / wrapper-vs-target / throws / "
             "bad-alloc / bad-canary)")
     failed = [label for passed, label in legs if not passed]
-    print(f"{len(legs) - len(failed)}/{len(legs)} live legs pass")
+    print(f"{len(legs) - len(failed)}/{len(legs)} live legs pass", flush=True)
     return 0 if not failed else 1
 
 
@@ -1190,7 +1190,7 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "--verify-cases":
         return verify_cases()
     print("usage: sync115.py "
-          "[--live | --write-cases | --verify-cases]")
+          "[--live | --write-cases | --verify-cases]", flush=True)
     return 2
 
 
