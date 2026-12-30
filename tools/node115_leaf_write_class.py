@@ -244,6 +244,7 @@ def main():
 
     # MANIFEST entries (sha256 of every listed file, MANIFEST itself excluded)
     man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in man if line.strip() and not line.strip().startswith("#")) == ['../../../tests/test_node115_leaf_write_class.py', '../../../tools/node115_leaf_write_class.py', 'EVIDENCE.md', 'README.md', 'arenas_create_head.hex', 'arenas_create_head.objdump.txt', 'completion.hex', 'completion.objdump.txt', 'hooks_install_head.hex', 'hooks_install_head.objdump.txt', 'hooks_remove.hex', 'hooks_remove.objdump.txt', 'log_start.hex', 'log_start.objdump.txt', 'log_stop.hex', 'log_stop.objdump.txt', 'prof_active_head.hex', 'prof_active_head.objdump.txt', 'profbyte_clear.hex', 'profbyte_clear.objdump.txt', 'profbyte_latch.hex', 'profbyte_latch.objdump.txt', 'profbyte_set.hex', 'profbyte_set.objdump.txt', 'recheck.log', 'records.json', 'tcache_create_head.hex', 'tcache_create_head.objdump.txt', 'tcache_destroy.hex', 'tcache_destroy.objdump.txt', 'tls_dispatch.hex', 'tls_dispatch.objdump.txt', 'tls_install.hex', 'tls_install.objdump.txt']
     n_entries = 0
     for line in man:
         line = line.strip()
