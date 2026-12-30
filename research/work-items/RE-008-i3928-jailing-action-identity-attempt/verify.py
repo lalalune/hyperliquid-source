@@ -22,6 +22,15 @@ REG = re.compile(r"%(?!rsp\b|xmm)(?:r|e)?(?:[a-d]x|[a-d]l|[sd]il?|bpl?|\d+)[dbwl
 SLOT = re.compile(r"(?:0x[0-9a-f]+)?\(%rsp\)")
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(ok, what):
     if not ok:
         raise SystemExit("REJECT " + what)
@@ -93,7 +102,7 @@ def short(symbol):
 
 
 def main():
-    records = json.loads((HERE / "records.json").read_text()) if (HERE / "records.json").exists() else {}
+    records = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_213_2104) if (HERE / "records.json").exists() else {}
     t = target()
     want = [[r[0], f"{r[2]:#x}" if r[2] else r[1]] for r in t if r[1].startswith("callq")]
     if "--static" in sys.argv:
