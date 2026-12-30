@@ -8,7 +8,7 @@ from elftools.elf.elffile import ELFFile
 if not __debug__:
     raise RuntimeError("assertions required")
 base = Path(__file__).resolve().parents[1]
-record, = json.loads((base/'records.json').read_text())['records']
+record, = json.loads((base/'records.json').read_text(encoding="utf-8"))['records']
 node = Path('artifacts/node/115/hl-node')
 digest = sha256(node.read_bytes()).hexdigest()
 assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
