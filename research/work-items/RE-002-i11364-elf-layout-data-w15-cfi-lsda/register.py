@@ -192,7 +192,7 @@ def lsda_tables(node, rows):
 def w14_rows():
     """w14's committed LSDA FDEs (their pointer is open)."""
     out = []
-    for line in (W14_DIR / 'records.tsv').read_text().splitlines()[1:]:
+    for line in (W14_DIR / 'records.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         f = line.split('\t')
         if f[4] == '1':
             out.append(int(f[0], 16))
@@ -306,7 +306,7 @@ def do_import():
         lines.append('\t'.join([f'{r["start"]:x}', r['kind'], f'{r["fde"]:x}', str(len(r['rec'])),
                                 str(int(r['lsda'])), '' if r['table'] is None else f'{r["table"]:x}',
                                 '' if r['slot'] is None else str(r['slot']), f'{comp}/{dep or "-"}', r['text']]))
-    (HERE / RECORDS).write_text('\n'.join(lines) + '\n')
+    (HERE / RECORDS).write_text('\n'.join(lines) + '\n', encoding="utf-8")
     (HERE / FDE_BIN).write_bytes(fde_blob)
     (HERE / HDR_BIN).write_bytes(hdr_blob)
     (ROOT / SHARD_FDE).write_bytes(dump({'schema_version': 1, 'windows': [], 'data_windows': fde_w}))
@@ -326,12 +326,12 @@ def do_import():
     (HERE / SUMMARY).write_bytes(dump(summary))
     pins = {f'{PACKET}/{n}': sha((HERE / n).read_bytes()) for n in (RECORDS, FDE_BIN, HDR_BIN)}
     path = ROOT / 'research/data-windows.json'
-    index = json.loads(path.read_text())
+    index = json.loads(path.read_text(encoding="utf-8"))
     for shard in OWN:
         if shard not in index['shards']:
             index['shards'].append(shard)
     index['evidence_sha256'].update(pins)
-    path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + '\n', encoding="utf-8")
     for p in OWN + tuple(f'{PACKET}/{n}' for n in (RECORDS, FDE_BIN, HDR_BIN, SUMMARY)):
         print(sha(read(p)), p)
     print(json.dumps({k: v for k, v in summary.items() if k != 'owners'}, indent=1))
@@ -339,7 +339,7 @@ def do_import():
 
 def committed():
     rows = []
-    for line in (HERE / RECORDS).read_text().splitlines()[1:]:
+    for line in (HERE / RECORDS).read_text(encoding="utf-8").splitlines()[1:]:
         s, kind, fde, n, lsda, table, slot, own, text = line.split('\t')
         rows.append({'start': int(s, 16), 'kind': kind, 'fde': int(fde, 16), 'n': int(n), 'lsda': lsda == '1',
                      'table': int(table, 16) if table else None, 'slot': int(slot) if slot else None})
