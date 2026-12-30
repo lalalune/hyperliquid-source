@@ -133,7 +133,7 @@ def verify(rustc,output,*,live_195=False):
               '89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31'}
     if rustc.is_relative_to(native.ROOT/'artifacts') or hashlib.sha256(rustc.read_bytes()).hexdigest() in captured:
         raise ValueError('Captured artifact cannot be a compiler')
-    version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True).stdout
+    version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True, stdin=subprocess.DEVNULL).stdout
     release = '1.95.0' if live_195 else '1.94.1'
     if not version.startswith(f'rustc {release} '):raise ValueError(f'Direct Rust {release} required')
     inputs, scalar = measured_inputs()
@@ -148,7 +148,7 @@ def verify(rustc,output,*,live_195=False):
             (folder/'array_prefix.rs').write_bytes(inputs['src/array_prefix.rs'])
         path.write_bytes(text.encode('utf8') + (ARRAY_EXPORT if full else b''))
         obj=folder/'nonce-ring.o'
-        subprocess.run([str(rustc),*flags,str(path),'-o',str(obj)],check=True,capture_output=True)
+        subprocess.run([str(rustc),*flags,str(path),'-o',str(obj)],check=True,capture_output=True, stdin=subprocess.DEVNULL)
         return obj
     first=build('first',source);second=build('independent',source)
     if first.read_bytes()!=second.read_bytes():raise ValueError('Repeated own objects differ')
