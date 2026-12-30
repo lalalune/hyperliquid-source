@@ -113,11 +113,11 @@ def generic_name(dem):
 
 def registered_intervals(extra):
     rows = []
-    reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    reg = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     rows += [(w['start'], w['end']) for w in reg['windows']
              if w['target'] == 'node115' and not w['id'].startswith(PREFIX)]
     for path in extra:
-        other = json.loads(Path(path).read_text())
+        other = json.loads(Path(path).read_text(encoding="utf-8"))
         rows += [(w['start'], w['end']) for w in other['windows'] if w['target'] == 'node115']
     rows.sort()
     return rows
@@ -238,7 +238,7 @@ def run(deps, extra):
     # Unique-body windows, then the external-symbol agreement gate over all of them.
     # An external must also start a registered window whose label ends in that symbol name.
     labelled = {w['start']: w.get('label', '').split()[-1] for w in
-                json.loads((ROOT / 'research/byte-windows.json').read_text())['windows']
+                json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['windows']
                 if w['target'] == 'node115' and w.get('label')}
     chosen = {}
     for va in sorted(hits):
@@ -302,14 +302,14 @@ def run(deps, extra):
 def main():
     if sys.argv[1] == '--check':
         out, blob = run(sys.argv[2], sys.argv[3:])
-        saved = json.loads((HERE / 'census.json').read_text())
+        saved = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
         if json.loads(json.dumps(out)) != saved or (HERE / 'bodies.bin').read_bytes() != blob:
             raise SystemExit('census differs from a fresh match')
         print('census reproduced')
         return
     out, blob = run(sys.argv[1], sys.argv[2:])
     (HERE / 'bodies.bin').write_bytes(blob)
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(out['summary'], indent=1))
 
 
