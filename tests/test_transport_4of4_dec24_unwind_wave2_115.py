@@ -17,6 +17,8 @@ class TransportUnwindWave2(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-transport-4of4-dec24-unwind-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'harness/async-greeting/Cargo.lock', 'harness/async-greeting/Cargo.toml', 'harness/blocking/Cargo.lock', 'harness/blocking/Cargo.toml', 'harness/blocking/src/lib.rs', 'harness/chunk-write/Cargo.lock', 'harness/chunk-write/Cargo.toml', 'harness/ip-semaphore/Cargo.lock', 'harness/ip-semaphore/Cargo.toml', 'harness/lock-drop/Cargo.lock', 'harness/lock-drop/Cargo.toml', 'harness/lock-profiles/Cargo.lock', 'harness/lock-profiles/Cargo.toml', 'harness/lz4-timing/Cargo.lock', 'harness/lz4-timing/Cargo.toml', 'harness/rate-buckets/Cargo.lock', 'harness/rate-buckets/Cargo.toml', 'harness/tcp-stream-polls/Cargo.lock', 'harness/tcp-stream-polls/Cargo.toml', 'offline.log', 'records.json', 'results.tsv', 'verify.py'])
 
     def test_lock_files_name_no_registry(self):
         locks = list(PACKET.rglob('Cargo.lock'))
