@@ -368,7 +368,7 @@ def controls(x):
                 check(x)
             except ValueError as err:
                 require(f"{key:#x}" in str(err), str(err))
-                print(f"REJECT {key:#x} {what}")
+                print(f"REJECT {key:#x} {what}", flush=True)
             else:
                 raise ValueError(f"control passed: {what}")
 
@@ -390,7 +390,7 @@ def audit(root, x, groups):
     require("0x14c2a40..0x15ed954" in (rules / "rules.md").read_text(), "base range changed")
     for path in (rules / "types.tsv", items / "RE-001-node115-function-owners/type-owners.tsv"):
         row, = [l.rstrip() for l in path.read_text().splitlines() if l.startswith("NodeIp\t")]
-        print(path.name, row.replace("\t", " "))
+        print(path.name, row.replace("\t", " "), flush=True)
     with (items / "RE-001-node115-identity-gate-scopes/missing.tsv").open() as stream:
         rows = [r for r in csv.DictReader(stream, delimiter="\t") if r["component"] == "transport"
                 and "NodeIp" in r["why"] and r["published"] != "none"]
@@ -419,7 +419,7 @@ def audit(root, x, groups):
         ref, = [r for r in records if r.get("start") == a or r.get("id") == w["id"]]
         require(symbol in ref.get("symbol", ref.get("source_symbol", ""))
                 and ref.get("sha256", ref.get("source_body_sha256")) == w["target_body_sha256"], "core reference")
-    print("core references raw-equal: 0x167ccb0 Parser::read_ipv4_addr, 0x16885f0 Ipv4Addr Display")
+    print("core references raw-equal: 0x167ccb0 Parser::read_ipv4_addr, 0x16885f0 Ipv4Addr Display", flush=True)
     counts = Counter()
     old_diff = total = 0
     for r in rows:
@@ -433,15 +433,15 @@ def audit(root, x, groups):
             diff = sum(b != c for b, c in zip(earlier, x.data(a, n)))
             require(diff == int(r["differing"]), "historical comparison")
             old_diff += diff
-    print("current allocations", sorted(counts.items()))
-    print(f"audit {total-old_diff}/{total}, {old_diff} differing. Current 31/31 raw-equal ({total}/{total})")
+    print("current allocations", sorted(counts.items()), flush=True)
+    print(f"audit {total-old_diff}/{total}, {old_diff} differing. Current 31/31 raw-equal ({total}/{total})", flush=True)
     probe = items / "RE-012-node115-cli-structopt-derive"
     r, = [r for r in json.loads((probe / "records.json").read_bytes())["records"] if r["start"] == PARSER]
     off = r["source_offset"]
     raw = (probe / "compiled.bin").read_bytes()[off:off+104]
     require(sha(raw) == r["source_body_sha256"] and
             [i for i, (u, v) in enumerate(zip(raw, x.data(PARSER, 104))) if u != v] == [32, 33, 34], "probe")
-    print("0x15b1290 StructOpt model 101/104, differing offsets [32, 33, 34]")
+    print("0x15b1290 StructOpt model 101/104, differing offsets [32, 33, 34]", flush=True)
     # A real same-length library lookalike for the formatter. Keep the mismatch.
     other = items / "RE-002-i3929-revm-serde-h2-vendor-wave4"
     r, = [r for r in json.loads((other / "census.json").read_bytes())["records"] if r["start"] == DISPLAY]
@@ -450,7 +450,7 @@ def audit(root, x, groups):
     require(sha(original) == r["source_body_sha256"] and "ObjectIdentifier" in r["source_symbol"], "lookalike")
     mismatches = [j for j, (a, b) in enumerate(zip(original, x.data(DISPLAY, size))) if a != b]
     require(size == 58 and len(mismatches) == 10, "original negative")
-    print("0x15b0bf0 const-oid 0.9.6 ObjectIdentifier Debug 48/58, differing offsets", mismatches)
+    print("0x15b0bf0 const-oid 0.9.6 ObjectIdentifier Debug 48/58, differing offsets", mismatches, flush=True)
 
 
 def main():
@@ -458,36 +458,36 @@ def main():
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3])
     root = parser.parse_args().root.resolve()
     x = Image(root)
-    print("RE-001-node115-transport-nodeip-dec27 #3911 Linux x86-64 #115", SHA)
-    print("python3 -B research/work-items/RE-001-node115-transport-nodeip-dec27/verify.py --root \"$ROOT\"")
+    print("RE-001-node115-transport-nodeip-dec27 #3911 Linux x86-64 #115", SHA, flush=True)
+    print("python3 -B research/work-items/RE-001-node115-transport-nodeip-dec27/verify.py --root \"$ROOT\"", flush=True)
     print(platform.system(), platform.machine(), "Python", platform.python_version(),
-          "Capstone", capstone.__version__, "pyelftools", elftools.__version__)
+          "Capstone", capstone.__version__, "pyelftools", elftools.__version__, flush=True)
     command(x)
     state(x)
     profiles(x)
     groups = cohort(x)
-    print("node-ip -> 0x15b1290 -> option +0x58 -> +0x118 -> +0x1e9 -> value +0x220")
-    print("error 0x64aade0+24 -> 0x564d6e0 NodeIpParseError, consumer node/src/hl_node.rs:131:9")
-    print("c_staking +0xd88 validator_to_profile +0xd0 = +0xe58. Ring stride 112, value +24, node_ip +56")
-    print("0x2ae4998 compares both IPv4 words. 0x2ae4abe selects 0x15b0bf0 for both -> 0x15b8aa0 -> 0x16885f0")
-    print("root_node_ips -> 0x5a2fb10 -> 0x50a2560, reserved_peer_ips -> 0x50a2560")
+    print("node-ip -> 0x15b1290 -> option +0x58 -> +0x118 -> +0x1e9 -> value +0x220", flush=True)
+    print("error 0x64aade0+24 -> 0x564d6e0 NodeIpParseError, consumer node/src/hl_node.rs:131:9", flush=True)
+    print("c_staking +0xd88 validator_to_profile +0xd0 = +0xe58. Ring stride 112, value +24, node_ip +56", flush=True)
+    print("0x2ae4998 compares both IPv4 words. 0x2ae4abe selects 0x15b0bf0 for both -> 0x15b8aa0 -> 0x16885f0", flush=True)
+    print("root_node_ips -> 0x5a2fb10 -> 0x50a2560, reserved_peer_ips -> 0x50a2560", flush=True)
     for name, ip, table, _, _, profile, pretty, _, row, *_ in UNITS:
-        print(f"profile {profile:#x} NodeIp@{name:#x} Ip@{ip:#x} array@{table:#x} pretty {pretty:#x}->{row:#x}")
+        print(f"profile {profile:#x} NodeIp@{name:#x} Ip@{ip:#x} array@{table:#x} pretty {pretty:#x}->{row:#x}", flush=True)
     for kind, addresses in groups.items():
-        print(kind, len(addresses), " ".join(map(hex, addresses)))
+        print(kind, len(addresses), " ".join(map(hex, addresses)), flush=True)
     for a in (PARSER, DISPLAY):
         end = x.next[x.body(a)[-1]]
         require(BASE[0] <= a < end <= BASE[1], "outside base")
-        print(f"base FDE {x.fdes[a]:#x} [{a:#x},{end:#x})", sha(x.data(a, end-a)))
+        print(f"base FDE {x.fdes[a]:#x} [{a:#x},{end:#x})", sha(x.data(a, end-a)), flush=True)
     for a, refs in ((PARSER, []), (DISPLAY, ["lea rax, @15b8aa0", "lea rdx, @43b857",
                                            "call qword ptr @64df6f0"])):
         require([x.code[p] for p in x.body(a) if "@" in x.code[p]] == refs, "base RIP operands")
     names = (b"node_ip.rs", b"nodeip.rs", b"node_ip/mod.rs", b"nodeip/mod.rs")
     require(all(name not in x.rodata for name in names), "new path lead")
-    print("File: no direct Location in either base body. No .rodata hits for", *[n.decode() for n in names])
+    print("File: no direct Location in either base body. No .rodata hits for", *[n.decode() for n in names], flush=True)
     audit(root, x, groups)
     controls(x)
-    print("PASS static witnesses. Inference T1 foundation (probable), R1=28 R2b=3. No placement or gate change.")
+    print("PASS static witnesses. Inference T1 foundation (probable), R1=28 R2b=3. No placement or gate change.", flush=True)
 
 
 if __name__ == "__main__":
