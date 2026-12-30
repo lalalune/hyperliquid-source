@@ -205,11 +205,11 @@ for s,parent,call,key,target,edge,nil in rows:
     wrong[literal+dec[literal].size-1] ^= 32
     diff=compare(wrong,data(s),fields)["non_relocation_difference_offsets"]
     check(diff==[literal+dec[literal].size-1],diff)
-    print(hex(s),hex(parent),key,hex(target))
+    print(hex(s),hex(parent),key,hex(target), flush=True)
     register(s,name,key,expected,dict(parent=parent,nil=nil,call=call,control=diff))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
