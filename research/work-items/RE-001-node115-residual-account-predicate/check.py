@@ -90,7 +90,7 @@ def check():
     t = scan['Target']()
     assert sha(t.data) == scan['SHA']
     ledger = ITEMS/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
-    line, = [s.split('\t') for s in ledger.read_text().splitlines() if s.startswith(hex(SCAN)+'\t')]
+    line, = [s.split('\t') for s in ledger.read_text(encoding="utf-8").splitlines() if s.startswith(hex(SCAN)+'\t')]
     assert not line[-1] and int(line[1], 16) == SCAN+565
     image = unwind.Image(t.data)
     with tempfile.TemporaryDirectory(dir='work') as tmp:
