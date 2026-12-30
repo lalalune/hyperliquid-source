@@ -37,7 +37,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 def bounds(src):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
-        (Path(tmp)/"bounds.rs").write_text(src + (HERE/"bounds.rs").read_text())
+        (Path(tmp)/"bounds.rs").write_text(src + (HERE/"bounds.rs").read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--edition=2024", "-O", "-Coverflow-checks=yes", "bounds.rs"],
                        cwd=tmp, check=True)
         return subprocess.check_output(["./bounds"], cwd=tmp, text=True).strip()
@@ -117,7 +117,7 @@ def main():
     caller = node.read(SITE-2, 26)
     check(CALLER < SITE < frames[CALLER]["end"] and
           caller == bytes.fromhex("31f6e887b2b8ff4839c30f825203000066b913014883f8027643"), "limit")
-    src = (HERE/"probe.rs").read_text()
+    src = (HERE/"probe.rs").read_text(encoding="utf-8")
     tests = bounds(src)
     print(tests)
     row = compare(node, frames[START], src)
