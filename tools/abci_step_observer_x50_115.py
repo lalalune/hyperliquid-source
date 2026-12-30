@@ -282,8 +282,12 @@ def writes_r15(raw):
         raise ValueError('r15-write scan requires exact bytes raw')
     """Conservative scan: any REX.B/REX.R prefixed register-direct write whose target is r15."""
     hits = []
-    for i in range(len(raw) - 2):
-        rex, op, modrm = raw[i], raw[i + 1], raw[i + 2]
+    # pop r15 is two bytes (41 5f): stopping at len-2 never
+    # examined a pop in the last two bytes of the window, so a
+    # trailing r15 restore read as no r15 write at all.
+    for i in range(len(raw) - 1):
+        rex, op = raw[i], raw[i + 1]
+        modrm = raw[i + 2] if i + 2 < len(raw) else 0
         if rex & 0xf0 != 0x40:
             continue
         # mov/movzx/xor/add/sub/lea/pop with r15 as destination
