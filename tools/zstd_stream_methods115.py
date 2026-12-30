@@ -157,6 +157,15 @@ UNCOMPRESS_FMT_OFF = 0x0C
 _lib = None
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 class ZSTD_inBuffer(ctypes.Structure):
     _fields_ = [("src", ctypes.c_void_p),
                 ("size", ctypes.c_size_t),
@@ -769,9 +778,9 @@ def _bindings_checks():
     data = _read_binary()
     census = json.load(open(
         ROOT / "research" / "work-items" / "RE-002-node115-vendor-census"
-        / "census.json"))["records"]
+        / "census.json"), object_pairs_hook=_strict_object_pairs_216_2234)["records"]
     by_start = {r["start"]: r for r in census}
-    packet_census = json.load(open(PACKET / "census.json"))
+    packet_census = json.load(open(PACKET / "census.json"), object_pairs_hook=_strict_object_pairs_216_2234)
     callers = {}
     for row in open(PACKET / "callers.tsv").read().splitlines()[1:]:
         parts = row.split("\t")
