@@ -32,6 +32,8 @@ class ConsensusErrorDisplay(unittest.TestCase):
         listed = dict(reversed(line.split('  ', 1)) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines())
         present = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(set(listed), present - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-i3911-consensus-error-display/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'build.sh', 'check.py', 'control.sh', 'decode.py', 'offline.log', 'rebuilt.bin', 'records.json', 'src/lib.rs', 'src/main.rs'])
         for path, expected in listed.items():
             self.assertEqual(sha((PACKET / path).read_bytes()), expected, path)
 
