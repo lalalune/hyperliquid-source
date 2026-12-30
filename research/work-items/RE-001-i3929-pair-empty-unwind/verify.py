@@ -141,12 +141,12 @@ check(dec[43].op_str==hex(s+76) and dec[76].disp==32,"zero capacity")
 check(dec[49].op_str=="rax, 3" and dec[53].op_str=="rsi, [rax + rax*2]","24")
 check(dec[156].op_str==nested[86].op_str=="rsi, 5","32")
 check(dec[214].op_str==nested[134].op_str==hex(step) and dec[245].op_str==hex(item),"tree")
-print(hex(s),hex(parent),hex(step),hex(item))
+print(hex(s),hex(parent),hex(step),hex(item), flush=True)
 register(s,name,"skip or continue",[free,0x392f260,free,step,item,0x63f0a50,0x64df4c0],
          dict(caller=parent,calls=[3984,11487]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
