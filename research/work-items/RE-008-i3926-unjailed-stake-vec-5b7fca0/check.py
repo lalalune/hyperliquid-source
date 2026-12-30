@@ -43,7 +43,7 @@ def frame(value):
 
 
 def source_text(mode):
-    text = (HERE / "probe.rs").read_text()
+    text = (HERE / "probe.rs").read_text(encoding="utf-8")
     if mode == "direct":
         text = text.replace("Some(pull(&mut self.it, &mut self.set)?)", "pull(&mut self.it, &mut self.set)")
     if mode == "narrow":
@@ -75,7 +75,7 @@ def compile_probe(mode="main"):
     candidates, sizes, reserves = [], {}, {}
     with TemporaryDirectory() as tmp:
         out = Path(tmp)
-        (out / "q.rs").write_text(source_text(mode))
+        (out / "q.rs").write_text(source_text(mode), encoding="utf-8")
         (out / "jem_abi.rs").write_bytes(SHIM.read_bytes())
         subprocess.run([*flags, "--crate-type=rlib", "jem_abi.rs"], cwd=tmp, check=True)
         subprocess.run([*flags, "--crate-type=cdylib", "--emit=obj", "-Clto=thin",
@@ -200,7 +200,7 @@ def main():
         require((HERE / filename).read_bytes() == data, filename)
     registry = register(placed)
     if args.capture:
-        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n")
+        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n", encoding="utf-8")
     else:
         require(json.loads(Path(SHARD).read_bytes()) == registry, "registry")
     print(SHA256)
