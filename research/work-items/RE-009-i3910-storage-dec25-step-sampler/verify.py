@@ -54,6 +54,15 @@ KNOWN = {
 }
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def location(length, line, column):
     """Contents of a panic Location in the file; the pointer is a relocation and stays zero there."""
     return struct.pack("<QQII", 0, length, line, column)
@@ -322,7 +331,7 @@ def controls(blob, records, target):
 
 
 def committed():
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     blob, pos, out = (PACKET / "bodies.bin").read_bytes(), 0, {}
     for key, _, size, *_ in SPEC:
         r = next(x for x in doc["records"] if x["key"] == key)
