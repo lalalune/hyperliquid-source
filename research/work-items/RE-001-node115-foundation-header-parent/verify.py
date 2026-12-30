@@ -31,17 +31,17 @@ def main():
         raise SystemExit("Use verify.py [--register] with assertions enabled")
     target = arc.Image(arc.prior.target_data())
     assert arc.digest(target.data) == arc.SHA
-    print("RE-001 #3906 node #115", arc.SHA, "pyelftools", arc.elftools.__version__)
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print("RE-001 #3906 node #115", arc.SHA, "pyelftools", arc.elftools.__version__, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     for caller, off in [(index.TREE, 102), (index.GUARD, 56)]:
         body = target.body(caller)
         assert body[off-1] == 0xe8 and arc.destination(body, caller, off) == PARENT
-        print("caller", hex(caller+off-1), body[off-1:off+4].hex(), hex(PARENT))
+        print("caller", hex(caller+off-1), body[off-1:off+4].hex(), hex(PARENT), flush=True)
     subprocess.run(["bash", str(HERE / "build.sh")], check=True)
     arc.OUT = Path("work/re001-header-parent")
     src, repeat, plain = map(arc.Build, ("first", "repeat", "plain"))
     sizes = [len(img.body(locate(img))) for img in (plain, src, repeat)]
-    print("Parent without/with retained timeout tree drop and repeat", sizes)
+    print("Parent without/with retained timeout tree drop and repeat", sizes, flush=True)
     assert sizes == [488, 521, 521] and locate(src) == locate(repeat)
     seen = {PARENT: locate(src)}
     a, rec = index.scan(src, target, PARENT, seen)
@@ -59,7 +59,7 @@ def main():
         fields = [addr-pc for addr in src.fields if pc <= addr < pc+len(x)]
         mask = {off+i for off in fields for i in range(4)}
         diffs = [i for i in range(len(x)) if x[i] != y[i] and i not in mask]
-        print("helper", hex(va), len(x), "fields", fields, "outside differences", len(diffs), diffs[:10])
+        print("helper", hex(va), len(x), "fields", fields, "outside differences", len(diffs), diffs[:10], flush=True)
         assert (not diffs) == (va == RING[1])
         if va == RING[1]:
             assert fields == [16, 34] and x[15] == 0xe9
@@ -83,7 +83,7 @@ def main():
     for dest in (QC, RING[1], TIMEOUT[1], ITER[1]):
         w, = [w for w in valid if w["start"] == dest]
         assert w["target_body_sha256"] == arc.digest(target.body(dest))
-        print("already registered", hex(dest), w["id"])
+        print("already registered", hex(dest), w["id"], flush=True)
     overlaps = [w for w in valid if w["start"] < row["end"] and w["end"] > PARENT]
     pins = {str(k): arc.digest(v) for k, v in files.items()}
     if "--register" in sys.argv:
@@ -94,7 +94,7 @@ def main():
     else:
         assert overlaps == [row] and all(path.read_bytes() == data for path, data in files.items())
         assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
-    print("one rust-core FDE", len(a), "raw", rec["raw_equal_bytes"], "outside", rec["unmasked_equal_bytes"])
+    print("one rust-core FDE", len(a), "raw", rec["raw_equal_bytes"], "outside", rec["unmasked_equal_bytes"], flush=True)
 
 
 if __name__ == "__main__":
