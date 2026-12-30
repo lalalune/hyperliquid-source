@@ -339,7 +339,7 @@ def run_case(m, c):
     m.add_region(NAME_AT, REGION, c["path"])
     m.add_region(PATH_AT, REGION, c["path"])
     m.add_region(NORM_AT, REGION, c["norm"])
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6], m.regs[2] = NAME_AT, len(c["path"]), 0x64767a8
     # the eq_ignore_ascii_case call is real code: trace it
