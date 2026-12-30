@@ -239,7 +239,7 @@ def main():
         path.write_text(json.dumps(result, indent=1) + "\n")
     elif json.loads(path.read_text()) != result:
         raise SystemExit("verification.json differs from the re-derived result")
-    print(json.dumps({key: value for key, value in result.items() if key != "examples"}, indent=1))
+    print(json.dumps({key: value for key, value in result.items() if key != "examples"}, indent=1), flush=True)
     if any(result["model_disagreements"].values()) or result["trim"]["disagreements"]:
         raise SystemExit("a model disagrees with the target")
 
