@@ -284,6 +284,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.zf = self.sf = self.cf = self.pf = False
+        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
         self.of = None
         self.regions = []
         self.stubs = {}
@@ -390,6 +391,7 @@ class Machine:
             res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
             cf = bool(a >> (count - 1) & 1) if count < size else bool(a >> (size - 1))
         self.flags_logic(res, size)  # ZF/SF(/PF); CF/OF overridden below
+        self.af = None  # AF undefined after SHL/SHR/SAR
         self.cf = cf
         if count == 1:
             self.of = (bool(res >> (size - 1)) != cf if kind == 4 else
@@ -399,6 +401,7 @@ class Machine:
         return res
 
     def flags_add(self, a, b, size):
+        self.af = ((a & 0xF) + (b & 0xF)) > 0xF  # carry out of bit 3
         res = a + b
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -409,6 +412,7 @@ class Machine:
         return res
 
     def flags_adc(self, a, b, size):
+        self.af = ((a & 0xF) + (b & 0xF) + (1 if self.cf else 0)) > 0xF
         res = a + b + (1 if self.cf else 0)
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -420,6 +424,7 @@ class Machine:
 
     def flags_sbb(self, a, b, size):
         cin = 1 if self.cf else 0
+        self.af = (a & 0xF) < (b & 0xF) + cin  # borrow into bit 4
         self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
         hb = size - 1
@@ -429,6 +434,7 @@ class Machine:
         return res
 
     def flags_sub(self, a, b, size):
+        self.af = (a & 0xF) < (b & 0xF)
         self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
         hb = size - 1
