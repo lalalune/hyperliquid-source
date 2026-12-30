@@ -24,6 +24,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-rmp-signable-chain-top'
@@ -605,7 +624,7 @@ def generate(binary, output):
     (output / 'frames.txt').write_text('\n'.join(frames) + '\n')
     for role in OWNERS:
         (output / f'{role}.objdump.txt').write_text(
-            exports[role].replace(str(binary), '<authenticated-node115>'))
+            _replace_strict(exports[role], str(binary), '<authenticated-node115>'))
     (output / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     return result
 
