@@ -87,8 +87,8 @@ def build(output):
     if output.exists():
         raise ValueError('Use a new output directory')
     output.mkdir(parents=True)
-    rustc = subprocess.check_output(['rustup', 'which', '--toolchain', '1.95.0', 'rustc'], text=True).strip()
-    version = subprocess.check_output([rustc, '-vV'], text=True)
+    rustc = subprocess.check_output(['rustup', 'which', '--toolchain', '1.95.0', 'rustc'], text=True, stdin=subprocess.DEVNULL).strip()
+    version = subprocess.check_output([rustc, '-vV'], text=True, stdin=subprocess.DEVNULL)
     inputs = gzip.decompress((PACKET / 'inputs.tsv.gz').read_bytes())
     expected = gzip.decompress((PACKET / 'expected.tsv.gz').read_bytes())
     (output / 'inputs.tsv').write_bytes(inputs)
@@ -97,11 +97,11 @@ def build(output):
         lib, client = output / f'lib-o{opt}.rlib', output / f'client-o{opt}'
         subprocess.run([rustc, '--edition=2021', '--crate-name', 'node115_u128_binary64',
                         '--crate-type', 'rlib', '-C', f'opt-level={opt}', '-D', 'warnings',
-                        str(SOURCE / 'lib.rs'), '-o', str(lib)], check=True)
+                        str(SOURCE / 'lib.rs'), '-o', str(lib)], check=True, stdin=subprocess.DEVNULL)
         subprocess.run([rustc, '--edition=2021', '-C', f'opt-level={opt}', '-D', 'warnings',
                         str(SOURCE / 'input_only_driver.rs'), '--extern', f'node115_u128_binary64={lib}',
-                        '-o', str(client)], check=True)
-        result = subprocess.run([str(client), str(output / 'inputs.tsv')], capture_output=True, check=True)
+                        '-o', str(client)], check=True, stdin=subprocess.DEVNULL)
+        result = subprocess.run([str(client), str(output / 'inputs.tsv')], capture_output=True, check=True, stdin=subprocess.DEVNULL)
         (output / f'actual-o{opt}.tsv').write_bytes(result.stdout)
         if result.stdout != expected:
             raise ValueError('Compiled Rust differs from the frozen oracle')
@@ -117,11 +117,11 @@ def build(output):
         lib, client = output / f'lib-{name}.rlib', output / f'{name}-client'
         subprocess.run([rustc, '--edition=2021', '--crate-name', 'node115_u128_binary64',
                         '--crate-type', 'rlib', '-C', 'opt-level=3', '-D', 'warnings',
-                        str(mutant), '-o', str(lib)], check=True)
+                        str(mutant), '-o', str(lib)], check=True, stdin=subprocess.DEVNULL)
         subprocess.run([rustc, '--edition=2021', '-C', 'opt-level=3', '-D', 'warnings',
                         str(SOURCE / 'input_only_driver.rs'), '--extern', f'node115_u128_binary64={lib}',
-                        '-o', str(client)], check=True)
-        result = subprocess.run([str(client), str(output / 'inputs.tsv')], capture_output=True, check=True)
+                        '-o', str(client)], check=True, stdin=subprocess.DEVNULL)
+        result = subprocess.run([str(client), str(output / 'inputs.tsv')], capture_output=True, check=True, stdin=subprocess.DEVNULL)
         mismatches = sum(a != b for a, b in zip(result.stdout.splitlines(), expected.splitlines()))
         if len(result.stdout.splitlines()) != len(expected.splitlines()) or not mismatches:
             raise ValueError('Compiled source corruption escaped')
