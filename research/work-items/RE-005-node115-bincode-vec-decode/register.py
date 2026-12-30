@@ -20,9 +20,9 @@ def sha(path):
 
 
 def main():
-    records = json.loads(Path(PACKET, 'records.json').read_text())['records']
+    records = json.loads(Path(PACKET, 'records.json').read_text(encoding="utf-8"))['records']
     registry_path = Path('research/byte-windows.json')
-    registry = json.loads(registry_path.read_text())
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
     for name in ('records.json', 'rebuilt.hex'):
         registry['evidence_sha256'][f'{PACKET}/{name}'] = sha(f'{PACKET}/{name}')
     ids = {r['id'] for r in records}
@@ -48,14 +48,14 @@ def main():
                             if rec['relocations'] else None)})
         added += 1
     registry['windows'] = kept
-    registry_path.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False) + '\n')
+    registry_path.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
 
     components_path = Path('research/components.json')
-    components = json.loads(components_path.read_text())
+    components = json.loads(components_path.read_text(encoding="utf-8"))
     owner = next(c for c in components['components'] if c['id'] == COMPONENT)
     if CRATE not in owner['implementation_paths']:
         owner['implementation_paths'].append(CRATE)
-    components_path.write_text(json.dumps(components, indent=2, ensure_ascii=False) + '\n')
+    components_path.write_text(json.dumps(components, indent=2, ensure_ascii=False) + '\n', encoding="utf-8")
     print(f'registered {added} windows, skipped {skipped}')
 
 
