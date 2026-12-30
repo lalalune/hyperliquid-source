@@ -135,6 +135,8 @@ class BytePatches(Fixture):
 
 class Evidence(unittest.TestCase):
     def test_manifest_lists_every_file(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-state-export-nil-struct-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.tsv', 'cases-sample.tsv', 'controls.tsv', 'coverage.tsv', 'equivalents.tsv', 'measure.json', 'summary.json'])
         names = sorted(p.name for p in WORK.iterdir() if p.name != "MANIFEST.sha256")
         rows = [line.split("  ") for line in (WORK / "MANIFEST.sha256").read_text().splitlines()]
         self.assertEqual(sorted(r[1] for r in rows), names)
