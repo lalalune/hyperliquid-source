@@ -475,9 +475,9 @@ def verify():
     for key, want in published.items():
         if checks[key] != want:
             raise ValueError("published anchor mismatch: %s = %s" % (key, checks[key]))
-    print("%d cases agree (%d mismatches)" % (len(cases), mismatches))
+    print("%d cases agree (%d mismatches)" % (len(cases), mismatches), flush=True)
     for key, value in checks.items():
-        print("  %s = (0x%016x, 0x%016x)" % (key, value[0], value[1]))
+        print("  %s = (0x%016x, 0x%016x)" % (key, value[0], value[1]), flush=True)
     return mismatches
 
 
@@ -525,7 +525,7 @@ def main():
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "result.json").write_text(json.dumps(result, indent=1) + "\n")
         print("wrote %s (%d cases, %d mismatches)"
-              % (args.out / "result.json", len(cases), mismatches))
+              % (args.out / "result.json", len(cases), mismatches), flush=True)
         raise SystemExit(1 if mismatches else 0)
     parser.print_help()
     raise SystemExit(2)
