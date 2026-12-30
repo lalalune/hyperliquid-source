@@ -137,9 +137,9 @@ def verify(im,directory):
                          source_offset=len(raw),comparison=result,relocations=masks,bindings=edges,
                          controls=controls,unwind=unwind))
         raw.extend(body)
-    print(summarize([r['comparison'] for r in rows]))
-    print('8 caller edges, 28 redirects and 23 mutations checked.')
-    print(sum(len(r['unwind']['table'])//2 for r in rows if r['unwind']),'unwind bytes.')
+    print(summarize([r['comparison'] for r in rows]), flush=True)
+    print('8 caller edges, 28 redirects and 23 mutations checked.', flush=True)
+    print(sum(len(r['unwind']['table'])//2 for r in rows if r['unwind']),'unwind bytes.', flush=True)
     return dict(target_sha256=SHA256,records=rows,callers=callers),raw
 
 
