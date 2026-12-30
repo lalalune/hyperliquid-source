@@ -51,7 +51,7 @@ def bindings(image):
     check(image.exact_fde(0x285C7E0)[1] == 0x285D19B, "caller")
     caller, = x.decode_range(image, 0x285CBB8, 0x285CBBE)
     check(caller.op == "calli" and caller.a[4] == 0x64E6A48, "caller slot")
-    print("0x285cbb8 -> [0x64e6a48] -> 0x366a620")
+    print("0x285cbb8 -> [0x64e6a48] -> 0x366a620", flush=True)
     rows = x.decode_range(image, START, END)
     calls = {r.va: r.target if r.op == "call" else r.a[4]
              for r in rows if r.op in ("call", "calli")}
@@ -103,7 +103,7 @@ def bindings(image):
                     pads[site] = START + pad
     check(pads == PADS, pads)
     for site, dest in calls.items():
-        print(f"{site:#x} -> {dest:#x} resolves {slots.get(dest, dest):#x} pad {pads.get(site, 0):#x}")
+        print(f"{site:#x} -> {dest:#x} resolves {slots.get(dest, dest):#x} pad {pads.get(site, 0):#x}", flush=True)
     return {r.va for r in rows}
 
 
@@ -273,7 +273,7 @@ class Create(derive.DeriveAddressRig):
                 check(m.read(TRACKER+88, 8) == 1 and
                       m.bytes_at(REVERSE+8, 40) == self.child + self.owner, "reverse rollback")
             print(f"unwind {inject:#x} -> {PADS[inject]:#x}", self.events,
-                  "release sizes", [size for _, size in self.drops])
+                  "release sizes", [size for _, size in self.drops], flush=True)
             return
         if failure:
             check(m.bytes_at(OUT, 112) == failure, "residual copy")
@@ -312,18 +312,18 @@ def traces(image):
                                          (10**12, 1, "test"), (9999999, 0, ""), (10**12, 2, "")]:
             tag = rig.case(row, volume, label, True, collision)
             lines.append(f"{idx}\t1\t{volume}\t{collision}\t{label}\t{tag:x}")
-    print("normal returns reached", len(rig.seen & body), "of", len(body), "creation PCs")
+    print("normal returns reached", len(rig.seen & body), "of", len(body), "creation PCs", flush=True)
     for label in ("", "test"):
         check(rig.case(rows[1], 10**7, label, True, False, failure=bytes(range(112))) == 256,
               "synthetic residual")
-    print("two synthetic 112-byte derivation errors propagated in full")
+    print("two synthetic 112-byte derivation errors propagated in full", flush=True)
     for site in PADS:
         rig.case(rows[3], 10**7, "alpha", True, False, site)
     rig.case(rows[3], 10**7, "", True, False, 0x366A988)
     print("normal cases", len(lines), "covered", len(body & rig.seen), "of", len(body),
-          "creation instructions. Unseen", [hex(pc) for pc in sorted(body-rig.seen)])
+          "creation instructions. Unseen", [hex(pc) for pc in sorted(body-rig.seen)], flush=True)
     check(body-rig.seen == {0x366AC3E}, "trace drift")
-    print("outcome counts", dict(collections.Counter(line.split("\t")[-1] for line in lines)))
+    print("outcome counts", dict(collections.Counter(line.split("\t")[-1] for line in lines)), flush=True)
     return "\n".join(lines)+"\n", rows
 
 
@@ -346,7 +346,7 @@ def controls(image, row):
             Create(image, {addr: new}).case(row, 10**7, "alpha", True, False, fault)
         except ValueError as err:
             check(str(err) == message, (hex(addr), err))
-            print(f"control {addr:#x} {old:#x}->{new:#x} rejected by {message}")
+            print(f"control {addr:#x} {old:#x}->{new:#x} rejected by {message}", flush=True)
         else:
             raise ValueError("missed control " + hex(addr))
 
@@ -355,19 +355,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    print(HERE.name, SHA, sys.version.split()[0])
-    print(subprocess.check_output(["readelf", "--version"], text=True).splitlines()[0])
+    print(HERE.name, SHA, sys.version.split()[0], flush=True)
+    print(subprocess.check_output(["readelf", "--version"], text=True).splitlines()[0], flush=True)
     image = x.load_image(expected=SHA)
     table, rows = traces(image)
     controls(image, rows[3])
     if args.write:
         FIXTURE.write_text(table)
     check(FIXTURE.read_text() == table, "target vector drift")
-    print("fixture SHA-256", hashlib.sha256(table.encode()).hexdigest())
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print("fixture SHA-256", hashlib.sha256(table.encode()).hexdigest(), flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     cmd = ["cargo", "+1.95.0", "test", "--offline", "--locked", "--release",
            "--manifest-path", "src/vaults/Cargo.toml", "--test", "creation_append_115"]
-    print(" ".join(cmd), "(two fresh target directories)")
+    print(" ".join(cmd), "(two fresh target directories)", flush=True)
     for _ in range(2):
         with tempfile.TemporaryDirectory() as dest:
             subprocess.run(cmd + ["--target-dir", dest], cwd=ROOT, check=True)
