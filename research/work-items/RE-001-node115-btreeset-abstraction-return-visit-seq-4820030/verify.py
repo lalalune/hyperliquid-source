@@ -324,7 +324,7 @@ def verify(hl_node: str | None = None, rebuild: bool = False, controls: bool = F
             f"{len(rels)}/{len(EXPECTED_RELOCS)} relocs exact, "
             f"CFA+LSDA ({len(lsda)} B) exact"
             + (f", {rejected}/6 negative controls rejected (incl. 465/465 byte flips)" if controls else "")
-        )
+        , flush=True)
     return cmp_res, len(DIRECT_CALLERS), rejected
 
 
