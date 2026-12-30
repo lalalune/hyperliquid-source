@@ -253,6 +253,39 @@ class Machine(cpu.Machine):
         super().__init__(image)
         self.case, self.start, self.log = case, start, []
         self.roles = roles_for(image, start)
+        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
+    def alu(self, kind, left, right, bits):
+        # AF is defined by add/adc/sub/sbb/cmp (carry/borrow out of bit 3,
+        # including carry-in); the shared evaluator models only CF/ZF/SF/OF/PF.
+        if left is None or right is None:
+            self.af = None
+        elif kind in (0, 2, 3, 5, 7):
+            if kind in (2, 3) and self.flags[0] is None:
+                self.af = None
+            else:
+                carry = int(self.flags[0]) if kind in (2, 3) else 0
+                if kind in (0, 2):
+                    self.af = ((left & 0xF) + (right & 0xF) + carry) > 0xF
+                else:
+                    self.af = (left & 0xF) < (right & 0xF) + carry
+        return super().alu(kind, left, right, bits)
+    def shift(self, kind, value, count, bits):
+        result = super().shift(kind, value, count, bits)
+        # AF is undefined after SHL/SHR/SAR/ROL/ROR/RCL/RCR (Intel SDM);
+        # a masked count of 0 leaves every flag unchanged.
+        if value is None or count is None or count & (63 if bits == 64 else 31):
+            self.af = None
+        return result
+    def _poison_shld(self, insn, key, bits):
+        # AF is undefined after SHLD/SHRD with a nonzero masked count (Intel SDM).
+        if len(key) == 2 and key[1] in (0xa4, 0xa5, 0xac, 0xad):
+            count = self.image.data[insn.off + insn.size - 1] if key[1] in (0xa4, 0xac) else self.get(cpu.RCX, 8)
+            if count is None or count & (63 if bits == 64 else 31):
+                self.af = None
+    def two_byte(self, insn, key, bits, rexr, here):
+        result = super().two_byte(insn, key, bits, rexr, here)
+        self._poison_shld(insn, key, bits)
+        return result
 
     # -- scalar/packed double multiply: mulsd (F2 0F 59) and mulpd (66 0F 59)
     def step(self):
