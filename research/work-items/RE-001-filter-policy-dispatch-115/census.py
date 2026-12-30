@@ -334,7 +334,7 @@ def main() -> None:
         "\n".join("\t".join(r) for r in vt_rows) + "\n")
 
     print(f"census OK: {len(rows) - 1} caller rows, "
-          f"{len(lit_rows) - 1} literals, {len(vt_rows) - 1} vtable rows")
+          f"{len(lit_rows) - 1} literals, {len(vt_rows) - 1} vtable rows", flush=True)
 
 
 if __name__ == "__main__":
