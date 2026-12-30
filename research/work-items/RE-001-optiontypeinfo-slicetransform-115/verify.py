@@ -126,6 +126,7 @@ def main():
 
     # 2. Manifest.
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in __import__("pathlib").Path(os.path.join(HERE, "MANIFEST.sha256")).read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'builder-6083a90.objdump.txt', 'callers.tsv', 'census.py', 'export_excerpts.py', 'find-61c9d70.objdump.txt', 'frames.txt', 'gen_records.py', 'host-61ca3d0.objdump.txt', 'init-61ccfa0.objdump.txt', 'invoker-60809e0.objdump.txt', 'manager-607d190.objdump.txt', 'records.json', 'relocations.txt', 'verify.py']
     with open(os.path.join(HERE, "MANIFEST.sha256")) as fh:
         for line in fh:
             line = line.strip()
