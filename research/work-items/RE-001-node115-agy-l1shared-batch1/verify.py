@@ -340,7 +340,7 @@ def main():
 
     if args.offline_only:
         doc = check_offline_only()
-        print(f"OFFLINE CHECK PASS: {len(doc['records'])} windows, {sum(r['size'] for r in doc['records'])} B")
+        print(f"OFFLINE CHECK PASS: {len(doc['records'])} windows, {sum(r['size'] for r in doc['records'])} B", flush=True)
         return
 
     node_bytes = TARGET.read_bytes()
@@ -365,7 +365,7 @@ def main():
     total_b = sum(r["size"] for r in r1["records"])
     raw_eq = sum(r["comparison"]["raw_equal_bytes"] for r in r1["records"])
     total_rel = sum(len(r["relocations"]) for r in r1["records"])
-    print(f"PASS: 2 deterministic builds, {len(r1['records'])} FDEs, {total_b} B total, {raw_eq}/{total_b} raw-equal, {total_rel} relocations, 0 non-relocation diffs, all unit tests & negative controls passed.")
+    print(f"PASS: 2 deterministic builds, {len(r1['records'])} FDEs, {total_b} B total, {raw_eq}/{total_b} raw-equal, {total_rel} relocations, 0 non-relocation diffs, all unit tests & negative controls passed.", flush=True)
 
 
 if __name__ == "__main__":
