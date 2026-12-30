@@ -2411,7 +2411,7 @@ def copy_differences(image):
         if len(ra) != len(rb):
             out.append((key, first, second, -1, "-", "-", "instruction count", len(ra), len(rb)))
             continue
-        for index, (x, y) in enumerate(zip(ra, rb)):
+        for index, (x, y) in enumerate(zip(ra, rb, strict=True)):
             if shape(x, sa) != shape(y, sb):
                 out.append((key, first, second, index, hex(x.va), hex(y.va), x.op, x.b if x.op in ("cmp", "add") else "-", y.b if y.op in ("cmp", "add") else "-"))
             elif x.op == "call" and x.target != y.target:
