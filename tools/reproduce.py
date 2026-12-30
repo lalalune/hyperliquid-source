@@ -185,7 +185,7 @@ def main():
         expected = root / f'research/imported/{name}.inventory.json'
         if not inventories_equal(load_inventory(path), load_inventory(expected)):
             raise ValueError(f'Inventory differs: {name}')
-        print(f'Reproduced {name} inventory.')
+        print(f'Reproduced {name} inventory.', flush=True)
 
 
 if __name__ == '__main__':
