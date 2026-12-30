@@ -66,6 +66,7 @@ def main():
         return fail("binary digest mismatch")
 
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'census.py', 'export_excerpts.py', 'frames.txt', 'function_0x606a170.txt', 'function_0x606a650.txt', 'records.json', 'relocations.txt', 'verify.py']
     for line in (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines():
         if not line.strip():
             continue
