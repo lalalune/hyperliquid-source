@@ -16,7 +16,16 @@ if sys_path not in sys.path:
 from elf_index import sections
 from fde_extents import eh_frame_records
 
-RECORDS = json.loads((PACKET / "records.json").read_text())
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
+RECORDS = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_212_2034)
 
 
 def _exact_int(value, label, maximum=(1 << 64) - 1, minimum=0):
