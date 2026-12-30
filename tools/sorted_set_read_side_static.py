@@ -741,6 +741,12 @@ def rela_census(data):
                 offset, info, addend = struct.unpack_from(
                     '<QQq', blob, cursor)
                 if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
+                    # One slot, one entry: a duplicated relocation
+                    # slot silently overwrote the first entry here,
+                    # so conflicting .rela.dyn evidence passed as
+                    # a single binding. Refuse duplicates.
+                    if offset in relas:
+                        raise ValueError('duplicate relocation slot: %#x' % offset)
                     relas[offset] = addend
     by_addend = {}
     for offset, addend in relas.items():
