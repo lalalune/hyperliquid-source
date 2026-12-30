@@ -755,7 +755,7 @@ def main(argv=()):
     # rbp == 0 branch shape: test %rbp,%rbp then jne to the recorded
     # rejoin within the preceding lines of every bin_table_init site.
     by_addr = {addr_of(ln): i for i, ln in enumerate(obj_lines)}
-    for site, rejoin in zip(EXPECTED_SITES, EXPECTED_REJOINS):
+    for site, rejoin in zip(EXPECTED_SITES, EXPECTED_REJOINS, strict=True):
         si = by_addr.get(site)
         ok = si is not None
         if ok:
