@@ -70,7 +70,14 @@ def evaluate(m,cursor,count,values):
     return [m.load(engine.BUFFER+8*i,8) for i in range(9)] if flag else [0]
 
 def own_expected(cursor,count,values):
-    if cursor==0 or cursor>engine.MASK-3 or count>engine.MASK-3:return [0]
+    # The oracle mirrors native_projection's qualified cut:
+    # a negative count/cursor slipped past the upper-bound
+    # checks and produced probe words (count+3) for a state
+    # that cannot exist, and a short or over-u8 values
+    # triple produced a short or non-byte probe row.
+    require(type(cursor)is int and type(count)is int,'cursor and count must be exact integers')
+    require(type(values)in(list,tuple) and len(values)==3 and all(type(v)is int and 0<=v<256 for v in values),'Three raw u8 values required')
+    if cursor<=0 or cursor>engine.MASK-3 or count<0 or count>engine.MASK-3:return [0]
     bits=[int.from_bytes(struct.pack('<d',value),'little') for value in values]
     return [1,cursor+3,count+3,0,0,*bits,0]
 
