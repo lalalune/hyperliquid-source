@@ -88,7 +88,16 @@ def prepare(outer, move, init):
     # bookkeeping lands; init may still fill the fields in.
     _exact_dict(new, "new inner")
     outer["inner"] = new  # 0x5f13fcf precedes the init call.
-    init(new)
+    try:
+        init(new)
+    except BaseException:
+        # A failed init must not strand the half-prepared inner
+        # as the installed one: the swap above already landed,
+        # but the old inner's release below never runs, so the
+        # outer pointed at an uninitialised inner while the old
+        # refcount still claimed it. Roll the swap back.
+        outer["inner"] = inner
+        raise
     inner["refcount"] = _signed_count(
         _signed_count(inner["refcount"]) - 1)
     if inner["refcount"] == 0:
