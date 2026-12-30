@@ -20,7 +20,7 @@ from freeze_snapshot_115 import read_va, relative_relocations, rip_target
 
 def native():
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-    evidence = json.loads((PACKET / 'native.json').read_text())
+    evidence = json.loads((PACKET / 'native.json').read_text(encoding="utf-8"))
     assert hashlib.sha256(data).hexdigest() == evidence['target_sha256'] == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
     sections, header = unwind_index(data)
     _, frames = eh_frame_records(data, sections)
@@ -112,7 +112,7 @@ def controls():
 if __name__=='__main__':
     print(platform.platform(),sys.version.split()[0])
     print(subprocess.check_output(['rustc','--version'],text=True).strip())
-    for name, digest in json.loads((PACKET/'source-hashes.json').read_text()).items():
+    for name, digest in json.loads((PACKET/'source-hashes.json').read_text(encoding="utf-8")).items():
         assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest, name
     native()
     controls()
