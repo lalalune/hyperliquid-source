@@ -159,6 +159,12 @@ def verify_cases(text: str) -> int:
         raise ValueError("wrong case columns")
     rows = 0
     for row in reader:
+        # DictReader parks extra fields under the None key and
+        # pads short rows with None: an over-wide row was
+        # certified on its first eight fields, and a short row
+        # crashed raw in int(None) instead of refusing.
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError("case row does not match the case columns")
         if row["found"] not in ("0", "1") or row["flag"] not in ("0", "1"):
             raise ValueError("non-boolean case flag")
         observed = classify(
