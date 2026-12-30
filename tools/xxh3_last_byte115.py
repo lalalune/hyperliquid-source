@@ -210,10 +210,21 @@ def rol64(value, count):
 
 
 def ror64(value, count):
+    # Same exact-qword/count contract rol64 already enforces:
+    # unchecked, count=64 aliased count=0, a bool/out-of-qword
+    # value rotated as its masked spelling, and a float
+    # crashed raw on the shift.
+    if type(value) is not int or type(count) is not int or not 0 <= value <= MASK64 or not 0 <= count <= 63:
+        raise ValueError('ror64 requires exact int value/count with 0 <= value <= 0xFFFFFFFFFFFFFFFF and 0 <= count <= 63')
     return ((value >> count) | (value << (64 - count))) & MASK64
 
 
 def bswap64(value):
+    # A bool swapped as 1 and a negative/over-qword value
+    # crashed raw with OverflowError (a float with
+    # AttributeError) instead of refusing a non-qword.
+    if type(value) is not int or not 0 <= value <= MASK64:
+        raise ValueError('bswap64 requires an exact qword value')
     return int.from_bytes(value.to_bytes(8, 'little'), 'big')
 
 
