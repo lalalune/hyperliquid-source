@@ -200,17 +200,17 @@ def main():
     tests = run([test_path, "--test-threads=1"])
     write = "--write" in sys.argv
     if write:
-        (HERE/"rust-tests.txt").write_text(tests.rstrip()+"\n")
+        (HERE/"rust-tests.txt").write_text(tests.rstrip()+"\n", encoding="utf-8")
         (HERE/"source-body.bin").write_bytes(source)
     else:
         assert (HERE/"source-body.bin").read_bytes() == source
     asm = lambda b, base: "\n".join(f"{i.address:#x} {i.bytes.hex():20} {i.mnemonic} {i.op_str}".rstrip() for i in CS.disasm(b,base))+"\n"
     if write:
-        (HERE/"target.asm").write_text(asm(target,START))
-        (HERE/"source.asm").write_text(asm(source,0))
+        (HERE/"target.asm").write_text(asm(target,START), encoding="utf-8")
+        (HERE/"source.asm").write_text(asm(source,0), encoding="utf-8")
     else:
-        assert (HERE/"target.asm").read_text() == asm(target,START)
-        assert (HERE/"source.asm").read_text() == asm(source,0)
+        assert (HERE/"target.asm").read_text(encoding="utf-8") == asm(target,START)
+        assert (HERE/"source.asm").read_text(encoding="utf-8") == asm(source,0)
     doc = dict(target_sha256=DIGEST, source_revision="ada01a7998f7d37a75afc1b06bcb7a4d156f4fbf",
                compiler=run(["rustc","+1.95.0","-vV"]).strip(), capstone=capstone.__version__, pyelftools=elftools.__version__,
                build_flags=["--edition=2024","--crate-type=bin","--crate-name=storage_key_probe",
@@ -236,9 +236,9 @@ def main():
                unresolved=["allocator implementation identity", "concat helper identity in this build",
                            "unwind/LSDA identity", "runtime prefix", "whole ELF"])
     if write:
-        (HERE/"comparison.json").write_text(json.dumps(doc,indent=2)+"\n")
+        (HERE/"comparison.json").write_text(json.dumps(doc,indent=2)+"\n", encoding="utf-8")
     else:
-        assert json.loads((HERE/"comparison.json").read_text()) == doc
+        assert json.loads((HERE/"comparison.json").read_text(encoding="utf-8")) == doc
     print(json.dumps({k:doc[k] for k in ("source_length","target_length","mapped_instruction_count","whole_body_comparison","double_build","controls")},indent=2))
 
 if __name__ == "__main__":
