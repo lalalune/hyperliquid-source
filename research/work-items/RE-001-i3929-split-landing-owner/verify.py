@@ -144,11 +144,11 @@ for s,expected,callers in rows:
     check(dec[16].operands[0].size==8 and code(expected[5])[4].operands[0].size==1,"width")
     check(dec[43].disp==496 and dec[87].disp==272 and dec[142].disp==8,"inner")
     check(dec[148].mnemonic==dec[184].mnemonic=="lock dec" and dec[213].op_str==hex(expected[5]),"landing")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
