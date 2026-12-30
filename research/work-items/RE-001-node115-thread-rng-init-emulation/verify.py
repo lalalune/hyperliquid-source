@@ -291,7 +291,7 @@ def main():
         t.need(VECTORS.read_text() == text, "%s differs from rows.tsv" % VECTORS.relative_to(ROOT))
         t.need((PACKET / "verification.json").read_text() == rendered, "verification.json drift")
     print(json.dumps({"rows": len(reference) - 1, "executed": coverage,
-                      "controls": {k: v["rows_changed"] for k, v in controls.items()}}, sort_keys=True))
+                      "controls": {k: v["rows_changed"] for k, v in controls.items()}}, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
