@@ -17,6 +17,15 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -92,7 +101,7 @@ def fixtures(data):
 
 def main():
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-    r = json.loads((HERE / 'records.json').read_text())
+    r = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_214_2134)
     require(hashlib.sha256(data).hexdigest() == r['target_sha256'], 'target digest')
     extents = {x['start']: x['end'] for x in eh_frame_records(data)[1]}
     require(extents[r['start']] == r['end'], 'FDE extent')
