@@ -10,6 +10,24 @@ import subprocess
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 ROOT = Path(__file__).resolve().parents[1]
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 PACKET = ROOT / "research/work-items/RE-005-node115-signed-scalar"
@@ -124,7 +142,7 @@ def gnu_rows(text):
 def verify(binary, packet=PACKET):
     blob = Path(binary).read_bytes()
     records = analyze(blob)
-    need(json.loads((packet / "records.json").read_text()) == records, "records differ")
+    need(_strict_json_loads((packet / "records.json").read_text()) == records, "records differ")
     _, read = image(blob)
     counts = []
     for start, size, _ in FUNCTIONS:
