@@ -129,7 +129,7 @@ def main():
         out = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % s,
              "--stop-address=%#x" % e, binary],
-            capture_output=True, text=True, check=True).stdout
+            capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL).stdout
         regen = "\n".join(out.splitlines()[2:]) + "\n"
         if regen == stored:
             ok("objdump regen %s" % ex["name"])
