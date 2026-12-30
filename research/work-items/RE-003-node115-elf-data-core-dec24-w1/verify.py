@@ -22,6 +22,7 @@ from rebuild import sha
 
 def manifest():
     listed = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'builds.tsv', 'data.bin', 'harnesses.tsv', 'links.json', 'match.py', 'offline.log', 'rebuild.py', 'records.tsv', 'register.py', 'summary.json', 'verify.py']
     for line in (HERE / 'MANIFEST.sha256').read_text().splitlines():
         digest, name = line.split('  ')
         listed[name] = digest
