@@ -213,8 +213,8 @@ def main():
                 data += body
             blob.write_bytes(data)
             doc = {'target_sha256': NODE_SHA, 'windows': rows, 'callees': callees(target, defined, rows)}
-            path.write_text(json.dumps(doc, indent=1) + '\n')
-        doc = json.loads(path.read_text())
+            path.write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
+        doc = json.loads(path.read_text(encoding="utf-8"))
         for w in doc['windows']:
             _, body, relocations = found[w['start']]
             assert sha(body) == w['source']['body_sha256'], 'rebuild differs'
@@ -222,7 +222,7 @@ def main():
         assert callees(target, defined, doc['windows']) == doc['callees'], 'callees differ'
         for name, line in doc['callees'].items():
             print(line, name[:130])
-    verify(target, json.loads(path.read_text()), blob.read_bytes())
+    verify(target, json.loads(path.read_text(encoding="utf-8")), blob.read_bytes())
 
 
 if __name__ == '__main__':
