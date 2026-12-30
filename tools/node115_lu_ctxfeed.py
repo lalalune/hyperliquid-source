@@ -59,6 +59,14 @@ Usage: python3 tools/node115_lu_ctxfeed.py
 (exit 0 = all pass)
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import hashlib
 import json
 import os
@@ -1039,7 +1047,7 @@ def _hex_bytes(raw, what="hex exhibit"):
     body = text[:-1]
     if not re.fullmatch(r"(?:[0-9a-f]{2})+", body):
         raise ValueError("%s is not exact unspaced hex" % what)
-    return bytes.fromhex(body)
+    return strict_fromhex(body)
 
 
 
@@ -1118,7 +1126,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
                 raise ValueError("instruction overlong at %s" % p_addr)
             rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
                         p_mn, p_op)
-        shown = bytes.fromhex(byte_text.replace(" ", ""))
+        shown = strict_fromhex(byte_text.replace(" ", ""))
         if addr + len(shown) > stop:
             raise ValueError("instruction range escapes the excerpt")
         if claimed[addr - start:addr - start + len(shown)] != shown:
@@ -1267,7 +1275,7 @@ def check_key_bytes(data=None):
         data = _read_file(BIN, "binary")
     data = _data(data, "ELF image")
     for va, hx in KEY_BYTES:
-        want = bytes.fromhex(hx)
+        want = strict_fromhex(hx)
         got = _read_va_from(data, va, len(want))
         _require(got == want,
                  "key bytes at %#x: %s != %s" % (va, got.hex(), hx))
@@ -1354,7 +1362,7 @@ def _parse_outgoing(lines, claimed=None):
                     prev_addr is not None and addr <= prev_addr):
                 raise ValueError("objdump (bad) line is not exact: %r"
                                  % (line,))
-            shown = bytes.fromhex(bad.group(2).replace(" ", ""))
+            shown = strict_fromhex(bad.group(2).replace(" ", ""))
             if claimed is not None and claimed[
                     addr - FDE_START:
                     addr - FDE_START + len(shown)] != shown:
@@ -1375,8 +1383,7 @@ def _parse_outgoing(lines, claimed=None):
             cont_addr = int(cont.group(1), 16)
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
-            cont_bytes = bytes.fromhex(
-                line.split("\t")[1].strip().replace(" ", ""))
+            cont_bytes = strict_fromhex(line.split("\t")[1].strip().replace(" ", ""))
             if cont_addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             if claimed is not None and claimed[
@@ -1398,7 +1405,7 @@ def _parse_outgoing(lines, claimed=None):
         if prev_addr is not None and addr <= prev_addr:
             raise ValueError("objdump addresses do not increase: %r"
                              % (line,))
-        shown = bytes.fromhex(byte_text.replace(" ", ""))
+        shown = strict_fromhex(byte_text.replace(" ", ""))
         if claimed is not None and claimed[
                 addr - FDE_START:addr - FDE_START + len(shown)] != shown:
             raise ValueError("objdump bytes != binary at %#x" % addr)
