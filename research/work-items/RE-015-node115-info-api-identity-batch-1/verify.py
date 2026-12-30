@@ -32,6 +32,15 @@ DEALLOC, ABORT, UNWIND = 0x64DF4A0, 0x64DF4C0, 0x63F0A50
 DEQUE, MAP, ROWS = 0x24FBEB0, 0x247CC70, 0x2776B70
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def destinations(wide, narrow, collect):
     """Linked destination of every relocation, in field order."""
     return [0x2785D10, wide, collect, 0x2DAFF70, 0x642CD30, 0x26A4290, 0x2774990, narrow,
@@ -190,7 +199,7 @@ def main():
         doc, bodies = generate(node, args.target_dir)
         (HERE / "bodies.bin").write_bytes(bodies)
         (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
     bodies = (HERE / "bodies.bin").read_bytes()
     check(doc, bodies, node)
     if args.rebuild:
