@@ -689,7 +689,7 @@ def build_argv(cpu, argc, args, null_at=None):
 def build_environ(cpu, strings, offsets, lock):
     addr = ENV_BASE
     ptrs = []
-    for s, off in zip(strings, offsets):
+    for s, off in zip(strings, offsets, strict=True):
         addr = ((addr + 64) & ~7) + off
         cpu.mem.write(addr, s + b'\0')
         ptrs.append(addr)
@@ -1148,7 +1148,7 @@ def generate(binary, out_dir, env_count=6600, argv_count=2400):
     cases = mutant_battery()
     base = normalise_battery(run_battery(image, cases))
     battery_expect = normalise_battery(expected_battery(cases))
-    base_ok = sum(1 for a, b in zip(base, battery_expect) if a == b)
+    base_ok = sum(1 for a, b in zip(base, battery_expect, strict=True) if a == b)
     stats['battery_cases'] = len(cases)
     stats['battery_unmutated_agree'] = base_ok
     negatives = []
