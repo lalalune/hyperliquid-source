@@ -12,6 +12,61 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+import os
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-weighted-comparison'
@@ -155,7 +210,7 @@ def generate(binary,output):
         raise ValueError('expected pinned node115')
     report=analyze(data);output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
-        snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
+        snapshot=Path(directory)/'node115.elf';_atomic_write_bytes(snapshot, data)
         frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
         for role,(a,b,_,count) in OWNERS.items():
             rows=[l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
@@ -168,14 +223,14 @@ def generate(binary,output):
             if role=='comparison':required|={0x422e2f0,0x422e2f7,0x422e3b1,0x422e3b4,0x422e3cd,0x422e3d6,0x422e3da,0x422e3dd,0x422e3e5,0x422e3e8,0x422e3eb,0x422e3ee}
             if len(ins)!=count or not required<=set(ins):
                 raise ValueError('native weighted count/instruction boundary disagreement')
-            (output/f'{role}.objdump.txt').write_bytes(asm.replace(str(snapshot),'<authenticated-node115>').encode('utf-8'))
+            _atomic_write_bytes(output/f'{role}.objdump.txt', asm.replace(str(snapshot),'<authenticated-node115>').encode('utf-8'))
         raw=subprocess.check_output(['readelf','-rW',str(snapshot)],text=True)
         selected=[l for l in raw.splitlines() if l.startswith(('0000000006475bd8 ','00000000064dfb50 '))]
         if len(selected)!=2 or 'memcmp@GLIBC_2.2.5' not in '\n'.join(selected):
             raise ValueError('native weighted source/import relocation disagreement')
-        (output/'selected-relocations.txt').write_bytes(('\n'.join(selected)+'\n').encode('utf-8'))
-    (output/'frames.txt').write_bytes(('\n'.join(lines)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode('utf-8'))
+        _atomic_write_bytes(output/'selected-relocations.txt', ('\n'.join(selected)+'\n').encode('utf-8'))
+    _atomic_write_bytes(output/'frames.txt', ('\n'.join(lines)+'\n').encode('utf-8'))
+    _atomic_write_bytes(output/'records.json', (json.dumps(report,indent=2)+'\n').encode('utf-8'))
     return report
 
 
