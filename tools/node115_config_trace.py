@@ -1114,7 +1114,7 @@ def main():
     image = Image(blob)
     record = collect(image)
     write_outputs(record, args.out)
-    print(json.dumps(record['metrics'], sort_keys=True))
+    print(json.dumps(record['metrics'], sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
