@@ -173,6 +173,12 @@ class Case:
                  "effect", "rewrite", "counter", "fill", "rekey", "set_shape")
 
     def __init__(self, **fields):
+        # An unknown (e.g. mistyped) field was silently
+        # dropped and the intended slot kept its default,
+        # so the case modelled different inputs than written.
+        unknown = sorted(set(fields) - set(self.__slots__))
+        if unknown:
+            raise ValueError(f'unknown Case field(s): {unknown}')
         for slot in self.__slots__:
             setattr(self, slot, fields.get(slot))
         self.chunks = self.chunks or []
