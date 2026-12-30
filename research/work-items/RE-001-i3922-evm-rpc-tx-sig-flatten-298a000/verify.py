@@ -473,7 +473,7 @@ def generate() -> None:
         f"raw={res['raw_equal_bytes']}/{res['bytes']}, "
         f"non_reloc={res['equal_non_relocation_bytes']}/{res['non_relocation_bytes']}, "
         f"relocation_qualified={res['relocation_qualified']}"
-    )
+    , flush=True)
 
 
 def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
@@ -598,11 +598,11 @@ def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
             f"relocation_qualified={res['relocation_qualified']}, "
             f"11/11 external witnesses [5 .rodata keys + 6 direct E8 calls], "
             f"{len(direct_e8)} direct caller 0x{CALLER_SITE:x} in FDE {CALLER_FDE_IDX})"
-        )
+        , flush=True)
         if controls:
-            print(f"OK: {len(rejected)}/7 single-byte tamper controls rejected:")
+            print(f"OK: {len(rejected)}/7 single-byte tamper controls rejected:", flush=True)
             for name, msg in rejected:
-                print(f"  - {name}: {msg}")
+                print(f"  - {name}: {msg}", flush=True)
     return res, len(direct_e8), len(rejected)
 
 
