@@ -124,7 +124,7 @@ def collect_peer_intervals():
         for rec_file in sorted((ROOT / "research/work-items").glob(pat)):
             if rec_file.parent == HERE:
                 continue
-            d = json.loads(rec_file.read_text())
+            d = json.loads(rec_file.read_text(encoding="utf-8"))
             rows = d if isinstance(d, list) else d.get('windows', d.get('records', []))
             if not isinstance(rows, list):
                 continue
@@ -148,7 +148,7 @@ def collect_peer_intervals():
 
 def generate(deps: Path, lock: Path, meta_path: Path):
     object_functions = _load_object_functions()
-    meta = json.loads(meta_path.read_text())
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
     enum_meta = {row['idx']: row for row in meta['enums']}
     struct_meta = {row['idx']: row for row in meta['structs']}
 
@@ -165,7 +165,7 @@ def generate(deps: Path, lock: Path, meta_path: Path):
             off = text['offset'] + f['start'] - text['address']
             by_len.setdefault(n, []).append((f['start'], data[off:off + n]))
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     taken = [
         (w['start'], w['end'])
         for w in registry['windows']
@@ -306,12 +306,12 @@ def generate(deps: Path, lock: Path, meta_path: Path):
         },
         'records': records,
     }
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(out['summary'], indent=1))
 
 
 def verify():
-    census = json.loads((HERE / 'census.json').read_text())
+    census = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     data = (ROOT / TARGET).read_bytes()
     if sha(data) != census['target']['sha256']:
@@ -323,7 +323,7 @@ def verify():
     _, fdes, _ = fde_extents(data)
     fde_map = {(f['start'], f['end']) for f in fdes if f['section'] == '.text'}
     valid_comps = {
-        c['id'] for c in json.loads((ROOT / 'research/components.json').read_text())['components']
+        c['id'] for c in json.loads((ROOT / 'research/components.json').read_text(encoding="utf-8"))['components']
     }
 
     seen = []
