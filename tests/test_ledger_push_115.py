@@ -245,6 +245,8 @@ class NegativeTests(Setup):
 
 class EvidenceFiles(unittest.TestCase):
     def test_measure_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/fees-ledger-push-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'controls.tsv', 'evidence.json', 'instructions.tsv', 'measure.json', 'vectors.tsv'])
         if not WORK.exists():
             self.fail('work item folder missing')
         m = json.loads((WORK / 'measure.json').read_text())
