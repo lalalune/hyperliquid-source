@@ -42,6 +42,8 @@ class AlloyTrieCensus115Tests(unittest.TestCase):
         self.assertEqual(_sha(self.target), TARGET_SHA256)
         self.assertEqual(self.doc["target_sha256"], TARGET_SHA256)
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-alloy-trie-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bdiff.py', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'licenses.json', 'offline.log'])
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 10)
         for digest, rel in entries:
