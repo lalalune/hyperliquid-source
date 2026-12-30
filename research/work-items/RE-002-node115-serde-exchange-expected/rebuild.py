@@ -88,8 +88,8 @@ def replay(root, prior, build):
     from fde_extents import fde_extents
     items = root / "research/work-items"
     api = runpy.run_path(str(items/"RE-001-node115-lock-name/rebuild.py"))
-    seeds = json.loads((items/SEEDS/"records.json").read_text())
-    previous = json.loads((items/VISITOR/"records.json").read_text())
+    seeds = json.loads((items/SEEDS/"records.json").read_text(encoding="utf-8"))
+    previous = json.loads((items/VISITOR/"records.json").read_text(encoding="utf-8"))
     image = (root/"artifacts/node/115/hl-node").read_bytes()
     check(digest(image) == previous["target"] == seeds["target_sha256"] == DIGEST, "target")
     frames = {r["start"]: r["end"] for r in fde_extents(image)[1] if r["section"] == ".text"}
