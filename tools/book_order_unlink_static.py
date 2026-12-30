@@ -27,6 +27,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -266,7 +285,7 @@ def relative_relocations(data):
         if section['name'] == '.rela.dyn':
             blob = data[section['offset']:section['offset'] + section['size']]
             for cursor in range(0, len(blob), 24):
-                offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+                offset, info, addend = _unpack_from_strict('<QQq', blob, cursor)
                 if info & 0xFFFFFFFF == 8:
                     result[offset] = addend
     return result
@@ -302,7 +321,7 @@ def location(data, section_list, relas, record_va):
 
 
 def resolve(body, base, offset, length):
-    disp = struct.unpack_from('<i', body, offset + length - 4)[0]
+    disp = _unpack_from_strict('<i', body, offset + length - 4)[0]
     return base + offset + length + disp
 
 
@@ -340,15 +359,15 @@ def check_owner(body, base, spec):
     for offset, length, kind in DIFF_SITES:
         target = resolve(body, base, offset, length)
         if kind == 'frame':
-            imm = struct.unpack_from('<I', body, offset + 3)[0]
+            imm = _unpack_from_strict('<I', body, offset + 3)[0]
             require(imm == spec['frame_bytes'],
                     f'Frame immediate changed at {hx(base + offset)}')
         elif kind == 'stack':
-            disp = struct.unpack_from('<I', body, offset + 4)[0]
+            disp = _unpack_from_strict('<I', body, offset + 4)[0]
             require(disp == spec['stack_argument_displacement'],
                     f'Stack argument displacement changed at {hx(base + offset)}')
         elif kind == 'event':
-            imm = struct.unpack_from('<I', body, offset + length - 4)[0]
+            imm = _unpack_from_strict('<I', body, offset + length - 4)[0]
             require(imm == spec['event_element_bytes'],
                     f'Event size changed at {hx(base + offset)}')
         elif kind == 'grow':
@@ -397,7 +416,7 @@ def analyze(data):
     while cursor != -1:
         site = text['address'] + cursor
         if cursor + 5 <= len(text_body):
-            target = site + 5 + struct.unpack_from('<i', text_body, cursor + 1)[0]
+            target = site + 5 + _unpack_from_strict('<i', text_body, cursor + 1)[0]
             if target in census:
                 census[target].append(site)
         cursor = text_body.find(b'\xe8', cursor + 1)
