@@ -785,12 +785,12 @@ def main(argv=None):
     if args.historical is not None:
         check_historical(args.historical.read_bytes())
     summary = generate(data, args.out)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as error:
-        print('snapshot_handoff: ' + str(error), file=sys.stderr)
+        print('snapshot_handoff: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
