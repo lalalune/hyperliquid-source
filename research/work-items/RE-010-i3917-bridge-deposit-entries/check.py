@@ -392,10 +392,10 @@ def pair(directory, node, bounds):
     alt = directory/'keys'
     shutil.copytree(directory/'probe', alt/'probe')
     base = alt/'probe/base/src/lib.rs'
-    code = base.read_text()
+    code = base.read_text(encoding="utf-8")
     hint = '    #[inline]\n    fn next('
     require(code.count(hint) == 1, 'Iter::next hint')
-    base.write_text(code.replace(hint, '    fn next('))
+    base.write_text(code.replace(hint, '    fn next('), encoding="utf-8")
     subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--offline', '--locked', '-j4',
                     '--manifest-path', str(alt/'probe/Cargo.toml'),
                     '--target-dir', str(alt/'target'), '--', '-C', 'link-arg=-Wl,--emit-relocs'],
@@ -422,10 +422,10 @@ def pair(directory, node, bounds):
     # package library so the ThinLTO link can retain GOT calls to stable sort.
     src = directory/'probe/src'
     main = src/'main.rs'
-    code = main.read_text().split('#[cfg(test)]')[0]
+    code = main.read_text(encoding="utf-8").split('#[cfg(test)]')[0]
     require(code.count('fn main()') == 1, 'probe entry point')
-    (src/'lib.rs').write_text(code.replace('fn main()', 'pub fn keep()'))
-    main.write_text('fn main() { signature_pair_probe::keep(); }\n')
+    (src/'lib.rs').write_text(code.replace('fn main()', 'pub fn keep()'), encoding="utf-8")
+    main.write_text('fn main() { signature_pair_probe::keep(); }\n', encoding="utf-8")
     subprocess.run(['cargo', '+1.95.0', 'rustc', '--bin', 'signature_pair_probe', '--release',
                     '--offline', '--locked', '-j4', '--manifest-path', str(directory/'probe/Cargo.toml'),
                     '--target-dir', str(directory/'target'), '--', '-C', 'link-arg=-Wl,--emit-relocs'],
