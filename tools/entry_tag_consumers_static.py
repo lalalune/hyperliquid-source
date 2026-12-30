@@ -60,6 +60,27 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -480,14 +501,14 @@ def direct_call_census(data, targets):
             continue
         base, raw = s['address'], data[s['offset']:s['offset'] + s['size']]
         for opcode in (b'\xe8', b'\xe9'):
-            i = raw.find(opcode)
+            i = _search_strict(raw, 'find', opcode)
             while i != -1:
                 if i + 5 <= len(raw):
                     rel = struct.unpack_from('<i', raw, i + 1)[0]
                     tgt = base + i + 5 + rel
                     if tgt in out:
                         out[tgt].append(base + i)
-                i = raw.find(opcode, i + 1)
+                i = _search_strict(raw, 'find', opcode, i + 1)
     return {hex(t): [hex(x) for x in sorted(v)] for t, v in out.items()}
 
 
@@ -516,10 +537,10 @@ def dest_slot_census(data):
     c = OWNERS['exit_consumer']
     _, raw = read(data, c[0], c[1] - c[0])
     hits = []
-    i = raw.find(DEST_SLOT_PATTERN)
+    i = _search_strict(raw, 'find', DEST_SLOT_PATTERN)
     while i != -1:
         hits.append(c[0] + i - 3)
-        i = raw.find(DEST_SLOT_PATTERN, i + 1)
+        i = _search_strict(raw, 'find', DEST_SLOT_PATTERN, i + 1)
     if hits != [0x15a3ba1, 0x15a5940]:
         raise ValueError('consumer [rsp+0x278] census changed')
     return {'access_sites': [hex(h) for h in hits],
