@@ -297,6 +297,29 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xc4, 0xc5):  # VEX prefix: vgatherdpd-xmm-c4-92
+        if op == 0xc5:
+            v = code[p]; p += 1
+            rex = 4 if not v & 0x80 else 0
+            form["vvvv"] = (~(v >> 3)) & 15
+            form["vl"] = (v >> 2) & 1
+            form["vpp"] = v & 3
+            form["vm"] = 1
+            form["vw"] = 0
+        else:
+            v, w = code[p], code[p + 1]; p += 2
+            rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+                   | (1 if not v & 0x20 else 0))
+            form["vm"] = v & 31
+            form["vw"] = (w >> 7) & 1
+            form["vvvv"] = (~(w >> 3)) & 15
+            form["vl"] = (w >> 2) & 1
+            form["vpp"] = w & 3
+        form["rex"] = rex
+        form["vop"] = code[p]; p += 1
+        if form["vop"] not in (0x92,) or form["vm"] != 2 or form["vpp"] != 1:
+            fail(f"unsupported VEX form {form['vop']:#x} at {va:#x}")
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -917,6 +940,27 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xc4, 0xc5):  # vgatherdpd-xmm-c4-92
+            if f["vl"] != 0 or f["vw"] != 1:
+                fail(f"unsupported VEX form {f['vop']:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] != "m" or rm[2] is None or rm[1] == "rip":
+                fail(f"unsupported VSIB form at {va:#x}")
+            _, base, index, scale, disp = rm
+            idxv = self.xmm[index]
+            maskv = self.xmm[f["vvvv"]]
+            r = self.xmm[f["reg"]]
+            for i in range(2):
+                if (maskv >> (64 * i + 63)) & 1:
+                    off = (idxv >> (32 * i)) & 4294967295
+                    off = off - 4294967296 if off >> 31 else off
+                    at = ((self.regs[base] if base is not None else 0) + disp + off * scale) & M64
+                    v = self.load(at, 8)
+                    r = (r & ~(18446744073709551615 << (64 * i))) | (v << (64 * i))
+            self.xmm[f["reg"]] = r & 340282366920938463463374607431768211455
+            self.xmm[f["reg"]] = r & M128
+            self.xmm[f["vvvv"]] = 0
+            self.xmm[f["vvvv"]] = 0
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
