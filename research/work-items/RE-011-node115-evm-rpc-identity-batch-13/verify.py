@@ -52,6 +52,15 @@ LOC_EVM = (0x6452E68, b"evm_rpc/src/evm_rpc.rs", 94, 1)
 BYTES = ("cfa", "cie", "lsda")
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def encode_frame(frame: dict) -> dict:
     """JSON form of the compared unwind fields; byte fields as hex."""
     return {f: frame[f].hex() if f in BYTES and frame[f] is not None
@@ -299,7 +308,7 @@ def main() -> int:
         rows = sum(a != b for a, b in zip(frame["sites"], TARGET_FRAME["sites"], strict=True))
         print(f"CONTROL inlined extensions clone: same text, {rows} LSDA rows differ ({cause}): rejected")
 
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     bodies = (PACKET / "bodies.bin").read_bytes()
     cmp = validate(raw, secs, fdes, doc, bodies)
     ctrls = run_negative_controls(raw, secs, fdes, doc, bodies) if args.self_test else []
