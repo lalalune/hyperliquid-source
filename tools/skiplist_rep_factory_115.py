@@ -365,7 +365,7 @@ def arena_init(mem, arena, rsi, rdx, rcx, hardware_concurrency):
         mem.write_qword(shard + 0x38, 0)
     mem.write_qword(arena + 0x48, array)
     arena_subinit(mem, arena + 0x60, rsi, rdx, rcx)
-    for src, dst in zip(ARENA_STAT_PRIMARY, ARENA_STAT_SHADOW):
+    for src, dst in zip(ARENA_STAT_PRIMARY, ARENA_STAT_SHADOW, strict=True):
         mem.write_qword(arena + dst, mem.read_qword(arena + src))
     mem.write_byte(arena + ARENA_LOCK_OFF, 0)
     return arena, count, array
