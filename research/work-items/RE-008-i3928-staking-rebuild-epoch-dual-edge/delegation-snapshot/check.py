@@ -10,7 +10,7 @@ here = Path(__file__).resolve().parent
 prior = here.parent/'history-iterator'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     it = runpy.run_path(str(prior/'check.py'))
-assert log.getvalue() == (prior/'offline.log').read_text()
+assert log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8")
 pair, node, f = (it[k] for k in ('pair','node','f'))
 out, sha = f['out'], f['sha']
 base = pair['w']['base']
@@ -36,7 +36,7 @@ assert types.count(new)==1 and writer.count(new)==2
 
 def compare():
     for crate,text in [('ty',types),('writer',writer)]:
-        (out/(crate+'.rs')).write_text(text)
+        (out/(crate+'.rs')).write_text(text, encoding="utf-8")
         flags = [x.replace('units=16','units=2') for x in pair['w']['FLAGS']]
         extra = [] if crate=='ty' else ['--extern','ty=libty.rlib']
         args = ['rustc','+1.95.0',*flags,*extra,crate+'.rs','-o','lib'+crate+'.rlib']
