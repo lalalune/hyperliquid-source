@@ -799,12 +799,12 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     for name in sorted(records):
         (args.out / name).write_bytes(records[name])
-    print('Generated ' + str(len(records)) + ' deterministic evidence files for node 115.')
+    print('Generated ' + str(len(records)) + ' deterministic evidence files for node 115.', flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, struct.error, UnicodeError) as exc:
-        print('re010_gov_vote_115: ' + str(exc), file=sys.stderr)
+        print('re010_gov_vote_115: ' + str(exc), file=sys.stderr, flush=True)
         raise SystemExit(1)
