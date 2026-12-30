@@ -291,15 +291,15 @@ def main():
         BIN.write_bytes(blob)
         DOC.write_bytes(record)
     check(blob == BIN.read_bytes() and record == DOC.read_bytes(), "stale replay")
-    print("RE-001 #3916 #115", DIGEST, "two identical comparisons")
+    print("RE-001 #3916 #115", DIGEST, "two identical comparisons", flush=True)
     windows = []
     for i,r in enumerate(rows):
         a = r["start"]
         length = r["end"]-a
         print(hex(a), r["raw_equal_bytes"], "/", length, "raw,", r["equal_non_relocation_bytes"],
-              "outside", len(r["relocations"]), "fields, direct users", len(r["callers"]))
+              "outside", len(r["relocations"]), "fields, direct users", len(r["callers"]), flush=True)
         if a == END:
-            print("Existing finalizer comparison only, no registration")
+            print("Existing finalizer comparison only, no registration", flush=True)
             continue
         stride, child, caller = TRIPLES[a][:3]
         label = (f"serde_core 1.0.229 [T; 3] pretty JSON, {stride}-byte layout carrier, "
@@ -312,7 +312,7 @@ def main():
             source=dict(path=str(BIN.relative_to(ROOT)), encoding="binary", offset=r["source_offset"],
                         length=length, body_sha256=r["source_body_sha256"]),
             relocations=dict(path=str(DOC.relative_to(ROOT)), pointer=["records",i,"relocations"])))
-    print("Rejected truncations, flipped opcodes, the other element layout and redirected operands")
+    print("Rejected truncations, flipped opcodes, the other element layout and redirected operands", flush=True)
     if args.register or not args.record:
         registry = load()
         pins = {str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in (BIN,DOC)}
