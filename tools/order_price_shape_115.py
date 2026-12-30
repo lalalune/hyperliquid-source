@@ -2652,7 +2652,7 @@ def copy_rows(image):
             return (r.op, r.a, r.b, r.width, r.cc, target)
 
         different = 0
-        for x, y in zip(base, other):
+        for x, y in zip(base, other, strict=True):
             if len(base) == len(other) and key(x, first_start) != key(y, start):
                 different += 1
         rows.append((copy["name"], hex(start), hex(end), len(other), len(base) == len(other), different))
