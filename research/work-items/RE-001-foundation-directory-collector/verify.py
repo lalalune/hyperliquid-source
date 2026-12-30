@@ -447,8 +447,8 @@ def replay(folder=None):
         print(f"0x{entry['start']:x} raw {entry['comparison']['raw_equal_bytes']}/{n}, "
               f"{len(entry['compiler_fields'])} placed, {n} exact linked bytes, "
               f"{entry['controls']['redirects_rejected']} redirects rejected"
-              + (", CIE/FDE/LSDA equal" if frame["lsda"] else ", CIE/FDE equal"))
-    print("0x459f44 entire .rodata.cst4 equals find, no relocations")
+              + (", CIE/FDE/LSDA equal" if frame["lsda"] else ", CIE/FDE equal"), flush=True)
+    print("0x459f44 entire .rodata.cst4 equals find, no relocations", flush=True)
 
 
 if __name__ == "__main__":
