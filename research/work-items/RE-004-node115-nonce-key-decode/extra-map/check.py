@@ -20,7 +20,7 @@ ranges=[(0x1d81d50,0x1d81db2),(0x1f2c2e7,0x1f2c342),
         (0x2b56b80,0x2b56c7c),(0x2b56cb1,0x2b56d10),(0x2b6c4cb,0x2b6c4d7),
         (0x2b6c617,0x2b6c64e),(0x26f37b3,0x26f37c6),(0x26f3863,0x26f38a0),
         (0x26f396a,0x26f397b),(0x26f3a0f,0x26f3ae1)]
-for line in Path('work/extra-map-fdes').read_text().splitlines():
+for line in Path('work/extra-map-fdes').read_text(encoding="utf-8").splitlines():
     a,b=[int(x,16) for x in line.split('pc=')[1].split('..')]
     raw=elf[a-4096:b-4096]
     print(line,b-a,sha(raw))
