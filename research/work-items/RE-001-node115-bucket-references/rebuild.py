@@ -36,7 +36,7 @@ def replay(im, build, original, registry):
     # Replay all the original controls. The old verifier partitions its output
     # by live registry membership. Check those IDs before comparing by address.
     live, code = P["verify"](im, build)
-    assert bytes.fromhex((PRIOR / "rebuilt.hex").read_text()) == code
+    assert bytes.fromhex((PRIOR / "rebuilt.hex").read_text(encoding="utf-8")) == code
     assert live["context"] == original["context"] and live["target_sha256"] == TARGET
     current = json.loads((ROOT / "research/byte-windows.json").read_bytes())
     by_start = {w["start"]: w for w in current["windows"] if w["target"] == "node115"}
