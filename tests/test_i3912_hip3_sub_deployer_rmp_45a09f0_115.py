@@ -37,6 +37,8 @@ class Hip3SubDeployerRmp45a09f0(unittest.TestCase):
             entries[rel] = digest_hex
         committed = sorted(p.name for p in PACKET.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256')
         self.assertEqual(sorted(entries), committed)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3912-hip3-sub-deployer-rmp-45a09f0/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'body.bin', 'build.sh', 'driver.rs', 'offline.log', 'rebuild-linux.log', 'record.json', 'verify.py'])
         for rel, expected in entries.items():
             actual = sha256((PACKET / rel).read_bytes()).hexdigest()
             self.assertEqual(actual, expected, rel)
