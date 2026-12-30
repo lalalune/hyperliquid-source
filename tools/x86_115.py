@@ -459,6 +459,17 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte in (0xDA, 0xDB, 0xDF) and not rex and not opsize and not rep and not repne:
+        nxt = window[pos]
+        x87_ops = {(0xDA, 0xC0): "fcmovb", (0xDA, 0xC8): "fcmove",
+                   (0xDA, 0xD0): "fcmovbe", (0xDA, 0xD8): "fcmovu",
+                   (0xDB, 0xC0): "fcmovnb", (0xDB, 0xC8): "fcmovne",
+                   (0xDB, 0xD0): "fcmovnbe", (0xDB, 0xD8): "fcmovnu",
+                   (0xDB, 0xE8): "fucomi", (0xDB, 0xF0): "fcomi",
+                   (0xDF, 0xE8): "fucomip", (0xDF, 0xF0): "fcomip"}
+        if (byte, nxt & 0xF8) in x87_ops:
+            pos += 1
+            return finish(x87_ops[(byte, nxt & 0xF8)], cc=nxt & 7, w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1533,33 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("fcmovb", "fcmove", "fcmovbe", "fcmovu", "fcmovnb", "fcmovne",
+                    "fcmovnbe", "fcmovnu", "fcomi", "fcomip", "fucomi", "fucomip"):
+            if not hasattr(self, "x87"):
+                self.x87 = []
+            if op.startswith("fcmov"):
+                taken = {"fcmovb": self.cf, "fcmove": self.zf,
+                         "fcmovbe": self.cf or self.zf, "fcmovu": self.pf,
+                         "fcmovnb": not self.cf, "fcmovne": not self.zf,
+                         "fcmovnbe": not (self.cf or self.zf),
+                         "fcmovnu": not self.pf}[op]
+                if taken:
+                    self.x87[0] = self.x87[row.cc]
+            else:
+                left, right = self.x87[0], self.x87[row.cc]
+                if left != left or right != right:
+                    self.zf = self.pf = self.cf = True
+                elif left > right:
+                    self.zf = self.pf = self.cf = False
+                elif left < right:
+                    self.zf = self.pf = False
+                    self.cf = True
+                else:
+                    self.zf = True
+                    self.pf = self.cf = False
+                self.of = self.sf = False
+                if op.endswith("p"):
+                    self.x87.pop(0)
         else:
             self.step_vector(row, op)
         return row.next
