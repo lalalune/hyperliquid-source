@@ -208,10 +208,10 @@ def check(doc, nd, t):
         builds = ','.join(sorted({b for b, _ in m['sources']}))
         result.append('\t'.join(map(str, (va, src['bytes'], m['key'], len(data),
                                            src['not_recorded'], src['never_compiled'], builds))))
-    print('node #115', uc.SHA256)
-    print(len(matches), 'FDEs', len(functions), 'records', sha(encoded(doc)))
-    print(dict(sorted(total.items())))
-    print(dict(sorted(old.items())))
+    print('node #115', uc.SHA256, flush=True)
+    print(len(matches), 'FDEs', len(functions), 'records', sha(encoded(doc)), flush=True)
+    print(dict(sorted(total.items())), flush=True)
+    print(dict(sorted(old.items())), flush=True)
     return '\n'.join(result)+'\n'
 
 
@@ -232,7 +232,7 @@ def controls(doc, nd, t):
             bytes.fromhex(wrong['fields'][0][3][1]) == b'VoteTracker' and
             bytes.fromhex(good['fields'][0][3][1]) == b'SystemNonce', 'negative control')
     reject(0x276ab70, wrong, 'differs (bytes)')
-    print('0x276ab70 same code and unwind, rejected VoteTracker for SystemNonce')
+    print('0x276ab70 same code and unwind, rejected VoteTracker for SystemNonce', flush=True)
     short = dict(good, unwind=dict(good['unwind'], range=16))
     reject(0x276ab70, short, 'unwind')
     table = json.loads(encoded(get(0x1813d10)))
@@ -243,7 +243,7 @@ def controls(doc, nd, t):
               for _, v in d[2] if v[0] == 'fn')
     fn[5]['code'] = 'cc' + fn[5]['code'][2:]
     reject(0x18012a0, method, 'method')
-    print('rejected shorter frame, altered case offset and changed vtable target code')
+    print('rejected shorter frame, altered case offset and changed vtable target code', flush=True)
 
 
 if __name__ == '__main__':
