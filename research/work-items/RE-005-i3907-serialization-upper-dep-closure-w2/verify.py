@@ -70,6 +70,15 @@ LOC_NAV_PATH = "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/sr
 LOC_NAV_USERS = [0x5200B30, 0x52014F0, 0x5201840, 0x542C500, 0x542C880, 0x542D5A0]
 
 
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha256(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
@@ -432,7 +441,7 @@ def main():
             require((HERE / "records.json").read_bytes() == blob, "rebuilt records.json mismatch")
             print("REBUILD OK: 0x52014f0 841/841 raw-equal + 2 upper-VA data objects (40/40 B) match compiler output")
     else:
-        rec = json.loads((HERE / "records.json").read_text())
+        rec = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_212_2034)
         unplaced_code = (HERE / "unplaced_code.bin").read_bytes()
         placed_code = (HERE / "placed_code.bin").read_bytes()
         placed_data = (HERE / "placed_data.bin").read_bytes()
