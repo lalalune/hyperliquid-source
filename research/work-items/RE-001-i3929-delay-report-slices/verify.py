@@ -156,12 +156,12 @@ check(recover(24) != 1 and recover(96) != 1, "stride alternatives")
 panic = [0x64963e0, 0x64df830]*3 + [0x64963b0, 0x64df830]
 expected = [text, payload, text] + [grow]*14 + panic
 check([x["target"] for x in row["bindings"]] == expected, "fields")
-print("two slices", 65**2, "width", 48, "second field", 24)
-print("payload", hex(payload), "reserve", expected.count(grow))
+print("two slices", 65**2, "width", 48, "second field", 24, flush=True)
+print("payload", hex(payload), "reserve", expected.count(grow), flush=True)
 register(s, name, "delay report sequence", expected, dict(fields=pairs, inverse=inverse, step=48))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
