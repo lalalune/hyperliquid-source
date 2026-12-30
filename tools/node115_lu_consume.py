@@ -1138,7 +1138,7 @@ def objdump_lines(start, stop):
                 ["objdump", "-d",
                  "--start-address=%s" % hex(start),
                  "--stop-address=%s" % hex(stop), str(BIN)],
-                capture_output=True, text=True, check=True).stdout
+                capture_output=True, text=True, check=True, encoding="utf-8").stdout
         except (OSError, subprocess.SubprocessError) as exc:
             raise ValueError("objdump FDE disassembly failed: %s"
                              % exc) from exc
