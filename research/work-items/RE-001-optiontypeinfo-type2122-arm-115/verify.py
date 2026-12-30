@@ -55,6 +55,7 @@ def main():
     check(hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256, "binary digest matches provenance")
 
     # 2. MANIFEST.sha256
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in __import__("pathlib").Path(os.path.join(HERE, "MANIFEST.sha256")).read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'census.py', 'export_excerpts.py', 'fn-5e33fb0-config-dtor.objdump.txt', 'fn-607d190-parse-manager.objdump.txt', 'fn-607ea10-factory-builder.objdump.txt', 'fn-60809e0-custom-parse.objdump.txt', 'fn-6083a90-type22-helper.objdump.txt', 'fn-60956f0-empty-status.objdump.txt', 'fn-6096f40-scan-options.objdump.txt', 'fn-6097110-configure-slot9.objdump.txt', 'fn-6099e70-set-equals.objdump.txt', 'fn-609b700-apply-created.objdump.txt', 'fn-609b8a0-create-by-name.objdump.txt', 'fn-609ba30-set-no-equals-fwd.objdump.txt', 'fn-609d980-get-option-name.objdump.txt', 'fn-60b9d70-config-copy.objdump.txt', 'fn-60bb9a0-serialize.objdump.txt', 'fn-60bedc0-apply.objdump.txt', 'fn-60c1190-map-parse.objdump.txt', 'frames.txt', 'gen_records.py', 'literals.tsv', 'reachability.tsv', 'records.json', 'type22-entries.tsv', 'verify.py']
     manifest_path = os.path.join(HERE, "MANIFEST.sha256")
     listed = {}
     if os.path.exists(manifest_path):
