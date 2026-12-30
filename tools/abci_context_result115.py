@@ -578,6 +578,39 @@ def json_text(value):
 
 
 def tsv_text(columns, rows):
+    # The packets are plain TSV: one header row of distinct column
+    # names and data rows of the same width carrying the exact
+    # str/int cells analyze() builds. Unchecked, a short/long row
+    # emitted a ragged packet, a string row was split into its
+    # characters, duplicate columns shadowed each other for any
+    # header-keyed reader, and a tab/newline/surrogate cell was
+    # csv-quoted or unencodable instead of the plain field the
+    # packet format spells. Refuse those shapes up front.
+    def _field(value):
+        if type(value) is not str or not value:
+            return False
+        if any(ch in value for ch in '\t\r\n'):
+            return False
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            return False
+        return True
+    if type(columns) not in (list, tuple) or not columns \
+            or not all(_field(column) for column in columns) \
+            or len(set(columns)) != len(columns):
+        raise ValueError('tsv columns must be distinct exact text fields')
+    if type(rows) not in (list, tuple):
+        raise ValueError('tsv rows must be a list or tuple of rows')
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(columns):
+            raise ValueError('tsv row width must match the columns')
+        for cell in row:
+            if type(cell) is str:
+                if cell and not _field(cell):
+                    raise ValueError('tsv text cells must be plain fields')
+            elif type(cell) is not int:
+                raise ValueError('tsv cells must be exact text or int')
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(columns)
