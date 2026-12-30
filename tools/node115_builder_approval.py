@@ -938,7 +938,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     summary = generate(TARGET.read_bytes(), args.out)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
