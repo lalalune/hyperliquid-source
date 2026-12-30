@@ -173,7 +173,7 @@ def check(doc):
     require(len(functions) == 21 and set(functions) == {r["compiled_body_sha256"] for r in rows},
             "reader set")
     nd, target, want = R["N"].Node(R["E"].Image()), uc.load_target(), R["fields"]()
-    print("node #115", uc.SHA256)
+    print("node #115", uc.SHA256, flush=True)
     total = Counter()
     for build in BUILDS:
         group = Counter()
@@ -181,10 +181,10 @@ def check(doc):
             if row["build"] == build:
                 group.update(reader(nd, target, row, functions[row["compiled_body_sha256"]],
                                     placed, want[row["start"]]))
-        print(build, group["windows"], "FDEs", group["corrected"], "source locations corrected")
+        print(build, group["windows"], "FDEs", group["corrected"], "source locations corrected", flush=True)
         total.update(group)
     require((total["names"], total["corrected"], total["windows"]) == (294, 372, 90), "counts")
-    print(len(functions), "compiled readers", json.dumps(total, sort_keys=True))
+    print(len(functions), "compiled readers", json.dumps(total, sort_keys=True), flush=True)
     return total
 
 
