@@ -73,6 +73,27 @@ from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -513,10 +534,10 @@ def _direct_call(site, target):
 
 def _iter_pattern(blob, base_va, first):
     """Yield VAs of every occurrence of byte `first` in blob."""
-    pos = blob.find(bytes([first]))
+    pos = _search_strict(blob, 'find', bytes([first]))
     while pos != -1:
         yield base_va + pos
-        pos = blob.find(bytes([first]), pos + 1)
+        pos = _search_strict(blob, 'find', bytes([first]), pos + 1)
 
 
 def _branch_scan(body, start, targets):
@@ -635,7 +656,7 @@ def _rip_refs(text_bytes, text_va, targets):
                 found[site] = target
         i = text_bytes.find(b'\xff', i + 1)
     for prefix in (0x48, 0x4c):
-        i = text_bytes.find(bytes([prefix]))
+        i = _search_strict(text_bytes, 'find', bytes([prefix]))
         while i != -1:
             if i + 6 < len(text_bytes) and text_bytes[i + 1] in \
                     (0x8d, 0x8b, 0x3b, 0x39) and \
@@ -645,7 +666,7 @@ def _rip_refs(text_bytes, text_va, targets):
                 target = site + 7 + disp
                 if target in targets:
                     found[site] = target
-            i = text_bytes.find(bytes([prefix]), i + 1)
+            i = _search_strict(text_bytes, 'find', bytes([prefix]), i + 1)
     return found
 
 
@@ -829,15 +850,15 @@ def analyze(data=None):
                 continue
             blob = data[section['offset']:section['offset'] +
                         section['size']]
-            pos = blob.find(needle)
+            pos = _search_strict(blob, 'find', needle)
             while pos != -1:
                 hits.append([name, hex(section['address'] + pos)])
-                pos = blob.find(needle, pos + 1)
+                pos = _search_strict(blob, 'find', needle, pos + 1)
         address_census[hex(va)] = hits
-        count, pos = 0, text_bytes.find(needle)
+        count, pos = 0, _search_strict(text_bytes, 'find', needle)
         while pos != -1:
             count += 1
-            pos = text_bytes.find(needle, pos + 1)
+            pos = _search_strict(text_bytes, 'find', needle, pos + 1)
         imm64_census[hex(va)] = count
     for role in ('map_grow', 'variant_grow', 'sibling_grow'):
         start = specs[role][0]
