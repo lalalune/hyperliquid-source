@@ -1870,11 +1870,11 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] not in ("gen-cases", "live-engine-check"):
         print("usage: sequential_file_reader_read115.py "
-              "(gen-cases | live-engine-check) [outdir]", file=sys.stderr)
+              "(gen-cases | live-engine-check) [outdir]", file=sys.stderr, flush=True)
         return 2
     if argv[0] == "live-engine-check":
         result = live_engine_check()
-        print(json.dumps(result, sort_keys=True))
+        print(json.dumps(result, sort_keys=True), flush=True)
         return 0
     outdir = Path(argv[1]) if len(argv) > 1 else PACKET
     outdir.mkdir(parents=True, exist_ok=True)
@@ -1886,8 +1886,8 @@ def main(argv=None):
             f.write("\t".join(str(v) for v in row) + "\n")
     with open(outdir / "cases.json", "w", encoding="utf-8") as f:
         json.dump(cases, f, indent=2, sort_keys=True)
-    print(f"generated {len(cases)} cases, {len(rows)} cases.tsv rows")
-    print(f"wrote {outdir / 'cases.tsv'}")
+    print(f"generated {len(cases)} cases, {len(rows)} cases.tsv rows", flush=True)
+    print(f"wrote {outdir / 'cases.tsv'}", flush=True)
     return 0
 
 
