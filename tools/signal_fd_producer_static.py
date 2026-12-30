@@ -297,7 +297,7 @@ def fde_extents():
         return _FDE_CACHE
     text = subprocess.run(
         ['readelf', '-wf', str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     extents = {}
     for m in re.finditer(
             r'pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)', text):
@@ -477,7 +477,7 @@ def analyze(data):
 def frame_lines(spans):
     text = subprocess.run(
         ['readelf', '-wf', str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     keep = []
     for line in text.splitlines():
         m = re.search(r'pc=0*([0-9a-f]+)\.\.', line)
