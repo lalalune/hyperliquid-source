@@ -1233,7 +1233,7 @@ def fmt_log(log):
 def fmt_tag(tag):
     if type(tag) not in (list, tuple):
         raise ValueError('fmt_tag requires exact list/tuple tag')
-    return ':'.join(str(x) if not isinstance(x, int) else '0x%x' % x for x in tag)
+    return ':'.join(str(x) if not (isinstance(x, int) and not isinstance(x, bool)) else '0x%x' % x for x in tag)
 
 
 # ---------------------------------------------------------------- static facts from the bytes
