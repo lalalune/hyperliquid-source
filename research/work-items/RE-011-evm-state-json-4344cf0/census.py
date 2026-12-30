@@ -36,9 +36,9 @@ def build(test=False):
         src = work / "harness"
         shutil.copytree(BASE, src)
         main = src / "src/main.rs"
-        code = main.read_text().replace("pub struct All {", "pub struct All { pub states: Vec<EvmState>,")
+        code = main.read_text(encoding="utf-8").replace("pub struct All {", "pub struct All { pub states: Vec<EvmState>,")
         code = code.replace("fn main() {", "fn main() { keep_field();")
-        main.write_text(code + (HERE / "state.rs").read_text())
+        main.write_text(code + (HERE / "state.rs").read_text(encoding="utf-8"), encoding="utf-8")
         env = dict(os.environ, RUSTFLAGS=f"--remap-path-prefix={VENDOR}/serde_json-1.0.154={PATH}")
         cmd = ["cargo", "+1.95.0", "--config", 'source.crates-io.replace-with="vendored"',
                "--config", f'source.vendored.directory="{VENDOR}"']
@@ -165,7 +165,7 @@ def register():
         owner["windows"].append(row)
     for p, data in [(index, doc), (shard, owner)]:
         style = dict(indent=2) if p.read_bytes().startswith(b"{\n") else dict(separators=(",", ":"))
-        p.write_text(json.dumps(data, **style) + "\n")
+        p.write_text(json.dumps(data, **style) + "\n", encoding="utf-8")
 
 
 def census(image, test=False):
