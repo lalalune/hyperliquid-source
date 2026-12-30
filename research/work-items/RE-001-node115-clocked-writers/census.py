@@ -213,13 +213,13 @@ def run(root):
 
 def save(root,write):
     blob,doc=run(root)
-    print('node 115',SHA)
+    print('node 115',SHA, flush=True)
     for r in doc['records']:
         c=r['child']
         print(hex(r['start']),516,'raw',r['raw_equal'],'fixed',r['fixed'],'fields',len(r['bindings']),
               'fixed CFI',r['frame']['same_fixed'],'LSDA',len(r['frame']['lsda_hex'])//2,
-              'put',hex(c['start']),'source/target',len(c['source_hex'])//2,c['end']-c['start'])
-    print('7 distinct symbols and targets, 1 shape. Rejected unit return, truncation, extension, mutations and sibling swaps.')
+              'put',hex(c['start']),'source/target',len(c['source_hex'])//2,c['end']-c['start'], flush=True)
+    print('7 distinct symbols and targets, 1 shape. Rejected unit return, truncation, extension, mutations and sibling swaps.', flush=True)
     for p,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2)+'\n').encode())]:
         if write:
             (HERE/p).write_bytes(data)
