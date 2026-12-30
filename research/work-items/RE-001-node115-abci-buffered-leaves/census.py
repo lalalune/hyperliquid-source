@@ -496,7 +496,7 @@ def compare():
                              relocations=fields,bindings=bindings,format_leas=sites.get(a,[]),
                              abci_path=path(a),incoming=edges[a],unwind=frame if name=='resolve' else unwind(elf,img,fdes[a],name)))
         assert matched,name
-        print(name,len(body),*(hex(a) for a in matched))
+        print(name,len(body),*(hex(a) for a in matched), flush=True)
         blob += body
     starts = {r['start'] for r in rows}
     assert len(rows)==len(starts)==22
@@ -507,8 +507,8 @@ def compare():
         src, dst = bytes.fromhex(u['source_fde']), bytes.fromhex(u['target_fde'])
         assert len(src)==len(dst)+4 and src[12:17]==dst[12:17]
         assert src[21:]==dst[21:]+bytes(4)
-    print('word: three FDEs differ in length and four final DW_CFA_nop bytes')
-    print('five OnceLock initializers and ten methods matched separately outside the ABCI count')
+    print('word: three FDEs differ in length and four final DW_CFA_nop bytes', flush=True)
+    print('five OnceLock initializers and ten methods matched separately outside the ABCI count', flush=True)
     assert all(r['abci_path'] for r in rows)
     assert all(r['bindings']==s['bindings'] for r in rows for s in rows if r['symbol']==s['symbol'])
     for a,name in [(0x141b1e0,'time'),(0x141b8a0,'pair')]:
@@ -519,21 +519,21 @@ def compare():
             assert len(body)!=len(t)
             item.update(symbol=name,source_hex=body.hex(),source_length=len(body))
         controls.append(item)
-        print('extent control',hex(a),len(t),item.get('source_length','unbuilt'))
+        print('extent control',hex(a),len(t),item.get('source_length','unbuilt'), flush=True)
     assert starts==(set(sites)-{0x141b8a0})|{0x3ef3bd0}
     total = sum(r['end']-r['start'] for r in rows)
     changes = sum(len(r['raw_diff']) for r in rows)
     masks = sum(len(r['bindings']) for r in rows)
-    print('22 relocation-qualified',total,'bytes,',total-changes,'raw equal,',masks,'fields,',total-4*masks,'fixed')
-    print(sum(r['unwind']['fde_fixed_equal'] for r in rows),'fixed FDE matches, 21 LSDA matches')
-    print(sum(len(r['incoming']) for r in rows),'incoming sites')
+    print('22 relocation-qualified',total,'bytes,',total-changes,'raw equal,',masks,'fields,',total-4*masks,'fixed', flush=True)
+    print(sum(r['unwind']['fde_fixed_equal'] for r in rows),'fixed FDE matches, 21 LSDA matches', flush=True)
+    print(sum(len(r['incoming']) for r in rows),'incoming sites', flush=True)
     paths = cache_paths(img,ends,edges,initializers)
     fresh = [r for r in rows if r['start'] in (0x141b1e0,0x4305850,0x43087c0)]
     assert len(fresh)==3 and all(r['unwind']['fde_fixed_equal'] for r in fresh)
     assert sum(r['end']-r['start'] for r in fresh)==914
     assert sum(len(r['bindings']) for r in fresh)==33
     assert sum(len(r['raw_diff']) for r in fresh)==131
-    print('3 new leaf windows, 914 bytes, 783 raw equal, 33 fields, 782 fixed')
+    print('3 new leaf windows, 914 bytes, 783 raw equal, 33 fields, 782 fixed', flush=True)
     return blob,dict(sha256=SHA,base=BASE,inventory=inventory_delta(rows,sites),cache_paths=paths,variant_arms=arms,initializers=initializers,slots={hex(k):hex(v) for k,v in SLOTS.items()},
                      records=rows,extent_controls=controls)
 
