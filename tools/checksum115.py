@@ -58,6 +58,28 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1165,7 +1187,7 @@ def _packet_contents(data, count=CASE_COUNT, seed=CASE_SEED):
     for label, start, end in WINDOWS:
         windows_lines.append(f"{label}\t{start:#x}\t{end:#x}\t{end - start}"
                              f"\t{checked['window_hashes'][label]}")
-    windows_text = '\n'.join(windows_lines) + '\n'
+    windows_text = _join_lines_strict(windows_lines) + '\n'
 
     # cases.tsv keeps the first 64 rows (all boundary cases for types
     # 1-3 plus the first type-4 boundaries); the full 2400-case run is
@@ -1175,7 +1197,7 @@ def _packet_contents(data, count=CASE_COUNT, seed=CASE_SEED):
     for idx, (type_, data_bytes, out) in enumerate(sample):
         cases_lines.append(f"{idx}\t{type_}\t{len(data_bytes)}\t"
                            f"{data_bytes.hex()}\t{out:#010x}")
-    cases_text = '\n'.join(cases_lines) + '\n'
+    cases_text = _join_lines_strict(cases_lines) + '\n'
 
     long_data = bytes(0xAB for _ in range(1024))
     check_values = {
