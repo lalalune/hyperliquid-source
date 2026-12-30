@@ -147,7 +147,7 @@ def trace(start, site, out, test, branch, dest, drop):
         check(test+5 == drop-5 and dest == drop+5, "zero falls through")
     else:
         check(branch == "je" and dest == drop-5 and ops[drop-7] == ("jmp", hex(drop+5)), "zero taken")
-    print(hex(start), hex(site), branch, hex(drop))
+    print(hex(start), hex(site), branch, hex(drop), flush=True)
     return dict(start=start, end=ends[start], serialize=site, slot=out, test=test, branch=branch,
                 destination=dest, cleanup=drop, sha256=sha(data(start)))
 
@@ -159,7 +159,7 @@ register(s, name, "RawValue result", [slot]*5 + [0x63f0a50],
          dict(callers=calls, source=str(source), offset=706, lsda=row["lsda"]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
