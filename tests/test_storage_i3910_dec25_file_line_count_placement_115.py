@@ -12,6 +12,8 @@ PACKET = ROOT / 'research/work-items/RE-009-i3910-storage-dec24-file-line-count-
 
 class FileLineCountPlacement(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-dec24-file-line-count-placement/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'offline.log', 'placed.bin', 'records.json', 'verify.py'])
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
