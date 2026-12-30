@@ -39,5 +39,14 @@ class LeaRegisterForm(unittest.TestCase):
         self.assertEqual(one('4889c1').op, 'mov')
         self.assertEqual(one('4801c1').op, 'add')
 
+
+    def test_more_register_forms_reject(self):
+        for code in ('8dd8', '488dfa', '668de9', '4c8dc0'):
+            with self.subTest(code=code), self.assertRaises(mod.Reject):
+                one(code)
+        insn = one('488d0510000000')
+        self.assertEqual((insn.op, insn.size, insn.reg, insn.length), ('lea', 8, 0, 7))
+
+
 if __name__ == '__main__':
     unittest.main()
