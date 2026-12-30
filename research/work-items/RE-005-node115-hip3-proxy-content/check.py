@@ -190,7 +190,7 @@ def main():
         doc, blob = collect(args.build, env)
         verify(doc, blob, env)
         if args.write:
-            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
             data.write_bytes(blob)
         else:
             assert doc == json.loads(meta.read_bytes()) and blob == data.read_bytes()
