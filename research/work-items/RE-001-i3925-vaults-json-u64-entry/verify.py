@@ -84,7 +84,7 @@ def main():
     data = V.load_target()
     if args.rebuild or args.write:
         (sym, body, relocs), funcs = rebuild()
-        print("rebuilt", sym, len(body), "B, relocations", len(relocs))
+        print("rebuilt", sym, len(body), "B, relocations", len(relocs), flush=True)
     if args.write:
         recs = []
         for start in CLAIMED:
@@ -116,7 +116,7 @@ def main():
     if args.rebuild:
         assert cbody == body and crel == relocs and doc["records"][0]["symbol"] == sym, "rebuild differs"
     hits = V.masked_hits(data, cbody, crel)
-    print("masked occurrences in .text:", [hex(h) for h in hits])
+    print("masked occurrences in .text:", [hex(h) for h in hits], flush=True)
     assert hits == MASKED_HITS, hits
     assert [r["start"] for r in doc["records"]] == CLAIMED
     assert [u["start_va"] for u in doc["unclaimed_masked_hits"]] == [hex(h) for h in UNCLAIMED]
@@ -127,7 +127,7 @@ def main():
         assert bad and all(fde_size(data, int(c["destination"], 16)) == c["target_fde_size"] != c["harness_size"]
                            for c in bad), u
         print("unclaimed masked occurrence", u["start_va"], "callee mismatches:",
-              [(c["destination"], "FDE", c["target_fde_size"], "B vs rebuilt", c["harness_size"], "B") for c in bad])
+              [(c["destination"], "FDE", c["target_fde_size"], "B vs rebuilt", c["harness_size"], "B") for c in bad], flush=True)
     total, rel_b = 0, 0
     for rec in doc["records"]:
         assert V.sha(cbody) == rec["body_sha256"] == rec["source_body_sha256"] and rec["relocations"] == crel
@@ -142,16 +142,16 @@ def main():
         total += rec["size"]
         rel_b += res["relocation_bytes"]
         print(rec["start_va"], rec["size"], "B relocs", len(crel), "rodata literals equal", rod,
-              "raw_equal", res["raw_equal"], "relocation_bytes", res["relocation_bytes"], "negative", neg)
+              "raw_equal", res["raw_equal"], "relocation_bytes", res["relocation_bytes"], "negative", neg, flush=True)
         print("  callees masked-equal to rebuilt bodies:",
-              [(c["symbol"][-48:], c["destination"], c["harness_size"]) for c in rec["callee_checks"]])
+              [(c["symbol"][-48:], c["destination"], c["harness_size"]) for c in rec["callee_checks"]], flush=True)
         if args.callers:
             print("  rel32 sites into", rec["start_va"], V.direct_callers(data, rec["start"]),
-                  "vaults caller windows", rec["vaults_caller_windows"])
+                  "vaults caller windows", rec["vaults_caller_windows"], flush=True)
     if args.rebuild:
-        print("rebuild reproduces committed body, relocations and callee checks")
+        print("rebuild reproduces committed body, relocations and callee checks", flush=True)
     print("VERIFIED", REL + ":", len(doc["records"]), "FDEs relocation-qualified,", total, "B,",
-          rel_b, "relocation bytes, 0 non-relocation differences")
+          rel_b, "relocation bytes, 0 non-relocation differences", flush=True)
 
 
 if __name__ == "__main__":
