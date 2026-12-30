@@ -37,7 +37,7 @@ def decode(f, elf, record, cie, aug, start, size):
     code = {i.address: i for i in decoder.disasm(body, start)}
     assert sum(i.size for i in code.values()) == size
     print(f'FDE {record:#x} CIE {cie:#x} [{start:#x},{start+size:#x})',
-          hashlib.sha256(body).hexdigest())
+          hashlib.sha256(body).hexdigest(), flush=True)
     return code
 
 
@@ -128,11 +128,11 @@ def walk(code, words, visited):
 def main():
     if not __debug__:
         raise RuntimeError("run without -O")
-    print('RE-001 #3906', cs.__version__, elftools.__version__)
+    print('RE-001 #3906', cs.__version__, elftools.__version__, flush=True)
     with open('artifacts/node/115/hl-node', 'rb') as f:
         digest = hashlib.file_digest(f, 'sha256').hexdigest()
         assert digest == DIGEST
-        print(digest)
+        print(digest, flush=True)
         f.seek(0)
         elf = ELFFile(f)
         caller = decode(f, elf, 0x126017c, 0x103d604,
@@ -145,7 +145,7 @@ def main():
     assert caller[0x3d6ecb8].operands[0].imm == LEAF
     assert all(a in caller for a in (0x3d6ec69, 0x3d6ed12))
     for a, i in code.items():
-        print(f'{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+        print(f'{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
 
     values = [0, 1, 3, 4, 5, 8, 9, SIGN-1, SIGN, SIGN+1, MASK]
     cases = list(itertools.product(values, [100, MASK-15], values, values))
@@ -154,7 +154,7 @@ def main():
     seen = set()
     expected = [walk(code, words, seen) for words in cases]
     assert seen == set(code)
-    print('visited', len(seen), 'instructions across', len(cases), 'inputs')
+    print('visited', len(seen), 'instructions across', len(cases), 'inputs', flush=True)
     site = 0x3d6ecd6
     damaged = bytearray(code[site].bytes)
     assert damaged[2] == 0x43
@@ -165,7 +165,7 @@ def main():
     wrong = walk(mutant, seam, set())
     right = expected[cases.index(seam)]
     assert wrong != right
-    print('corrupt cmovae -> cmova', seam, right, 'vs', wrong)
+    print('corrupt cmovae -> cmova', seam, right, 'vs', wrong, flush=True)
 
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         tmp = Path(tmp)
@@ -188,7 +188,7 @@ def main():
         assert len(rows) == len(expected)
         for words, actual, want in zip(cases, rows, expected):
             assert actual == want, (words, actual, want)
-        print('Rust vs decoded slice:', len(rows), 'matches, 0 differences')
+        print('Rust vs decoded slice:', len(rows), 'matches, 0 differences', flush=True)
 
 
 if __name__ == '__main__':
