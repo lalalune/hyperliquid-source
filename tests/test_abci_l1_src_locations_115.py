@@ -14,6 +14,8 @@ import byte_progress  # noqa: E402
 
 class AbciL1SrcLocations115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-node115-abci-locations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'locations.py', 'offline.log', 'probe-src/Cargo.lock', 'probe-src/Cargo.toml', 'probe-src/l1/Cargo.toml', 'probe-src/l1/src/abci/abci_hash.rs', 'probe-src/l1/src/abci/engine.rs', 'probe-src/l1/src/abci/hash_signature_tracker.rs', 'probe-src/l1/src/abci/mod.rs', 'probe-src/l1/src/abci/state.rs', 'probe-src/l1/src/lib.rs', 'probe.bin', 'records.json', 'target.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
