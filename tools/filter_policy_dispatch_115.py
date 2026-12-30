@@ -317,6 +317,11 @@ def pattern_matches(pattern, elements, name):
     if type(elements) is not list or any(
             type(elem) is not tuple or len(elem) != 2
             or type(elem[0]) is not str or type(elem[1]) is not int
+            # The matcher has exactly five modes (0..4, read at
+            # 32-bit width): an unknown mode fell through the
+            # tail dispatch to 'return True', so a mistyped
+            # mode certified any tail as a match.
+            or (elem[1] & 0xFFFFFFFF) not in (0, 1, 2, 3, 4)
             for elem in elements):
         raise ValueError("elements must be exact (text, mode) pairs")
     # The native std::string lengths and offsets are UTF-8 byte counts
