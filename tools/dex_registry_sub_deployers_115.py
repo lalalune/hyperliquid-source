@@ -32,6 +32,27 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -612,16 +633,16 @@ class Machine:
                 self.pf = None  # PF is undefined after tzcnt
                 self.put(ins.a, r, size)
             elif mn.startswith('set'):
-                self.put(ins.a, int(self.cond(CC.index(mn[3:]))), 1)
+                self.put(ins.a, int(self.cond(_search_strict(CC, 'index', mn[3:]))), 1)
             elif mn.startswith('cmov'):
                 if size not in (4, 8):
                     raise Reject('16-bit cmov is not modelled')
-                if self.cond(CC.index(mn[4:])):
+                if self.cond(_search_strict(CC, 'index', mn[4:])):
                     self.put(ins.a, self.get(ins.b, size), size)
                 elif size == 4:
                     self.put(ins.a, self.get(ins.a, 4), 4)
             elif mn.startswith('j') and mn not in ('jmp', 'jmp_mem') and ins.target is not None:
-                if self.cond(CC.index(mn[1:])):
+                if self.cond(_search_strict(CC, 'index', mn[1:])):
                     nxt = ins.target
             elif mn == 'jmp':
                 nxt = ins.target
