@@ -459,6 +459,27 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0x0F and not opsize and not rep and not repne
+            and window[pos] == 0x0F):
+        _mod = window[pos + 1] >> 6
+        _rm = window[pos + 1] & 7
+        _len = 1
+        if _mod != 3:
+            if _rm == 4:
+                _len += 1
+                if window[pos + 2] & 7 == 5 and _mod == 0:
+                    _len += 4
+            elif _rm == 5 and _mod == 0:
+                _len += 4
+            if _mod == 1:
+                _len += 1
+            elif _mod == 2:
+                _len += 4
+        if window[pos + 1 + _len] == 0xb7:
+            pos += 1
+            reg, rm = modrm()
+            value = immediate(1) & 0xFF
+            return finish("pmulhrw", ("m", reg), rm, w=8, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1543,25 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "pmulhrw":
+            regs = getattr(self, "mm", None)
+            if regs is None:
+                regs = self.mm = [0] * 8
+            dest = regs[row.a[1] & 7]
+            if row.b[0] == "r":
+                source = regs[row.b[1] & 7]
+            else:
+                source = self.memory.read(self.address(row.b), 8)
+            result = 0
+            for index in range(4):
+                a = (dest >> (16 * index)) & 65535
+                b = (source >> (16 * index)) & 65535
+                if a & 32768:
+                    a -= 65536
+                if b & 32768:
+                    b -= 65536
+                result |= (((a * b + 32768) >> 16) & 65535) << (16 * index)
+            regs[row.a[1] & 7] = result & 18446744073709551615
         else:
             self.step_vector(row, op)
         return row.next
