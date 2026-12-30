@@ -62,7 +62,19 @@ def empty_table(im, obj, sec, linked, masks):
     return dict(loads=[0x63fc210,0x63fc200], control=0x450150, offset=base+add)
 
 
+EXPECTED_VALIDATION_TXT_SHA256 = '40c5eb7e12ef5857b889bcd468c05b1e944fe79f932ce2c6c3ef8824f53c2d0b'
+
+def validation_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_VALIDATION_TXT_SHA256 else 'validation.txt'
+
+
 def verify(im, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt', 'rb').read()):
+        raise AssertionError('validation.txt exact mismatch')
     info = context(im)
     idx,_ = tracking['worker']['release']['inputs'](directory)
     init, = [n for n in idx if '6driver4init17' in n]
