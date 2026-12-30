@@ -8,10 +8,10 @@ sys.path.insert(0, "tools")
 import vaults_registry_i3925 as registry
 
 p = Path(__file__).resolve().parent.relative_to(Path.cwd().resolve())
-r = json.loads((p/"records.json").read_text())["records"][0]
+r = json.loads((p/"records.json").read_text(encoding="utf-8"))["records"][0]
 shard = Path("research/byte-windows/fp-risk.json")
 ident = "node115-risk-tier-bounds-3cd80d0"
-old, = [w for w in json.loads(shard.read_text())["windows"] if w["id"] == ident]
+old, = [w for w in json.loads(shard.read_text(encoding="utf-8"))["windows"] if w["id"] == ident]
 control = old.get("prior_candidate", old)
 if (control["evidence"] != "research/work-items/RE-007-risk-tier-bounds/records.json"
         or control["comparison_mode"] != "extent-mismatch" or control["source"]["length"] != 448
