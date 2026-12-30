@@ -10,6 +10,8 @@ PACKET = ROOT / 'research/work-items/RE-009-node115-abci-hash-reachability'
 
 class AbciHashReachability115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-node115-abci-hash-reachability/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'offline.log', 'owner-leads.tsv', 'reach.py', 'reach.tsv', 'summary.json'])
         res = subprocess.run(['sha256sum', '-c', 'MANIFEST.sha256'], cwd=PACKET, capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
