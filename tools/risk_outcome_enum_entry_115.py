@@ -748,11 +748,11 @@ def main(argv=None):
     try:
         result = build(data)
     except Reject as exc:
-        print('rejected: %s' % exc, file=sys.stderr)
+        print('rejected: %s' % exc, file=sys.stderr, flush=True)
         return 1
     files, summary = render(result)
     if summary['mismatches'] or summary['negative_detected'] != summary['negative_controls']:
-        print(json.dumps(summary, indent=1, sort_keys=True), file=sys.stderr)
+        print(json.dumps(summary, indent=1, sort_keys=True), file=sys.stderr, flush=True)
         return 1
     out = Path(args.out)
     if not out.is_absolute():
@@ -760,7 +760,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (out / name).write_text(text, encoding='ascii', newline='\n')
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
     return 0
 
 
