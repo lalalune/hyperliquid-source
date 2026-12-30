@@ -62,11 +62,11 @@ def main():
                     if ("%x" % target) in line and "RELATIVE" in line]
         calls = sorted(found[target]["call"])
         print("routine %#x: direct calls: %s"
-              % (target, ["%#x" % site for site in calls]))
+              % (target, ["%#x" % site for site in calls]), flush=True)
         print("routine %#x: tail jumps: %s"
-              % (target, ["%#x" % site for site in sorted(found[target]["jmp"])]))
-        print("routine %#x: stored qwords: %s" % (target, qwords))
-        print("routine %#x: RELATIVE addends: %d" % (target, len(relative)))
+              % (target, ["%#x" % site for site in sorted(found[target]["jmp"])]), flush=True)
+        print("routine %#x: stored qwords: %s" % (target, qwords), flush=True)
+        print("routine %#x: RELATIVE addends: %d" % (target, len(relative)), flush=True)
 
 
 if __name__ == "__main__":
