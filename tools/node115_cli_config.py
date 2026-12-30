@@ -458,7 +458,7 @@ def main():
         require(report == expected, 'committed static evidence differs')
     print(json.dumps({'primary_bytes': report['primary_bytes'], 'bodies': len(report['bodies']),
         'validator_tables': len(report['vtables']),
-        'captured_binary_executed': False}, sort_keys=True))
+        'captured_binary_executed': False}, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
