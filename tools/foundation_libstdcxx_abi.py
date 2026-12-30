@@ -534,24 +534,24 @@ def compare_packet(packet, derived):
 
 
 def print_summary(derived):
-    print("target size %d" % derived["target"]["size"])
-    print("target sha256 %s" % derived["target"]["sha256"])
+    print("target size %d" % derived["target"]["size"], flush=True)
+    print("target sha256 %s" % derived["target"]["sha256"], flush=True)
     for name in SECTION_NAMES:
         entry = derived["sections"][name]
-        print("section %-15s addr %s offset %s size %s" % (name, entry["addr"], entry["offset"], entry["size"]))
+        print("section %-15s addr %s offset %s size %s" % (name, entry["addr"], entry["offset"], entry["size"]), flush=True)
     for name in derived["needed"]:
-        print("DT_NEEDED %s" % name)
+        print("DT_NEEDED %s" % name, flush=True)
     version = derived["version_need"]
-    print("DT_VERNEED %s DT_VERNEEDNUM %d" % (version["addr"], version["num"]))
+    print("DT_VERNEED %s DT_VERNEEDNUM %d" % (version["addr"], version["num"]), flush=True)
     for record in version["records"]:
         print("verneed file %s revision %d entries %d" %
-              (record["file"], record["revision"], len(record["entries"])))
+              (record["file"], record["revision"], len(record["entries"])), flush=True)
         for entry in record["entries"]:
-            print("  index %d %s" % (entry["index"], entry["name"]))
+            print("  index %d %s" % (entry["index"], entry["name"]), flush=True)
     symbols = derived["dynsym"]
-    print("dynsym symbols %d version indices %d" % (symbols["symbols"], symbols["version_indices"]))
-    print("symbols carrying a version-need index %d" % symbols["version_carriers"])
-    print("defined non-empty versioned symbols %d" % symbols["defined_nonempty_versioned"])
+    print("dynsym symbols %d version indices %d" % (symbols["symbols"], symbols["version_indices"]), flush=True)
+    print("symbols carrying a version-need index %d" % symbols["version_carriers"], flush=True)
+    print("defined non-empty versioned symbols %d" % symbols["defined_nonempty_versioned"], flush=True)
 
 
 def main(argv=None):
@@ -571,10 +571,10 @@ def main(argv=None):
     if args.format == "text":
         print_summary(result)
     else:
-        print(json.dumps(result, indent=2, sort_keys=True))
+        print(json.dumps(result, indent=2, sort_keys=True), flush=True)
     if args.packet:
         compare_packet(args.packet, result)
-        print("packet matches the pinned bytes")
+        print("packet matches the pinned bytes", flush=True)
     return 0
 
 
