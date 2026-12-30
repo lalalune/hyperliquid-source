@@ -66,7 +66,7 @@ def provenance(args):
     for key in LIBS:
         lib = getattr(args, key)
         info[key] = dict(name=lib.name, sha256=vt.digest(lib.read_bytes()))
-    (args.target_dir/"inputs.json").write_text(json.dumps(info, indent=2, sort_keys=True)+"\n")
+    (args.target_dir/"inputs.json").write_text(json.dumps(info, indent=2, sort_keys=True)+"\n", encoding="utf-8")
 
 
 def arguments():
