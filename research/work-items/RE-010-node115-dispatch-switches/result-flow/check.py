@@ -112,7 +112,7 @@ def main():
                 raise ValueError('accepted damaged ' + reason)
         out[name] = dict(target=target, source=source)
         print(name, len(body), size, '13 pairs, both outcomes, tag and lane controls passed')
-    (HERE / 'paths.json').write_text(json.dumps(out, indent=2) + '\n')
+    (HERE / 'paths.json').write_text(json.dumps(out, indent=2) + '\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
