@@ -47,7 +47,7 @@ assert "_Unwind_Resume@plt>" in run("objdump", "-d", "--start-address=0x63f0a50"
 assert code(0x63f0a50, 6) == bytes.fromhex("ff2522d70f00")
 row, = re.findall(r"^00000000064ee178 .*JUMP_SLOT .* _Unwind_Resume@.*$", dyn, re.M)
 print(row)
-tree = bytes.fromhex((here.parent/"tree-next-link/linked.hex").read_text())
+tree = bytes.fromhex((here.parent/"tree-next-link/linked.hex").read_text(encoding="utf-8"))
 assert len(tree) == 548 and tree == code(0x5135900, 548)
 for va, family, name, offset, length in [
     (0x5963a10, "RE-002-node115-sort-reverse-link", "linked-code.bin", 252537, 142),
@@ -120,4 +120,4 @@ for va in [0x5acbb6d, 0x5acbbaf, 0x5acbbff, 0x5acbd42, 0x5acbd6b]:
     damaged[va-base] ^= 1
     assert linked != damaged
 print("rejected seven shifted destinations and five changed instructions")
-(out/"linked.hex").write_text(linked.hex()+"\n")
+(out/"linked.hex").write_text(linked.hex()+"\n", encoding="utf-8")
