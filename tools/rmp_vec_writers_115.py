@@ -899,7 +899,7 @@ def main(argv=None):
     summary = {"cases": n, "mismatches": mismatches, "negative_controls": len(controls),
                "negative_detected": detected, "equivalent": len(equivalent), "per_function": counts}
     (out / "measure.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
     return 0 if mismatches == 0 else 1
 
 
