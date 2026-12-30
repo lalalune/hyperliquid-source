@@ -15,6 +15,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -825,7 +845,7 @@ def selected_fdes(data, secs):
         f = matches[0]
         if f['end'] != expected_end or f['end'] <= start:
             raise ValueError('selected FDE extent mismatch')
-        header = indexed.get(start)
+        header = _get_strict(indexed, start)
         if header is None or header['fde'] != f['fde']:
             raise ValueError('unwind index and selected FDE disagree')
         overlaps = [other for other in all_fdes
@@ -1093,7 +1113,7 @@ def extracted_constants(data, secs):
 
 
 def _exact_model_constants(c, keys):
-    if type(c) is not dict or any(type(c.get(key)) is not int for key in keys):
+    if type(c) is not dict or any(type(_get_strict(c, key)) is not int for key in keys):
         raise ValueError('model constants must be exact int')
     return c
 
@@ -1457,7 +1477,7 @@ def _validate_evidence(evidence):
         _int(row['file_offset'], 0, _U64, 'transfer file offset')
         _int(row['target'], 0, _U64, 'transfer target')
         raw = _hexbytes(row['bytes'], 'transfer bytes')
-        owner = by_role.get(row['role'])
+        owner = _get_strict(by_role, row['role'])
         if row['label'] != label or row['va'] != site \
                 or row['target'] != target or owner is None \
                 or not owner['start'] <= site < owner['end'] \
@@ -1477,7 +1497,7 @@ def _validate_evidence(evidence):
                             'end_va_exclusive', 'landing_va', 'action',
                             'bytes'), 'evidence LSDA row')
         _name(row['role'], 'LSDA role')
-        owner = by_role.get(row['role'])
+        owner = _get_strict(by_role, row['role'])
         raw = _hexbytes(row['bytes'], 'LSDA record bytes')
         for key in ('lsda_va', 'record_offset', 'start_va',
                     'end_va_exclusive', 'action'):
@@ -1493,7 +1513,7 @@ def _validate_evidence(evidence):
                 or row['landing_va'] is not None and not (
                     owner['start'] <= row['landing_va'] < owner['end']) \
                 or key in seen or order[row['role']] < last_role \
-                or row['record_offset'] < last_record.get(row['role'], 0):
+                or row['record_offset'] < _get_strict(last_record, row['role'], 0):
             raise ValueError('evidence LSDA row is outside its selected FDE')
         seen.add(key)
         last_role = order[row['role']]
@@ -1552,7 +1572,7 @@ def render_fdes(fdes):
     result = []
     for f in fdes:
         for key in ('file_offset', 'fde', 'cie'):
-            _int(f.get(key), 0, _U64, 'rendered FDE ' + key)
+            _int(_get_strict(f, key), 0, _U64, 'rendered FDE ' + key)
         body = _hexbytes(f.get('body_hex'), 'rendered FDE body')
         _digest(f.get('body_sha256'), 'rendered FDE body digest')
         if len(body) != f['end'] - f['start'] \
