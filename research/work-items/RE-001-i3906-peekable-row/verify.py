@@ -141,12 +141,12 @@ nested = source.replace("Option<Vec<[usize; 2]>>", "Option<Option<Vec<[usize; 2]
 other, fields = build(nested)["first"]
 diff = compare(other, data(s), fields)["non_relocation_difference_offsets"]
 check(diff == [22, 80, 133], diff)
-print("extra option differences", diff)
-print(hex(parent), [hex(pc) for pc, _, _ in calls], hex(s))
+print("extra option differences", diff, flush=True)
+print(hex(parent), [hex(pc) for pc, _, _ in calls], hex(s), flush=True)
 register(s, "first", "Peekable row cleanup", [slot] * 3, dict(parent=parent, calls=calls))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
