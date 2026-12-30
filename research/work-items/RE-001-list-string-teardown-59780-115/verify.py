@@ -44,7 +44,7 @@ EXPECTED_SITES = {
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -111,7 +111,7 @@ def main():
                     fail(f"{name}: bytes mismatch at 0x{va:x}")
                 prev_va, prev_len = va, len(raw)
                 total += 1
-    print(f"excerpt lines verified byte-for-byte: {total}")
+    print(f"excerpt lines verified byte-for-byte: {total}", flush=True)
     # 5. FDE lines present in fresh readelf output; every site window
     # holds its call to the routine
     frames = subprocess.run(["readelf", "--debug-dump=frames", str(BIN)],
@@ -148,7 +148,7 @@ def main():
                     confirmed.append((va, "call" if op == 0xE8 else "jmp"))
         if confirmed != expected:
             fail(f"census mismatch for {target:#x}: {confirmed} != {expected}")
-        print(f"census for {target:#x}: {len(confirmed)} sites, as recorded")
+        print(f"census for {target:#x}: {len(confirmed)} sites, as recorded", flush=True)
         if data.count(struct.pack("<Q", target)) != 0:
             fail("stored qword references found")
     relocs = subprocess.run(["readelf", "-r", str(BIN)],
@@ -196,8 +196,8 @@ def main():
         if name.startswith("test_"):
             getattr(tests, name)()
             passed += 1
-    print(f"model tests passed: {passed}")
-    print("ALL CHECKS PASSED")
+    print(f"model tests passed: {passed}", flush=True)
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
