@@ -556,9 +556,12 @@ KEY_CMP = (r'cmp\s+(?:0x8\(%r\w+,\s?%r\w+,8\),\s?%r\w+'
 BUCKET = (r'mov\s+-0x8\(%r\w+(?:,\s?%r\w+,8)?\),\s?%r\w+'
           r'|cmpq\s+\$0x0,\s?-0x8\(%r\w+\)')
 MEM_STORE = re.compile(
-    r'^(?:mov|movb|movw|movl|movq|movups|movaps|movdqa|movdqu'
-    r'|and|or|add|sub)\s+[^,\n]+,\s*-?0x[0-9a-f]*\(%'
-    r'|^(?:mov|movb|movw|movl|movq)\s+[^,\n]+,\s*\(%')
+    r'^(?:lock\s+)?(?:mov|movb|movw|movl|movq|movups|movaps|movdqa'
+    r'|movdqu|movss|movsd|movd|movnti|movbe|and|or|xor|add|adc|sub|sbb'
+    r'|shl|shr|sar|rol|ror|xchg|cmpxchg|xadd|bts|btr|btc)'
+    r'(?:b|w|l|q)?\s+[^,\n]+,\s*(?:-?0x[0-9a-f]*)?\(%'
+    r'|^(?:lock\s+)?(?:inc|dec|neg|not|pop|set[a-z]+)'
+    r'(?:b|w|l|q)?\s+(?:-?0x[0-9a-f]*)?\(%')
 
 
 def analyze(data, binary=TARGET):
