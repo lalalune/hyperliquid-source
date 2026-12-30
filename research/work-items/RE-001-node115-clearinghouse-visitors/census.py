@@ -298,12 +298,12 @@ if __name__ == "__main__":
         if args.generate:
             (HERE/name).write_bytes(payload)
         check((HERE/name).read_bytes() == payload, "stale "+name)
-    print("RE-001 #3929 #115", DIGEST)
-    print("identical probe objects across two builds", len(objects))
+    print("RE-001 #3929 #115", DIGEST, flush=True)
+    print("identical probe objects across two builds", len(objects), flush=True)
     for r in doc["records"]:
         print(hex(r["start"]), r["access"], r["raw_equal_bytes"], "/", r["bytes"], "raw equal,",
               len(r["relocations"]), "RELA, outside equal", r["bytes"]-4*len(r["relocations"]),
-              "shape count", len(r["matching_shapes"]))
-    print("passed opcode, truncation, LSDA, CFI and all operand redirect controls")
+              "shape count", len(r["matching_shapes"]), flush=True)
+    print("passed opcode, truncation, LSDA, CFI and all operand redirect controls", flush=True)
     if args.register:
         register_visitors()
