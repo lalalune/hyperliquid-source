@@ -88,6 +88,17 @@ def _exact_section(section):
         raise ValueError(
             'section requires exact dict with str name and '
             'non-negative int address/size/offset')
+    # Section address/size/offset are Elf64 qwords: a record
+    # spelled past 2**64 (or whose address+size / offset+size
+    # end wraps past it) is a section no ELF64 header stored,
+    # yet read_at sliced the file at that fabricated span and
+    # returned its bytes as the pinned witness. Require each
+    # field and both span ends inside the qword range.
+    if any(_exact_field(section, field) > 0xFFFFFFFFFFFFFFFF
+           for field in ('address', 'size', 'offset')) or \
+            _exact_field(section, 'address') + _exact_field(section, 'size') > 1 << 64 or \
+            _exact_field(section, 'offset') + _exact_field(section, 'size') > 1 << 64:
+        raise ValueError('section span exceeds the ELF64 qword range')
     return section
 
 
