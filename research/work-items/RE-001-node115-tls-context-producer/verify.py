@@ -25,7 +25,7 @@ def main():
     assert "15d7047" in excerpt and "15d70d6" in excerpt
     assert "15d729f" in excerpt and "15d72b9" in excerpt
     print(json.dumps({"target_sha256": SHA, "windows_verified": 4,
-                      "captured_code_executed_or_emulated": False}, sort_keys=True))
+                      "captured_code_executed_or_emulated": False}, sort_keys=True), flush=True)
 
 if __name__ == "__main__":
     main()
