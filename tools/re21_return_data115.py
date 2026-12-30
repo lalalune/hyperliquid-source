@@ -203,7 +203,11 @@ def copy_gate(constants, revision, stack_count, destination, source, size, buffe
     if size > U64_MAX:
         return constants['copy_error_wide'], stack_count, gas, 'size'
     source64 = min(source, U64_MAX)
-    source_end = min(source64 + size, U64_MAX)
+    # Saturating the end at U64_MAX masked the overflow: a
+    # copy starting near the top of the buffer with a size
+    # running past it compared as ending exactly at the
+    # buffer end and passed the bounds gate.
+    source_end = source64 + size
     if source_end > buffer_length:
         return constants['copy_error_source_bounds'], stack_count, gas, 'source'
     words = (size >> 5) + bool(size & 31)
