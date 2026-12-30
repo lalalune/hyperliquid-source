@@ -1180,12 +1180,12 @@ def main(argv=None):
     authenticate(data)
     comparison = compare_old(args.old_elf.read_bytes(), data) if args.old_elf else None
     summary = generate(data, args.out)
-    print(json.dumps({'summary': summary, 'historical_check': comparison}, sort_keys=True))
+    print(json.dumps({'summary': summary, 'historical_check': comparison}, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as exc:
-        print('abci_state_read115: ' + type(exc).__name__ + ': ' + str(exc), file=sys.stderr)
+        print('abci_state_read115: ' + type(exc).__name__ + ': ' + str(exc), file=sys.stderr, flush=True)
         sys.exit(1)
