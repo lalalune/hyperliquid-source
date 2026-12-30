@@ -395,7 +395,7 @@ def oracle_rows(reader: Reader):
 
 def load_oracle():
     rows = []
-    for line in ORACLE.read_text().splitlines()[1:]:
+    for line in ORACLE.read_text(encoding="utf-8").splitlines()[1:]:
         rows.append(tuple(line.split("\t")))
     return rows
 
@@ -449,7 +449,7 @@ def main():
     print("target %s reader FDE [%#x, %#x)" % (X.SHA256, READER[0], READER[1]))
     if args.write:
         rows = oracle_rows(Reader())
-        ORACLE.write_text("name\tinput\tconsumed\tresult\n" + "".join("\t".join(r) + "\n" for r in rows))
+        ORACLE.write_text("name\tinput\tconsumed\tresult\n" + "".join("\t".join(r) + "\n" for r in rows), encoding="utf-8")
         print("wrote %d rows" % len(rows))
     if args.check:
         rows = oracle_rows(Reader())
