@@ -135,14 +135,14 @@ def main():
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, 'replay')
     row, = doc['records']
-    print('node115', abi.TARGET_SHA, 'two links', doc['text_sha256'])
+    print('node115', abi.TARGET_SHA, 'two links', doc['text_sha256'], flush=True)
     print('0x4346898 -> 0x38d3310', hex(row['linked']), row['comparison']['raw_equal_bytes'],
-          'raw of 380', row['comparison']['non_relocation_bytes'], 'outside 13 fields')
-    print(row['rejected'], 'rejected per link, control', len(doc['control']['body'])//2)
+          'raw of 380', row['comparison']['non_relocation_bytes'], 'outside 13 fields', flush=True)
+    print(row['rejected'], 'rejected per link, control', len(doc['control']['body'])//2, flush=True)
     for f in row['relocations']:
-        print(hex(f['offset']), f['kind'], hex(f['target']), hex(f['linked']), f['role'])
+        print(hex(f['offset']), f['kind'], hex(f['target']), hex(f['linked']), f['role'], flush=True)
     for k, v in doc['helpers'].items():
-        print(hex(k), v['target_length'], v['source_length'], v.get('differences', 'extent'))
+        print(hex(k), v['target_length'], v['source_length'], v.get('differences', 'extent'), flush=True)
 
 
 if __name__ == '__main__':
