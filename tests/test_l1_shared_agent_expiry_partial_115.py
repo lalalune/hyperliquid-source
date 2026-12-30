@@ -75,6 +75,8 @@ class AgentExpiryPartial115Tests(unittest.TestCase):
         self.assertEqual((records["fde"]["start"], records["fde"]["end"]), (0x3be8660, 0x3be8984))
 
     def test_manifest_binds_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-agent-expiry-partial/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'body.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/lib.rs', 'harness/util/Cargo.toml', 'harness/util/src/lib.rs', 'link_controls.py', 'offline.log', 'placement.log', 'records.json', 'verify.py'])
         import hashlib
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
