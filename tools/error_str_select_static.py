@@ -234,4 +234,4 @@ if __name__ == '__main__':
     args = ap.parse_args()
     r = generate(args.binary, args.output)
     print(json.dumps({'owner': r['owner']['start'], 'bytes': r['owner']['bytes'],
-                      'examples': len(r['examples']), 'executed': False}))
+                      'examples': len(r['examples']), 'executed': False}), flush=True)
