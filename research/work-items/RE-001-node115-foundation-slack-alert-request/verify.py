@@ -22,7 +22,7 @@ starts = sorted(image.ends)
 
 
 def check(what, ok):
-    print(('ok   ' if ok else 'FAIL ') + what)
+    print(('ok   ' if ok else 'FAIL ') + what, flush=True)
     if not ok:
         failures.append(what)
 
@@ -60,5 +60,5 @@ for start in (0x1585050, 0x15a0890):
     for want in (b'https://slack.com/api/chat.postMessage', b'Authorization', b'content-type', b'application/json', b'slack alert request'):
         check(f'{start:#x} refers to {want.decode()}', any(s.startswith(want) for s in strings))
 thread = [text for _, text, _ in insns(0x155fa10)]
-print('0x155fa10:', '; '.join(thread))
+print('0x155fa10:', '; '.join(thread), flush=True)
 sys.exit(bool(failures))
