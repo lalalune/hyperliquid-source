@@ -475,16 +475,16 @@ def main() -> int:
     if args.write:
         (PACKET_DIR / "bodies.bin").write_bytes(bodies)
         (PACKET_DIR / "records.json").write_bytes(rec_bytes)
-        print(f"WROTE bodies.bin ({len(bodies)} B) & records.json: {s}")
+        print(f"WROTE bodies.bin ({len(bodies)} B) & records.json: {s}", flush=True)
     else:
         require((PACKET_DIR / "bodies.bin").read_bytes() == bodies, "bodies.bin mismatch")
         require((PACKET_DIR / "records.json").read_bytes() == rec_bytes, "records.json mismatch")
-        print(f"CHECK PASS: {s}")
+        print(f"CHECK PASS: {s}", flush=True)
     if args.stage_check:
         cov = stage_check(REPO_ROOT, bodies, rec_bytes, delta_windows)
         c = cov["components"]["l1-shared"]
         print(f"STAGE CHECK PASS: l1-shared windows={c['windows']} bytes={c['bytes']} "
-              f"raw_equal_bytes={c['raw_equal_bytes']} relocation_bytes={c['relocation_bytes']}")
+              f"raw_equal_bytes={c['raw_equal_bytes']} relocation_bytes={c['relocation_bytes']}", flush=True)
     return 0
 
 
