@@ -628,7 +628,7 @@ def main(argv=None):
          "usage: foundation_ehframe_hdr_index.py [--derive-json]")
     derived = derive()
     if "--derive-json" in argv:
-        print(json.dumps(derived, indent=2, sort_keys=True))
+        print(json.dumps(derived, indent=2, sort_keys=True), flush=True)
         return 0
     need(os.path.isdir(PACKET), "packet directory %s is missing" % PACKET)
     for name in PACKET_FILES:
@@ -637,7 +637,7 @@ def main(argv=None):
     compare(derived, recorded)
     check_excerpts(derived)
     corruption_control(derived, recorded)
-    print("packet=%s OK" % os.path.basename(PACKET))
+    print("packet=%s OK" % os.path.basename(PACKET), flush=True)
     return 0
 
 
