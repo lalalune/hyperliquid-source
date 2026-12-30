@@ -1147,17 +1147,17 @@ def main():
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     verify_digest(data)
     if args.historical is not None:
-        print(json.dumps(validate_historical(args.historical.read_bytes()), sort_keys=True))
+        print(json.dumps(validate_historical(args.historical.read_bytes()), sort_keys=True), flush=True)
     outputs = generate(data)
     args.out.mkdir(parents=True, exist_ok=True)
     for name in sorted(outputs):
         (args.out / name).write_bytes(outputs[name])
-    print(f'Wrote {len(outputs)} deterministic evidence files for node 115')
+    print(f'Wrote {len(outputs)} deterministic evidence files for node 115', flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as error:
-        print(f'abci_compact_root115: {error}', file=sys.stderr)
+        print(f'abci_compact_root115: {error}', file=sys.stderr, flush=True)
         raise SystemExit(1)
