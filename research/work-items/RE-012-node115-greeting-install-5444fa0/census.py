@@ -229,9 +229,9 @@ def main():
                               controls=controls, negatives=negatives), indent=2)+'\n'
     bodies = b''.join(bytes.fromhex(s['body']) for s in selected)
     if args.write:
-        report.write_text(payload)
+        report.write_text(payload, encoding="utf-8")
         binary.write_bytes(bodies)
-    require(report.read_text() == payload and binary.read_bytes() == bodies, 'export drift')
+    require(report.read_text(encoding="utf-8") == payload and binary.read_bytes() == bodies, 'export drift')
 
 
 if __name__ == '__main__':
