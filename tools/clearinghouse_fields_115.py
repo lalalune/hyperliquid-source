@@ -229,7 +229,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print('clearinghouse fields=%d perp_meta fields=%d' % (
-        len(result['clearinghouse']['fields']), len(result['perp_meta']['fields'])))
+        len(result['clearinghouse']['fields']), len(result['perp_meta']['fields'])), flush=True)
     return 0
 
 
