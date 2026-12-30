@@ -46,7 +46,7 @@ def replay(src, args):
     if len(selected) != 2:
         raise ValueError(f"incomplete statistics prefix decisions {list(selected)}")
     profile = src / "selected.log"
-    profile.write_text("".join(line+"\n" for line in selected.values()))
+    profile.write_text("".join(line+"\n" for line in selected.values()), encoding="utf-8")
     dest = src / "live"
     size.q.link(src, args, dest, [
         f"-Cllvm-args=-cgscc-inline-replay={profile} -inline-threshold=210 "
@@ -80,9 +80,9 @@ def build(out, controls, repeat):
         if size.exercise(reload, data, expected) != ordinary:
             raise ValueError("reload control output differs")
 
-    header.write_text((HERE / "counts.rs").read_text()+"\n"+(HERE / "frame.rs").read_text())
+    header.write_text((HERE / "counts.rs").read_text(encoding="utf-8")+"\n"+(HERE / "frame.rs").read_text(encoding="utf-8"), encoding="utf-8")
     records = p / "base/src/records.rs"
-    records.write_text(records.read_text()+"\n"+(HERE / "put.rs").read_text())
+    records.write_text(records.read_text(encoding="utf-8")+"\n"+(HERE / "put.rs").read_text(encoding="utf-8"), encoding="utf-8")
     opts = size.libs(out, p, "cached")
     tested = out / "tests"
     live = replay(tested, projected(p, opts, tested, tests=True))
