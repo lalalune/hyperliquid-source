@@ -339,10 +339,10 @@ def main() -> int:
         print("WROTE %d windows (%d raw-equal, %d B, %d raw-equal B = %.2f%%, %d relocs, 0 diffs)" % (
             summary["window_count"], summary["raw_equal_windows"], summary["total_bytes"],
             summary["raw_equal_bytes"], summary["raw_equal_pct"], summary["total_relocations"]
-        ))
+        ), flush=True)
         return 0
     if args.self_test:
-        print(json.dumps(verify_stored(rebuild=args.rebuild), indent=2))
+        print(json.dumps(verify_stored(rebuild=args.rebuild), indent=2), flush=True)
         return 0
     ap.print_help()
     return 1
