@@ -378,7 +378,7 @@ def decoder():
     failure = read(RO, msg, 56).decode()
     print(f"  0x14651bb {raw.hex()} -> {msg:#x} {failure}")
     assert failure == "Failed to deserialize the JSON body into the target type"
-    lines = (HERE / "decoder.tsv").read_text().splitlines()
+    lines = (HERE / "decoder.tsv").read_text(encoding="utf-8").splitlines()
     assert len(lines) == 9
     for line in lines:
         name, status, body = line.split("\t")
@@ -388,7 +388,7 @@ def decoder():
 
 def compare():
     print("Snapshot handler probe, synthetic precomputed replies")
-    lines = (HERE / "responses.tsv").read_text().splitlines()
+    lines = (HERE / "responses.tsv").read_text(encoding="utf-8").splitlines()
     assert len(lines) == 8
     for (enabled, rich, ignore), line in zip(itertools.product((False, True), repeat=3), lines):
         *columns, body = line.split("\t")
@@ -410,7 +410,7 @@ def compare():
 
 if __name__ == "__main__":
     print("RE-012-i3921-pair23-B-spot-queries", SHA)
-    print((HERE / "source.sha256").read_text().strip())
+    print((HERE / "source.sha256").read_text(encoding="utf-8").strip())
     decoder()
     reverse_edges(bound_chains())
     request_and_response()
