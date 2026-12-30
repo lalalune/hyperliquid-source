@@ -519,7 +519,7 @@ def verify_committed(bin_data: bytes, self_test: bool, rebuild: bool, target_dir
         f"({sm['total_bytes']:,} B, {sm['raw_equal_bytes']:,} raw-equal B, "
         f"{sm['relocation_count']} relocs / {sm['relocation_bytes']} B, 0 non-reloc diffs)"
         f"{reb_str}{neg_str}"
-    )
+    , flush=True)
 
 
 def main() -> int:
@@ -550,7 +550,7 @@ def main() -> int:
                 for fn, rb, rr in funcs
             ), f"Direct rebuild mismatch for {rec['id']}"
         verify_committed(bin_data, self_test=args.self_test, rebuild=False, target_dir=args.target_dir)
-        print("PASS: direct rustc +1.95.0 ThinLTO rebuild reproduced all 6/6 FDEs byte-for-byte")
+        print("PASS: direct rustc +1.95.0 ThinLTO rebuild reproduced all 6/6 FDEs byte-for-byte", flush=True)
         return 0
     verify_committed(bin_data, self_test=args.self_test, rebuild=args.rebuild, target_dir=args.target_dir)
     return 0
