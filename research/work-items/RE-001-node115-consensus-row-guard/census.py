@@ -211,7 +211,7 @@ def analyze(data, builds):
                 record.update(unwind(elf, sym, frame, data))
             print(hex(va), "wide" if wide else "positive", metrics["raw_equal_bytes"], "/",
                   len(body), "raw equal,", len(masks), "fields, other differences",
-                  len(metrics["non_relocation_difference_offsets"]))
+                  len(metrics["non_relocation_difference_offsets"]), flush=True)
             return record, body, raw
 
         def controls(record, body, raw, slots):
@@ -245,7 +245,7 @@ def analyze(data, builds):
             # Opaque tail size is invisible in the row destructor itself.
             check(sha(elf.get_section(sym["st_shndx"]).data()) == results[1]["source_body_sha256"],
                   "unexpected row body change")
-            print("440-byte row has identical destructor bytes at limit 65")
+            print("440-byte row has identical destructor bytes at limit 65", flush=True)
             continue
         record, body, raw = verify(root, elf, sym)
         if wide:
@@ -328,8 +328,8 @@ if __name__ == "__main__":
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
-    print("RE-001 #115", DIGEST, "two identical builds per probe")
-    print("opcode, truncation, CFI, LSDA, twin, stride and all 13 root redirect controls passed")
+    print("RE-001 #115", DIGEST, "two identical builds per probe", flush=True)
+    print("opcode, truncation, CFI, LSDA, twin, stride and all 13 root redirect controls passed", flush=True)
     if args.register:
         from register_census_delta import register
         register(HERE)
