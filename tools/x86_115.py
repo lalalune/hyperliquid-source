@@ -578,6 +578,15 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0xF8 and repne and not (opsize or rep):
+                # URDMSR (F2 0F38 F8 /r, ModRM.mod 11): read an
+                # OS-allowed MSR, its address in the reg operand,
+                # into the r/m register. The memory form is
+                # ENQCMD, a different instruction not decoded here.
+                reg, rm = modrm()
+                if rm[0] != "r":
+                    raise EvidenceError("urdmsr memory operand at %#x" % va)
+                return finish("urdmsr", rm, ("r", reg), 8)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1260,6 +1269,10 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op == "urdmsr":
+            # User MSR state is not modeled, so refuse instead
+            # of inventing an MSR value.
+            raise Halt("unmodeled urdmsr at %#x" % row.va)
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
         elif op == "cbw":
