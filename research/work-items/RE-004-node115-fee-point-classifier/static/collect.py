@@ -263,7 +263,7 @@ def regenerate(data, scope, out, executable):
                              'stdout': {'bytes': len(stdout), 'sha256': digest(stdout)},
                              'stderr': {'bytes': len(stderr), 'sha256': digest(stderr)},
                              'launch_error_diagnostic': {'bytes': len(diagnostic), 'sha256': digest(diagnostic)}})
-            (out / 'commands.json').write_text(json.dumps(receipts, indent=2, sort_keys=True) + '\n')
+            (out / 'commands.json').write_text(json.dumps(receipts, indent=2, sort_keys=True) + '\n', encoding="utf-8")
             require(failure is None and code == 0 and not stderr, 'decoder command failed')
             if label == 'version':
                 require(digest(stdout) == scope['objdump']['version_sha256'], 'GNU version output')
@@ -290,7 +290,7 @@ def main():
     helpers = load_helpers(args.root, scope)
     result = inspect(data, scope, args.root, args.evidence, helpers)
     out = fresh_dir(args.out)  # no output exists before complete static admission
-    (out / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    (out / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n', encoding="utf-8")
     if args.objdump:
         regenerate(data, scope, out, args.objdump)
 
