@@ -1234,7 +1234,7 @@ def main(argv=None):
         (out / name).write_text(files[name], encoding='utf-8')
     s = result['summary']
     print('cases %d mismatches %d negative controls caught %d/%d' % (
-        s['cases'], s['mismatches'], s['negative_controls_caught'], s['negative_controls']))
+        s['cases'], s['mismatches'], s['negative_controls_caught'], s['negative_controls']), flush=True)
     return 0 if s['mismatches'] == 0 and s['negative_controls_caught'] == s['negative_controls'] else 1
 
 
