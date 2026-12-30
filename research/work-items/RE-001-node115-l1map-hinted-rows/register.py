@@ -14,15 +14,15 @@ spec.loader.exec_module(census)
 census.HERE = HERE
 census.register()
 
-prefix = json.loads((HERE / "plan.json").read_text())["prefix"]
-doc = json.loads((HERE / "census.json").read_text())
+prefix = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))["prefix"]
+doc = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
 count = collections.Counter(w["body_sha256"] for w in doc["windows"])
 body = dict((w["start"], w["body_sha256"]) for w in doc["windows"])
-index = json.loads((ROOT / "research/byte-windows.json").read_text())
+index = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
 changed = 0
 for shard in index["shards"]:
     path = ROOT / shard
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     rows = [r for r in data["windows"] if r["id"].startswith(prefix)]
     for row in rows:
         n = count[body[row["start"]]]
