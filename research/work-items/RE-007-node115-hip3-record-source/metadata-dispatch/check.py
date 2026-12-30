@@ -38,7 +38,7 @@ def body(image, ends, start, end):
 
 def compare(image, ends, start):
     """Retain unplaced bytes and bind every displacement to a decoded operand."""
-    r, = (r for r in json.loads((batch/'records.json').read_text())['records'] if r['start']==start)
+    r, = (r for r in json.loads((batch/'records.json').read_text(encoding="utf-8"))['records'] if r['start']==start)
     end = ends[start]
     assert end == r['end']
     rows = body(image, ends, start, end)
@@ -115,7 +115,7 @@ if __name__ == '__main__':
     image, ends = load()
     rows = compare(image, ends, 0x2bc1e40)
     compare(image, ends, 0x2bc06a0)
-    lines = Path(sys.argv[1]).read_text().splitlines()
+    lines = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
     dispatch(rows,image,lines)
     for a,other in [(0x2bc1e68,0x2bc1eae),(0x2bc1f0f,0x2bc1f1f),
                     (0x2bc2170,0x2bc20e8),(0x2bc217f,0x2bc213b)]:
