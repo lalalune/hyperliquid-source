@@ -91,7 +91,7 @@ def check(name, ok, detail=""):
         raise ValueError("check verdict must be an exact bool")
     if type(detail) is not str:
         raise ValueError("check detail must be exact str")
-    print(("%s %s %s" % ("PASS" if ok else "FAIL", name, detail)).strip())
+    print(("%s %s %s" % ("PASS" if ok else "FAIL", name, detail)).strip(), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -410,9 +410,9 @@ def main():
         check("MANIFEST entries", ok)
 
     if FAILURES:
-        print("FAILURES: %d" % len(FAILURES))
+        print("FAILURES: %d" % len(FAILURES), flush=True)
         sys.exit(1)
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
