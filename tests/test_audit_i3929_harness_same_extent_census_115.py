@@ -38,6 +38,8 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
         cls.target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
 
     def test_verify_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-harness-same-extent-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'licenses.json', 'maintenance-replay/README.md', 'maintenance-replay/after.log', 'maintenance-replay/before.log', 'maintenance-replay/target.log', 'offline.log', 'peer-comparisons.tsv', 'rematch-replay/README.md', 'rematch-replay/after.log', 'rematch-replay/before.log'])
         self.assertEqual(_sha(self.target), TARGET_SHA256)
         self.mod.verify()
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
