@@ -35,6 +35,15 @@ LIMITS = {
 }
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def memcpy_slot(path):
     lines = subprocess.check_output(["readelf", "-rW", path], text=True).splitlines()
     slot, = [int(s[0], 16) for line in lines if len(s := line.split()) == 7 and
@@ -207,7 +216,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
-    saved = json.loads((HERE/"records.json").read_text())
+    saved = json.loads((HERE/"records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     verify(saved, (HERE/"bodies.bin").read_bytes(), *V["target"](), build() if args.rebuild else None)
     print(V["RUSTC"], "ThinLTO", V["SHA"])
     print("0x2cd7176 calls 0x2a01300")
