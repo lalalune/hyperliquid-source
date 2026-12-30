@@ -192,16 +192,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--register", action="store_true")
     args = parser.parse_args()
-    print(HERE.name, SHA, subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print(HERE.name, SHA, subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     image = x.load_image(expected=SHA)
     body, result = inspect(build(), image)
     check(inspect(build(), image) == (body, result), "two clean builds")
-    print("0x44a95da via 0x64e6498 -> 0x369a210, 0x369a303 -> 0x4555250")
-    print("dependency checks: five ring search GOT fields, two Once vtable methods and six fields")
-    print("two builds", result["comparison"])
+    print("0x44a95da via 0x64e6498 -> 0x369a210, 0x369a303 -> 0x4555250", flush=True)
+    print("dependency checks: five ring search GOT fields, two Once vtable methods and six fields", flush=True)
+    print("two builds", result["comparison"], flush=True)
     for row in result["relocations"]:
-        print(hex(START + row["offset"]), row["symbol"], "->", row["destination"])
-    print("rejected 11 shifted destinations and 390 unmasked one-bit controls")
+        print(hex(START + row["offset"]), row["symbol"], "->", row["destination"], flush=True)
+    print("rejected 11 shifted destinations and 390 unmasked one-bit controls", flush=True)
     record = str(RECORD.relative_to(ROOT))
     window = {"id": "node115-i3925-vaults-amount-lookup-369a210",
               "component": "vaults", "target": "node115", "start": START, "end": END,
@@ -217,7 +217,7 @@ def main():
         check(not registry.overlaps(), "existing overlaps")
         check(not any(w["target"] == "node115" and w["start"] < END and START < w["end"]
                       for w in registry.load()["windows"]), "occupied interval")
-        print("pre-registration overlaps 0, interval free")
+        print("pre-registration overlaps 0, interval free", flush=True)
         BODY.write_text(body.hex() + "\n")
         RECORD.write_text(json.dumps(result, indent=2) + "\n")
         pins = {str(f.relative_to(ROOT)): sha(f.read_bytes()) for f in [BODY, RECORD]}
@@ -232,7 +232,7 @@ def main():
     check(window in moved.restore(index["windows"]), "registration drift")
     for f in [BODY, RECORD]:
         check(index["evidence_sha256"][str(f.relative_to(ROOT))] == sha(f.read_bytes()), f)
-    print("post-registration overlaps 0, verified registry and both pins")
+    print("post-registration overlaps 0, verified registry and both pins", flush=True)
 
 
 if __name__ == "__main__":
