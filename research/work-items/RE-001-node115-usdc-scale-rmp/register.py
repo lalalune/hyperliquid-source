@@ -11,17 +11,17 @@ SHARDS = {"assets": Path("research/byte-windows/fp-assets.json")}
 
 
 def write(path, data):
-    path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 if sys.argv[1:] == ["--register"]:
     register(ROOT / HERE)
-    index = json.loads(INDEX.read_text())
+    index = json.loads(INDEX.read_text(encoding="utf-8"))
     rows = [w for w in index["windows"] if w["id"].startswith(WINDOW_PREFIX)]
     assert len(rows) == 1
     for component, path in SHARDS.items():
         assert str(path) in index["shards"]
-        shard = json.loads(path.read_text())
+        shard = json.loads(path.read_text(encoding="utf-8"))
         shard["windows"].extend(w for w in rows if w.get("component") == component)
         write(path, shard)
     index["windows"] = [w for w in index["windows"] if not w["id"].startswith(WINDOW_PREFIX)]
@@ -29,10 +29,10 @@ if sys.argv[1:] == ["--register"]:
 
 doc = (HERE / "census.json").read_bytes()
 delta = build_delta(json.loads(doc)["records"], sha((HERE / "bodies.bin").read_bytes()), sha(doc))
-index = json.loads(INDEX.read_text())
+index = json.loads(INDEX.read_text(encoding="utf-8"))
 assert delta["evidence_sha256"].items() <= index["evidence_sha256"].items()
 for component, path in SHARDS.items():
     expected = [{k: v for k, v in w.items() if v is not None} for w in delta["windows"] if w["component"] == component]
-    actual = [w for w in json.loads(path.read_text())["windows"] if w["id"].startswith(WINDOW_PREFIX)]
+    actual = [w for w in json.loads(path.read_text(encoding="utf-8"))["windows"] if w["id"].startswith(WINDOW_PREFIX)]
     assert expected == actual
     print(path, len(actual), sum(w["end"] - w["start"] for w in actual))
