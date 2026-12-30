@@ -166,12 +166,12 @@ def main() -> int:
     try:
         metrics = verify()
     except (OSError, ValueError) as error:
-        print(f"re009_db_hub_lookup115: {error}", file=sys.stderr)
+        print(f"re009_db_hub_lookup115: {error}", file=sys.stderr, flush=True)
         return 1
-    print(f"target_sha256={TARGET_SHA256}")
-    print(f"fde_body_bytes={metrics['body_bytes']}")
-    print(f"selected_windows={metrics['selected_windows']}")
-    print(f"cases={metrics['cases']}")
+    print(f"target_sha256={TARGET_SHA256}", flush=True)
+    print(f"fde_body_bytes={metrics['body_bytes']}", flush=True)
+    print(f"selected_windows={metrics['selected_windows']}", flush=True)
+    print(f"cases={metrics['cases']}", flush=True)
     return 0
 
 
