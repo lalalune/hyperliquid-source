@@ -39,6 +39,8 @@ class HarnessSameExtentWave2115Tests(unittest.TestCase):
     def test_verify_and_manifest(self):
         self.assertEqual(_sha(self.target), TARGET_SHA256)
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-harness-same-extent-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'licenses.json', 'offline.log'])
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         names = {rel for _, rel in entries}
         for rel in ("README.md", "census.py", "census.json", "bodies.bin", "licenses.json", "offline.log"):
