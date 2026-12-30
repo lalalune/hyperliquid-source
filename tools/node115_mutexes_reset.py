@@ -67,7 +67,7 @@ def check(name, ok, detail=""):
         raise TypeError('check requires UTF-8 text name and detail') from None
     if type(ok) is not bool:
         raise TypeError('check requires exact bool condition')
-    print(("%s %s %s" % ("PASS" if ok else "FAIL", name, detail)).strip())
+    print(("%s %s %s" % ("PASS" if ok else "FAIL", name, detail)).strip(), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -228,15 +228,15 @@ def main():
                     got = hashlib.sha256(fh.read()).hexdigest()
                 if got != digest:
                     ok = False
-                    print("FAIL manifest entry %s" % rel)
+                    print("FAIL manifest entry %s" % rel, flush=True)
         check("MANIFEST entries", ok)
     else:
-        print("SKIP MANIFEST entries (not yet packaged)")
+        print("SKIP MANIFEST entries (not yet packaged)", flush=True)
 
     if FAILURES:
-        print("FAILED: %s" % ", ".join(FAILURES))
+        print("FAILED: %s" % ", ".join(FAILURES), flush=True)
         return 1
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
