@@ -28,6 +28,28 @@ import re
 import struct
 import sys
 import types
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -829,7 +851,7 @@ def analyse(count=7000, mutant_pool=160, image=None):
     controls = structural_controls(image, harness, cases)
     mutants = []
     for entry in (FOLD,) + BRIDGES:
-        pool = [c for c in cases if c.name.startswith("fold" if entry == FOLD else "bridge")][:mutant_pool]
+        pool = [c for c in cases if _startswith_strict(c.name, "fold" if entry == FOLD else "bridge")][:mutant_pool]
         mutants += run_mutants(image, entry, mutants_of(image, hits[entry], entry), pool)
     return {"image": image, "stats": stats, "caught": caught, "sample": sample, "hits": hits, "controls": controls,
             "mutants": mutants, "sites": scan_call_sites(image), "harness": harness}
