@@ -8,6 +8,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 # The shared modules live beside this script both when run and when imported by tests.
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -418,13 +440,13 @@ class Image:
     def immediate(self, va, prefix, fmt):
         prefix = bytes.fromhex(prefix)
         raw = self.read(va, len(prefix) + struct.calcsize('<' + fmt), True)
-        require(raw.startswith(prefix), 'unexpected immediate instruction at ' + hex(va))
+        require(_startswith_strict(raw, prefix), 'unexpected immediate instruction at ' + hex(va))
         return struct.unpack_from('<' + fmt, raw, len(prefix))[0]
 
     def rip(self, va, prefix):
         prefix = bytes.fromhex(prefix)
         raw = self.read(va, len(prefix) + 4, True)
-        require(raw.startswith(prefix), 'unexpected RIP-relative instruction at ' + hex(va))
+        require(_startswith_strict(raw, prefix), 'unexpected RIP-relative instruction at ' + hex(va))
         return va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
 
     def direct_call(self, va):
