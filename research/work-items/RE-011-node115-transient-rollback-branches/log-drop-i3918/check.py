@@ -79,7 +79,7 @@ record=dict(target_sha256=pin, component="evm", label="release_log", start=va,en
 for name,data in [("compiler.hex",code.hex()+"\n"),("records.json",json.dumps(record,indent=2)+"\n")]:
     path=here/name
     if path.exists():
-        assert path.read_text()==data
+        assert path.read_text(encoding="utf-8")==data
     else:
-        path.write_text(data)
+        path.write_text(data, encoding="utf-8")
 print(json.dumps(record))
