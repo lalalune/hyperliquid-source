@@ -28,6 +28,15 @@ HARNESS = ROOT / "research/work-items/RE-008-node115-chainname-debug-forwarders/
 SYMBOL = "ChainName$u20$as$u20$core..fmt..Debug"
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 
@@ -123,7 +132,7 @@ def main():
         out = compute(symbol, ours, relocs, tables)
         (HERE / "ours.bin").write_bytes(ours)
         (HERE / "records.json").write_text(json.dumps(out, indent=1) + "\n")
-    rec = json.loads((HERE / "records.json").read_text())
+    rec = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     out = compute(rec["ours_symbol"], (HERE / "ours.bin").read_bytes(), rec["relocations"], {"names": rec["ours_names"]})
     if out != rec:
         sys.exit("records.json mismatch")
