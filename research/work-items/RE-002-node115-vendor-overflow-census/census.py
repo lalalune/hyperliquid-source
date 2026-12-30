@@ -83,7 +83,7 @@ def own_crate_symbol(crate: str, symbol: str) -> bool:
 
 
 def lock_versions(lock: Path):
-    text = Path(lock).read_text()
+    text = Path(lock).read_text(encoding="utf-8")
     out = {}
     for block in text.split('[[package]]')[1:]:
         name = re.search(r'^name = "([^"]+)"', block, re.M).group(1)
@@ -120,9 +120,9 @@ def generate(sysroot: Path, builds):
             off = text['offset'] + f['start'] - text['address']
             by_len.setdefault(n, []).append((f['start'], data[off:off + n]))
 
-    std = json.loads((ROOT / 'research/work-items/RE-002-node115-std-census/census.json').read_text())
+    std = json.loads((ROOT / 'research/work-items/RE-002-node115-std-census/census.json').read_text(encoding="utf-8"))
     std_vas = {r['start'] for r in std['records']}
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     taken = [
         (w['start'], w['end'])
         for w in registry['windows']
@@ -284,7 +284,7 @@ def generate(sysroot: Path, builds):
             'Relocation fields are masked, not resolved. No first-party component credit.',
         ],
     }
-    (HERE / 'census.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, separators=(',', ':')) + '\n', encoding="utf-8")
     total = sum(s['bytes'] for s in summary.values())
     raw_eq = sum(s['raw_equal_windows'] for s in summary.values())
     print(f'{len(records)} windows, {total} bytes, {raw_eq} raw-equal across {len(summary)} crates')
@@ -294,7 +294,7 @@ def generate(sysroot: Path, builds):
 
 
 def verify():
-    census = json.loads((HERE / 'census.json').read_text())
+    census = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     if len(bodies) != census['bodies']['bytes'] or sha(bodies) != census['bodies']['sha256']:
         raise ValueError('bodies.bin size or sha256 mismatch')
@@ -306,7 +306,7 @@ def verify():
     _, fdes, _ = fde_extents(data)
     fde_map = {(f['start'], f['end']) for f in fdes if f['section'] == '.text'}
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     taken = [
         (w['start'], w['end'])
         for w in registry['windows']
