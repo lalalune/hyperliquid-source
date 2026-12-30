@@ -72,20 +72,20 @@ def main() -> int:
     for target, role in sorted(TARGETS.items()):
         for site in call_sites(data, target):
             rows.append(f"{target:#x}\t{target:#x}\t{site:#x}\t{role}")
-    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     rows = ["target\tcount\tin_packet_site\tnote"]
     for target, note in sorted({0x5D36110: "unordered_map<string,string> destructor"}.items()):
         sites = call_sites(data, target)
         in_packet = "0x60c1c53" if target == 0x5D36110 else ""
         rows.append(f"{target:#x}\t{len(sites)}\t{in_packet}\t{note}")
-    (HERE / "shared-helper-counts.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "shared-helper-counts.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     rows = ["address\tlea_site\trole"]
     for target, role in sorted(STATIC_MAPS.items()):
         for site in lea_sites(data, target):
             rows.append(f"{target:#x}\t{site:#x}\t{role}")
-    (HERE / "static-maps-lea.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "static-maps-lea.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print("callers.tsv:", sum(1 for _ in open(HERE / "callers.tsv")) - 1, "sites")
     print("shared-helper-counts.tsv written")
     print("static-maps-lea.tsv:", sum(1 for _ in open(HERE / "static-maps-lea.tsv")) - 1, "sites")
