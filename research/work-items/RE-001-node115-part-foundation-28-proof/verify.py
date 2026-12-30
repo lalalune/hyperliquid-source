@@ -17,9 +17,9 @@ target = Path("artifacts/node/115/hl-node")
 src = Path("src/node115-file-write-lifecycle/lib.rs")
 digest = sha256(target.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("RE-001 #3906 node #115", digest)
-print("capstone", capstone.__version__, "pyelftools", elftools.__version__)
-print(src, sha256(src.read_bytes()).hexdigest())
+print("RE-001 #3906 node #115", digest, flush=True)
+print("capstone", capstone.__version__, "pyelftools", elftools.__version__, flush=True)
+print(src, sha256(src.read_bytes()).hexdigest(), flush=True)
 elf = ELFFile(target.open("rb"))
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 md.detail = True
@@ -36,7 +36,7 @@ def fde(addr, start, size):
     cie = addr + 4 - delta
     assert length >= 16 and addr + 8 + offset == start and span == size
     assert read(cie + 4, 5) == bytes(4) + b"\x01"
-    print(f"FDE {addr:#x} CIE {cie:#x} [{start:#x},{start+span:#x})")
+    print(f"FDE {addr:#x} CIE {cie:#x} [{start:#x},{start+span:#x})", flush=True)
     if aug:
         assert aug == 4 and read(cie + 9, 10) == b"zPLR\0\x01\x78\x10\x07\x9b"
         assert read(cie + 23, 2) == b"\x1b\x1b"
@@ -57,7 +57,7 @@ def cleanup(table, call, pad):
         start, length, landing, action = [number() for _ in range(4)]
         if start <= call < start + length:
             hits.append((landing, action))
-            print(f"LSDA +{start:#x}..+{start+length:#x} call +{call:#x} pad +{landing:#x} action {action}")
+            print(f"LSDA +{start:#x}..+{start+length:#x} call +{call:#x} pad +{landing:#x} action {action}", flush=True)
     assert stream.tell() == end and hits == [(pad, 0)], "cleanup mismatch"
 
 
@@ -70,7 +70,7 @@ def decode(data, base):
 def show(code, start, end):
     for a, i in code.items():
         if start <= a < end:
-            print(f"{a:08x} {i.bytes.hex():18} {i.mnemonic} {i.op_str}".rstrip())
+            print(f"{a:08x} {i.bytes.hex():18} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 
 
 def rip(i):
@@ -122,14 +122,14 @@ for section in [".rela.dyn", ".rela.plt"]:
                 assert r["r_addend"] == dest
             else:
                 assert symbols.get_symbol(r["r_info_sym"]).name == dest
-            print(hex(a), "->", hex(dest) if kind == 8 else dest)
+            print(hex(a), "->", hex(dest) if kind == 8 else dest, flush=True)
 assert not slots
 message = read(0x949bf3, 28)
 assert unpack("<QB", read(rip(w[0x5ca536a]) + 8, 9)) == (28, 23)
 assert message == b"failed to write whole buffer"
 fmt = b"\x12range start index \xc0\x22 out of range for slice of length \xc0\0"
 assert read(rip(h[0x1681814]), len(fmt)) == fmt
-print(message, fmt)
+print(message, fmt, flush=True)
 
 bad = bytearray(body)
 bad[0x5ca5308 - base] = 0x77  # ja excludes equality
@@ -137,7 +137,7 @@ try:
     guard(decode(bytes(bad), base))
 except AssertionError as err:
     assert str(err) == "unsigned progress guard"
-    print("rejected JAE -> JA (exact count)")
+    print("rejected JAE -> JA (exact count)", flush=True)
 else:
     sys.exit("accepted mutated branch")
 
@@ -145,13 +145,13 @@ obj = Path("work/foundation28.o")
 obj.parent.mkdir(exist_ok=True)
 cmd = ["rustc", "+1.95.0", "--edition=2021", "--crate-type", "lib", "-O",
        "--emit=obj", str(src), "-o", str(obj)]
-print(subprocess.check_output(cmd[:2] + ["-V"], text=True).strip())
-print(" ".join(cmd))
+print(subprocess.check_output(cmd[:2] + ["-V"], text=True).strip(), flush=True)
+print(" ".join(cmd), flush=True)
 subprocess.run(cmd, check=True)
 rust = ELFFile(obj.open("rb"))
 name, = [s.name for s in rust.iter_sections() if s.name.startswith(".text.") and "10write_file" in s.name]
 data = rust.get_section_by_name(name).data()
-print(name, len(data))
+print(name, len(data), flush=True)
 code = decode(data, 0)
 show(code, 0x167, 0x179)
 show(code, 0x1ab, len(data))
@@ -162,7 +162,7 @@ refs = {r["r_offset"]: sym.get_symbol(r["r_info_sym"]) for r in
         rust.get_section_by_name(".rela" + name).iter_relocations()}
 assert rust.get_section(refs[0x1ae]["st_shndx"]).data() == message
 for pos, suffix in [(0x1d9, "16slice_index_fail"), (0x1ec, "close"), (0x1f4, "_Unwind_Resume")]:
-    print(hex(pos), refs[pos].name)
+    print(hex(pos), refs[pos].name, flush=True)
     assert refs[pos].name.endswith(suffix)
 cleanup(rust.get_section_by_name(".gcc_except_table." + name[6:]).data(), 0x1d7, 0x1e3)
-print("PASS bounded comparison")
+print("PASS bounded comparison", flush=True)
