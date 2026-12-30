@@ -176,7 +176,7 @@ def main():
     (args.out / 'proof.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     for name, text in native.items():
         (args.out / name).write_text(text)
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(json.dumps(result, indent=2, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
