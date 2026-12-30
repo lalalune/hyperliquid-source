@@ -21,6 +21,8 @@ from replaced_rows import ReplacedRows  # noqa: E402
 
 class TestAgyBridgeBatch1(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-node115-agy-bridge-batch1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'cache_lookup/Cargo.lock', 'cache_lookup/Cargo.toml', 'cache_lookup/src/lib.rs', 'records.json', 'verify.py', 'vsu/dep.rs', 'vsu/vsu.rs'])
         manifest = PACKET / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text().splitlines() if ln.strip()]
         self.assertGreaterEqual(len(lines), 9)
