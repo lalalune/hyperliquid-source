@@ -142,11 +142,11 @@ stride = 3 << 4
 check(ops[0x36f0d69] == ("sub", "rsp, 0x1000"), "stack")
 check(ops[0x36f0da0] == ("mov", f"ecx, {4096//stride:#x}"), "capacity")
 check(ops[0x36f0d97] == ("cmp", f"r12, {4096//stride+1:#x}"), "spill")
-print("stride", stride, "witnesses", len(witnesses), "stack rows", 4096//stride)
+print("stride", stride, "witnesses", len(witnesses), "stack rows", 4096//stride, flush=True)
 register(s, name, "48-byte rows", expected, dict(caller=parent, witnesses=witnesses, slots=list(bindings.items())))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
