@@ -304,6 +304,30 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xc4, 0xc5):  # VEX prefix: vpcmpistri-xmm-c4-63
+        if op == 0xc5:
+            v = code[p]; p += 1
+            rex = 4 if not v & 0x80 else 0
+            form["vvvv"] = (~(v >> 3)) & 15
+            form["vl"] = (v >> 2) & 1
+            form["vpp"] = v & 3
+            form["vm"] = 1
+            form["vw"] = 0
+        else:
+            v, w = code[p], code[p + 1]; p += 2
+            rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+                   | (1 if not v & 0x20 else 0))
+            form["vm"] = v & 31
+            form["vw"] = (w >> 7) & 1
+            form["vvvv"] = (~(w >> 3)) & 15
+            form["vl"] = (w >> 2) & 1
+            form["vpp"] = w & 3
+        form["rex"] = rex
+        form["vop"] = code[p]; p += 1
+        if form["vop"] not in (0x63,) or form["vm"] != 3 or form["vpp"] != 1:
+            fail(f"unsupported VEX form {form['vop']:#x} at {va:#x}")
+        p = modrm(p)
+        form["imm"] = code[p]; p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -929,6 +953,57 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xc4, 0xc5):  # vpcmpistri-xmm-c4-63
+            if f["vvvv"] != 15:
+                fail(f"reserved VEX.vvvv form {f['vop']:#x} at {va:#x}")
+            if f["vl"]:
+                fail(f"unsupported VEX.L form {f['vop']:#x} at {va:#x}")
+            rm = f["rm"]
+            b = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            a = self.xmm[f["reg"]]
+            imm = f["imm"]
+            width = 16 if imm & 3 in (1, 3) else 8
+            count = 128 // width
+            mask_w = (1 << width) - 1
+            av = [(a >> (width * i)) & mask_w for i in range(count)]
+            bv = [(b >> (width * i)) & mask_w for i in range(count)]
+            if False:
+                la = min(count, self.regs[0] & 0xffffffff)
+                lb = min(count, self.regs[2] & 0xffffffff)
+            else:
+                la = next((i for i, v in enumerate(av) if v == 0), count)
+                lb = next((i for i, v in enumerate(bv) if v == 0), count)
+            agg = (imm >> 2) & 3
+            res = [False] * count
+            if agg == 0:
+                res = [i < lb and bv[i] in av[:la] for i in range(count)]
+            elif agg == 1:
+                pairs = [(av[2 * i], av[2 * i + 1]) for i in range(la // 2)]
+                res = [i < lb and any(lo <= bv[i] <= hi for lo, hi in pairs) for i in range(count)]
+            elif agg == 2:
+                res = [i < la and i < lb and av[i] == bv[i] for i in range(count)]
+            else:
+                for i in range(count):
+                    res[i] = la > 0 and i + la <= lb and bv[i:i + la] == av[:la]
+            if (imm >> 4) & 3 == 1:
+                res = [(not res[i]) if i < lb else False for i in range(count)]
+            elif (imm >> 4) & 3 == 3:
+                res = [(not res[i]) and i < lb for i in range(count)]
+            bits = sum((1 << i) for i, v in enumerate(res) if v)
+            self.cf = bits != 0
+            self.zf = lb < count
+            self.sf = la < count
+            self.of = res[0] if count else False
+            self.af = self.pf = False
+            if False:
+                if imm & 0x40:
+                    self.xmm[0] = sum((mask_w if res[i] else 0) << (width * i) for i in range(count))
+                else:
+                    self.xmm[0] = bits
+            else:
+                idx = [i for i, v in enumerate(res) if v]
+                pick = (idx[-1] if imm & 0x40 else idx[0]) if idx else count
+                self.regs[1] = (self.regs[1] & ~0xffffffff & M64) | pick
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
