@@ -34,7 +34,7 @@ def registry():
     rows = {}
     paths = ["research/byte-windows.json"] + sorted(glob.glob("research/byte-windows/*.json", root_dir=ROOT))
     for path in paths:
-        for w in json.loads((ROOT / path).read_text()).get("windows", []):
+        for w in json.loads((ROOT / path).read_text(encoding="utf-8")).get("windows", []):
             if w.get("target") == "node115":
                 rows[w["start"]] = w
     return rows
@@ -95,8 +95,8 @@ def main():
     path = HERE / "records.json"
     text = json.dumps(result, indent=1) + "\n"
     if args.write:
-        path.write_text(text)
-    elif path.read_text() != text:
+        path.write_text(text, encoding="utf-8")
+    elif path.read_text(encoding="utf-8") != text:
         raise SystemExit("records.json differs")
     print("owners supported:", len(result["windows"]))
 
