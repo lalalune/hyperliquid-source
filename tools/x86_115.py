@@ -459,6 +459,10 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0xd9 and not opsize and not rep and not repne
+            and window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 4):
+        _reg, rm = modrm()
+        return finish("fldenv", rm, w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1526,13 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "fldenv":
+            stack = getattr(self, "x87", None)
+            if stack is None:
+                stack = self.x87 = []
+            addr = self.address(row.a)
+            self.fpu_cw = self.memory.read(addr, 2)
+            self.fpu_sw = self.memory.read(addr + 4, 2)
         else:
             self.step_vector(row, op)
         return row.next
