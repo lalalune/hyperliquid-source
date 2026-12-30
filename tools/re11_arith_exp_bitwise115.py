@@ -1314,7 +1314,7 @@ def ar_run_case(m, c):
     slots = len(c["stack"]) + 2
     stk = m.add_region(STK_AT, 32 * slots, stack_bytes(c["stack"], slots))
     before = bytes(it)
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7] = INTERP_AT
     m.run(AR_HANDLERS[c["op"]][0], limit=2000)
@@ -1580,7 +1580,7 @@ def dv_model(c, mut=frozenset()):
 def dv_run_case(m, c):
     m.reset()
     m.regions[0][2][:] = bytes([STACK_FILL]) * len(m.regions[0][2])
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     if c["op"] == "divrem":
         arg = m.add_region(ARG_AT, 0x60, bytes([SLACK_FILL]) * 0x60)
@@ -1740,7 +1740,7 @@ def dv_recip_table(image):
     return {"slot": f"{DV_RECIP_SLOT:#x}", "table": f"{DV_RECIP_TABLE:#x}", "entries": 256,
             "index": "top 9 bits of the normalised divisor limb (256..511), base table - 0x200",
             "sha256": hashlib.sha256(raw).hexdigest(), "first": vals[0], "last": vals[-1],
-            "matches_floor_0x7fd00_div_d9": sum(1 for x, y in zip(vals, formula) if x == y)}
+            "matches_floor_0x7fd00_div_d9": sum(1 for x, y in zip(vals, formula, strict=True) if x == y)}
 
 
 def dv_static_evidence(image):
@@ -1927,7 +1927,7 @@ MD_DIRECT_LAYOUT = {  # argument -> (offset in the argument region, bytes)
 def md_run_case(m, c):
     m.reset()
     m.regions[0][2][:] = bytes([STACK_FILL]) * len(m.regions[0][2])
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     kind = c["op"]
     if kind in MD_DIRECT_LAYOUT:
@@ -2410,7 +2410,7 @@ def ex_run_case(m, c):
     slots = len(c["stack"]) + 2
     stk = m.add_region(STK_AT, 32 * slots, stack_bytes(c["stack"], slots))
     before = bytes(it)
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6] = INTERP_AT, EX_HOST_AT
     m.run(EX_HANDLERS[c["op"]][0], limit=200000)
@@ -2566,7 +2566,7 @@ def ex_run_pow(m, c):
     buf = m.add_region(EX_BUF_AT, 0xa0, bytes([EX_BUF_FILL]) * 0xa0)
     put(buf, 0x40, 32, c["b"])
     put(buf, 0x70, 32, c["e"])
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6], m.regs[2] = EX_BUF_AT + 0x10, EX_BUF_AT + 0x40, EX_BUF_AT + 0x70
     m.run(EX_POW, limit=200000)
