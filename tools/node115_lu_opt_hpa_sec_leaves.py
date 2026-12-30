@@ -1007,7 +1007,7 @@ def fail(msg):
     if type(msg) is not str:
         raise TypeError('fail requires exact str message')
     FAILS.append(msg)
-    print("FAIL:", msg)
+    print("FAIL:", msg, flush=True)
 
 
 def check(cond, msg):
@@ -1421,8 +1421,8 @@ def main():
         secs = section_map(data)
         _sections(data)
     except ValueError as exc:
-        print("FAIL: " + str(exc))
-        print("VERIFIER FAIL: 0 PASS, 1 FAIL")
+        print("FAIL: " + str(exc), flush=True)
+        print("VERIFIER FAIL: 0 PASS, 1 FAIL", flush=True)
         return 1
 
     # 1. Binary identity.
@@ -1438,8 +1438,8 @@ def main():
     try:
         fdes = parse_eh_frame(data, secs)
     except ValueError as exc:
-        print("FAIL: " + str(exc))
-        print("VERIFIER FAIL: %d PASS, 1 FAIL" % PASSES[0])
+        print("FAIL: " + str(exc), flush=True)
+        print("VERIFIER FAIL: %d PASS, 1 FAIL" % PASSES[0], flush=True)
         return 1
     for e in records["exhibits"]:
         name = e["name"]
@@ -1506,8 +1506,8 @@ def main():
                     "duplicate relocation offset: %#x" % r_off)
             rela_all[r_off] = (r_info, r_add)
     except ValueError as exc:
-        print("FAIL: " + str(exc))
-        print("VERIFIER FAIL: %d PASS, 1 FAIL" % PASSES[0])
+        print("FAIL: " + str(exc), flush=True)
+        print("VERIFIER FAIL: %d PASS, 1 FAIL" % PASSES[0], flush=True)
         return 1
     rela = {off: add for off, (info, add) in rela_all.items()
             if info & 0xFFFFFFFF == 8}
@@ -1591,7 +1591,7 @@ def main():
         except Exception:
             pass
     print("prior claimed ranges collected: %d (from %d packet dirs)"
-          % (len(priors), len(seen_dirs)))
+          % (len(priors), len(seen_dirs)), flush=True)
     mine = [(e["start"], e["end"]) for e in records["exhibits"]]
     for m in mine:
         for pr in priors:
@@ -1619,9 +1619,9 @@ def main():
     check(n_entries == 16, "MANIFEST entries 16")
 
     if FAILS:
-        print("VERIFIER FAIL: %d PASS, %d FAIL" % (PASSES[0], len(FAILS)))
+        print("VERIFIER FAIL: %d PASS, %d FAIL" % (PASSES[0], len(FAILS)), flush=True)
         return 1
-    print("VERIFIER OK: %d PASS, 0 FAIL" % PASSES[0])
+    print("VERIFIER OK: %d PASS, 0 FAIL" % PASSES[0], flush=True)
     return 0
 
 
