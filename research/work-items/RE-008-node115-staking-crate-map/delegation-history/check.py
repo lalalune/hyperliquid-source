@@ -78,12 +78,12 @@ for label in ["first","repeat"]:
         reloc = run("objdump","-r","-j",section,obj).strip()
         print(reloc)
         file = label+("-alloc" if dependency else "")+".hex"
-        (out/file).write_text(code.hex()+"\n")
+        (out/file).write_text(code.hex()+"\n", encoding="utf-8")
         bodies.append(dict(label=name,address="0x3c34fd0",artifact_sha256=digest,
             file=file,start="0x3c34fd0",end="0x3c35a0e",source_offset=0,size=len(code),source_body_sha256=sha(code),relocations=reloc.splitlines()[4:],dependency=dependency,
             target_size=len(target),target_body_sha256=sha(target),raw_equal=code==target,
             comparison_mode="extent-mismatch"))
 assert [b["source_body_sha256"] for b in bodies[:1]] == [b["source_body_sha256"] for b in bodies[1:]]
 report = dict(bodies=bodies,cases=len(cases),counts=counts,output_sha256=sha(data.encode()),controls=len(pins))
-(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n")
+(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n", encoding="utf-8")
 print(report)
