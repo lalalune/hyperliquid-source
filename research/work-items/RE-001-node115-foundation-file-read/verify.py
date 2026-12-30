@@ -136,7 +136,7 @@ def verify(im, directory):
                          source_body_sha256=digest(raw),target_body_sha256=digest(linked),
                          source_offset=len(rebuilt),bindings=links,relocations=fields,comparison=metrics))
         rebuilt.extend(raw)
-        print(f'{a:#x} {method} {metrics["raw_equal_bytes"]}/{len(raw)} raw')
+        print(f'{a:#x} {method} {metrics["raw_equal_bytes"]}/{len(raw)} raw', flush=True)
     controls(im,rows,rebuilt)
     return dict(target_sha256=SHA256,records=rows,context=sites),rebuilt
 
@@ -185,7 +185,7 @@ def controls(im, records, source):
                 raise ValueError('accepted redirect')
             target[pos] ^= 1
             count += 1
-    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects.')
+    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects.', flush=True)
 
 
 if __name__ == '__main__':
