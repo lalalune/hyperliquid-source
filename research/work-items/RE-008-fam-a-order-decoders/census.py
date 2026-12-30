@@ -44,7 +44,7 @@ CRATES = ('fam_a_decode', 'deps_content')
 
 
 def wanted():
-    plan = json.loads((HERE / 'plan.json').read_text())
+    plan = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
     return plan, {int(a, 16): (r['type'], r['component']) for r in plan['records'] for a in r['starts']}
 
 
@@ -103,7 +103,7 @@ def write(dirs):
     doc = {'target_sha256': base.SHA, 'windows_total': len(windows), 'bytes_total': sum(w['end'] - w['start'] for w in windows),
            'raw_equal_bytes': sum(w['raw_equal_bytes'] for w in windows), 'unique_bodies': len(where),
            'claimed_functions': len(want), 'claimed_bytes': sum(t.fde[a] - a for a in want), 'not_matched': dict(sorted(missed.items())), 'windows': windows}
-    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
     report(doc)
 
 
@@ -119,7 +119,7 @@ def report(doc):
 
 
 def register():
-    plan, doc = wanted()[0], json.loads((HERE / 'census.json').read_text())
+    plan, doc = wanted()[0], json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     rel, rows = HERE.relative_to(ROOT).as_posix(), []
     for i, w in enumerate(doc['windows']):
         rows.append({'id': f"{plan['prefix']}{w['start']:x}", 'label': f"{w['symbol'][:180]} (0x{w['start']:x})", 'component': w['component'],
@@ -128,19 +128,19 @@ def register():
                      'source_kind': 'first-party clean-room rebuild',
                      'boundary_basis': 'Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length', 'evidence': rel + '/census.json',
                      'relocations': {'path': rel + '/census.json', 'pointer': ['windows', i, 'relocations']}})
-    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':')) + '\n')
+    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':')) + '\n', encoding="utf-8")
     path = ROOT / 'research/byte-windows.json'
-    index = json.loads(path.read_text())
+    index = json.loads(path.read_text(encoding="utf-8"))
     if SHARD not in index['shards']:
         index['shards'] = sorted(index['shards'] + [SHARD]) if index['shards'] == sorted(index['shards']) else index['shards'] + [SHARD]
     for name in ('bodies.bin', 'census.json'):
         index['evidence_sha256'][f'{rel}/{name}'] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(index, separators=(',', ':')) + '\n')
+    path.write_text(json.dumps(index, separators=(',', ':')) + '\n', encoding="utf-8")
     print('registered', len(rows))
 
 
 def verify(dirs=None):
-    t, want, doc, pool = base.Target(), wanted()[1], json.loads((HERE / 'census.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    t, want, doc, pool = base.Target(), wanted()[1], json.loads((HERE / 'census.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
     last = 0
     for w in doc['windows']:
         a, e = w['start'], w['end']
