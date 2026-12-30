@@ -92,8 +92,8 @@ def main():
     out = Path(sys.argv[1])
     lines = sys.argv[2:]
     if lines[:1] == ['--list']:
-        lines = [l.strip() for l in Path(lines[1]).read_text().splitlines() if l.strip()]
-    lines = lines or [l.strip() for l in (PACKET / 'packets.txt').read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in Path(lines[1]).read_text(encoding="utf-8").splitlines() if l.strip()]
+    lines = lines or [l.strip() for l in (PACKET / 'packets.txt').read_text(encoding="utf-8").splitlines() if l.strip()]
     for line in lines:
         words = line.split()
         name, script = words[0], words[1] if len(words) > 1 else 'rebuild.py'
