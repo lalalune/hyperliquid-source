@@ -462,6 +462,11 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xD7 and not opsize and not rep and not repne and not wide:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("pmovmskb memory operand at %#x" % va)
+            return finish("pmovmskbmm", ("r", reg), rm, 4)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1522,6 +1527,9 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "pmovmskbmm":
+            value = self.xmm[row.b[1]] & 0xFFFFFFFFFFFFFFFF
+            self.put(row.a, 4, sum(((value >> (8 * i + 7)) & 1) << i for i in range(8)))
         else:
             self.step_vector(row, op)
         return row.next
