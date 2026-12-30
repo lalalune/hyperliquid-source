@@ -11,6 +11,8 @@ PACKET = ROOT / 'research/work-items/RE-006-node115-transport-4of4-dec24-endpoin
 
 class EndpointGetters(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-transport-4of4-dec24-endpoint-getters/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'exported.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/heap/Cargo.toml', 'harness/heap/lib.rs', 'harness/main.rs', 'harness/registry/Cargo.toml', 'harness/registry/keys.rs', 'harness/registry/lib.rs', 'harness/registry/lz4_stats.rs', 'harness/registry/tcp_stream.rs', 'harness/registry/traffic_recorder.rs', 'offline.log', 'records.json', 'results.tsv', 'verify.py'])
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
