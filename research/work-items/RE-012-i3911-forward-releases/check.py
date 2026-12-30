@@ -113,7 +113,7 @@ def compare(path):
     require(all(rel[k] == x for k,x in got.items()), 'slot')
     rows, loop, diagnostics = extract(path/'first')
     require((rows, loop, diagnostics) == extract(path/'second'), 'second build')
-    prior = json.loads((ITEMS/'RE-012-i3911-forward-start/records.json').read_text())['records'][0]
+    prior = json.loads((ITEMS/'RE-012-i3911-forward-start/records.json').read_text(encoding="utf-8"))['records'][0]
     require(prior['body'] == rows[START]['body'], 'different constructor')
     require(rows[OUT]['body'] == rows[PLAIN]['body'], 'expected twin bytes')
     aliases = {dest: r['symbol'] for r, dest in zip(rows[START]['relocations'], ctor['ORDER'], strict=True)}
@@ -175,5 +175,5 @@ if __name__ == '__main__':
     data = json.dumps(compare(args.work), indent=2, sort_keys=True)+'\n'
     record = HERE/'records.json'
     if args.write:
-        record.write_text(data)
-    require(record.read_text() == data, 'records')
+        record.write_text(data, encoding="utf-8")
+    require(record.read_text(encoding="utf-8") == data, 'records')
