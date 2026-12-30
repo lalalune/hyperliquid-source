@@ -15,6 +15,28 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-guarded-word-equality'
@@ -107,14 +129,14 @@ def decode(data, base):
         row = {'va': base + pos}
         found = False
         for encoding, (op, operands) in FIXED.items():
-            if data.startswith(encoding, pos):
+            if _startswith_strict(data, encoding, pos):
                 pos += len(encoding)
                 row.update(op=op, operands=operands)
                 found = True
                 break
         if not found:
             for encoding, (op, reg, width) in IMMEDIATE.items():
-                if data.startswith(encoding, pos):
+                if _startswith_strict(data, encoding, pos):
                     pos += len(encoding)
                     require(pos < len(data), 'Truncated immediate')
                     imm = data[pos]
@@ -126,7 +148,7 @@ def decode(data, base):
                     break
         if not found:
             for encoding, (op, reg, source, width, address_only) in MEMORY.items():
-                if data.startswith(encoding, pos):
+                if _startswith_strict(data, encoding, pos):
                     pos += len(encoding)
                     require(pos < len(data), 'Truncated memory displacement')
                     disp = struct.unpack_from('<b', data, pos)[0]
@@ -147,14 +169,14 @@ def decode(data, base):
             row.update(op=op, operands=hex(target), target=target,
                        relative_displacement=displacement)
             found = True
-        if not found and data.startswith(bytes.fromhex('0f85'), pos):
+        if not found and _startswith_strict(data, bytes.fromhex('0f85'), pos):
             require(pos + 6 <= len(data), 'Truncated near conditional transfer')
             displacement = struct.unpack_from('<i', data, pos + 2)[0]
             pos += 6
             row.update(op='jne', operands=hex(base + pos + displacement),
                        target=base + pos + displacement, relative_displacement=displacement)
             found = True
-        if not found and data.startswith(bytes.fromhex('488d35'), pos):
+        if not found and _startswith_strict(data, bytes.fromhex('488d35'), pos):
             require(pos + 7 <= len(data), 'Truncated RIP-relative LEA')
             displacement = struct.unpack_from('<i', data, pos + 3)[0]
             pos += 7
