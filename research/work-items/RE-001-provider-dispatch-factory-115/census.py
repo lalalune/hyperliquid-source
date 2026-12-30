@@ -293,7 +293,7 @@ def main() -> None:
         es, ee = enclosing(int(s, 16))
         assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
     (HERE / "frames.txt").write_text(
-        "\n".join("\t".join(r) for r in frame_rows) + "\n")
+        "\n".join("\t".join(r) for r in frame_rows) + "\n", encoding="utf-8")
 
     # Vtable slots + typeinfos from .rela.dyn / raw vtable bytes.
     relocs = rela_dyn(data)
@@ -344,7 +344,7 @@ def main() -> None:
             s, e = enclosing(site)
             rows.append((f"{target:#x}", f"{site:#x}", "e8", f"{s:#x}..{e:#x}"))
     (HERE / "callers.tsv").write_text(
-        "\n".join("\t".join(r) for r in rows) + "\n")
+        "\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
 
     # maps.tsv
     rows = [("map", "key", "key_source", "insert_site", "atexit_site",
@@ -357,7 +357,7 @@ def main() -> None:
                  f"init {REGISTRY_MAP[1]}", "", "",
                  "", "", "", "(see #4395)"))
     (HERE / "maps.tsv").write_text(
-        "\n".join("\t".join(r) for r in rows) + "\n")
+        "\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
 
     # vtables.tsv: CTR vtable slots 0..26 and control-block vtable slots 0..5.
     rows = [("vtable", "slot", "target", "slot_name")]
@@ -370,7 +370,7 @@ def main() -> None:
         rows.append(("0x64d0128", str(slot), f"{v:#x}",
                      "control-block slot" if v else "trailing zero"))
     (HERE / "vtables.tsv").write_text(
-        "\n".join("\t".join(r) for r in rows) + "\n")
+        "\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
 
     # literals.tsv
     rows = [
@@ -393,7 +393,7 @@ def main() -> None:
          "registry factory dispatch error fragment (cited)"),
     ]
     (HERE / "literals.tsv").write_text(
-        "\n".join("\t".join(r) for r in rows) + "\n")
+        "\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
 
     # Sanity: the literal strings really are in the binary.
     assert cstr(data, 0x4487D6) == b"ROT13"
