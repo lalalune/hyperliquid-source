@@ -130,7 +130,7 @@ def main():
     report = extract(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    print(f"verified serializers={len(report['direct_callers'])} direct_calls={report['total_direct_calls']}")
+    print(f"verified serializers={len(report['direct_callers'])} direct_calls={report['total_direct_calls']}", flush=True)
 
 
 if __name__ == '__main__':
