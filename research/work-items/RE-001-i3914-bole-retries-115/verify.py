@@ -103,15 +103,15 @@ def main():
     if sys.argv[1:] == ["--write"]:
         path.write_text(result)
     require(result == path.read_text(), "stored vectors")
-    print("node #115", SHA)
-    print("0x2bb52a0..0x2bb68d6", len(result.splitlines())-1, "vectors, factor ceiling", ceiling)
+    print("node #115", SHA, flush=True)
+    print("0x2bb52a0..0x2bb68d6", len(result.splitlines())-1, "vectors, factor ceiling", ceiling, flush=True)
     for va, old, new in [(0x2BB59F5, 3, 2), (0x2BB59E4, 0xfb, 0xfa),
                          (0x2BB5365, 0x3f, 0x3e), (0x2BB5383, 0x3f, 0x3e)]:
         require(image.blob[image.offset(va)] == old, "patch site")
         changed = vectors(image, {va: new})
         count = sum(a != b for a, b in zip(result.splitlines(), changed.splitlines(), strict=True))
         require(count, "undetected corruption")
-        print(hex(va), "changed", count, "vectors")
+        print(hex(va), "changed", count, "vectors", flush=True)
 
 
 if __name__ == "__main__":
