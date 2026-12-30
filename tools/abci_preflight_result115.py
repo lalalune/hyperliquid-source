@@ -1233,7 +1233,7 @@ def main():
     args = parser.parse_args()
     data = BINARY.read_bytes()
     if args.old_elf is not None:
-        print(json.dumps(historical_crosscheck(data, args.old_elf.read_bytes()), sort_keys=True))
+        print(json.dumps(historical_crosscheck(data, args.old_elf.read_bytes()), sort_keys=True), flush=True)
     generate(data, args.out)
 
 
@@ -1241,5 +1241,5 @@ if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, struct.error) as exc:
-        print('abci_preflight_result115:', str(exc), file=sys.stderr)
+        print('abci_preflight_result115:', str(exc), file=sys.stderr, flush=True)
         raise SystemExit(1)
