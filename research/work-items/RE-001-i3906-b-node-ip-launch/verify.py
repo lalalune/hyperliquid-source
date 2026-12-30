@@ -68,4 +68,4 @@ if __name__=='__main__':
     result=replay((ROOT/'artifacts/node/115/hl-node').read_bytes())
     if '--write' in sys.argv:(HERE/'records.json').write_text(json.dumps(result,indent=2)+'\n')
     else:require(result==json.loads((HERE/'records.json').read_text()),'record drift')
-    print(json.dumps(result,indent=2))
+    print(json.dumps(result,indent=2), flush=True)
