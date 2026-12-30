@@ -265,7 +265,7 @@ def main():
         blob, records = build()
     else:
         blob = binary.read_bytes()
-        records = json.loads(data.read_text())
+        records = json.loads(data.read_text(encoding="utf-8"))
     # Derive all 45 operands from other FDEs and dynamic linkage first.
     target = u.load_target()
     placed, links = place(x.Image(target.data), blob, records)
@@ -276,9 +276,9 @@ def main():
             variants(blob, records)
     if args.write:
         binary.write_bytes(blob)
-        data.write_text(json.dumps(records, indent=2) + "\n")
+        data.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
         linked.write_bytes(placed)
-    need(binary.read_bytes() == blob and json.loads(data.read_text()) == json.loads(json.dumps(records)),
+    need(binary.read_bytes() == blob and json.loads(data.read_text(encoding="utf-8")) == json.loads(json.dumps(records)),
          "compiled inputs differ")
     need(linked.read_bytes() == placed, "stored placement differs")
 
