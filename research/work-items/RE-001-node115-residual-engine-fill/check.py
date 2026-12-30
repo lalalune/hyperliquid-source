@@ -103,7 +103,7 @@ def check(root):
         assert raw[:2] == b'\xff\x15' and site+6+int.from_bytes(raw[2:], 'little', signed=True) == 0x64e80e8
         calls.append(dict(start=a, site=site, instruction=raw.hex()))
     path = P.parent/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
-    row, = [line.split('\t') for line in path.read_text().splitlines() if line.startswith(hex(VA)+'\t')]
+    row, = [line.split('\t') for line in path.read_text(encoding="utf-8").splitlines() if line.startswith(hex(VA)+'\t')]
     assert not row[-1] and int(row[1], 16) == frames[VA]['end']
     doc, blob = measure(root/'first', data, elf, frames)
     assert (doc, blob) == measure(root/'repeat', data, elf, frames)
