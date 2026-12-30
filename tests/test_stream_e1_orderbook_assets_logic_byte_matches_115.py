@@ -34,6 +34,8 @@ class StreamE1OrderbookAssetsLogicByteMatches115Test(unittest.TestCase):
         self.assertEqual(records["summary"]["by_component"]["orderbook"]["bytes"], 1998)
         self.assertEqual(records["summary"]["by_component"]["assets"]["windows"], 10)
         self.assertEqual(records["summary"]["by_component"]["assets"]["bytes"], 2157)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'jem/Cargo.lock', 'jem/Cargo.toml', 'jem/src/main.rs', 'main.rs', 'records.json', 'verify.py'])
         proc = subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=PACKET,
