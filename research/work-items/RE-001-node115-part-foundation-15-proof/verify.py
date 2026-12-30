@@ -16,7 +16,7 @@ packet = Path(__file__).resolve().parent
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 image = Path(TARGET).read_bytes()
 assert hashlib.sha256(image).hexdigest() == digest
-print("RE-001 #3906 #115", digest, "Python", sys.version.split()[0], "capstone", capstone.__version__)
+print("RE-001 #3906 #115", digest, "Python", sys.version.split()[0], "capstone", capstone.__version__, flush=True)
 sections = {s["name"]: s for s in parse_sections(image)}
 frame = sections[".eh_frame"]
 off = frame["offset"]
@@ -30,7 +30,7 @@ for start, end in [(0x5a06600, 0x5a07eb6), (0x5483f50, 0x5484663)]:
     assert text["va"] <= start < end <= text["va"] + text["size"]
     offset = text["offset"] + start - text["va"]
     body = image[offset:offset + end - start]
-    print("FDE", hex(start), hex(end), hashlib.sha256(body).hexdigest())
+    print("FDE", hex(start), hex(end), hashlib.sha256(body).hexdigest(), flush=True)
     stop = 0x5a067b2 if start == 0x5a06600 else 0x548424a
     for i in decoder.disasm(body[:stop-start], start):
         ins[i.address] = i
@@ -55,7 +55,7 @@ for site, mnemonic, target in [
     (0x5484177, "jbe", 0x548452e),
 ]:
     assert ins[site].mnemonic == mnemonic and ins[site].operands[0].imm == target
-print(len(rows), "instructions checked including wrapper call and both division arms")
+print(len(rows), "instructions checked including wrapper call and both division arms", flush=True)
 
 
 def check_source(i):
@@ -70,7 +70,7 @@ bad[-1] ^= 1  # change the base from r9 to r8
 try:
     check_source(next(decoder.disasm(bytes(bad), mirror.address)))
 except ValueError as e:
-    print("rejected", bad.hex(), e)
+    print("rejected", bad.hex(), e, flush=True)
 else:
     raise AssertionError("corrupt source accepted")
 
@@ -118,4 +118,4 @@ for year, ordinal, sec, nano, divisor in itertools.product(
 out = subprocess.run([work / "probe"], input="".join(inputs), text=True, capture_output=True, check=True)
 for case, result, want in zip(inputs, out.stdout.splitlines(), expected, strict=True):
     assert result == want, (case, result, want)
-print(len(inputs), "static arithmetic vs Rust bucket and flag comparisons passed")
+print(len(inputs), "static arithmetic vs Rust bucket and flag comparisons passed", flush=True)
