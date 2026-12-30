@@ -121,8 +121,13 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
-    if type(va) is not int or type(length) is not int:
-        raise ValueError('rel_target requires exact int va/length')
+    # Only the pinned forms exist: a 2-byte rel8 jump and
+    # the 5/6/7-byte rel32 call/indirect/lea. Any other
+    # length (3, 0, negative) still decoded a 4-byte disp
+    # from before the instruction and certified a target.
+    if type(va) is not int or type(length) is not int \
+            or length not in (2, 5, 6, 7):
+        raise ValueError('rel_target requires exact int va and a pinned length')
     width = 1 if length == 2 else 4
     fmt = '<b' if width == 1 else '<i'
     return va + length + struct.unpack(fmt, read_va(data, va + length - width, width))[0]
