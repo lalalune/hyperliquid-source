@@ -350,10 +350,32 @@ def _copy_status(s):
     """The IOStatus copy ctor (io_status.h:171): code, subcode,
     retryable, data_loss, scope and a fresh copy of state_ are
     copied; severity is reset to kNoError."""
+    # The status record is the documented byte layout (code,
+    # subcode, sev, scope are u8 fields; retryable/data_loss are
+    # bools; state_ is a message string or null). Unchecked, a
+    # code of 256 or True, a retryable of "false", and a state of
+    # 123 (fabricated into "123" by str()) all copied into a
+    # plausible status, and a missing/extra field or a None
+    # sync_result crashed raw. Refuse any other shape.
+    if type(s) is not dict or set(s) != {"code", "subcode", "sev",
+            "retryable", "data_loss", "scope", "state"}:
+        raise ValueError("sync_result must be an exact status dict")
+    for name in ("code", "subcode", "sev", "scope"):
+        if type(s[name]) is not int or not 0 <= s[name] <= 0xFF:
+            raise ValueError("status %s must be an exact u8" % name)
+    for name in ("retryable", "data_loss"):
+        if type(s[name]) is not bool:
+            raise ValueError("status %s must be an exact bool" % name)
+    if s["state"] is not None:
+        if type(s["state"]) is not str:
+            raise ValueError("status state must be exact text or None")
+        try:
+            s["state"].encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("status state must be UTF-8 text") from None
     return {"code": s["code"], "subcode": s["subcode"], "sev": 0,
             "retryable": s["retryable"], "data_loss": s["data_loss"],
-            "scope": s["scope"],
-            "state": None if s["state"] is None else str(s["state"])}
+            "scope": s["scope"], "state": s["state"]}
 
 
 def resolve_file(writer):
