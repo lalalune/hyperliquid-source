@@ -92,6 +92,12 @@ MASK64 = (1 << 64) - 1
 
 def _is_null_qword(value):
     return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
+def _exact(value, name, mask):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
 U64_CEILING = 13000000000000000000  # last histogram boundary
 TICKER_COUNT = 178                 # valid ticker ids 0..0xb1
 TICKER_CAPACITY = 179             # physical ticker slots per shard
@@ -248,7 +254,7 @@ def bucket_index(value):
     """
     # hist_bucket_index.txt 0x606afb8..0x606afdd: cmp 0x18(%rdi),%rsi / jb and
     # cmp %rsi,(%rdi) / jae compare the input as an unsigned 64-bit integer.
-    value &= MASK64
+    value = _exact(value, "histogram value", MASK64)
     if value >= BOUNDARIES[-1]:
         return len(BOUNDARIES) - 1
     lo, hi = 0, len(BOUNDARIES)
@@ -263,7 +269,7 @@ def bucket_index(value):
 
 def u64_to_f64(value):
     """A u64 as a double, as the percentile code converts it."""
-    return float(value & MASK64)
+    return float(_exact(value, "u64 value", MASK64))
 
 
 def _hash_bytes(data, seed):
@@ -286,7 +292,7 @@ def _hash_bytes(data, seed):
     mask = MASK64
     m = 0xC6A4A7935BD1E995
     r = 47
-    h = (seed ^ (len(data) * m)) & mask
+    h = (_exact(seed, "hash seed", MASK64) ^ (len(data) * m)) & mask
     n = len(data)
     i = 0
     while n - i >= 8:
@@ -322,7 +328,7 @@ class ThreadSeed:
     """
 
     def __init__(self, state):
-        self.state = state & PARK_MILLER_MOD
+        self.state = _exact(state, "thread seed state", PARK_MILLER_MOD)
 
     @classmethod
     def from_thread_id(cls, thread_id_bytes):
@@ -340,7 +346,7 @@ class ThreadSeed:
         cmovs subtracts 0x7fffffff only when the 32-bit add sets SF
         (bit 31 set, i.e. r > 0x7fffffff), leaving 0x7fffffff unchanged.
         """
-        x = (self.state & 0xFFFFFFFF) * PARK_MILLER_MULT
+        x = _exact(self.state, "thread seed state", 0xFFFFFFFF) * PARK_MILLER_MULT
         r = ((x & PARK_MILLER_MOD) + (x >> 31)) & 0xFFFFFFFF
         if r & 0x80000000:
             r = (r - PARK_MILLER_MOD) & 0xFFFFFFFF
@@ -357,9 +363,9 @@ def cpu_shard_pick(cpuid_max_leaf, ebx_leaf1):
     """
     # cpu_shard_pick.txt 0x60d5cde..0x60d5ce0: test %eax,%eax / je tests only
     # the 32-bit EAX register returned by CPUID leaf 0.
-    if (cpuid_max_leaf & 0xFFFFFFFF) == 0:
+    if _exact(cpuid_max_leaf, "cpuid max leaf", 0xFFFFFFFF) == 0:
         return -1
-    return (ebx_leaf1 >> 24) & 0xFF
+    return (_exact(ebx_leaf1, "cpuid ebx", 0xFFFFFFFF) >> 24) & 0xFF
 
 
 def _c_string(name):
@@ -401,16 +407,20 @@ class HistogramRecord:
 
     def record(self, value):
         """Slot 0x20 (0x606b130): bucket++, min/max, count/sum."""
-        value &= MASK64
+        value = _exact(value, "histogram value", MASK64)
         idx = bucket_index(value)
-        self.buckets[idx] = (self.buckets[idx] + 1) & MASK64
-        if value < self.minimum:
-            self.minimum = value
-        if value > self.maximum:
-            self.maximum = value
-        self.count = (self.count + 1) & MASK64
-        self.total = (self.total + value) & MASK64
-        self.total_sq = (self.total_sq + value * value) & MASK64
+        bucket = _exact(self.buckets[idx], "bucket count", MASK64)
+        minimum = _exact(self.minimum, "histogram minimum", MASK64)
+        maximum = _exact(self.maximum, "histogram maximum", MASK64)
+        count = _exact(self.count, "histogram count", MASK64)
+        total = _exact(self.total, "histogram total", MASK64)
+        total_sq = _exact(self.total_sq, "histogram total_sq", MASK64)
+        self.buckets[idx] = (bucket + 1) & MASK64
+        self.minimum = value if value < minimum else minimum
+        self.maximum = value if value > maximum else maximum
+        self.count = (count + 1) & MASK64
+        self.total = (total + value) & MASK64
+        self.total_sq = (total_sq + value * value) & MASK64
 
     def merge(self, other):
         """Slot 0x28 (0x606bdf0 -> 0x606b1d0): merge a shard record.
@@ -419,10 +429,10 @@ class HistogramRecord:
         (both "HistogramImpl"); min/max by unsigned 64-bit comparison,
         count/sum/sum-of-squares/buckets by wrapping u64 addition.
         """
-        self_min = self.minimum & MASK64
-        other_min = other.minimum & MASK64
-        self_max = self.maximum & MASK64
-        other_max = other.maximum & MASK64
+        self_min = _exact(self.minimum, "histogram minimum", MASK64)
+        other_min = _exact(other.minimum, "histogram minimum", MASK64)
+        self_max = _exact(self.maximum, "histogram maximum", MASK64)
+        other_max = _exact(other.maximum, "histogram maximum", MASK64)
         if other_min < self_min:
             self.minimum = other_min
         else:
@@ -431,12 +441,16 @@ class HistogramRecord:
             self.maximum = other_max
         else:
             self.maximum = self_max
-        self.count = (self.count + other.count) & MASK64
-        self.total = (self.total + other.total) & MASK64
-        self.total_sq = (self.total_sq + other.total_sq) & MASK64
+        self.count = (_exact(self.count, "histogram count", MASK64)
+                      + _exact(other.count, "histogram count", MASK64)) & MASK64
+        self.total = (_exact(self.total, "histogram total", MASK64)
+                      + _exact(other.total, "histogram total", MASK64)) & MASK64
+        self.total_sq = (_exact(self.total_sq, "histogram total_sq", MASK64)
+                         + _exact(other.total_sq, "histogram total_sq", MASK64)) & MASK64
         for index in range(self.bucket_count):
             self.buckets[index] = (
-                self.buckets[index] + other.buckets[index]) & MASK64
+                _exact(self.buckets[index], "bucket count", MASK64)
+                + _exact(other.buckets[index], "bucket count", MASK64)) & MASK64
 
     def percentile(self, pct):
         """0x606b260 (vtable slot 0x60, via thunk 0x606b530).
@@ -582,7 +596,7 @@ class Status:
         self.code = code
 
     def ok(self):
-        return (self.code & 0xFF) == 0
+        return _exact(self.code, "status code", 0xFF) == 0
 
 
 class StatisticsImpl:
@@ -596,7 +610,9 @@ class StatisticsImpl:
     """
 
     def __init__(self, shard_bits=3, delegate=None, enabled=3):
-        self.enabled = enabled & 0xFF  # +0x20 byte; ctor writes 3
+        self.enabled = _exact(enabled, "enabled level", 0xFF)  # +0x20 byte; ctor writes 3
+        if type(shard_bits) is not int or shard_bits < 0:
+            raise ValueError("shard_bits must be an exact non-negative integer")
         self.shard_bits = shard_bits  # +0x68 u8
         self.shards = [Shard() for _ in range(1 << shard_bits)]
         self.delegate = None if _is_null_qword(delegate) else delegate  # +0x28 shared_ptr, None if null
@@ -648,16 +664,16 @@ class StatisticsImpl:
     @staticmethod
     def hist_id_valid(hist_id):
         """Slot 0xf8 (0x606fa40): unsigned 32-bit hist_id <= 0x33."""
-        return (hist_id & 0xFFFFFFFF) <= 0x33
+        return _exact(hist_id, "hist_id", 0xFFFFFFFF) <= 0x33
 
     # -- level inlines (non-virtual; the ctor is the single writer)
     def set_stats_level(self, level):
         """setStatsLevel: write the enable byte at +0x20."""
-        self.enabled = level & 0xFF
+        self.enabled = _exact(level, "stats level", 0xFF)
 
     def get_stats_level(self):
         """getStatsLevel: read the enable byte at +0x20."""
-        return self.enabled & 0xFF
+        return _exact(self.enabled, "enabled level", 0xFF)
 
     # -- shard selection -------------------------------------------
     def _pick_shard(self, cpu, seed):
@@ -671,7 +687,7 @@ class StatisticsImpl:
                 raise ValueError("fallback shard pick needs a ThreadSeed")
             picked = seed.next_state()
         # record_tick.txt 0x606fbd7 / record_hist.txt 0x606ff21: 32-bit shl %cl,%edx (& 31).
-        shift = (self.shard_bits & 0xFFFFFFFF) & 31
+        shift = _exact(self.shard_bits, "shard_bits", 0xFFFFFFFF) & 31
         mask = (((1 << shift) & 0xFFFFFFFF) - 1) & 0xFFFFFFFF
         return (picked & 0xFFFFFFFF) & mask
 
@@ -690,12 +706,12 @@ class StatisticsImpl:
     def get_ticker_count(self, ticker_id):
         """Slot 0x98 (0x6070490): lock, sum all shards mod 2**64, unlock."""
         self._check_alive()
-        tid = ticker_id & 0xFFFFFFFF
+        tid = _exact(ticker_id, "ticker_id", 0xFFFFFFFF)
         self._lock()
         try:
             total = 0
             for shard in self.shards:
-                total = (total + shard.tickers[tid]) & MASK64
+                total = (total + _exact(shard.tickers[tid], "ticker count", MASK64)) & MASK64
             return total
         finally:
             self._unlock()
@@ -705,7 +721,7 @@ class StatisticsImpl:
         """Slot 0xa0 (0x6070610): lock, build a merged temp
         histogram over all shards, fill the 9-field struct."""
         self._check_alive()
-        hid = hist_id & 0xFFFFFFFF
+        hid = _exact(hist_id, "hist_id", 0xFFFFFFFF)
         self._lock()
         try:
             temp = HistogramRecord()
@@ -720,7 +736,7 @@ class StatisticsImpl:
         """Slot 0xa8 (0x6070700): lock, build a merged temp
         histogram over all shards, render its text form."""
         self._check_alive()
-        hid = hist_id & 0xFFFFFFFF
+        hid = _exact(hist_id, "hist_id", 0xFFFFFFFF)
         self._lock()
         try:
             temp = HistogramRecord()
@@ -734,12 +750,13 @@ class StatisticsImpl:
     def record_tick(self, ticker_id, value, cpu=None, seed=None):
         """Slot 0xb0 (0x606fba0): gate, pick, lock-add, forward."""
         self._check_alive()
-        tid = ticker_id & 0xFFFFFFFF
-        if (self.enabled & 0xFF) == 0 or tid > 0xB1:
+        tid = _exact(ticker_id, "ticker_id", 0xFFFFFFFF)
+        if _exact(self.enabled, "enabled level", 0xFF) == 0 or tid > 0xB1:
             return
         shard = self._pick_shard(cpu, seed)
         self.shards[shard].tickers[tid] = (
-            self.shards[shard].tickers[tid] + (value & MASK64)
+            _exact(self.shards[shard].tickers[tid], "ticker count", MASK64)
+            + _exact(value, "ticker value", MASK64)
         ) & MASK64
         if not _is_null_qword(self.delegate):
             self.delegate.record_tick(tid, value, cpu, seed)
@@ -747,11 +764,11 @@ class StatisticsImpl:
     # -- unlocked set core 0x6070ac0 ---------------------------------
     def _set_core(self, ticker_id, value):
         """Shard 0 counter := value; every other shard's := 0."""
-        tid = ticker_id & 0xFFFFFFFF
-        value &= MASK64
+        tid = _exact(ticker_id, "ticker_id", 0xFFFFFFFF)
+        value = _exact(value, "ticker value", MASK64)
         self.shards[0].tickers[tid] = value
         # set_core.txt 0x6070ad5..0x6070ada: mov 0x68(%rdi),%eax; test %eax,%eax; je 0x6070b1a.
-        bits = self.shard_bits & 0xFFFFFFFF
+        bits = _exact(self.shard_bits, "shard_bits", 0xFFFFFFFF)
         if bits == 0:
             return
         limit = min(len(self.shards), 1 << (bits & 63))
@@ -762,7 +779,7 @@ class StatisticsImpl:
     def set_ticker(self, ticker_id, value):
         """Slot 0xb8 (0x6070dc0): lock, set_core, unlock, forward."""
         self._check_alive()
-        tid = ticker_id & 0xFFFFFFFF
+        tid = _exact(ticker_id, "ticker_id", 0xFFFFFFFF)
         self._lock()
         try:
             self._set_core(tid, value)
@@ -775,12 +792,12 @@ class StatisticsImpl:
     def get_and_reset_ticker(self, ticker_id):
         """Slot 0xc0 (0x6070c50): locked sum + zero; reset the chain."""
         self._check_alive()
-        tid = ticker_id & 0xFFFFFFFF
+        tid = _exact(ticker_id, "ticker_id", 0xFFFFFFFF)
         total = 0
         self._lock()
         try:
             for shard in self.shards:
-                total = (total + shard.tickers[tid]) & MASK64
+                total = (total + _exact(shard.tickers[tid], "ticker count", MASK64)) & MASK64
                 shard.tickers[tid] = 0
         finally:
             self._unlock()
@@ -793,7 +810,7 @@ class StatisticsImpl:
         """Slot 0xc8 (0x5d48960): level > 2, else return silently;
         then tail-jump to this's slot 0xd8 with the same args."""
         self._check_alive()
-        if (self.enabled & 0xFF) <= 2:
+        if _exact(self.enabled, "enabled level", 0xFF) <= 2:
             return
         self.record_histogram(hist_id, value, cpu, seed)
 
@@ -802,9 +819,9 @@ class StatisticsImpl:
         """Slot 0xd8 (0x606fef0): gate (> 1), pick, record, forward
         to the delegate's slot 0xd8 when hist_id <= 0x33."""
         self._check_alive()
-        if (self.enabled & 0xFF) <= 1:
+        if _exact(self.enabled, "enabled level", 0xFF) <= 1:
             return
-        hid = hist_id & 0xFFFFFFFF
+        hid = _exact(hist_id, "hist_id", 0xFFFFFFFF)
         shard = self._pick_shard(cpu, seed)
         self.shards[shard].histograms[hid].record(value)
         if hid <= 0x33 and not _is_null_qword(self.delegate):
