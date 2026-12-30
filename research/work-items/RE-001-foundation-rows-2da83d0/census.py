@@ -98,7 +98,7 @@ def inspect(build, read, frames, decoder, native=False):
         cfi = unwind(obj, sym, f, read, native)
         raw = sum(x == y for x, y in zip(code, target))
         print(hex(addr), 'raw', raw, '/', len(code), 'outside equal', len(code)-4*len(fields),
-              'rejected short, long and', len(code), 'mutations')
+              'rejected short, long and', len(code), 'mutations', flush=True)
         return code, dict(start=addr, end=f['end'], symbol=symbol, frame=f, unwind=cfi,
                           relocations=fields, destinations=dests, symbols=names, raw_equal=raw,
                           source_body_sha256=sha(code), target_body_sha256=sha(target))
@@ -118,7 +118,7 @@ def inspect(build, read, frames, decoder, native=False):
         src = build[symbol][2].data()
         a = SLOTS[slot]
         t = read(a, frames[a]['end']-a)
-        print('driftsort_main', hex(a), len(src), len(t))
+        print('driftsort_main', hex(a), len(src), len(t), flush=True)
         gaps.append(dict(start=a, symbol=symbol, target_length=len(t), source_length=len(src),
                          source_sha256=sha(src), target_sha256=sha(t)))
     assert all(g['source_length'] == 267 and g['target_length'] == 259 for g in gaps)
@@ -129,7 +129,7 @@ def inspect(build, read, frames, decoder, native=False):
         assert prior.equal(twin, b, code, fields, ds)
         assert not prior.equal(twin, b, code, fields, row['destinations'])
         assert [i for i, d in enumerate(ds) if d != row['destinations'][i]] == [1, 2, 3]
-        print('excluded', hex(twin), 'distinct destinations', *map(hex, ds[1:4]))
+        print('excluded', hex(twin), 'distinct destinations', *map(hex, ds[1:4]), flush=True)
     return code, dict(row, source_offset=0, callers=CALLERS, helpers=[tree, ring, sort], open_sorts=gaps)
 
 
@@ -173,7 +173,7 @@ def unwind(obj, sym, frame, read, native):
     # Only trailing DW_CFA_nop alignment can vary between object and link.
     n = min(len(src), len(dest))
     assert src[pos:n] == dest[pos:n] and not any(src[n:] + dest[n:])
-    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent')
+    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent', flush=True)
     return dict(source_fde=src.hex(), target_fde=dest.hex(), source_cie=cie.hex(),
                 target_cie=tc.hex(), lsda=lsda.hex())
 
@@ -186,7 +186,7 @@ def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
-          'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+          'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     prior.run(['rustc', '+1.95.0', '-Vv'])
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name('.text')
@@ -201,7 +201,7 @@ def main():
     for slot, addr in SLOTS.items():
         r = dyn[slot]
         assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
-        print('RELATIVE', hex(slot), hex(addr))
+        print('RELATIVE', hex(slot), hex(addr), flush=True)
     for slot, name in [(0x64df508, 'memcpy'), (0x64df568, 'memmove')]:
         r = dyn[slot]
         assert r['r_info_type'] == 6 and r['r_addend'] == 0
@@ -218,20 +218,20 @@ def main():
         assert start <= site <= frames[start]['end']-5
         i = list(decoder.disasm(read(start, site+5-start), start))[-1]
         assert i.address == site and i.bytes[0] == 0xe8 and rel(i.bytes, 1, site)+4 == START
-        print('caller', hex(start), hex(site), i.bytes.hex())
+        print('caller', hex(start), hex(site), i.bytes.hex(), flush=True)
     dirs = [Path(d).resolve() for d in sys.argv[1:4]]
     assert len(set(dirs)) == 3
     body, row = inspect(objects(dirs[0]), read, frames, decoder)
     assert inspect(objects(dirs[1]), read, frames, decoder) == (body, row)
     other, control = inspect(objects(dirs[2]), read, frames, decoder, native=True)
     assert body == other
-    print('two builds agree, native U256 text identical but LSDA differs and short sort 277 vs 323')
+    print('two builds agree, native U256 text identical but LSDA differs and short sort 277 vs 323', flush=True)
     doc = dict(target_sha256=SHA, records=[row], native_control=control)
     for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', body)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
