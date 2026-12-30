@@ -166,6 +166,7 @@ def main() -> int:
     # 4. Check MANIFEST.sha256 if present
     manifest = PKT / "MANIFEST.sha256"
     if manifest.exists():
+        assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in manifest.read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'offline.log', 'pairs.json', 'run_pairs.py', 'verify.py']
         for line in manifest.read_text().splitlines():
             line = line.strip()
             if not line:
