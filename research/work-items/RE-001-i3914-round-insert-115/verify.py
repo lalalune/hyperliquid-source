@@ -442,7 +442,7 @@ def verify_match(target, rebuild):
         helpers, baseline = objects["helpers"], bytes.fromhex(objects["baseline"])
     result, placed = match(target, raw, fields, frame, helpers, locations, control, baseline, trees)
     require(result == saved and placed == (HERE / "linked.bin").read_bytes(), "matched record")
-    print("5216/5216 after measured placement, 5044/5044 outside 43 fields, 39 calls")
+    print("5216/5216 after measured placement, 5044/5044 outside 43 fields, 39 calls", flush=True)
 
 
 def supplemental(target, primary, cases):
@@ -532,7 +532,7 @@ def verify_supplement(target, rebuild):
         for _ in range(2):
             require(json.loads(json.dumps(compile_helpers())) == cases, "supplemental build")
     require(supplemental(target, primary, cases) == saved["observations"], "supplemental replay")
-    print("separate builds: 4 typed helpers, 1832/1832 fixed bytes, 18 fields, 4 unwind matches")
+    print("separate builds: 4 typed helpers, 1832/1832 fixed bytes, 18 fields, 4 unwind matches", flush=True)
 
 
 def main():
@@ -571,16 +571,16 @@ def main():
     replay = compare_borrow(target.body(START, 5216), target.frame(START)["sites"],
                             variant, borrow["fields"], borrow["sites"])
     require(replay == borrow, "borrow evidence")
-    print("borrowed claim: 1018 paired instructions, 27 signer bytes and 23 padding bytes differ")
+    print("borrowed claim: 1018 paired instructions, 27 signer bytes and 23 padding bytes differ", flush=True)
     result = check_local(target.body(START, 5216), target.frame(START)["sites"],
                          alternate, local["fields"], local["sites"])
     require(result == local, "local evidence")
-    print("local claim: 5199 vs 5216, 12 pads aligned, 228/228 outside suffix fields")
+    print("local claim: 5199 vs 5216, 12 pads aligned, 228/228 outside suffix fields", flush=True)
     data, placed = report(target, body, fields, helpers, control)
     evidence, code = replay_cleanup(target, body, fields, drops)
     require(evidence == cleanup_record and code == (HERE / "cleanup.bin").read_bytes(), "cleanup replay")
     require(data == saved and placed == (HERE / "placed.bin").read_bytes(), "evidence")
-    print("39 calls, 12 pads, 26 + 8 byte gap, three fields corroborated, earlier control extent mismatch")
+    print("39 calls, 12 pads, 26 + 8 byte gap, three fields corroborated, earlier control extent mismatch", flush=True)
 
 
 if __name__ == "__main__":
