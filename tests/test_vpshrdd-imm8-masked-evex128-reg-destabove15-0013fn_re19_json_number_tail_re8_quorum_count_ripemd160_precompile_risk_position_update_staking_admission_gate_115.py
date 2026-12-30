@@ -1,0 +1,102 @@
+import struct, sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import re19_json_number_tail_115  # noqa: E402
+import re8_quorum_count115  # noqa: E402
+import ripemd160_precompile_115  # noqa: E402
+import risk_position_update115  # noqa: E402
+import staking_admission_gate115  # noqa: E402
+MODULES = [re19_json_number_tail_115, re8_quorum_count115, ripemd160_precompile_115, risk_position_update115, staking_admission_gate115]
+
+class FakeMemory:
+    def __init__(self): self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count): self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0) for i in range(count)), "little")
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, bytes([0x90]))
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+def machine(mod, k=None, mem=None, regs=None, xmm=None):
+    m = mod.Machine.__new__(mod.Machine)
+    m.regs = [0] * 16; m.xmm = [0] * 32; m.k = [0] * 8
+    m.memory = FakeMemory(); m.intercepts = {}
+    m.cf = m.zf = m.sf = m.of = m.pf = m.af = False
+    for i, v in (regs or {}).items(): m.regs[i] = v
+    for i, v in (xmm or {}).items(): m.xmm[i] = v
+    for i, v in (k or {}).items(): m.k[i] = v
+    for addr, (count, value) in (mem or {}).items(): m.memory.write(addr, count, value)
+    return m
+
+def pack(vals):
+    out = 0
+    for i, v in enumerate(vals): out |= (v & 0xFFFFFFFF) << (32 * i)
+    return out
+
+def model(src1, src2, old, mask, z, imm):
+    out = []
+    for i in range(4):
+        if mask >> i & 1: out.append((((src2[i] & 0xFFFFFFFF) << 32) | (src1[i] & 0xFFFFFFFF)) >> (imm & 31) & 0xFFFFFFFF)
+        elif z: out.append(0)
+        else: out.append(old[i] & 0xFFFFFFFF)
+    return pack(out)
+
+class MaskedRegDestAbove15VpshrddImm8(unittest.TestCase):
+    def test_decode(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                cases = [
+                    ([0x62, 0xE3, 0x5D, 0x0A, 0x73, 0xCD, 0x05], 17, ("x", 5), 4 | 2 << 5 | 5 << 9, 7),
+                    ([0x62, 0x23, 0x65, 0x87, 0x73, 0xFC, 0x1F], 31, ("x", 20), 19 | 7 << 5 | 1 << 8 | 31 << 9, 7),
+                    ([0x62, 0xE3, 0x7D, 0x09, 0x73, 0xC1, 0x01], 16, ("x", 1), 0 | 1 << 5 | 1 << 9, 7),
+                    ([0x62, 0x03, 0x05, 0x03, 0x73, 0xC6, 0x11], 24, ("x", 30), 31 | 3 << 5 | 17 << 9, 7),
+                    ([0x62, 0x43, 0x3D, 0x8D, 0x73, 0xC9, 0x20], 25, ("x", 9), 8 | 5 << 5 | 1 << 8 | 32 << 9, 7),
+                    ([0x62, 0xA3, 0x7D, 0x06, 0x73, 0xE1, 0x00], 20, ("x", 17), 16 | 6 << 5, 7),
+                    ([0x62, 0xE3, 0x5D, 0x0A, 0x73, 0xCD, 0xFF], 17, ("x", 5), 4 | 2 << 5 | 255 << 9, 7),
+                ]
+                for raw, a, b, cc, size in cases:
+                    r = dec(mod, raw)
+                    self.assertEqual((r.op, r.a, r.b, r.width, r.cc, r.size),
+                        ("vpshrdd", ("x", a), b, 16, cc, size))
+                base = [0x62, 0xE3, 0x5D, 0x0A, 0x73, 0xCD, 0x05]
+                bad = []
+                for idx, val in [(1, 0xF3), (1, 0xE2), (1, 0xE1), (1, 0xE7), (1, 0xE0),
+                                 (2, 0xDD), (2, 0x59), (2, 0x5C), (2, 0x5E), (2, 0x5F),
+                                 (3, 0x08), (3, 0x2A), (3, 0x4A), (3, 0x6A), (3, 0x1A),
+                                 (4, 0x72), (4, 0x74), (4, 0x70),
+                                 (5, 0x8D), (5, 0x4D), (5, 0x0D)]:
+                    b = list(base); b[idx] = val; bad.append(b)
+                bad.append([0x66] + base); bad.append([0x48] + base)
+                for raw in bad:
+                    with self.assertRaises(Exception): dec(mod, raw)
+
+    def test_execute(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                src1 = [0x12345678, 0x80000001, 0xFFFFFFFF, 0x00000000]
+                src2 = [0x9ABCDEF0, 0x00000002, 0xAAAAAAAA, 0xFFFFFFFF]
+                old = [0xA0000001, 0xA0000002, 0xA0000003, 0xA0000004]
+                for mask in range(16):
+                    m = machine(mod, k={2: mask}, xmm={17: pack(old), 4: pack(src1), 5: pack(src2)})
+                    m.step(dec(mod, [0x62, 0xE3, 0x5D, 0x0A, 0x73, 0xCD, 0x05]))
+                    self.assertEqual(m.xmm[17], model(src1, src2, old, mask, 0, 5), mask)
+                    m = machine(mod, k={2: mask}, xmm={17: pack(old), 4: pack(src1), 5: pack(src2)})
+                    m.step(dec(mod, [0x62, 0xE3, 0x5D, 0x8A, 0x73, 0xCD, 0x05]))
+                    self.assertEqual(m.xmm[17], model(src1, src2, old, mask, 1, 5), mask)
+                for imm in (0, 1, 31, 32, 255):
+                    raw = [0x62, 0xE3, 0x5D, 0x0A, 0x73, 0xCD, imm]
+                    m = machine(mod, k={2: 0xF}, xmm={17: pack(old), 4: pack(src1), 5: pack(src2)})
+                    m.step(dec(mod, raw))
+                    self.assertEqual(m.xmm[17], model(src1, src2, old, 0xF, 0, imm), imm)
+                m = machine(mod, k={2: 0xA}, xmm={17: pack(src1), 5: pack(src2)})
+                m.step(dec(mod, [0x62, 0xE3, 0x75, 0x02, 0x73, 0xCD, 0x05]))
+                self.assertEqual(m.xmm[17], model(src1, src2, src1, 0xA, 0, 5))
+                m = machine(mod, k={2: 0x5}, xmm={17: pack(src2), 4: pack(src1)})
+                m.step(dec(mod, [0x62, 0xA3, 0x5D, 0x0A, 0x73, 0xC9, 0x05]))
+                self.assertEqual(m.xmm[17], model(src1, src2, src2, 0x5, 0, 5))
+                m = machine(mod, k={5: 0x1}, xmm={25: pack(old), 8: pack(src1), 9: pack(src2)})
+                m.step(dec(mod, [0x62, 0x43, 0x3D, 0x8D, 0x73, 0xC9, 0x20]))
+                self.assertEqual(m.xmm[25], model(src1, src2, old, 0x1, 1, 32))
+if __name__ == "__main__": unittest.main()
