@@ -30,7 +30,7 @@ def main():
     if actual != json.loads((HERE / 'records.json').read_text()):
         raise SystemExit('records differ from regenerated target evidence')
     print(f"verified calls={len(actual['calls'])} values=" + ','.join(
-        str(row['tag_9_action']['u64_value']) for row in actual['calls']))
+        str(row['tag_9_action']['u64_value']) for row in actual['calls']), flush=True)
 
 
 if __name__ == '__main__':
