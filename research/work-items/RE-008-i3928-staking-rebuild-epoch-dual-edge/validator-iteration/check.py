@@ -8,7 +8,7 @@ import struct
 prior = Path(__file__).resolve().parent.parent / 'history-iterator'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     it = runpy.run_path(str(prior/'check.py'))
-assert log.getvalue() == (prior/'offline.log').read_text()
+assert log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8")
 f, node, pair = (it[k] for k in ('f','node','pair'))
 va = 0x3909890
 pair['r']['RANGES']['validator_next'] = (va,938)
