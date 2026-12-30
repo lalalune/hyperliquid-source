@@ -175,9 +175,9 @@ def main():
     assert (row, body) == examine(im, frames, relative, args.roots[1])
     for root, wrapped in zip(args.roots[2:], (True, False), strict=True):
         src = Path('tree/action/src/vote_global.rs')
-        source = (root/src).read_text()
+        source = (root/src).read_text(encoding="utf-8")
         assert ('L_(UnvalidatedCollection<BTreeSet<u32>>)' in source) == wrapped
-        assert (source == (args.roots[0]/src).read_text()) == wrapped
+        assert (source == (args.roots[0]/src).read_text(encoding="utf-8")) == wrapped
         print('wrapped path control' if wrapped else 'bare control')
         examine(im, frames, relative, root, control=True)
     doc = dict(target_sha256=R.SHA, records=[row])
@@ -228,7 +228,7 @@ def register():
         for name in ('census.py', 'census.json', 'bodies.bin'):
             (folder/name).symlink_to(HERE/name)
         path = scratch/'research/byte-windows.json'
-        path.write_text(json.dumps(dict(shard, evidence_sha256={})))
+        path.write_text(json.dumps(dict(shard, evidence_sha256={})), encoding="utf-8")
         previous = register_census_delta.ROOT
         try:
             register_census_delta.ROOT = scratch
@@ -237,7 +237,7 @@ def register():
             register_census_delta.ROOT = previous
         result = json.loads(path.read_bytes())
     shard['windows'] = result['windows']
-    shard_path.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False)+'\n')
+    shard_path.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False)+'\n', encoding="utf-8")
     pins = json.loads(index.read_bytes())['evidence_sha256']
     replace_windows(ROOT, {}, {**pins, **result['evidence_sha256']})
 
