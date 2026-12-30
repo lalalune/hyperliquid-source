@@ -28,6 +28,27 @@ names and calls the register helper 0x5fd1da0. The test fixture below
 uses an exact-match "FilterPolicy" creator to exercise the dispatch; it
 is a fixture, not a pinned creator.
 """
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 # Status codes (rocksdb Status::Code), as observed at the 0x61cf670 calls.
 K_OK = 0
@@ -290,7 +311,7 @@ def _elem_match(pos, name, mode, elem):
         if name[pos:pos + len(elem)] != elem:
             return -1
         return pos + len(elem)
-    found = pos + 1 if not elem else name.find(elem, pos + 1)
+    found = pos + 1 if not elem else _search_strict(name, 'find', elem, pos + 1)
     if found == -1:
         return -1
     if mode in (3, 4) and not _numeric_part(name[pos:found], mode):
