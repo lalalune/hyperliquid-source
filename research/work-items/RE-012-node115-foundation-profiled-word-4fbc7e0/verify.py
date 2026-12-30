@@ -31,6 +31,15 @@ BODY = "model-word-snapshot.bin"
 GOT_KIND, PLT_KIND, PC_KIND = 41, 4, 2
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -204,7 +213,7 @@ def main():
     else:
         body = (PACKET / BODY).read_bytes()
         record = build(target_data, body)
-        old = json.loads((PACKET / "records.json").read_text())["records"][0]
+        old = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_215_2204)["records"][0]
         record["operand_pairs"] = old["operand_pairs"]
         record["model_lsda_equal"] = old["model_lsda_equal"]
         require(sorted(record["operand_pairs"]) == sorted(set(record["target_destinations"])), "pair keys")
