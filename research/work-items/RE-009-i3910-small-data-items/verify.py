@@ -28,6 +28,15 @@ sys.path.insert(0, str(WI / 'RE-006-node115-transport-4of4-dec24-data-wave1'))
 import data  # noqa: E402
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def packet(name):
     spec = importlib.util.spec_from_file_location('unwind_wave2', WI / name / 'verify.py')
     module = importlib.util.module_from_spec(spec)
@@ -404,7 +413,7 @@ def main():
             (HERE / 'entries.json').write_text(json.dumps(entries(built), indent=1) + '\n')
         require(built == json.loads((HERE / 'records.json').read_text()), 'the rebuild does not give records.json')
         print('rebuilt records equal records.json')
-    records, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'compiled.bin').read_bytes()
+    records, blob = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_218_2334), (HERE / 'compiled.bin').read_bytes()
     require(records['target_sha256'] == uc.SHA256, 'target')
     require(sum(r['size'] for r in records['strings'] + records['tables']) == len(blob), 'compiled.bin length')
     for row in records['strings']:
