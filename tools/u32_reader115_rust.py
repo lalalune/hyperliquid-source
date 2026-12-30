@@ -173,7 +173,7 @@ def compile_probe(rustc, source, obj):
         str(rustc), '--edition=2024', '--crate-type=lib',
         '--target=x86_64-unknown-linux-gnu', '--emit=obj', '-O', '-C', 'panic=abort',
         '-C', 'jump-tables=no', str(source), '-o', str(obj),
-    ], check=True)
+    ], check=True, stdin=subprocess.DEVNULL)
 
 
 def verify(capture, rustc):
