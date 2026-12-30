@@ -16,7 +16,7 @@ def projected(case, builder, p, libs, dest, *, tests):
     if case == "commit":
         start = model.index("impl Serialize for Commit<'_> {")
         end = model.index("#[repr(transparent)]", start)
-        model = model[:start]+(HERE / "commit.rs").read_text()+"\n"+model[end:]
+        model = model[:start]+(HERE / "commit.rs").read_text(encoding="utf-8")+"\n"+model[end:]
         return program.compile_record(p, libs, dest, model, builder, tests, HERE / "commit_check.rs")
     if case == "keys":
         sig = "msg: Unknown<'_>) {\n    "
@@ -57,7 +57,7 @@ def replay(case, builder, src, args):
     elif len(chosen) != (5 if case == "keys" else 2):
         raise ValueError("list inline decisions")
     profile = src / "selected.log"
-    profile.write_text("".join(line+"\n" for line in chosen))
+    profile.write_text("".join(line+"\n" for line in chosen), encoding="utf-8")
     dest = src / "live"
     builder.q.link(src, args, dest, [f"-Cllvm-args=-cgscc-inline-replay={profile}"])
     return dest
@@ -90,14 +90,14 @@ def build(out, case, controls, repeat):
         old = builder.replay(former, opts)
     if case == "commit":
         core = p / "vendor/serde_core-1.0.229/src/ser/mod.rs"
-        prior = (base / "trait.rs").read_text()
-        extended = prior+"\n"+(HERE / "commit_start.rs").read_text()
-        core.write_text(builder.tools.replace_once(core.read_text(), prior, extended))
+        prior = (base / "trait.rs").read_text(encoding="utf-8")
+        extended = prior+"\n"+(HERE / "commit_start.rs").read_text(encoding="utf-8")
+        core.write_text(builder.tools.replace_once(core.read_text(encoding="utf-8"), prior, extended), encoding="utf-8")
     else:
         for where, suffix in (("vendor/serde_json-1.0.154/src/tagged.rs", ".rs"),
                               ("base/src/records.rs", "_put.rs")):
             path = p / where
-            path.write_text(path.read_text()+"\n"+(HERE / (case+suffix)).read_text())
+            path.write_text(path.read_text(encoding="utf-8")+"\n"+(HERE / (case+suffix)).read_text(encoding="utf-8"), encoding="utf-8")
     opts = builder.libs(out, p, "projected")
     tested = out / "tests"
     live = replay(case, builder, tested, projected(case, builder, p, opts, tested, tests=True))
