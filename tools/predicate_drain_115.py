@@ -110,7 +110,8 @@ def _transfer_arm_reads(subtract_target, collection, payload, aggregate):
     if not subtract_target:
         raise ValueError("subtract target must hold a value")
     target = _exact_int(subtract_target[0], "subtract target")
-    dest_name = "vector" if count > INLINE_CAPACITY else "inline"
+    # Pinned cmp $7: a rebound capacity rerouted the arm.
+    dest_name = "vector" if count > 7 else "inline"
     dest = _exact_list(_require(collection, dest_name), dest_name)
     _callable(aggregate, "aggregate")
     amount = _exact_int(aggregate(payload), "aggregate return")
@@ -126,7 +127,7 @@ def _apply_transfer(subtract_target, collection, payload, refcount,
     payload["refcount"] = refcount
     collection["count"] = count
     dest.append(payload)
-    if count <= INLINE_CAPACITY:
+    if count <= 7:
         collection["count"] = count + 1
     subtract_target[0] = (target - amount) & MASK64
 
