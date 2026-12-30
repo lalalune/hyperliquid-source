@@ -52,7 +52,7 @@ def body(obj, section, name, start, size, refs):
     equal = sum(a == b for a, b in zip(raw, target))
     print(name, 'raw equal', equal, 'placed equal and mutations rejected', size)
     filename = name+'.hex'
-    (w/filename).write_text(raw.hex()+'\n')
+    (w/filename).write_text(raw.hex()+'\n', encoding="utf-8")
     windows.append(dict(label=name, component='orderbook', dependency='alloc' if size == 446 else None,
                         target_sha256=digest(c['data']), start=start, end=start+size,
                         source_file=filename, source_offset=0, source_body_sha256=digest(raw),
@@ -72,7 +72,7 @@ for variant in ('narrow', 'wide'):
     (child, sym), = [(o, s) for o, s in symbols if 'BinaryHeap' in s[-1] and '4push' in s[-1]]
     push = sym[-1]
     assert sym[1:3] == ['g', 'F'] and int(sym[0],16) == 0 and int(sym[4],16) == 446
-    ref, = json.loads((root/f'start-stores/{variant}.json').read_text())
+    ref, = json.loads((root/f'start-stores/{variant}.json').read_text(encoding="utf-8"))
     refs = ref['references']
     assert refs[3]['role'] == 'enqueue'
     refs[3]['role'] = '4push'
@@ -80,5 +80,5 @@ for variant in ('narrow', 'wide'):
     heap = body(child, sym[3], variant+'-push', 0x4ecb990, 446, [
         dict(role=role, kind='R_X86_64_GOTPCREL', target=slot, source_offset=off)
         for role, slot, off in [('grow_one','0x64e5c18',34), ('memcmp','0x64dfb50',336)]])
-    assert heap.hex() == (w/'narrow-push.hex').read_text().strip()
-(w/'windows.json').write_text(json.dumps(windows, indent=2)+'\n')
+    assert heap.hex() == (w/'narrow-push.hex').read_text(encoding="utf-8").strip()
+(w/'windows.json').write_text(json.dumps(windows, indent=2)+'\n', encoding="utf-8")
