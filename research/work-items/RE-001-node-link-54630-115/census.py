@@ -47,11 +47,11 @@ def main() -> None:
                 if (f"{va:x}:" in line and f"{target:x}" in line
                         and ("call" in line or "jmp" in line)):
                     confirmed.append((va, "call" if op == 0xE8 else "jmp"))
-        print(f"{target:#x}: {len(confirmed)} sites")
+        print(f"{target:#x}: {len(confirmed)} sites", flush=True)
         for va, kind in confirmed:
-            print(f"  {va:#x} {kind}")
+            print(f"  {va:#x} {kind}", flush=True)
         if confirmed != EXPECTED[target]:
-            print(f"  MISMATCH vs recorded census: {EXPECTED[target]}")
+            print(f"  MISMATCH vs recorded census: {EXPECTED[target]}", flush=True)
             ok = False
     relocs = subprocess.run(["readelf", "-r", BIN],
                             capture_output=True, text=True).stdout
@@ -59,9 +59,9 @@ def main() -> None:
         # Relocation lines carry the addend in the last field; match exactly.
         hits = [ln for ln in relocs.splitlines()
                 if ln.split() and ln.split()[-1] == f"{target:x}"]
-        print(f"relocations to {target:#x}: {len(hits)}")
+        print(f"relocations to {target:#x}: {len(hits)}", flush=True)
         if hits != expected:
-            print(f"  MISMATCH vs recorded relocations: {expected}")
+            print(f"  MISMATCH vs recorded relocations: {expected}", flush=True)
             ok = False
     sys.exit(0 if ok else 1)
 
