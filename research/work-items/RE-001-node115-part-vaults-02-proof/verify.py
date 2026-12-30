@@ -23,7 +23,7 @@ def check(ok, label):
 data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
 digest = hashlib.sha256(data).hexdigest()
 check(digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'SHA')
-print('RE-001 #3925 part-vaults-02 #115', digest, 'Capstone', cs.__version__)
+print('RE-001 #3925 part-vaults-02 #115', digest, 'Capstone', cs.__version__, flush=True)
 sec = sections(data)
 _, fdes = eh_frame_records(data, sec)
 
@@ -43,7 +43,7 @@ for start, end in [(0x2c3d6a0, 0x2c3e8ae), (0x44ae320, 0x44ae805),
                    (0x46dba10, 0x46dbb9f)]:
     f, = [f for f in fdes if f['start'] == start]
     check(f['end'] == end, 'FDE extent')
-    print(f'FDE {start:#x}..{end:#x}')
+    print(f'FDE {start:#x}..{end:#x}', flush=True)
     if start in (0x2c3d6a0, 0x44ae320):
         rows = list(md.disasm(read(start, end - start), start))
         check(rows[-1].address + rows[-1].size == end, 'decode')
@@ -56,7 +56,7 @@ for a, b in [(0x2c3d6b1, 0x2c3d6b7), (0x2c3d7b3, 0x2c3d7b8),
              (0x44ae48e, 0x44ae5b3)]:
     while a < b:
         i = ins[a]
-        print(f'{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}')
+        print(f'{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}', flush=True)
         a += i.size
     check(a == b, 'instruction boundary')
 
@@ -74,14 +74,14 @@ slots = {slot: (info, target) for slot, info, target in
 for site, target in [(0x2c3dc3e, 0x44ae320), (0x44ae5ad, 0x44ae810)]:
     slot = rip(ins[site], 0)
     check(ins[site].mnemonic == 'call' and slots[slot] == (8, target), 'call relocation')
-    print(f'{site:#x} -> RELATIVE {slot:#x} -> {target:#x}')
+    print(f'{site:#x} -> RELATIVE {slot:#x} -> {target:#x}', flush=True)
 
 for site, op, dest in [(0x2c3db33, 'jne', 0x2c3db64), (0x2c3db8d, 'je', 0x2c3e696),
                        (0x44ae430, 'jb', 0x44ae48e), (0x44ae492, 'jbe', 0x44ae65e),
                        (0x44ae4f6, 'jne', 0x44ae500)]:
     i = ins[site]
     check(i.mnemonic == op and i.operands[0].imm == dest and dest in ins, 'CFG edge')
-    print(f'{site:#x} {op} {dest:#x} fallthrough {site+i.size:#x}')
+    print(f'{site:#x} {op} {dest:#x} fallthrough {site+i.size:#x}', flush=True)
 
 base = ins[0x44ae596].operands[1].mem.disp
 check(base == 0xc8 and ins[0x44ae32a].operands[1].imm + 6*8 + 8 ==
@@ -92,7 +92,7 @@ table = rip(ins[0x44ae4b1], 1)
 commission = read(rip(ins[0x44ae4f8], 1), 8)
 check(ins[0x44ae4ad].mnemonic == 'sete' and ins[0x44ae4b8].operands[1].mem.scale == 8,
       'selector indexing')
-print('lockup table', read(table, 16).hex(), 'commission', commission.hex())
+print('lockup table', read(table, 16).hex(), 'commission', commission.hex(), flush=True)
 
 
 def projection(compare):
@@ -144,11 +144,11 @@ with tempfile.TemporaryDirectory(dir=ROOT / 'work') as tmp:
 
 cmp_ins = ins[0x44ae4aa]
 check(actual == projection(cmp_ins), 'Rust context mismatch')
-print('256 x 184 bytes equal, SHA256', hashlib.sha256(actual).hexdigest())
+print('256 x 184 bytes equal, SHA256', hashlib.sha256(actual).hexdigest(), flush=True)
 bad = bytearray(cmp_ins.bytes)
 bad[-1] ^= 1
 mutant, = md.disasm(bytes(bad), cmp_ins.address)
 changed = projection(mutant)
 failed = [i for i in range(256) if actual[i*184:(i+1)*184] != changed[i*184:(i+1)*184]]
 check(failed == [2, 3], 'mutant escaped')
-print('0x44ae4aa corrupted', bad.hex(), mutant.mnemonic, mutant.op_str, 'mismatches', failed)
+print('0x44ae4aa corrupted', bad.hex(), mutant.mnemonic, mutant.op_str, 'mismatches', failed, flush=True)
