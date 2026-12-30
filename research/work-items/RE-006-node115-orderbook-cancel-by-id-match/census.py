@@ -108,7 +108,7 @@ def overlaps(merged, s, e):
 
 
 def candidates():
-    doc = json.loads((HERE / CANDIDATES).read_text())
+    doc = json.loads((HERE / CANDIDATES).read_text(encoding="utf-8"))
     if doc['target_sha256'] != TARGET_SHA256:
         raise SystemExit('candidate list digest mismatch')
     return {int(x['start'], 16): (int(x['end'], 16), x['attribution']) for x in doc['fdes']}
@@ -199,7 +199,7 @@ def build(outdir):
         d.mkdir()
         run(base + JEM_FLAGS + ['--crate-name', JEM[1], '--crate-type=rlib', '-C', 'relocation-model=pie',
                                 '-C', 'codegen-units=256', str(HERE / JEM[0]), '--out-dir', str(d)])
-        (d / 'main.rs').write_text(JEM_MAIN)
+        (d / 'main.rs').write_text(JEM_MAIN, encoding="utf-8")
         run(base + JEM_FLAGS + ['--crate-type=bin', '--extern', f'{JEM[1]}={d / ("lib" + JEM[1] + ".rlib")}',
                                 '-L', f'dependency={d}', '-C', 'lto=thin', '-C', 'save-temps', '--emit=obj,link',
                                 '-C', 'link-arg=-Wl,--unresolved-symbols=ignore-all', str(d / 'main.rs'),
@@ -308,7 +308,7 @@ def generate():
         'unmatched_attempts': sorted(unmatched, key=lambda u: (u['target_start'], u['compiled_symbol'])),
     }
     (HERE / 'bodies.bin').write_bytes(bytes(bodies))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(f'GENERATED {len(windows)} windows / {total} B ({raw} raw-equal), {len(index)} unique bodies, '
           f'{len(unmatched)} unmatched attempts')
     for c in confirms:
@@ -324,7 +324,7 @@ def verify(do_rebuild=False, doc=None, bodies=None, quiet=False):
     data, text, fde_end = load_target()
     occ = occupied_intervals()
     cands = candidates()
-    doc = doc or json.loads((HERE / 'windows.json').read_text())
+    doc = doc or json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     bodies = bodies if bodies is not None else (HERE / 'bodies.bin').read_bytes()
     sm = doc['summary']
     if doc['target']['sha256'] != TARGET_SHA256:
