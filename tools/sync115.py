@@ -826,7 +826,7 @@ def _bin_path():
 
 def _load_text():
     BIN = _bin_path()
-    out = subprocess.check_output(["readelf", "-SW", str(BIN)]).decode()
+    out = subprocess.check_output(["readelf", "-SW", str(BIN)], stdin=subprocess.DEVNULL).decode()
     m = re.search(r"\.text\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)\s+"
                   r"([0-9a-f]+)", out)
     va, off, size = (int(m.group(i), 16) for i in (1, 2, 3))
@@ -836,7 +836,7 @@ def _load_text():
 
 def _load_eh_frame():
     BIN = _bin_path()
-    out = subprocess.check_output(["readelf", "-SW", str(BIN)]).decode()
+    out = subprocess.check_output(["readelf", "-SW", str(BIN)], stdin=subprocess.DEVNULL).decode()
     m = re.search(r"\.eh_frame\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)"
                   r"\s+([0-9a-f]+)", out)
     va, off, size = (int(m.group(i), 16) for i in (1, 2, 3))
@@ -1016,7 +1016,7 @@ def live_check():
     # .rodata chunks the binary copies with movdqa/movups.
     m2 = re.search(r"\.rodata\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)"
                    r"\s+([0-9a-f]+)", subprocess.check_output(
-                       ["readelf", "-SW", str(BIN)]).decode())
+                       ["readelf", "-SW", str(BIN)], stdin=subprocess.DEVNULL).decode())
     rva, roff, _rsize = (int(m2.group(i), 16) for i in (1, 2, 3))
     pe = data[roff + (PE_MSG_CHUNKS[0][0] - rva):
               roff + (PE_MSG_CHUNKS[0][0] - rva) + 10] + \
@@ -1027,7 +1027,7 @@ def live_check():
     # Caller census: raw whole-.text scan for E8/E9/LEA landing on
     # START, validated by decoding from the enclosing FDE start.
     out2 = subprocess.check_output(
-        ["readelf", "--debug-dump=frames-interp", str(BIN)]).decode()
+        ["readelf", "--debug-dump=frames-interp", str(BIN)], stdin=subprocess.DEVNULL).decode()
     fdes = {}
     for line in out2.splitlines():
         mm = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
