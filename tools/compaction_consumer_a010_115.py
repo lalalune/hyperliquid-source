@@ -433,6 +433,16 @@ def emit_compaction_stats(outer, name_map=None):
         for metric_id in sorted(outer[marker]):
             name = map_at(names, metric_id)
             key = compaction_key(label, name)
+            # label_for reads the marker as a signed dword, so
+            # distinct outer keys alias one label (0 and 2**32
+            # both spell L0, -1 and 0xffffffff both spell Sum)
+            # and a name_map spelling one name for two metric
+            # ids collides the same way: insert-or-assign then
+            # silently overwrote the first level's stats with
+            # the second's. Refuse a key already emitted.
+            if key in out:
+                raise ValueError(
+                    "duplicate compaction stat key %r" % key)
             insert_or_assign(out, key,
                              format_f(outer[marker][metric_id]))
     return out
