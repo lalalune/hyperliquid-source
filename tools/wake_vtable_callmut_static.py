@@ -144,6 +144,14 @@ class Elf:
             if end < 0:
                 raise ValueError('unterminated section name in .shstrtab')
             sname = data[shstr_off + nm:end].decode()
+            # Sections are read back by name (.text,
+            # .eh_frame_hdr, .rela.dyn, .dynsym), so a second
+            # section with the same name silently replaced the
+            # first in both maps and every later read judged
+            # whichever header came last. Refuse the ambiguous
+            # image instead of overwriting.
+            if sname in self.sections:
+                raise ValueError(f'duplicate section name {sname!r}')
             self.sections[sname] = (addr, off, sz)
             self._section_headers[sname] = row
         self.rela = {}
