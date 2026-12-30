@@ -184,7 +184,7 @@ def main():
                       'non-relocation difference and is therefore excluded rather than normalized.',
                       'Ambiguous bodies (several node115 FDEs or several std symbols) are dropped.',
                       'No first-party component credit, gate or behavior claim.']}
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(summary, indent=1))
 
 
