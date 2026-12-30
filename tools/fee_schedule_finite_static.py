@@ -317,12 +317,12 @@ def generate(binary, output):
     with tempfile.TemporaryDirectory() as directory:
         snap = Path(directory)/'node115.elf'
         snap.write_bytes(data)
-        frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
+        frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True, encoding="utf-8")
         rows = [l for l in frames.splitlines() if f'pc={CALLEE[0]:016x}..{CALLEE[1]:016x}' in l]
         require(len(rows) == 1, 'native FDE disagreement')
         for name, (a, b) in {'callee': CALLEE, 'caller_state': (0x36a2429, 0x36a265e)}.items():
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
-                                           f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snap)], text=True)
+                                           f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snap)], text=True, encoding="utf-8")
             gate.decode_export(asm, a, b, code(data, a, b-a))
             if name == 'callee':
                 bases = store_bases(asm)
