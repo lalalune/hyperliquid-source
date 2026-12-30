@@ -77,9 +77,9 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = None
                 return
             if key[1] == 0x54:
-                self.xmm[reg] = bytes(a & b for a, b in zip(self.xmm[reg], src))
+                self.xmm[reg] = bytes(a & b for a, b in zip(self.xmm[reg], src, strict=True))
             else:
-                self.xmm[reg] = bytes(a | b for a, b in zip(self.xmm[reg], src))
+                self.xmm[reg] = bytes(a | b for a, b in zip(self.xmm[reg], src, strict=True))
             return
         if len(key) == 2 and key[1] == 0x7e and insn.rep == 0xf3:  # movq xmm, xmm/m64
             operand = self.operand(insn)
