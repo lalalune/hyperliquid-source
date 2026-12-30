@@ -95,7 +95,7 @@ def analyze(data):
         rows[base] = dict(start=base, end=base+n, symbol=name, target_hex=raw.hex(), source_hex=code.hex(),
                           target_body_sha256=sha(raw), source_body_sha256=sha(code), comparison=metrics,
                           links=links, relocations=masks, cfa=f["cfa"].hex(), cie=f["cie"].hex())
-        print(hex(base), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "stable")
+        print(hex(base), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "stable", flush=True)
 
     # Inspect only the mismatch arm in the parent, from the dispatch through return.
     require(t.fde[PARENT] == PARENT+2465, "parent boundary")
@@ -118,7 +118,7 @@ def analyze(data):
             t.read(addr, 42) == text and b"Hardfork mismatch" in text, "mismatch template")
     require(obj.text(obj.syms[obj.relocations(s)[27][1]][0]) == rows[PAIR]["symbol"], "source edge")
     require(rows[ROUND]["links"][0]["symbol"] == rows[PAIR]["links"][0]["symbol"], "u64 Display")
-    print("tag zero", hex(PARENT+23), hex(addr), text.hex())
+    print("tag zero", hex(PARENT+23), hex(addr), text.hex(), flush=True)
     return bytes.fromhex(rows[PAIR]["source_hex"]), dict(target_sha256=SHA,
         objects={k: sha(v) for k, v in data.items()}, records=[dict(rows[PAIR], source_offset=0)],
         supporting=rows[ROUND], parent=dict(start=hex(PARENT), end=hex(t.fde[PARENT]),
@@ -147,11 +147,11 @@ if __name__ == "__main__":
         p, q = first/(unit+".o"), second/(unit+".o")
         data[unit] = p.read_bytes()
         require(not p.samefile(q) and data[unit] == q.read_bytes(), "duplicate build")
-        print("node115", SHA, unit, sha(data[unit]))
+        print("node115", SHA, unit, sha(data[unit]), flush=True)
     body, doc = analyze(data)
     for name, payload in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         path = HERE/name
         if sys.argv[3:] == ["--write"]:
             path.write_bytes(payload)
         require(path.read_bytes() == payload, name)
-        print(sha(payload), name)
+        print(sha(payload), name, flush=True)
