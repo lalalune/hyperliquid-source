@@ -80,6 +80,15 @@ EXPECTED_MASK = b"\x0f" * 16
 EXPECTED_FDE_COUNT = 135313
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def hx(value):
     # A bool/int-subclass value formatted unchecked (True ->
     # '0x1'), recording a malformed address in the evidence.
@@ -456,7 +465,7 @@ def load_tip_records():
     path = TIP_PACKET / "records.json"
     if not path.exists():
         raise ValueError(f"merged #2616 packet records missing: {path}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_216_2234)
 
 
 # ---------------------------------------------------------------- trace
