@@ -71,7 +71,7 @@ for mode, off, site, call, pad in [
     target = b[start-4096:start-4096+length]
     print(mode, hex(start), "target", target.hex(), "object", source.hex())
     fields = {}
-    for line in (d/"rel").read_text().splitlines():
+    for line in (d/"rel").read_text(encoding="utf-8").splitlines():
         print(line)
         pos, kind, sym = line.split()
         dest = {
