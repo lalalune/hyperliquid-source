@@ -1356,7 +1356,7 @@ def setup(m, c):
 def run_case(m, c):
     m.reset()
     events, bufs, R0 = setup(m, c)
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     if c["kind"] == "store":
         m.regs[7], m.regs[6] = BASES["out"], BASES["host"]
