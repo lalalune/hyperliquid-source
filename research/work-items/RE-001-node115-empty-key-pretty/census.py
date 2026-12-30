@@ -206,6 +206,6 @@ if __name__ == '__main__':
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, str(path))
-        print(sha(data), path.name)
+        print(sha(data), path.name, flush=True)
     for r in doc['records']:
-        print(hex(r['start']), {k: v for k, v in r['comparison'].items() if not isinstance(v, list)})
+        print(hex(r['start']), {k: v for k, v in r['comparison'].items() if not isinstance(v, list)}, flush=True)
