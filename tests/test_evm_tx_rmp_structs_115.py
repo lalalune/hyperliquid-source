@@ -295,6 +295,8 @@ class EvidenceTests(unittest.TestCase):
             digest, name = line.split("  ", 1)
             rows[name] = digest
         self.assertEqual(sorted(rows), sorted(FILES + ("README.md",)))
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/evm-tx-rmp-struct-serializers-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.tsv', 'cases-sample.tsv', 'controls.tsv', 'fields.tsv', 'inline-cases-sample.tsv', 'roles.tsv', 'summary.json', 'unreached.tsv'])
         for name, digest in rows.items():
             self.assertEqual(hashlib.sha256((FOLDER / name).read_bytes()).hexdigest(), digest, name)
 
