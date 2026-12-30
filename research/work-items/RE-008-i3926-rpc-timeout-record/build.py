@@ -19,16 +19,16 @@ tools = q.tools
 def specialize(p):
     # Keep one common timestamp formatter. Do not edit checked-in sources.
     path = p / "vendor/serde_json-1.0.154/src/ser.rs"
-    lines = path.read_text().splitlines(keepends=True)
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
     lines[409] = tools.replace_once(lines[409], "fn collect_str<T>", "#[inline(never)] fn collect_str<T>")
-    path.write_text("".join(lines))
+    path.write_text("".join(lines), encoding="utf-8")
     path = p / "base/src/records.rs"
     stock = """/// The line writer, for example 0x50e6e50.
 #[inline(never)] pub fn put<T: Serialize>(liner: &mut Liner, now: &NaiveDateTime, record: &T) {
     let _ = serde_json::to_string(record).map(|mut text| liner.text(*now, &mut text));
 }
 """
-    path.write_text(tools.replace_once(path.read_text(), stock, (HERE / "line.rs").read_text()))
+    path.write_text(tools.replace_once(path.read_text(encoding="utf-8"), stock, (HERE / "line.rs").read_text(encoding="utf-8")), encoding="utf-8")
 
 
 def compile_model(p, libs, folder, *, tests=True, units=1, pre=False):
@@ -36,14 +36,14 @@ def compile_model(p, libs, folder, *, tests=True, units=1, pre=False):
     src = folder / "src"
     shutil.copytree(p / "node/src", src)
     lib = src / "lib.rs"
-    lib.write_text(lib.read_text()+"\npub mod diag;\n")
+    lib.write_text(lib.read_text(encoding="utf-8")+"\npub mod diag;\n", encoding="utf-8")
     shutil.copyfile(HERE / "row.rs", src / "diag.rs")
     if tests:
         shutil.copyfile(HERE / "check.rs", folder / "main.rs")
     else:
-        main = (p / "hl/src/main.rs").read_text()
+        main = (p / "hl/src/main.rs").read_text(encoding="utf-8")
         (folder / "main.rs").write_text(tools.replace_once(
-            main, "fn main() {", "fn main() {\n    node::diag::retain();"))
+            main, "fn main() {", "fn main() {\n    node::diag::retain();"), encoding="utf-8")
     flags = [*libs, "-Cdebuginfo=line-tables-only", "-Cllvm-args=-threads=1"]
     if not pre:
         flags.append("-Cllvm-args=-enable-load-pre=false")
