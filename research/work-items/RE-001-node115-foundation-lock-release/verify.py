@@ -89,7 +89,7 @@ def callers(im):
                            calls={hex(k): hex(v) for k,v in calls.items()}))
     counts = Counter(d for calls in hits.values() for d in calls.values())
     require([counts[g[0]] for g in GROUPS] == [12,258,3,162], "call counts")
-    print(f'{sum(counts.values())} direct calls across {len(result)} FDEs.')
+    print(f'{sum(counts.values())} direct calls across {len(result)} FDEs.', flush=True)
     return result
 
 
@@ -212,7 +212,7 @@ def verify(im, directory):
                        target_body_sha256=digest(target), source_body_sha256=digest(raw),
                        source_offset=len(code), comparison=metrics, relocations=fields, bindings=links)
         code.extend(raw)
-        print(f'{a:#x} {method} {metrics["raw_equal_bytes"]}/{len(raw)} raw')
+        print(f'{a:#x} {method} {metrics["raw_equal_bytes"]}/{len(raw)} raw', flush=True)
     controls(im, list(rows.values()), code)
     registry = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
     old = {w["start"]: w for w in registry["windows"] if w["target"] == "node115"
@@ -225,7 +225,7 @@ def verify(im, directory):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.", flush=True)
     return dict(target_sha256=SHA256, records=records, rechecked=rechecked, context=observations, callers=refs, supporting=checked), code
 
 
@@ -282,7 +282,7 @@ def controls(im, records, source):
                 else:
                     raise ValueError('accepted wrong TLS opcode')
                 target[pos-2] ^= 1
-    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects and TLS rewrites.')
+    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects and TLS rewrites.', flush=True)
 
 
 if __name__ == "__main__":
