@@ -41,6 +41,8 @@ class SysrootGenericsCensus115Tests(unittest.TestCase):
         raise AssertionError(f'unmapped {va:#x}')
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-sysroot-generics-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'gen_harness.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/sg_bin/Cargo.toml', 'harness/sg_bin/src/main.rs', 'harness/sg_lib/Cargo.toml', 'harness/sg_lib/src/lib.rs', 'lib_template.rs'])
         rows = [l.split('  ', 1) for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
         names = {r for _, r in rows}
         for required in ('README.md', 'census.py', 'census.json', 'bodies.bin', 'gen_harness.py', 'lib_template.rs',
