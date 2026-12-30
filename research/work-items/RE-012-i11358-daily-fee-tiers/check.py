@@ -204,8 +204,8 @@ def main():
     text = table(image)
     path = HERE / "vectors.tsv"
     if "--write" in sys.argv[1:]:
-        path.write_text(text)
-    S.require(path.read_text() == text, "vectors.tsv")
+        path.write_text(text, encoding="utf-8")
+    S.require(path.read_text(encoding="utf-8") == text, "vectors.tsv")
     for case, (result, _) in zip(RATES, S.run_cases(image, "0x54c2af0", cases=RATES)):
         S.check_case(case, result)
     gates = [drive(image, gate) is not None for gate in GATES]
