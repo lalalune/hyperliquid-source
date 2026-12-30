@@ -24,8 +24,8 @@ base.HERE = HERE
 
 def occupied():
     """Skip everything outside scope.tsv and everything another packet already registered."""
-    plan = json.loads((HERE / "plan.json").read_text())
-    scope = set(int(x.split("\t")[0], 16) for x in (HERE / "scope.tsv").read_text().splitlines()[1:])
+    plan = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
+    scope = set(int(x.split("\t")[0], 16) for x in (HERE / "scope.tsv").read_text(encoding="utf-8").splitlines()[1:])
     reg = base.byte_progress.load_registry(base.ROOT)
     taken = sorted((w["start"], w["end"]) for w in reg["windows"] if w["target"] == "node115" and not w["id"].startswith(plan["prefix"]))
     starts = [a for a, _ in taken]
@@ -49,9 +49,9 @@ def attribution(symbol, plan, text):
 def register():
     """Register as the shared code does; the label names the vendored type."""
     plain_register()
-    plan = json.loads((HERE / "plan.json").read_text())
+    plan = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
     path = base.ROOT / plan["shard"]
-    shard = json.loads(path.read_text())
+    shard = json.loads(path.read_text(encoding="utf-8"))
     for w in shard["windows"]:
         w["label"] = ("drop glue of a first-party type (drop_in_place::<node115_alt_trading_action_deserialize::Action>,"
                       " TwapOrder details drop out of line) (0x%x)" % w["start"])
