@@ -13,7 +13,7 @@ assert __debug__
 def build(source, limit=True):
     with tempfile.TemporaryDirectory(dir='work') as td:
         root = Path(td)
-        (root/'layout.rs').write_text(source)
+        (root/'layout.rs').write_text(source, encoding="utf-8")
         subprocess.run(['rustc','--crate-type=staticlib','--emit=obj','-Copt-level=3',
                         '-Clto=thin','-Coverflow-checks=yes','-Csave-temps',*(['-Cllvm-args=-dse-memoryssa-walklimit=1'] if limit else []), 'layout.rs'],
                        cwd=root, check=True)
@@ -137,7 +137,7 @@ def check(a, target, built):
 if __name__ == '__main__':
     print(sha(base['data']),base['cs'].__version__,base['rels'])
     print(run('rustc','-Vv').strip())
-    src = (here/'layout.rs').read_text()
+    src = (here/'layout.rs').read_text(encoding="utf-8")
     print('layout',sha(src.encode()))
     built, lsda = build(src)
     assert (built,lsda) == build(src)
