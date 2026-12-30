@@ -75,7 +75,7 @@ def xrefs(im, rows):
         r, = [r for r in elf.get_section_by_name(".rela.plt").iter_relocations() if r["r_offset"] == 0x64ee178]
         require(r["r_info_type"] == 7 and elf.get_section_by_name(".dynsym").get_symbol(
                 r["r_info_sym"]).name == "_Unwind_Resume", "resume")
-    print("callers", edges)
+    print("callers", edges, flush=True)
     return edges
 
 
@@ -97,11 +97,11 @@ def build_delta(records, bodies_sha, census_sha):
 
 def main():
     im = c.load_image(expected=c.TARGET)
-    print("RE-001 #3906 node115", c.TARGET, "capstone", capstone.__version__)
+    print("RE-001 #3906 node115", c.TARGET, "capstone", capstone.__version__, flush=True)
     subprocess.run(["rustc", "+1.95.0", "-Vv"], check=True)
     for path in [HERE/"cleanup.rs", HERE.parent/"RE-007-risk-oracle-tree-search/search.rs",
                  ROOT/"src/node115-base/src/l1_map.rs", PRIOR, v.ring.COMMON]:
-        print(path.relative_to(ROOT), c.digest(path.read_bytes()))
+        print(path.relative_to(ROOT), c.digest(path.read_bytes()), flush=True)
     rows = {r["start"]: r for r in c.eh_frame_records(im.blob)[1]}
     edges = xrefs(im, rows)
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
@@ -124,11 +124,11 @@ def main():
             target = im.blob[p:p+size]
             skip = {j for off, *_ in obj[2] for j in range(off, off+4)}
             mismatch = sum(i not in skip and x != y for i, (x, y) in enumerate(zip(target, obj[1])))
-            print("helper", hex(addr), len(obj[1]), size, "outside differences", mismatch)
+            print("helper", hex(addr), len(obj[1]), size, "outside differences", mismatch, flush=True)
             helpers.append(dict(row=rows[addr], symbol=obj[0], source=obj[1].hex(), target=target.hex(),
                                 ops=obj[2], differences=mismatch))
         alt = build(d/"control", 80)
-        print("limit 80", len(alt[1]))
+        print("limit 80", len(alt[1]), flush=True)
         require(len(alt[1]) != 308, "import control")
     doc = dict(target_sha256=c.TARGET, records=[record], callers=edges, helpers=helpers, pair_check=pair_check,
                control=dict(source=alt[1].hex(), ops=alt[2]))
