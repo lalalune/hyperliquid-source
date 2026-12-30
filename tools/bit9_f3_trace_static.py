@@ -74,6 +74,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -852,7 +872,7 @@ def nibble_order(region_insns, table_va):
     order = []
 
     def canon(reg):
-        return REG64.get(reg, reg)
+        return _get_strict(REG64, reg, reg)
 
     for insn in region_insns:
         ops = split_operands(insn.operands) if insn.operands else []
@@ -881,22 +901,21 @@ def nibble_order(region_insns, table_va):
                     nibble = reg
             if src[1]["base"] in table_regs or src[1]["index"] in table_regs:
                 if dst[0] == "reg":
-                    tag = tags.get(nibble)
-                    tags[dst[1]] = {"shr": "hi", "and": "lo"}.get(
-                        tag, None)
+                    tag = _get_strict(tags, nibble)
+                    tags[dst[1]] = _get_strict({"shr": "hi", "and": "lo"}, tag, None)
                 continue
             if dst[0] == "reg" and src[1]["size"] == 8:
                 tags[dst[1]] = None     # a fresh input byte
             continue
         if insn.mnemonic == "mov" and dst[0] == "mem" \
                 and dst[1]["size"] == 8 and src[0] == "reg":
-            tag = tags.get(src[1])
+            tag = _get_strict(tags, src[1])
             if tag in ("hi", "lo"):
                 order.append(tag)
             continue
         if insn.mnemonic == "mov" and dst[0] == "reg" \
                 and src[0] == "reg":
-            tags[dst[1]] = tags.get(src[1])
+            tags[dst[1]] = _get_strict(tags, src[1])
             continue
         if dst[0] == "reg" and insn.mnemonic not in ("cmp", "test"):
             tags[dst[1]] = None
@@ -952,14 +971,14 @@ def direct_transfer_census(data, secs, snapshot, ranges, target):
     dis_cache = {}
     for kind in ("call", "jmp"):
         for va in raw[kind]:
-            fde = fde_of.get(va)
+            fde = _get_strict(fde_of, va)
             if fde is None:
                 raise ValueError(
                     f"direct transfer candidate {va:#x} is in no FDE")
             if fde not in dis_cache:
                 _t, dinsns = disassemble(snapshot, fde[0], fde[1])
                 dis_cache[fde] = {i.va: i for i in dinsns}
-            insn = dis_cache[fde].get(va)
+            insn = _get_strict(dis_cache[fde], va)
             if insn is None or insn.mnemonic != kind:
                 continue        # byte hit inside another instruction
             ops = split_operands(insn.operands)
@@ -1166,7 +1185,7 @@ def analyse(data):
                 else:
                     region_insns = []
                     for start in clear["blocks"]:
-                        block = block_by_start.get(int(start, 16))
+                        block = _get_strict(block_by_start, int(start, 16))
                         if block is None:
                             raise ValueError(
                                 f"clear block {start} not rebuilt in "
@@ -1200,7 +1219,7 @@ def analyse(data):
                         + "\n".join(lines) + "\n")
                 set_blocks = []
                 for start in seq["set_arm"]["blocks"]:
-                    block = block_by_start.get(int(start, 16))
+                    block = _get_strict(block_by_start, int(start, 16))
                     if block is None:
                         raise ValueError(
                             f"set block {start} not rebuilt in "
@@ -1216,11 +1235,11 @@ def analyse(data):
                     else:
                         length_agree[1] += 1
                 verdict_counts[entry["clear"]["verdict"]] = \
-                    verdict_counts.get(entry["clear"]["verdict"], 0) + 1
+                    _get_strict(verdict_counts, entry["clear"]["verdict"], 0) + 1
                 form_counts[entry["clear"]["form"]] = \
-                    form_counts.get(entry["clear"]["form"], 0) + 1
+                    _get_strict(form_counts, entry["clear"]["form"], 0) + 1
                 order_counts[entry["clear"]["nibble_order"]] = \
-                    order_counts.get(entry["clear"]["nibble_order"], 0) + 1
+                    _get_strict(order_counts, entry["clear"]["nibble_order"], 0) + 1
                 consumers_out.append(entry)
 
         # The validated direct-transfer census must name exactly
