@@ -57,7 +57,7 @@ EXPECTED_FRAMES = {
 
 
 def fail(message):
-    print("FAIL: %s" % message, file=sys.stderr)
+    print("FAIL: %s" % message, file=sys.stderr, flush=True)
     return 1
 
 
@@ -65,14 +65,14 @@ def main():
     data = BINARY.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         return fail("work binary digest mismatch")
-    print("digest ok")
+    print("digest ok", flush=True)
     manifest = (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines()
     for line in manifest:
         digest, name = line.split("  ", 1)
         blob = (PACKET_DIR / name).read_bytes()
         if hashlib.sha256(blob).hexdigest() != digest:
             return fail("manifest mismatch for %s" % name)
-    print("manifest ok")
+    print("manifest ok", flush=True)
     for start, stop, name in WINDOWS:
         proc = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % start,
@@ -83,18 +83,18 @@ def main():
             return fail("objdump failed for %s" % start)
         if proc.stdout != (PACKET_DIR / name).read_text():
             return fail("excerpt mismatch for %s" % name)
-    print("excerpts ok")
+    print("excerpts ok", flush=True)
     for addr, expected in list(SAMPLES.items()) + list(GATE_SAMPLES.items()):
         actual = data[addr - 0x1000:addr - 0x1000 + len(expected) // 2].hex()
         if actual != expected:
             return fail("raw byte mismatch at %#x" % addr)
-    print("sampled bytes ok")
+    print("sampled bytes ok", flush=True)
     frames = (PACKET_DIR / "frames.txt").read_text()
     for start, (offset, length) in EXPECTED_FRAMES.items():
         bare = start[2:]
         if offset not in frames or length not in frames or bare not in frames:
             return fail("frame record missing for %s" % start)
-    print("frames ok")
+    print("frames ok", flush=True)
     records = json.loads((PACKET_DIR / "records.json").read_text())
     if records["artifact_sha256"] != SHA256:
         return fail("records digest mismatch")
@@ -109,22 +109,22 @@ def main():
         return fail("parser caller site missing")
     if len(census["0x61d0df0"]["direct_calls"]) != 10:
         return fail("parser call count changed")
-    print("census ok")
+    print("census ok", flush=True)
     fmt = data[0x4464AD:0x4464B0].split(b"\x00")[0].decode()
     if fmt != records["rodata_format"]["bytes"]:
         return fail("rodata format mismatch")
-    print("rodata ok")
+    print("rodata ok", flush=True)
     sys.path.insert(0, str(REPO_ROOT / "tools"))
     test_proc = subprocess.run(
         [sys.executable, str(REPO_ROOT / "tests" / "test_decimal_index_group_count_115.py")],
         capture_output=True, text=True,
     )
     if test_proc.returncode != 0:
-        print(test_proc.stdout, file=sys.stderr)
-        print(test_proc.stderr, file=sys.stderr)
+        print(test_proc.stdout, file=sys.stderr, flush=True)
+        print(test_proc.stderr, file=sys.stderr, flush=True)
         return fail("model tests failed")
-    print(test_proc.stdout.strip())
-    print("ALL CHECKS PASSED")
+    print(test_proc.stdout.strip(), flush=True)
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
