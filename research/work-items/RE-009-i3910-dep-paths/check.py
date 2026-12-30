@@ -50,7 +50,7 @@ def resolve(elf,raw,extents,compiler):
     """Use whole-function disassembly and parent records. No leaf search."""
     get=reader(elf,raw)
     pointers,fields=locations(elf)
-    need(mapping(elf,raw,pointers)==json.loads((HERE/'map.json').read_text()),'build roots')
+    need(mapping(elf,raw,pointers)==json.loads((HERE/'map.json').read_text(encoding="utf-8")),'build roots')
     lookup={}
     for name,group in compiler['selected'].items():
         for row in group['refs']:
@@ -93,7 +93,7 @@ def resolve(elf,raw,extents,compiler):
 
 
 def capture_inputs():
-    compiler=json.loads((HERE/'compiler.json').read_text())
+    compiler=json.loads((HERE/'compiler.json').read_text(encoding="utf-8"))
     body=(HERE/'compiled.bin').read_bytes()
     offsets={}
     current=0
@@ -207,9 +207,9 @@ def registry(records,extra):
     found=set()
     for kind,rows in [('byte','windows'),('data','data_windows')]:
         base=Path('research/'+kind+'-windows.json')
-        registry=json.loads(base.read_text())
+        registry=json.loads(base.read_text(encoding="utf-8"))
         for filename in [base,*map(Path,registry['shards'])]:
-            for r in json.loads(filename.read_text()).get(rows,[]):
+            for r in json.loads(filename.read_text(encoding="utf-8")).get(rows,[]):
                 if r.get('target')!='node115':
                     continue
                 if kind=='byte':
