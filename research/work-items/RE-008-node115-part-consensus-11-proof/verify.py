@@ -131,7 +131,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     subprocess.run(build + [source, f"--emit=obj={obj},link={lib}"], check=True)
     compare(obj)
     wrong = root / "wrong.rs"
-    wrong.write_text(source.read_text().replace("f.pad(", "f.write_str("))
+    wrong.write_text(source.read_text(encoding="utf-8").replace("f.pad(", "f.write_str("), encoding="utf-8")
     bad = root / "wrong.o"
     subprocess.run(build + [wrong, "--emit=obj", "-o", bad], check=True)
     for path, flip, reason in [(obj, True, "wrong literal"), (bad, False, "wrong helper")]:
