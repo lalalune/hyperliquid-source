@@ -12,6 +12,27 @@ from pathlib import Path
 import re
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import load_manifest
@@ -138,8 +159,8 @@ def dynamic(data, by_name, secs=()):
     if dyn['type'] != 6 or by_name['.dynstr']['type'] != 3:
         raise ValueError('.dynamic/.dynstr section has the wrong type')
     if secs:
-        header = _section_header(data, secs.index(dyn))
-        if header[9] != 16 or header[6] != secs.index(by_name['.dynstr']):
+        header = _section_header(data, _search_strict(secs, 'index', dyn))
+        if header[9] != 16 or header[6] != _search_strict(secs, 'index', by_name['.dynstr']):
             raise ValueError('.dynamic entry size or string-table link is invalid')
     dstr = section_bytes(data, by_name['.dynstr'])
     raw = section_bytes(data, dyn)
@@ -255,7 +276,7 @@ def derive(data):
         for chunk in raw.split(b'\0'):
             if chunk:
                 f.exact('comment', _exact_text(chunk, 'comment'),
-                        data.index(chunk, pos))
+                        _search_strict(data, 'index', chunk, pos))
             pos += len(chunk) + 1
 
     interp = by_name.get('.interp')
