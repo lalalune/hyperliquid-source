@@ -19,18 +19,18 @@ def build(out):
     shutil.copytree(OLD / "harness", harness)
     shutil.copytree(CONFIG / "harness/global_constants", config)
     manifest = config / "Cargo.toml"
-    text = manifest.read_text()
+    text = manifest.read_text(encoding="utf-8")
     for old, new in [("=1.0.152", "=1.0.154"), ("=0.26.2", "=0.26.3")]:
         need(text.count(old) == 1, "expected config dependency")
         text = text.replace(old, new)
-    manifest.write_text(text)
+    manifest.write_text(text, encoding="utf-8")
     shutil.copyfile(HERE / "rebuild.lock", harness / "Cargo.lock")
 
     # Keep the original Display stand-in. Only the public-code table changes.
     errors = harness / "errs/src/lib.rs"
     fmt = "impl std::fmt::Display for ErrorCode"
-    _, display = errors.read_text().split(fmt)
-    errors.write_text(rust()[0] + fmt + display)
+    _, display = errors.read_text(encoding="utf-8").split(fmt)
+    errors.write_text(rust()[0] + fmt + display, encoding="utf-8")
     main = harness / "app/src/main.rs"
     main.write_text("""#[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
@@ -39,7 +39,7 @@ fn main() {
     std::hint::black_box(msgs::describe(&e, std::hint::black_box(true)));
     msgs::collect_codes(std::hint::black_box(&[e]), std::hint::black_box(&mut Vec::new()));
 }
-""")
+""", encoding="utf-8")
     # A second element layout keeps the reserve helper generic over size and alignment.
     with (harness / "msgs/src/lib.rs").open("a") as f:
         f.write("""
