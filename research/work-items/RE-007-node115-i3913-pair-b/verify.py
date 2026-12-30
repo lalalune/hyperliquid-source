@@ -267,7 +267,7 @@ def main():
         (idx, off, size), = [(s, a, n) for names, s, a, n in obj.functions() if symbol in names]
         require(off == 0 and size == row['end'] - va == len(obj.section(idx))
                 and obj.section_name(idx) == '.text.' + symbol, 'complete STT_FUNC')
-        require(f'{va:x}\t{size}\tnot-bound\t' in BEFORE.read_text().splitlines(), 'baseline row')
+        require(f'{va:x}\t{size}\tnot-bound\t' in BEFORE.read_text(encoding="utf-8").splitlines(), 'baseline row')
         target = read('.text', va, size)
         binding = bind(obj, idx, row, evidence, target)
         funcs[va] = idx
@@ -303,7 +303,7 @@ def main():
                   fde_raw_differences=sum(len(r['differences']) for r in records.values()),
                   fde_placed_differences=0)
     out = WORK / 'records.json'
-    out.write_text(json.dumps(report, indent=2) + '\n')
+    out.write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8")
     print('PASS', out, sha(out.read_bytes()))
 
 
