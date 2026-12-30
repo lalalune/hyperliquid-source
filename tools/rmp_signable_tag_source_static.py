@@ -26,6 +26,27 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-rmp-signable-tag-source'
@@ -349,7 +370,7 @@ def call_census(data, targets):
     by_va = {va: role for role, va in targets.items()}
     found = {role: [] for role in targets}
     for opcode in (b'\xe8', b'\xe9'):
-        idx = blob.find(opcode)
+        idx = _search_strict(blob, 'find', opcode)
         while idx != -1:
             site = base + idx
             tgt = site + 5 + struct.unpack_from('<i', blob, idx + 1)[0]
@@ -360,7 +381,7 @@ def call_census(data, targets):
                                           'kind': 'call' if opcode == b'\xe8' else 'jump',
                                           'owner': role,
                                           'owner_start': hex(own) if own else None})
-            idx = blob.find(opcode, idx + 1)
+            idx = _search_strict(blob, 'find', opcode, idx + 1)
     return found
 
 
@@ -375,17 +396,17 @@ def rip_relative_refs(data, target):
     base = text['address']
     found = []
     for opcode, kind in ((b'\xff\x15', 'call'), (b'\xff\x25', 'jump')):
-        idx = blob.find(opcode)
+        idx = _search_strict(blob, 'find', opcode)
         while idx != -1:
             site = base + idx
             if site + 6 + struct.unpack_from('<i', blob, idx + 2)[0] == target:
                 found.append({'site': hex(site), 'kind': kind, 'encoding': opcode.hex()})
-            idx = blob.find(opcode, idx + 1)
+            idx = _search_strict(blob, 'find', opcode, idx + 1)
     for rex in (b'\x48', b'\x4c'):
         for op in (b'\x8b', b'\x8d'):
             for modrm in (0x05, 0x0d, 0x15, 0x1d, 0x2d, 0x35, 0x3d):
                 pat = rex + op + bytes([modrm])
-                idx = blob.find(pat)
+                idx = _search_strict(blob, 'find', pat)
                 while idx != -1:
                     site = base + idx
                     if idx + 7 <= len(blob) and \
@@ -393,7 +414,7 @@ def rip_relative_refs(data, target):
                         found.append({'site': hex(site),
                                       'kind': 'mov' if op == b'\x8b' else 'lea',
                                       'encoding': pat.hex()})
-                    idx = blob.find(pat, idx + 1)
+                    idx = _search_strict(blob, 'find', pat, idx + 1)
     return sorted(found, key=lambda r: int(r['site'], 16))
 
 
@@ -403,10 +424,10 @@ def raw_occurrences(data, va):
     for width, fmt in ((8, '<Q'), (4, '<I')):
         needle = struct.pack(fmt, va)
         offs = []
-        idx = data.find(needle)
+        idx = _search_strict(data, 'find', needle)
         while idx != -1:
             offs.append(idx)
-            idx = data.find(needle, idx + 1)
+            idx = _search_strict(data, 'find', needle, idx + 1)
         out[width] = offs
     return out
 
@@ -417,7 +438,7 @@ def store_census_count(body, prefixes, modrms, disps):
         pb = bytes.fromhex(prefix)
         for modrm in modrms:
             for disp in disps:
-                n += body.count(pb + bytes([modrm, disp]))
+                n += _search_strict(body, 'count', pb + bytes([modrm, disp]))
     return n
 
 
@@ -563,7 +584,7 @@ def analyze(data):
                                  'grand_b_caller slot')
     for role, counts in GB_COUNTS.items():
         for hexbytes, want, what in counts:
-            if bodies[role].count(bytes.fromhex(hexbytes)) != want:
+            if _search_strict(bodies[role], 'count', bytes.fromhex(hexbytes)) != want:
                 raise ValueError(f'{role} {what} count mismatch')
     return {'target_sha256': TARGET_SHA256,
             'owners': [owners[r] for r in OWNERS],
