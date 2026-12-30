@@ -54,7 +54,7 @@ def compare_all(root, builds):
     base = root / "research/work-items"
     prior = base / PRIOR
     seed = runpy.run_path(str(prior / "rebuild.py"))
-    previous = json.loads((prior / "records.json").read_text())
+    previous = json.loads((prior / "records.json").read_text(encoding="utf-8"))
     archive = (prior / "bodies.bin").read_bytes()
     require(previous["target_sha256"] == TARGET and previous["bodies_sha256"] == digest(archive), "prior")
     rows = previous["variants"]["direct"]["records"]
