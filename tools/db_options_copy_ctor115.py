@@ -1823,7 +1823,14 @@ def _covered(ranges, off, size):
     _int(size, 1, _U64, 'covered size')
     if off + size > _U64 + 1:
         raise ValueError('covered span wraps the address space')
-    covered = [False] * size
+    # Interval sweep, not one list slot per byte: the
+    # per-byte bitmap made the check allocate (and walk)
+    # size entries, so a wide span -- the offsets/sizes
+    # here are u64 fields -- exhausted memory instead of
+    # answering whether the copy ranges cover it. Clip
+    # each range to the span, sort, and require the
+    # union to reach the span end with no gap.
+    clipped = []
     for row in ranges:
         if type(row) is not tuple or len(row) != 2:
             raise ValueError('copy ranges must be exact pairs')
@@ -1832,11 +1839,16 @@ def _covered(ranges, off, size):
         _int(length, 0, _U64, 'copy range length')
         if start + length > _U64 + 1:
             raise ValueError('copy range wraps the address space')
-        lo = max(0, start - off)
-        hi = min(size, start + length - off)
-        for k in range(lo, hi):
-            covered[k] = True
-    return all(covered)
+        lo = max(off, start)
+        hi = min(off + size, start + length)
+        if lo < hi:
+            clipped.append((lo, hi))
+    cursor = off
+    for lo, hi in sorted(clipped):
+        if lo > cursor:
+            return False
+        cursor = max(cursor, hi)
+    return cursor >= off + size
 
 
 def live_engine_check():
