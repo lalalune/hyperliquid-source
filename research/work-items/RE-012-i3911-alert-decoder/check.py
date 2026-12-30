@@ -185,10 +185,10 @@ def register(report):
     reg.LINK.ID = 'transport-alert-decoder'
     reg.LINK.FUNCTIONS = {'decode': (PC, 'IP limiter AlertConfig initial JSON struct decoder')}
     reg.SHARD = ROOT/'research/byte-windows/fp-transport.json'
-    pretty = reg.SHARD.read_text().startswith('{\n  "schema_version"')
+    pretty = reg.SHARD.read_text(encoding="utf-8").startswith('{\n  "schema_version"')
     reg.register(report)
     if pretty:
-        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2)+'\n')
+        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text(encoding="utf-8")), indent=2)+'\n', encoding="utf-8")
 
 
 def decoder(units):
