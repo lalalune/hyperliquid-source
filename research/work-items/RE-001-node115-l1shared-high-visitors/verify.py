@@ -129,17 +129,17 @@ def controls(node, bodies, records):
 if __name__ == "__main__":
     rust = subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()
     require(rust == "rustc 1.95.0 (59807616e 2026-04-14)", rust)
-    print(HERE.name, tag3.SHA, rust)
-    print(" ".join(COMMAND))
+    print(HERE.name, tag3.SHA, rust, flush=True)
+    print(" ".join(COMMAND), flush=True)
     node = tag3.Image(tag3.NODE, True)
     a, b = build(node), build(node)
     require(a == b, "two-build drift")
     bodies, data = a
     data["rejected"] = controls(node, bodies, data["records"])
-    print("two builds agree", digest(bodies), "rejected", data["rejected"])
+    print("two builds agree", digest(bodies), "rejected", data["rejected"], flush=True)
     for r in data["records"]:
         print(hex(r["start"]), r["symbol"], hex(r["target_literal"]), hex(r["linked_literal"]),
-              r["comparison"]["raw_equal_bytes"], "raw", r["comparison"]["equal_non_relocation_bytes"], "outside PC32")
+              r["comparison"]["raw_equal_bytes"], "raw", r["comparison"]["equal_non_relocation_bytes"], "outside PC32", flush=True)
     for filename, payload in [("records.json", (json.dumps(data, indent=2)+"\n").encode()),
                               ("bodies.bin", bodies)]:
         path = HERE / filename
