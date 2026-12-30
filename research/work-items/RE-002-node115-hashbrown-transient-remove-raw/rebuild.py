@@ -76,7 +76,7 @@ def compare(args):
     for line in manifest.decode().splitlines():
         pin, name = line.split("  ")
         require(digest((args.source/name).read_bytes()) == pin, "earlier evidence "+name)
-    lines = (args.source/EARLIER/"offline.log").read_text().splitlines()
+    lines = (args.source/EARLIER/"offline.log").read_text(encoding="utf-8").splitlines()
     outputs = [bytes.fromhex(lines[i+1]) for i, line in enumerate(lines) if line == EXPECTED]
     require(outputs == [code, code], "both earlier release checks")
 
