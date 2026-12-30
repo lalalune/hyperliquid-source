@@ -88,7 +88,7 @@ def parents(folder, docs, bindings):
         groups = defaultdict(list)
         for case, sym in roots.items():
             groups[shape(*direct["source"](objects, sym))].append(case)
-        archive = bytes.fromhex((packet(tag) / "rebuilt.hex").read_text())
+        archive = bytes.fromhex((packet(tag) / "rebuilt.hex").read_text(encoding="utf-8"))
         for i, row in enumerate(docs[tag]["records"]):
             if row["dependency"]:
                 continue
@@ -297,7 +297,7 @@ def replay(folder, image, docs, registry):
         mod = runpy.run_path(str(packet(tag) / "verify.py"))
         args = mod["inputs"](folder / tag)
         fresh, code = mod["verify"](image, *((args,) if tag == "removal" else args))
-        assert code == bytes.fromhex((packet(tag) / "rebuilt.hex").read_text())
+        assert code == bytes.fromhex((packet(tag) / "rebuilt.hex").read_text(encoding="utf-8"))
         assert fresh.keys() == doc.keys()
         for key in set(doc) - {"records", "rechecked"}:
             assert doc[key] == fresh[key]
