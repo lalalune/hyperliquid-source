@@ -1877,7 +1877,7 @@ class Run:
         count = machine.regs[RDX]
         left, right = self.memory.bytes_at(machine.regs[RDI], count), self.memory.bytes_at(machine.regs[RSI], count)
         result = 0
-        for a, b in zip(left, right):
+        for a, b in zip(left, right, strict=True):
             if a != b:
                 result = a - b
                 break
