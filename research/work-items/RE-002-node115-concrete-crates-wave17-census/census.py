@@ -266,7 +266,7 @@ def load_occupied_intervals(registry=None, exempted=None):
         if p.parent.name == own_dir_name or p.name == 'licenses.json':
             continue
         try:
-            d = json.loads(p.read_text())
+            d = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
         rows = None
@@ -545,7 +545,7 @@ def generate(deps_dir: Path):
         'by_crate': {k: {'windows': by_crate_w[k], 'bytes': by_crate_b[k]} for k in sorted(by_crate_w)},
         'windows': windows,
     }
-    (HERE / 'census.json').write_text(json.dumps(summary, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(summary, separators=(',', ':')) + '\n', encoding="utf-8")
     print(
         f'GENERATED: {len(windows):,} windows / {total_bytes:,} B '
         f'({raw_bytes:,}/{total_bytes:,} = {100 * raw_bytes / max(total_bytes, 1):.2f}% raw-equal), '
@@ -583,7 +583,7 @@ def verify(rebuild: bool = False):
     # functions in their own JSON, so only registered windows count here, whatever id they now carry.
     registered = [w for w in registry['windows'] if w['target'] == 'node115']
 
-    doc = json.loads((HERE / 'census.json').read_text())
+    doc = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     if sha(bodies) != doc['bodies_bin_sha256'] or len(bodies) != doc['bodies_bin_bytes']:
         raise SystemExit('bodies.bin SHA-256/size mismatch')
