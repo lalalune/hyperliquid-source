@@ -13,6 +13,27 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-map-owner'
@@ -348,14 +369,14 @@ def handle_census(data):
     body=read(data,CONSUMER,CONSUMER_END-CONSUMER)[1]
     census={}
     for name,(hexpat,expected) in HANDLE_CENSUS.items():
-        pat=bytes.fromhex(hexpat);sites=[];index=body.find(pat)
+        pat=bytes.fromhex(hexpat);sites=[];index=_search_strict(body, 'find', pat)
         while index!=-1:
-            sites.append(CONSUMER+index);index=body.find(pat,index+1)
+            sites.append(CONSUMER+index);index=_search_strict(body, 'find', pat, index+1)
         if sites!=expected:
             raise ValueError(f'handle census {name} changed')
         census[name]=[hex(s) for s in sites]
     for hexpat in HEIGHT_STORE_PATTERNS:
-        if body.find(bytes.fromhex(hexpat))!=-1:
+        if _search_strict(body, 'find', bytes.fromhex(hexpat))!=-1:
             raise ValueError('consumer height store census changed')
     census['height_stores']=[]
     census['total_accesses']=sum(len(v) for v in census.values() if isinstance(v,list))
@@ -405,12 +426,12 @@ def direct_call_census(data):
 def slot_call_targets(data,body,base):
     """Every ff15 slot call in a body, resolved to its slot."""
     out=[]
-    index=body.find(bytes.fromhex('ff15'))
+    index=_search_strict(body, 'find', bytes.fromhex('ff15'))
     while index!=-1:
         if index+6<=len(body):
             disp=struct.unpack_from('<i',body,index+2)[0]
             out.append((base+index,base+index+6+disp))
-        index=body.find(bytes.fromhex('ff15'),index+1)
+        index=_search_strict(body, 'find', bytes.fromhex('ff15'), index+1)
     return out
 
 
@@ -428,15 +449,15 @@ def collect_layout_census(data):
     body=read(data,COLLECT,COLLECT_END-COLLECT)[1]
     out={}
     for name,hexpat in COLLECT_COUNT_PATTERNS.items():
-        pat=bytes.fromhex(hexpat);sites=[];index=body.find(pat)
+        pat=bytes.fromhex(hexpat);sites=[];index=_search_strict(body, 'find', pat)
         while index!=-1:
-            sites.append(COLLECT+index);index=body.find(pat,index+1)
+            sites.append(COLLECT+index);index=_search_strict(body, 'find', pat, index+1)
         out[name]=[hex(s) for s in sites]
     children=[]
     for hexpat in COLLECT_CHILD_PATTERNS:
-        pat=bytes.fromhex(hexpat);index=body.find(pat)
+        pat=bytes.fromhex(hexpat);index=_search_strict(body, 'find', pat)
         while index!=-1:
-            children.append(COLLECT+index);index=body.find(pat,index+1)
+            children.append(COLLECT+index);index=_search_strict(body, 'find', pat, index+1)
     out['child_accesses']=[hex(s) for s in sorted(set(children))]
     if out['count_load']!=['0x153bb67'] or out['count_compare']!=['0x153bc8e']:
         raise ValueError('collect count census changed')
