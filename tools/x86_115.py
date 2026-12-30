@@ -395,6 +395,13 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xD9 and 0xC8 <= window[pos] <= 0xCF:
+        # FXCH ST(i) (D9 C8+i): exchange the x87 top of stack with
+        # ST(i). Legacy/REX prefixes carry no operand here and are
+        # ignored; flags are not affected.
+        index = window[pos] & 7
+        pos += 1
+        return finish("fxch", w=8, target=index)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -837,6 +844,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.x87_stack = []  # top of stack is the last element
         self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.df = False
         # A decoded instruction is not a claim that every ISA side effect is
@@ -956,6 +964,7 @@ class Machine:
         if not self.keep_rdx:
             self.regs[RDX] = POISON
         self.xmm = [POISON | POISON << 64] * 16
+        self.x87_stack = []
         self.unsupported_flags.update(("cf", "of", "zf", "sf", "pf", "af"))
 
     def run(self, entry, args, stack=()):
@@ -1260,6 +1269,13 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op == "fxch":
+            stack = getattr(self, "x87_stack", None)
+            if stack is None:
+                stack = self.x87_stack = []
+            if len(stack) <= row.target:
+                raise Halt("fxch of empty x87 register at %#x" % row.va)
+            stack[-1], stack[-1 - row.target] = stack[-1 - row.target], stack[-1]
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
         elif op == "cbw":
