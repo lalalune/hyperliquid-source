@@ -132,7 +132,9 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
             )
     if evidence_sha256 is not None and (
             type(evidence_sha256) is not dict
-            or not all(type(path) is str and type(digest) is str
+            or not all(type(path) is str and path and type(digest) is str
+                       and len(digest) == 64
+                       and all(ch in "0123456789abcdef" for ch in digest)
                        for path, digest in evidence_sha256.items())):
         raise ValueError("evidence_sha256 must map paths to digests")
     root = Path(root).resolve()
