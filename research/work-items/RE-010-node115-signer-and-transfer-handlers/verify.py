@@ -272,7 +272,7 @@ def check_sites(image, entry):
 
 
 def entries(image):
-    arms = (SWITCH / "arms.tsv").read_text().splitlines()
+    arms = (SWITCH / "arms.tsv").read_text(encoding="utf-8").splitlines()
     rows = {}
     for row in csv.DictReader(arms, delimiter="\t"):
         kind, index = row["switch"], int(row["index"])
@@ -305,8 +305,8 @@ def verify(write=False, rebuild=False, deps=None):
     if write or rebuild or deps:
         objects = compile_handlers(deps)
     else:
-        stored = json.loads(record_path.read_text())["records"]
-        blob = bytes.fromhex(raw_path.read_text())
+        stored = json.loads(record_path.read_text(encoding="utf-8"))["records"]
+        blob = bytes.fromhex(raw_path.read_text(encoding="utf-8"))
         objects = {}
         for r in stored:
             pos = r["source_offset"]
@@ -348,9 +348,9 @@ def verify(write=False, rebuild=False, deps=None):
     for path, text in [(record_path, json.dumps(packet, indent=2) + "\n"),
                        (raw_path, "\n".join(raw[i:i+64].hex() for i in range(0, len(raw), 64)) + "\n")]:
         if write:
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
         else:
-            require(path.read_text() == text, f"{path.name} differs")
+            require(path.read_text(encoding="utf-8") == text, f"{path.name} differs")
 
 
 if __name__ == "__main__":
