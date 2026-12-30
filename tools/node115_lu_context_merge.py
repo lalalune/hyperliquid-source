@@ -828,7 +828,7 @@ def check(name, ok, detail=""):
     if type(ok) is not bool:
         raise TypeError('check requires exact bool condition')
     print("%s: %s%s" % ("ok" if ok else "FAIL", name,
-                        (" (%s)" % detail) if detail != "" else ""))
+                        (" (%s)" % detail) if detail != "" else ""), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -1224,7 +1224,7 @@ def check_binary():
              "binary sha %s != %s" % (sha, EXPECT_SHA))
     _require(len(data) == EXPECT_SIZE,
              "binary size %d != %d" % (len(data), EXPECT_SIZE))
-    print("binary sha ok (%d bytes)" % EXPECT_SIZE)
+    print("binary sha ok (%d bytes)" % EXPECT_SIZE, flush=True)
     return data
 
 
@@ -1256,7 +1256,7 @@ def check_excerpts(data=None):
         total_bytes += stop - start
         total_strict += strict
     print("exhibits ok: %d excerpts, %d bytes, %d strict"
-          % (len(EXCERPTS), total_bytes, total_strict))
+          % (len(EXCERPTS), total_bytes, total_strict), flush=True)
     return total_bytes, total_strict
 
 
@@ -1279,7 +1279,7 @@ def check_key_bytes(data=None):
     _require(tgt == LOOP_START,
              "loop-back jne target is not exact: %r" % (tgt,))
     print("key bytes ok: endbr64, arg setup, lea, chunk advance, "
-          "padding, loop-back jne, ret")
+          "padding, loop-back jne, ret", flush=True)
 
 
 def scan_targets(text, text_addr, op, target):
@@ -1473,7 +1473,7 @@ def check_body_objdump(data):
              "FDE ret sites: %s" % [hex(x) for x in rets])
     _require((0x63D8E60, LOOP_START) in jumps,
              "loop-back jne is not exact: %s" % (jumps,))
-    print("FDE shape ok: 839B, 0 calls, jumps internal, 1 ret")
+    print("FDE shape ok: 839B, 0 calls, jumps internal, 1 ret", flush=True)
     return calls, jumps
 
 
@@ -1538,7 +1538,7 @@ def check_loop_coverage(data):
     data = _data(data, "ELF image")
     result = _loop_coverage(_range_rows(data, LOOP_START, LOOP_END))
     print("loop coverage ok: 24 offsets stored/src/dst, 24 paddq, "
-          "8 iterations")
+          "8 iterations", flush=True)
     return result
 
 
@@ -1576,7 +1576,7 @@ def check_scalar_coverage(data):
     data = _data(data, "ELF image")
     result = _scalar_coverage(
         _range_rows(data, SCALAR_START, SCALAR_END))
-    print("scalar coverage ok: 12 qword loads/adds +0xc00..+0xc58")
+    print("scalar coverage ok: 12 qword loads/adds +0xc00..+0xc58", flush=True)
     return result
 
 
@@ -1820,7 +1820,7 @@ def check_census(data):
              % [hex(x) for x in hits])
     parse_rela_relative(data)
     print("census ok: %d E8, 0 E9, 0 GOT, 60723 rela entries"
-          % len(CALLERS))
+          % len(CALLERS), flush=True)
 
 
 def check_disjoint():
@@ -1860,7 +1860,7 @@ def check_disjoint():
     _require(over == [],
              "neighbour overlap: %s" % ["%x..%x" % o for o in over])
     print("disjoint ok: exhibits inside FDE, no neighbour overlap "
-          "(%d ranges checked)" % len(ranges))
+          "(%d ranges checked)" % len(ranges), flush=True)
     return ranges
 
 
@@ -1921,7 +1921,7 @@ def check_fde(data):
     _require(dict(jumps) == EXHIBIT_JUMPS,
              "exhibited jumps: %s" % (jumps,))
     print("FDE bounds ok: %#x..%#x (839B), %d exhibited jump, "
-          "1 exhibited ret" % (FDE_START, FDE_END, len(jumps)))
+          "1 exhibited ret" % (FDE_START, FDE_END, len(jumps)), flush=True)
 
 
 def check_manifest():
@@ -1944,7 +1944,7 @@ def check_manifest():
             _read_file(path, "MANIFEST entry")).hexdigest()
         _require(got == digest, "MANIFEST digest mismatch: %s" % name)
     print("MANIFEST ok: %d/%d entries"
-          % (len(entries), len(MANIFEST_NAMES)))
+          % (len(entries), len(MANIFEST_NAMES)), flush=True)
 
 
 
@@ -1967,16 +1967,16 @@ def main():
         check_disjoint()
         check_manifest()
     except ValueError as exc:
-        print("FAIL: %s" % exc)
+        print("FAIL: %s" % exc, flush=True)
         sys.exit(1)
     if FAILURES:
-        print("verifier: FAILED (%s)" % ", ".join(FAILURES))
+        print("verifier: FAILED (%s)" % ", ".join(FAILURES), flush=True)
         sys.exit(1)
     print("verifier: all checks passed "
           "(%d excerpts, %d bytes, %d strict, "
           "census %d E8 sites, MANIFEST %d entries)"
           % (len(EXCERPTS), nbytes, nstrict, len(CALLERS),
-             len(MANIFEST_NAMES)))
+             len(MANIFEST_NAMES)), flush=True)
     sys.exit(0)
 
 
