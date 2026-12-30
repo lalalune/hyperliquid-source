@@ -30,7 +30,7 @@ def require(ok, message):
 
 
 def report(ins):
-    print(f'{ins.address:x} {ins.bytes.hex():24} {ins.mnemonic} {ins.op_str}'.rstrip())
+    print(f'{ins.address:x} {ins.bytes.hex():24} {ins.mnemonic} {ins.op_str}'.rstrip(), flush=True)
 
 
 def rip(ins):
@@ -87,7 +87,7 @@ def reject(fn, *args):
     try:
         fn(*args)
     except ValueError as exc:
-        print('rejected', exc)
+        print('rejected', exc, flush=True)
         return
     raise ValueError('mutation escaped')
 
@@ -101,7 +101,7 @@ def check_cost(chunk, offset):
 def analyze(path):
     data = path.read_bytes()
     require(sha256(data).hexdigest() == DIGEST, 'wrong node')
-    print('RE-001 #3906 node115', DIGEST, 'capstone', cs.__version__, 'elftools', elftools.__version__)
+    print('RE-001 #3906 node115', DIGEST, 'capstone', cs.__version__, 'elftools', elftools.__version__, flush=True)
     _, records = eh_frame_records(data)
     bounds = {r['start']: r for r in records}
     with path.open('rb') as stream:
@@ -114,7 +114,7 @@ def analyze(path):
             r = bounds[start]
             require(r['end'] == end, 'FDE end')
             raw = read(start, end-start)
-            print(f"FDE {r['fde']:x} CIE {r['cie']:x} [{start:x},{end:x})", sha256(raw).hexdigest())
+            print(f"FDE {r['fde']:x} CIE {r['cie']:x} [{start:x},{end:x})", sha256(raw).hexdigest(), flush=True)
             code = {i.address: i for i in MD.disasm(raw, start)}
             require(sum(i.size for i in code.values()) == len(raw), 'incomplete decode')
             return code
@@ -134,11 +134,11 @@ def analyze(path):
             slot, info, addend = struct.unpack_from('<QQq', data, off)
             if slot == 0x64df508:
                 require(info & 0xffffffff == 6 and sym.get_symbol(info >> 32).name == 'memcpy', 'import')
-                print(f'memcpy GOT {slot:x} rela@{off:x}', data[off:off+24].hex())
+                print(f'memcpy GOT {slot:x} rela@{off:x}', data[off:off+24].hex(), flush=True)
                 memcpy = slot
             if info == 8 and addend == LEAF:
                 refs[slot] = off
-                print(f'BYTE slot {slot:x} rela@{off:x}', data[off:off+24].hex())
+                print(f'BYTE slot {slot:x} rela@{off:x}', data[off:off+24].hex(), flush=True)
         require(set(refs) == {0x6485fc8, 0x6486d30}, 'BYTE refs')
         pairs = []
         for start, end, init, copy, save, reload, loop, failure, frame, index in [
@@ -169,7 +169,7 @@ def analyze(path):
             chunk = read(rip(block), 16)
             offset = stack + 0x800 + 2*OP - store.disp
             price = check_cost(chunk, offset)
-            print(f'base {base:x} tariff block {rip(block):x}+{offset}', chunk.hex())
+            print(f'base {base:x} tariff block {rip(block):x}+{offset}', chunk.hex(), flush=True)
             changed = bytearray(chunk)
             changed[offset+1] ^= 1
             reject(check_cost, changed, offset)
@@ -218,9 +218,9 @@ def compare(price, borrow, depth_min, limit, under):
                 expected.append(f'{0x1235} {(gas-price)&mask} {depth-int(normal)} '
                                 f'{status} {int(normal)} {slots.hex()}')
     for file in ('Cargo.lock', 'Cargo.toml', 'lib.rs', 'tests/dispatch.rs', 'tests/vectors.rs'):
-        print(file, sha256((SRC/file).read_bytes()).hexdigest())
+        print(file, sha256((SRC/file).read_bytes()).hexdigest(), flush=True)
     rustc = ['rustc', '+1.95.0']
-    print(subprocess.check_output(rustc + ['-V'], text=True).strip())
+    print(subprocess.check_output(rustc + ['-V'], text=True).strip(), flush=True)
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         lib = Path(tmp)/'libnode115_wide_byte_select.rlib'
         probe = Path(tmp)/'probe'
@@ -233,7 +233,7 @@ def compare(price, borrow, depth_min, limit, under):
     for request, got, wanted in zip(requests, output.splitlines(), expected, strict=True):
         require(got == wanted, f'{request} yielded {got}, expected {wanted}')
     print('Rust rows', len(expected), 'mismatches 0', dict(counts),
-          'stdout sha256', sha256(output.encode()).hexdigest())
+          'stdout sha256', sha256(output.encode()).hexdigest(), flush=True)
 
 
 if __name__ == '__main__':
