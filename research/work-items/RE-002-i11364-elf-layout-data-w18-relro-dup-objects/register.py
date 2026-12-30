@@ -104,7 +104,7 @@ class Node(W17.Node):
 
 def matched_text():
     """{start: (end, compiled source body sha256, id, component, dependency, registry row)} of matched .text windows."""
-    cov = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())['windows']
+    cov = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text(encoding="utf-8"))['windows']
     meta = {w['id']: w for _, w in W17.rows(ROOT / 'research/byte-windows.json', 'windows')}
     out = {}
     for w in cov:
@@ -320,12 +320,12 @@ def build(node):
 
 
 def write_index(files):
-    d = json.loads(INDEX.read_text())
+    d = json.loads(INDEX.read_text(encoding="utf-8"))
     if SHARD not in d['shards']:
         d['shards'].append(SHARD)
     for name in ('objects.bin', 'records.json', 'records.tsv'):
         d['evidence_sha256'][PACKET + '/' + name] = sha(files[name])
-    INDEX.write_text(json.dumps(d, indent=2) + '\n')
+    INDEX.write_text(json.dumps(d, indent=2) + '\n', encoding="utf-8")
 
 
 def verify(node, objs, records, shard):
@@ -371,8 +371,8 @@ def verify(node, objs, records, shard):
 
 
 def load():
-    return ((HERE / 'objects.bin').read_bytes(), json.loads((HERE / 'records.json').read_text()),
-            json.loads((ROOT / SHARD).read_text()))
+    return ((HERE / 'objects.bin').read_bytes(), json.loads((HERE / 'records.json').read_text(encoding="utf-8")),
+            json.loads((ROOT / SHARD).read_text(encoding="utf-8")))
 
 
 def self_test(node):
@@ -422,7 +422,7 @@ def main():
     if '--check' in sys.argv:
         objs, records, shard = load()
         verify(node, objs, records, shard)
-        d = json.loads(INDEX.read_text())
+        d = json.loads(INDEX.read_text(encoding="utf-8"))
         for name in ('objects.bin', 'records.json', 'records.tsv'):
             if d['evidence_sha256'].get(PACKET + '/' + name) != sha((HERE / name).read_bytes()):
                 raise SystemExit('pin differs: ' + name)
@@ -437,7 +437,7 @@ def main():
              'summary.json': (json.dumps(summary, indent=1) + '\n').encode()}
     for name, b in files.items():
         (HERE / name).write_bytes(b)
-    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': [], 'data_windows': wins}, indent=1) + '\n')
+    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': [], 'data_windows': wins}, indent=1) + '\n', encoding="utf-8")
     write_index(files)
     print(json.dumps(summary, indent=1))
 
