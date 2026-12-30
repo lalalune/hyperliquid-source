@@ -274,7 +274,7 @@ def constructed_target(data, bindings):
         require(m.regs[cpu.RDI] == obj and m.regs[cpu.RCX] == 0x64846a8, "receiver")
         require(m.memory.bytes_at(obj + 8, 48) == fixture and m.memory.read(obj + 56, 8) == 1234,
                 "object fields")
-    print("0x38d7fab via 0x4303420 and 0x43032d0 -> [0x64846a8] -> 0x3f46c20")
+    print("0x38d7fab via 0x4303420 and 0x43032d0 -> [0x64846a8] -> 0x3f46c20", flush=True)
 
 
 def controls(md, image, bindings, limits, owned):
@@ -298,7 +298,7 @@ def controls(md, image, bindings, limits, owned):
     ins = {i.address: i for i in md.disasm(code, 0)}
     require(source(ins, ({0}, {9: {7}, 7: {0}}), 9, "rbx").address == 7,
             "missed bl write")
-    print("Three conflicting GOT loads and a partial register write detected")
+    print("Three conflicting GOT loads and a partial register write detected", flush=True)
 
 
 def main():
@@ -332,12 +332,12 @@ def main():
             if cells:
                 require(int(row[6], 16) in limits, row)
                 require(switches.setdefault(row[6], cells) == cells, row)
-    print(SHA, cs.__version__)
+    print(SHA, cs.__version__, flush=True)
     print(len(owned), "FDEs,", len(sites), "indirect transfers in",
-          len({r[0] for r in sites}), "functions")
-    print(len(switches), "tables,", sum(map(len, switches.values())), "local cells")
-    print(Counter((r[2], r[4]) for r in sites))
-    print(Counter(r[7] for r in sites if r[4] == "slot"))
+          len({r[0] for r in sites}), "functions", flush=True)
+    print(len(switches), "tables,", sum(map(len, switches.values())), "local cells", flush=True)
+    print(Counter((r[2], r[4]) for r in sites), flush=True)
+    print(Counter(r[7] for r in sites if r[4] == "slot"), flush=True)
     require(Counter(r[4] for r in sites) == {"switch": 427, "slot": 249, "dynamic": 158, "constructed": 1},
             "unexpected site classification")
     require(len(switches) == 420 and sum(map(len, switches.values())) == 37661, "switch runs")
