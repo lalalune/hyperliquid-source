@@ -78,8 +78,11 @@ def set_bit(mask, bit):
     where changed is 1 exactly when the bit was clear before."""
     mask = _qword(mask, "flag mask")
     bit = _exact(bit, "flag bit")
-    if bit < 0:
-        raise ValueError("flag bit must not be negative")
+    # The mask is one qword: bit 64 or above fell off the
+    # MASK64 truncation and reported changed=0, certifying
+    # a flag set that no qword can hold as a plain no-op.
+    if bit < 0 or bit > 63:
+        raise ValueError("flag bit must be within the qword mask")
     # 0x61b18ba: bts %rsi,%rdx masks the bit index modulo 64.
     new = mask | (1 << (bit & 63))
     return new, 1 if new != mask else 0
