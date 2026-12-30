@@ -221,7 +221,7 @@ def main():
                 lines.append(f"{name}\t0x{off:x}")
         (here / "stored.tsv").write_text("\n".join(lines) + "\n")
 
-    print(json.dumps(result, indent=1, sort_keys=True))
+    print(json.dumps(result, indent=1, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
