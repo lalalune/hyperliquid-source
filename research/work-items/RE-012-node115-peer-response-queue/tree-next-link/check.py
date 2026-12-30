@@ -152,6 +152,6 @@ for name, body in [("raw", raw), ("linked", linked), ("target", target)]:
     print(name, digest(body), sum(a == b for a, b in zip(body, target, strict=True)), "/548", body.hex())
 output = here / "linked.hex"
 if output.exists():
-    assert bytes.fromhex(output.read_text()) == linked
+    assert bytes.fromhex(output.read_text(encoding="utf-8")) == linked
 else:
-    output.write_text(linked.hex() + "\n")
+    output.write_text(linked.hex() + "\n", encoding="utf-8")
