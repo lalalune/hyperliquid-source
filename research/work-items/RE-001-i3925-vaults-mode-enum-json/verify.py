@@ -62,7 +62,7 @@ def main():
     if args.rebuild or args.write:
         rebuilt = rebuild()
         sym, body, relocs = rebuilt
-        print("rebuilt", sym, len(body), "B, relocations", len(relocs))
+        print("rebuilt", sym, len(body), "B, relocations", len(relocs), flush=True)
     if args.write:
         recs = []
         for start in CLAIMED:
@@ -86,10 +86,10 @@ def main():
         built = rebuilt
         assert body == built[1] and relocs == built[2] and doc["records"][0]["symbol"] == built[0], "rebuild differs"
     hits = V.masked_hits(data, body, relocs)
-    print("masked occurrences in .text:", [hex(h) for h in hits])
+    print("masked occurrences in .text:", [hex(h) for h in hits], flush=True)
     assert hits == MASKED_HITS, hits
     lit = {h: literal_check(data, h, relocs) for h in hits}
-    print("rodata literals equal per masked occurrence:", {hex(h): v for h, v in lit.items()})
+    print("rodata literals equal per masked occurrence:", {hex(h): v for h, v in lit.items()}, flush=True)
     assert [h for h in hits if lit[h]] == CLAIMED
     total, rel_b = 0, 0
     for rec in doc["records"]:
@@ -102,14 +102,14 @@ def main():
         total += rec["size"]
         rel_b += res["relocation_bytes"]
         print(rec["start_va"], rec["size"], "B relocs", len(relocs), "rodata literals equal", rod,
-              "raw_equal", res["raw_equal"], "relocation_bytes", res["relocation_bytes"], "negative", neg)
+              "raw_equal", res["raw_equal"], "relocation_bytes", res["relocation_bytes"], "negative", neg, flush=True)
         if args.callers:
             print("  rel32 sites into", rec["start_va"], V.direct_callers(data, rec["start"]),
-                  "caller window", rec["caller_window"])
+                  "caller window", rec["caller_window"], flush=True)
     if args.rebuild:
-        print("rebuild reproduces committed body and relocations")
+        print("rebuild reproduces committed body and relocations", flush=True)
     print("VERIFIED", REL + ":", len(doc["records"]), "FDEs relocation-qualified,", total, "B,",
-          rel_b, "relocation bytes, 0 non-relocation differences")
+          rel_b, "relocation bytes, 0 non-relocation differences", flush=True)
 
 
 if __name__ == "__main__":
