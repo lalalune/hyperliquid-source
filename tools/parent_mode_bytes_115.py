@@ -88,6 +88,12 @@ def writes_248(data, lo, hi):
     if type(data) is not bytes or type(lo) is not int or type(hi) is not int or lo >= hi:
         raise ValueError('store scan requires exact bytes data and exact int lo < hi')
     base, code = text(data)
+    # A lo below the .text base sliced from the buffer tail
+    # (negative start) and a hi past the end silently
+    # truncated, so stores were reported at forged sites
+    # outside the range the caller asked to scan.
+    if lo < base or hi > base + len(code):
+        raise ValueError('store scan range outside .text')
     blob = code[lo - base:hi - base]
     out = []
     for disp in (0x248, 0x249):
