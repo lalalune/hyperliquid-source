@@ -105,9 +105,9 @@ def verify(im, directory):
         require(len(b.data[s]) != len(linked),'review extent')
         negatives[hex(a)] = dict(symbol=n,source_hex=b.data[s].hex(),relocations=fields(b,s),
                                  target_body_sha256=digest(linked),target_size=len(linked))
-        print(f'{a:#x} {len(b.data[s])} versus {len(linked)}, excluded')
-    print('Rejected ten instruction changes and both table redirects.')
-    print(summarize([r['comparison'] for r in rows]))
+        print(f'{a:#x} {len(b.data[s])} versus {len(linked)}, excluded', flush=True)
+    print('Rejected ten instruction changes and both table redirects.', flush=True)
+    print(summarize([r['comparison'] for r in rows]), flush=True)
     return dict(target_sha256=SHA256,owner=info,records=rows,negative=negatives,
                 sites={hex(pc):h for pc,h in SITES.items()}),raw
 
