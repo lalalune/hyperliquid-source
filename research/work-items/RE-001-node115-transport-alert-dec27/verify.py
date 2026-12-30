@@ -298,8 +298,8 @@ def sources(root, x, seen):
         left = max((a for a in home if 0 <= f-x.end(a) <= 20000), default=None)
         right = min((a for a in home if 0 <= a-x.end(f) <= 20000), default=None)
         require((left, right) == bounds and all(p.startswith(b"net_utils/") for a in bounds if a for p in home[a]), "writer anchors")
-        print(f"writer {f:#x} 20k left={hex(left)} right={hex(right) if right else 'none'}")
-    print("holder net_utils/src/rate_limiter.rs:131:20 ->", owners[0])
+        print(f"writer {f:#x} 20k left={hex(left)} right={hex(right) if right else 'none'}", flush=True)
+    print("holder net_utils/src/rate_limiter.rs:131:20 ->", owners[0], flush=True)
 
 
 def registry(root, x):
@@ -319,8 +319,8 @@ def registry(root, x):
                 and sha256(target).hexdigest() == w["target_body_sha256"], "window provenance")
         diff = [i for i in range(100) if raw[i] != target[i]]
         require(100-len(diff) == count, "raw count")
-        print(stage, s["path"], s["offset"], s["body_sha256"], f"raw={count}/100 diff={diff}")
-    print("registry", row["component"], row.get("dependency"), "context only")
+        print(stage, s["path"], s["offset"], s["body_sha256"], f"raw={count}/100 diff={diff}", flush=True)
+    print("registry", row["component"], row.get("dependency"), "context only", flush=True)
 
 
 def controls(x, expected, seen):
@@ -343,7 +343,7 @@ def controls(x, expected, seen):
             fn(x)
         except ValueError as exc:
             require(str(exc) == reason, "unexpected rejection")
-            print(f"reject {pc:#x} -> {change.hex()} ({reason})")
+            print(f"reject {pc:#x} -> {change.hex()} ({reason})", flush=True)
         else:
             raise ValueError("missed corruption")
         finally:
@@ -351,7 +351,7 @@ def controls(x, expected, seen):
     try:
         match(expected, seen+Counter({(0x14c2a40, RELOAD): 1}))
     except ValueError:
-        print("reject additional base -> reload edge (synthetic)")
+        print("reject additional base -> reload edge (synthetic)", flush=True)
     else:
         raise ValueError("accepted extra user")
 
@@ -361,8 +361,8 @@ def main(root):
     b = bytearray((root/path).read_bytes())
     pin, = [r for r in json.loads((root/"provenance/artifacts.json").read_bytes())["files"] if r["path"] == path]
     require(len(b) == pin["size"] and sha256(b).hexdigest() == pin["sha256"] == SHA, "node #115")
-    print(ID, "RE-001 #3911 Linux x86-64 node #115", SHA)
-    print(f"replay: python3 -B research/work-items/{ID}/verify.py")
+    print(ID, "RE-001 #3911 Linux x86-64 node #115", SHA, flush=True)
+    print(f"replay: python3 -B research/work-items/{ID}/verify.py", flush=True)
     x = Image(b)
     registry(root, x)
     derive(x)
@@ -371,17 +371,17 @@ def main(root):
     expected, targets = census(x)
     seen = Counter(refs(x, targets))
     match(expected, seen)
-    print(f"screen {len(targets)} addresses, {sum(seen.values())} references from {len({f for f,d in seen})} FDEs")
+    print(f"screen {len(targets)} addresses, {sum(seen.values())} references from {len({f for f,d in seen})} FDEs", flush=True)
     for pc, n in ((0x47613cc, 7), (0x4762aa4, 5), (0x477e112, 4), (0x478450b, 5),
                   (0x57d3420, 4), (0x59db919, 16), (0x59dbba9, 16), (0x59db5fb, 11)):
-        print(f"{x.owner(pc,n):#x}..{x.end(x.owner(pc,n)):#x}  {pc:#x} {x.get(pc,n).hex()}")
-    print("derive", hex(INVALID_LENGTH), hex(x.end(INVALID_LENGTH)), x.string(0x6496320).decode())
-    print(KEY.decode(), "readers", *(hex(f) for f in READERS))
-    print("initial +0x38+8 = reload +0x28+0x18 = integer MUL +0x40, separate MULSD +8")
+        print(f"{x.owner(pc,n):#x}..{x.end(x.owner(pc,n)):#x}  {pc:#x} {x.get(pc,n).hex()}", flush=True)
+    print("derive", hex(INVALID_LENGTH), hex(x.end(INVALID_LENGTH)), x.string(0x6496320).decode(), flush=True)
+    print(KEY.decode(), "readers", *(hex(f) for f in READERS), flush=True)
+    print("initial +0x38+8 = reload +0x28+0x18 = integer MUL +0x40, separate MULSD +8", flush=True)
     sources(root, x, seen)
     controls(x, expected, seen)
     require(sha256(b).hexdigest() == SHA, "control restoration")
-    print("PASS R1 / T3 transport probable within screened uses. No placement or gate change.")
+    print("PASS R1 / T3 transport probable within screened uses. No placement or gate change.", flush=True)
 
 
 if __name__ == "__main__":
