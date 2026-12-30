@@ -26,6 +26,8 @@ class SerdeMonomorphWave2Census115Tests(unittest.TestCase):
         self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
 
     def test_packet_verifies_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-serde-monomorph-wave2-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'family_meta.json', 'licenses.json', 'w2_e0/Cargo.lock', 'w2_e0/Cargo.toml', 'w2_e0/src/main.rs', 'w2_e1/Cargo.lock', 'w2_e1/Cargo.toml', 'w2_e1/src/main.rs', 'w2_e2/Cargo.lock', 'w2_e2/Cargo.toml', 'w2_e2/src/main.rs'])
         self.mod.verify()
         lines = [l for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 15)
