@@ -11,7 +11,7 @@ import capstone
 base = Path("research/work-items/RE-002-i3929-elf-pipe-reset")
 with contextlib.redirect_stdout(io.StringIO()) as log:
     prior = runpy.run_path(str(base/"check.py"))
-assert log.getvalue() == (base/"offline.log").read_text()
+assert log.getvalue() == (base/"offline.log").read_text(encoding="utf-8")
 u,t,md,read,disp,slot,ref,fork,function,literal,location,data,bodies,old,word,vtable = (
     prior[k] for k in "u t md read disp slot ref fork function literal location data bodies old word vtable".split())
 bodies.clear()
