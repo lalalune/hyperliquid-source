@@ -225,6 +225,15 @@ STORE_MNEMS = {'mov', 'movq', 'movl', 'movw', 'movb', 'movups',
                'decq', 'incq', 'or'}
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(condition, message):
     # A truthy spelling (1, "false") passed as the checked fact,
     # and a non-str message rode into the error unchecked.
@@ -987,7 +996,7 @@ def main():
         generate(data)
         return
     records = analyze(data)
-    expected = json.loads((OUT / 'records.json').read_text())
+    expected = json.loads((OUT / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     check(records == expected, 'records.json is stale')
     for role in EXPORTED:
         check((OUT / f'{role}.objdump.txt').read_text() ==
