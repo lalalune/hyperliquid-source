@@ -38,6 +38,30 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export as _foundation_decode
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 PACKET_ID = 'RE-006-node115-runnerup-search'
 PACKET_DIR = ROOT / 'research' / 'work-items' / PACKET_ID
 
@@ -1468,7 +1492,7 @@ def generate(data, out_dir):
         raise PacketError('artifact SHA-256 mismatch')
     records = analyze(data)
     out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     (out / 'records.json').write_text(json.dumps(records, indent=1, sort_keys=True) + '\n')
     (out / 'frames.txt').write_bytes(_frames(data))
     (out / 'runnerup_search_full_body_35be560_35be5f2_objdump.txt').write_bytes(_runnerup_export(data))
