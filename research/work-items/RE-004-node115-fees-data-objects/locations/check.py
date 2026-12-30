@@ -67,7 +67,7 @@ def validate(results, node):
     body = node.read(int(FUNCTION, 16), 113)
     disp = struct.unpack("<i", body[0x5d:0x61])[0]
     assert body[0x5a:0x5d] == bytes.fromhex("488d15") and int(FUNCTION, 16) + 0x61 + disp == va
-    src = (HERE / "harness" / path).read_text().split("\n")
+    src = (HERE / "harness" / path).read_text(encoding="utf-8").split("\n")
     assert src[line - 1].index("w[1]") + 1 == col
     for tag, (column, obj, fn) in EXPECT.items():
         r = results[tag]
@@ -80,7 +80,7 @@ def validate(results, node):
 
 def main():
     assert hashlib.sha256(base.NODE.read_bytes()).hexdigest() == base.SHA
-    results = json.loads((HERE / "results.json").read_text())
+    results = json.loads((HERE / "results.json").read_text(encoding="utf-8"))
     node = base.Node(base.NODE)
     path, line, col = validate(results, node)
     n = validate_cap(results, node)
