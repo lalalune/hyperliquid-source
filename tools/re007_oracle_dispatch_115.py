@@ -2830,7 +2830,7 @@ def control_rows(image):
 # ---------------------------------------------------------------------------------------------------------------------
 
 def tsv(path, header, rows):
-    with open(path, "w", newline="\n") as handle:
+    with open(path, "w", newline="\n", encoding="utf-8") as handle:
         handle.write("\t".join(header) + "\n")
         for row in rows:
             handle.write("\t".join(str(item) for item in row) + "\n")
@@ -2936,7 +2936,7 @@ def generate(out):
     tsv(out / "equivalent-mutants.tsv", ("mutation", "address", "same-because"), equivalent_rows)
     measure = {"cases": total, "negative_controls": len(controls), "negative_detected": detected, "equivalent": len(equivalent_rows),
                "case_failures": sum(summary.values()), "binary_sha256": SHA256}
-    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return measure
 
 
