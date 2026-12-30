@@ -90,8 +90,21 @@ def parse_sections(d):
 
 
 def section_bytes(d, sec, va, size):
+    # The section geometry alone does not prove the bytes
+    # exist: when the backing image ends inside the claimed
+    # section, the slice silently returned fewer bytes than
+    # size, and downstream frame/body checks read a truncated
+    # span as if it were the whole range. Exact-int va/size
+    # and section fields keep a float/bool spelling from
+    # crashing raw in the slice arithmetic instead.
+    if (type(va) is not int or type(size) is not int
+            or any(type(sec[k]) is not int
+                   for k in ('offset', 'address', 'size'))):
+        raise ValueError('range outside section')
     off = sec['offset'] + va - sec['address']
-    if size < 0 or va < sec['address'] or off + size > sec['offset'] + sec['size']:
+    if (size < 0 or va < sec['address'] or off < 0
+            or off + size > sec['offset'] + sec['size']
+            or off + size > len(d)):
         raise ValueError('range outside section')
     return bytes(d[off:off+size])
 
