@@ -17,6 +17,28 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -327,7 +349,7 @@ def rip_target(image, va, prefix):
     if type(prefix) is not bytes:
         raise ValueError('exact bytes prefix required')
     raw = image.read(va, len(prefix) + 4, executable=True)
-    if not raw.startswith(prefix):
+    if not _startswith_strict(raw, prefix):
         raise ValueError('unexpected RIP-relative opcode')
     return va + len(raw) + struct.unpack('<i', raw[-4:])[0]
 
