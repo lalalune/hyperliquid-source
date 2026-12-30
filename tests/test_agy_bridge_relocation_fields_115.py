@@ -15,6 +15,8 @@ from replaced_rows import ReplacedRows  # noqa: E402
 
 class TestAgyBridgeRelocationFields115(unittest.TestCase):
     def test_manifest_and_verify_self_test(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-node115-agy-bridge-relocation-fields/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'placed.bin', 'pre_promotion.json', 'records.json', 'verify.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             h, fn = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / fn).read_bytes()).hexdigest(), h, fn)
