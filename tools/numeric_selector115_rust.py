@@ -4,6 +4,28 @@ import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
 import numeric_selector_static as native
 from fde_extents import eh_frame_records
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -149,7 +171,7 @@ def verify(rustc,output):
     version=subprocess.run([str(rustc),'-Vv'],capture_output=True,text=True,check=True).stdout
     require(version.startswith('rustc 1.94.1 '),'Pinned direct Rust1.94.1 required')
     data=(ROOT/BINARY).read_bytes();p,table,original=native_record(data);cases=corpus()
-    stream=('\n'.join(json.dumps(dict(input_hex=b.hex(),expected=native.numeric_projection(b,p,table)),sort_keys=True) for b in cases)+'\n').encode()
+    stream=(_join_lines_strict(json.dumps(dict(input_hex=b.hex(),expected=native.numeric_projection(b,p,table)),sort_keys=True) for b in cases)+'\n').encode()
     require(hashlib.sha256(stream).hexdigest()==FROZEN_EXPECTED_SHA256,'Frozen expectations changed')
     source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
     output.mkdir(parents=True,exist_ok=False)
@@ -185,7 +207,7 @@ def verify(rustc,output):
     result=dict(target_sha256=SHA256,native=original,source_sha256={n:hashlib.sha256((CRATE/n).read_bytes()).hexdigest() for n in ('Cargo.toml','Cargo.lock','src/lib.rs')},checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),native_model_sha256=hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest(),shared_engine_sha256=hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest(),compiler_version=version,compiler_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),compiler_flags=flags,raw_corpus_cases=len(cases),alignments=8,evaluations=evaluations,mismatches=0,frozen_expected_sha256=FROZEN_EXPECTED_SHA256,own_code_bytes=len(body),own_code_instructions=len(instructions),own_code_sha256=hashlib.sha256(body).hexdigest(),own_objects_reproducible=True,compiled_source_controls=source_controls,native_operand_controls=native_controls,captured_executed=False,target_code_identity_measured=False,limits='New enum and synthetic probe ABI only. CopySource borrows the input bytes; it does not reproduce native allocation/ownership. Native numeric/copied-byte policy assumes normal opaque helpers. Callers, namespace lookup, full ABI and component gates remain open.')
     (output/'rust-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8',newline='\n')
     (output/'original.capstone.txt').write_text('\n'.join(original['original_export'])+'\n',encoding='utf8',newline='\n')
-    (output/'own-rust.capstone.txt').write_text('\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)+'\n',encoding='utf8',newline='\n')
+    (output/'own-rust.capstone.txt').write_text(_join_lines_strict(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)+'\n',encoding='utf8',newline='\n')
     return result
 
 if __name__=='__main__':
