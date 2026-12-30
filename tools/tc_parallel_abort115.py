@@ -99,6 +99,15 @@ class Elf:
         return self.read(va, length + 4).hex()
 
     def relas_at(self, start, size):
+        # A zero-length span overlaps nothing, but the
+        # half-open test still matched a relocation whose
+        # 8-byte slot covers start; a negative size
+        # matched slots ending after start too. Refuse
+        # malformed spans and return no rows for empty.
+        if type(start) is not int or type(size) is not int or size < 0:
+            raise ValueError("relas_at requires an exact int start and non-negative size")
+        if size == 0:
+            return []
         return [r for r in self.relas if r['address'] < start + size
                 and start < r['address'] + 8]
 
