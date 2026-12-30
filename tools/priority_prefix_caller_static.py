@@ -320,7 +320,7 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, encoding="utf-8")
         specs=[(a,b) for a,b,_ in ENTRIES.values()]
         specs+=[v['fde'][0:2] for v in CALLERS.values()]
         specs+=[v['fde'][0:2] for v in PARENTS.values()]
@@ -333,7 +333,7 @@ def generate(binary,output):
             a,b,_=spec['fde']
             asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',
                                          f'--start-address={a:#x}',f'--stop-address={b:#x}',
-                                         str(snapshot)],text=True)
+                                         str(snapshot)],text=True, encoding="utf-8")
             ins=decode_export(asm,a,b,read(data,a,b-a)[1])
             required=set()
             for wa,wb,_ in WINDOWS.values():
