@@ -277,7 +277,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     m = result['maps']
-    print('l1 step_back=%d digest step_back=%d' % (m['l1']['step_back_calls'], m['digest']['step_back_calls']))
+    print('l1 step_back=%d digest step_back=%d' % (m['l1']['step_back_calls'], m['digest']['step_back_calls']), flush=True)
     return 0
 
 
