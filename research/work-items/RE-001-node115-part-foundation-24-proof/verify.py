@@ -18,7 +18,7 @@ sha = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 def digest(path):
     result = hashlib.sha256(path.read_bytes()).hexdigest()
-    print(path, result)
+    print(path, result, flush=True)
     return result
 
 
@@ -28,14 +28,14 @@ def run(*args):
 
 
 print("RE-001 #3906 foundation-24", platform.system(), platform.machine(),
-      platform.python_version(), cs.__version__, elftools.__version__)
+      platform.python_version(), cs.__version__, elftools.__version__, flush=True)
 assert digest(target) == sha
 assert digest(gold / "inputs.txt") == "c4e979ee94b7b04988c0da03241a6bc17103a918e54c9929b06770f1c0564211"
 assert digest(gold / "expected.txt") == "93bc22dc6cf99ded2d2302b917aad4e3fe2a4fd79d499936f478efcfcb6d30b9"
 for name in ["lib.rs", "tests/node115.rs", "Cargo.toml", "Cargo.lock"]:
     digest(src / name)
 
-print(run("readelf", "--version").splitlines()[0])
+print(run("readelf", "--version").splitlines()[0], flush=True)
 frames = run("readelf", "-wf", str(target)).splitlines()
 relocs = run("readelf", "-rW", str(target)).splitlines()
 decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
@@ -47,7 +47,7 @@ with target.open("rb") as stream:
                        (0x5cda380, 0x5cda902)]:
         match, = [line for line in frames if " FDE " in line and
                   line.endswith(f"pc={start:016x}..{end:016x}")]
-        print(match)
+        print(match, flush=True)
         assert section["sh_addr"] <= start < end <= section["sh_addr"] + section["sh_size"]
         offset = start - section["sh_addr"] + section["sh_offset"]
         stream.seek(offset)
@@ -60,12 +60,12 @@ with target.open("rb") as stream:
             if i.mnemonic != "jmp":
                 assert i.address + i.size in body
         print(hex(offset), hashlib.sha256(data).hexdigest(), len(body), "instructions",
-              len(jumps), "internal branches")
+              len(jumps), "internal branches", flush=True)
         code.update(body)
 
 
 def show(i):
-    print(f"{i.address:x} {i.bytes.hex():24} {i.mnemonic} {i.op_str}".rstrip())
+    print(f"{i.address:x} {i.bytes.hex():24} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 
 
 for addr, dest in [(0x4e36bf7, 0x5cda910), (0x5cda937, 0x5cda380),
@@ -76,7 +76,7 @@ for addr, dest in [(0x4e36bf7, 0x5cda910), (0x5cda937, 0x5cda380),
     line, = [r for r in relocs if r.startswith(f"{slot:016x} ")]
     assert line.split()[2:] == ["R_X86_64_RELATIVE", f"{dest:x}"]
     show(i)
-    print(line)
+    print(line, flush=True)
 
 for addr in [0x4e36bd9, 0x4e36be5, 0x4e36bef, 0x5cda924, 0x5cda92b,
              0x5cda92d, 0x5cda93d, 0x5cda948, 0x5cda953, 0x5cda956,
@@ -103,10 +103,10 @@ show(mutant)
 try:
     check_fill(mutant)
 except ValueError as error:
-    print("rejected corrupt caller:", error)
+    print("rejected corrupt caller:", error, flush=True)
 else:
     raise AssertionError("strict comparison escaped")
 
-print(run("rustc", "+1.95.0", "-Vv"))
+print(run("rustc", "+1.95.0", "-Vv"), flush=True)
 print(run("cargo", "+1.95.0", "test", "--locked", "--offline", "-j2",
-          "--target-dir", "work/24build", "--manifest-path", str(src / "Cargo.toml")).rstrip())
+          "--target-dir", "work/24build", "--manifest-path", str(src / "Cargo.toml")).rstrip(), flush=True)
