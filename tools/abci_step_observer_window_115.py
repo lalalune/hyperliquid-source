@@ -585,7 +585,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print(f"{result['constructor']['fde']['start_va']} ctor_calls={result['constructor']['slot']['slot_calls']} "
-          f"flag_setters={len(result['flag_25c']['set_to_1_after_constructor'])}")
+          f"flag_setters={len(result['flag_25c']['set_to_1_after_constructor'])}", flush=True)
     return 0
 
 
