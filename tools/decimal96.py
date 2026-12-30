@@ -15,6 +15,15 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 U32, U64 = (1 << 32)-1, (1 << 64)-1
 START, END, CUT, STOP = 0x3be4ba0, 0x3be502b, 0x3be4c25, 0x3be4d57
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(ok, message):
     # The guard every attestation below goes through: a truthy
     # spelling (1, "false") passed as the checked fact, and a
@@ -281,7 +290,7 @@ def validate(binary):
     need(isinstance(binary, Path), 'binary must be a Path')
     data = binary.read_bytes()
     record = analyze(data)
-    need(record == json.loads((PACKET/'records.json').read_text()), 'frozen native records differ')
+    need(record == json.loads((PACKET/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234), 'frozen native records differ')
     expected = fixture(data)
     need(expected == (COMPONENT/'target-vectors.tsv').read_bytes(), 'frozen vectors differ')
     return {'status': 'PASS', 'target_sha256': SHA, 'cases': len(expected.splitlines()),
