@@ -33,6 +33,25 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -687,8 +706,7 @@ def generate(binary, output):
             wasm = _objdump(snapshot, wa, wb)
             decode_export(wasm, wa, wb, read(data, wa, wb - wa)[1])
             (output / f'{name}_window_{wa:x}_{wb:x}_objdump.txt'
-             ).write_bytes(wasm.replace(
-                 str(snapshot), '<authenticated-node115>').encode('utf-8'))
+             ).write_bytes(_replace_strict(wasm, str(snapshot), '<authenticated-node115>').encode('utf-8'))
         for name, a, b in FULL_EXPORTS:
             easm = _objdump(snapshot, a, b)
             eins = decode_export(easm, a, b, read(data, a, b - a)[1])
@@ -697,8 +715,7 @@ def generate(binary, output):
                 raise ValueError(f'{name} evidence site not native '
                                  'instruction start')
             (output / f'{name}_objdump.txt').write_bytes(
-                easm.replace(str(snapshot),
-                             '<authenticated-node115>').encode('utf-8'))
+                _replace_strict(easm, str(snapshot), '<authenticated-node115>').encode('utf-8'))
     (output / 'frames.txt').write_bytes(
         ('\n'.join(lines) + '\n').encode('utf-8'))
     (output / 'records.json').write_bytes(
