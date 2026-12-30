@@ -232,7 +232,7 @@ def _production(rows, disp, size, cutoff, since=None):
         if addr >= cutoff or (since is not None and addr <= since):
             continue
         binds = _memcpy_bindings(rows, addr)
-        if isinstance(binds['dst'], int) and disp <= binds['dst'] < disp + size:
+        if (isinstance(binds['dst'], int) and not isinstance(binds['dst'], bool)) and disp <= binds['dst'] < disp + size:
             mc.append({'addr': _hx(addr), 'dst': binds['dst'],
                        'src': binds['src'], 'size': binds['size']})
     return {'stores': stores, 'memcpy_into': mc}
