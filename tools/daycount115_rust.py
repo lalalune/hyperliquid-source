@@ -137,7 +137,7 @@ def verify(rustc,output):
     from fde_extents import eh_frame_records
     rustc=Path(rustc).resolve();output=Path(output).resolve()
     if rustc.is_relative_to(ROOT/'artifacts') or hashlib.sha256(rustc.read_bytes()).hexdigest() in {target.SHA256,'3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f','89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31'}:raise ValueError('Captured artifact cannot be a compiler')
-    version=subprocess.run([str(rustc),'-Vv'],check=True,text=True,capture_output=True).stdout
+    version=subprocess.run([str(rustc),'-Vv'],check=True,text=True,capture_output=True, encoding="utf-8").stdout
     if not version.startswith('rustc 1.94.1 '):raise ValueError('Direct pinned rustc 1.94.1 required')
     # Validate every mutation binding before creating the output
     # directory: mkdir is exist_ok=False and the count check ran inside
