@@ -18,6 +18,28 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -651,7 +673,7 @@ def generate(out_dir):
     out.mkdir(parents=True, exist_ok=True)
 
     def write(name, lines):
-        (out / name).write_text("\n".join(lines) + "\n")
+        (out / name).write_text(_join_lines_strict(lines) + "\n")
 
     write("roles.tsv", role_rows(binary))
     write("sample_cases.tsv", rows)
