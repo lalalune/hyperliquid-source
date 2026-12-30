@@ -15,6 +15,15 @@ SOURCE = ROOT / "research/work-items/RE-010-i3924-ad23-emptytime"
 START, END = 0x3becda0, 0x3bed895
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, why):
     if not ok:
         raise ValueError(why)
@@ -192,5 +201,5 @@ def calculate(image):
 if __name__ == "__main__":
     b, r = calculate(uc.load_target())
     check(b == (HERE / "linked.bin").read_bytes(), "stored body")
-    check(r == json.loads((HERE / "records.json").read_bytes()), "report")
+    check(r == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_217_2304), "report")
     print("Empty-context preflight: 28 fields placed,", r["raw_before"], "->", len(b))
