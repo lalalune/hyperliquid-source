@@ -152,11 +152,11 @@ for s,expected,callers in rows:
     table_pos=r["offset"]+table-r["address"]
     offsets=[table+v-expected[0] for v in struct.unpack_from("<90i",elf,table_pos)]
     check(offsets==[86, 1066, 776, 1418, 3757, 64, 1092, 1208, 1588, 1448, 3757, 3757, 417, 716, 64, 3757, 1629, 3757, 64, 486, 630, 64, 3757, 604, 802, 64, 507, 3757, 1805, 152, 86, 3757, 109, 3757, 3757, 1509, 3757, 64, 3757, 109, 3757, 3757, 3757, 3757, 3757, 152, 3757, 109, 109, 3757, 64, 1869, 64, 64, 332, 3757, 3757, 3757, 3757, 3757, 3757, 3757, 3757, 3757, 3757, 3757, 3757, 1246, 177, 3757, 3757, 3757, 3757, 86, 957, 3757, 3757, 3757, 1725, 310, 177, 64, 3757, 3757, 3757, 3757, 3757, 86, 1135, 1372] and all(o in child for o in offsets) and len(set(offsets))==31,"complete target map")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(child=expected[0],incoming=refs))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
