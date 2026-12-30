@@ -231,7 +231,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print('step call %s, freeze byte %s' % (result['inner_0x5a04e40']['step'], result['inner_0x5a04e40']['freeze_changed_byte']))
+    print('step call %s, freeze byte %s' % (result['inner_0x5a04e40']['step'], result['inner_0x5a04e40']['freeze_changed_byte']), flush=True)
     return 0
 
 
