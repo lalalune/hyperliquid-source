@@ -211,6 +211,13 @@ def minute_of_day(seconds):
     """The arithmetic at 0x5b2a549..0x5b2a57d, from its constants."""
     if type(seconds) is not int:
         raise ValueError('minute_of_day requires an exact int seconds')
+    # The modelled input is seconds of day from the clock
+    # result, and the magic division is only the floor for
+    # that range: negative seconds produced a negative
+    # minute and 86400 the next day's minute 1440, neither
+    # of which is a minute of the sampled day.
+    if not 0 <= seconds < 86400:
+        raise ValueError('minute_of_day requires seconds of day')
     hours_x60 = ((seconds * 0x91a2b3c5) >> 0x2b) * 60
     minutes = (seconds * 0x88888889) >> 0x25
     return minutes - ((minutes * 0x8888889) >> 0x21) * 60 + hours_x60
