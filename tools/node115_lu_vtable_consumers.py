@@ -1847,10 +1847,10 @@ def main():
           "consumer_caller2 0x15d6230..0x15d6310 (224B), "
           "consumer_statemachine 0x15d2fb0..0x15d31c7 (535B), "
           "drop_dispatch 0x15dacd0..0x15dad33 (99B), "
-          "drop twins 135B each")
+          "drop twins 135B each", flush=True)
     print("Vtables: 2 (160B caller-2, 168B state machine); "
           "lea sites: 2 + 2, fn-slot lea: 0 + 0; "
-          "E8: consumers 1 + 1, twins 1 + 1, dispatch 25, worker 24")
+          "E8: consumers 1 + 1, twins 1 + 1, dispatch 25, worker 24", flush=True)
 
 
 if __name__ == "__main__":
