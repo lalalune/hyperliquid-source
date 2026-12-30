@@ -25,12 +25,12 @@ def prepare(stage):
     # vendored deque revision used by RE-012's validated Location probe.
     (stage / 'src').mkdir()
     shutil.copytree(TAIL / 'px', stage / 'px')
-    toml = (SRC / 'Cargo.toml').read_text().replace('path = "../', f'path = "{ROOT}/src/')
+    toml = (SRC / 'Cargo.toml').read_text(encoding="utf-8").replace('path = "../', f'path = "{ROOT}/src/')
     toml = toml.replace(str(ROOT / 'src/net-utils/vendor/crossbeam-deque-0.8.8'), str(DEQUE))
-    lock = (SRC / 'Cargo.lock').read_text()
+    lock = (SRC / 'Cargo.lock').read_text(encoding="utf-8")
     assert lock.count('"0.8.8"') == 1
-    (stage / 'Cargo.toml').write_text(toml)
-    (stage / 'Cargo.lock').write_text(lock.replace('"0.8.8"', '"0.8.5"'))
+    (stage / 'Cargo.toml').write_text(toml, encoding="utf-8")
+    (stage / 'Cargo.lock').write_text(lock.replace('"0.8.8"', '"0.8.5"'), encoding="utf-8")
     return sha(toml.replace(str(ROOT), '$ROOT').encode()), sha((stage / 'Cargo.lock').read_bytes())
 
 
@@ -44,15 +44,15 @@ def build(out):
                    CARGO_NET_OFFLINE='true', CARGO_BUILD_JOBS='1', CFLAGS='-g0',
                    CARGO_PROFILE_RELEASE_LTO='thin', CARGO_PROFILE_RELEASE_CODEGEN_UNITS='2',
                    RUSTFLAGS=f'--remap-path-prefix={stage}=/driver --remap-path-prefix={ROOT}=/src')
-        prune = (HERE / 'prune.rs').read_text()
+        prune = (HERE / 'prune.rs').read_text(encoding="utf-8")
         cond = '(state[10] == 0 && state[7] == 0)'
         assert prune.count(cond) == 1
         for name, source in [('before', prune.replace(cond, '((state[7] | state[10]) == 0)')),
                              ('prune', prune),
-                             ('marks', (TAIL / 'src/main.rs').read_text()
+                             ('marks', (TAIL / 'src/main.rs').read_text(encoding="utf-8")
                               .replace('#[cfg(feature = "company")]', '')
                               .replace('#[cfg(feature = "vecpad")]', '#[cfg(any())]'))]:
-            (stage / 'src/main.rs').write_text(source)
+            (stage / 'src/main.rs').write_text(source, encoding="utf-8")
             print(name, sha(source.encode()), ' '.join(CMD), flush=True)
             proc = subprocess.run(CMD, cwd=stage, env=env, capture_output=True, text=True)
             if proc.returncode:
@@ -70,7 +70,7 @@ def build(out):
             # Execute only the just-built synthetic fixtures.
             run = subprocess.check_output([dest / 'recon'], cwd=stage,
                                           env=dict(env, RAYON_NUM_THREADS='1'), text=True)
-            (dest / 'cases.log').write_text(run)
+            (dest / 'cases.log').write_text(run, encoding="utf-8")
             print(name, 'cases', len(run.splitlines()), 'stdout', sha(run.encode()), flush=True)
 
 
