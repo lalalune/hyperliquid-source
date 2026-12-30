@@ -62,6 +62,15 @@ ROLES = {
 }
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -245,7 +254,7 @@ def generate(image, built):
 
 
 def check(image):
-    document = json.loads((HERE / 'records.json').read_text())
+    document = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     rebuilt = bytes.fromhex((HERE / 'rebuilt.hex').read_text())
     require(document['target']['sha256'] == TARGET_SHA256, 'record target')
     records = document['records']
