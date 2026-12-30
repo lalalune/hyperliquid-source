@@ -18,6 +18,8 @@ class CheckpointReset(unittest.TestCase):
         cls.doc = json.loads((PACKET / "results.json").read_bytes())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3923-checkpoint-reset-inlining/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'inline.log', 'probe.py', 'results.json', 'threshold-100.bin', 'threshold-101.bin'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
