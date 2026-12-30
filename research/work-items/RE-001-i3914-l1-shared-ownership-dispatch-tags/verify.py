@@ -605,15 +605,15 @@ def main():
         if write:
             path.write_bytes(blob)
         require(path.read_bytes() == blob, "drift in %s" % path.relative_to(ROOT))
-    print("target", hex(START), hex(END), record["body_sha256"], "instructions", record["instructions"])
-    print("rel32 callers", " ".join("%s(%s)" % (c["site"], c["fde"]) for c in record["rel32_callers"]))
-    print("vectors", len(cases), "model agreement all")
+    print("target", hex(START), hex(END), record["body_sha256"], "instructions", record["instructions"], flush=True)
+    print("rel32 callers", " ".join("%s(%s)" % (c["site"], c["fde"]) for c in record["rel32_callers"]), flush=True)
+    print("vectors", len(cases), "model agreement all", flush=True)
     for k, v in sorted(counts.items()):
-        print("  %-22s %d" % (k, v))
-    print("executed", len(reachable) - len(missed), "of", len(reachable), "non-unwinding instructions; missed", missed)
-    print("mutants caught", len(caught), "of", len(caught))
+        print("  %-22s %d" % (k, v), flush=True)
+    print("executed", len(reachable) - len(missed), "of", len(reachable), "non-unwinding instructions; missed", missed, flush=True)
+    print("mutants caught", len(caught), "of", len(caught), flush=True)
     for c in caught:
-        print("  %-52s %d" % (c["mutant"], c["changed_vectors"]))
+        print("  %-52s %d" % (c["mutant"], c["changed_vectors"]), flush=True)
 
 
 if __name__ == "__main__":
