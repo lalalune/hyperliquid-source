@@ -228,7 +228,7 @@ def check_case(node, directory, c, offset):
                   target_endpoints=endpoints, direct_call=hex(c.caller), relocations=rows, comparison=cmp,
                   cie_equal=t["cie_hex"] == p["cie_hex"], fde_equal_after_pointers=t["fde_hex"][24:] == p["fde_hex"][24:],
                   byte_mutations_rejected=len(body), extent_mutations_rejected=2)
-    print(SHA, c.name, json.dumps(cmp))
+    print(SHA, c.name, json.dumps(cmp), flush=True)
     return record, body
 
 
@@ -254,7 +254,7 @@ def main():
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, name+" drift")
-    print("Two equal builds, 1482 byte and four extent controls passed.")
+    print("Two equal builds, 1482 byte and four extent controls passed.", flush=True)
 
 
 if __name__ == "__main__":
