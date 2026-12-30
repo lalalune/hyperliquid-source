@@ -14,6 +14,27 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -846,7 +867,7 @@ def call_sites(binary):
         fs, fe = extents[i]
         require(fs <= va < fe, 'call site outside every FDE')
         tmpl = None
-        q = text.rfind(LEA_RDX, max(0, fs - t_va), p)
+        q = _search_strict(text, 'rfind', LEA_RDX, max(0, fs - t_va), p)
         if q >= 0 and va - (t_va + q) <= 0x200:
             tmpl = t_va + q + 7 + struct.unpack_from('<i', text, q + 3)[0]
         rows.append((va, fs, fe, tmpl))
@@ -1075,10 +1096,10 @@ def control_set(binary):
 
 def find_all(code, pattern):
     out = []
-    pos = code.find(pattern)
+    pos = _search_strict(code, 'find', pattern)
     while pos >= 0:
         out.append(pos)
-        pos = code.find(pattern, pos + 1)
+        pos = _search_strict(code, 'find', pattern, pos + 1)
     return out
 
 
@@ -1559,7 +1580,7 @@ def printer_mutations():
 def printer_detects(binary, mut, count=40):
     name, va, pattern, delta, repl = mut
     code = bytearray(binary.img.read(va, binary.fde_map[va] - va))
-    at = bytes(code).find(pattern)
+    at = _search_strict(bytes(code), 'find', pattern)
     require(at >= 0, f'pattern for {name} not found')
     code[at + delta:at + delta + len(repl)] = repl
     code = bytes(code)
