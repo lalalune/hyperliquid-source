@@ -66,7 +66,10 @@ def reduce_values(p, values):
     # to select the maximum arm, and an empty/missing condition list
     # crashed with IndexError/KeyError instead of refusing.
     conditions = p.get('cmov_conditions') if type(p) is dict else None
-    if (type(conditions) not in (list, tuple) or not conditions
+    # parameters() measures exactly three cmov condition
+    # bytes; a shorter or longer list certified a height
+    # selection the three measured sites never made.
+    if (type(conditions) not in (list, tuple) or len(conditions) != 3
             or any(type(c) is not int for c in conditions)):
         raise ValueError('unsupported measured selection condition')
     condition = conditions[0]
