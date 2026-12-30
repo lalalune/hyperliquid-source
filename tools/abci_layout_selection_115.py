@@ -40,6 +40,26 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, read_va
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -217,7 +237,7 @@ def bind(data, fdes):
     for va, (kind, target) in CALLS.items():
         if call_target(data, va, kind) != target:
             raise ValueError(f'call at {va:#x} changed')
-    if relative_relocations(data).get(SELECT_SLOT) != SELECT:
+    if _get_strict(relative_relocations(data), SELECT_SLOT) != SELECT:
         raise ValueError('slot 0x64e7440 no longer names 0x5a6bfb0')
     census = {}
     for target, expect in CENSUS.items():
@@ -239,7 +259,7 @@ def bind(data, fdes):
             if type(end) is not int:
                 raise ValueError('reached fde end must be an exact int')
             starts[start] = end
-    if starts.get(SELECT) != 0x5a6c8ec or starts.get(A_WRAP) != 0x5a090c2:
+    if _get_strict(starts, SELECT) != 0x5a6c8ec or _get_strict(starts, A_WRAP) != 0x5a090c2:
         raise ValueError('FDE extents changed')
     if not (SELECT <= 0x5a6c16a < 0x5a6c5f8 < 0x5a6c8ec):
         raise ValueError('step call order changed')
