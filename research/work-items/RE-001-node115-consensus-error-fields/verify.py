@@ -226,8 +226,8 @@ def inventory(ends,edges,inc,slots,shape,strict,records):
     cs=Counter(x['comparison'] for x in members.values() if x['member']=='consensus')
     external={d for a,r in members.items() if r['member']=='consensus'
               for _,_,d,_ in edges[a] if d in frontier and d!=FIELD}
-    print('consensus',sum(cs.values()),sorted(cs.items()),'remaining external targets',len(external))
-    print('all',sum(total.values()),sorted(total.items()),'remaining frontier',len(frontier)-1)
+    print('consensus',sum(cs.values()),sorted(cs.items()),'remaining external targets',len(external), flush=True)
+    print('all',sum(total.values()),sorted(total.items()),'remaining frontier',len(frontier)-1, flush=True)
     return dict(rows=subset,consensus=cs,all=total,external=len(external),frontier=len(frontier)-1)
 
 
@@ -252,12 +252,12 @@ def verify(root):
     neg=bad[find('diag..ConsensusError$GT$9serialize',bad)]
     assert neg[1].data_size==10485
     assert not any('SerializeStructVariant' in k and sec.data_size==44 for k,(_,sec) in bad.items())
-    print('node 115',SHA)
+    print('node 115',SHA, flush=True)
     seen={}
     results={}
     for a in LAYOUT:
         r=compare(img,frames,ends,objs,names,a,seen)
-        print(hex(a),ends[a]-a,'raw',r['raw'],'fixed',r['fixed'],'fields',len(r['fields']),'fixed CFI',r['frame']['same_fixed'])
+        print(hex(a),ends[a]-a,'raw',r['raw'],'fixed',r['fixed'],'fields',len(r['fields']),'fixed CFI',r['frame']['same_fixed'], flush=True)
         results[a]=r
     twins=[k for k,(_,sec) in objs.items() if 'SerializeMap15serialize_entry' in k
            and sec.data()==objs[names[ENTRY]][1].data() and k!=names[ENTRY]]
@@ -274,7 +274,7 @@ def verify(root):
     else:
         raise AssertionError('accepted IPv4 tail in Hardfork map')
     dispatch=table(img,enum,names,ends)
-    print('46 tags, 10480 / 10812 bytes. Negative build 10485, no 44-byte field. Rejected wrong map, truncations, extensions and bit flips.')
+    print('46 tags, 10480 / 10812 bytes. Negative build 10485, no 44-byte field. Rejected wrong map, truncations, extensions and bit flips.', flush=True)
     edges,inc,_,_,_,slots,_,_,_,shape,strict=inv.graph(img,ends,{})
     counts=inventory(ends,edges,inc,slots,shape,strict,names)
     writers={}
@@ -292,7 +292,7 @@ def verify(root):
         assert len(raw)!=ends[a]-a
         writers[hex(a)]=dict(end=ends[a],symbol=key,object_hex=raw.hex(),
                              target_hex=read(img,a,ends[a]-a).hex())
-        print(hex(a),'writer source/target',len(raw),ends[a]-a)
+        print(hex(a),'writer source/target',len(raw),ends[a]-a, flush=True)
     return dict(sha256=SHA,records=list(results.values()),dispatch=dispatch,inventory=counts,
                 writers=writers,wrong_map=twin,wrong_tail=other,negative_enum_hex=neg[1].data().hex())
 
