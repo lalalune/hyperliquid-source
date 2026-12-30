@@ -19,9 +19,13 @@ def _u64(value, name="value"):
 
 
 def _flag(value):
-    if type(value) is not int:
-        raise ValueError("b5 is not an exact integer")
-    return value & 0xFF
+    # b5 is the flag byte at element+0xb5: masking it turned
+    # 256 into a closed gate and 0x101 into an open one, so a
+    # value no byte can spell silently decided whether the
+    # counters were de-accumulated at all.
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise ValueError("b5 is not an exact byte")
+    return value
 
 
 def _exact_dict(value, name):
