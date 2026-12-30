@@ -166,7 +166,7 @@ def main():
     bad = [e for e in events if e[0] in ("write", "dwrite", "escape", "budget", "recursion", "depth")]
     if bad:
         sys.exit("0x3be8660: %s" % bad[:3])
-    if (HERE / "reach.tsv").read_text() != reach():
+    if (HERE / "reach.tsv").read_text(encoding="utf-8") != reach():
         sys.exit("reach.tsv differs")
 
     unfinished = sum(r["finished"] == "no" for r in rows)
