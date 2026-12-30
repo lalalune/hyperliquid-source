@@ -196,21 +196,21 @@ def main():
     frames = {f["start"]: f for f in model.visitors.eh_frame_records(image.data)[1] if f["start"] in SITES}
     body, rows = inspect(args.builds[0], image, frames)
     require(inspect(args.builds[1], image, frames) == (body, rows), "build drift")
-    print("PASS same-size tuple rejected, twin with differing calls excluded")
+    print("PASS same-size tuple rejected, twin with differing calls excluded", flush=True)
     doc = dict(target_sha256=model.SHA, records=rows)
     for name, data in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(body))
+    print(model.SHA, "two builds", digest(body), flush=True)
     for r in rows:
         print(hex(r["start"]), hex(r["end"]), "raw", r["raw_equal"], "/", r["end"]-r["start"],
-              "outside fields equal", r["outside"], "LSDA bytes", len(r["unwind"]["lsda_bytes"])//2)
+              "outside fields equal", r["outside"], "LSDA bytes", len(r["unwind"]["lsda_bytes"])//2, flush=True)
         helper = r["insertion_check"]
         print("callee check", helper["start"], "raw", helper["raw_equal"], "outside", helper["outside"],
-              "memcmp slot", helper["slot"], "all single-byte flips rejected")
+              "memcmp slot", helper["slot"], "all single-byte flips rejected", flush=True)
     print("PASS 10 caller checks, CFI, LSDA, short and long extents, all unmasked flips and",
-          sum(len(r["relocations"]) for r in rows), "shifted fields")
+          sum(len(r["relocations"]) for r in rows), "shifted fields", flush=True)
 
 
 if __name__ == "__main__":
