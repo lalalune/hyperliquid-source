@@ -282,7 +282,18 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_FOCUSED_LOG_EXACT = ['test_instruction_source_relocation_and_unwind_corruption_guards (test_node115_outbound_connect_ipv4_validation.NativeEvidence.test_instruction_source_relocation_and_unwind_corruption_guards) ... ok', 'test_native_body_source_locations_call_bindings_and_incoming_sites (test_node115_outbound_connect_ipv4_validation.NativeEvidence.test_native_body_source_locations_call_bindings_and_incoming_sites) ... ok', 'test_operand_derived_relations_and_counterfactuals (test_node115_outbound_connect_ipv4_validation.NativeEvidence.test_operand_derived_relations_and_counterfactuals) ... ok', 'test_whole_image_body_and_native_export_guards_are_independent (test_node115_outbound_connect_ipv4_validation.NativeEvidence.test_whole_image_body_and_native_export_guards_are_independent) ... ok', '', '----------------------------------------------------------------------', 'Ran 4 tests in 10.359s', '', 'OK']
+
+def focused_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FOCUSED_LOG_EXACT else 'focused.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if focused_log_exact_mismatch(open(_exact_dir / 'focused.log').read().splitlines()):
+        raise AssertionError('focused.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
