@@ -236,6 +236,6 @@ if __name__=='__main__':
     text = json.dumps(doc,sort_keys=True,separators=(',',':'))+'\n'
     if sys.argv[1:]==['--write']:
         (HERE/'bodies.bin').write_bytes(result)
-        (HERE/'census.json').write_text(text)
-    elif sys.argv[1:] or (HERE/'bodies.bin').read_bytes()!=result or (HERE/'census.json').read_text()!=text:
+        (HERE/'census.json').write_text(text, encoding="utf-8")
+    elif sys.argv[1:] or (HERE/'bodies.bin').read_bytes()!=result or (HERE/'census.json').read_text(encoding="utf-8")!=text:
         raise SystemExit('usage: census.py [--write], or stale evidence')
