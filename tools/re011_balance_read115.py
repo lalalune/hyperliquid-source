@@ -1263,7 +1263,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name in sorted(files):
         (args.out / name).write_bytes(files[name])
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
     return 0
 
 
@@ -1271,5 +1271,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (ValueError, OSError, struct.error, KeyError) as exc:
-        print('re011_balance_read115:', exc, file=sys.stderr)
+        print('re011_balance_read115:', exc, file=sys.stderr, flush=True)
         raise SystemExit(1)
