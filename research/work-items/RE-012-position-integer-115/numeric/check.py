@@ -100,9 +100,9 @@ with TemporaryDirectory() as tmp:
                         ("SCALES[decimals as usize]","units"),("pnl as f64","pnl.unsigned_abs() as f64")]:
             if opt=="0" and old:
                 continue
-            code=unit.read_text()
+            code=unit.read_text(encoding="utf-8")
             assert not old or code.count(old)==1
-            (out/"numeric.rs").write_text(code.replace(old,new))
+            (out/"numeric.rs").write_text(code.replace(old,new), encoding="utf-8")
             run(args+["--crate-type=rlib",out/"numeric.rs","-o",out/"libnumeric.rlib"])
             if not old:
                 obj=out/"numeric.o"
