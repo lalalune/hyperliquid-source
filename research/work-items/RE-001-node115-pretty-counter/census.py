@@ -39,22 +39,22 @@ def build(path, test=False, generic=False):
         shutil.copytree(ROOT/"src/node-runtime/vendor/serde_json-1.0.154", tmp/"json")
         if generic:
             main = tmp/"src/main.rs"
-            code = main.read_text().replace("use serde_json::ser::number;","")
+            code = main.read_text(encoding="utf-8").replace("use serde_json::ser::number;","")
             for key in ("i","a"):
                 old = f'number(&mut fields, "{key}", *{key})'
                 require(code.count(old)==1,"generic control")
                 code = code.replace(old,f'fields.serialize_field("{key}", {key})')
-            main.write_text(code)
+            main.write_text(code, encoding="utf-8")
         src = tmp/"json/src/ser.rs"
         require(sha(src.read_bytes())=="f2b8cc0b97e30c49dbc58698fa22c14a7d56ea616cdb57b067835a59af49a75f","serde_json")
-        lines = src.read_text().splitlines(True)
+        lines = src.read_text(encoding="utf-8").splitlines(True)
         for line in [189,382,619,751,1654]:
             attr = "always" if line in (189,1654) else "never"
             require("#[inline]" in lines[line-1], "attribute")
             lines[line-1] = lines[line-1].replace("inline", f"inline({attr})")
         require(lines[2068].startswith("fn format_escaped_str<"), "escaping")
         lines.insert(2068, "#[inline(always)]\n")
-        src.write_text("".join(lines)+(HERE/"add.rs").read_text())
+        src.write_text("".join(lines)+(HERE/"add.rs").read_text(encoding="utf-8"), encoding="utf-8")
         env = dict(os.environ, CARGO_TARGET_DIR=str(path.resolve()), RUSTFLAGS="-Csave-temps")
         cmd = ["cargo","+1.95.0"]
         opts = ["--offline","--locked","-j2","--manifest-path",str(tmp/"Cargo.toml")]
