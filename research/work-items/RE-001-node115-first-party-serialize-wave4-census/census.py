@@ -466,11 +466,11 @@ def generate(deps_dir: Path) -> None:
         "records": records,
     }
     (HERE / "records.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps(out["summary"], indent=1))
+    print(json.dumps(out["summary"], indent=1), flush=True)
     print(
         f"GENERATED: {out['summary']['total_windows']} windows, "
         f"{out['summary']['total_bytes']:,} B across {out['summary']['components_matched']} components"
-    )
+    , flush=True)
 
 
 def verify_committed() -> dict:
@@ -680,7 +680,7 @@ def main() -> None:
         f"{s['total_windows']} windows, {s['total_bytes']:,} B "
         f"({s['raw_equal_windows']} raw-equal across {s['components_matched']} components; "
         f"rebuild={args.rebuild}, negative_controls={nc}/4)"
-    )
+    , flush=True)
 
 
 if __name__ == "__main__":
