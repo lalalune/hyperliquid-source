@@ -606,8 +606,26 @@ def pt_tls(data):
     raise ValueError('no PT_TLS header')
 
 
-STORE_MNEMS = {'mov', 'movb', 'movw', 'movl', 'movq',
-               'movups', 'movaps', 'movsd'}
+STORE_MNEMS = (
+    {'mov', 'movq', 'movl', 'movw', 'movb', 'movups', 'movaps',
+     'movsd', 'movss', 'movd', 'movdqa', 'movdqu', 'movlps',
+     'movhps', 'movlpd', 'movhpd', 'movnti', 'movntps', 'movntpd',
+     'movntdq', 'cmpxchg', 'cmpxchg8b', 'cmpxchg16b', 'xchg',
+     'xadd', 'pop', 'popq'}
+    # Read-modify-write forms: objdump spells these with a size
+    # suffix (addq, incb, ...); the bare base is kept so a
+    # suffix-stripping census still matches.
+    | {base + suffix
+       for base in ('add', 'sub', 'and', 'or', 'xor', 'adc', 'sbb',
+                    'inc', 'dec', 'neg', 'not', 'shl', 'shr', 'sar',
+                    'rol', 'ror', 'rcl', 'rcr', 'bts', 'btr', 'btc')
+       for suffix in ('', 'b', 'w', 'l', 'q')}
+    # setcc writes a byte to its sole (memory) operand.
+    | {'seta', 'setae', 'setb', 'setbe', 'setc', 'sete', 'setg',
+       'setge', 'setl', 'setle', 'setna', 'setnae', 'setnb',
+       'setnbe', 'setnc', 'setne', 'setng', 'setnge', 'setnl',
+       'setnle', 'setno', 'setnp', 'setns', 'setnz', 'seto',
+       'setp', 'setpe', 'setpo', 'sets', 'setz'})
 
 
 def verify_callers(data):
@@ -677,8 +695,12 @@ def body_structure(data, start, end):
                                   if m else None)
             else:
                 direct_calls.append(va)
-        if mnem in STORE_MNEMS:
-            operands = ins[len(mnem):].strip()
+        store_mnem, store_ins = mnem, ins
+        if mnem == 'lock' and ' ' in ins:
+            store_ins = ins.split(None, 1)[1]
+            store_mnem = store_ins.split(None, 1)[0]
+        if store_mnem in STORE_MNEMS:
+            operands = store_ins[len(store_mnem):].strip()
             dst = operands.rsplit(',', 1)[-1].strip()
             if '(' in dst:
                 stores.append(va)
