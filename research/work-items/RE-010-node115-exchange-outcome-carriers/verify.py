@@ -196,18 +196,18 @@ def main():
               stats["allocations"], "allocations,", len(changes), "mutations detected", flush=True)
         data.extend(rows)
     for index, path in enumerate(paths[:2]):
-        path.write_text("".join(row[index]+"\n" for row in data))
+        path.write_text("".join(row[index]+"\n" for row in data), encoding="utf-8")
     with paths[0].open() as inputs, paths[2].open("w") as rust:
         subprocess.run([binary],stdin=inputs,stdout=rust,check=True)
-    got = paths[2].read_text().splitlines()
+    got = paths[2].read_text(encoding="utf-8").splitlines()
     for index,(row,line) in enumerate(zip(data,got,strict=True),1):
         check(row[1] == line, f"case {index}: {row[0]} want {row[1]} got {line}")
     result.update(streams={p.name:digest(p.read_bytes()) for p in paths}, cases=len(got), mismatches=0)
     record = HERE/"records.json"
     text = json.dumps(result,indent=2)+"\n"
     if args.save:
-        record.write_text(text)
-    check(record.read_text() == text, "evidence mismatch")
+        record.write_text(text, encoding="utf-8")
+    check(record.read_text(encoding="utf-8") == text, "evidence mismatch")
     print(TARGET)
     print(len(got), "comparisons, zero mismatches")
 
