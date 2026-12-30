@@ -13,6 +13,28 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _endswith_strict(value, suffix, *args):
+    """endswith() that refuses an empty computed suffix.
+
+    value.endswith(suffix) with a computed suffix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".endswith("") is True, so a suffix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the suffix was
+    produced. Reject an empty suffix; a non-empty suffix (including
+    a tuple of non-empty suffixes and the optional start/end slice
+    arguments) delegates unchanged to value.endswith.
+    """
+    suffixes = suffix if isinstance(suffix, tuple) else (suffix,)
+    if not suffixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in suffixes):
+        raise ValueError(
+            "endswith suffix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.endswith(suffix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -337,7 +359,7 @@ def decode_source_location(descriptor, source, suffix):
         raise ValueError('invalid source descriptor size')
     length, line, column = struct.unpack_from('<QII', descriptor, 8)
     tail = suffix.encode('ascii')
-    if length != len(source) or not source.endswith(tail) or len(source) <= len(tail):
+    if length != len(source) or not _endswith_strict(source, tail) or len(source) <= len(tail):
         raise ValueError('source descriptor or suffix mismatch')
     if source[-len(tail) - 1:-len(tail)] != b'/':
         raise ValueError('source suffix boundary mismatch')
