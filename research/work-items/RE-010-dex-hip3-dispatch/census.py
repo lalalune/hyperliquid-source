@@ -240,8 +240,8 @@ if __name__=='__main__':
         body,text = collect(dest)
         report = FLOW['collect'](dest)
     if sys.argv[1:]==['--write']:
-        (HERE/'flow.json').write_text(report)
+        (HERE/'flow.json').write_text(report, encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(body)
-        (HERE/'census.json').write_text(text)
-    elif report!=(HERE/'flow.json').read_text() or sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text():
+        (HERE/'census.json').write_text(text, encoding="utf-8")
+    elif report!=(HERE/'flow.json').read_text(encoding="utf-8") or sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text(encoding="utf-8"):
         raise SystemExit('usage: census.py [--write], or stale packet')
