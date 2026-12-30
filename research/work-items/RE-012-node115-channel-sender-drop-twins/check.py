@@ -46,7 +46,7 @@ def main():
     node = elf.NODE.read_bytes()
     assert hashlib.sha256(node).hexdigest() == elf.SHA256
     secs = elf.sections(node)
-    rec = json.loads((CANON / 'records.json').read_text())['records'][RECORD]
+    rec = json.loads((CANON / 'records.json').read_text(encoding="utf-8"))['records'][RECORD]
     assert rec['start'] == CANON_START and rec['bytes'] == SIZE
     assert sorted(int(a, 16) for a in rec["equal_fdes"]) == sorted(COPIES + [CANON_START])
     code = (CANON / 'rebuilt.bin').read_bytes()[rec['source_offset']:rec['source_offset'] + SIZE]
@@ -70,9 +70,9 @@ def main():
     text = json.dumps(dict(target_sha256=elf.SHA256, canonical_referents=[[k, hex(v)] for k, v in canon_refs],
                            records=records), indent=1) + '\n'
     if '--write' in sys.argv:
-        (HERE / 'records.json').write_text(text)
+        (HERE / 'records.json').write_text(text, encoding="utf-8")
     else:
-        assert (HERE / 'records.json').read_text() == text, 'records.json differs'
+        assert (HERE / 'records.json').read_text(encoding="utf-8") == text, 'records.json differs'
     for r in records:
         c = r['comparison']
         print(json.dumps(dict(start=hex(r['start']), bytes=c['bytes'], raw_equal_bytes=c['raw_equal_bytes'],
