@@ -514,7 +514,13 @@ class OptionsMap:
         """0x5d5b300: destroy both strings of every node,
         sized-delete each 0x50-byte node, zero the buckets,
         the first node and the element count."""
-        for node in self._nodes():
+        # Snapshot the list before unlinking: _nodes() advances
+        # through node.next, so clearing next inside the walk
+        # ended the generator after the head node and left
+        # every later node's key/value strings undestroyed
+        # (still readable through a held node reference) even
+        # though the map reported itself empty.
+        for node in list(self._nodes()):
             node.key = None
             node.value = None
             node.next = None
