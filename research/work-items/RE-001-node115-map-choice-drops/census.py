@@ -316,7 +316,7 @@ if __name__ == "__main__":
         for r in [record]+helpers:
             print(units, hex(r["start"]), r["raw_equal_bytes"], "/", r["bytes"], "raw equal,",
                   len(r["relocations"]), "fields, non-relocation differences",
-                  len(r["non_relocation_difference_offsets"]))
+                  len(r["non_relocation_difference_offsets"]), flush=True)
     files = [HERE/"probe.rs", ROOT/"src/node115-base/src/l1_map.rs", HARNESS/"Cargo.lock", HARNESS/"Cargo.toml"]
     doc = dict(target_sha256=DIGEST, cargo=CARGO, compiler=version, builds=2,
                inputs={str(f.relative_to(ROOT)):sha(f.read_bytes()) for f in files},
@@ -326,8 +326,8 @@ if __name__ == "__main__":
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
-    print("RE-001 #115", DIGEST, "two identical builds per probe")
-    print("opcode, truncation, flat layout and all 23 root redirect controls passed")
+    print("RE-001 #115", DIGEST, "two identical builds per probe", flush=True)
+    print("opcode, truncation, flat layout and all 23 root redirect controls passed", flush=True)
     if args.register:
         from register_census_delta import register
         register(HERE)
