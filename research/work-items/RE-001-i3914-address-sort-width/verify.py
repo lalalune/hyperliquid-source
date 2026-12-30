@@ -143,13 +143,13 @@ for pc, reg in [(0x5348e02, "rax"), (0x5348e71, "r12")]:
 expected = [0x5b70020, 0x64df480, 0x4cacd70, 0x64df4a0, small, 0x64df490,
             0x64e0e68, 0x64df4a0, 0x63f0a50]
 check([r["target"] for r in row["relocations"]] == expected, "targets")
-print("sort cutoff", 21, hex(small), hex(large))
-print("stride", 20, "leaf", 232, "control", 421)
+print("sort cutoff", 21, hex(small), hex(large), flush=True)
+print("stride", 20, "leaf", 232, "control", 421, flush=True)
 register(s, name, "address collector", expected, dict(linked=0x5ab00, small=small, large=large,
          linked_edges=slots(body, 0x5ab00, rel), cutoff=21, stride=20))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
