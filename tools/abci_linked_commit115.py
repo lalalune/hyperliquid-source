@@ -1127,7 +1127,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name, contents in files.items():
         (args.out / name).write_bytes(contents)
-    print(json.dumps({'generated_files': len(files), 'historical_check': history}, sort_keys=True))
+    print(json.dumps({'generated_files': len(files), 'historical_check': history}, sort_keys=True), flush=True)
     return 0
 
 
@@ -1135,5 +1135,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (ValueError, OSError, struct.error, UnicodeDecodeError) as exc:
-        print('abci_linked_commit115: ' + str(exc), file=sys.stderr)
+        print('abci_linked_commit115: ' + str(exc), file=sys.stderr, flush=True)
         raise SystemExit(1)
