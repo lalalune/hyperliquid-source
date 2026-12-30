@@ -63,6 +63,17 @@ constructed states above: the wrappers 0x2dd2980 / 0x4de6210
 load the twin address in rdx and forward their own entry state
 unchanged, and the forwarders above them do the same.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1007,7 +1018,7 @@ def census(data):
                     BULK_A: 'bulk_a', BULK_B: 'bulk_b',
                     U32_A: 'u32_copy_a', U32_B: 'u32_copy_b',
                     U64_A: 'u64_copy_a', U64_B: 'u64_copy_b'})
-    calls = {name: [] for name in targets.values()}
+    calls = strict_dict_comp(((name), ([])) for name in (targets.values()))
     i = body.find(b'\xe8')
     while i != -1:
         va = base + i
@@ -1019,7 +1030,7 @@ def census(data):
               'containing_fde': (f'{c[0]:#x}..{c[1]:#x}'
                                  if c else None)})
         i = body.find(b'\xe8', i + 1)
-    lea_refs = {name: [] for name in targets.values()}
+    lea_refs = strict_dict_comp(((name), ([])) for name in (targets.values()))
     for pat in (b'\x48\x8d', b'\x4c\x8d'):
         j = body.find(pat)
         while j != -1:
@@ -1096,8 +1107,7 @@ def analyze(data):
         want_lea = EXPECTED_LEA.get(name, [])
         require(lea_refs[name] == want_lea,
                 f'{name} lea reference census changed')
-    role_fdes = {f'{a:#x}..{b:#x}': role
-                 for role, (a, b, _) in OWNERS.items()}
+    role_fdes = strict_dict_comp(((f'{a:#x}..{b:#x}'), (role)) for role, (a, b, _) in (OWNERS.items()))
     inside = {}
     for reader in ('u32_copy_a', 'u32_copy_b', 'u64_copy_a',
                    'u64_copy_b'):
@@ -1113,7 +1123,7 @@ def analyze(data):
     exps = exports(data)
     require(len(exps) == len(OWNERS), 'export count changed')
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
     owners = []
     for role, (a, b, sha) in OWNERS.items():
         require((a, b) in fdes, f'{role} FDE changed')
