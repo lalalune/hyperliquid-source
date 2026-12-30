@@ -100,7 +100,7 @@ def tsv_fde_extents():
     p = ROOT / 'work/index/node-115-fde.tsv'
     if not p.is_file():
         return None
-    for line in p.read_text().splitlines():
+    for line in p.read_text(encoding="utf-8").splitlines():
         f = line.split('\t')
         if f and f[0].startswith('0x') and len(f) > 3 and f[3] == '.text':
             out[int(f[0], 16)] = int(f[1], 16)
@@ -133,7 +133,7 @@ def location_gate(data, text, loc_by_va, start, relocations):
 
 
 def occupied_intervals():
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     iv = sorted((w['start'], w['end']) for w in bw['windows']
                 if w.get('target') == 'node115' and not w['id'].startswith(WINDOW_PREFIX))
     return iv
@@ -341,7 +341,7 @@ def generate(deps: Path):
         'records': records,
     }
     (HERE / 'bodies.bin').write_bytes(bytes(bodies))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(f'GENERATED {len(windows)} windows / {total} B ({raw} raw-equal), {len(index)} bodies '
           f'({len(bodies)} B), rejected_first_party_location={rejected_loc}')
 
@@ -351,7 +351,7 @@ def generate(deps: Path):
 def verify(rebuild=False, doc=None, bodies=None):
     data, text, loc_by_va, fde_by_start = load_target()
     tsv = tsv_fde_extents()
-    doc = doc if doc is not None else json.loads((HERE / 'windows.json').read_text())
+    doc = doc if doc is not None else json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     bodies = bodies if bodies is not None else (HERE / 'bodies.bin').read_bytes()
     req = lambda c, m: (_ for _ in ()).throw(SystemExit('VERIFY FAIL: ' + m)) if not c else None  # noqa: E731
     req(sha(bodies) == doc['bodies_sha256'] and len(bodies) == doc['bodies_size'], 'bodies.bin digest/size')
