@@ -373,6 +373,47 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0xF8 == 0x08 and window[pos + 2] & 7 and window[pos + 3] == 0x66 and window[pos + 4] >> 6 == 3:
+        # AVX512BW/VL vpblendmb
+        # (66 0F38 66 W0), pp01,
+        # m-mmmm=02, masked
+        # register-source form,
+        # dest xmm16-31 via
+        # R'=0 (above-15 slice),
+        # writemask aaa=k1-k7,
+        # z=0 merging, EVEX.128
+        # (L'L=00), b=0, first
+        # source xmm0-15 via
+        # V'=1. Reserved P0 bits
+        # clear, m-mmmm 0F38,
+        # inverted R adds 8 to
+        # dest low bits, inverted
+        # B adds 8 and inverted X
+        # adds 16 to ModRM r/m
+        # src2 xmm; P1 W=0, vvvv
+        # inverted src1, U=1,
+        # pp=01; P2 z=0, L'L=00,
+        # b=0, V'=1, aaa=k1-k7.
+        # Source2 register only
+        # (mod == 3). Unmasked,
+        # z=1, dest 0-15 (R'=1),
+        # src1 16-31 (V'=0),
+        # memory source, b=1,
+        # L'L!=00, W/U/pp or
+        # opcode mismatch, legacy
+        # or REX before EVEX fall
+        # through. cc packs
+        # src1 | aaa << 5;
+        # width 16.
+        src1 = (~window[pos + 1] >> 3) & 15
+        aaa = window[pos + 2] & 7
+        mod_rm = window[pos + 4]
+        reg, rm = (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos] & 0x80 else 8) | 16
+        src2 = rm | (0 if window[pos] & 0x20 else 8) | (0 if window[pos] & 0x40 else 16)
+        pos += 5
+        cc = src1 | aaa << 5
+        return finish("vpblendmb", ("x", dest), ("x", src2), 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -795,7 +836,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1458,6 +1500,38 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpblendmb":
+            # AVX512BW/VL packed
+            # byte blend, masked
+            # register-source form,
+            # dest xmm16-31 (row.cc
+            # packs src1 | aaa << 5,
+            # width 16, z=0 merging,
+            # EVEX.128, b=0, V'=1 so
+            # src1 xmm0-15). Each
+            # byte lane: writemask
+            # bit set selects src2
+            # xmm byte, clear selects
+            # src1 xmm byte; old
+            # dest ignored. Sources
+            # and writemask read
+            # before dest write
+            # (src2 may alias dest),
+            # native-verified.
+            # Vector file widened
+            # to 32.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src1 = self.xmm[row.cc & 15]
+            src2 = self.xmm[row.b[1]]
+            mask = self.k[row.cc >> 5 & 7]
+            result = 0
+            for i in range(16):
+                lane = src2 if mask >> i & 1 else src1
+                result |= ((lane >> (8 * i)) & 0xFF) << (8 * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
