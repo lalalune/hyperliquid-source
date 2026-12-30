@@ -1363,7 +1363,7 @@ def main():
                 bad.append((m, p))
                 break
     check("disjointness NONE", not bad, str(bad[:3]))
-    print("priors scanned: %d" % len(priors))
+    print("priors scanned: %d" % len(priors), flush=True)
     # next candidate 0x63a4750..0x63a4a10 must itself be disjoint from priors
     nxt_bad = [p for p in priors
                if 0x63A4750 < p[1] and p[0] < 0x63A4A10]
@@ -1461,11 +1461,11 @@ def main():
     check("README.md present",
           os.path.exists(os.path.join(PACKET, "README.md")))
 
-    print("PASS %d FAIL %d" % (PASS, FAIL))
+    print("PASS %d FAIL %d" % (PASS, FAIL), flush=True)
     if FAILURES:
-        print("FAILURES:")
+        print("FAILURES:", flush=True)
         for f in FAILURES:
-            print(" - " + f)
+            print(" - " + f, flush=True)
     sys.exit(0 if FAIL == 0 else 1)
 
 if __name__ == "__main__":
