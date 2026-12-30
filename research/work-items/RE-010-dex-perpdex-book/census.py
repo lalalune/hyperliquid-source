@@ -128,7 +128,7 @@ if __name__ == '__main__':
         body, report = collect(Path(sys.argv[1])/'first')
         if sys.argv[2:] == ['--write']:
             (HERE/'bodies.bin').write_bytes(body)
-            (HERE/'census.json').write_text(report)
+            (HERE/'census.json').write_text(report, encoding="utf-8")
         else:
             require(not sys.argv[2:] and body == (HERE/'bodies.bin').read_bytes()
-                    and report == (HERE/'census.json').read_text(), 'stale packet')
+                    and report == (HERE/'census.json').read_text(encoding="utf-8"), 'stale packet')
