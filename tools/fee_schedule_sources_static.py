@@ -363,4 +363,4 @@ if __name__ == '__main__':
     p.add_argument('--output', type=Path, default=gate.ROOT/'work/fee-schedule-sources115')
     args = p.parse_args()
     r = generate(args.binary, args.output)
-    print(json.dumps({'slices': len(r['slice_sources']), 'executed': False}))
+    print(json.dumps({'slices': len(r['slice_sources']), 'executed': False}), flush=True)
