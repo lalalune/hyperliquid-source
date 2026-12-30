@@ -169,7 +169,7 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
 
 def load_occupied_intervals():
     intervals = []
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     repeats = owned_repeat_extents(ROOT, bw, WINDOW_PREFIX)
     for w in bw['windows']:
@@ -182,7 +182,7 @@ def load_occupied_intervals():
         if p.parent.name == own_dir_name or p.name == 'licenses.json':
             continue
         try:
-            d = json.loads(p.read_text())
+            d = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
         rows = None
@@ -404,7 +404,7 @@ def generate(deps_dir: Path):
         'by_family': {k: {'windows': by_fam_w[k], 'bytes': by_fam_b[k]} for k in sorted(by_fam_w)},
         'windows': windows,
     }
-    (HERE / 'census.json').write_text(json.dumps(summary, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(summary, separators=(',', ':')) + '\n', encoding="utf-8")
     print(
         f'GENERATED: {len(windows):,} windows / {total_bytes:,} B '
         f'({raw_bytes:,}/{total_bytes:,} = {100 * raw_bytes / max(total_bytes, 1):.2f}% raw-equal), '
@@ -438,7 +438,7 @@ def verify(rebuild: bool = False):
     t_va, t_off = text['address'], text['offset']
     occupied = load_occupied_intervals()
 
-    doc = json.loads((HERE / 'census.json').read_text())
+    doc = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     if sha(bodies) != doc['bodies_bin_sha256'] or len(bodies) != doc['bodies_bin_bytes']:
         raise SystemExit('bodies.bin SHA-256/size mismatch')
