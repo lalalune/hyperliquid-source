@@ -135,7 +135,7 @@ def decode_export(output, start, end, body):
             # full seven-byte chunk. An empty mnemonic anywhere else is
             # a truncated row, not a boundary the output claimed.
             require(line.rstrip('\t').endswith(' ')
-                    and rows and last_chunk == 7,
+                    and rows and last_chunk == 7 and len(raw) <= 7,
                     'Disassembly continuation without a wrapped instruction')
             require(len(rows[-1][1]) + len(raw) <= 15,
                     'Disassembly instruction exceeds 15 bytes')
