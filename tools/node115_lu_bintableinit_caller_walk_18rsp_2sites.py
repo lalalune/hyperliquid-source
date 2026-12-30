@@ -775,7 +775,7 @@ def _collect(obj, out, skipped):
 def main(argv=()):
     if (type(argv) is not list and type(argv) is not tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     global PASS, FAIL
@@ -1134,9 +1134,9 @@ def main(argv=()):
                  "0x63d4244", "53,357"):
         check("README contains " + frag, frag in readme)
 
-    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
+    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL), flush=True)
     for f in FAILURES:
-        print("FAIL:", f)
+        print("FAIL:", f, flush=True)
     return 0 if FAIL == 0 else 1
 
 
