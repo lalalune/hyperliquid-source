@@ -32,6 +32,8 @@ class TestStorageI3910ReferenceFixesWave2115(unittest.TestCase):
         cls.target = cls.pkt.refs.Target()
 
     def test_01_manifest_and_committed_records(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-reference-fixes-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'comparison.json', 'harness/evm-open/Cargo.lock', 'harness/evm-open/Cargo.toml', 'harness/evm-open/cache/Cargo.toml', 'harness/evm-open/cache/cache.rs', 'harness/evm-open/db/Cargo.toml', 'harness/evm-open/db/src/lib.rs', 'harness/evm-open/db/src/main.rs', 'harness/evm-open/db/src/owned_db_home.rs', 'harness/evm-open/db/src/rocks_db.rs', 'harness/evm-open/weight.sh', 'harness/rocks-sys/Cargo.toml', 'harness/rocks-sys/src/lib.rs', 'harness/table-entry/Cargo.lock', 'harness/table-entry/Cargo.toml', 'harness/table-entry/table_app/Cargo.toml', 'harness/table-entry/table_app/src/lib.rs', 'harness/table-entry/table_lib/Cargo.toml', 'harness/table-entry/table_lib/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         manifest_path = PACKET / "MANIFEST.sha256"
         lines = [l for l in manifest_path.read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 15)
