@@ -183,7 +183,7 @@ def documents(target, func):
 
 
 def load():
-    return json.loads((HERE / "windows.json").read_text()), (HERE / "bodies.bin").read_bytes()
+    return json.loads((HERE / "windows.json").read_text(encoding="utf-8")), (HERE / "bodies.bin").read_bytes()
 
 
 def verify(doc=None, bodies=None, quiet=False):
@@ -249,8 +249,8 @@ def main():
         text = json.dumps(doc, indent=1) + chr(10)
         if args.generate:
             (HERE / "bodies.bin").write_bytes(body)
-            (HERE / "windows.json").write_text(text)
-        if (HERE / "bodies.bin").read_bytes() != body or (HERE / "windows.json").read_text() != text:
+            (HERE / "windows.json").write_text(text, encoding="utf-8")
+        if (HERE / "bodies.bin").read_bytes() != body or (HERE / "windows.json").read_text(encoding="utf-8") != text:
             raise ValueError("build differs from the committed bodies.bin / windows.json")
         print("build reproduces bodies.bin", sha(body))
     if args.operands:
