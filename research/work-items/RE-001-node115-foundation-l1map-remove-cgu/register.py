@@ -26,7 +26,7 @@ def sha(path):
 
 
 def main():
-    report = json.loads((HERE/'records.json').read_text())
+    report = json.loads((HERE/'records.json').read_text(encoding="utf-8"))
     if sorted(r['start'] for r in report['records']) != sorted(ROWS):
         raise ValueError('records.json and ROWS disagree')
     windows = []
@@ -46,14 +46,14 @@ def main():
                    evidence=REL+'/records.json',
                    relocations=dict(path=REL+'/records.json', pointer=['records', i, 'relocations']))
         windows.append(row)
-    (ROOT/SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(',', ':'))+'\n')
+    (ROOT/SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(',', ':'))+'\n', encoding="utf-8")
     index_path = ROOT/'research/byte-windows.json'
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in ('records.json', 'bodies.bin'):
         index['evidence_sha256'][REL+'/'+name] = sha(REL+'/'+name)
-    index_path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False)+'\n')
+    index_path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False)+'\n', encoding="utf-8")
     print(len(windows), 'windows', sum(w['end']-w['start'] for w in windows), 'bytes')
 
 
