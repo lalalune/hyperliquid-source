@@ -90,7 +90,7 @@ def unwind(obj, sym, sec, image, frame):
     skip = 17 + f[pos+16]
     cfi = f[pos+skip:pos+4+i32(f, pos)]
     target_cfi = image[t+skip:t+4+i32(image, t)]
-    print("CFI", cfi.hex(), target_cfi.hex(), "LSDA", lsda.hex() or "absent")
+    print("CFI", cfi.hex(), target_cfi.hex(), "LSDA", lsda.hex() or "absent", flush=True)
     assert cfi == target_cfi
     return cfi.hex(), lsda.hex()
 
@@ -101,7 +101,7 @@ def read_object(first, second, units, cgu):
         return path.read_bytes()
     raw = data(first)
     assert raw == data(second)
-    print("two builds", units, cgu, sha(raw))
+    print("two builds", units, cgu, sha(raw), flush=True)
     return ELFFile(io.BytesIO(raw))
 
 
@@ -109,13 +109,13 @@ def main():
     assert __debug__ and Path.cwd() == ROOT
     image = Path("artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == SHA
-    print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0])
-    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     first, second = map(Path, sys.argv[1:3])
     assert first.resolve() != second.resolve()
     for p in (PACKET/"value.rs", PACKET/"build.sh", Path("src/node115-base/src/l1_map.rs"),
               Path("research/work-items/RE-008-alt-vote-trackers/harness/Cargo.lock")):
-        print(p, sha(p.read_bytes()))
+        print(p, sha(p.read_bytes()), flush=True)
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name(".text")
     assert text["sh_addr"] - text["sh_offset"] == 4096
@@ -132,7 +132,7 @@ def main():
     assert frames[0x1c56860]["end"] == 0x1c568b3
     for site, opcode in [(0x1c56895, 0xe9), (0x1c568a0, 0xe8)]:
         assert image[site-4096] == opcode and site+5+i32(image, site-4095) == ROOT_DROP
-        print(hex(site), hex(opcode), "->", hex(ROOT_DROP))
+        print(hex(site), hex(opcode), "->", hex(ROOT_DROP), flush=True)
     objects = {n: read_object(first, second, 6, n) for n in (2, 4)}
     control = read_object(first, second, 5, 4)
     functions = {}
@@ -144,7 +144,7 @@ def main():
             if s.name == functions[ROOT_DROP].name]
     negative = control.get_section(bad["st_shndx"]).data()
     assert len(negative) == bad["st_size"] == 332
-    print("five-unit control rejected", len(negative), sha(negative), negative.hex())
+    print("five-unit control rejected", len(negative), sha(negative), negative.hex(), flush=True)
     bodies, records, bindings = b"", [], {}
     for start, (unit, size, tag, edges) in CASES.items():
         obj, sym = objects[unit], functions[start]
@@ -155,7 +155,7 @@ def main():
         code = sec.data()
         assert sym["st_value"] == 0 and len(code) == size
         target = image[start-4096:end-4096]
-        print(hex(start), frames[start], sym.name)
+        print(hex(start), frames[start], sym.name, flush=True)
         cfi, lsda = unwind(obj, sym, sec, image, frames[start])
         rels, refs = [], []
         fields = obj.get_section_by_name(".rela"+sec.name).iter_relocations()
@@ -172,7 +172,7 @@ def main():
             assert bindings.setdefault(symbol, dest) == dest
             resolved = relative[dest] if kind == 9 else dest
             assert resolved in frames or resolved == RESUME
-            print(f"+{o:#x} kind {kind} {add} {symbol} -> {dest:#x} resolves {resolved:#x}")
+            print(f"+{o:#x} kind {kind} {add} {symbol} -> {dest:#x} resolves {resolved:#x}", flush=True)
             rels.append(dict(offset=o, width=4, kind=kind, addend=add))
             refs.append(dict(symbol=symbol, destination=dest, resolved=resolved))
 
@@ -198,10 +198,10 @@ def main():
             wrong = bytearray(target)
             struct.pack_into("<i", wrong, off, 0x24aa710-(start+off+4))
             assert compare(code, wrong, rels)["relocation_qualified"] and not matches(wrong)
-            print("redirected second map cleanup rejected")
+            print("redirected second map cleanup rejected", flush=True)
         stats = compare(code, target, rels)
         assert stats["relocation_qualified"]
-        print("rejected length +/-1, shift and", size*8, "flips", stats)
+        print("rejected length +/-1, shift and", size*8, "flips", stats, flush=True)
         records.append(dict(start=start, end=end, frame=frames[start], symbol=sym.name, unit=unit,
                             source_offset=len(bodies), source_body_sha256=sha(code),
                             target_body_sha256=sha(target), relocations=rels, references=refs,
@@ -214,20 +214,20 @@ def main():
         sec = trees.get_section(sym["st_shndx"])
         target = image[dest-4096:frames[dest]["end"]-4096]
         assert len(sec.data()) == sym["st_size"] and not sym["st_value"]
-        print("tree", hex(dest), len(target), sha(target), sym["st_size"], sha(sec.data()))
+        print("tree", hex(dest), len(target), sha(target), sym["st_size"], sha(sec.data()), flush=True)
         if len(target) != len(sec.data()):
-            print("extent mismatch")
+            print("extent mismatch", flush=True)
         else:
             rels = [dict(offset=r["r_offset"], width=4, kind=r["r_info_type"], addend=r["r_addend"])
                     for r in trees.get_section_by_name(".rela"+sec.name).iter_relocations()]
             assert all(r["kind"] in (2, 9) and r["addend"] == -4 for r in rels)
-            print(rels, compare(sec.data(), target, rels))
+            print(rels, compare(sec.data(), target, rels), flush=True)
     info = json.dumps(dict(target_sha256=SHA, records=records), indent=2)+"\n"
     for filename, data in [("census.json", info.encode()), ("bodies.bin", bodies)]:
         if "--write" in sys.argv:
             (PACKET/filename).write_bytes(data)
         assert (PACKET/filename).read_bytes() == data
-        print(filename, sha(data))
+        print(filename, sha(data), flush=True)
 
 
 if __name__ == "__main__":
