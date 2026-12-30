@@ -37,11 +37,11 @@ R.TAGS = {'.eh_frame': 'l1-list-fde', '.gcc_except_table': 'l1-list-lsda'}
 
 
 def wanted():
-    return [(int(a, 16), int(n)) for a, n in (line.split() for line in (HERE / 'functions.tsv').read_text().splitlines()[1:])]
+    return [(int(a, 16), int(n)) for a, n in (line.split() for line in (HERE / 'functions.tsv').read_text(encoding="utf-8").splitlines()[1:])]
 
 
 def compiled():
-    return [json.loads(line) for line in (HERE / 'compiled.jsonl').read_text().splitlines()]
+    return [json.loads(line) for line in (HERE / 'compiled.jsonl').read_text(encoding="utf-8").splitlines()]
 
 
 def extract():
@@ -58,7 +58,7 @@ def extract():
             row.pop('symbol')
             rows.setdefault(start, {'start': row.pop('start'), 'build': folder.name, **row})
         print(folder.name, len(found), ' '.join(hex(s) for s in sorted(found)), flush=True)
-    (HERE / 'compiled.jsonl').write_text(''.join(json.dumps(rows[s], separators=(',', ':')) + '\n' for s in sorted(rows)))
+    (HERE / 'compiled.jsonl').write_text(''.join(json.dumps(rows[s], separators=(',', ':')) + '\n' for s in sorted(rows)), encoding="utf-8")
     print('left:', ' '.join(hex(s) for s, _ in wanted() if s not in rows))
 
 
@@ -88,7 +88,7 @@ def outputs(layout, rows, owners):
 
 def write():
     layout, windows, rows = R.Layout(R.unwind.load_target()), R.text_windows(), compiled()
-    (HERE / 'results.tsv').write_text(results(layout, rows))
+    (HERE / 'results.tsv').write_text(results(layout, rows), encoding="utf-8")
     R.SHARDS = {**R.SHARDS, '.eh_frame': SHARD.relative_to(ROOT).as_posix()}
     taken, frames, owners = R.other_data_windows(), layout.target.fdes, {}
     for row in rows:
@@ -98,16 +98,16 @@ def write():
             owners[start] = windows[start][1:]
     for path, blob in outputs(layout, rows, owners).items():
         path.write_bytes(blob)
-    print((HERE / 'results.tsv').read_text(), 'frame records registered here:', ' '.join(map(hex, owners)))
+    print((HERE / 'results.tsv').read_text(encoding="utf-8"), 'frame records registered here:', ' '.join(map(hex, owners)))
 
 
 def check():
     layout, rows = R.Layout(R.unwind.load_target()), compiled()
     R.SHARDS = {**R.SHARDS, '.eh_frame': SHARD.relative_to(ROOT).as_posix()}
     text = results(layout, rows)
-    R.unwind.require((HERE / 'results.tsv').read_text() == text, 'results.tsv differs')
+    R.unwind.require((HERE / 'results.tsv').read_text(encoding="utf-8") == text, 'results.tsv differs')
     owners = {}
-    for line in (HERE / 'records.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'records.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         _, _, _, start, component, dependency, _ = line.split('\t')
         owners[int(start, 16)] = component, None if dependency == '-' else dependency
     for path, blob in outputs(layout, rows, owners).items():
