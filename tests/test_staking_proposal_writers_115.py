@@ -12,6 +12,8 @@ PACKET = ROOT / "research/work-items/RE-008-i3928-staking-proposal-writers-115"
 
 class StakingProposalWriters(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-i3928-staking-proposal-writers-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'build.log', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/hex-writer/Cargo.toml', 'harness/hex-writer/src/lib.rs', 'harness/src/l1_map.rs', 'harness/src/main.rs', 'harness/src/types.rs', 'offline.log', 'rebuild.py', 'records.json'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
