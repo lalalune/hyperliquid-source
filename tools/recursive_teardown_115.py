@@ -38,7 +38,14 @@ def _ptr(value, name="pointer"):
     # int subclass would be masked through its own __and__ (a dangling
     # pointer could report qword zero and be skipped as null), and an
     # unhashable spelling would die with TypeError mid-walk.
-    if value is None or type(value) is str:
+    if value is None:
+        return value
+    if type(value) is str:
+        # An opaque node-id token must identify a node: the
+        # empty string named no node yet walked, matched a
+        # stored '' entry, and deleted as a live tree element.
+        if value == "":
+            raise ValueError("%s is not a pointer value" % name)
         return value
     if type(value) is int:
         masked = value & MASK64
