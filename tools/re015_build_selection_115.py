@@ -9,6 +9,27 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _strip_strict(value, method, chars):
+    """strip/lstrip/rstrip/removeprefix/removesuffix refusing empty chars.
+
+    On str/bytes, an empty chars/prefix/suffix argument is a silent
+    no-op: " abc ".strip("") returns " abc " unchanged and
+    "abc".removeprefix("") returns "abc", so a computed argument
+    that silently collapsed to "" (a missing marker, a stripped
+    field, an empty config entry) leaves the value untrimmed
+    instead of failing where the argument was produced. Reject an
+    empty str/bytes argument on a str/bytes value; every other
+    call (non-empty argument, and None for strip-family default
+    whitespace behaviour) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(chars, (str, bytes)) and not chars:
+        raise ValueError(
+            "%s argument is empty; refusing silent no-op on %r"
+            % (method, value))
+    return getattr(value, method)(chars)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -570,7 +591,7 @@ def ascii_trim_split(raw, delimiter):
         raise ValueError('ASCII-only model')
     if type(delimiter) is not int or not 0 <= delimiter <= 127:
         raise ValueError('invalid delimiter')
-    return raw.strip(bytes((9, 10, 11, 12, 13, 32))).split(bytes((delimiter,)))
+    return _strip_strict(raw, 'strip', bytes((9, 10, 11, 12, 13, 32))).split(bytes((delimiter,)))
 
 
 def selected_name_anchors(data, secs, rels, base, expected):
