@@ -22,6 +22,15 @@ import scan  # noqa: E402
 SECTIONS = {'.rodata', '.data.rel.ro', '.data'}
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, text):
     if not ok:
         raise SystemExit(f'FAIL: {text}')
@@ -134,7 +143,7 @@ def controls(doc, blob, node, rel):
 
 def main():
     node = Node()
-    doc, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'data.bin').read_bytes()
+    doc, blob = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_218_2334), (HERE / 'data.bin').read_bytes()
     rel = node.relocations()
     counts = check(doc, blob, node, rel)
     results = json.loads((HERE / 'results.json').read_text())
