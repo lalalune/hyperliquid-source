@@ -44,7 +44,7 @@ def verify(packet=subject.PACKET):
 if __name__ == '__main__':
     try:
         record = verify()
-        print(f"Verified node #115 {record['window']['start']:#x}: whitelist and regeneration passed")
+        print(f"Verified node #115 {record['window']['start']:#x}: whitelist and regeneration passed", flush=True)
     except (ValueError, OSError) as error:
-        print(f'finite-ratio-clamp verify: {error}', file=sys.stderr)
+        print(f'finite-ratio-clamp verify: {error}', file=sys.stderr, flush=True)
         raise SystemExit(1)
