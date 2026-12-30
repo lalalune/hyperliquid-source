@@ -48,7 +48,7 @@ def main(root):
     assert __debug__
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print('RE-001 #3906 node #115', v.SHA)
+    print('RE-001 #3906 node #115', v.SHA, flush=True)
     frames = v.eh_frame_records(t.raw)[1]
     index = {frame['start']: frame for frame in frames}
     with Path('artifacts/node/115/hl-node').open('rb') as file:
@@ -71,11 +71,11 @@ def main(root):
     assert peers[0]['slots'] == EDGES and all(p['slots'] != EDGES for p in peers[1:])
     sites = guard['incoming'](text, base, DROP, frames)
     assert [(x['caller'], x['site'], x['opcode']) for x in sites] == [(0x1d13820, 0x1d140ec, 'call')]
-    print('incoming', sites)
+    print('incoming', sites, flush=True)
     assert t.fde[0x1d13820] == 0x1d14101
     bulk = helper['select'](objects)[1]
     assert len(bulk[1]) == 2231
-    print('caller extent mismatch', len(bulk[1]), 2273)
+    print('caller extent mismatch', len(bulk[1]), 2273, flush=True)
     assert t.rel[PANIC] == 0x1680cab and t.rel[FREE] == 0x635de30
     assert fn[2][3][2].name == '_Unwind_Resume' and 'panic_in_cleanup' in fn[2][4][2].name
     raw = t.read(DROP, 83)
@@ -102,7 +102,7 @@ def main(root):
     assert pending == edge(objects, pair, 2)
     assert '8IntoIter' in it[1][0] and '6option6Option' in pending[1][0]
     assert len(pending[1][1]) == 1009
-    print('pending extent mismatch', len(pending[1][1]), t.fde[PENDING]-PENDING)
+    print('pending extent mismatch', len(pending[1][1]), t.fde[PENDING]-PENDING, flush=True)
     it_rec = measure(it, ITER, [ROW, FREE, ROW, FREE, RESUME, PANIC])
     row = edge(objects, it, 0)
     assert row == edge(objects, it, 2) and 'drop_in_placeTuT' in row[1][0]
@@ -120,13 +120,13 @@ def main(root):
         f = edge(objects, row, i)[1]
         assert len(f[1]) == size != t.fde[dest]-dest
         gaps[hex(dest)] = [size, t.fde[dest]-dest, v.sha(f[1])]
-    print('nested extent mismatches', gaps)
+    print('nested extent mismatches', gaps, flush=True)
     wide, wide_hashes = load(root/'wide')
     other = select(wide)[1]
     assert len(other[1]) == 83 and fields(other) == fields(fn)
     miss = v.compare(other[1], raw, fields(other))
     assert miss['non_relocation_difference_offsets'] == [10] and other[1][10] == 24 and raw[10] == 16
-    print('280-byte control', miss['raw_equal_bytes'], 'mismatch +10')
+    print('280-byte control', miss['raw_equal_bytes'], 'mismatch +10', flush=True)
 
     def accepts(b):
         return (len(b) == 83 and v.compare(code, b, fields(fn))['relocation_qualified']
@@ -138,7 +138,7 @@ def main(root):
         bad[i//8] ^= 1 << (i%8)
         assert not accepts(bad)
     assert not any(accepts(b) for b in (raw[:-1], raw+b'\0', t.read(DROP-1, 83), t.read(DROP+1, 83)))
-    print('rejected 664 bit mutations including redirects and four boundary controls')
+    print('rejected 664 bit mutations including redirects and four boundary controls', flush=True)
     doc = dict(target_sha256=v.SHA, records=[rec], objects=hashes, peers=peers,
                iterator=it_rec, row=active, alternate=alternate, queue=queue, nested_gaps=gaps,
                pending_symbol=pending[1][0], pending_sha256=v.sha(pending[1][1]),
@@ -147,7 +147,7 @@ def main(root):
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
-        print(name, v.sha(data))
+        print(name, v.sha(data), flush=True)
 
 
 if __name__ == '__main__':
