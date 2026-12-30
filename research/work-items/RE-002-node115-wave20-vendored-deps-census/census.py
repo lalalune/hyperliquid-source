@@ -58,7 +58,7 @@ def sha(data: bytes) -> str:
 
 def load_licenses():
     out = {}
-    for k, v in json.loads((HERE / 'licenses.json').read_text()).items():
+    for k, v in json.loads((HERE / 'licenses.json').read_text(encoding="utf-8")).items():
         name, ver = k.rsplit(' ', 1)
         out[name.replace('-', '_')] = (name, ver, v)
     return out
@@ -206,7 +206,7 @@ def location_proof(data, text, loc_by_va, start, relocations):
 
 def occupied_intervals():
     """Registered research/byte-windows.json windows (excluding this packet's own ids)."""
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     iv = sorted((w['start'], w['end']) for w in bw['windows']
                 if w.get('target') == 'node115' and not w['id'].startswith(WINDOW_PREFIX))
     merged = []
@@ -361,7 +361,7 @@ def generate(deps_dir: Path):
         'windows': windows,
         'records': records,
     }
-    (HERE / 'windows.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
     print(f'GENERATED {len(windows)} windows / {total:,} B (raw-equal {raw_b:,} B), '
           f'{len(index)} unique bodies ({len(bodies):,} B), rejected_fp_loc={rejected_loc}')
     print('by_crate', dict(by_crate), dict(by_crate_b))
@@ -380,7 +380,7 @@ def verify(rebuild=False, windows_doc=None, bodies=None):
     data, text, loc_by_va, fde_by_start = load_target()
     t_va, t_off = text['address'], text['offset']
     occ = occupied_intervals()
-    doc = windows_doc if windows_doc is not None else json.loads((HERE / 'windows.json').read_text())
+    doc = windows_doc if windows_doc is not None else json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     bodies = bodies if bodies is not None else (HERE / 'bodies.bin').read_bytes()
     summ = doc['summary']
     if sha(bodies) != summ['bodies_bin_sha256'] or len(bodies) != summ['bodies_bin_bytes']:
