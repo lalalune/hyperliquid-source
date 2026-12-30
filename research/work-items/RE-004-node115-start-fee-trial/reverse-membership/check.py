@@ -20,14 +20,14 @@ def rebuild(f, test=False, wide=False):
         root = Path(tmp)
         for file in ["Cargo.lock", "Cargo.toml"]:
             shutil.copy(w.BASE / file, root)
-        source = (w.BASE / "lookup.rs").read_text().replace("fn main() {", """fn main() {
+        source = (w.BASE / "lookup.rs").read_text(encoding="utf-8").replace("fn main() {", """fn main() {
     std::hint::black_box(Reverse::insert as *const ());
     std::hint::black_box(Alternate::get_index_of::<Account> as *const ());
     std::hint::black_box(blocked as *const ());""")
-        probe = (HERE / "reverse.rs").read_text()
+        probe = (HERE / "reverse.rs").read_text(encoding="utf-8")
         if wide:
             probe = probe.replace("IndexMap<Account, Account", "IndexMap<Account, [u8; 28]")
-        (root / "lookup.rs").write_text(source + probe)
+        (root / "lookup.rs").write_text(source + probe, encoding="utf-8")
         base = w.BASE
         w.BASE = root
         try:
@@ -36,7 +36,7 @@ def rebuild(f, test=False, wide=False):
             w.BASE = v.HERE = base
         if test:
             cargo = root / "Cargo.toml"
-            cargo.write_text(cargo.read_text().replace("../../../../src", str(v.ROOT / "src")))
+            cargo.write_text(cargo.read_text(encoding="utf-8").replace("../../../../src", str(v.ROOT / "src")), encoding="utf-8")
             subprocess.run(["cargo", "+1.95.0", "test", "--quiet", "--offline", "--locked",
                             "--release", "--", "--test-threads=1"], cwd=root, check=True)
     if wide:
