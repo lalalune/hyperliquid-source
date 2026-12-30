@@ -36,18 +36,18 @@ def build_delta(records, bodies_sha, census_sha):
 def stage(path, named):
     parent.stage(path)
     main = path/'src/main.rs'
-    src = main.read_text().replace('#[derive(Serialize)]\npub enum DexMetadata','pub enum DexMetadata')
+    src = main.read_text(encoding="utf-8").replace('#[derive(Serialize)]\npub enum DexMetadata','pub enum DexMetadata')
     start, end = src.index('pub enum DexMetadata'), src.index('pub struct Keys')
     src = src[:start]+''.join(line for line in src[start:end].splitlines(True)
                               if 'skip_serializing_if' not in line)+src[end:]
     src = src.replace('fn main() {', '''fn main() {
     core::hint::black_box(ss_count as fn(&Option<Hip3StarState>) -> usize);''')
-    impl = (HERE/'metadata.rs').read_text()
+    impl = (HERE/'metadata.rs').read_text(encoding="utf-8")
     if named:
         impl = impl.replace('match self {','let finished = match self {').replace(
             '}\n        .end()', '};\n        finished.end()')
         require('finished.end()' in impl, 'negative control edit')
-    main.write_text(src+impl)
+    main.write_text(src+impl, encoding="utf-8")
     return parent.digest(main.read_bytes())
 
 
