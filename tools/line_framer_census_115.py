@@ -166,7 +166,20 @@ def _candidate(target, name, byte_scan):
     return True
 
 
+def _exact_byte_scan(byte_scan):
+    # byte_scan selects the lenient full-text scan in _candidate
+    # by identity (byte_scan is True), so a truthy spelling such
+    # as 1 or "false" silently ran the strict census -- raising
+    # on the out-of-window targets the byte scan exists to skip
+    # -- and a falsy spelling silently ran it too. The toggle
+    # is an exact bool, refused before any scanning.
+    if type(byte_scan) is not bool:
+        raise ValueError('byte_scan must be an exact bool')
+    return byte_scan
+
+
 def index_calls(base, code, *, byte_scan=False):
+    _exact_byte_scan(byte_scan)
     _window(base, code, 'call index')
     calls = {}
     for m in re.finditer(rb'\xe8', code):
@@ -179,6 +192,7 @@ def index_calls(base, code, *, byte_scan=False):
 
 
 def index_leas(base, code, *, byte_scan=False):
+    _exact_byte_scan(byte_scan)
     _window(base, code, 'lea index')
     leas = {}
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
@@ -250,6 +264,7 @@ def frame_finder(fdes):
 
 
 def calls_in(base, code, lo, hi, *, byte_scan=False):
+    _exact_byte_scan(byte_scan)
     _window(base, code, 'call census')
     _va(lo, 'call census lo')
     if type(hi) is not int or not base <= lo <= hi <= base + len(code):
