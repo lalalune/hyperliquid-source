@@ -167,10 +167,25 @@ def read_va(data, secs, va, size):
     end = va + size
     if end > (1 << 64):
         raise ValueError('virtual-address range overflow')
-    hits = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2
+    # A section record must spell the fields the mapping
+    # test reads: a missing flags field defaulted to 2
+    # (SHF_ALLOC), so a record that never claimed to be
+    # allocated was mapped and read as file-backed, and a
+    # negative hit offset could still land inside the file
+    # and read bytes from the wrong place. Require exact
+    # non-negative int fields, and an exact hit offset.
+    if type(secs) not in (list, tuple) or any(
+            type(s) is not dict or any(
+                type(s.get(key)) is not int or s[key] < 0
+                for key in ('type', 'flags', 'address', 'size'))
+            for s in secs):
+        raise ValueError('invalid section rows')
+    hits = [s for s in secs if s['type'] != 8 and s['flags'] & 2
             and s['address'] <= va and end <= s['address'] + s['size']]
     if len(hits) != 1:
         raise ValueError('unmapped or ambiguous file-backed range')
+    if type(hits[0].get('offset')) is not int or hits[0]['offset'] < 0:
+        raise ValueError('invalid section rows')
     off = hits[0]['offset'] + va - hits[0]['address']
     if off < 0 or off + size > len(data):
         raise ValueError('file range outside input')
