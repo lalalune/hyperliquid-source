@@ -151,10 +151,10 @@ for pc in (0x5b16335, 0x5b163ba, 0x5b8a2f5, 0x5b8a369):
 diff = compare(body, data(0x5b877d0), fields)["non_relocation_difference_offsets"]
 check(diff == [568, 684], diff)
 register(s, name, "32-byte deque rows with 16-byte inner items", expected, dict(sites=sites, control=diff))
-print(hex(s), "32 16", diff)
+print(hex(s), "32 16", diff, flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
