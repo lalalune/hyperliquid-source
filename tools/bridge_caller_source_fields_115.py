@@ -254,7 +254,7 @@ def main() -> int:
     print(json.dumps({"functions": len(result["functions"]),
                       "instructions": len(result["instructions"]),
                       "source_spans": len(result["source_spans"]),
-                      "out": str(args.out)}, sort_keys=True))
+                      "out": str(args.out)}, sort_keys=True), flush=True)
     return 0
 
 
