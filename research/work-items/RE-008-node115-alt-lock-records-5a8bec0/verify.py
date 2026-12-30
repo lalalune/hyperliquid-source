@@ -37,6 +37,15 @@ resume = ("_Unwind_Resume", PLT32, 0x63f0a50)
 abort = ("panic_in_cleanup", GOTPCREL, CLEANUP)
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def call(want, dest):
     return want, PLT32, dest
 
@@ -201,7 +210,7 @@ def main():
                 (HERE / name).write_text(text + "\n")
             check((HERE / name).read_text() == text + "\n", name)
         print("two fresh offline builds agree; the source control differs")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_214_2134)
     flips = self_test(target, doc, bytes.fromhex((HERE / "rebuilt.hex").read_text()))
     for r in doc["records"]:
         c = r["comparison"]
