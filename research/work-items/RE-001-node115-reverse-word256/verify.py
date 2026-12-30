@@ -23,4 +23,4 @@ def verify(directory=HERE):
 
 if __name__ == '__main__':
     verify()
-    print('Packet manifest OK')
+    print('Packet manifest OK', flush=True)
