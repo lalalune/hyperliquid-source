@@ -146,7 +146,7 @@ def verify(rustc,output):
     rustc=Path(rustc).resolve();output=Path(output)
     captured={SHA256,'3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f','89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31'}
     if rustc.is_relative_to(ROOT/'artifacts') or hashlib.sha256(rustc.read_bytes()).hexdigest() in captured:raise ValueError('Captured artifact cannot be a compiler')
-    version=subprocess.run([str(rustc),'-Vv'],capture_output=True,text=True,check=True).stdout
+    version=subprocess.run([str(rustc),'-Vv'],capture_output=True,text=True,check=True, stdin=subprocess.DEVNULL).stdout
     require(version.startswith('rustc 1.94.1 '),'Pinned direct Rust1.94.1 required')
     data=(ROOT/BINARY).read_bytes();p,table,original=native_record(data);cases=corpus()
     stream=('\n'.join(json.dumps(dict(input_hex=b.hex(),expected=native.numeric_projection(b,p,table)),sort_keys=True) for b in cases)+'\n').encode()
@@ -156,7 +156,7 @@ def verify(rustc,output):
     flags=['--crate-name','node115_numeric_selector','--edition=2024','--crate-type=lib','--emit=obj','--target=x86_64-unknown-linux-gnu','-C','opt-level=3','-C','panic=abort','-C','codegen-units=1','-C','debuginfo=0','-C','lto=off','-C','no-vectorize-loops','-C','no-vectorize-slp']
     def build(name,text):
         d=output/name;d.mkdir();s=d/'lib.rs';s.write_text(text,encoding='utf8',newline='\n');obj=d/'own.o'
-        subprocess.run([str(rustc),*flags,str(s),'-o',str(obj)],check=True,capture_output=True);return obj
+        subprocess.run([str(rustc),*flags,str(s),'-o',str(obj)],check=True,capture_output=True, stdin=subprocess.DEVNULL);return obj
     first=build('first',source);second=build('repeat',source);require(first.read_bytes()==second.read_bytes(),'Repeated objects differ');machine,body,instructions=own_machine(first)
     evaluations=0
     for b in cases:
