@@ -235,4 +235,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     packet = ROOT / "research/work-items/RE-002-node115-libm-fma-dispatch"
     report = generate(packet if args.write else None)
-    print(f"verified FMA3/FMA4 backend dispatch for #115 at {report['dispatch']['slot']}")
+    print(f"verified FMA3/FMA4 backend dispatch for #115 at {report['dispatch']['slot']}", flush=True)
