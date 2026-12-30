@@ -35,7 +35,7 @@ def build(out, crate, corrected):
     args = []
     for lib, key in [('bincode_fork', 'BINCODE_FORK_LIB_RS'), ('dep_types', 'DEP_TYPES_RS')]:
         if key in probes:
-            (out / (lib + '.rs')).write_text(probes[key])
+            (out / (lib + '.rs')).write_text(probes[key], encoding="utf-8")
             subprocess.run(cmd + ['--crate-type=rlib', '-Cembed-bitcode=yes', lib + '.rs'],
                            cwd=out, check=True)
             args += ['--extern', lib + '=lib' + lib + '.rlib']
@@ -45,7 +45,7 @@ def build(out, crate, corrected):
             if source.count(old) != 1:
                 raise ValueError(old)
             source = source.replace(old, new)
-    (out / 'main.rs').write_text(source)
+    (out / 'main.rs').write_text(source, encoding="utf-8")
     subprocess.run(cmd + ['--crate-name=' + crate, '--crate-type=bin', '-Clto=thin',
                           '-Ccodegen-units=16', '-Csave-temps', *args, 'main.rs'], cwd=out, check=True)
 
