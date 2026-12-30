@@ -36,7 +36,7 @@ GLOBAL_BEGIN, GLOBAL_END = 0x6500780, 0x6500788
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -77,7 +77,7 @@ for line in (HERE / "main.txt").read_text().splitlines():
     checked += 1
 if checked < 30:
     fail(f"too few instructions checked in main.txt: {checked}")
-print(f"instruction bytes checked in main.txt: {checked}")
+print(f"instruction bytes checked in main.txt: {checked}", flush=True)
 
 # 5. FDE ranges.
 frames = subprocess.run(
@@ -166,4 +166,4 @@ assert mod.evaluate_range([el(0, 0x8000)]) is True
 assert mod.evaluate_range([el(0, 1)] * 19) is False
 assert mod.consumer_branch(True) == "allocate"
 assert mod.consumer_branch(False) == "walk"
-print("ALL CHECKS PASSED")
+print("ALL CHECKS PASSED", flush=True)
