@@ -46,7 +46,7 @@ def main():
     assert size == 560
     print("without force-import-all", size)
     for mode in ("first", "repeat"):
-        diagnostics = (arc.OUT / mode / "diagnostics.log").read_text().splitlines()
+        diagnostics = (arc.OUT / mode / "diagnostics.log").read_text(encoding="utf-8").splitlines()
         print(mode, "import diagnostics", len(diagnostics), "sample", sorted(set(diagnostics))[:2])
     pc, = [p for p, (s, n) in src.functions.items() if tag in s]
     seen = {VA: pc}
