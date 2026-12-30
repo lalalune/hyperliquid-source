@@ -206,11 +206,21 @@ def fde_table():
         ['readelf', '--debug-dump=frames', str(TARGET)],
         capture_output=True, text=True).stdout
     table = []
+    seen = set()
     for line in text.splitlines():
         m = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
         if m:
-            table.append((int(m.group(1), 16),
-                          int(m.group(2), 16)))
+            start, end = int(m.group(1), 16), int(m.group(2), 16)
+            # A duplicated FDE start (even with a different end)
+            # was silently sorted into the table and fde_of then
+            # picked the last/widest entry, so duplicate frame
+            # evidence changed body extents without failing.
+            if end <= start:
+                raise ValueError('empty FDE range: %s' % line)
+            if start in seen:
+                raise ValueError('duplicate FDE start: %#x' % start)
+            seen.add(start)
+            table.append((start, end))
     table.sort()
     return table
 
