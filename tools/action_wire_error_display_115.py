@@ -715,6 +715,11 @@ def display_segments(img, rows, tag):
     ('text', bytes) is written verbatim; ('arg', formatter_va, source_kind, source_value) is one
     formatted argument. A static arm is a single text segment. Tags outside the table are undefined
     in the binary (the dispatch has no range check), so they are an error here."""
+    # True hash-matches slot 1 and 1.0 indexes rows as slot 1:
+    # a respelled tag dispatched to an arm nobody selected,
+    # and a str tag crashed raw instead of refusing.
+    if type(tag) is not int:
+        raise ValueError('tag must be an exact int slot index')
     if not 0 <= tag < SLOTS:
         raise IndexError('tag %d is outside the 418-slot table' % tag)
     row = rows[tag]
