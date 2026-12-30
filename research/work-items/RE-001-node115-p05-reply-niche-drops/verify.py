@@ -180,9 +180,9 @@ def main():
         require(tuple(callers) == func["callers"], "direct callers")
         counts = controls(func, body, operands, linked, registry)
         print(func["name"], hex(start), metrics["bytes"], "bytes,", metrics["equal_non_relocation_bytes"], "/",
-              metrics["non_relocation_bytes"], "equal outside", len(masks), "relocations,", counts)
-        print("  callees", [(b["role"], b["address"], b.get("callee_window", "-")) for b in bindings])
-        print("  direct call/jmp sites", [hex(c) for c in callers])
+              metrics["non_relocation_bytes"], "equal outside", len(masks), "relocations,", counts, flush=True)
+        print("  callees", [(b["role"], b["address"], b.get("callee_window", "-")) for b in bindings], flush=True)
+        print("  direct call/jmp sites", [hex(c) for c in callers], flush=True)
         records.append({"name": func["name"], "start": start, "end": end, "source_offset": offset,
                         "source_body_sha256": digest(body), "target_body_sha256": digest(linked),
                         "relocations": masks, "bindings": bindings,
@@ -198,7 +198,7 @@ def main():
         if args.save:
             (HERE / name).write_text(data + "\n")
         require((HERE / name).read_text() == data + "\n", "archive differs: " + name)
-    print("ok", len(records), "functions", total, "bytes,", "two builds agree" if args.build or args.save else "saved bodies")
+    print("ok", len(records), "functions", total, "bytes,", "two builds agree" if args.build or args.save else "saved bodies", flush=True)
 
 
 if __name__ == "__main__":
