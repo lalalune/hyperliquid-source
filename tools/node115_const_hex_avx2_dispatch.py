@@ -11,6 +11,56 @@ from __future__ import annotations
 
 import hashlib
 import json
+
+def _strict_json_unique_object(pairs):
+    """Refuse duplicate object keys (plain json.loads silently
+    keeps only the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse NaN/Infinity/-Infinity, which are not valid JSON
+    but plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (e.g. 1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite numbers,
+    so corrupted or hand-edited evidence cannot pass a check its
+    bytes should fail. Hook errors are re-raised as
+    json.JSONDecodeError so existing except clauses keep working;
+    normal documents parse identically to plain json.loads."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
+
+
+def _strict_json_load(fp):
+    """_strict_json_loads for a file object (json.load analogue)."""
+    return _strict_json_loads(fp.read())
+
 import struct
 from pathlib import Path
 
@@ -103,7 +153,7 @@ def _rel32_target(data: bytes, site: int, opcode: bytes, length: int) -> int:
 
 
 def _packet_records() -> tuple[dict, dict]:
-    census = json.loads(VENDOR_CENSUS.read_text(encoding="utf-8"))
+    census = _strict_json_loads(VENDOR_CENSUS.read_text(encoding="utf-8"))
     matching = [row for row in census["records"]
                 if row.get("start") == AVX2_BODY[0]
                 and row.get("end") == AVX2_BODY[1]
@@ -115,7 +165,7 @@ def _packet_records() -> tuple[dict, dict]:
               and row.get("crate") == "const-hex"]
     _require(len(caller) == 1, "vendor census no longer identifies the caller FDE")
 
-    fields = json.loads(FIELD_MAP.read_text(encoding="utf-8"))
+    fields = _strict_json_loads(FIELD_MAP.read_text(encoding="utf-8"))
     a15 = [row for row in fields["field_map"]
            if row.get("word") == "A" and row.get("bit") == 15]
     _require(len(a15) == 1, "CPUID map must contain exactly one A bit 15 record")
