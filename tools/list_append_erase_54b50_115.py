@@ -130,6 +130,25 @@ def append(holder):
     tail = _field(sentinel, "prev", "sentinel")
     if type(tail) is not Node:
         raise ValueError("sentinel prev must be an exact Node")
+    # The tail must be the last node the sentinel's next
+    # chain actually reaches (the sentinel itself when
+    # empty): a prev pointing at an unlinked node hooked
+    # the new node onto a chain values() never walks, so
+    # append returned a node the list did not hold while
+    # size still grew. Refuse before any link moves.
+    seen = set()
+    last = None
+    cur = _field(sentinel, "next", "sentinel")
+    while cur is not sentinel:
+        if type(cur) is not Node or id(cur) in seen:
+            raise ValueError(
+                "sentinel next chain does not reach the tail")
+        seen.add(id(cur))
+        last = cur
+        cur = _field(cur, "next", "node")
+    if (last if last is not None else sentinel) is not tail:
+        raise ValueError(
+            "sentinel prev is not the last linked node")
     node.next = sentinel
     node.prev = tail
     tail.next = node
