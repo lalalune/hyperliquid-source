@@ -14,7 +14,7 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 raw = (ROOT / "artifacts/node/115/hl-node").read_bytes()
 if hashlib.sha256(raw).hexdigest() != SHA or not __debug__:
     raise ValueError("require node #115 and enabled assertions")
-print("RE-001 #3929", SHA, "capstone", cs.__version__, "pyelftools", elftools.__version__)
+print("RE-001 #3929", SHA, "capstone", cs.__version__, "pyelftools", elftools.__version__, flush=True)
 elf = ELFFile(io.BytesIO(raw))
 assert elf["e_machine"] == "EM_X86_64" and elf.little_endian
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
@@ -43,7 +43,7 @@ def frame(addr, start, end):
         "00000000 01 7a504c5200 017810 07 9b11244b05 1b1b")
     assert addr + 8 + delta == start and start + size == end
     ins = decode(start, end)
-    print(f"FDE {addr:x} [{start:x},{end:x}) {size} bytes {len(ins)} instructions")
+    print(f"FDE {addr:x} [{start:x},{end:x}) {size} bytes {len(ins)} instructions", flush=True)
     return ins
 
 
@@ -59,7 +59,7 @@ def check(ins, pc, expected):
     i = ins[pc]
     actual = f"{i.mnemonic} {i.op_str}".rstrip()
     assert actual == expected, (hex(pc), actual, expected)
-    print(f"{pc:x} {i.bytes.hex()} {actual}")
+    print(f"{pc:x} {i.bytes.hex()} {actual}", flush=True)
 
 
 def xref(pc, mnemonic, target):
@@ -69,7 +69,7 @@ def xref(pc, mnemonic, target):
     if mnemonic != "call":
         assert i.reg_name(i.operands[0].reg) == ("rdi" if pc == 0x2ada9be else "rax")
     assert pc + i.size + m.disp == target
-    print(f"{pc:x} {i.bytes.hex()} {mnemonic} {target:x} -> {slots.get(target,target):x}")
+    print(f"{pc:x} {i.bytes.hex()} {mnemonic} {target:x} -> {slots.get(target,target):x}", flush=True)
 
 
 def paths(ins, start, stops, forced=None):
@@ -118,7 +118,7 @@ for p in pre:
             if o.type == cs.CS_OP_MEM and o.mem.base == cs.x86.X86_REG_RSP:
                 assert not o.mem.index and (o.mem.disp + o.size <= 0x220 or o.mem.disp >= 0x268)
     assert (0x2ada3d2 in p) == (p[-1] == 0x2ada414)
-print("non-44 prelude", Counter(hex(p[-1]) for p in pre))
+print("non-44 prelude", Counter(hex(p[-1]) for p in pre), flush=True)
 assert Counter(p[-1] for p in pre) == {0x2ada414: 72, 0x2adc3de: 2}
 
 
@@ -193,7 +193,7 @@ routes = list(paths(poll, 0x2ada414, {0x2ada852},
 assert len(routes) == 2
 for route in routes:
     assert not transfer(poll, route)
-    print("3c path", len(route)-1, "instructions; rsp+220 -> rsp+d78 72/72 origins")
+    print("3c path", len(route)-1, "instructions; rsp+220 -> rsp+d78 72/72 origins", flush=True)
 
 for pc, op in [
     (0x2ada923, "lea rax, [rsp + 0xd78]"), (0x2ada92b, "mov qword ptr [rsp + 0x930], rax"),
@@ -219,7 +219,7 @@ xref(0x2ada9cd, "call", 0x64e0ae8)
 for va, literal in [(0x445dce, b"#error connecting to candidate peer \xc0\x0f with greeting \xc0\x02: \xc0\x00"),
                     (0x43460d, b"\xc0\x0a WARN >>> \xc0\x04 @@ \xc0\x02\n\n\x00")]:
     assert read(".rodata", va, len(literal)) == literal
-    print(hex(va), literal)
+    print(hex(va), literal, flush=True)
 post = list(paths(poll, 0x2ada852, {0x2adacc4, 0x2adbca9}))
 required = [0x2ada923, 0x2ada933, 0x2ada942, 0x2ada9cd, 0x2ada9ff, 0x2adaa07,
             0x2adac38, 0x2adac40, 0x2adac4b, 0x2adac54, 0x2adac5f, 0x2adac63]
@@ -232,7 +232,7 @@ for p in post:
     assert (0x2adbc85 in p) == (p[-1] == 0x2adbca9)
 counts = Counter(hex(p[-1]) for p in post)
 assert counts == {"0x2adacc4": 24, "0x2adbca9": 24}
-print("warning -> cleanup -> publish byte 2 -> continuation", counts)
+print("warning -> cleanup -> publish byte 2 -> continuation", counts, flush=True)
 
 # Modify an actual encoded load, then decode the damaged FDE again.
 pc = 0x2ada484
@@ -245,7 +245,7 @@ damaged = {i.address: i for i in md.disasm(bytes(bad), start)}
 for route in routes:
     changed = transfer(damaged, route)
     assert changed == list(range(56, 72))
-print(f"REJECT {pc:x} {poll[pc].bytes.hex()} -> {damaged[pc].bytes.hex()} offsets 56..71 on both paths")
+print(f"REJECT {pc:x} {poll[pc].bytes.hex()} -> {damaged[pc].bytes.hex()} offsets 56..71 on both paths", flush=True)
 
 check(poll, 0x2ad716b, "mov qword ptr [rsp + 0x1b8], rdi")
 check(poll, 0x2adaca7, "lea rdi, [rsp + 0x350]")
@@ -263,4 +263,4 @@ for branch, entry, mark in [(0x2adacd6, 0x2adbd81, 4), (0x2adbcb0, 0x2adbd94, 5)
     check(poll, entry + 15, f"mov al, {mark}")
     assert route[route.index(entry):route.index(0x2adbdf3)+1] == (
         entry, entry+8, entry+15, entry+17, 0x2adbdf3)
-    print(f"taken {branch:x} -> out word 3, F+58={mark}, ret")
+    print(f"taken {branch:x} -> out word 3, F+58={mark}, ret", flush=True)
