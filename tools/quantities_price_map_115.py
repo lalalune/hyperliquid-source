@@ -22,6 +22,27 @@ import math
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -122,7 +143,7 @@ class Image:
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/"):
             if marker in path:
-                path = path[path.rindex(marker) + 1:]
+                path = path[_search_strict(path, 'rindex', marker) + 1:]
                 break
         return path, line, column
 
@@ -2283,7 +2304,7 @@ def mutants(image):
         if insn.op == "jcc":
             found.append((insn.va, "jcc", {insn.va + (0 if insn.size == 2 else 1): raw[0 if insn.size == 2 else 1] ^ 1}))
         elif insn.op in ("cmov", "set"):
-            at = raw.index(0x0F) + 1
+            at = _search_strict(raw, 'index', 0x0F) + 1
             found.append((insn.va, insn.op, {insn.va + at: raw[at] ^ 1}))
         if insn.imm_at is not None and insn.imm_size and insn.op in ("cmp", "mov", "imul3", "add", "sub", "and", "shl", "shr"):
             found.append((insn.va, "imm", {insn.va + insn.imm_at: raw[insn.imm_at] ^ 1}))
@@ -2292,7 +2313,7 @@ def mutants(image):
                 continue
             limit = insn.imm_at if insn.imm_at is not None else len(raw)
             disp = operand[4]
-            at = raw.rfind(bytes((disp & 0xFF,)), 0, limit) if -128 <= disp < 128 else raw.find(struct.pack("<i", disp), 0, limit)
+            at = _search_strict(raw, 'rfind', bytes((disp & 0xFF,)), 0, limit) if -128 <= disp < 128 else _search_strict(raw, 'find', struct.pack("<i", disp), 0, limit)
             if at > 0:
                 found.append((insn.va, "disp", {insn.va + at: raw[at] ^ 8}))
     return found
