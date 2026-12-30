@@ -520,12 +520,12 @@ def main():
         write_packet(Path(args.packet), evidence, frames, window, tools)
         print('wrote fdes=%d band=%s..%s smallest=%s..%s' %
               (evidence['fde_count'], hex(BAND_START), hex(BAND_END),
-               evidence['smallest']['start'], evidence['smallest']['end']))
+               evidence['smallest']['start'], evidence['smallest']['end']), flush=True)
     else:
         evidence = verify(args.packet, args.target)
         print('verified fdes=%d band=%s..%s smallest=%s..%s' %
               (evidence['fde_count'], hex(BAND_START), hex(BAND_END),
-               evidence['smallest']['start'], evidence['smallest']['end']))
+               evidence['smallest']['start'], evidence['smallest']['end']), flush=True)
 
 
 if __name__ == '__main__':
