@@ -187,10 +187,27 @@ SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
-    window = read(va, 16)
+    window = bytes(read(va, 16))[:16]
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
+
+    def byte_at(at):
+        # An instruction is at most 15 bytes (#UD beyond that), and a
+        # window ending mid-instruction is truncated evidence; both
+        # refuse cleanly instead of crashing on the window.
+        if at > 15:
+            raise EvidenceError("instruction over 15 bytes at %#x" % va)
+        if at >= len(window):
+            raise EvidenceError("truncated instruction at %#x" % va)
+        return window[at]
+
+    def need(at, count):
+        if at + count > 16:
+            raise EvidenceError("instruction over 15 bytes at %#x" % va)
+        if at + count > len(window):
+            raise EvidenceError("truncated instruction at %#x" % va)
+
     while True:
-        byte = window[pos]
+        byte = byte_at(pos)
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
@@ -202,7 +219,7 @@ def decode(read, va):
         elif byte != 0x2E:
             break
         pos += 1
-    if 0x40 <= window[pos] <= 0x4F:
+    if 0x40 <= byte_at(pos) <= 0x4F:
         rex = window[pos]
         pos += 1
     wide = bool(rex & 8)
@@ -210,21 +227,21 @@ def decode(read, va):
     # PUSH/POP stack width: 64-bit by default, 16-bit with 66, and
     # REX.W wins over 66. No 32-bit stack form exists in 64-bit mode.
     stack = 2 if opsize and not wide else 8
-    byte = window[pos]
+    byte = byte_at(pos)
     pos += 1
     imm = None
     rip_at = None
 
     def modrm(vector=False):
         nonlocal pos, rip_at
-        mod_rm = window[pos]
+        mod_rm = byte_at(pos)
         pos += 1
         mod, reg, rm = mod_rm >> 6, ((mod_rm >> 3) & 7) | ((rex & 4) << 1), mod_rm & 7
         if mod == 3:
             return reg, ("x" if vector else "r", rm | ((rex & 1) << 3))
         base, index, scale, rip = None, None, 1, False
         if rm == 4:
-            sib = window[pos]
+            sib = byte_at(pos)
             pos += 1
             scale = 1 << (sib >> 6)
             index = ((sib >> 3) & 7) | ((rex & 2) << 2)
@@ -233,6 +250,7 @@ def decode(read, va):
             base = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
                 base = None
+                need(pos, 4)
                 disp = struct.unpack_from("<i", window, pos)[0]
                 pos += 4
                 return reg, ("m", base, index, scale, disp, False)
@@ -242,17 +260,20 @@ def decode(read, va):
             base = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
+            need(pos, 1)
             disp = struct.unpack_from("<b", window, pos)[0]
             pos += 1
         elif mod == 2 or rip:
             if rip:
                 rip_at = pos
+            need(pos, 4)
             disp = struct.unpack_from("<i", window, pos)[0]
             pos += 4
         return reg, ("m", base, index, scale, disp, rip)
 
     def immediate(size):
         nonlocal pos, imm
+        need(pos, size)
         value = struct.unpack_from({1: "<b", 2: "<h", 4: "<i", 8: "<q"}[size], window, pos)[0]
         imm = (pos, size)
         pos += size
@@ -260,6 +281,8 @@ def decode(read, va):
 
     def finish(op, a=None, b=None, w=None, cc=None, target=None):
         size = pos
+        if size > 15:
+            raise EvidenceError("instruction over 15 bytes at %#x" % va)
         if (width if w is None else w) == 1 and not rex:
             if op != "mov" and any(operand and operand[0] == "r" and 4 <= operand[1] <= 7 for operand in (a, b)):
                 raise EvidenceError("high byte register at %#x" % va)
@@ -330,7 +353,7 @@ def decode(read, va):
         return finish("leave")
     if byte == 0xC8:
         alloc = immediate(2) & 0xFFFF
-        level = window[pos] & 31
+        level = byte_at(pos) & 31
         pos += 1
         return finish("enter", ("i", alloc), ("i", level), w=8)
     if 0xE0 <= byte <= 0xE3:
@@ -460,7 +483,7 @@ def decode(read, va):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
     if byte == 0x0F:
-        two = window[pos]
+        two = byte_at(pos)
         pos += 1
         if two == 0x0B:
             return finish("ud2")
@@ -541,7 +564,7 @@ def decode(read, va):
         if two == 0x1F:
             modrm()
             return finish("nop")
-        if two == 0x1E and rep and window[pos] == 0xFA:
+        if two == 0x1E and rep and byte_at(pos) == 0xFA:
             pos += 1
             return finish("nop")                                      # endbr64
         if two == 0x18 and not (opsize or rep or repne):
@@ -557,7 +580,7 @@ def decode(read, va):
             modrm()                                                   # hint nop
             return finish("nop")
         if two == 0x38:
-            three = window[pos]
+            three = byte_at(pos)
             pos += 1
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
@@ -579,7 +602,7 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
-        if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
+        if two == 0xAE and not (opsize or rep or repne) and byte_at(pos) in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
             # (fxsave, ldmxcsr, clflush, ...) stay undecodable.
