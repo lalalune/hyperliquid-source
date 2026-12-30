@@ -179,6 +179,41 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
+def _strict_load_and_close(loader, handle, *args, **kwargs):
+    """json.load from a just-opened handle and always close it.
+
+    ``json.load(open(path))`` never closes the file
+    deterministically: the handle is left to
+    refcounting/garbage collection, which Python does not
+    guarantee, and when the parse fails the retained traceback
+    keeps the handle -- and its fd -- alive past the error.
+    Closing in a finally makes the lifetime explicit on success
+    and failure alike; the parsed value is unchanged.
+    """
+    try:
+        return loader(handle, *args, **kwargs)
+    finally:
+        handle.close()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-log-reader-read-physical-record-115")
@@ -967,7 +1002,7 @@ def generate_cases(seed=115):
 def _read_binary():
     global _BINARY_CACHE
     if _BINARY_CACHE is None:
-        data = open(ROOT / "artifacts" / "node" / "115" / "hl-node", "rb").read()
+        data = _strict_read_and_close(open(ROOT / "artifacts" / "node" / "115" / "hl-node", "rb"), 'read')
         if hashlib.sha256(data).hexdigest() != ARTIFACT_SHA256:
             raise RuntimeError("artifact digest mismatch")
         _BINARY_CACHE = data
@@ -981,7 +1016,7 @@ _CENSUS_CACHE = None
 def _read_census():
     global _CENSUS_CACHE
     if _CENSUS_CACHE is None:
-        _CENSUS_CACHE = json.load(open(
+        _CENSUS_CACHE = _strict_load_and_close(json.load, open(
             ROOT / "research" / "work-items" / "RE-002-node115-vendor-census"
             / "census.json"))["records"]
     return _CENSUS_CACHE
