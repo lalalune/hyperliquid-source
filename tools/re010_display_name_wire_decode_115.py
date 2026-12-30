@@ -233,7 +233,7 @@ def main():
     ap.add_argument('--binary', type=Path, default=BINARY)
     ap.add_argument('--out', type=Path, default=ROOT / 'research/work-items/RE-010-display-name-wire-decode-115')
     args = ap.parse_args()
-    print(json.dumps(generate(args.binary, args.out), indent=2))
+    print(json.dumps(generate(args.binary, args.out), indent=2), flush=True)
 
 
 if __name__ == '__main__':
