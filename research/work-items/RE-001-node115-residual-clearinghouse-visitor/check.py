@@ -139,7 +139,7 @@ def check(root, copied):
         path = data[0x4366e1:0x4366e1+64]
         assert path.endswith(b'/serde_core/src/de/value.rs')
         local = Path('src/node-runtime/vendor/serde_core-1.0.229/src/de/value.rs')
-        assert local.read_text().splitlines()[1095][16:] == 'self.count += 1;'
+        assert local.read_text(encoding="utf-8").splitlines()[1095][16:] == 'self.count += 1;'
         extra = dict(location_hex=loc.hex(), path_sha256=digest(path))
     else:
         assert instructions[0x3899ff9] == ('cmp', 'ebp, 0x329')
