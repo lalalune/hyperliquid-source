@@ -248,7 +248,7 @@ def main():
             len(jumps), " ".join("%#x" % j for j in jumps),
             len(leas), " ".join("%#x" % l for l in leas),
             len(qw), " ".join("%#x" % q for q in qw),
-            len(rel), " ".join("%#x" % r for r in rel)))
+            len(rel), " ".join("%#x" % r for r in rel)), flush=True)
         for site in calls:
             rows.append((site, target, "call"))
         for site in jumps:
@@ -263,7 +263,7 @@ def main():
         for site, target, kind in rows:
             handle.write("%#x\t%#x\t%s\t%s\n" % (
                 site, target, enclosing_fde(ordered, starts, site), kind))
-    print("wrote callers.tsv (%d rows)" % len(rows))
+    print("wrote callers.tsv (%d rows)" % len(rows), flush=True)
 
 
 if __name__ == "__main__":
