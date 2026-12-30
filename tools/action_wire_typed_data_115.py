@@ -1084,10 +1084,10 @@ def main(argv=None):
     try:
         result = build(data)
     except Reject as exc:
-        print('rejected: %s' % exc, file=sys.stderr)
+        print('rejected: %s' % exc, file=sys.stderr, flush=True)
         return 1
     if result['total'] != result['matched'] or not all(r[3] for r in result['negatives']):
-        print('reconstruction or negative controls failed', file=sys.stderr)
+        print('reconstruction or negative controls failed', file=sys.stderr, flush=True)
         return 1
     out = Path(args.out)
     if not out.is_absolute():
@@ -1096,7 +1096,7 @@ def main(argv=None):
     for name, text in render(result, WORK_NAME).items():
         (out / name).write_text(text, encoding='ascii', newline='\n')
     print('cases %d/%d, negatives %d/%d' % (result['matched'], result['total'],
-                                           sum(1 for r in result['negatives'] if r[3]), len(result['negatives'])))
+                                           sum(1 for r in result['negatives'] if r[3]), len(result['negatives'])), flush=True)
     return 0
 
 
