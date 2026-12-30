@@ -26,6 +26,9 @@ class CompiledOperands(unittest.TestCase):
             files = {str(p.relative_to(packet)) for p in packet.rglob('*')
                      if p.is_file() and '__pycache__' not in p.parts}
             self.assertEqual({name for _, name in listed}, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3911-transport-compiled-operands/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bind.py', 'bindings.py', 'bindings.tsv', 'harnesses.py', 'offline.log', 'open.tsv', 'verify.py'])
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3911-transport-execution-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'executed.tsv', 'functions.tsv', 'not_counted.tsv', 'offline.log', 'verify.py'])
 
     def test_an_open_field_has_no_proof(self):
         proven = {(r['function'], r['field']) for r in rows(OPERANDS / 'bindings.tsv') if r['proof']}
