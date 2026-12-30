@@ -18,6 +18,28 @@ import tempfile
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-entry-start'
@@ -324,7 +346,7 @@ def generate(binary, output):
                 asm.replace(str(snapshot), '<authenticated-node115>').encode('utf-8'))
         raw = subprocess.check_output(['readelf', '-rW', str(snapshot)], text=True)
         rows = [l for l in raw.splitlines()
-                if l.startswith(f'{LIBC_SLOT:016x} ') or l.startswith(f'{LANG_SLOT:016x} ')]
+                if _startswith_strict(l, f'{LIBC_SLOT:016x} ') or _startswith_strict(l, f'{LANG_SLOT:016x} ')]
         if len(rows) != 2:
             raise ValueError('native entry relocation disagreement')
         (output / 'selected-relocations.txt').write_bytes(('\n'.join(rows) + '\n').encode('utf-8'))
