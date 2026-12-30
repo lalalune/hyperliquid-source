@@ -161,7 +161,7 @@ def compare(handler,out):
 
 if __name__=='__main__':
     print('RE-009 #115',sha(old['seq']['d']['prior']['data']))
-    compare(drain,rust((here/'ring.rs').read_text()))
+    compare(drain,rust((here/'ring.rs').read_text(encoding="utf-8")))
     for a in (Q,N):
         print('FDE',hex(a),len(body(a)),sha(body(a)))
         for off,ins in decode(a,body(a)).items():
