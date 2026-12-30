@@ -195,7 +195,7 @@ def check_model_tests():
         capture_output=True, text=True, check=True, cwd=ROOT).stdout
     if "checks passed" not in out:
         fail("model tests did not pass:\n%s" % out)
-    print(out.strip())
+    print(out.strip(), flush=True)
 
 
 def main():
@@ -207,7 +207,7 @@ def main():
     check_census()
     check_records()
     check_model_tests()
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
