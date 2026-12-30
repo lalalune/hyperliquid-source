@@ -693,6 +693,27 @@ def decode_dispatch(raw, base, first_byte, expected_hash):
 
 
 def tsv(header, rows):
+    # The table is exact header names over exact str/int cells:
+    # a str header/row was written character by character, a
+    # dict rows spelling wrote its keys, and None/bool/float
+    # cells were coerced by the csv writer into spellings the
+    # evidence never measured; a tab/newline in a cell breaks
+    # the column count the reader relies on.
+    if type(header) not in (list, tuple) or not header or any(
+            type(name) is not str or not name
+            or any(ch in name for ch in "\t\r\n") for name in header):
+        raise ValueError('tsv header must be exact column names')
+    if type(rows) not in (list, tuple):
+        raise ValueError('tsv rows must be an exact list/tuple')
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(header):
+            raise ValueError('tsv row must match the header width')
+        for cell in row:
+            if type(cell) is int:
+                continue
+            if type(cell) is not str or any(
+                    ch in cell for ch in "\t\r\n"):
+                raise ValueError('tsv cell must be exact text or int')
     stream = io.StringIO(newline='')
     writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
@@ -720,9 +741,36 @@ def _refuse_surrogate_text(value, active=()):
             _refuse_surrogate_text(item, active)
 
 
+def _exact_json(value, active=()):
+    # Exact JSON values only, as in accessor canonical(): a
+    # dict/list/str subclass spelled the record through
+    # items()/iteration, a tuple was written as an array, an
+    # int/float subclass spelled a count, and NaN/Infinity
+    # were emitted as invalid JSON tokens.
+    if type(value) is dict:
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('JSON key is not exact text')
+            _exact_json(item, active + (id(value),))
+    elif type(value) is list:
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        for item in value:
+            _exact_json(item, active + (id(value),))
+    elif type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError('JSON requires finite numbers')
+    elif type(value) not in (str, int, bool) and value is not None:
+        raise ValueError('JSON value is not an exact JSON value')
+
+
 def json_text(value):
+    _exact_json(value)
     _refuse_surrogate_text(value)
-    return json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
+    return json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True,
+                      allow_nan=False) + '\n'
 
 
 def collect(data):
