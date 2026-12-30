@@ -152,11 +152,11 @@ for s,slot,item,extra in [(0x457c3f0,0x64e6ec8,0x392e540,0),(0x5a8e530,0x64ebc10
     for pos in (43+extra,90+extra):
         check(dec[pos].mnemonic=="lock dec" and dec[pos].disp==8,"count")
         check(dec[pos+7].op_str=="esi, 0x40","size")
-    print(hex(s),hex(slot),hex(item),extra)
+    print(hex(s),hex(slot),hex(item),extra, flush=True)
     register(s,name,"optional" if extra else "plain",[free,item,free,free,0x63f0a50],dict(dynamic_slot=slot))
 print("compared", len(records), "registered", len(selected), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
