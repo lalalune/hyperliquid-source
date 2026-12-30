@@ -248,7 +248,7 @@ print('Packet whitelist, hashes and regeneration verified')
 
 def generate(out, data):
     r = extract(data)
-    files = {'records.json': json.dumps(r, indent=2) + '\n', 'README.md': render_readme(r), 'verify.py': VERIFY}
+    files = {'records.json': json.dumps(r, indent=2, sort_keys=True) + '\n', 'README.md': render_readme(r), 'verify.py': VERIFY}
     out.mkdir(parents=True, exist_ok=True)
     for name, content in files.items():
         (out / name).write_text(content, encoding='utf-8')
