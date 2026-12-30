@@ -39,18 +39,18 @@ LOCATION = "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json"
 
 
 def model(profile):
-    source = (BASE/"src/main.rs").read_text()
+    source = (BASE/"src/main.rs").read_text(encoding="utf-8")
     a = source.index("    #[derive(Serialize)]\n    pub struct SendToEvmData")
     b = source.index("    #[derive(Serialize)]\n    pub struct L1ToEvmErc20")
-    source = source[:a] + (HERE/"send.rs").read_text() + source[b:]
+    source = source[:a] + (HERE/"send.rs").read_text(encoding="utf-8") + source[b:]
     source = source.replace("pub send_to_evm_data: SendToEvmData", "pub send_to_evm_data: Option<SendToEvmData>")
     source = source.replace("pub ev: Vec<Ev>,", "pub ev: Vec<Ev>, pub more0:evm::Data,"
                             "pub more1:evm::Nonce,pub more2:evm::Chain,pub sends:Vec<evm::SendToEvmData>,")
     if profile != "plain":
-        source += (HERE/"writer.rs").read_text()
+        source += (HERE/"writer.rs").read_text(encoding="utf-8")
         source = source.replace("serde_json::to_vec_pretty(m).unwrap()",
                                 "let mut v=Vec::new(); serde_json::to_writer_pretty(Buf(&mut v),m).unwrap();v")
-    source = source.replace("use prims::H160;", (HERE/"address.rs").read_text(), 1)
+    source = source.replace("use prims::H160;", (HERE/"address.rs").read_text(encoding="utf-8"), 1)
     return source.replace("use prims::H160;", "use super::H160;")
 
 
@@ -73,7 +73,7 @@ def build(work, test):
         out = work/profile
         out.mkdir()
         src = out/"main.rs"
-        src.write_text(model(profile))
+        src.write_text(model(profile), encoding="utf-8")
         if test and profile == "buffer":
             sp.run(args + [src, "--test", "-o", work/"tests"], check=True)
             log = sp.check_output([work/"tests", "--test-threads=1"]).decode()
@@ -318,7 +318,7 @@ def register():
         outputs[shard]["windows"].append(row)
     for p, data in outputs.items():
         style = dict(indent=2) if p.name in pretty else dict(separators=(",", ":"))
-        p.write_text(json.dumps(data, **style) + "\n")
+        p.write_text(json.dumps(data, **style) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
