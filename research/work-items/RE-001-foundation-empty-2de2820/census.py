@@ -79,7 +79,7 @@ def lookup(build, name):
             if ref.name == name or (isinstance(ref['st_shndx'], int) and
                                     reader[0].get_section(ref['st_shndx']).name == '.text.' + name):
                 hits.append(r['r_offset'])
-        print('reader local drop operands', hits, 'instances', [s['st_size'] for _, s, _ in choices])
+        print('reader local drop operands', hits, 'instances', [s['st_size'] for _, s, _ in choices], flush=True)
         assert len(hits) == 4
         choices = [item for item in choices if item[0] is reader[0]]
     (obj, sym, section), = choices
@@ -104,7 +104,7 @@ def reject(directory, read, body):
     diff = [i for i, (x, y) in enumerate(zip(body, code)) if x != y]
     assert diff == [0x5d]
     assert not prior.equal(START, read(START, len(code)), code, fields, [d for _, _, d in edges])
-    print('by-value control +0x5d', hex(body[0x5d]), 'vs', hex(code[0x5d]), names[2])
+    print('by-value control +0x5d', hex(body[0x5d]), 'vs', hex(code[0x5d]), names[2], flush=True)
     return dict(symbol=result(build), body=code.hex(), fields=fields, references=names, differences=diff)
 
 
@@ -136,9 +136,9 @@ def inspect(directory, read, frames, decoder):
         cfi = unwind(obj, sym, frame, read)
         raw = sum(x == y for x, y in zip(code, target))
         print(hex(a), name, 'raw', raw, '/', len(code), 'outside equal', len(code)-4*len(fields),
-              'rejected short, long and', len(code), 'mutations')
+              'rejected short, long and', len(code), 'mutations', flush=True)
         for f, d, role in zip(fields, dests, names):
-            print(hex(f['offset']), f['kind'], hex(d), role)
+            print(hex(f['offset']), f['kind'], hex(d), role, flush=True)
         return code, dict(start=a, end=frame['end'], symbol=name, frame=frame, unwind=cfi,
                           relocations=fields, destinations=dests, symbols=names, raw_equal=raw,
                           source_offset=0, source_body_sha256=sha(code), target_body_sha256=sha(target))
@@ -149,7 +149,7 @@ def inspect(directory, read, frames, decoder):
     reader, = build['m_1']
     other, = [sec.data() for obj, sym, sec in build[one] if obj is reader[0]]
     assert len(other) == 165
-    print('one-byte row control rejected', len(other), sha(other))
+    print('one-byte row control rejected', len(other), sha(other), flush=True)
     row['nonzero_control'] = dict(symbol=one, body=other.hex())
     helper, io_row = check(IO, row['symbols'][2])
     io_row.pop('source_offset')
@@ -171,12 +171,12 @@ def inspect(directory, read, frames, decoder):
         a, b = [bytes(i.bytes) for i in decoder.disasm(source[lo:hi], lo)]
         assert target[lo:hi] == b+a and all(j not in mask for j in range(lo, hi))
         swaps.append(dict(offset=lo, source=(a+b).hex(), target=(b+a).hex()))
-    print('unmatched tree', hex(TREE), len(source), diff, swaps)
+    print('unmatched tree', hex(TREE), len(source), diff, swaps, flush=True)
     row['tree_gap'] = dict(symbol=tree, frame=frames[TREE], source_sha256=sha(source),
                            target_sha256=sha(target), differences=diff, swaps=swaps)
     for name in ['m_0', 'm_1', 'm_2']:
         candidate = lookup(build, name)[2].data()
-        print('reader', name, len(candidate), 'target', frames[0x2d6b250]['end']-0x2d6b250)
+        print('reader', name, len(candidate), 'target', frames[0x2d6b250]['end']-0x2d6b250, flush=True)
     return code, row
 
 
@@ -210,7 +210,7 @@ def reader(root, read, frames, decoder, drop_body, module, image):
     assert len(body) == len(target) == 1852
     alt = lookup(build, 'm_2')[2].data()
     assert len(alt) == 1751
-    print('uninhabited key: unit and uninhabited values give identical text. Reversed types', len(alt))
+    print('uninhabited key: unit and uninhabited values give identical text. Reversed types', len(alt), flush=True)
     candidates = [m for m in models if m['role'] == module.ROOT and m['body'] == body.hex()]
     assert len(candidates) == 2 and candidates[0]['fields'] == candidates[1]['fields']
     model = candidates[0]
@@ -249,7 +249,7 @@ def reader(root, read, frames, decoder, drop_body, module, image):
             seq = seq_models[0]
             seq_links = module.match(seq, read(dest, seq_size), dest, image)
             assert seq_links and ('Deserializer::deserialize_enum', 0x2831760) in seq_links
-            print('sequence helper', hex(dest), seq_size, 'same enum helper as map')
+            print('sequence helper', hex(dest), seq_size, 'same enum helper as map', flush=True)
         if dest == 0x2831760:
             enum_body = lookup(build, symbol)[2].data()
             enum_size = frames[dest]['end'] - dest
@@ -258,7 +258,7 @@ def reader(root, read, frames, decoder, drop_body, module, image):
             enum_links = module.match(enum_model, read(dest, enum_size), dest, image)
             assert enum_links and ('VariantAccess::variant_seed', 0x1deb410) in enum_links
             assert ('UnitVariantAccess::variant_seed', 0x1e1f930) in enum_links
-            print('enum helper', hex(dest), enum_size, 'both variant paths')
+            print('enum helper', hex(dest), enum_size, 'both variant paths', flush=True)
         if dest == START:
             local = obj.get_section(ref['st_shndx'])
             assert '5NeveruE' in symbol and local.data() == drop_body
@@ -281,7 +281,7 @@ def reader(root, read, frames, decoder, drop_body, module, image):
             if symbol in build and len(build[symbol]) == 1 and address in frames:
                 code = lookup(build, symbol)[2].data()
                 calls.append((field['role'], hex(address), len(code), frames[address]['end']-address))
-        print(hex(off), field['kind'], hex(dest), field.get('role', 'data'))
+        print(hex(off), field['kind'], hex(dest), field.get('role', 'data'), flush=True)
     assert len(locations) == 5 and len(model['fields'][1]['table']) == 33
     assert prior.equal(READER, target, body, fields, BINDINGS)
     for bad in (target[:-1], target+b'\xcc'):
@@ -292,10 +292,10 @@ def reader(root, read, frames, decoder, drop_body, module, image):
         assert not prior.equal(READER, bad, body, fields, BINDINGS)
     cfi = unwind(obj, sym, frame, read)
     raw = sum(x == y for x, y in zip(body, target))
-    print('locations (file, object line, target line, column)', locations)
-    print('available helper lengths (object, target)', calls)
+    print('locations (file, object line, target line, column)', locations, flush=True)
+    print('available helper lengths (object, target)', calls, flush=True)
     print(hex(READER), 'raw', raw, '/', len(body), 'outside equal', len(body)-4*len(fields),
-          'rejected both length changes and all low-bit mutations')
+          'rejected both length changes and all low-bit mutations', flush=True)
     return body, dict(start=READER, end=frame['end'], frame=frame, symbol='m_0', unwind=cfi,
                       source_offset=len(drop_body), raw_equal=raw, source_body_sha256=sha(body),
                       target_body_sha256=sha(target), relocations=fields, destinations=BINDINGS,
@@ -336,7 +336,7 @@ def unwind(obj, sym, frame, read):
     # Only trailing DW_CFA_nop alignment can vary between object and link.
     n = min(len(src), len(dest))
     assert src[pos:n] == dest[pos:n] and not any(src[n:] + dest[n:])
-    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent')
+    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent', flush=True)
     return dict(source_fde=src.hex(), target_fde=dest.hex(), source_cie=cie.hex(),
                 target_cie=tc.hex(), lsda=lsda.hex())
 
@@ -349,7 +349,7 @@ def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
-          'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+          'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     prior.run(['rustc', '+1.95.0', '-Vv'])
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name('.text')
@@ -364,7 +364,7 @@ def main():
     for slot, addr in SLOTS.items():
         r = dyn[slot]
         assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
-        print('RELATIVE', hex(slot), hex(addr))
+        print('RELATIVE', hex(slot), hex(addr), flush=True)
     stub = read(RESUME, 6)
     assert stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178
     r = dyn[0x64ee178]
@@ -377,13 +377,13 @@ def main():
         assert start <= site <= frames[start]['end']-5
         i = list(decoder.disasm(read(start, site+5-start), start))[-1]
         assert i.address == site and i.bytes[0] == 0xe8 and rel(i.bytes, 1, site)+4 == START
-        print('caller', hex(start), hex(site), i.bytes.hex())
+        print('caller', hex(start), hex(site), i.bytes.hex(), flush=True)
     dirs = [Path(d).resolve() for d in sys.argv[1:4]]
     assert len(set(dirs)) == 3
     body, row = inspect(dirs[0], read, frames, decoder)
     assert inspect(dirs[1], read, frames, decoder) == (body, row)
     control = reject(dirs[2], read, body)
-    print('two fresh builds agree, by-value control rejected')
+    print('two fresh builds agree, by-value control rejected', flush=True)
     spec = importlib.util.spec_from_file_location('small', HERE.parent / 'RE-002-node115-elf-json-small-map/replay.py')
     small = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(small)
@@ -393,7 +393,7 @@ def main():
         assert start <= site <= frames[start]['end']-5
         i = list(decoder.disasm(read(start, site+5-start), start))[-1]
         assert i.address == site and i.bytes[0] == 0xe8 and rel(i.bytes, 1, site)+4 == READER
-        print('reader caller', hex(site), i.bytes.hex())
+        print('reader caller', hex(site), i.bytes.hex(), flush=True)
     roots = [Path(d).resolve() for d in sys.argv[4:6]]
     assert len(set(roots + dirs)) == 5
     result = reader(roots[0], read, frames, decoder, body, small, mapped)
@@ -404,7 +404,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
