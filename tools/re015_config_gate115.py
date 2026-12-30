@@ -1178,9 +1178,9 @@ def generate(im, out):
         for key in range(4):
             for size in (0, 7):
                 result, previous, operation = map_update_model(existing, key, size)
-                updates.append([json.dumps(existing, separators=(',', ':')), key, size,
+                updates.append([json.dumps(existing, separators=(',', ':'), sort_keys=True), key, size,
                                 operation, '' if previous is None else previous,
-                                json.dumps(result, separators=(',', ':'))])
+                                json.dumps(result, separators=(',', ':'), sort_keys=True)])
     write_tsv(out / 'map-update-cases.tsv', ['entries_before', 'key', 'value_length',
               'operation', 'prior_value_length', 'entries_after'], updates)
 
