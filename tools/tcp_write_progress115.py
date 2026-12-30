@@ -193,7 +193,7 @@ def verify(rustc,output):
     captured={SHA256,'3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f','89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31'}
     if rustc.is_relative_to(ROOT/'artifacts') or hashlib.sha256(rustc.read_bytes()).hexdigest() in captured:
         raise ValueError('Captured artifact cannot be a compiler')
-    version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True).stdout
+    version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True, stdin=subprocess.DEVNULL).stdout
     require(version.startswith('rustc 1.94.1 '),'Pinned Rust1.94.1 required')
     output.mkdir(parents=True,exist_ok=False)
     data=(ROOT/BINARY).read_bytes();native=NativeStep(data);record=native_record(data)
@@ -201,7 +201,7 @@ def verify(rustc,output):
     source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
     def build(name,text):
         d=output/name;d.mkdir();p=d/'lib.rs';p.write_text(text,encoding='utf8',newline='\n');obj=d/'own.o'
-        subprocess.run([str(rustc),*flags,str(p),'-o',str(obj)],check=True,capture_output=True)
+        subprocess.run([str(rustc),*flags,str(p),'-o',str(obj)],check=True,capture_output=True, stdin=subprocess.DEVNULL)
         return obj
     first=build('first',source);second=build('repeat',source)
     require(first.read_bytes()==second.read_bytes(),'Repeated objects differ')
