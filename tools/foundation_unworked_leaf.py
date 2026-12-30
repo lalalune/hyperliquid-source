@@ -722,7 +722,7 @@ def verify_packet(root):
         for key in sorted(set(derived) | set(recorded or {})):
             if type(recorded) is not dict or recorded.get(key) != derived.get(key) \
                     or type(recorded.get(key)) is not type(derived.get(key)):
-                print("mismatch field: %s" % key)
+                print("mismatch field: %s" % key, flush=True)
         raise AssertionError("evidence.json derived block disagrees with target bytes")
     expected_frames = "".join(
         "0x%x..0x%x bytes=%d sha256=%s\n"
@@ -740,16 +740,16 @@ def verify_packet(root):
         shown = False
         for index in range(min(len(saved_lines), len(expected_lines))):
             if saved_lines[index] != expected_lines[index]:
-                print("frames.txt first mismatch at line %d" % (index + 1))
-                print("recorded: " + saved_lines[index])
-                print("derived:  " + expected_lines[index])
+                print("frames.txt first mismatch at line %d" % (index + 1), flush=True)
+                print("recorded: " + saved_lines[index], flush=True)
+                print("derived:  " + expected_lines[index], flush=True)
                 shown = True
                 break
         if not shown:
             print("frames.txt lines recorded=%d derived=%d"
-                  % (len(saved_lines), len(expected_lines)))
+                  % (len(saved_lines), len(expected_lines)), flush=True)
         raise AssertionError("frames.txt disagrees with the re-derived FDE lines")
-    print("frames_txt_lines=%d" % len(derived["window_fdes"]))
+    print("frames_txt_lines=%d" % len(derived["window_fdes"]), flush=True)
     checked = 0
     window_path = os.path.join(packet, "window.txt")
     if os.path.isfile(window_path):
@@ -765,18 +765,18 @@ def main(argv=None):
     parser.add_argument("--emit", action="store_true")
     args = parser.parse_args(argv)
     if args.emit:
-        print(json.dumps(derive(args.root), indent=2, sort_keys=True))
+        print(json.dumps(derive(args.root), indent=2, sort_keys=True), flush=True)
         return 0
     derived, checked = verify_packet(args.root)
-    print("target_sha256=" + derived["target_sha256"])
-    print("fde_total=%d" % derived["fde_total"])
-    print("window_fde_count=%d" % derived["window"]["fde_count"])
-    print("leaf_count=%d" % derived["window"]["leaf_count"])
+    print("target_sha256=" + derived["target_sha256"], flush=True)
+    print("fde_total=%d" % derived["fde_total"], flush=True)
+    print("window_fde_count=%d" % derived["window"]["fde_count"], flush=True)
+    print("leaf_count=%d" % derived["window"]["leaf_count"], flush=True)
     print("smallest=%s..%s bytes=%d" % (derived["smallest"]["start"],
                                          derived["smallest"]["end"],
-                                         derived["smallest"]["bytes"]))
-    print("window_txt_lines=%d" % checked)
-    print("checker: OK")
+                                         derived["smallest"]["bytes"]), flush=True)
+    print("window_txt_lines=%d" % checked, flush=True)
+    print("checker: OK", flush=True)
     return 0
 
 
