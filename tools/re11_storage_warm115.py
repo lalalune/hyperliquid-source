@@ -306,6 +306,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x98, 0x99):
+        pass
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -913,6 +915,21 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x98, 0x99):  # cbw/cwde/cdqe and cwd/cdq/cqo
+            sx = lambda v, bits: v - (1 << bits) if v >> (bits - 1) else v
+            if op == 0x98:
+                if size == 16:
+                    self.regs[0] = (self.regs[0] & ~0xFFFF) | (sx(self.regs[0] & 0xFF, 8) & 0xFFFF)
+                elif size == 32:
+                    self.regs[0] = sx(self.regs[0] & 0xFFFF, 16) & 0xFFFFFFFF
+                else:
+                    self.regs[0] = sx(self.regs[0] & 0xFFFFFFFF, 32) & M64
+            elif size == 16:
+                self.regs[2] = (self.regs[2] & ~0xFFFF) | (0xFFFF if self.regs[0] >> 15 & 1 else 0)
+            elif size == 32:
+                self.regs[2] = 0xFFFFFFFF if self.regs[0] >> 31 & 1 else 0
+            else:
+                self.regs[2] = M64 if self.regs[0] >> 63 else 0
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
