@@ -19,8 +19,8 @@ KEEP = ("id", "target", "component", "dependency", "start", "end", "target_body_
 
 
 def rows():
-    specs = json.loads((HERE / "specs.json").read_text())["windows"]
-    records = json.loads((HERE / "records.json").read_text())["records"]
+    specs = json.loads((HERE / "specs.json").read_text(encoding="utf-8"))["windows"]
+    records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]
     out = []
     for spec, record in zip(specs, records):
         require(spec["start"] == record["start"], "record order")
@@ -42,7 +42,7 @@ def rows():
 
 def data_rows():
     blob = (HERE / "data.bin").read_bytes()
-    for item in json.loads((HERE / "data.json").read_text()):
+    for item in json.loads((HERE / "data.json").read_text(encoding="utf-8")):
         body = blob[item["offset"]:item["offset"] + item["size"]]
         reader = item["readers"][0]
         yield dict(
@@ -56,11 +56,11 @@ def data_rows():
             evidence=PACKET + "/data.json", relocations=None)
 
 
-COMPONENT = {s["start"]: s["component"] for s in json.loads((HERE / "specs.json").read_text())["windows"]}
+COMPONENT = {s["start"]: s["component"] for s in json.loads((HERE / "specs.json").read_text(encoding="utf-8"))["windows"]}
 
 
 def load(path):
-    return json.loads((ROOT / path).read_text())
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
 def compact(value):
@@ -124,11 +124,11 @@ def apply():
         if shard not in index["shards"]:
             index["shards"].append(shard)
     for path, document in touched.items():
-        (ROOT / path).write_text(compact(document))
-    (ROOT / SHARD).write_text(compact(dict(schema_version=1, windows=new)))
-    (ROOT / DATA_SHARD).write_text(compact(dict(schema_version=1, windows=[], data_windows=objects)))
-    (ROOT / CODE).write_text(compact(code))
-    (ROOT / DATA).write_text(json.dumps(data, indent=2, separators=(",", ": ")) + "\n")
+        (ROOT / path).write_text(compact(document), encoding="utf-8")
+    (ROOT / SHARD).write_text(compact(dict(schema_version=1, windows=new)), encoding="utf-8")
+    (ROOT / DATA_SHARD).write_text(compact(dict(schema_version=1, windows=[], data_windows=objects)), encoding="utf-8")
+    (ROOT / CODE).write_text(compact(code), encoding="utf-8")
+    (ROOT / DATA).write_text(json.dumps(data, indent=2, separators=(",", ": ")) + "\n", encoding="utf-8")
     print(f"{len(new)} new windows, {len(touched)} replaced, {len(objects)} data windows")
 
 
