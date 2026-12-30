@@ -44,6 +44,15 @@ PENDING, OK = 0x2F, 0x2E
 P = ("p",)
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def ok(n):
     return ("ok", n)
 
@@ -274,7 +283,7 @@ def main():
     else:
         if (HERE / "vectors.tsv").read_text() != tsv:
             raise SystemExit("vectors.tsv differs from the replay")
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_214_2134)
         if retained["cases"] != json.loads(json.dumps(rows)):
             raise SystemExit("records.json cases differ from the replay")
         if controls and retained["controls"] != controls:
