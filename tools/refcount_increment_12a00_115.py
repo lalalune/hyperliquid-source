@@ -39,7 +39,11 @@ def _count(value):
     # The count is the dword at object +0x40, read at native
     # width: bits above bit 31 never participate. Bool/non-integer
     # inputs are still refused.
-    if type(value) is not int:
+    # Bits above bit 31 wrap at native width, but a
+    # negative spelling is not an unsigned dword value:
+    # -1 masked to UINT32_MAX and incremented to 0,
+    # certifying a wrap no stored count spelled.
+    if type(value) is not int or value < 0:
         raise ValueError("count must be an unsigned 32-bit integer")
     # UINT32_MAX is the addl's dword width: rebound, the count
     # incremented at the wrong width (UINT32_MAX=0 returned 0
