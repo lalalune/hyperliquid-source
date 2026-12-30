@@ -646,11 +646,11 @@ def main(argv=None):
                      ROOT / "artifacts" / "node" / "115" / "hl-node"):
             if cand.exists():
                 digest = hashlib.sha256(cand.read_bytes()).hexdigest()
-                print(f"{cand}: {digest}")
+                print(f"{cand}: {digest}", flush=True)
                 if digest == ARTIFACT_SHA256:
-                    print("artifact digest matches")
+                    print("artifact digest matches", flush=True)
                     return 0
-        print("no materialized artifact with the expected digest found")
+        print("no materialized artifact with the expected digest found", flush=True)
         return 1
     if args.write_cases:
         rows = case_ledger(generate_cases())
@@ -660,9 +660,9 @@ def main(argv=None):
                      "produced\tverdict\n")
             for row in rows:
                 fh.write("\t".join(str(c) for c in row) + "\n")
-        print(f"wrote {len(rows)} cases to {args.write_cases}")
+        print(f"wrote {len(rows)} cases to {args.write_cases}", flush=True)
         return 0
-    print("libzstd:", _load_lib().ZSTD_versionString().decode())
+    print("libzstd:", _load_lib().ZSTD_versionString().decode(), flush=True)
     return 0
 
 
