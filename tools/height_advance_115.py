@@ -166,7 +166,13 @@ def render(result):
     # (NaN as invalid JSON), an int/str/list/dict subclass, or a
     # non-text key coerced to a string -- or crashed raw with
     # TypeError from json.dumps (bytes/set leaves).
-    def check(value, _active=None):
+    def check(value, _active=None, _depth=0):
+        # A deeply nested exact list/dict recursed here (and
+        # in json.dumps) until RecursionError leaked raw
+        # instead of refusing as malformed evidence; bind()
+        # evidence is only a few levels deep.
+        if _depth > 64:
+            raise ValueError('render requires shallow evidence')
         # Identity, not membership: a metaclass __eq__ returning
         # True would alias a foreign object as an exact leaf.
         # Container ids on the current path refuse a cyclic
@@ -196,14 +202,14 @@ def render(result):
             try:
                 if type(value) is list:
                     for item in value:
-                        check(item, _active)
+                        check(item, _active, _depth + 1)
                 else:
                     for key, item in value.items():
                         if type(key) is not str:
                             raise ValueError(
                                 'render requires exact text keys')
-                        check(key)
-                        check(item, _active)
+                        check(key, _active, _depth + 1)
+                        check(item, _active, _depth + 1)
             finally:
                 _active.discard(id(value))
             return
