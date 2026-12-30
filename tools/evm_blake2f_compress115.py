@@ -13,6 +13,27 @@ import math
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -113,7 +134,7 @@ class Image:
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/"):
             if marker in path:
-                path = path[path.rindex(marker) + 1:]
+                path = path[_search_strict(path, 'rindex', marker) + 1:]
                 break
         return path, line, column
 
@@ -2265,13 +2286,13 @@ def constant_rows(image):
     for index, word in enumerate(IV):
         needle = word.to_bytes(8, "little")
         spots = []
-        at = body.find(needle)
+        at = _search_strict(body, 'find', needle)
         while at >= 0:
             spots.append(start + at)
-            at = body.find(needle, at + 1)
+            at = _search_strict(body, 'find', needle, at + 1)
         rows.append(("iv%d" % index, "0x%016x" % word, ",".join("%#x" % s for s in spots) or "-"))
     inverted = (IV[6] ^ U64).to_bytes(8, "little")
-    at = body.find(inverted)
+    at = _search_strict(body, 'find', inverted)
     rows.append(("iv6-inverted", "0x%016x" % (IV[6] ^ U64), "%#x" % (start + at) if at >= 0 else "-"))
     table = image.blob[image.offset(0x943C33):image.offset(0x943C33) + 160]
     rows.append(("round-table-160", stdlib_hashlib.sha256(table).hexdigest(), "0x943c33"))
