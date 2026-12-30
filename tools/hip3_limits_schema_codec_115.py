@@ -35,6 +35,30 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -712,7 +736,7 @@ def describe_args(image, args, m=None):
         if STACK_TOP - 0x1000 <= x < STACK_TOP:
             if k and m is not None:
                 inner = describe_args(image, (m.load(x, 8), m.load(x + 8, 8)))
-                out.append('ref[%s]' % ','.join(inner))
+                out.append('ref[%s]' % _join_fields_strict(inner))
             continue
         if IN_BASE <= x < IN_BASE + 0x200:
             out.append('v+0x%x' % (x - IN_BASE))
@@ -995,7 +1019,7 @@ def fmt_log(log):
         if e[0] == 'grow':
             parts.append('grow(%d,+%d)' % (e[1], e[2]))
         else:
-            parts.append('%s(%s)' % (e[1], ','.join(e[2])))
+            parts.append('%s(%s)' % (e[1], _join_fields_strict(e[2])))
     return ' '.join(parts)
 
 
@@ -1163,7 +1187,7 @@ def build(data):
         decoded_instructions=len(insn_rows),
         field_counts=FIELD_COUNT,
     )
-    path_rows = [k + (v[0], ','.join(str(f) for f in sorted(v[1])), len(v[2]))
+    path_rows = [k + (v[0], _join_fields_strict(str(f) for f in sorted(v[1])), len(v[2]))
                  for k, v in sorted(by_path.items(), key=lambda kv: (kv[0][0], kv[0][1], len(kv[0][2]), kv[0][2]))]
     summary['jump_table_entries'] = len(table_rows)
     return dict(summary=summary, tables=table_rows, functions=functions, instructions=insn_rows, literals=lit_rows,
