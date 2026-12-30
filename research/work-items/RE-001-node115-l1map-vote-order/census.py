@@ -114,7 +114,7 @@ def tables(im, order, data, rels):
     require(im.blob[p:p+80] == linked, "switch contents")
     require(all(im.blob[p:p+i]+bytes([im.blob[p+i]^1])+im.blob[p+i+1:p+80] != linked
                 for i in range(80)), "table controls")
-    print("switches", targets[:7], targets[7:])
+    print("switches", targets[:7], targets[7:], flush=True)
     return dict(base=JT, unplaced=data.hex(), relocs=rels, placed=linked.hex(), destinations=targets)
 
 
@@ -141,7 +141,7 @@ def entry_fields(entry, lengths, search, im, rows):
         fields += [(i, 9, -4, role, dest) for i in offs]
     for off, _, _, _, addr in fields:
         if off in lengths:
-            print("edge", off, hex(addr), lengths[off], "target", rows[addr]["end"]-addr)
+            print("edge", off, hex(addr), lengths[off], "target", rows[addr]["end"]-addr, flush=True)
     with (ROOT/"artifacts/node/115/hl-node").open("rb") as f:
         elf = c.ELFFile(f)
         expected = {0x64df4a0: 0x635de30, 0x64df4c0: 0x1680cab, 0x64efa28: 0x5cad7b0}
@@ -184,7 +184,7 @@ def entry_frame(im, row, cie, fde, table, layout=None):
     require(c.frame(im.blob, im.offset(row["cie"])) == ci, "CIE placement")
     require(len(fd) in (frame_len, frame_len+4) and len(target) == frame_len and fd[4:frame_len] == target[4:] and
             not any(fd[frame_len:]), "FDE placement and DW_CFA_nop padding")
-    print("CIE FDE target-FDE LSDA", len(ci), len(fd), len(target), len(table), sites)
+    print("CIE FDE target-FDE LSDA", len(ci), len(fd), len(target), len(table), sites, flush=True)
     return dict(row=row, cie=cie.hex(), fde=fde.hex(), placed_cie=ci.hex(), placed_fde=fd.hex(),
                 target_fde=target.hex(), lsda=table.hex(), sites=sites)
 
@@ -239,7 +239,7 @@ def compare_body(im, rows, address, func, fields, unwind):
                 matches.append(hex(a))
     if address in (CMP, ENTRY):
         require(matches == [hex(address)], "unique match")
-    print(hex(address), stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"], "same outside fields", matches)
+    print(hex(address), stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"], "same outside fields", matches, flush=True)
     return dict(start=address, end=row["end"], symbol=name, source_body_sha256=c.digest(body),
                 target_body_sha256=c.digest(target), target_hex=target.hex(), relocations=masks,
                 operands=ops, fields=fields, comparison=stats, same_shape=matches,
@@ -263,7 +263,7 @@ def compare_links(im, rows, search, order, direct):
         if a in (0x3d1af20, 0x38ff720):
             size = rows[a]["end"] - a
             require(size != len(func[1]), "revisit open helper")
-            print("open", hex(a), len(func[1]), "target", size)
+            print("open", hex(a), len(func[1]), "target", size, flush=True)
             p = im.offset(a)
             unresolved.append(dict(fde=rows[a], symbol=func[0], source_length=len(func[1]),
                                    source_sha256=c.digest(func[1]), target_sha256=c.digest(im.blob[p:p+size]),
@@ -293,11 +293,11 @@ def build_delta(records, bodies_sha, census_sha):
 
 def main():
     im = c.load_image(expected=c.TARGET)
-    print("RE-001 #3906 node115", c.TARGET, "capstone", capstone.__version__)
+    print("RE-001 #3906 node115", c.TARGET, "capstone", capstone.__version__, flush=True)
     subprocess.run(["rustc", "+1.95.0", "-Vv"], check=True)
     for path in [HERE/"entry.rs", ORDER/"base-types/src/lib.rs", ORDER/"src/action.rs", ORDER/"src/l1_map.rs",
                  ROOT/"src/node115-base/src/l1_map.rs", SEARCH_PACKET/"census.py", ring.COMMON]:
-        print(path.relative_to(ROOT), c.digest(path.read_bytes()))
+        print(path.relative_to(ROOT), c.digest(path.read_bytes()), flush=True)
     rows = {r["start"]: r for r in c.eh_frame_records(im.blob)[1]}
     links = ring.links(im, rows)
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
@@ -322,11 +322,11 @@ def main():
                         (162, 9, -4, "panic_in_cleanup", 0x64df4c0)]
         helpers["verified"].append(compare_body(im, rows, 0x393e830, iterator, guard_fields, entry_frame))
         alt_s, alt_o = build(negative, reverse=True)
-        print("reverse key", len(alt_s[1]), len(alt_o[1]))
+        print("reverse key", len(alt_s[1]), len(alt_o[1]), flush=True)
         require(alt_s[1] == search[1] and len(alt_o[1]) != len(order[1]), "reverse control")
         (Path(tmp)/"single").mkdir()
         alt_entry = build(Path(tmp)/"single", single=True)
-        print("without split_off", len(alt_entry[1]))
+        print("without split_off", len(alt_entry[1]), flush=True)
         require(len(alt_entry[1]) != 826 and any("search_tree" in n for *_, n in alt_entry[2]), "tree control")
     doc = dict(single_user=dict(text=alt_entry[1].hex(), operands=alt_entry[2]), target_sha256=c.TARGET, records=[record, entry_row], links=links, switches=switches, helpers=helpers,
                control=dict(reverse=True, search_sha256=c.digest(alt_s[1]), order_sha256=c.digest(alt_o[1]),
