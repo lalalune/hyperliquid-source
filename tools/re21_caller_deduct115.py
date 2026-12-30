@@ -300,6 +300,29 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xc4, 0xc5):  # VEX prefix: vmovntpd-store-xmm-c4-2b
+        if op == 0xc5:
+            v = code[p]; p += 1
+            rex = 4 if not v & 0x80 else 0
+            form["vvvv"] = (~(v >> 3)) & 15
+            form["vl"] = (v >> 2) & 1
+            form["vpp"] = v & 3
+            form["vm"] = 1
+            form["vw"] = 0
+        else:
+            v, w = code[p], code[p + 1]; p += 2
+            rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+                   | (1 if not v & 0x20 else 0))
+            form["vm"] = v & 31
+            form["vw"] = (w >> 7) & 1
+            form["vvvv"] = (~(w >> 3)) & 15
+            form["vl"] = (w >> 2) & 1
+            form["vpp"] = w & 3
+        form["rex"] = rex
+        form["vop"] = code[p]; p += 1
+        if form["vop"] not in (0x2b,) or form["vm"] != 1 or form["vpp"] != 1:
+            fail(f"unsupported VEX form {form['vop']:#x} at {va:#x}")
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -809,6 +832,19 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0xc4, 0xc5):  # vmovntpd-store-xmm-c4-2b
+            if f["vvvv"] != 15:
+                fail(f"reserved VEX.vvvv form {f['vop']:#x} at {va:#x}")
+            if f["vl"]:
+                fail(f"unsupported VEX.L form {f['vop']:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] != "r" and self.ea(rm, f, va) % 16:
+                fail(f"unaligned 16-byte operand at {va:#x}")
+            r = self.xmm[f["reg"]]
+            if rm[0] == "r":
+                self.xmm[rm[1]] = r & M128
+            else:
+                self.store(self.ea(rm, f, va), 16, r)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
