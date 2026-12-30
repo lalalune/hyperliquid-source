@@ -2389,7 +2389,7 @@ def main(argv=None):
         json.dump({"cases": summary["cases"], "negative_controls": len(controls), "negative_detected": detected,
                    "equivalent": explained}, handle, indent=1, sort_keys=True)
         handle.write("\n")
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
 
 
 EQUIVALENT_REASON = {
