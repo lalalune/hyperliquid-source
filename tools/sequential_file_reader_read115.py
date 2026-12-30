@@ -656,6 +656,17 @@ def sequential_read(reader, n, scratch, priority):
     writes into *result. The scratch bytearray is mutated in place
     exactly where the binary's file reads and memcpy write.
     """
+    # n is a size_t read length and scratch is the caller's n-byte
+    # char buffer: a negative n silently returned an OK zero-size
+    # slice, and a scratch shorter than n was silently extended by
+    # the file read's slice assignment (an empty scratch crashed
+    # raw on the paranoid bump, immutable bytes on the write).
+    # Refuse both before any event, bump, or file call.
+    if type(n) is not int or n < 0:
+        raise ValueError("read length n must be an exact non-negative int")
+    if scratch is not None and (type(scratch) is not bytearray
+                                 or len(scratch) < n):
+        raise ValueError("scratch must be None or a bytearray of at least n bytes")
     events = []
     # Prologue: sret IOStatus initialised to OK.
     sret = status_ok()
