@@ -14,6 +14,26 @@ import struct
 
 import elf_index
 import fde_extents
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -580,7 +600,7 @@ def project_span(source, destination, length, position, width):
 def key_flow(values):
     """Join only decoded copy operands; inter-call identity remains conditional."""
     require(type(values) is dict and all(
-        type(values.get(key)) is int for key in (
+        type(_get_strict(values, key)) is int for key in (
             'constructor_key_tail_offset', 'constructor_key_first_offset',
             'short_sort_key_bytes', 'parent_constructed_object',
             'constructor_flag_offset', 'constructor_key_first_offset',
@@ -873,7 +893,7 @@ def extract(data):
     indexed = {i['start']: i for i in index}
     body_rows, body_bytes, extents, selected_fdes = [], {}, [], {}
     for label, start, end, digest in BODIES:
-        matches = by_start.get(start, [])
+        matches = _get_strict(by_start, start, [])
         require(len(matches) == 1 and start in indexed, 'missing or duplicate selected FDE')
         fde, item = matches[0], indexed[start]
         require(fde['end'] == end and fde['fde'] == item['fde'], 'FDE/header range mismatch')
@@ -956,7 +976,7 @@ def extract(data):
         if owner == 'context' or form not in ('call', 'slotcall', 'slotjump'):
             continue
         address, length = int(site, 16), len(bytes.fromhex(raw_hex))
-        matches = [r for r in unwind_by_owner.get(owner, [])
+        matches = [r for r in _get_strict(unwind_by_owner, owner, [])
                    if r['start'] <= address and address + length <= r['end']]
         require(len(matches) <= 1, 'overlapping LSDA call-site matches')
         row = matches[0] if matches else None
