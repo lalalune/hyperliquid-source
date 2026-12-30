@@ -219,6 +219,15 @@ def unique_slot(image, slot, kind, target):
     return b
 
 def no_writers(image, start, size):
+    # The selected interval is [start, start+size) of exact
+    # addresses. Unchecked, a zero or negative size shrank the
+    # overlap window to empty (or before start), so a relocation
+    # writer sitting exactly on the selected data passed the
+    # no-writer gate, and a bool/float start aliased address 1
+    # or a fractional address no slot can occupy.
+    require(type(start) is int and type(size) is int
+            and start >= 0 and size > 0,
+            'no_writers requires an exact non-empty interval')
     require(not any(start - 7 <= slot < start + size for slot in image.relocations),
             'unexpected relocation overlapping selected data')
 
