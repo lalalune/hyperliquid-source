@@ -122,12 +122,12 @@ def main():
         check(fresh == objects, "compiler output drift")
     result = report(image, objects)
     check(result == json.loads((HERE / "records.json").read_bytes()), "call or helper drift")
-    print(f"{SHA}  {uc.TARGET}")
-    print("0x28b1ab0..0x28b2f10 partial, 5216 target bytes vs 5251 probe bytes")
-    print("39 calls, 25 destinations including 6 GOT slots")
-    print("11 of 18 helper bodies equal outside relocation fields")
+    print(f"{SHA}  {uc.TARGET}", flush=True)
+    print("0x28b1ab0..0x28b2f10 partial, 5216 target bytes vs 5251 probe bytes", flush=True)
+    print("39 calls, 25 destinations including 6 GOT slots", flush=True)
+    print("11 of 18 helper bodies equal outside relocation fields", flush=True)
     if args.rebuild:
-        print("baseline and two clean object builds verified")
+        print("baseline and two clean object builds verified", flush=True)
 
 
 if __name__ == "__main__":
