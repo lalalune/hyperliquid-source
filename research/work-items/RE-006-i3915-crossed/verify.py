@@ -38,6 +38,15 @@ TREE_DROP = 0x52448f0
 RESUME = 0x63f0a50
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(value, why):
     if not value:
         raise ValueError(why)
@@ -299,7 +308,7 @@ if __name__ == '__main__':
         print('two builds agree on unplaced symbols, RELAs, literals and unwind records')
     else:
         check(not args.write, 'write requires two builds')
-        objects = json.loads((HERE/'records.json').read_text())['objects']
+        objects = json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_214_2134)['objects']
     check(len(objects) == 2, 'both formatters')
     baseline = json.loads((HERE / 'negative.json').read_text())
     if args.baseline:
