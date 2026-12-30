@@ -331,7 +331,7 @@ def check(name, ok, detail=""):
                     % (detail,))
     (passes if ok else fails).append(name)
     print(("PASS " if ok else "FAIL ") + name
-          + ((" -- " + str(detail)) if detail else ""))
+          + ((" -- " + str(detail)) if detail else ""), flush=True)
 
 
 def uleb(data, pos):
@@ -783,7 +783,7 @@ def _leb(data, p, signed):
 def main(argv=()):
     if (type(argv) is not list and type(argv) is not tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     passes.clear()
@@ -985,7 +985,7 @@ def main(argv=()):
                 if WINDOW[0] < e and s < WINDOW[1]]
     check("disjointness NONE", not overlaps, str(overlaps[:3]))
     check("collector skipped 0", skipped[0] == 0, str(skipped[0]))
-    print("prior ranges scanned: %d" % len(priors))
+    print("prior ranges scanned: %d" % len(priors), flush=True)
 
     # Slug check: this packet is the one slug directory here, and any
     # same-slug worktree dir must carry the same window (own copy
@@ -1058,7 +1058,7 @@ def main(argv=()):
             man_ok = False
     check("MANIFEST digests", man_ok, "%d entries" % len(entries))
 
-    print("PASS count: %d, FAIL count: %d" % (len(passes), len(fails)))
+    print("PASS count: %d, FAIL count: %d" % (len(passes), len(fails)), flush=True)
     return 1 if fails else 0
 
 
