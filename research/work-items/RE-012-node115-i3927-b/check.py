@@ -19,7 +19,7 @@ md.detail = True
 code = elf.get_section_by_name(".text")
 bias = code["sh_addr"] - code["sh_offset"]
 fde = {}
-for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     fields = line.split()
     fde[int(fields[0], 16)] = fields
 driver, scope, get = 0x5a34440, 0x4f19fa0, 0x4fbcb40
