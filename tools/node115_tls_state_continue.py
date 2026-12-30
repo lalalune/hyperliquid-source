@@ -58,8 +58,8 @@ def va_to_off(va):
 def parse_range(s):
     if isinstance(s, (list, tuple)) and len(s) == 2:
         try:
-            a = s[0] if isinstance(s[0], int) else int(str(s[0]), 16)
-            b = s[1] if isinstance(s[1], int) else int(str(s[1]), 16)
+            a = s[0] if (isinstance(s[0], int) and not isinstance(s[0], bool)) else int(str(s[0]), 16)
+            b = s[1] if (isinstance(s[1], int) and not isinstance(s[1], bool)) else int(str(s[1]), 16)
         except ValueError:
             return None
         return (a, b)
@@ -142,8 +142,8 @@ def raw_call_scan(data, lo, hi, target):
 
 def parse_pair(a, b):
     try:
-        x = a if isinstance(a, int) else int(str(a), 16)
-        y = b if isinstance(b, int) else int(str(b), 16)
+        x = a if (isinstance(a, int) and not isinstance(a, bool)) else int(str(a), 16)
+        y = b if (isinstance(b, int) and not isinstance(b, bool)) else int(str(b), 16)
     except ValueError:
         return None
     return (x, y)
