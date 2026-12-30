@@ -52,6 +52,15 @@ passes = 0
 failures = []
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(cond, msg):
     global passes
     # A truthy spelling (1, "false") passed as the checked fact,
@@ -125,7 +134,7 @@ def main():
     check(hashlib.sha256(data).hexdigest() == BINARY_SHA256, "binary SHA-256 match")
 
     # 2. records.json shape
-    rec = json.load(open(os.path.join(packet_dir, "records.json")))
+    rec = json.load(open(os.path.join(packet_dir, "records.json")), object_pairs_hook=_strict_object_pairs_216_2234)
     check(rec["packet"] == SLUG, "records packet slug")
     check(rec["base"] == "05bc2de303c05525b71e7e257426e741bc66a390", "records base hash")
     exhibits = {e["name"]: e for e in rec["exhibits"]}
@@ -235,7 +244,7 @@ def main():
             if not os.path.isfile(rp):
                 continue
             try:
-                collect_ranges(json.load(open(rp)), priors)
+                collect_ranges(json.load(open(rp), object_pairs_hook=_strict_object_pairs_216_2234), priors)
                 seen_slugs.add(slug)
             except Exception:
                 continue
