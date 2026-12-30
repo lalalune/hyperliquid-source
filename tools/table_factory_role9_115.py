@@ -219,10 +219,17 @@ class ControlBlock:
 
     def addref_use(self):
         use, _weak = self._counts()
+        # The counts are signed dwords: incrementing the
+        # maximum wrapped to a negative count, which the
+        # next _counts() then refused as corrupt.
+        if use == (1 << 31) - 1:
+            raise ValueError("use count overflow")
         self.use = _signed(use + 1, "use count")
 
     def addref_weak(self):
         _use, weak = self._counts()
+        if weak == (1 << 31) - 1:
+            raise ValueError("weak count overflow")
         self.weak = _signed(weak + 1, "weak count")
 
     def _dispose(self):
