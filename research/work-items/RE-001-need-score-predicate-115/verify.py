@@ -78,7 +78,7 @@ def check_digest():
     digests = [f.get("sha256") for f in prov.get("files", [])]
     if DIGEST not in digests:
         fail("digest not bound in provenance/artifacts.json")
-    print("ok: digest + provenance")
+    print("ok: digest + provenance", flush=True)
 
 
 def check_manifest():
@@ -90,7 +90,7 @@ def check_manifest():
         got = hashlib.sha256(open(os.path.join(HERE, rel), "rb").read()).hexdigest()
         if got != want:
             fail("manifest mismatch: " + rel)
-    print("ok: manifest")
+    print("ok: manifest", flush=True)
 
 
 def check_excerpts():
@@ -99,7 +99,7 @@ def check_excerpts():
         kept = open(os.path.join(HERE, "excerpts", fname)).read()
         if fresh != kept:
             fail("excerpt regeneration mismatch: " + fname)
-    print("ok: excerpts regenerate byte-for-byte")
+    print("ok: excerpts regenerate byte-for-byte", flush=True)
 
 
 def check_instructions():
@@ -116,7 +116,7 @@ def check_instructions():
         if raw != got:
             fail("instruction bytes mismatch vs raw binary: %#x" % addr)
     print("ok: %d gate + %d extra instructions byte-for-byte"
-          % (len(GATE), len(EXTRA)))
+          % (len(GATE), len(EXTRA)), flush=True)
 
 
 def check_frames():
@@ -140,7 +140,7 @@ def check_frames():
             fail("records start mismatch: " + name)
         if found.get(start) != stop - start:
             fail("FDE range mismatch: " + name)
-    print("ok: FDE ranges")
+    print("ok: FDE ranges", flush=True)
 
 
 def check_census():
@@ -165,7 +165,7 @@ def check_census():
                 have = sorted(int(x, 16) if isinstance(x, str) else x for x in have)
             if want != have:
                 fail("census mismatch: %s %s: %r != %r" % (win, field, want, have))
-    print("ok: census")
+    print("ok: census", flush=True)
 
 
 def check_tests():
@@ -174,7 +174,7 @@ def check_tests():
         capture_output=True, text=True, cwd=ROOT)
     if proc.returncode != 0:
         fail("model tests failed:\n" + proc.stdout + proc.stderr)
-    print("ok: model tests")
+    print("ok: model tests", flush=True)
 
 
 def main():
@@ -185,7 +185,7 @@ def main():
     check_frames()
     check_census()
     check_tests()
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
