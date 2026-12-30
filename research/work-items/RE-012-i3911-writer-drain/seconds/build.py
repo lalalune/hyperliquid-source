@@ -59,7 +59,7 @@ def tests():
     out = Path('work/stamp-3911/split-newtype-a')
     deps = Path('work/seconds-3911/net/release/deps')
     source = out/'tests.rs'
-    source.write_text((out/'report_rows.rs').read_text() + '\n' + (HERE/'cases.rs').read_text())
+    source.write_text((out/'report_rows.rs').read_text(encoding="utf-8") + '\n' + (HERE/'cases.rs').read_text(encoding="utf-8"), encoding="utf-8")
     args = ['rustc', '+1.95.0', '--edition=2021', '--test', '-Copt-level=3', '-Clto=thin',
             '-Coverflow-checks=yes', '-L', 'dependency='+str(deps),
             '--extern', 'location='+str(out/'liblocation.rlib')]
