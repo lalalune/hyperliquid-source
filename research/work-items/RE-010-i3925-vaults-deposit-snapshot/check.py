@@ -180,8 +180,8 @@ if __name__ == '__main__':
     raw = json.dumps(first, indent=2)+'\n'
     path = HERE/'records.json'
     if args.write:
-        path.write_text(raw)
-    require(path.read_text() == raw, 'record drift')
+        path.write_text(raw, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == raw, 'record drift')
     print(v.SHA, 'two builds agree on four function records')
     for r in first['rows']:
         print(hex(r['node']['start']), len(r['node_bytes'])//2, len(r['probe_bytes'])//2,
