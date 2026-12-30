@@ -12,7 +12,7 @@ if not __debug__:
 p = Path(__file__).parent.parent
 with contextlib.redirect_stdout(io.StringIO()) as log:
     baseline = runpy.run_path(str(p/'quorum-fold-join/check.py'))
-assert log.getvalue() == (p/'quorum-fold-join/trace.log').read_text()
+assert log.getvalue() == (p/'quorum-fold-join/trace.log').read_text(encoding="utf-8")
 old = baseline['old']
 w, read, refs, sha, frames = (old[k] for k in ('w','read','refs','sha','frames'))
 print('RE-008 #3926',old['ctx']['digest'], 'baseline reproduced')
