@@ -29,7 +29,7 @@ def compare(src, target, pc, *, imports=False):
     for img, start in ((src, pc), (target, START)):
         text = arc.ELFFile(arc.BytesIO(img.data)).get_section_by_name(".text")
         assert text["sh_addr"] <= start < start+len(a) <= text["sh_addr"]+text["sh_size"]
-    print("symbol", src.functions[pc][0], hex(pc), arc.digest(a))
+    print("symbol", src.functions[pc][0], hex(pc), arc.digest(a), flush=True)
     cf, ls = arc.unwind(src, pc)
     tc, tl = arc.unwind(target, START)
     assert cf.rstrip(b"\0") == tc.rstrip(b"\0")
@@ -38,8 +38,8 @@ def compare(src, target, pc, *, imports=False):
         assert ls == tl
     else:
         assert ls.hex() == "ff9b190114202ca601004c700000bc0103c70101bf010e00007f0000"
-    print("target FDE", hex(target.frames[START]["fde"]), tc.hex(), "LSDA", tl.hex())
-    print("source CFI", cf.hex(), "LSDA", ls.hex())
+    print("target FDE", hex(target.frames[START]["fde"]), tc.hex(), "LSDA", tl.hex(), flush=True)
+    print("source CFI", cf.hex(), "LSDA", ls.hex(), flush=True)
     assert {q-pc for q in src.fields if pc <= q < pc+len(a)} == set(FIELDS)
     mask, rels, bindings = set(), [], []
     for i, (tag, va, ref) in FIELDS.items():
@@ -56,7 +56,7 @@ def compare(src, target, pc, *, imports=False):
             for img, addr in ((src, dest), (target, va)):
                 j = img.read(addr, 6)
                 assert j[:2] == b"\xff\x25" and img.plt[arc.destination(j, addr, 2)] == tag
-        print("field", i, kind, add, name, hex(dest), hex(va), hex(ref) if ref else "-")
+        print("field", i, kind, add, name, hex(dest), hex(va), hex(ref) if ref else "-", flush=True)
         rels.append(dict(offset=i, width=4, kind=kind, addend=add))
         bindings.append(dict(symbol=name, source=dest, target=va, relative_addend=ref))
         mask.update(range(i, i+4))
@@ -71,7 +71,7 @@ def compare(src, target, pc, *, imports=False):
         bad[i] ^= 1
         assert not accepts(bad)
     raw = sum(x == y for x, y in zip(a, b))
-    print(hex(START), hex(END), "raw", raw, "outside", len(b)-len(mask), "flips rejected", len(b))
+    print(hex(START), hex(END), "raw", raw, "outside", len(b)-len(mask), "flips rejected", len(b), flush=True)
     return dict(start=START, end=END, source_body_sha256=arc.digest(a),
                 target_body_sha256=arc.digest(b), raw_equal_bytes=raw, unmasked_equal_bytes=len(a)-len(mask),
                 relocations=rels, bindings=bindings, lsda_equal=ls == tl)
@@ -84,7 +84,7 @@ def controls(src, target, pc):
         assert len(x) == len(y) and sorted(k-q for k in src.fields if q <= k < q+len(x)) == fields
         mask = {i+j for i in fields for j in range(4)}
         assert all(v == y[i] for i, v in enumerate(x) if i not in mask)
-        print("control", hex(va), len(x), "raw", sum(v == w for v, w in zip(x, y)), "outside", len(x)-len(mask))
+        print("control", hex(va), len(x), "raw", sum(v == w for v, w in zip(x, y)), "outside", len(x)-len(mask), flush=True)
         for i in fields:
             kind, name, sym, add = src.fields[q+i]
             s, t = arc.destination(x, q, i), arc.destination(y, va, i)
@@ -94,7 +94,7 @@ def controls(src, target, pc):
                     n, line, col = struct.unpack("<QII", img.read(addr+8, 16))
                     assert (line, col) == (416, 45)
                     assert img.read(img.slots[addr], n).endswith(b"/src/sync/mpsc/list.rs")
-                    print("list.rs", n, line, col)
+                    print("list.rs", n, line, col, flush=True)
             else:
                 tag, slot, dest = ("unwrap_failed", 0x64df830, 0x1680c10) if i == 474 else arc.FREE
                 assert kind == 9 and add == -4 and tag in name and t == slot
@@ -104,12 +104,12 @@ def controls(src, target, pc):
 def replay():
     target = arc.Image(arc.prior.target_data())
     assert arc.digest(target.data) == arc.SHA
-    print("RE-001 #3906 node #115", arc.SHA, "pyelftools", arc.elftools.__version__)
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print("RE-001 #3906 node #115", arc.SHA, "pyelftools", arc.elftools.__version__, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     caller = 0x5a8bd00
     body = target.body(caller)
     assert body[14] == 0xe8 and arc.destination(body, caller, 15) == START
-    print("caller", hex(caller+14), body[14:19].hex(), hex(START))
+    print("caller", hex(caller+14), body[14:19].hex(), hex(START), flush=True)
     subprocess.run(["bash", str(HERE / "build.sh")], check=True)
     src, repeat = map(arc.Build, ("first", "repeat"))
     pc = locate(src)
@@ -119,14 +119,14 @@ def replay():
     elf = arc.ELFFile(arc.BytesIO((arc.OUT / "defaults").read_bytes()))
     size, = [s["st_size"] for s in elf.get_section_by_name(".symtab").iter_symbols()
              if "drop_in_place$LT$tokio..sync..mpsc..chan..Chan" in s.name]
-    print("default rotation and cold threshold", size)
+    print("default rotation and cold threshold", size, flush=True)
     assert size == 88
     record = compare(src, target, pc)
     controls(src, target, pc)
-    print("ThinLTO force-import-all control only")
+    print("ThinLTO force-import-all control only", flush=True)
     alt = arc.Build("imports")
     diagnostics = (arc.OUT / "imports/diagnostics.log").read_text().splitlines()
-    print("import diagnostics", len(diagnostics), "including", sorted(set(diagnostics))[:2])
+    print("import diagnostics", len(diagnostics), "including", sorted(set(diagnostics))[:2], flush=True)
     control = compare(alt, target, locate(alt), imports=True)
     assert control["lsda_equal"] and not record["lsda_equal"]
     controls(alt, target, locate(alt))
@@ -159,7 +159,7 @@ def main():
         assert overlaps == [row]
         assert all(path.read_bytes() == data for path, data in files.items())
         assert all(registry["evidence_sha256"][key] == val for key, val in pins.items())
-    print("verified one rust-core window", len(body), "bytes")
+    print("verified one rust-core window", len(body), "bytes", flush=True)
 
 
 if __name__ == "__main__":
