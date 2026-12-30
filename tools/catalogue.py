@@ -19,6 +19,19 @@ PROGRESS_END = '<!-- END GENERATED PROGRESS -->'
 SCORECARD = 'research/work-items/RE-002-i3929-release-component-lockfile-and-gates-scorecard/scorecard.json'
 
 def progress_totals(components, progress):
+    # The banner divides accepted by len(components) * gates: a
+    # duplicated component row counted its gates twice against a
+    # denominator that also grew, and a gate value of 2 or 'yes'
+    # summed as more than one accepted gate, so the published
+    # progress could exceed what any component actually passed.
+    seen = set()
+    for c in components:
+        if c['id'] in seen:
+            raise ValueError(f"Duplicate component in progress totals: {c['id']}")
+        seen.add(c['id'])
+        if any(type(value) is not bool
+               for value in progress['components'][c['id']]['gates'].values()):
+            raise ValueError(f"Progress gates must be exact booleans: {c['id']}")
     accepted = sum(sum(progress['components'][c['id']]['gates'].values()) for c in components)
     total = len(components) * len(progress['gates'])
     return accepted, total
