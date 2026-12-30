@@ -13,6 +13,24 @@ import struct
 import subprocess
 import sys
 
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
     "HL268_PACKET_DIR",
@@ -264,14 +282,14 @@ def main():
         ok(e["start"] == s and e["end"] == en,
            "%s decimal start/end mismatch" % name)
         ok(e["size"] == en - s, "%s size mismatch" % name)
-        raw = open(os.path.join(PACKET, e["hex"]), "rb").read()
+        raw = _strict_read_and_close(open(os.path.join(PACKET, e["hex"]), "rb"), 'read')
         ok(len(raw) == en - s, "%s hex length mismatch" % name)
         ok(raw == data[s - 0x1000:en - 0x1000], "%s hex bytes mismatch" % name)
         got_strict = strict_lines(os.path.join(PACKET, e["objdump"]))
         ok(got_strict == e["strict_instructions"],
            "%s strict %d != records %d" % (name, got_strict, e["strict_instructions"]))
         regen = objdump_lines(s, en)
-        stored = [l for l in open(os.path.join(PACKET, e["objdump"])).read().splitlines()
+        stored = [l for l in _strict_read_and_close(open(os.path.join(PACKET, e["objdump"])), 'read').splitlines()
                   if l.strip() and "file format" not in l]
         ok(regen == stored, "%s objdump regen mismatch" % name)
         ok(fde_starts.get(s) == en, "%s FDE bounds %s != %s" %
@@ -279,7 +297,7 @@ def main():
         total_bytes += en - s
         total_strict += e["strict_instructions"]
         # one ret, one stack_chk_fail call, jumps inside FDE
-        text = open(os.path.join(PACKET, e["objdump"])).read()
+        text = _strict_read_and_close(open(os.path.join(PACKET, e["objdump"])), 'read')
         rets = len(re.findall(r"\tret\b", text))
         ok(rets == 1, "%s ret count %d != 1" % (name, rets))
         calls = re.findall(r"\tcall\s+([0-9a-f]+)", text)
@@ -352,7 +370,7 @@ def main():
             ok(not (a < q and p < b), "self-overlap %#x..%#x" % (a, b))
 
     # MANIFEST hashes
-    man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
+    man = _strict_read_and_close(open(os.path.join(PACKET, "MANIFEST.sha256")), 'read').splitlines()
     ok(len(man) == 15, "MANIFEST entries %d != 15" % len(man))
     for line in man:
         h, path = line.split("  ", 1)
