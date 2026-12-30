@@ -47,7 +47,7 @@ def sha(data):
 
 
 def read_json(path):
-    return json.loads((ROOT / path).read_text())
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
 class Context:
@@ -83,7 +83,7 @@ class Context:
 
 def text_windows():
     """Start -> (end, component, dependency) of node115 .text windows that compare with no non-relocation difference."""
-    coverage = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())['windows']
+    coverage = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text(encoding="utf-8"))['windows']
     good = {w['id'] for w in coverage if w['target'] == 'node115' and w['relocation_qualified']
             and not w['non_relocation_difference_offsets']}
     index = read_json('research/byte-windows.json')
@@ -159,13 +159,13 @@ def committed():
     path = HERE / 'records.tsv'
     if not path.exists():
         return []
-    return [parse(x) for x in path.read_text().splitlines()[1:]]
+    return [parse(x) for x in path.read_text(encoding="utf-8").splitlines()[1:]]
 
 
 def extracted():
     out = []
     for path in sorted(EXTRACT.glob('*.json')):
-        doc = json.loads(path.read_text())
+        doc = json.loads(path.read_text(encoding="utf-8"))
         for rec in doc['records']:
             for t in rec['tables']:
                 out.append(dict(table=t['table'], consumer=rec['start'], consumer_size=rec['size'],
@@ -222,7 +222,7 @@ def build(kept, ctx):
 
 def pins(files):
     index_path = ROOT / 'research/data-windows.json'
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in ('placed.bin', 'records.tsv'):
@@ -234,9 +234,9 @@ def write(out):
     files = {'placed.bin': out['placed'], 'records.tsv': out['records'].encode(), 'summary.json': out['summary'].encode()}
     for name, data in files.items():
         (HERE / name).write_bytes(data)
-    (ROOT / SHARD).write_text(out['shard'])
+    (ROOT / SHARD).write_text(out['shard'], encoding="utf-8")
     index = pins(files)
-    (ROOT / 'research/data-windows.json').write_text(json.dumps(index, indent=2) + '\n')
+    (ROOT / 'research/data-windows.json').write_text(json.dumps(index, indent=2) + '\n', encoding="utf-8")
 
 
 def do_import(drop_taken=False):
@@ -268,9 +268,9 @@ def check():
     for name, data in files.items():
         if (HERE / name).read_bytes() != data:
             raise SystemExit(f'{name} does not reproduce')
-    if (ROOT / SHARD).read_text() != out['shard']:
+    if (ROOT / SHARD).read_text(encoding="utf-8") != out['shard']:
         raise SystemExit('shard does not reproduce')
-    index = json.loads((ROOT / 'research/data-windows.json').read_text())
+    index = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     if SHARD not in index['shards'] or any(index['evidence_sha256'].get(f'{PACKET}/{n}') != sha(files[n])
                                            for n in ('placed.bin', 'records.tsv')):
         raise SystemExit('pins in research/data-windows.json do not match')
