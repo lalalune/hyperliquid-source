@@ -109,6 +109,8 @@ class MidMarketOrderBuilderTest(unittest.TestCase):
             self.assertEqual((PACKET / name).read_text(encoding="ascii"), text, name)
 
     def test_manifest_matches(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-014-mid-market-order-builder-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'builder_cases.tsv', 'callers.tsv', 'copy_differences.tsv', 'evidence.json', 'factor_loads.tsv', 'functions.tsv', 'mutations.tsv', 'negative_controls.tsv', 'order_record.tsv', 'tick_cases.tsv'])
         import hashlib
         rows = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertTrue(rows)
