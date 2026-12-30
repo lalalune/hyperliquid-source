@@ -101,9 +101,20 @@ def u64_to_double(v):
     return float(v)
 
 
+def _exact_qword(v):
+    # The divide/digit helpers run on a u64 register value:
+    # bool/float spellings divided as 1/1.5 and a negative or
+    # over-wide value counted digits for a number the routine
+    # never holds.
+    if type(v) is not int or not 0 <= v <= (1 << 64) - 1:
+        raise ValueError("value is not an exact qword")
+    return v
+
+
 def div100(v):
     """Literal emulation of the binary's divide-by-100 step."""
     _pinned('MAGIC100', 2951479051793528259)
+    v = _exact_qword(v)
     hi = (((v >> 2) * MAGIC100) & ((1 << 128) - 1)) >> 64
     q = hi >> 2
     rem = v - 20 * ((hi & ~3) + (hi >> 2))
@@ -113,6 +124,7 @@ def div100(v):
 def digit_count(v):
     """Literal emulation of the binary's digit-count dispatch."""
     _pinned('MAGIC10000', 3777893186295716171)
+    v = _exact_qword(v)
     if v <= 9:
         return 1
     if v <= 99:
