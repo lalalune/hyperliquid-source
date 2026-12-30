@@ -75,7 +75,7 @@ def decode(va, body):
     for i in branches:
         check(i.operands[0].type == cs.x86.X86_OP_IMM and i.operands[0].imm in ins,
               "branch outside instruction boundaries")
-    print(f"FDE {va:#x}..{va+len(body):#x} instructions={len(ins)} branches={len(branches)}")
+    print(f"FDE {va:#x}..{va+len(body):#x} instructions={len(ins)} branches={len(branches)}", flush=True)
     return ins
 
 
@@ -87,7 +87,7 @@ def main():
     path = Path("artifacts/node/115/hl-node")
     node = path.read_bytes()
     check(sha(node) == TARGET, "target")
-    print("node115", TARGET, "capstone", cs.__version__)
+    print("node115", TARGET, "capstone", cs.__version__, flush=True)
     frames = {r["start"]: r["end"] for r in fde_extents(node)[1] if r["section"] == ".text"}
     with path.open("rb") as stream:
         elf = ELFFile(stream)
@@ -97,7 +97,7 @@ def main():
         slots = [off for off, info, add in struct.iter_unpack("<QQq", rela.data())
                  if info == 8 and add == CONVERT]
     slot, = slots
-    print(f"unique R_X86_64_RELATIVE {slot:#x} -> {CONVERT:#x}")
+    print(f"unique R_X86_64_RELATIVE {slot:#x} -> {CONVERT:#x}", flush=True)
 
     def target(va):
         return node[va-base:frames[va]-base]
@@ -115,7 +115,7 @@ def main():
         compare(target(va), body)
         check(sha(body) == row["sha256"], "callee")
         names[va] = row["source_symbol"]
-        print(f"exact callee {va:#x} bytes={len(body)} {names[va]}")
+        print(f"exact callee {va:#x} bytes={len(body)} {names[va]}", flush=True)
     check(names[CONVERT] in aliases["candidate_symbols"] and
           aliases["source_body_sha256"] == next(r["source_sha256"] for r in imports
                                                 if r["source_symbol"] == names[CONVERT]), "alias")
@@ -148,24 +148,24 @@ def main():
                       "cleanup")
                 dest = DROP
             struct.pack_into("<i", body, p, dest + add - (va+p))
-            print(f"fresh +{off:#x} {name} census +{p:#x} type={kind} S={dest:#x}")
+            print(f"fresh +{off:#x} {name} census +{p:#x} type={kind} S={dest:#x}", flush=True)
         actual = target(va)
         compare(actual, body)
         ins = decode(va, actual)
         for field in row["relocations"]:
             i = ins[va+field["offset"]-(2 if field["kind"] == 9 else 1)]
-            print(f"{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+            print(f"{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
             corrupt = body.copy()
             corrupt[field["offset"]] ^= 1
             try:
                 compare(actual, corrupt)
             except ValueError:
-                print("rejected corrupt displacement", hex(i.address))
+                print("rejected corrupt displacement", hex(i.address), flush=True)
             else:
                 raise ValueError("accepted wrong edge")
         before = sum(a == b for a, b in zip(actual, prior))
         check(before == row["after"], "baseline")
-        print(f"{va:#x} {before} -> {len(body)}/{len(body)} sha256={sha(body)}")
+        print(f"{va:#x} {before} -> {len(body)}/{len(body)} sha256={sha(body)}", flush=True)
 
 
 if __name__ == "__main__":
