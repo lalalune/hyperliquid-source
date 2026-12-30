@@ -27,6 +27,11 @@ def comparable_export(path):
         rows = []
         seen = set()
         targets = set()
+        # Entries are named relative to the manifest itself: a
+        # manifest reached through a symlink in another directory
+        # authenticated (or failed to find) files beside the link
+        # instead of the files beside the real manifest it lists.
+        base = path.resolve().parent
         for line in lines:
             parts = line.split('  ', 1)
             if len(parts) != 2 or not parts[1] or len(parts[0]) != 64 or any(
@@ -54,8 +59,8 @@ def comparable_export(path):
             if key in seen:
                 raise ValueError('export manifest entry is duplicated: ' + name)
             seen.add(key)
-            target = (path.parent / name).resolve()
-            if not target.is_relative_to(path.parent.resolve()):
+            target = (base / name).resolve()
+            if not target.is_relative_to(base):
                 raise ValueError('export manifest entry escapes its directory: ' + name)
             if target == path.resolve():
                 raise ValueError('export manifest entry lists itself: ' + name)
