@@ -139,6 +139,8 @@ class StorageIdentity(unittest.TestCase):
         self.assertLessEqual(current['masked'], 1)
 
     def test_manifest_and_binary_replay(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-integration/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'baseline/differences.tsv', 'baseline/extended.json', 'baseline/records.json', 'bindings.json', 'bindings.py', 'cells.tsv', 'checkpoint.tsv', 'data.tsv', 'edges.py', 'edges.tsv', 'entry8.json', 'functions.tsv', 'graph.json', 'historical-after.log', 'historical-before.log', 'indirect.tsv', 'liner-after.log', 'liner-before.log', 'linux32b.log', 'mapped.tsv', 'overlaps.json', 'paired-sources.json', 'profiles.tsv', 'rebased.tsv', 'recursive.tsv', 'remaining.tsv', 'review.json', 'review.py', 'sites.tsv', 'slots.tsv', 'src32b.sha256', 'wave32.json', 'wave33.json', 'wave34.json', 'wave38.json', 'wave45.json', 'wave46.json', 'wave48.json'])
         files = set()
         for line in (HERE / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(None, 1)
