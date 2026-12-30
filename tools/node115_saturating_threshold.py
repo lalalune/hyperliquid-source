@@ -101,6 +101,11 @@ def frame(data):
 
 
 def check_call(site, raw):
+    # The rel32 arithmetic alone also matched a negative or
+    # float site crafted to land on START, fabricating a
+    # caller record for an address no call can sit at.
+    if type(site) is not int or not TEXT_START <= site <= TEXT_END - 5:
+        raise ValueError('caller site outside .text')
     if len(raw) != 5 or raw[0] != 0xe8 or site + 5 + struct.unpack_from('<i',raw,1)[0] != START:
         raise ValueError('caller target changed')
     return {'site':site, 'bytes':bytes(raw).hex(), 'opcode':'call rel32', 'target':START}
