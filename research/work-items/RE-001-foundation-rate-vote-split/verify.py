@@ -246,14 +246,14 @@ def replay(source, control, direct, image):
     direct_result = bp.compare(alternative, target, [])
     require(direct_result['raw_difference_offsets'] ==
             [0x51a, 0x51f, 0x527, 0x530, 0x537, 0x53b, 0x540], 'direct-call control')
-    print('Linux x86-64 node #115', TARGET)
-    print('Direct-call control', direct_result['raw_equal_bytes'], '/', END-VA, 'placed bytes')
-    print('Two ordinary branches', len(control_code), 'vs', END-VA, 'bytes, extent mismatch')
+    print('Linux x86-64 node #115', TARGET, flush=True)
+    print('Direct-call control', direct_result['raw_equal_bytes'], '/', END-VA, 'placed bytes', flush=True)
+    print('Two ordinary branches', len(control_code), 'vs', END-VA, 'bytes, extent mismatch', flush=True)
     print('Split', hex(VA), 'raw', result['unplaced']['raw_equal_bytes'], '/', END-VA, 'RELA',
           len(source['relocations']), 'outside fields', result['unplaced']['equal_non_relocation_bytes'],
-          'placed', result['placed']['raw_equal_bytes'], 'CIE 32 FDE 84 LSDA 20 exact')
+          'placed', result['placed']['raw_equal_bytes'], 'CIE 32 FDE 84 LSDA 20 exact', flush=True)
     print('Tree next source', source['tree']['iter_size'], 'vs', 0x37c3b7a-0x37c3960,
-          'bytes, external call binding only')
+          'bytes, external call binding only', flush=True)
     record = dict(start=VA, end=END, source=source, label='Variable-period median_risk_free_rate split',
                   target_sha256=bp.digest(target), placed_sha256=bp.digest(placed),
                   offset=0, frame=frame, unwind=unwind, **result)
@@ -307,7 +307,7 @@ def main():
         a, b, c, d = args.builds
         source = extract(a)
         require(source == extract(b), 'repeat export')
-        print('Two independent ThinLTO exports agree')
+        print('Two independent ThinLTO exports agree', flush=True)
         control = extract(c)
         direct = extract(d)
     else:
@@ -326,7 +326,7 @@ def main():
     if saved != encoded:
         require(args.builds and stable_export(bp.loads_evidence(saved)) == stable_export(result),
                 'retained exports')
-        print('Only symbol fingerprints differ between build and archive')
+        print('Only symbol fingerprints differ between build and archive', flush=True)
     rows = registration(saved, binary)
     if args.rows:
         args.rows.write_text(json.dumps(rows, indent=2)+'\n')
