@@ -130,7 +130,7 @@ def check(first, repeat):
     assert struct.unpack_from('<QQII', data, off) == (0, 61, 1575, 21)
     path = data[0x443ca6:0x443ca6+61]
     assert path.endswith(b'/serde/src/private/de.rs')
-    assert DE.read_text().splitlines()[1574][20:] == 'self.count += 1;'
+    assert DE.read_text(encoding="utf-8").splitlines()[1574][20:] == 'self.count += 1;'
     records, blob = measure(first, data, elf, frames)
     assert (records, blob) == measure(repeat, data, elf, frames)
     sources = {str(p): digest(p.read_bytes()) for p in
