@@ -584,10 +584,23 @@ def end_decision(tag, target, height, mode, interval, c):
 def field_bytes(tag, value, c):
     check_word(tag)
     check_word(value)
-    if any(type(c[key]) is not int for key in
+    if type(c) is not dict or any(type(c.get(key)) is not int for key in
            ('tag_some', 'nil', 'u8_limit', 'u16_limit', 'u32_limit',
             'marker_u8', 'marker_u16', 'marker_u32')):
         raise ValueError('freeze constants must be exact int')
+    # The limits must fit the widths they name and order
+    # the arms: a u8_limit of 512 let value 200 take the
+    # single-byte arm (a marker-range byte emitted alone),
+    # and a u16_limit below u8_limit silently skipped the
+    # u16 arm for a wider u32 encoding. Markers/nil/tag
+    # are single bytes in the pinned writer.
+    if not (0 <= c['tag_some'] <= 255
+            and all(0 <= c[key] <= 255 for key in
+                    ('nil', 'marker_u8', 'marker_u16', 'marker_u32'))
+            and 2 <= c['u8_limit'] <= 256
+            and c['u8_limit'] <= c['u16_limit'] <= 1 << 16
+            and c['u16_limit'] <= c['u32_limit'] <= 1 << 32):
+        raise ValueError('freeze constants do not fit their widths')
     if tag != c['tag_some']:
         return bytes([c['nil']])
     if value < c['u8_limit'] // 2:
