@@ -145,11 +145,11 @@ for s,expected,callers in rows:
     check([dec[k].disp for k in [30,39,48,57,86]]==[3568,3552,3544,3536,3530],"states")
     check(dec[73].operands[1].imm==152 and dec[102].operands[1].imm==1272,"shared")
     check(dec[132].disp==dec[141].disp==3529,"clear")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
