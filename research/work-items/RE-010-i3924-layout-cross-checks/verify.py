@@ -72,6 +72,7 @@ def load(group):
             check(p >= end and body[p:p+4] == bytes(4) and kind in (2, 4, 9), "field")
             check(add == (24 if group == "l1vote" and p == 878 else -4), "addend")
             end = p + 4
+        check(va not in result, "duplicate layout start")
         result[va] = (body, fields)
     lower, upper = (result[x][0] for x in starts[-2:])
     adjusted = bytearray(lower)
@@ -109,6 +110,7 @@ def tables(image):
         check([r["offset"] for r in refs] == list(range(0, 56, 4)), "table fields")
         offsets = [r["addend"]-r["offset"] for r in refs]
         addr = row["start"]
+        check(addr not in result, "duplicate table start")
         result[addr] = table_in(ro, sec["address"], addr, offsets)
     return result
 
