@@ -32,7 +32,7 @@ LABELS = {
 
 
 def read(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def demand_failure(fn, *args):
@@ -302,10 +302,10 @@ def main():
     raw, image, plans, frames = predict(objects)
     report = compare(raw, image, plans, frames, objects)
     if sys.argv[1:] == ['--emit']:
-        (HERE/'bindings.tsv').write_text(report)
+        (HERE/'bindings.tsv').write_text(report, encoding="utf-8")
     else:
         check(sys.argv[1:] == [], 'unknown argument')
-        check(report == (HERE/'bindings.tsv').read_text(), 'binding list')
+        check(report == (HERE/'bindings.tsv').read_text(encoding="utf-8"), 'binding list')
     print('OK', SHA)
 
 
