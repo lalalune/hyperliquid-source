@@ -96,7 +96,7 @@ def main():
               "total": len(rows)}
     if "--sites" in sys.argv:
         counts["sites"] = [[hex(va), kind] for va, kind in rows]
-    print(json.dumps({"main": counts}))
+    print(json.dumps({"main": counts}), flush=True)
 
 
 if __name__ == "__main__":
