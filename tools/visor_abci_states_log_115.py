@@ -395,7 +395,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print('vtable sites=%s interval=%ss' % (result['spawn']['vtable_lea_sites'], result['loop']['interval_seconds']))
+    print('vtable sites=%s interval=%ss' % (result['spawn']['vtable_lea_sites'], result['loop']['interval_seconds']), flush=True)
     return 0
 
 
