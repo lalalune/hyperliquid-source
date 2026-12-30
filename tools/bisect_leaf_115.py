@@ -101,6 +101,14 @@ def bisect_leaf(records, target, byte_span=None):
     64-bit key sought. byte_span overrides the native (end - begin)
     byte difference; it defaults to 16 * len(records).
     """
+    # MASK64 is the qword width every span/key/target read
+    # below masks through: rebound to 0 it collapsed the span
+    # to the empty range and reported index 0 for a present
+    # key, and deleted it crashed raw with NameError instead
+    # of this module's BisectLeafError refusal.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise BisectLeafError("MASK64 is not the qword mask")
     if byte_span is None:
         if type(records) is not list:
             raise BisectLeafError("records is not a list: %r" % (records,))
