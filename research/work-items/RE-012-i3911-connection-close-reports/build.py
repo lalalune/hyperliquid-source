@@ -21,15 +21,15 @@ def specialize(p):
     core = p / "vendor/serde_core-1.0.229/src/ser"
     trait = core / "mod.rs"
     mark = "    fn serialize_tuple(self, len: usize) -> Result<Self::SerializeTuple, Self::Error>;"
-    methods = (HERE / "trait.rs").read_text()
-    text = tools.replace_once(trait.read_text(), mark, mark + "\n" + methods)
-    trait.write_text(text + "\n#[doc(hidden)] pub use self::impls::format_u8;\n")
+    methods = (HERE / "trait.rs").read_text(encoding="utf-8")
+    text = tools.replace_once(trait.read_text(encoding="utf-8"), mark, mark + "\n" + methods)
+    trait.write_text(text + "\n#[doc(hidden)] pub use self::impls::format_u8;\n", encoding="utf-8")
     path = core / "impls.rs"
-    text = tools.replace_once(path.read_text(), "fn format_u8(mut n:", "#[doc(hidden)] pub fn format_u8(mut n:")
+    text = tools.replace_once(path.read_text(encoding="utf-8"), "fn format_u8(mut n:", "#[doc(hidden)] pub fn format_u8(mut n:")
     ipv4 = "impl Serialize for net::Ipv4Addr {"
-    path.write_text(tools.replace_once(text, ipv4, ipv4 + " #[inline]"))
+    path.write_text(tools.replace_once(text, ipv4, ipv4 + " #[inline]"), encoding="utf-8")
     js = p / "vendor/serde_json-1.0.154/src/ser.rs"
-    lines = js.read_text().splitlines(keepends=True)
+    lines = js.read_text(encoding="utf-8").splitlines(keepends=True)
     if lines[61].strip() or lines[309].strip() or "self.serialize_seq(Some(len))" not in lines[307]:
         raise ValueError("unexpected serde_json source")
     lines[61] = 'include!("address.rs");\n'
@@ -39,10 +39,10 @@ def specialize(p):
                           (2079, "#[inline] #[doc(hidden)] pub", "format_escaped_str_contents")):
         marker = "fn " + name + "<W, F>"
         lines[n-1] = tools.replace_once(lines[n-1], marker, attr + " " + marker)
-    js.write_text("".join(lines))
+    js.write_text("".join(lines), encoding="utf-8")
     shutil.copyfile(HERE / "address.rs", js.with_name("address.rs"))
     base = p / "base/src/records.rs"
-    base.write_text(base.read_text() + "\n" + (HERE / "retain.rs").read_text())
+    base.write_text(base.read_text(encoding="utf-8") + "\n" + (HERE / "retain.rs").read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def libs(out, p, prefix):
@@ -55,14 +55,14 @@ def build(p, common, folder, *, tests, ordinary=False, threshold=200):
     src = folder / "src"
     shutil.copytree(p / "node/src", src)
     lib = src / "lib.rs"
-    lib.write_text(lib.read_text() + "\npub mod diag;\n")
+    lib.write_text(lib.read_text(encoding="utf-8") + "\npub mod diag;\n", encoding="utf-8")
     shutil.copyfile(HERE / "connection.rs", src / "diag.rs")
     if tests:
         shutil.copyfile(HERE / "check.rs", folder / "main.rs")
     else:
-        entry = (p / "hl/src/main.rs").read_text()
+        entry = (p / "hl/src/main.rs").read_text(encoding="utf-8")
         text = tools.replace_once(entry, "fn main() {", "fn main() {\n    node::diag::retain();")
-        (folder / "main.rs").write_text(text)
+        (folder / "main.rs").write_text(text, encoding="utf-8")
     args = [*common, "-Cdebuginfo=line-tables-only", "-Cllvm-args=-threads=1"]
     if ordinary:
         flags = ["--cfg", "ordinary"]
