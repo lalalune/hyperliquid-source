@@ -1037,7 +1037,7 @@ def check(name, ok, extra=""):
     # name crashed the report line instead of failing the check.
     if type(name) is not str or type(ok) is not bool:
         raise TypeError("check requires exact str name and bool ok")
-    print(("ok: " if ok else "FAIL: ") + name + ((" " + str(extra)) if extra else ""))
+    print(("ok: " if ok else "FAIL: ") + name + ((" " + str(extra)) if extra else ""), flush=True)
     if not ok:
         failures.append(name)
 
@@ -1894,16 +1894,16 @@ def main():
         check("disjoint from prior claimed ranges",
               overlaps == [], overlaps)
         print("disjointness inputs: %d record files, %d unique "
-              "claimed ranges" % (len(paths), len(claimed)))
+              "claimed ranges" % (len(paths), len(claimed)), flush=True)
         check("MANIFEST entries", _check_manifest(packet) == 18, 18)
         for name in MANIFEST_NAMES:
             check("MANIFEST hash " + name, True)
     except ValueError as exc:
         check("identity reader", False, str(exc))
     if failures:
-        print("FAILED: %d checks" % len(failures))
+        print("FAILED: %d checks" % len(failures), flush=True)
         sys.exit(1)
-    print("all checks passed")
+    print("all checks passed", flush=True)
 
 
 if __name__ == "__main__":
