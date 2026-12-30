@@ -198,9 +198,43 @@ def bind(data, fdes):
 def render(result):
     # The evidence packet is the exact dict bind returns: a
     # list/str/int/bool/None or dict-subclass result otherwise
-    # rendered as a packet no bind ever produced.
+    # rendered as a packet no bind ever produced. Checking
+    # only the outer dict let json.dumps silently coerce an
+    # int key to text, a tuple to a list and str/int
+    # subclasses to their face values, emit a lone surrogate
+    # as an invalid JSON escape, and crash raw with
+    # TypeError on bytes instead of refusing.
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    def check(value, active=()):
+        if type(value) is str:
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError(
+                    'render requires UTF-8 text') from None
+            return
+        if type(value) in (int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(key)
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
