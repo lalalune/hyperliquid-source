@@ -30,8 +30,8 @@ def main():
         data = blob[r['offset']:r['offset'] + r['size']]
         build.require(build.literal(r['literal_in'], data), 'the source has the text as an ordinary literal')
         build.require(not build.literal(r['literal_in'], data[:-1]) and not build.literal(r['literal_in'], data[1:]), 'control: a shorter text is no literal of the source')
-        print(f"{r['address']:#x} {r['size']} bytes equal, {data.decode()!r}, read by {r['reached_by']['function']:#x}, literal in {r['literal_in']}")
-    print('changed data records refused', last.data_controls(doc, blob, node, rel))
+        print(f"{r['address']:#x} {r['size']} bytes equal, {data.decode()!r}, read by {r['reached_by']['function']:#x}, literal in {r['literal_in']}", flush=True)
+    print('changed data records refused', last.data_controls(doc, blob, node, rel), flush=True)
     return counts
 
 
