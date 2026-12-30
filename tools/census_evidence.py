@@ -1,4 +1,26 @@
 """Identify packet records that describe only disassembly of the target ELF."""
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 # Both exports have an instruction listing and a digest of the target. Exact
 # field sets keep entries with additional source or build evidence in the scan.
@@ -245,7 +267,7 @@ def own_placements(root, registry, prefix):
     result = set()
     checked = {}
     for w in _windows(root, registry):
-        if not w.get('prior_candidate') or not w['id'].startswith(prefix):
+        if not w.get('prior_candidate') or not _startswith_strict(w['id'], prefix):
             continue
         if evidence_sha256 is None:
             raise ValueError('invalid census registry: evidence_sha256 is missing')
@@ -275,7 +297,7 @@ def _own_measurements(root, registry, prefix):
     from json import loads
     from pathlib import Path
 
-    own = {w['id']: w for w in _windows(root, registry) if w['id'].startswith(prefix)}
+    own = {w['id']: w for w in _windows(root, registry) if _startswith_strict(w['id'], prefix)}
     result = set()
     waves = Path(root) / 'research/work-items'
     for file in sorted([*waves.glob('*relocations-wave*/comparison.json'), *waves.glob('*relocations-wave*/previous.json')]):
@@ -314,7 +336,7 @@ def owned_repeat_extents(root, registry, prefix):
         before = reach > start
         reach = max(reach, end)
         after = i + 1 < len(code) and code[i + 1][0] < end
-        if wid.startswith(prefix) and not before and not after:
+        if _startswith_strict(wid, prefix) and not before and not after:
             result[(start, end)] = digest
     return result
 
