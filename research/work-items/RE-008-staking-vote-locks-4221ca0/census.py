@@ -42,15 +42,15 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 def source():
-    s = (OLD / "probe.rs").read_text()
+    s = (OLD / "probe.rs").read_text(encoding="utf-8")
     check(sha(s.encode()) == "62d28e845c0730643d3e01b7bcf4d922648ab4fa2df3ee771ab1b77cd605c8ca", "base")
     s = s[:s.index("    impl Delegations {")] + s[s.index("    impl Staking {"):]
     s = s.replace("    use std::hint::black_box;", "")
-    s = s.replace("pub mod l1_map {", "pub mod l1_map {\n" + (HERE / "rows.rs").read_text())
-    s = s.replace("pub struct Delegations([u64; 8]);", (HERE / "layout.rs").read_text())
+    s = s.replace("pub mod l1_map {", "pub mod l1_map {\n" + (HERE / "rows.rs").read_text(encoding="utf-8"))
+    s = s.replace("pub struct Delegations([u64; 8]);", (HERE / "layout.rs").read_text(encoding="utf-8"))
     s = s.replace("self.delegations.extend(*user, &{ proposal.end });",
                   "crate::staking::extend(&mut self.delegations, *user, proposal.end);")
-    return s + (HERE / "locks.rs").read_text()
+    return s + (HERE / "locks.rs").read_text(encoding="utf-8")
 
 
 def test(s):
@@ -61,9 +61,9 @@ def test(s):
         Moment { date: Date(NonZeroI32::new(day).unwrap()), time: Time { secs, frac } }
     }
 """)
-    s = s[:s.index("    unsafe extern \"Rust\"")] + "}\n" + (HERE / "locks.rs").read_text()
+    s = s[:s.index("    unsafe extern \"Rust\"")] + "}\n" + (HERE / "locks.rs").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(dir="work") as tmp:
-        (Path(tmp) / "test.rs").write_text(s + (HERE / "check.rs").read_text())
+        (Path(tmp) / "test.rs").write_text(s + (HERE / "check.rs").read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--edition=2024", "-O", "-Coverflow-checks=yes",
                         "--test", "test.rs", "-o", "bounds"], cwd=tmp, check=True)
         out = subprocess.check_output(["./bounds"], cwd=tmp, text=True)
@@ -74,7 +74,7 @@ def build(s):
     funcs = {}
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         root = Path(tmp)
-        (root / "probe.rs").write_text(s)
+        (root / "probe.rs").write_text(s, encoding="utf-8")
         subprocess.run(FLAGS, cwd=root, check=True)
         for path in root.glob("lib.p.*.rcgu.o"):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
