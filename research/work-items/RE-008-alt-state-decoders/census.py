@@ -267,7 +267,7 @@ def attribution(symbol, plan, text):
 
 def occupied():
     reg = byte_progress.load_registry(ROOT)
-    own = json.loads((HERE / 'plan.json').read_text())['prefix']
+    own = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))['prefix']
     iv = sorted((w['start'], w['end']) for w in reg['windows'] if not w['id'].startswith(own))
     starts = [a for a, _ in iv]
 
@@ -279,7 +279,7 @@ def occupied():
 
 def write(objdir):
     t = Target()
-    plan = json.loads((HERE / 'plan.json').read_text())
+    plan = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
     crate = plan['crate']
     hit = occupied()
     pool, windows, where, rejected = bytearray(), [], {}, collections.Counter()
@@ -320,7 +320,7 @@ def write(objdir):
     doc = {'target_sha256': SHA, 'crate': crate, 'windows_total': len(windows), 'bytes_total': total,
            'raw_equal_bytes': sum(w['raw_equal_bytes'] for w in windows), 'unique_bodies': len(where),
            'not_selected': dict(rejected), 'windows': windows}
-    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
     for key in sorted({(w['component'], w['dependency'] or '') for w in windows}):
         ws = [w for w in windows if (w['component'], w['dependency'] or '') == key]
         print(key, len(ws), sum(w['end'] - w['start'] for w in ws))
@@ -329,10 +329,10 @@ def write(objdir):
 
 def register():
     """Add the saved windows to the sharded registry (idempotent for this packet's prefix)."""
-    plan, doc = json.loads((HERE / 'plan.json').read_text()), json.loads((HERE / 'census.json').read_text())
+    plan, doc = json.loads((HERE / 'plan.json').read_text(encoding="utf-8")), json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     rel = HERE.relative_to(ROOT).as_posix()
     index_path = ROOT / 'research/byte-windows.json'
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     def dump(path, value):
         path.write_text(json.dumps(value, separators=(',', ':')) + '\n', encoding='utf-8')
     add = collections.defaultdict(list)
@@ -352,7 +352,7 @@ def register():
                    relocations={'path': rel + '/census.json', 'pointer': ['windows', i, 'relocations']})
         add[shard].append(row)
     for s in index['shards']:
-        data = json.loads((ROOT / s).read_text())
+        data = json.loads((ROOT / s).read_text(encoding="utf-8"))
         kept = [w for w in data['windows'] if not w['id'].startswith(plan['prefix'])]
         if len(kept) != len(data['windows']) or s in add:
             data['windows'] = kept + add.get(s, [])
@@ -365,7 +365,7 @@ def register():
 
 def verify(objdir=None):
     t = Target()
-    doc = json.loads((HERE / 'census.json').read_text())
+    doc = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     pool = (HERE / 'bodies.bin').read_bytes()
     last = 0
     for w in doc['windows']:
