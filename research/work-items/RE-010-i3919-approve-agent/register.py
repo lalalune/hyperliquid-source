@@ -15,7 +15,7 @@ PACKET = "research/work-items/" + HERE.name
 
 def rows():
     out = []
-    for n, rec in enumerate(json.loads((HERE / "records.json").read_text())["records"]):
+    for n, rec in enumerate(json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]):
         out.append(dict(
             id="node115-i3919-approve-agent-%x" % rec["start"], target="node115", component="exchange",
             label="Exchange approve_agent, %s state copy: account, expiry and pending checks, then primary approval, named erase "
@@ -40,13 +40,13 @@ def main():
             for row in rows():
                 if other["start"] < row["end"] and row["start"] < other["end"]:
                     raise ValueError("overlap with " + other["id"])
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=rows()), separators=(",", ":")) + "\n")
-    doc = json.loads(index.read_text())
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=rows()), separators=(",", ":")) + "\n", encoding="utf-8")
+    doc = json.loads(index.read_text(encoding="utf-8"))
     if SHARD not in doc["shards"]:
         doc["shards"].append(SHARD)
     for name in ("bodies.bin", "records.json"):
         doc["evidence_sha256"][PACKET + "/" + name] = digest((HERE / name).read_bytes())
-    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n")
+    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
