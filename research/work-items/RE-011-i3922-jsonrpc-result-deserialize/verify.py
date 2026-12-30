@@ -39,6 +39,15 @@ FIELD_CMPS = [(0x16FEB15, b"code"), (0x16FEB21, b"data")]
 CHAIN = []
 
 
+def _strict_object_pairs_211_2004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def va_bytes(data, secs, va, n):
     for s in secs:
         if s["address"] and s["address"] <= va < s["address"] + s["size"]:
@@ -54,7 +63,7 @@ def check(cond, msg):
 
 
 def load_records():
-    return json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+    return json.loads((PACKET / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_211_2004)
 
 
 def self_test():
