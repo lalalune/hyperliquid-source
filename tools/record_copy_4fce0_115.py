@@ -95,9 +95,16 @@ def clone_string(text, tracker):
     # __contains__/__getitem__ could spell a tracked string or
     # swallow the clone's fresh allocation entry.
     strings = _strings(tracker)
+    # A freed id is still spoken for: minting it again aliases
+    # the clone to the allocation the tracker recorded as
+    # freed, so a later free of the old id reads as freeing
+    # the live clone (and vice versa).
+    freed = tracker.get("freed")
+    if type(freed) is not set:
+        freed = set()
     suffix = len(strings)
     new_id = f"alloc{suffix}"
-    while new_id in strings:
+    while new_id in strings or new_id in freed:
         suffix += 1
         new_id = f"alloc{suffix}"
     strings[new_id] = text.partition("\0")[0]
