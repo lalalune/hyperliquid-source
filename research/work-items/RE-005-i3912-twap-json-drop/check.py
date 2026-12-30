@@ -124,9 +124,9 @@ if __name__ == '__main__':
         doc, data = collect(image, args.objects)
         rows = check(image, doc, data)
         if args.write:
-            meta.write_text(json.dumps(doc, indent=2) + '\n')
+            meta.write_text(json.dumps(doc, indent=2) + '\n', encoding="utf-8")
             bodies.write_bytes(data)
-        require(doc == json.loads(meta.read_text()) and data == bodies.read_bytes(), 'rebuild')
+        require(doc == json.loads(meta.read_text(encoding="utf-8")) and data == bodies.read_bytes(), 'rebuild')
         print('object replay equal')
     else:
-        rows = check(image, json.loads(meta.read_text()), bodies.read_bytes())
+        rows = check(image, json.loads(meta.read_text(encoding="utf-8")), bodies.read_bytes())
