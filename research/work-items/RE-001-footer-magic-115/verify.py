@@ -43,7 +43,7 @@ ROUTINES = (0x6168620, 0x6168780)
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -88,7 +88,7 @@ for name, _, _, minimum in EXCERPTS:
         checked += 1
     if checked < minimum:
         fail(f"too few lines checked in {name}: {checked}")
-    print(f"lines checked in {name}: {checked}")
+    print(f"lines checked in {name}: {checked}", flush=True)
 
 # 5. Constant blocks.
 records = json.loads((HERE / "records.json").read_text())
@@ -204,4 +204,4 @@ assert model.decode_gate(model.BLOCK_CURRENT, model.BLOCK_CURRENT) == (
 assert model.decode_gate(0xDEADBEEFCAFEF00D, model.BLOCK_CURRENT) == (
     False, None, None, "error")
 
-print("ALL CHECKS PASSED")
+print("ALL CHECKS PASSED", flush=True)
