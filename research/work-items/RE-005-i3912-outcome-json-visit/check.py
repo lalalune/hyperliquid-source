@@ -129,7 +129,7 @@ def cursor_check(addr, row):
     # The Wave20 link uses earlier, disjoint functions to select these two
     # panic location records. Check the Rust compiler records again here.
     p = PACKETS / 'RE-002-node115-wave20-mono-link'
-    report = json.loads((p / 'linked-comparison.json').read_text())
+    report = json.loads((p / 'linked-comparison.json').read_text(encoding="utf-8"))
     rec, = [r for r in report['records'] if r['id'] == f'node115-w20-sysroot-mono-{addr:x}']
     assert report['target_sha256'] == R.SHA and rec['mode'] == 'witness'
     assert rec['source_sha256'] == row['sha256'] and len(set(rec['witnesses'])) >= 2
@@ -244,10 +244,10 @@ if __name__ == '__main__':
     ap.add_argument('--write', action='store_true')
     args = ap.parse_args()
     path = P / 'drop.json'
-    doc = collect(args.build) if args.build else json.loads(path.read_text())
+    doc = collect(args.build) if args.build else json.loads(path.read_text(encoding="utf-8"))
     linked = check(doc)
     if args.write:
         assert args.build
-        path.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+        path.write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
         (P / 'placed.bin').write_bytes(linked)
-    assert json.loads(path.read_text()) == doc and (P / 'placed.bin').read_bytes() == linked
+    assert json.loads(path.read_text(encoding="utf-8")) == doc and (P / 'placed.bin').read_bytes() == linked
