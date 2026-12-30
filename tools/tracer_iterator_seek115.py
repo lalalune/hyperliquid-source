@@ -272,8 +272,9 @@ def set_payload_map(payload_map, payload_type):
     (7), discarding every return value.  Returns
     (new_payload_map, changed).
     """
-    new = (payload_map & 0xFFFFFFFFFFFFFFFF) | (1 << (payload_type & 63))
-    return new & 0xFFFFFFFFFFFFFFFF, new != payload_map
+    masked = payload_map & 0xFFFFFFFFFFFFFFFF
+    new = masked | (1 << (payload_type & 63))
+    return new & 0xFFFFFFFFFFFFFFFF, new != masked
 
 
 def encode_varint32(value):
