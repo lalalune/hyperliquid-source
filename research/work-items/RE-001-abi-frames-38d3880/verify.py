@@ -327,15 +327,15 @@ def main():
     if args.write:
         out.write_text(payload)
     require(out.read_text() == payload, 'replay')
-    print('node115', abi.TARGET_SHA, 'two links', doc['text_sha256'])
-    print('stand-in', doc['control']['offsets'], 'node and rebuild', doc['cache'][0]['offsets'])
+    print('node115', abi.TARGET_SHA, 'two links', doc['text_sha256'], flush=True)
+    print('stand-in', doc['control']['offsets'], 'node and rebuild', doc['cache'][0]['offsets'], flush=True)
     print('helper screens', Counter('extent' if 'differences' not in h else
                                      'different' if h['differences'] else 'outside equal'
-                                     for h in doc['helpers'].values()))
-    print(doc['controls'])
+                                     for h in doc['helpers'].values()), flush=True)
+    print(doc['controls'], flush=True)
     for r in doc['records']:
         print(hex(r['start']), hex(r['linked']), len(r['body'])//2, r['raw'], len(r['operands']),
-              len(r['target_frame'].get('sites', [])))
+              len(r['target_frame'].get('sites', [])), flush=True)
 
 
 if __name__ == '__main__':
