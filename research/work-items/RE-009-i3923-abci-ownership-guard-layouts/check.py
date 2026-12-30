@@ -160,11 +160,11 @@ def main():
         controls=controls,nonshifted_fields=['bridge2 +0xba0','c_staking +0xd88'],
         instruction_rows=len(evidence),instruction_sha256=hashlib.sha256(raw.encode()).hexdigest())
     if '--record' in sys.argv:
-        (HERE/'instructions.tsv').write_text(raw)
-        (HERE/'observations.json').write_text(json.dumps(report,indent=2)+'\n')
+        (HERE/'instructions.tsv').write_text(raw, encoding="utf-8")
+        (HERE/'observations.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
     else:
-        require(raw==(HERE/'instructions.tsv').read_text(),'recorded instructions')
-        require(report==json.loads((HERE/'observations.json').read_text()),'recorded observations')
+        require(raw==(HERE/'instructions.tsv').read_text(encoding="utf-8"),'recorded instructions')
+        require(report==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'recorded observations')
     print(json.dumps(dict(status='PASS',fields=12,delta='0x1b20',controls=controls,instruction_rows=len(evidence))))
 
 if __name__=='__main__': main()
