@@ -16,6 +16,28 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -446,7 +468,7 @@ def name_from_arm(image, arm, lea_offset, length_stack_offset):
 def constant(image, va, prefix, fmt):
     size = struct.calcsize(fmt)
     raw = image.read(va, len(prefix) + size, True)
-    if not raw.startswith(prefix):
+    if not _startswith_strict(raw, prefix):
         raise ValueError('constant instruction changed')
     return struct.unpack_from(fmt, raw, len(prefix))[0]
 
