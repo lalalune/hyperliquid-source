@@ -94,9 +94,9 @@ def verify(im,directory):
                          target_body_sha256=digest(linked),comparison=metrics,
                          relocations=masks,bindings=bindings,controls=changes))
         raw.extend(data)
-    print('Rejected ten site changes, ten instruction changes and two redirects.')
-    print('Excluded reserve body 1434 versus 1430. Handler and cadence not counted.')
-    print(summarize([r['comparison'] for r in rows]))
+    print('Rejected ten site changes, ten instruction changes and two redirects.', flush=True)
+    print('Excluded reserve body 1434 versus 1430. Handler and cadence not counted.', flush=True)
+    print(summarize([r['comparison'] for r in rows]), flush=True)
     return dict(target_sha256=SHA256,context=evidence,records=rows,negative=negative),raw
 
 
