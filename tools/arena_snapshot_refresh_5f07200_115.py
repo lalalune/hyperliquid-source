@@ -70,6 +70,17 @@ def snapshot_refresh(obj):
     # Exact bytearray only: a subclass can lie about __len__, pass
     # the size gate with a shorter real buffer, and take the first
     # copies before struct.error leaves a half-refreshed snapshot.
+    # COPIES/OBJECT_MIN_SIZE spell the window itself: a
+    # rebound table (empty, shortened, or retargeted)
+    # silently refreshed nothing or the wrong offsets
+    # while returning success, and a shrunk minimum let
+    # a short object reach the copies. Refuse anything
+    # but the pinned window before any copy lands.
+    if globals().get("COPIES") != ((0x930, 0x958), (0x940, 0x960),
+                                   (0x918, 0x968)) or \
+            type(globals().get("OBJECT_MIN_SIZE")) is not int or \
+            globals().get("OBJECT_MIN_SIZE") != 0x970:
+        raise ValueError("snapshot window constants are not pinned")
     if type(obj) is not bytearray or len(obj) < OBJECT_MIN_SIZE:
         raise ValueError(
             "object must be a bytearray of at least %#x bytes"
