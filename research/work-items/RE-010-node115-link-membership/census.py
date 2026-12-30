@@ -88,11 +88,11 @@ def extract(data, name, control):
 def build(deps, control=False):
     lib, = deps.glob("libtikv_jemallocator-*.rlib")
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as folder:
-        src = (HERE / "stake.rs").read_text()
+        src = (HERE / "stake.rs").read_text(encoding="utf-8")
         if control:
             require(src.count("#[inline]") == 1, "control inline")
             src = src.replace("#[inline]", "")
-        Path(folder, "stake.rs").write_text(src)
+        Path(folder, "stake.rs").write_text(src, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", *FLAGS, "--extern", f"tikv_jemallocator={lib}",
                         f"-Ldependency={deps}", "stake.rs"], cwd=folder, check=True)
         objects = [p.read_bytes() for p in Path(folder).glob("stake.stake.*.rcgu.o")]
@@ -243,7 +243,7 @@ def main(write):
     bodies, census = HERE / "bodies.bin", HERE / "census.json"
     if write:
         bodies.write_bytes(raw)
-        census.write_text(json.dumps(doc, indent=2)+"\n")
+        census.write_text(json.dumps(doc, indent=2)+"\n", encoding="utf-8")
     require(bodies.read_bytes() == raw, "compiler bodies")
     require(replay_shape(json.loads(census.read_bytes())) == replay_shape(json.loads(json.dumps(doc))), "archive")
 
