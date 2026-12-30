@@ -139,7 +139,7 @@ def analyze(data, first, second):
         rows[a] = dict(start=a, end=a+n, symbol=name, target_hex=raw.hex(), source_hex=code.hex(),
                        source_body_sha256=sha(code), target_body_sha256=sha(raw), links=links,
                        cfa=f["cfa"].hex(), cie=f["cie"].hex(), comparison=metrics, relocations=masks)
-        print(hex(a), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "stable")
+        print(hex(a), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "stable", flush=True)
     require(rows[SHIM]["links"][0]["symbol"] == rows[CLOSURE]["links"][0]["symbol"], "same helper")
     route = dispatch(t, first, second, rows[INIT]["links"][1]["symbol"])
     row = rows.pop(SHIM)
@@ -169,11 +169,11 @@ if __name__ == "__main__":
     first, second = map(Path, sys.argv[1:3])
     data = object_bytes(first)
     require(not first.samefile(second) and data == object_bytes(second), "two separate builds")
-    print("node115", SHA, "identical object", sha(data))
+    print("node115", SHA, "identical object", sha(data), flush=True)
     body, doc = analyze(data, first, second)
     for name, payload in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         path = HERE/name
         if sys.argv[3:] == ["--write"]:
             path.write_bytes(payload)
         require(path.read_bytes() == payload, name)
-        print(sha(payload), name)
+        print(sha(payload), name, flush=True)
