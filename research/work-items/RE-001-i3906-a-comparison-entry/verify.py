@@ -82,7 +82,7 @@ def verify_node(node, body, row):
 def build():
     version = subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip()
     check(version == "rustc 1.95.0 (59807616e 2026-04-14)", "compiler")
-    print(version)
+    print(version, flush=True)
     work = ROOT / "work" / "foundation-a"
     work.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as tmp:
@@ -149,8 +149,8 @@ def main():
             (HERE / name).write_bytes(data)
         else:
             check(data == (HERE / name).read_bytes(), "changed " + name)
-    print(f"#115 {shared.SHA} {START:#x}..{END:#x} 297 B, {row['comparison']['raw_equal_bytes']} raw equal")
-    print("269/269 outside seven references, CFI and four comparison folds checked. No helper credit.")
+    print(f"#115 {shared.SHA} {START:#x}..{END:#x} 297 B, {row['comparison']['raw_equal_bytes']} raw equal", flush=True)
+    print("269/269 outside seven references, CFI and four comparison folds checked. No helper credit.", flush=True)
 
 
 if __name__ == "__main__":
