@@ -727,9 +727,9 @@ def main(argv=None):
     args=parser.parse_args(argv)
     image=Image(TARGET.read_bytes())
     summary=collect(image,args.out)
-    print(json.dumps(summary,sort_keys=True))
+    print(json.dumps(summary,sort_keys=True), flush=True)
     if args.compare_94:
-        print(json.dumps(compare_old(image,args.compare_94.read_bytes()),sort_keys=True))
+        print(json.dumps(compare_old(image,args.compare_94.read_bytes()),sort_keys=True), flush=True)
     return 0
 
 
@@ -737,5 +737,5 @@ if __name__=='__main__':
     try:
         raise SystemExit(main())
     except (OSError,ValueError,struct.error,UnicodeError) as error:
-        print('node115_evm_prune_policy: '+str(error),file=sys.stderr)
+        print('node115_evm_prune_policy: '+str(error),file=sys.stderr, flush=True)
         raise SystemExit(1)
