@@ -70,15 +70,15 @@ def compile_probe(inline=True):
         out = Path(tmp)
         shutil.copytree(TOKIO, out / "tokio")
         source = out / "tokio/src/sync/task/atomic_waker.rs"
-        text = source.read_text()
+        text = source.read_text(encoding="utf-8")
         if inline:
             for name in ("wake", "take_waker"):
                 item = f"    pub(crate) fn {name}("
                 require(text.count(item) == 1, "inline site")
                 text = text.replace(item, "    #[inline(always)]\n" + item)
-            source.write_text(text)
-        allocator = SHIM.read_text().replace("JemShim", "Jemalloc")
-        (out / "tikv_jemallocator.rs").write_text(allocator)
+            source.write_text(text, encoding="utf-8")
+        allocator = SHIM.read_text(encoding="utf-8").replace("JemShim", "Jemalloc")
+        (out / "tikv_jemallocator.rs").write_text(allocator, encoding="utf-8")
 
         def rust(*args):
             subprocess.run(["rustc", "+1.95.0", "--target=x86_64-unknown-linux-gnu", "-O",
@@ -260,7 +260,7 @@ def main():
         require((HERE / filename).read_bytes() == data, filename)
     registry = register(placed)
     if args.capture:
-        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n")
+        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n", encoding="utf-8")
     else:
         require(json.loads(Path(SHARD).read_bytes()) == registry, "registry")
     print(SHA256)
