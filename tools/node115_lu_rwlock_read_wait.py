@@ -956,7 +956,7 @@ def run(cmd):
     if not cmd or any(type(part) is not str or not part for part in cmd):
         raise ValueError("run requires exact non-empty str command parts")
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+        return subprocess.run(cmd, capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL).stdout
     except (subprocess.CalledProcessError, FileNotFoundError) as exc:
         fail(f"command failed: {' '.join(cmd)} ({exc})")
 
