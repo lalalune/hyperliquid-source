@@ -193,7 +193,7 @@ def verify(rustc,output):
     captured={SHA256,'3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f','89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31'}
     if rustc.is_relative_to(ROOT/'artifacts') or hashlib.sha256(rustc.read_bytes()).hexdigest() in captured:
         raise ValueError('Captured artifact cannot be a compiler')
-    version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True).stdout
+    version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True, encoding="utf-8").stdout
     require(version.startswith('rustc 1.94.1 '),'Pinned Rust1.94.1 required')
     output.mkdir(parents=True,exist_ok=False)
     data=(ROOT/BINARY).read_bytes();native=NativeStep(data);record=native_record(data)
