@@ -211,19 +211,19 @@ def main():
                 "value\tliteral\n")
         for r in rows:
             f.write("\t".join(str(c) for c in r) + "\n")
-    print(f"blocks: {len(blocks)}")
+    print(f"blocks: {len(blocks)}", flush=True)
     for b in blocks:
         enum_name, opt_type = ENUMS[b["registry"]]
         print(f"builder 0x{b['builder']:x} registry 0x{b['registry']:x} "
               f"({enum_name}, type {opt_type}) "
               f"{'map' if b['is_map'] else 'unordered_map'} "
-              f"count={b['count']} pairs={len(b['pairs'])}")
+              f"count={b['count']} pairs={len(b['pairs'])}", flush=True)
         for name, tag, lit, dest in b["pairs"]:
-            print(f"  value={tag} name={name!r} lit=0x{lit:x}")
-    print(f"total pairs: {len(rows)}")
-    print(f"atexit registrations: {len(atexit)}")
+            print(f"  value={tag} name={name!r} lit=0x{lit:x}", flush=True)
+    print(f"total pairs: {len(rows)}", flush=True)
+    print(f"atexit registrations: {len(atexit)}", flush=True)
     for dtor, obj, dso in atexit:
-        print(f"  dtor={dtor} obj={obj} dso={dso}")
+        print(f"  dtor={dtor} obj={obj} dso={dso}", flush=True)
     return 0
 
 
