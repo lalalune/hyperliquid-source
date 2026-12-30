@@ -129,9 +129,9 @@ def verify(image, deps):
                    target_body_sha256=digest(target), comparison=metrics, relocations=masks, bindings=bindings)
         (records if name.startswith("_ZN6anyhow") else checks).append(row)
         code.extend(source)
-    print("Verified timestamp caller, message, constructor, cleanup, six dispatch methods and String TypeId")
+    print("Verified timestamp caller, message, constructor, cleanup, six dispatch methods and String TypeId", flush=True)
     print(len(records), "anyhow bodies,", sum(r["end"]-r["start"] for r in records), "bytes,",
-          sum(r["comparison"]["raw_equal_bytes"] for r in records), "raw equal")
+          sum(r["comparison"]["raw_equal_bytes"] for r in records), "raw equal", flush=True)
     return dict(target_sha256=SHA256, records=records, supporting=checks), code
 
 
@@ -153,7 +153,7 @@ def controls(image, deps):
             require(str(exc) == failure, "unexpected control failure: " + str(exc))
         else:
             raise ValueError("accepted changed " + failure)
-    print("Rejected altered opcodes, dispatch, allocator, String TypeId and boxed layout.")
+    print("Rejected altered opcodes, dispatch, allocator, String TypeId and boxed layout.", flush=True)
 
 
 if __name__ == "__main__":
