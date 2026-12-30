@@ -334,7 +334,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print('blake3 update refs', result['hash_fn']['blake3']['update'].split('(')[1].split()[0],
-          'slots', result['build_fn']['slots'].split()[0])
+          'slots', result['build_fn']['slots'].split()[0], flush=True)
     return 0
 
 
