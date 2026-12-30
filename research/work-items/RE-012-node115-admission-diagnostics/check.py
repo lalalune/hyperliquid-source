@@ -401,11 +401,11 @@ def check(directory):
 
 def expected(pruned):
     """The registry packet supersedes only the 682-byte prune comparison."""
-    report = json.loads((HERE / 'records.json').read_text())
-    raw = (HERE / 'rebuilt.hex').read_text().splitlines(keepends=True)
+    report = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
+    raw = (HERE / 'rebuilt.hex').read_text(encoding="utf-8").splitlines(keepends=True)
     if pruned:
         directory = HERE.parent / 'RE-012-node115-ip-prune'
-        current = json.loads((directory / 'records.json').read_text())['records'][0]
+        current = json.loads((directory / 'records.json').read_text(encoding="utf-8"))['records'][0]
         rows = report['records'] + report['outlined']
         i, = (i for i, r in enumerate(rows) if r.get('start') == 0x476c260)
         previous = rows[i]
@@ -417,7 +417,7 @@ def expected(pruned):
             previous[key] = current[key]
         for later in rows[i+1:]:
             later['source_offset'] += delta
-        raw[i] = (directory / 'rebuilt.hex').read_text().splitlines(keepends=True)[0]
+        raw[i] = (directory / 'rebuilt.hex').read_text(encoding="utf-8").splitlines(keepends=True)[0]
         report['summary'] = summarize([r['comparison'] for r in report['records'] if r['comparison']])
     return json.dumps(report, indent=2) + '\n', ''.join(raw)
 
@@ -432,8 +432,8 @@ if __name__ == '__main__':
     contents = json.dumps(result, indent=2) + '\n'
     if args.write:
         require(not pruned, 'retain the original comparison, regenerate the registry packet separately')
-        (HERE / 'records.json').write_text(contents)
-        (HERE / 'rebuilt.hex').write_text(data)
+        (HERE / 'records.json').write_text(contents, encoding="utf-8")
+        (HERE / 'rebuilt.hex').write_text(data, encoding="utf-8")
     else:
         require((contents, data) == expected(pruned), 'diagnostic comparison differs')
     print(SHA256, result['summary'], result['controls'])
