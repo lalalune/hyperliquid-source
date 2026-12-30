@@ -419,7 +419,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print(f"pins={result['pins']} calls={len(result['calls'])} "
-          f"value_keys={sorted(result['keys']['value_decoder_key_index'])} long_names={result['keys']['long_key_names']}")
+          f"value_keys={sorted(result['keys']['value_decoder_key_index'])} long_names={result['keys']['long_key_names']}", flush=True)
     return 0
 
 
