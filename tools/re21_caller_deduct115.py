@@ -300,6 +300,10 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xca, 0xcb, 0xcf):
+        if op == 0xca:
+            form["imm"] = code[p] | (code[p + 1] << 8)
+            p += 2
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -809,6 +813,14 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0xca, 0xcb, 0xcf):  # retf/iret: pop return address (and cs/flags)
+            target = self.pop()
+            self.pop()  # cs selector, no segment state in this model
+            if op == 0xcf:
+                self.pop()  # rflags image
+            elif op == 0xca:
+                self.regs[4] = (self.regs[4] + f["imm"]) & M64
+            return target
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
