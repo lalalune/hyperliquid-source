@@ -10,9 +10,9 @@ REL = PACKET.relative_to(ROOT.resolve()).as_posix()
 
 
 def main():
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     registry_path = ROOT / "research" / "byte-windows.json"
-    registry_text = registry_path.read_text()
+    registry_text = registry_path.read_text(encoding="utf-8")
     registry = json.loads(registry_text)
     indent = 2 if "\n  \"" in registry_text else None
     for name in ("records.json", "bodies.bin"):
@@ -44,15 +44,15 @@ def main():
     registry["windows"] = windows
     encoded = (json.dumps(registry, indent=2) if indent is not None
                else json.dumps(registry, separators=(",", ":")))
-    registry_path.write_text(encoded + "\n")
+    registry_path.write_text(encoded + "\n", encoding="utf-8")
 
     components_path = ROOT / "research" / "components.json"
-    components = json.loads(components_path.read_text())
+    components = json.loads(components_path.read_text(encoding="utf-8"))
     rows = components["components"] if isinstance(components, dict) else components
     row = next(c for c in rows if c["id"] == doc["component"])
     if doc["crate"] not in row["implementation_paths"]:
         row["implementation_paths"].append(doc["crate"])
-        components_path.write_text(json.dumps(components, indent=2) + "\n")
+        components_path.write_text(json.dumps(components, indent=2) + "\n", encoding="utf-8")
     print(f"registered {len(ours)} unequal-extent window from {REL}; no identity credit or gate change")
 
 
