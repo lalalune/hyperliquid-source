@@ -2455,7 +2455,7 @@ def run_copy(image, copy, cases, reach=None, listing=None, counts=None):
         if reason:
             mismatches += 1
             if mismatches < 6:
-                print("mismatch", copy["name"], index, group, c.label, reason, file=sys.stderr)
+                print("mismatch", copy["name"], index, group, c.label, reason, file=sys.stderr, flush=True)
             got = ("panic", "mismatch")
         else:
             got, _ = harness.run(c)
@@ -2754,16 +2754,16 @@ def main(argv=None):
     for name, text in files.items():
         (out / name).write_text(text)
     totals = json.loads(files["measure.json"])
-    print(json.dumps(totals, sort_keys=True))
+    print(json.dumps(totals, sort_keys=True), flush=True)
     bad = [m for m in result["mutants"] if m[3] is None and m[0] not in EQUIVALENT]
     for va, kind, at, k, tried in bad:
-        print("survivor", hex(va), kind, hex(at), tried)
+        print("survivor", hex(va), kind, hex(at), tried, flush=True)
     for row in result["flaws"]:
         if row[1] is None:
-            print("flaw not separated", row[0])
+            print("flaw not separated", row[0], flush=True)
     for row in result["constants"]:
         if row[3] is None and (row[0], row[2]) not in EQUIVALENT_CONSTANTS:
-            print("constant not separated", hex(row[0]), row[1], row[2])
+            print("constant not separated", hex(row[0]), row[1], row[2], flush=True)
     return 0 if not bad and all(r["mismatches"] == 0 for r in result["runs"].values()) else 1
 
 
