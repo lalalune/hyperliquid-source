@@ -136,7 +136,7 @@ def _lookup(mapping, target, name):
         aliasing = False
         if type(key) is int:
             key_canon = ("int", key & MASK64)
-        elif isinstance(key, int):
+        elif (isinstance(key, int) and not isinstance(key, bool)):
             key_canon = ("int", int(key) & MASK64)
             aliasing = True
         elif isinstance(key, numbers.Number) and _integral(key) is not None:
