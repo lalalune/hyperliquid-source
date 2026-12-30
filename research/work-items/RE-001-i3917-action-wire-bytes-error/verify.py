@@ -142,7 +142,7 @@ def main(argv=None):
         operands = [clean(r) for r in rows]
         again, rows2 = build()
         require((body, operands) == (again, [clean(r) for r in rows2]), "two builds differ")
-        print("two clean builds agree,", len(body), "compiled bytes")
+        print("two clean builds agree,", len(body), "compiled bytes", flush=True)
     else:
         body = (HERE / "bodies.bin").read_bytes()
         operands = json.loads((HERE / "records.json").read_text())["operands"]
@@ -156,8 +156,8 @@ def main(argv=None):
     for r in document["records"]:
         print("%#x %d bytes, %d equal outside %d operands, raw differences at %s, called from %s" % (
             r["start"], r["bytes"], r["equal_outside_operands"], len(r["relocations"]),
-            r["raw_difference_offsets"], r["call_site"]))
-    print(document["controls"])
+            r["raw_difference_offsets"], r["call_site"]), flush=True)
+    print(document["controls"], flush=True)
 
 
 if __name__ == "__main__":
