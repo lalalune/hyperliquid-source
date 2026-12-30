@@ -187,6 +187,6 @@ def collect(data,native=False):
 if __name__=='__main__':
     result,exports=collect(TARGET.read_bytes(),native=True)
     output=Path(sys.argv[1]);output.mkdir(exist_ok=False,parents=True)
-    (output/'evidence.json').write_text(dump(result))
-    for name,text in exports.items():(output/name).write_text(text)
+    (output/'evidence.json').write_text(dump(result), encoding="utf-8")
+    for name,text in exports.items():(output/name).write_text(text, encoding="utf-8")
     print(dump({'owners':result['owners'],'parameters':result['parameters']}))
