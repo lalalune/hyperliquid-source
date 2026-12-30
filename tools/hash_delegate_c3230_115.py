@@ -106,6 +106,17 @@ def hash_delegate(data, seed):
     # -- 65 uint16 elements spell 130 bytes and slip into the
     # 129..240 contract range the native len in rsi never had.
     _require_fields('MASK', 'PRIME64_1', '_avalanche', '_exact', '_mix16')
+    # The mask, primes, and 192-byte secret table are the
+    # delegate's pinned constants: a rebound short SECRET was
+    # read through _rd64's short slices, silently zero-padding
+    # the stripes into a plausible hash of a table the binary
+    # never held, and a rebound prime/mask changed every lane.
+    if globals().get("MASK") != (1 << 64) - 1 or \
+            globals().get("PRIME64_1") != 0x9E3779B185EBCA87 or \
+            globals().get("PRIME_MIX") != 0x165667B19E3779F9 or \
+            type(globals().get("SECRET")) is not bytes or \
+            len(globals().get("SECRET")) != 192:
+        raise ValueError("hash constants are not the pinned delegate constants")
     if type(data) is memoryview:
         if data.ndim != 1 or data.format not in (None, "B", "b", "c"):
             raise TypeError("data must be a one-dimensional byte buffer")
