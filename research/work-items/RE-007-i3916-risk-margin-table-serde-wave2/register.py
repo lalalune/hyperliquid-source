@@ -12,7 +12,7 @@ SHARD = ROOT / "research/byte-windows/fp-risk.json"
 
 
 def main() -> None:
-    rec_doc = json.loads((HERE / "records.json").read_text())
+    rec_doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     records = rec_doc["records"]
 
     # Check zero overlap against every registered window file
@@ -20,14 +20,14 @@ def main() -> None:
     for p in [ROOT / "research/byte-windows.json"] + [
         Path(x) for x in sorted(glob.glob(str(ROOT / "research/byte-windows/*.json")))
     ]:
-        d = json.loads(p.read_text())
+        d = json.loads(p.read_text(encoding="utf-8"))
         ws = d.get("windows", d) if isinstance(d, dict) else d
         for w in ws:
             s = w.get("start", 0)
             va = int(s, 16) if isinstance(s, str) else int(s)
             existing[va] = str(p.relative_to(ROOT))
 
-    shard_data = json.loads(SHARD.read_text())
+    shard_data = json.loads(SHARD.read_text(encoding="utf-8"))
     windows = shard_data["windows"] if isinstance(shard_data, dict) else shard_data
     existing_ids = {w["id"] for w in windows}
 
@@ -71,9 +71,9 @@ def main() -> None:
 
     if isinstance(shard_data, dict):
         shard_data["windows"] = windows
-        SHARD.write_text(json.dumps(shard_data, indent=2) + "\n")
+        SHARD.write_text(json.dumps(shard_data, indent=2) + "\n", encoding="utf-8")
     else:
-        SHARD.write_text(json.dumps(windows, indent=2) + "\n")
+        SHARD.write_text(json.dumps(windows, indent=2) + "\n", encoding="utf-8")
     print(f"REGISTERED_OK: added {added} windows into {SHARD.relative_to(ROOT)}")
 
 
