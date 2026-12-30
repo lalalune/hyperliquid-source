@@ -299,6 +299,10 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0fc4, 0x0fc5):
+        p = modrm(p)
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1041,6 +1045,19 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fc4, 0x0fc5):  # pinsrw xmm, r32/m16, imm8 / pextrw r32, xmm, imm8
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            if op == 0x0fc4:
+                value = (self.get(f["rm"], 32, f, va) if f["rm"][0] == "r"
+                         else self.load(self.ea(f["rm"], f, va), 2)) & 0xFFFF
+                shift = 16 * (f["imm"] & 7)
+                self.xmm[f["reg"]] = (self.xmm[f["reg"]] & ~(0xFFFF << shift)) | value << shift
+            else:
+                if f["rm"][0] != "r":
+                    fail(f"unsupported pextrw form at {va:#x}")
+                value = (self.xmm[f["rm"][1]] >> (16 * (f["imm"] & 7))) & 0xFFFF
+                self.set_reg(f["reg"], 32, value, f)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
