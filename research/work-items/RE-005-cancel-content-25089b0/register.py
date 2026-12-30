@@ -13,7 +13,7 @@ pins = {str(p.relative_to(ROOT)): digest(p.read_bytes()) for p in (proof, code)}
 evidence = str(proof.relative_to(ROOT))
 registry = load()
 pending = {}
-for i, r in enumerate(json.loads(proof.read_text())["records"]):
+for i, r in enumerate(json.loads(proof.read_text(encoding="utf-8"))["records"]):
     va = r["start"]
     if va not in NEW:
         continue
