@@ -559,6 +559,10 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x41 and opsize and not (rep or repne):
+                # 66 0F38 41 PHMINPOSUW xmm, xmm/m128 (SSE4.1).
+                reg, rm = modrm(True)
+                return finish("phminposuw", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1651,6 +1655,11 @@ class Machine:
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
+        elif op == "phminposuw":
+            source = self.vector(row.b)
+            words = [(source >> (16 * index)) & 0xFFFF for index in range(8)]
+            index = words.index(min(words))
+            self.xmm[row.a[1]] = words[index] | index << 16
         elif op == "tzcnt":
             source = self.get(row.b, row.width)
             count = (source & -source).bit_length() - 1 if source else row.width * 8
