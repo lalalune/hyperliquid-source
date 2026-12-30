@@ -217,11 +217,11 @@ def layout(node, objects, stats=None):
 
 
 def registered(skip):
-    index = json.loads((ROOT / 'research/data-windows.json').read_text())
+    index = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     rows = list(index.get('data_windows', []))
     for shard in index.get('shards', []):
         if shard != skip:
-            rows += json.loads((ROOT / shard).read_text()).get('data_windows', [])
+            rows += json.loads((ROOT / shard).read_text(encoding="utf-8")).get('data_windows', [])
     spans = sorted((w['address'], w['address'] + w['size']) for w in rows
                    if w.get('target') == 'node115' and w.get('section') == SECTION)
     merged = []
@@ -297,7 +297,7 @@ def do_import(folder):
     runs = pieces(node, placed, registered(SHARD))
     wins, blob = windows(runs)
     text = records_text(placed)
-    (HERE / RECORDS).write_text(text)
+    (HERE / RECORDS).write_text(text, encoding="utf-8")
     (HERE / BLOB).write_bytes(blob)
     (ROOT / SHARD).write_bytes(dump({'schema_version': 1, 'windows': [], 'data_windows': wins}))
     tables = [p for p in placed if p[2] == 'table']
@@ -312,11 +312,11 @@ def do_import(folder):
     }
     (HERE / SUMMARY).write_bytes(dump(summary))
     path = ROOT / 'research/data-windows.json'
-    index = json.loads(path.read_text())
+    index = json.loads(path.read_text(encoding="utf-8"))
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     index['evidence_sha256'].update({f'{PACKET}/{n}': sha((HERE / n).read_bytes()) for n in (RECORDS, BLOB)})
-    path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + '\n', encoding="utf-8")
     for p in (SHARD, f'{PACKET}/{RECORDS}', f'{PACKET}/{BLOB}', f'{PACKET}/{SUMMARY}'):
         print(sha((ROOT / p).read_bytes()), p)
     print(json.dumps({k: v for k, v in summary.items()}, indent=1))
@@ -324,7 +324,7 @@ def do_import(folder):
 
 def committed():
     rows = []
-    for line in (HERE / RECORDS).read_text().splitlines()[1:]:
+    for line in (HERE / RECORDS).read_text(encoding="utf-8").splitlines()[1:]:
         va, n, kind, align, obj, name, group, digest, fields = line.split('\t')
         rows.append(dict(va=int(va, 16), n=int(n), kind=kind, align=int(align), obj=obj, name=name, group=group or None,
                          sha=digest, fields=frozenset(int(f) for f in fields.split(',') if f)))
@@ -366,17 +366,17 @@ def verify(node, rows, wins, blob, taken):
 def do_check(folder):
     node = Node()
     rows = committed()
-    wins = json.loads((ROOT / SHARD).read_text())['data_windows']
+    wins = json.loads((ROOT / SHARD).read_text(encoding="utf-8"))['data_windows']
     blob = (HERE / BLOB).read_bytes()
     verify(node, rows, wins, blob, registered(SHARD))
-    index = json.loads((ROOT / 'research/data-windows.json').read_text())
+    index = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     require(SHARD in index['shards'], f'{SHARD} not in research/data-windows.json')
     for n in (RECORDS, BLOB):
         require(index['evidence_sha256'].get(f'{PACKET}/{n}') == sha((HERE / n).read_bytes()), f'{n} pin')
     if folder:
         placed = layout(node, load_objects(folder))
         runs = pieces(node, placed, registered(SHARD))
-        require(records_text(placed) == (HERE / RECORDS).read_text(), 'records differ from the objects')
+        require(records_text(placed) == (HERE / RECORDS).read_text(encoding="utf-8"), 'records differ from the objects')
         require(windows(runs)[1] == blob, 'lsda.bin differs from the objects')
         print('objects: layout rebuilt, records and lsda.bin equal')
     print(f'check: {len(rows)} records, {len(wins)} windows, {len(blob)} B equal to the node')
@@ -400,7 +400,7 @@ def fake_objects(node, rows):
 def do_self_test():
     node = Node()
     rows = committed()
-    wins = json.loads((ROOT / SHARD).read_text())['data_windows']
+    wins = json.loads((ROOT / SHARD).read_text(encoding="utf-8"))['data_windows']
     blob = (HERE / BLOB).read_bytes()
     taken = registered(SHARD)
     verify(node, rows, wins, blob, taken)
