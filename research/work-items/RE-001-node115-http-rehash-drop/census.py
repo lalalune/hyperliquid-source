@@ -177,18 +177,18 @@ if __name__ == "__main__":
     obj, guard = obj
     raw = t.read(GUARD, t.fde[GUARD]-GUARD)
     require(len(guard) == len(raw) == 182 and guard != raw, "unmatched guard")
-    print("guard", sha(guard), "diffs", [i for i,(a,b) in enumerate(zip(raw, guard)) if a!=b])
+    print("guard", sha(guard), "diffs", [i for i,(a,b) in enumerate(zip(raw, guard)) if a!=b], flush=True)
     body = b"".join(obj[v[-1]][0] for v in SITES.values())
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
     records = [check(t, image, obj, a, 5*i) for i,a in enumerate(SITES)]
     doc = dict(target_sha256=SHA, records=records)
-    print("node115", SHA, "two builds identical")
+    print("node115", SHA, "two builds identical", flush=True)
     for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
     for r in records:
-        print(hex(r["start"]), body[r["source_offset"]:][:5].hex(), r["target_hex"], r["comparison"])
+        print(hex(r["start"]), body[r["source_offset"]:][:5].hex(), r["target_hex"], r["comparison"], flush=True)
         print("lea", hex(r["lea"]), "stride", r["stride"], "tail", hex(r["destination"]["start"]),
-              "prior helper raw", r["destination"]["comparison"]["raw_equal_bytes"])
+              "prior helper raw", r["destination"]["comparison"]["raw_equal_bytes"], flush=True)
