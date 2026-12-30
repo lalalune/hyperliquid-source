@@ -42,7 +42,12 @@ RECORD_LAYOUT = {'size': 32, 'flag': 0x0, 'node': 0x8, 'height': 0x10,
 VECTOR_MNEMONICS = {'movaps', 'movups', 'movdqa', 'movdqu', 'movsd', 'movss'}
 FIELDS = ('flag', 'node', 'height', 'position')
 FIELD_OFFSETS = {'flag': 0x0, 'node': 0x8, 'height': 0x10, 'position': 0x18}
-_STORE_RE = re.compile(r'^mov\w*\s+[^,]+,\s*0x[0-9a-f]+\(%rsp\)$')
+# Pure stores into an rsp slot: mov-family, setcc and pop write the
+# slot without reading it.  RMW forms (add/inc/xchg/...) read it
+# too and are deliberately not matched here.
+_STORE_RE = re.compile(
+    r'^(?:mov\w*\s+[^,]+,\s*|set[a-z]{1,3}\s+|pop\w*\s+)'
+    r'0x[0-9a-f]+\(%rsp\)$')
 _LINE_RE = re.compile(r'^\s+([0-9a-f]+):\t([0-9a-f ]+)\t(.*)$')
 
 BODIES = {'gapless27_search': {'range': (56350880, 56351026), 'sha256': '499fcf8ff6b95a70aa3be671ee130d699c83c694ff57a9af4f2e05d45ce7a848', 'layout': {'key_offset': 8, 'key_size': 8, 'keys_per_node': 27, 'count_offset': 230, 'edge_base': 232, 'child_index_offset': 228, 'trailer': 'gapless'}, 'landmarks': {'count_load': 56350886, 'key_compare': 56350917, 'descent_load': 56350988, 'hit_flag_zero': 56351001, 'miss_flag_one': 56351019, 'key_deref': 56350883}, 'compare': 'unsigned'}, 'gapped_offset_search': {'range': (56352176, 56352322), 'sha256': '30f297e738540fa348b161115181d87d0a28167d35a6bc1086a8f701e8793058', 'layout': {'key_offset': 536, 'key_size': 8, 'keys_per_node': 11, 'count_offset': 626, 'edge_base': 632, 'child_index_offset': 624, 'trailer': 'gapped'}, 'landmarks': {'count_load': 56352182, 'key_compare': 56352213, 'descent_load': 56352284, 'hit_flag_zero': 56352297, 'miss_flag_one': 56352315, 'key_deref': 56352179}, 'compare': 'unsigned'}, 'signed_u32_search': {'range': (56353712, 56353858), 'sha256': '0a725341981473211a1f193625896b37ba3fbaaa69354f56b7b222651d9db4b8', 'layout': {'key_offset': 184, 'key_size': 4, 'keys_per_node': 11, 'count_offset': 230, 'edge_base': 232, 'child_index_offset': 228, 'trailer': 'u32'}, 'landmarks': {'count_load': 56353717, 'key_compare': 56353749, 'descent_load': 56353820, 'hit_flag_zero': 56353833, 'miss_flag_one': 56353851, 'key_deref': 56353715}, 'compare': 'signed'}, 'gapless38_search': {'range': (56357824, 56357970), 'sha256': '89516192c291c89a0ae1ee5c9a2a0783b50e2b61be0187805455e6ba2a30c229', 'layout': {'key_offset': 8, 'key_size': 8, 'keys_per_node': 38, 'count_offset': 318, 'edge_base': 320, 'child_index_offset': 316, 'trailer': 'gapless'}, 'landmarks': {'count_load': 56357830, 'key_compare': 56357861, 'descent_load': 56357932, 'hit_flag_zero': 56357945, 'miss_flag_one': 56357963, 'key_deref': 56357827}, 'compare': 'unsigned'}, 'wide110_search': {'range': (30825248, 30825394), 'sha256': 'b1d2c6ba43757c25e56ffeef32b4ee8127289eb49a3361b808cb361b5fd8866d', 'layout': {'key_offset': 8, 'key_size': 8, 'keys_per_node': 110, 'count_offset': 890, 'edge_base': 896, 'child_index_offset': 888, 'trailer': 'gapped'}, 'landmarks': {'count_load': 30825254, 'key_compare': 30825285, 'descent_load': 30825356, 'hit_flag_zero': 30825369, 'miss_flag_one': 30825387, 'key_deref': 30825251}, 'compare': 'unsigned'}, 'wide110_clone_search': {'range': (80969888, 80970034), 'sha256': 'b1d2c6ba43757c25e56ffeef32b4ee8127289eb49a3361b808cb361b5fd8866d', 'layout': {'key_offset': 8, 'key_size': 8, 'keys_per_node': 110, 'count_offset': 890, 'edge_base': 896, 'child_index_offset': 888, 'trailer': 'gapped'}, 'landmarks': {'count_load': 80969894, 'key_compare': 80969925, 'descent_load': 80969996, 'hit_flag_zero': 80970009, 'miss_flag_one': 80970027, 'key_deref': 80969891}, 'compare': 'unsigned'}}
@@ -135,7 +140,8 @@ def _check_windows(data, secs):
 def _slot_reads(rows, slot):
     needle = f'{slot:#x}(%rsp)'
     return [address for address in sorted(rows)
-            if needle in rows[address][1]
+            if re.search(rf'(?<![-\w]){re.escape(needle)}',
+                         rows[address][1])
             and not rows[address][1].startswith('lea')
             and not _STORE_RE.match(rows[address][1])]
 
