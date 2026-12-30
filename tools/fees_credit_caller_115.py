@@ -368,6 +368,50 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x70 == 0x20 and window[pos + 2] & 7 and window[pos + 3] == 0x7E and window[pos + 4] >> 6 == 3:
+        # AVX512F/VL vpermt2d
+        # (66 0F38 7E W0), pp01,
+        # m-mmmm=02, masked
+        # register-source form,
+        # dest ymm16-31 via
+        # EVEX.R'=0, writemask
+        # aaa=k1-k7, z merging
+        # or zeroing, EVEX.256
+        # (L'L=01), b=0. P0
+        # inverted R extends
+        # dest reg, inverted X/B
+        # extend table2 rm,
+        # reserved bits 0,
+        # m-mmmm 0F38; P1 W=0,
+        # vvvv inverted index
+        # low bits, U=1, pp=01;
+        # P2 z, L'L=01, b=0, V'
+        # inverted index bit4,
+        # aaa=k1-k7. Table2 is
+        # r/m ymm reg only
+        # (mod == 3, EVEX.X/B
+        # extend rm ymm0-31).
+        # Unmasked, dest 0-15
+        # (R'=1), memory source,
+        # b=1, L'L!=01, W/U/pp/
+        # mm or opcode mismatch,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # index | aaa << 5 |
+        # z << 8; width 32.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        index = ((~window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", rm | evex_x | evex_b)
+        cc = index | aaa << 5 | z << 8
+        return finish("vpermt2d", ("x", reg | evex_r | 16), operand, 32, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -787,7 +831,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1452,6 +1497,57 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpermt2d":
+            # AVX512F/VL two-table
+            # dword permute, masked
+            # register-source form
+            # dest above 15 (row.cc
+            # packs index reg |
+            # aaa << 5 | z << 8,
+            # width 32, b=0,
+            # EVEX.256). T2 form:
+            # dest input is table1
+            # (overwritten), vvvv
+            # is the index vector,
+            # row.b is table2. Per
+            # dword lane with mask
+            # bit set, index low 4
+            # bits select: bit3
+            # picks table2 over
+            # table1, low 3 bits
+            # pick the lane within
+            # that table. Clear
+            # mask bit keeps the
+            # old dest lane
+            # (merging) or zeroes
+            # it ({z}); upper bits
+            # zeroed. Table1,
+            # index, table2 and
+            # writemask all read
+            # before dest write
+            # (alias allowed).
+            # Vector file widened
+            # to 32.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            table1 = self.xmm[row.a[1]]
+            index = self.xmm[row.cc & 31]
+            table2 = self.xmm[row.b[1]]
+            mask = self.k[row.cc >> 5 & 7]
+            result = 0
+            for i in range(8):
+                if mask >> i & 1:
+                    idx = (index >> (32 * i)) & 0xF
+                    src = table2 if idx >> 3 else table1
+                    lane = (src >> (32 * (idx & 7))) & 0xFFFFFFFF
+                elif row.cc >> 8 & 1:
+                    lane = 0
+                else:
+                    lane = (table1 >> (32 * i)) & 0xFFFFFFFF
+                result |= lane << (32 * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
