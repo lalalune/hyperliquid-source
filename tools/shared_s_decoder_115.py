@@ -275,6 +275,14 @@ def render(result):
         raise ValueError('result must be an exact dict')
 
     def check(value, active=()):
+        # bind() evidence is a shallow record: nesting far past
+        # that reached the encoder (or this check) as a raw
+        # RecursionError, and a lone-surrogate string/key --
+        # exact str, so it passed the type gate -- leaked
+        # UnicodeEncodeError from the final encode. Refuse
+        # both here with the render ValueError.
+        if len(active) > 100:
+            raise ValueError('render requires exact evidence values')
         # Only the top-level dict was exact-checked, so fabricated
         # nested values (floats, tuples, bytes, non-text keys,
         # subclass values) were emitted by json.dumps as if they
@@ -283,7 +291,14 @@ def render(result):
         # here. Require exact acyclic evidence values throughout;
         # a shared acyclic sub-record still renders in each place
         # it appears.
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError(
+                    'render requires exact evidence values') from None
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
             if id(value) in active:
@@ -297,6 +312,11 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact evidence values')
+                try:
+                    key.encode('utf-8')
+                except UnicodeEncodeError:
+                    raise ValueError(
+                        'render requires exact evidence values') from None
                 check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')
