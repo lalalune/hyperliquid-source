@@ -17,16 +17,16 @@ members = base/"admission-membership"
 fixture = runpy.run_path(str(members/"fixture.py"))["fixture"]
 (root/"permissions.rs").write_bytes((o.base/"subdeployers.rs").read_bytes())
 gate = base/"admission-gate"
-code = p["new"].replace((o.src/"resume_owner.rs").read_text(), (o.src/"resume_pair.rs").read_text())
+code = p["new"].replace((o.src/"resume_owner.rs").read_text(encoding="utf-8"), (o.src/"resume_pair.rs").read_text(encoding="utf-8"))
 assert "fn resolve_pair" in code
 code += "\nmod permissions;\n"
 for part in ("admission_row", "admission_gate", "admission_permission", "admission_resume"):
     fragment = o.src/(part+".rs")
     print(part, o.sha(fragment.read_bytes()))
-    code += fragment.read_text()
+    code += fragment.read_text(encoding="utf-8")
 code += "fn main()"+p["main"].split("        let mut called = false;")[0].replace("chunks_exact(109)", "chunks_exact(112)")
-code += "        let owner ="+(gate/"observe.rs").read_text().split("        let owner =")[1].split("        let decision")[0]
-code += (members/"grants.rs").read_text()+(here/"observe.rs").read_text()+"    }\n}\n"
+code += "        let owner ="+(gate/"observe.rs").read_text(encoding="utf-8").split("        let owner =")[1].split("        let decision")[0]
+code += (members/"grants.rs").read_text(encoding="utf-8")+(here/"observe.rs").read_text(encoding="utf-8")+"    }\n}\n"
 args = [*p["parent"]["build"]["args"], "-L", root]
 for va in (0x2c66560, 0x469e170, 0x35bf6c0, 0x4552d70, 0x2c4fa30, 0x2bee530):
     raw, _ = o.body(va)
@@ -114,7 +114,7 @@ def replay(patches=None, extend=None):
 
 
 def compare(source, name, expected):
-    src.write_text(source)
+    src.write_text(source, encoding="utf-8")
     exe = root/name
     o.run(*args, "-o", exe)
     got = subprocess.run([exe], input=inputs, check=True, capture_output=True).stdout
