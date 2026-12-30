@@ -299,6 +299,7 @@ def encode_varint32(value):
 def put_fixed64(payload, value):
     """Model of rocksdb::PutFixed64 (coding.h): append the 8
     little-endian bytes of the u64, with the std::string guard."""
+    payload = _checked_bytes(payload, "payload")
     _check_append(len(payload), 8)
     return payload + struct.pack("<Q", value & 0xFFFFFFFFFFFFFFFF)
 
@@ -306,6 +307,7 @@ def put_fixed64(payload, value):
 def put_fixed32(payload, value):
     """Model of rocksdb::PutFixed32 (coding.h): append the 4
     little-endian bytes of the u32, with the std::string guard."""
+    payload = _checked_bytes(payload, "payload")
     _check_append(len(payload), 4)
     return payload + struct.pack("<I", value & 0xFFFFFFFF)
 
@@ -320,6 +322,11 @@ def put_length_prefixed_slice(payload, data):
     while the append copies the full size -- see the module
     docstring.
     """
+    # Copy the payload before appending: payload += varint on a
+    # caller's bytearray mutated their buffer in place (leaving
+    # it holding the varint but not the data), even though the
+    # function returns the extended payload as a new value.
+    payload = _checked_bytes(payload, "payload")
     data = _checked_bytes(data, "data")
     varint = encode_varint32(len(data) & 0xFFFFFFFF)
     _check_append(len(payload), len(varint))
