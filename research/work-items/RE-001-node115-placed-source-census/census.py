@@ -127,10 +127,10 @@ def main(out):
         'rows': {f'{k[0]}|{k[1]}': dict(sorted(v.items())) for k, v in sorted(agg.items())},
     }
     Path(out).write_text(json.dumps(result, indent=1, sort_keys=True) + '\n')
-    print('unplaced filename, source_kind mentions plac/link:', sum(kind_flag.values()), 'windows;', len(kind_flag), 'kinds')
+    print('unplaced filename, source_kind mentions plac/link:', sum(kind_flag.values()), 'windows;', len(kind_flag), 'kinds', flush=True)
     for k in sorted(result['rows']):
         if k.startswith(('total|', 'first-party|', 'dependency|')):
-            print(k, json.dumps(result['rows'][k], sort_keys=True))
+            print(k, json.dumps(result['rows'][k], sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
