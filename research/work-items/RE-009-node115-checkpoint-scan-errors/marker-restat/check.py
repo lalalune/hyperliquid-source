@@ -10,7 +10,7 @@ from verify_scan import Object, SHA256, at, load_image, require, sha, signed, ve
 im = load_image()
 print(SHA256, verify_target(im)['0x4468e30'])
 slots = im.relative()
-prior = json.loads((q.parents[1] / 'RE-009-node115-checkpoint-home-selection/records.json').read_text())
+prior = json.loads((q.parents[1] / 'RE-009-node115-checkpoint-home-selection/records.json').read_text(encoding="utf-8"))
 refs = {r['start']: r for r in prior['records']}
 # Rust field offset -> target field offset and expected object symbol fragment.
 pairs = {
@@ -69,5 +69,5 @@ for start, (code, row) in sorted(results.items()):
     print(hex(start), '221/291 extents differ; 12/13 fields paired; target-only memcpy')
 for filename, body in [('compiler.hex',raw.hex()), ('records.json',json.dumps(rows,indent=2))]:
     if '--record' in sys.argv:
-        (q/filename).write_text(body+'\n')
-    require((q/filename).read_text() == body+'\n', 'record drift')
+        (q/filename).write_text(body+'\n', encoding="utf-8")
+    require((q/filename).read_text(encoding="utf-8") == body+'\n', 'record drift')
