@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
+import os
 from pathlib import Path
 import struct
 import sys
@@ -152,17 +154,31 @@ def build_rows(binary: bytes) -> tuple[list[dict[str, str]], dict[str, object]]:
 
 
 def write_outputs(binary: bytes, out_dir: Path = TASK) -> dict[str, object]:
-    _require_fields('FIELDS', 'Path', 'build_rows', 'csv', 'json')
+    _require_fields('FIELDS', 'Path', 'build_rows', 'csv', 'io', 'json', 'os')
     # Path() builds a PosixPath, so no value has the exact type Path.
     if type(binary) is not bytes or not isinstance(out_dir, Path):
         raise ValueError('output write requires exact bytes binary and Path out_dir')
     rows, summary = build_rows(binary)
+    # Render both payloads and preflight both targets before touching
+    # either file: call-sites.tsv and summary.json are one evidence
+    # pair, so discovering summary.json is unwritable (a directory, a
+    # symlink, read-only) only after the TSV was replaced would leave
+    # a new TSV beside a stale or missing summary.
+    buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(buffer, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    payloads = (buffer.getvalue(), json.dumps(summary, indent=2) + "\n")
     out_dir.mkdir(parents=True, exist_ok=True)
-    with (out_dir / "call-sites.tsv").open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    targets = (out_dir / "call-sites.tsv", out_dir / "summary.json")
+    for target in targets:
+        if target.is_symlink() or (
+            target.exists()
+            and (not target.is_file() or not os.access(target, os.W_OK))
+        ):
+            raise ValueError(f"evidence output is not a writable regular file: {target}")
+    for target, payload in zip(targets, payloads):
+        target.write_text(payload)
     return summary
 
 
