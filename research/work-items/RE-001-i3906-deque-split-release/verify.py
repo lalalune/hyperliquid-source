@@ -155,10 +155,10 @@ for name, s, child, stride, length in [
     register(s, name, str(stride), [child, slot],
              dict(stride=stride, nested_symbol=nested, prior_window=prior["id"], nested_sha256=sha(loop),
                   nested_source_length=len(loop), nested_target_length=len(target), nested_raw_differences=diff))
-    print(hex(s), hex(child), prior["id"], len(loop), len(target), diff)
+    print(hex(s), hex(child), prior["id"], len(loop), len(target), diff, flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
