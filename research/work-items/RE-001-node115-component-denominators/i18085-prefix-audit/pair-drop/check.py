@@ -8,7 +8,7 @@ import struct
 parent = Path(__file__).resolve().parents[1]
 with redirect_stdout(io.StringIO()) as log:
     it = runpy.run_path(str(parent/'iterator-drop/check.py'))
-assert log.getvalue() == (parent/'iterator-drop/raw.log').read_text()
+assert log.getvalue() == (parent/'iterator-drop/raw.log').read_text(encoding="utf-8")
 t, ctx = it['t'], it['ctx']
 print(log.getvalue().splitlines()[0], 'iterator replayed')
 source = it['prior']
