@@ -196,6 +196,15 @@ READER_LAYOUT = [
 ]
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def create_product_token(ctype):
     """The factory's kind gate (merged RE-001-zstd-decompress-cache-115):
     kind 7 (kZSTD) builds the 0x38-byte holder; any other kind returns
@@ -450,7 +459,7 @@ def _read_census():
     if _CENSUS_CACHE is None:
         _CENSUS_CACHE = json.load(open(
             ROOT / "research" / "work-items" / "RE-002-node115-vendor-census"
-            / "census.json"))["records"]
+            / "census.json"), object_pairs_hook=_strict_object_pairs_216_2234)["records"]
     return _CENSUS_CACHE
 
 
@@ -590,8 +599,8 @@ def replay_case(case):
     """Recompute a case's expected value from its param; returns
     (ok, detail)."""
     group = case["group"]
-    param = json.loads(case["param"])
-    expected = json.loads(case["expected"])
+    param = json.loads(case["param"], object_pairs_hook=_strict_object_pairs_216_2234)
+    expected = json.loads(case["expected"], object_pairs_hook=_strict_object_pairs_216_2234)
     if group in ("type_install", "create_buffer", "reentry"):
         actual = _run_scenario(param)
         if actual != expected:
