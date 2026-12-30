@@ -290,6 +290,12 @@ class ComparatorObject:
         self.destroyed = False
 
     def read_qword(self, off):
+        # The object is six qword slots: a negative offset
+        # counted back from the end of the buffer and an
+        # unaligned offset read a shifted splice of two
+        # slots, inventing a qword the object never held.
+        if type(off) is not int or off < 0 or off % 8 or off + 8 > len(self.mem):
+            raise ValueError("read_qword offset spells no object slot")
         return struct.unpack_from("<Q", self.mem, off)[0]
 
     def primary_vptr(self):
