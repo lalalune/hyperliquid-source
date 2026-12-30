@@ -4,6 +4,27 @@ import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
 import numeric_selector_static as native
 from fde_extents import eh_frame_records
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -165,7 +186,7 @@ def verify(rustc,output):
     source_controls=[]
     changes=[('builtin',"input[8] == b'C'","input[8] == b'D'"),('leading_zero','digits.len() > 1','digits.len() > 2'),('at_zero','n == 0 || n >= 100_000_000','n >= 100_000_000'),('at_bound','n >= 100_000_000','n > 100_000_000'),('saturation','n.saturating_add(100_000_000)','n.wrapping_add(100_000_000)'),('checked_parse','n.checked_mul(10).and_then(|v| v.checked_add(digit as u64))','Some(n.wrapping_mul(10).wrapping_add(digit as u64))'),('fallback_payload','Selector::CopySource(input);','Selector::CopySource(if input.is_empty() { input } else { &input[1..] });')]
     for name,before,after in changes:
-        require(source.count(before)==1,'Source mutation anchor changed');obj=build(name,source.replace(before,after));m,code,_=own_machine(obj);witness=None
+        require(_search_strict(source, 'count', before)==1,'Source mutation anchor changed');obj=build(name,source.replace(before,after));m,code,_=own_machine(obj);witness=None
         for b in cases[:15]:
             actual=evaluate(m,b);e=expected(b,p,table)
             if actual!=e:witness=dict(input_hex=b.hex(),expected=e,changed=actual);break
