@@ -195,11 +195,11 @@ for name, (s, parent, table, calls) in zip(names, [
     for pc in (0x458cf93, 0x458d053):
         check(ops[pc] == ("add", "r15, 0x38"), pc)
     expected = [table, 0x3025e80, deque, free, tree, free, 0x63f0a50]
-    print(hex(s), hex(table), cases)
+    print(hex(s), hex(table), cases, flush=True)
     register(s, name, hex(parent), expected, dict(calls=calls, cases=cases, model=sha((prefix+model).encode())))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
