@@ -11,7 +11,7 @@ root = Path(__file__).resolve().parent.parent
 out = Path('work/i3928/pair')
 with contextlib.redirect_stdout(io.StringIO()) as report:
     flow = runpy.run_path(str(root/'validator-drop-flow/check.py'))
-assert report.getvalue() == (root/'validator-drop-flow/offline.log').read_text()
+assert report.getvalue() == (root/'validator-drop-flow/offline.log').read_text(encoding="utf-8")
 node,sha,decode,ep = (flow[k] for k in ('node','sha','decode','ep'))
 print('RE-008 #3928 #115',flow['ds']['pair']['r']['DIGEST'],'flow replay',sha(report.getvalue().encode()))
 
