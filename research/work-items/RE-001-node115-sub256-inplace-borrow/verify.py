@@ -57,7 +57,7 @@ def main():
         subject.demand((Path(folder) / 'records.json').read_bytes() == (HERE / 'records.json').read_bytes(),
                        'regenerated semantic records differ')
     check_readme_counts(record, (HERE / 'README.md').read_text(encoding='utf-8'))
-    print('Verified whitelist, input digest, byte-identical records and README counts.')
+    print('Verified whitelist, input digest, byte-identical records and README counts.', flush=True)
 
 
 if __name__ == '__main__':
