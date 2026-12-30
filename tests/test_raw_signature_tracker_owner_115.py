@@ -27,6 +27,8 @@ class RawSignatureTrackerOwner(unittest.TestCase):
     def test_table(self):
         self.assertEqual(len(self.rows), 60)
         self.assertEqual(set(collections.Counter((r['held_by'], r['field_offset'], r['format']) for r in self.rows.values()).values()), {3})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-raw-signature-tracker-owner/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'links.py', 'offline.log', 'writers.tsv'])
         self.assertEqual(sum(r['basis'] == 'offset' for r in self.rows.values()), 42)
 
     def test_registered_windows_are_l1_shared(self):
