@@ -92,7 +92,7 @@ def unwind(unit, sym, image, frame):
     size = 4 + struct.unpack("<I", image.read(frame["fde"], 4, ".eh_frame"))[0]
     dst = image.read(frame["fde"], size, ".eh_frame")
     extra = n-size
-    print(hex(frame["start"]), "object and ELF FDE lengths", n, size)
+    print(hex(frame["start"]), "object and ELF FDE lengths", n, size, flush=True)
     require(extra in (0, 4) and len(src) == n, "FDE lengths")
     require(src[12:17] == dst[12:17] == struct.pack("<IB", sym["st_size"], 4), "range and augmentation")
     require(src[21:] == dst[21:] + bytes(extra), "CFI and trailing DW_CFA_nop")
@@ -192,12 +192,12 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(body))
-    print("CGU controls", control)
+    print(model.SHA, "two builds", digest(body), flush=True)
+    print("CGU controls", control, flush=True)
     for r in rows:
         print(hex(r["start"]), hex(r["end"]), "raw", r["raw_equal"], "/", r["end"]-r["start"],
-              "outside fields equal", r["outside"], "LSDA", r["unwind"].get("lsda_bytes"))
-    print("PASS contexts, operands, CFI, LSDA, every byte flipped, shift and both length controls")
+              "outside fields equal", r["outside"], "LSDA", r["unwind"].get("lsda_bytes"), flush=True)
+    print("PASS contexts, operands, CFI, LSDA, every byte flipped, shift and both length controls", flush=True)
 
 
 if __name__ == "__main__":
