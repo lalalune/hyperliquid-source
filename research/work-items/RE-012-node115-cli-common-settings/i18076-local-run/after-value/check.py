@@ -7,7 +7,7 @@ import runpy
 parent = Path(__file__).resolve().parents[1]
 with contextlib.redirect_stdout(io.StringIO()) as prev:
     layout = runpy.run_path(str(parent/'value-layout/check.py'))
-assert prev.getvalue() == (parent/'value-layout/layout.log').read_text()
+assert prev.getvalue() == (parent/'value-layout/layout.log').read_text(encoding="utf-8")
 from settings import code, digest, img, span, imm, edge, slot
 print(digest, 'value-layout replay equal')
 for lo,hi in [(0x1666cc0,0x1666f23),(0x16671a0,0x1667366)]:
