@@ -72,6 +72,14 @@ def put(m, addr, value, size=8):
     if type(addr) is not int or type(value) is not int \
             or type(size) is not int:
         raise Error('put requires exact int addr, value and size')
+    # Unlike zero(), put() never range-checked its span: a
+    # negative addr wrapped onto the tail of the bytearray,
+    # a value wider than size crashed raw in to_bytes, and a
+    # span running past the end wrote its in-range prefix
+    # before raising IndexError, leaving memory half-updated.
+    if addr < 0 or not 1 <= size <= 8 or not 0 <= value < 1 << (8 * size) \
+            or addr + size > len(m.mem):
+        raise Error('put span/value outside machine memory')
     for j, byte in enumerate(value.to_bytes(size, 'little')):
         m.mem[addr + j] = byte
 
