@@ -143,6 +143,14 @@ def lookup_52660(key, value1, value2, node, hooks,
     # The out-presence flags model null out pointers: a truthy
     # spelling ("false", 1, a lying __bool__) would run the
     # lookup for an out pointer that is not there.
+    # Slot offsets/mask are pinned: rebound, the match
+    # landed in a foreign slot.
+    if globals().get("OUT1_OFFSET") != 0x08 or \
+            globals().get("OUT2_OFFSET") != 0x20 or \
+            globals().get("PAYLOAD_OFFSET") != 0x28 or \
+            globals().get("MASK64") != (1 << 64) - 1 or \
+            globals().get("LOOKUP") != 0x5D52660:
+        raise ValueError("keyed lookup constants are not pinned")
     if type(out1_present) is not bool or type(out2_present) is not bool:
         raise ValueError("out presence flags must be bools")
     # 0x5d52672..0x5d52699 returns before forming key + 0x988.
@@ -245,6 +253,11 @@ def finalize_6c680(node, value1, value2, hooks):
     Otherwise the lookup result (0 or 1) is stored at
     node +0x60 and returned.
     """
+    # Flag slot/wrapper are pinned: rebound, the flag
+    # landed in a foreign slot.
+    if globals().get("FLAG_OFFSET") != 0x60 or \
+            globals().get("WRAPPER") != 0x606C680:
+        raise ValueError("keyed finalize constants are not pinned")
     if node is None:
         raise ValueError("null node")
     if type(node) is not Node:
