@@ -212,9 +212,9 @@ def main():
     rec['corruption_controls'] = results
     text = json.dumps(rec, indent=1, sort_keys=True) + '\n'
     if '--write' in sys.argv:
-        (HERE / 'records.json').write_text(text)
+        (HERE / 'records.json').write_text(text, encoding="utf-8")
     else:
-        need((HERE / 'records.json').read_text() == text, 'records.json differs from the re-derived records')
+        need((HERE / 'records.json').read_text(encoding="utf-8") == text, 'records.json differs from the re-derived records')
     m, v = rec['mode2_closure'], rec['validator_closure']
     print(f"OK: 6/6 startup-future launch sites on the validator arm only; mode-2 closure {m['functions']} functions, "
           f"{len(m['launch_edges'])} launch edges (nv_stream optional wrapper only); validator closure {v['functions']} "
