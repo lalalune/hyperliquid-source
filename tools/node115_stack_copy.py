@@ -180,7 +180,11 @@ def model(length, cells):
     length &= (1 << 64) - 1  # n is the qword at [rdi+0x30]
     if ((length - 2) & ((1 << 64) - 1)) > 0x3fd:
         return 0x2d, length, list(cells)
-    if len(cells) < length or any(len(c) != 32 for c in cells):
+    # A cell is 32 bytes copied by value: a 32-char str was
+    # copied as text, a bytearray cell stayed aliased to the
+    # source so mutating one mutated the other, and a non-sized
+    # cell crashed raw with TypeError instead of refusing.
+    if len(cells) < length or any(type(c) is not bytes or len(c) != 32 for c in cells):
         raise ValueError('insufficient valid cells')
     result = list(cells)
     copied = result[length-2]
