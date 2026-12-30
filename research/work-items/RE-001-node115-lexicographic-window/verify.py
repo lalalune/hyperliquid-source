@@ -29,7 +29,7 @@ def main():
     expected = json.dumps(bind.analyze(bind.TARGET),indent=2)+'\n'
     if (HERE/'records.json').read_text(encoding='utf-8') != expected:
         raise ValueError('regenerated records differ')
-    print('Packet whitelist, hashes and authenticated records verified.')
+    print('Packet whitelist, hashes and authenticated records verified.', flush=True)
 
 if __name__ == '__main__':
     main()
