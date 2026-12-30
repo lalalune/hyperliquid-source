@@ -73,7 +73,7 @@ def compare(root, read, frames, decoder):
             bindings[3], bindings[8] = 0x21e2bb0, 0x2e322d0
         guard = 0x212 if start == RMP else 0x1f2
         obj, sym, sec = lookup(build, rows[codec, 'text'])
-        print(hex(start), sym.name)
+        print(hex(start), sym.name, flush=True)
         frame = frames[start]
         target = read(start, frame['end']-start)
         code = sec.data()
@@ -85,7 +85,7 @@ def compare(root, read, frames, decoder):
         assert len(option) == (799 if start == RMP else 736)
         assert [i for i, (a, b) in enumerate(zip(code, control, strict=True)) if a != b] == [guard]
         assert code[guard] == 0x7e and control[guard] == 0x74
-        print('controls', len(option), sha(option), 'plain JE vs JLE at', hex(guard), sha(control))
+        print('controls', len(option), sha(option), 'plain JE vs JLE at', hex(guard), sha(control), flush=True)
         table = obj.get_section_by_name('.symtab')
         refs = obj.get_section_by_name('.rela'+sec.name)
         fields, helpers, names = [], {}, []
@@ -97,7 +97,7 @@ def compare(root, read, frames, decoder):
             names.append(name)
             fields.append(dict(offset=off, width=4, addend=-4, kind=kind))
             addr = SLOTS.get(dest, dest)
-            print(hex(off), kind, role, hex(dest), hex(addr))
+            print(hex(off), kind, role, hex(dest), hex(addr), flush=True)
             if role == 'rodata':
                 assert obj.get_section(ref['st_shndx']).data() == read(dest, 13) == b'duplicate key'
             if role in ('next_entry_seed', 'custom'):
@@ -122,7 +122,7 @@ def compare(root, read, frames, decoder):
             return all(b[j] == code[j] for j in range(len(code)) if j not in masked)
         peers = [p for p, f in frames.items() if f['end']-p == len(code)
                  and layout(read(p, len(code)))]
-        print('equal outside fields', list(map(hex, peers)))
+        print('equal outside fields', list(map(hex, peers)), flush=True)
         assert peers == [start]
         differences = [i for i, (x, y) in enumerate(zip(code, target)) if x != y]
         for bad in (target[:-1], target+b'\xcc', read(start+1, len(code))):
@@ -134,7 +134,7 @@ def compare(root, read, frames, decoder):
                          0x18bdb30: 0x2e322d0, 0x2e322d0: 0x18bdb30}[bindings[index]]
             struct.pack_into('<i', bad, off, alternate-start-off-4)
             assert not prior.equal(start, bad, code, fields, bindings)
-            print('rejected sibling', hex(off), hex(alternate))
+            print('rejected sibling', hex(off), hex(alternate), flush=True)
         for j in range(8*len(target)):
             bad = bytearray(target)
             bad[j//8] ^= 1 << (j%8)
@@ -142,7 +142,7 @@ def compare(root, read, frames, decoder):
         cfi = unwind(obj, sym, frame, read)
         raw = sum(x == y for x, y in zip(code, target))
         print('raw', raw, '/', len(code), 'equal outside fields', len(code)-56,
-              'size, shift and all single-bit mutations rejected')
+              'size, shift and all single-bit mutations rejected', flush=True)
         records.append(dict(start=start, end=frame['end'], frame=frame, symbol=sym.name,
                             raw_difference_offsets=differences, raw_equal=raw, source_offset=len(blob), source_body_sha256=sha(code),
                             target_body_sha256=sha(target), relocations=fields, destinations=bindings,
@@ -160,7 +160,7 @@ def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
-          'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+          'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     prior.run(['rustc', '+1.95.0', '-Vv'])
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name('.text')
@@ -175,7 +175,7 @@ def main():
     for slot, addr in SLOTS.items():
         r = dyn[slot]
         assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
-        print('RELATIVE', hex(slot), hex(addr))
+        print('RELATIVE', hex(slot), hex(addr), flush=True)
     stub = read(RESUME, 6)
     assert stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178
     r = dyn[0x64ee178]
@@ -208,7 +208,7 @@ def main():
         assert a <= site <= frames[a]['end']-5
         i = list(decoder.disasm(read(a, site+5-a), a))[-1]
         assert i.address == site and i.bytes[0] == 0xe8 and rel(i.bytes, 1, site)+4 == dest
-        print('caller', hex(a), hex(site), i.bytes.hex(), hex(dest))
+        print('caller', hex(a), hex(site), i.bytes.hex(), hex(dest), flush=True)
     # Resolve the sequence length error's expected-type argument and
     # map duplicate branches independently of the compiled visitor.
     def lea(a, off):
@@ -220,20 +220,20 @@ def main():
     assert lea(0x2181100, 0x616) == 0x642bdd8
     assert read(0x5e8395, len(parent)) == parent
     assert struct.unpack('<Q', read(0x642bde0, 8))[0] == len(parent)
-    print('parent descriptor', hex(0x642bdd8), parent)
+    print('parent descriptor', hex(0x642bdd8), parent, flush=True)
     a = 0x2100f20
     assert lea(a, 0x12c) == 0x642b818
     desc = b'struct UnvalidatedReferenceOracleConfigChange with 5 elements'
     assert read(0x5e6c37, len(desc)) == desc
     assert struct.unpack('<Q', read(0x642b820, 8))[0] == len(desc)
-    print('descriptor', hex(lea(a, 0x12c)), desc)
+    print('descriptor', hex(lea(a, 0x12c)), desc, flush=True)
     for site, label in [(0x213ece7, parent), (0x206238a, desc)]:
         ptr = lea(site, 0)
         r = dyn[ptr]
         assert r['r_info_type'] == 8 and not r['r_info_sym']
         assert read(ptr+8, 8) == struct.pack('<Q', len(label))
         assert read(r['r_addend'], len(label)) == label
-        print('JSON descriptor', hex(site), hex(ptr), hex(r['r_addend']), label)
+        print('JSON descriptor', hex(site), hex(ptr), hex(r['r_addend']), label, flush=True)
     for key, branch, duplicate, parse, callee in [
         ('m', 0x3cc, 0xcfb, 0x414, 0x200c700),
         ('n', 0x5b8, 0xe64, 0x600, 0x200ce60),
@@ -247,7 +247,7 @@ def main():
         assert read(addr, 1) == key.encode()
         assert read(a+duplicate+28, 9).hex() == '48c744247801000000'
         assert read(a+parse, 1) == b'\xe8' and rel(read(a+parse, 5), 1, a+parse)+4 == callee
-        print('duplicate', key, hex(addr), hex(a+branch), hex(a+duplicate), 'reader', hex(callee))
+        print('duplicate', key, hex(addr), hex(a+branch), hex(a+duplicate), 'reader', hex(callee), flush=True)
     for addr, expected in [
         (0x200c71c, '66c7030903'), (0x200be0d, '66c7030902'),
         (0x200cd6d, '83f810740a83f811742383f812755f48b8000000000000008048894308c60309'),
@@ -255,7 +255,7 @@ def main():
         (0x43bc316, '41b80800000041b948000000'),
     ]:
         assert read(addr, len(expected)//2).hex() == expected
-        print('layout', hex(addr), expected)
+        print('layout', hex(addr), expected, flush=True)
     a, b = [Path(d).resolve() for d in sys.argv[1:3]]
     assert a != b
     body, records = compare(a, read, frames, decoder)
@@ -265,7 +265,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
