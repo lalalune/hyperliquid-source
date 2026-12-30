@@ -29,6 +29,8 @@ class Packet(unittest.TestCase):
                     for row in cls.record["relocations"]]
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-profiled-read-arc-4fc1660/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'candidate.bin', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/dep/Cargo.toml', 'crate/dep/src/lib.rs', 'crate/src/main.rs', 'offline.log', 'records.json', 'verify.py'])
         listed = set()
         for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
             digest, path = line.split("  ", 1)
