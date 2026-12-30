@@ -30,6 +30,30 @@ sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 M64 = (1 << 64) - 1
@@ -1658,7 +1682,7 @@ def rd_outcome(c, want, got):
 
 def rd_generate(out):
     image = load_image()
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     cases = rd_all_cases()
     rows, bad, m = rd_evaluate(image, cases=cases)
     consts, decoded = rd_static_evidence(image)
@@ -2439,7 +2463,7 @@ def mr_generate(out):
         fail(f"negative control missed: {[r for r in ctl if r[2] != 'detected']}")
     seen = m.seen
     out = pathlib.Path(out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     lines = ["case\top\tspec\tstack_len\ttop\tsecond\tthird\tbase\twords\tmem_len\tgas\tprices\tret_or_panic\t"
              "stack_len_after\twords_after\tcost_after\tgas_after\tmem_len_after\tresult_word_sha256\tmemory_sha256\tmatch"]
     classes = {}
@@ -3248,7 +3272,7 @@ def lg_outcome(c, want, got):
 
 def lg_generate(out):
     image = load_image()
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     cases = lg_all_cases(image)
     rows, bad, m = lg_evaluate(image, cases=cases)
     consts, decoded = lg_static_evidence(image)
@@ -3331,7 +3355,7 @@ def sample_listing(path):
 
 
 def generate(out, full=False):
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     summary = {"binary_sha256": SHA256, "parts": {}, "full_listings": {},
                "listing_sample": "full" if full else f"header + every {SAMPLE_EVERY}th row"}
     totals = [0, 0, 0, 0]
