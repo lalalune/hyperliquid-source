@@ -156,7 +156,7 @@ def verify(im, directory):
                        target_body_sha256=digest(target), source_body_sha256=digest(body),
                        source_offset=len(code), comparison=metrics, relocations=fields)
         code.extend(body)
-        print(f'{a:#x} {method} {metrics["raw_equal_bytes"]}/{end-a} raw')
+        print(f'{a:#x} {method} {metrics["raw_equal_bytes"]}/{end-a} raw', flush=True)
     for a, (_, b, sec) in chosen.items():
         rows[a]['bindings'] = bindings(im, a, b, sec, read(im, a, rows[a]['end']-a), builds[rows[a]["units"]][1], chosen, imports)
     controls(im, list(rows.values()), code)
@@ -171,7 +171,7 @@ def verify(im, directory):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.", flush=True)
     return dict(target_sha256=SHA256, records=records, rechecked=rechecked, context=observed), code
 
 
@@ -219,7 +219,7 @@ def controls(im, records, source):
                 raise ValueError('accepted redirect')
             target[pos] ^= 1
             count += 1
-    print(f"Rejected {len(SITES)} site changes, {len(records)} opcodes and {count} redirects.")
+    print(f"Rejected {len(SITES)} site changes, {len(records)} opcodes and {count} redirects.", flush=True)
 
 
 if __name__ == "__main__":
