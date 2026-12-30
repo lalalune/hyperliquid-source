@@ -166,6 +166,12 @@ class SharedPtr:
         and invokes _M_destroy only when reloaded old weak == 1."""
         use = self.use & 0xFFFFFFFF
         weak = self.weak & 0xFFFFFFFF
+        # Releasing a control block whose use count is already
+        # zero decremented it to 0xFFFFFFFF and reported a live
+        # decrement, resurrecting a disposed object as if four
+        # billion owners remained. Refuse before any count moves.
+        if use == 0:
+            raise ValueError("release of a zero-use shared pointer")
         if ((weak << 32) | use) == 0x100000001:
             self.use = 0
             self.weak = 0
