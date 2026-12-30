@@ -23,6 +23,27 @@ import hashlib
 import json
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -652,10 +673,10 @@ def pattern_sites(image, body):
                                  (b"\x66\x81\x39\x2e\x2e", 3, 0x2d, "dotdot-immediate"),
                                  (b"\xbf\x80\x00\x00\x00", 1, 0x81, "alloc-size"),
                                  (b"\x00\x04\x00\x01", 3, 0x02, "rmp-reader-flags")):
-        at = chunk.find(pat)
+        at = _search_strict(chunk, 'find', pat)
         while at != -1:
             found.append((t["entry"] + at + off, new, label))
-            at = chunk.find(pat, at + 1)
+            at = _search_strict(chunk, 'find', pat, at + 1)
     at = chunk.find(b"\x80\x7c\x24")
     while at != -1:
         if chunk[at + 4] == 0x09:
