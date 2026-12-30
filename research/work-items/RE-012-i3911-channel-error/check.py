@@ -19,7 +19,7 @@ DESTS = [TABLE, 0x7e1623, 0x7e1676, 0x7e1649, 0x7e165b, 0x7e1637]
 
 
 def build(out, typo=False):
-    src = (ROOT/'src/net-utils/src/channel.rs').read_text()
+    src = (ROOT/'src/net-utils/src/channel.rs').read_text(encoding="utf-8")
     start = src.index('#[derive', src.index('/// Result layout shared'))
     code = src[start:src.index('#[test]', start)]
     if typo:
@@ -30,7 +30,7 @@ fn main() {
     std::hint::black_box(<SendError as std::fmt::Display>::fmt as *const ());
 }
 """
-    (out/'driver.rs').write_text(driver)
+    (out/'driver.rs').write_text(driver, encoding="utf-8")
     subprocess.run(['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3', '-Coverflow-checks=yes',
                     '-Clto=thin', '-Cllvm-args=-threads=4', '-Csave-temps', 'driver.rs'],
                    cwd=out, check=True)
@@ -113,10 +113,10 @@ def register(report):
     reg.LINK.ID = 'transport-channel-error'
     reg.LINK.FUNCTIONS = {'display': (FMT, 'Channel send and receive error Display')}
     reg.SHARD = ROOT/'research/byte-windows/fp-transport.json'
-    pretty = reg.SHARD.read_text().startswith('{\n  "schema_version"')
+    pretty = reg.SHARD.read_text(encoding="utf-8").startswith('{\n  "schema_version"')
     reg.register(report)
     if pretty:
-        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2)+'\n')
+        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text(encoding="utf-8")), indent=2)+'\n', encoding="utf-8")
 
 
 def main(work):
