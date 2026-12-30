@@ -24,6 +24,41 @@ import struct
 import subprocess
 import sys
 
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
+def _strict_load_and_close(loader, handle, *args, **kwargs):
+    """json.load from a just-opened handle and always close it.
+
+    ``json.load(open(path))`` never closes the file
+    deterministically: the handle is left to
+    refcounting/garbage collection, which Python does not
+    guarantee, and when the parse fails the retained traceback
+    keeps the handle -- and its fd -- alive past the error.
+    Closing in a finally makes the lifetime explicit on success
+    and failure alike; the parsed value is unchanged.
+    """
+    try:
+        return loader(handle, *args, **kwargs)
+    finally:
+        handle.close()
+
+
 FAILS = []
 PASSES = [0]
 
@@ -159,8 +194,8 @@ def main():
         repo, "research/work-items/RE-001-node115-lu-opt-hpa-leaves-bin-tails")
     binary = sys.argv[2] if len(sys.argv) > 2 else os.path.join(
         repo, "artifacts/node/115/hl-node")
-    data = open(binary, "rb").read()
-    rec = json.load(open(os.path.join(packet_dir, "records.json")))
+    data = _strict_read_and_close(open(binary, "rb"), 'read')
+    rec = _strict_load_and_close(json.load, open(os.path.join(packet_dir, "records.json")))
 
     # 1. Binary identity.
     check(len(data) == rec["binary_size"], "binary size mismatch")
@@ -178,12 +213,12 @@ def main():
         check(e["start"] == s and e["end"] == en,
               "%s: start/end mismatch" % name)
         check(en - s == e["size"], "%s: size mismatch" % name)
-        raw = open(os.path.join(packet_dir, e["hex"]), "rb").read()
+        raw = _strict_read_and_close(open(os.path.join(packet_dir, e["hex"]), "rb"), 'read')
         check(len(raw) == e["size"], "%s: hex size mismatch" % name)
         off = va_to_off(data, s)
         check(off is not None and data[off:off + len(raw)] == raw,
               "%s: hex bytes differ from binary" % name)
-        lines = open(os.path.join(packet_dir, e["objdump"])).read() \
+        lines = _strict_read_and_close(open(os.path.join(packet_dir, e["objdump"])), 'read') \
             .splitlines()
         check(strict_count(lines) == e["strict_instructions"],
               "%s: strict count %d != records %d" % (
@@ -303,7 +338,7 @@ def main():
     ]
     allowed_outside = {0x63bd2c0, 0x63bcd20, 0x6364880}
     for e, (ws, we, fs, fe, want_rets) in zip(exhibits, fde_of_window):
-        lines = open(os.path.join(packet_dir, e["objdump"])).read() \
+        lines = _strict_read_and_close(open(os.path.join(packet_dir, e["objdump"])), 'read') \
             .splitlines()
         rets = 0
         for l in lines:
@@ -343,7 +378,7 @@ def main():
     seen_slugs = set()
     for path in roots:
         try:
-            doc = json.load(open(path))
+            doc = _strict_load_and_close(json.load, open(path))
         except Exception:
             continue
         slug = doc.get("packet") if isinstance(doc, dict) else None
@@ -373,7 +408,7 @@ def main():
                   "overlap with explicit prior %#x..%#x" % (s, en))
 
     # 12. MANIFEST hashes.
-    man = open(os.path.join(packet_dir, "MANIFEST.sha256")).read() \
+    man = _strict_read_and_close(open(os.path.join(packet_dir, "MANIFEST.sha256")), 'read') \
         .splitlines()
     check(len(man) == 21, "MANIFEST entry count %d != 21" % len(man))
     for line in man:
@@ -382,7 +417,7 @@ def main():
         full = os.path.normpath(os.path.join(packet_dir, path))
         check(os.path.exists(full), "MANIFEST missing file %s" % path)
         if os.path.exists(full):
-            got = hashlib.sha256(open(full, "rb").read()).hexdigest()
+            got = hashlib.sha256(_strict_read_and_close(open(full, "rb"), 'read')).hexdigest()
             check(got == h, "MANIFEST hash mismatch %s" % path)
 
     print("VERIFIER %s: %d PASS, %d FAIL" % (
