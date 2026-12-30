@@ -83,6 +83,15 @@ def analyze(data):
     if names.count('.rela.dyn') != 1:
         raise ValueError('ambiguous relocation section')
     section = next(s for s in secs if s['name'] == '.rela.dyn')
+    # A torn section header must refuse like every other identity
+    # check here: a size that is not a whole number of 24-byte
+    # rela entries leaked a raw struct.error from iter_unpack,
+    # and a span past the end of the data silently unpacked only
+    # the relocations that happened to fit.
+    if (section['offset'] < 0 or section['size'] < 0
+            or section['size'] % 24
+            or section['offset'] + section['size'] > len(data)):
+        raise ValueError('relocation section is malformed')
     relocs = {}
     for address, info, addend in struct.iter_unpack('<QQq', data[section['offset']:section['offset'] + section['size']]):
         if address in relocs:
