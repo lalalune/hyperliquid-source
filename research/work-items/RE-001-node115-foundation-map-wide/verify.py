@@ -131,7 +131,7 @@ def verify(image, objects, roots):
         add(a, name, None, caller=parent, call=pc, layout=case, width=width, bindings=edges)
     require(unresolved == OPEN, 'reassess drop glue')
     parents = list(rows.values())
-    print(f"{len(parents)} entries, {len(code)} bytes, {sum(r['comparison']['raw_equal_bytes'] for r in parents)} raw")
+    print(f"{len(parents)} entries, {len(code)} bytes, {sum(r['comparison']['raw_equal_bytes'] for r in parents)} raw", flush=True)
     for a, refs in sorted(helpers.items()):
         name = refs[0]['symbol']
         require('alloc' in name and all(source(objects, name) == source(objects, r['symbol'])
@@ -156,7 +156,7 @@ def verify(image, objects, roots):
             raise ValueError('changed branch')
         finally:
             image.blob[offset] ^= 1
-    print(f"{len(sites)} decisions, {len(parents)} opcodes, {sum(len(p['bindings']) for p in parents)} redirects checked")
+    print(f"{len(sites)} decisions, {len(parents)} opcodes, {sum(len(p['bindings']) for p in parents)} redirects checked", flush=True)
     registry = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
     old = {w["start"]: w for w in registry["windows"] if w["target"] == "node115"
            and w["evidence"] != str((HERE / "records.json").relative_to(HERE.parents[2]))}
@@ -168,7 +168,7 @@ def verify(image, objects, roots):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.", flush=True)
     return dict(target_sha256=SHA256, records=records, rechecked=rechecked), code
 
 
