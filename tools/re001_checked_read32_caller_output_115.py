@@ -105,7 +105,7 @@ def main():
     report = extract(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    print(f"verified caller=0x{CALL_SITE:x} helper=0x{HELPER:x} branches=2")
+    print(f"verified caller=0x{CALL_SITE:x} helper=0x{HELPER:x} branches=2", flush=True)
 
 
 if __name__ == '__main__':
