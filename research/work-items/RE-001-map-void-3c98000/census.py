@@ -148,14 +148,14 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(body))
+    print(model.SHA, "two builds", digest(body), flush=True)
     for r in results:
         print(hex(r["start"]), hex(r["end"]), "raw", r["raw_equal"], "/", r["end"]-r["start"],
               "outside fields equal", r["outside"], "LSDA bytes", len(r["unwind"]["lsda_bytes"])//2,
-              "u16 control length", r["control_size"])
-        print("uncredited helper matches by role", [k for k, v in r["helpers"].items() if v["matched"]])
+              "u16 control length", r["control_size"], flush=True)
+        print("uncredited helper matches by role", [k for k, v in r["helpers"].items() if v["matched"]], flush=True)
     print("PASS 4 callers, CFI, LSDA, extents, all unmasked flips and",
-          sum(len(r["relocations"]) for r in results), "shifted fields")
+          sum(len(r["relocations"]) for r in results), "shifted fields", flush=True)
 
 
 if __name__ == "__main__":
