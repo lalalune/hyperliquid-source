@@ -31,6 +31,26 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from freeze_snapshot_115 import fixed, read_va, relative_relocations
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -201,7 +221,7 @@ def bind(data):
         fixed(data, va, expect)
     rel = relative_relocations(data)
     for slot, target in RELOCATIONS.items():
-        if rel.get(slot) != target:
+        if _get_strict(rel, slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
     pointers = builder_pointers(data)
     if pointers[:16] != GROUP:
@@ -214,7 +234,7 @@ def bind(data):
         size, align = struct.unpack('<QQ', read_va(data, vtable + 8, 16))
         if align < 1 or align & (align - 1) or size % align:
             raise ValueError(f'vtable {vtable:#x} size/alignment changed')
-        methods = [rel.get(vtable + off) for off in (0, 0x18, 0x20)]
+        methods = [_get_strict(rel, vtable + off) for off in (0, 0x18, 0x20)]
         if None in methods[1:] or any(
                 m is not None and not 0 <= m <= (1 << 64) - 1 for m in methods):
             raise ValueError(f'vtable {vtable:#x} lost a relocation')
