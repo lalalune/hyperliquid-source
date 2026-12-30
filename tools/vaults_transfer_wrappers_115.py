@@ -406,6 +406,10 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xdb and not opsize and not rep and not repne
+            and window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 5):
+        _reg, rm = modrm()
+        return finish("fld80", rm, w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1219,6 +1223,18 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "fld80":
+            stack = getattr(self, "x87", None)
+            if stack is None:
+                stack = self.x87 = []
+            addr = self.address(row.a)
+            raw = self.memory.read(addr, 10)
+            mantissa = raw & ((1 << 64) - 1)
+            exponent = (raw >> 64) & 0x7FFF
+            value = mantissa / float(1 << 63) * 2.0 ** (exponent - 16383) if exponent else 0.0
+            if raw >> 79:
+                value = -value
+            stack.append(value)
         else:
             self.step_vector(row, op)
         return row.next
