@@ -156,8 +156,8 @@ def main():
                   source_hashes={p: digest((BASE / p).read_bytes()) for p in
                                  ("verify.py", "probe/Cargo.lock", "probe/Cargo.toml", "probe/src/main.rs")})
     result["mutations_rejected"] = lookup.mutations(result)
-    print(result["byte_comparison"], "rejected", result["mutations_rejected"])
-    print("both Locations", result["location"])
+    print(result["byte_comparison"], "rejected", result["mutations_rejected"], flush=True)
+    print("both Locations", result["location"], flush=True)
     body = bytes.fromhex(result["compiled_hex"])
     path = HERE / "records.json"
     if args.write:
