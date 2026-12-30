@@ -137,7 +137,7 @@ check(syms[0] == "_rjem_malloc" and syms[1].removeprefix(".text.") in funcs, sym
 check(syms[1].endswith("5scope") and "drop_slow" in syms[2], syms)
 check("handle_alloc_error" in syms[3] and syms[4:] == ["_rjem_sdallocx", "_Unwind_Resume"], syms)
 check([r["offset"] for r in fields] == [36, 128, 147, 177, 212, 220], fields)
-print("stride 5 vs 6", len(body), len(alt))
+print("stride 5 vs 6", len(body), len(alt), flush=True)
 rela = sec[".rela.dyn"]
 relative = {addr: target for addr, kind, target in struct.iter_unpack(
     "<QQq", elf[rela["offset"]:rela["offset"]+rela["size"]]) if kind == 8}
@@ -167,7 +167,7 @@ for s, scope, caller, site, ptr, disp in [
                   control_sha256=sha(alt), control_length=len(alt)))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
