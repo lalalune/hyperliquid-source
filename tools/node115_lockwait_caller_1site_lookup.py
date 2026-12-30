@@ -191,12 +191,20 @@ _REG_CANON = {
 def canon(reg):
     if reg is None:
         return None
+    # A non-text spelling crashed raw on lstrip, and the
+    # r<digits> fallback canonicalised registers that do not
+    # exist (r16..r99, r08) as if they were real operands a
+    # reaching-definitions walk could match on.
+    if type(reg) is not str:
+        raise ValueError("register must be exact text")
     r = reg.lstrip("%").lower()
     if r in _REG_CANON:
         return _REG_CANON[r]
-    m = re.match(r"^(r\d+)[dwb]?$", r)
+    m = re.match(r"^(r(?:[89]|1[0-5]))[dwb]?$", r)
     if m:
         return m.group(1)
+    if re.match(r"^r\d", r):
+        raise ValueError("register does not exist: %r" % reg)
     return r
 
 
