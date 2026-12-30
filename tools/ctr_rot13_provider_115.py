@@ -113,6 +113,15 @@ class SharedPtr:
             return False
         use = _exact(self.control.use_count, "use count", 0xFFFFFFFF)
         weak = _exact(self.control.weak_count, "weak count", 0xFFFFFFFF)
+        # A zero use count means the object was already
+        # disposed (the (1, 1) fast path below zeroes both
+        # counts): releasing again took the slow path and
+        # wrapped use_count to 0xffffffff, resurrecting a
+        # destroyed control block as if it held billions of
+        # references. Refuse before either count moves.
+        if use == 0:
+            raise ValueError(
+                "shared_ptr release with no live references")
         # Fast path at 0x5d350c4..0x5d35137: (use_count, weak_count) == (1, 1)
         # stores qword 0 at +0x08 (zeroing both counts), calls _M_dispose()
         # (*0x10(%rax)), then tail-jumps _M_destroy() (*0x18(%rax)).
