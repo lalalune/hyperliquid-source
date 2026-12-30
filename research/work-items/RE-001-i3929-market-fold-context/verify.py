@@ -156,12 +156,12 @@ calls = [0x5b302f8, 0x5b303ab]
 for pc, skip, take in zip(calls, (0x5b303e2, 0x5b30413), (0x5b30305, 0x5b303b4)):
     check(ops[pc] == ("call", hex(s)) and ops[pc+5] == ("test", "al, 1"), pc)
     check(ops[pc+7] == ("je", hex(skip)) and ops[take] == ("mov", "rbx, rdx"), take)
-print("context offsets", 0x7c0, 0x1330, "differences", diff)
+print("context offsets", 0x7c0, 0x1330, "differences", diff, flush=True)
 register(s, name, "two iterator calls", [0x64e5b38, 0x5951270, 0x63f0a50],
          dict(caller=parent, calls=calls, source_sha256=sha(variant.encode()), control=diff))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
