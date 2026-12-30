@@ -34,7 +34,7 @@ HELPER_START, HELPER_END = 0x5D49530, 0x5D496CD
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -78,7 +78,7 @@ for fname, minimum in (("main.txt", 100), ("helper.txt", 50)):
         checked += 1
     if checked < minimum:
         fail(f"too few instructions checked in {fname}: {checked}")
-    print(f"instruction bytes checked in {fname}: {checked}")
+    print(f"instruction bytes checked in {fname}: {checked}", flush=True)
 
 # 5. FDE ranges.
 frames = subprocess.run(
@@ -176,4 +176,4 @@ for i in range(1, 20):
     if heap[(i - 1) // 2] < heap[i]:
         fail("adjust-heap spot check heap violation")
 
-print("ALL CHECKS PASSED")
+print("ALL CHECKS PASSED", flush=True)
