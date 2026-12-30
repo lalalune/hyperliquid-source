@@ -570,7 +570,7 @@ def generate(binary, output):
             needle = f'pc={a:016x}..{b:016x}'
             wanted += [ln for ln in native.splitlines() if needle in ln]
         require(len(wanted) == len(OWNERS), 'owner frame lines missing')
-        (output / 'frames.txt').write_text('\n'.join(wanted) + '\n')
+        (output / 'frames.txt').write_text('\n'.join(wanted) + '\n', encoding="utf-8")
         for role, (a, b, _) in OWNERS.items():
             asm = subprocess.check_output(
              ['objdump', '-d', '-M', 'intel', '--insn-width=16',
@@ -583,7 +583,7 @@ def generate(binary, output):
              asm.replace(str(snapshot), '<authenticated-node115>')
              .encode('utf-8'))
     (output / 'records.json').write_text(
-     json.dumps(payload, indent=1, sort_keys=True) + '\n')
+     json.dumps(payload, indent=1, sort_keys=True) + '\n', encoding="utf-8")
     return payload
 
 
