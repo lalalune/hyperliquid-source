@@ -7,7 +7,7 @@ import runpy
 prior = Path(__file__).resolve().parent.parent / 'signer-iterator-panic'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     env = runpy.run_path(str(prior / 'check.py'))
-assert log.getvalue() == (prior / 'offline.log').read_text()
+assert log.getvalue() == (prior / 'offline.log').read_text(encoding="utf-8")
 v, node, obj = (env[k] for k in ('v', 'node', 'std'))
 print('RE-008 #3928 #115', v['old']['DIGEST'])
 print('std', v['sha'](obj.stream.getvalue()))
