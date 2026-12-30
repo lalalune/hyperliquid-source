@@ -8,6 +8,25 @@ import subprocess
 import decimal_scaled_u64 as cpu
 import snapshot_selection_static as native
 from elf_index import sections
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 ROOT=Path(__file__).resolve().parents[1]
 TARGET=ROOT/'artifacts/node/115/hl-node'
@@ -232,7 +251,7 @@ def build(binary,rustc,output):
     mutants=[]
     for name,old,new in mutations:
         folder=output/('mutant-'+name);folder.mkdir()
-        changed=folder/'lib.rs';changed.write_text(source.replace(old,new))
+        changed=folder/'lib.rs';changed.write_text(_replace_strict(source, old, new))
         (folder/'target-smoke.tsv').write_bytes((COMPONENT/'target-smoke.tsv').read_bytes())
         _,exe=library(changed,folder/'build',3)
         p=run([exe],input=result['inputs'].decode())
