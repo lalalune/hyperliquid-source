@@ -22,6 +22,27 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
@@ -124,9 +145,9 @@ class Image:
         _, off, size, _ = self.sec['.rela.dyn']
         data = self.data
         needle = struct.pack('<QQ', slot, 8)
-        i = data.find(needle, off, off + size)
+        i = _search_strict(data, 'find', needle, off, off + size)
         while i != -1 and (i - off) % 24:
-            i = data.find(needle, i + 1, off + size)
+            i = _search_strict(data, 'find', needle, i + 1, off + size)
         if i == -1:
             raise EvidenceError(f'no RELATIVE relocation fills {slot:#x}')
         return struct.unpack_from('<Q', data, i + 16)[0]
@@ -573,7 +594,7 @@ class Machine:
         return None
 
     def load(self, addr, size):
-        a = self.find(addr, size)
+        a = _search_strict(self, 'find', addr, size)
         if a is None:
             if self.img.in_rodata(addr, size):
                 return int.from_bytes(self.img.read(addr, size), 'little')
@@ -584,7 +605,7 @@ class Machine:
         return int.from_bytes(a.mem[o:o + size], 'little')
 
     def store(self, addr, size, val):
-        a = self.find(addr, size)
+        a = _search_strict(self, 'find', addr, size)
         if a is None:
             raise Unmodelled(f'store {addr:#x}')
         o = addr - a.base
@@ -1498,10 +1519,10 @@ def mutant_patches(insns):
     for ins in insns:
         raw = ins.raw
         if ins.op[0] == 'j' and ins.op != 'jmp':
-            at = raw.index(0x0f) + 1 if raw[0] in (0x0f, 0x66) else 0
+            at = _search_strict(raw, 'index', 0x0f) + 1 if raw[0] in (0x0f, 0x66) else 0
             out.append((f'invert {ins.op} at {ins.va:#x}', {ins.va + at: raw[at] ^ 1}))
         elif ins.op.startswith('cmov'):
-            at = raw.index(0x0f) + 1
+            at = _search_strict(raw, 'index', 0x0f) + 1
             out.append((f'invert {ins.op} at {ins.va:#x}', {ins.va + at: raw[at] ^ 1}))
         elif ins.op in ('add', 'sub', 'cmp') and raw[0] in (0x48, 0x49, 0x4c, 0x4d, 0x83) and ins.ops[1][0] == 'i' \
                 and 0x83 in raw[:2] and len(raw) in (4, 5):
