@@ -96,16 +96,16 @@ def run(out):
     assert size == fdes[0x5bd39f0]-0x5bd39f0
     helper_check = compare(h, read(0x5bd39f0, size), hfields)
     assert helper_check["relocation_qualified"]
-    print("uncredited LowerHex", sha(h), helper_check)
+    print("uncredited LowerHex", sha(h), helper_check, flush=True)
     for r in fields:
         if "literal" in r:
             literal = bytes.fromhex(r["literal"])
             assert read(r["destination"], len(literal)) == literal
     native = read(A, END-A)
     metrics = qualify(raw, native, fields)
-    print(SHA, hex(A), hex(END), sha(raw), name)
-    print(metrics)
-    print("LowerHex object / target lengths", size, fdes[0x5bd39f0]-0x5bd39f0)
+    print(SHA, hex(A), hex(END), sha(raw), name, flush=True)
+    print(metrics, flush=True)
+    print("LowerHex object / target lengths", size, fdes[0x5bd39f0]-0x5bd39f0, flush=True)
     for off, why in [(0, "literal"), (0xed, "destination"), (None, "length")]:
         bad = bytearray(native)
         if off is None:
@@ -116,7 +116,7 @@ def run(out):
             qualify(raw, bad, fields)
         except AssertionError as e:
             assert str(e) == why
-            print("rejected", off, why)
+            print("rejected", off, why, flush=True)
         else:
             raise AssertionError("corruption accepted")
     return raw, dict(start=A, end=END, target_sha256=SHA, target_body_sha256=sha(native),
