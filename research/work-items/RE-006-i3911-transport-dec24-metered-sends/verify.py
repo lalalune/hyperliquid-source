@@ -33,6 +33,15 @@ PANIC = ("panic_in_cleanup", GOTPCREL, 0x64df4c0)
 RELATIVE = {0x64e02e8: 0x5c9b050, 0x64df4c0: 0x1680cab}
 
 
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def edges(find, drop, name, wide=False):
     find, drop = ("10find_block", PLT32, find), (name, PLT32, drop)
     head = [COPY, COPY, find, COPY, COPY, COPY] if wide else [find]
@@ -174,7 +183,7 @@ def self_test(nat, stored):
 
 
 def load():
-    data = json.loads((HERE / "records.json").read_text())
+    data = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_212_2034)
     code = bytes.fromhex((HERE / "rebuilt.hex").read_text())
     out = []
     for r in data["records"]:
