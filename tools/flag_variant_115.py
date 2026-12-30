@@ -20,6 +20,16 @@ MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
 
+def _pinned_masks():
+    # MASK32/MASK64 are the native dword/qword widths: a rebound
+    # or deleted mask read the field/flag/result at a foreign
+    # width (or crashed raw at the call site, where the mask is
+    # an argument), flipping the bonus/comparison.
+    if globals().get("MASK32") != (1 << 32) - 1 or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("mask constants are not the pinned widths")
+
+
 def _require_int(name, value, mask):
     # Exact native word: an int subclass is not a dword/qword
     # spelling -- its __and__ could flip the flag low byte or the
@@ -46,6 +56,7 @@ def flag_variant(obj, flag):
     # __contains__/__getitem__, a list/string crashes raw on the
     # membership read, and a float key (16.0) hash-equals offset
     # 0x10 without being it.
+    _pinned_masks()
     if type(obj) is not dict or not any(
             type(key) is int and key == 0x10 for key in obj):
         raise ValueError("obj is missing field 0x10")
@@ -64,6 +75,7 @@ def site_disposition(leaf_result, ebx, virtual_result):
     the virtual result is positive. ``virtual_result`` is the
     signed 32-bit value the virtual call returned.
     """
+    _pinned_masks()
     leaf_result = _require_int("leaf_result", leaf_result, MASK32)
     ebx = _require_int("ebx", ebx, MASK32)
     if leaf_result != ebx:
