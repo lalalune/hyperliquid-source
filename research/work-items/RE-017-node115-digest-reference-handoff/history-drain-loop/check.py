@@ -10,12 +10,12 @@ here = Path(__file__).resolve().parent
 root = here.parent
 seq = runpy.run_path(str(root/'tree-sequence/check.py'))
 body, machine, sha, decode = (seq[k] for k in ('body','machine','sha','decode'))
-layout = (root/'history-iterators/layout.rs').read_text()
-source = ((root/'tree-sequence/outer.rs').read_text().split('fn main()')[0]
+layout = (root/'history-iterators/layout.rs').read_text(encoding="utf-8")
+source = ((root/'tree-sequence/outer.rs').read_text(encoding="utf-8").split('fn main()')[0]
           .replace('2048','8192')
           + layout[layout.index('#[repr(C)]'):layout.index('#[no_mangle]')]
-          + (root/'history-cursor/probe.rs').read_text().split('#[no_mangle]')[0]
-          + (here/'loop.rs').read_text())
+          + (root/'history-cursor/probe.rs').read_text(encoding="utf-8").split('#[no_mangle]')[0]
+          + (here/'loop.rs').read_text(encoding="utf-8"))
 assert 'SizedRelease' not in source
 A = 0x51e32b0
 I,SP = 0x10000,0x20000
@@ -27,7 +27,7 @@ release = seq['d']['RELEASE']
 def probe():
     with TemporaryDirectory(dir='work') as tmp:
         src = Path(tmp)/'loop.rs'
-        src.write_text(source)
+        src.write_text(source, encoding="utf-8")
         exe = Path(tmp)/'loop'
         subprocess.run(['rustc','--edition=2021','-O',src,'-o',exe],check=True)
         return subprocess.check_output([exe],text=True)
