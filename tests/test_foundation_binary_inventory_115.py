@@ -18,6 +18,8 @@ def table(name):
 
 class FoundationBinaryInventory115Test(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-binary-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'calls.tsv', 'checks.py', 'data.tsv', 'decisions.tsv', 'features.py', 'inventory.py', 'inventory.tsv', 'measure.json', 'measure.py', 'moves.tsv', 'offline.log', 'open.tsv', 'scan.py', 'spec.py', 'summary.json', 'unwind.tsv'])
         listed = set()
         for line in (PKT / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(None, 1)
