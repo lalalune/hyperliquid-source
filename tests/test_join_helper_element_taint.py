@@ -36,7 +36,8 @@ class JoinHelperElementTaintTest(unittest.TestCase):
                 self.assertEqual([r[1] for r in rng], [0x1008])
 
     def test_zeroing_ops_sever_element_taint(self):
-        for op in ('and $0x0,%rax', 'sub %rax,%rax', 'xor %rax,%rax'):
+        for op in ('and $0x0,%rax', 'and $0,%rax', 'and $0x00,%rax',
+                   'sub %rax,%rax', 'xor %rax,%rax'):
             with self.subTest(op=op):
                 _r, _e, _el, rng = census(
                     ['imul $0xb0,%rax', op,
