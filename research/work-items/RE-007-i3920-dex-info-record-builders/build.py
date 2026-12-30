@@ -55,7 +55,7 @@ def write(objdir):
                 "bytes_total": sum(w["end"] - w["start"] for w in windows),
                 "raw_equal_bytes": sum(w["raw_equal_bytes"] for w in windows), "windows": windows}
     (HERE / "bodies.bin").write_bytes(pool)
-    (HERE / "census.json").write_text(json.dumps(document, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(document, separators=(",", ":")) + "\n", encoding="utf-8")
     show(document)
 
 
@@ -66,9 +66,9 @@ def show(d):
 
 
 def register():
-    plan, d = json.loads((HERE / "plan.json").read_text()), json.loads((HERE / "census.json").read_text())
+    plan, d = json.loads((HERE / "plan.json").read_text(encoding="utf-8")), json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     rel, index_path = HERE.relative_to(ROOT).as_posix(), ROOT / "research/byte-windows.json"
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     shard = "research/byte-windows/" + plan["shard"]
     rows = []
     for i, w in enumerate(d["windows"]):
@@ -80,12 +80,12 @@ def register():
                      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
                      "evidence": rel + "/census.json",
                      "relocations": {"path": rel + "/census.json", "pointer": ["windows", i, "relocations"]}})
-    (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n")
+    (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n", encoding="utf-8")
     if shard not in index["shards"]:
         index["shards"] = sorted(index["shards"] + [shard])
     for name in ("bodies.bin", "census.json"):
         index["evidence_sha256"][rel + "/" + name] = sha((HERE / name).read_bytes())
-    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     print("registered", len(rows), "in", shard)
 
 
