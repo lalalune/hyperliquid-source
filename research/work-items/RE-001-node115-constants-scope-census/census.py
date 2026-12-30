@@ -143,7 +143,7 @@ def main():
         (HERE / "census.json").write_bytes(blob)
     elif (HERE / "census.json").read_bytes() != blob:
         sys.exit("census.json mismatch")
-    print(json.dumps(out["summary"]), "anchors", len(anchors), "candidates", len(cand), "fdes", len(hit_fdes))
+    print(json.dumps(out["summary"]), "anchors", len(anchors), "candidates", len(cand), "fdes", len(hit_fdes), flush=True)
 
 
 if __name__ == "__main__":
