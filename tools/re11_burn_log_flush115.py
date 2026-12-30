@@ -979,7 +979,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     s = generate(args.out)
     print(json.dumps({k: s[k] for k in ("cases", "mismatches")}), json.dumps(s["controls"]["counted"]),
-          json.dumps(s["controls"]["detected"]))
+          json.dumps(s["controls"]["detected"]), flush=True)
     return 0 if s["mismatches"] == 0 and s["controls"]["counted"] == s["controls"]["detected"] else 1
 
 
