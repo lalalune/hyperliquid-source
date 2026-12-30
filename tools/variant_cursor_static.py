@@ -1417,7 +1417,7 @@ def generate(binary, output):
 def main():
     if len(sys.argv) == 2 and sys.argv[1] == '--generate':
         generate(ARTIFACT, PACKET_DIR)
-        print(f'generated {PACKET_DIR}')
+        print(f'generated {PACKET_DIR}', flush=True)
         return 0
     if len(sys.argv) == 2 and sys.argv[1] == '--check':
         data = ARTIFACT.read_bytes()
@@ -1427,9 +1427,9 @@ def main():
         require(report == {k: v for k, v in retained.items()
                            if k != 'source_exports'},
                 'retained records drifted from the binary')
-        print('packet check ok')
+        print('packet check ok', flush=True)
         return 0
-    print(__doc__)
+    print(__doc__, flush=True)
     return 2
 
 
