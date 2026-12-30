@@ -84,6 +84,9 @@ class ByteSource:
         self.default = default
 
 
+_BYTE_SOURCE = ByteSource
+
+
 def _field(source, name):
     # Only an exact str key is the documented field: a
     # str-subclass key hash-equal to the field name was found by
@@ -108,6 +111,11 @@ def byte_getter(source):
     # byte returned would not be a byte of the modelled object
     # (the same reason the fields and vector are exact above).
     _require_fields('ByteSource', '_byte', '_field', '_selector', '_vector_or_default')
+    # The exact-class gate must name the modelled class itself:
+    # a rebound ByteSource let a foreign class spelling the
+    # fields in its __dict__ pass as the modelled object.
+    if globals().get("ByteSource") is not _BYTE_SOURCE:
+        raise ValueError("ByteSource class is not the modelled class")
     if type(source) is not ByteSource:
         raise TypeError("source must be a ByteSource")
     # Re-read each field at native width on the arm that reads
