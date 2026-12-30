@@ -146,8 +146,8 @@ encoded=json.dumps(out,indent=2,sort_keys=True)+'\n'
 selected=slices+[('lookup-candidate-before-empty',0x3ed6e33,0x3ed6e6e),('same-group',0x3ee19ee,0x3ee1a0a),('growth-probe',0x3ee1863,0x3ee189c),('inplace-probe',0x3ee1b12,0x3ee1b4c)]
 raw='\n'.join(f'{i.address:08x} {i.bytes.hex():30s} {i.mnemonic} {i.op_str}'.rstrip() for _,a,z in selected for i in decode(a,z))+'\n'
 if '--record' in sys.argv:
- (HERE/'observations.json').write_text(encoded);(HERE/'selected-disassembly.txt').write_text(raw)
+ (HERE/'observations.json').write_text(encoded, encoding="utf-8");(HERE/'selected-disassembly.txt').write_text(raw, encoding="utf-8")
 else:
- assert (HERE/'observations.json').read_text()==encoded
- assert (HERE/'selected-disassembly.txt').read_text()==raw
+ assert (HERE/'observations.json').read_text(encoding="utf-8")==encoded
+ assert (HERE/'selected-disassembly.txt').read_text(encoding="utf-8")==raw
 print(f'PASS: 3 symbolic key/seed identities; {len(controls)} semantic corruption controls; {sum(x["all_start_positions"] for x in probe)} probe starts; {same_count} same-group cases; 2 arithmetic counterexamples')
