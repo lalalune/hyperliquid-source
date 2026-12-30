@@ -15,7 +15,7 @@ if not __debug__:
 target = Path("artifacts/node/115/hl-node")
 digest = hashlib.sha256(target.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("node115", digest, "capstone", cs.__version__, "pyelftools", elftools.__version__)
+print("node115", digest, "capstone", cs.__version__, "pyelftools", elftools.__version__, flush=True)
 decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 decoder.detail = True
 stream = target.open("rb")
@@ -42,7 +42,7 @@ def body(fde, cie, start, end, expected):
     for i in ins.values():
         if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM:
             assert i.operands[0].imm in ins
-    print(f"FDE {fde:#x} CIE {cie:#x} [{start:#x},{end:#x}) {extent} bytes", expected)
+    print(f"FDE {fde:#x} CIE {cie:#x} [{start:#x},{end:#x}) {extent} bytes", expected, flush=True)
     return ins
 
 
@@ -71,11 +71,11 @@ def dispatch(raw):
 
 
 raw = read(".rodata", table, 24)
-print("table", hex(table), raw.hex(), [hex(x) for x in dispatch(raw)])
+print("table", hex(table), raw.hex(), [hex(x) for x in dispatch(raw)], flush=True)
 try:
     dispatch(raw[:8] + raw[4:8] + raw[12:])
 except ValueError as error:
-    print("control substituted length-six destination:", error)
+    print("control substituted length-six destination:", error, flush=True)
 else:
     raise AssertionError("corrupt table accepted")
 
@@ -87,7 +87,7 @@ for start, end in [(0x85CE, 0x860F), (0x87CC, 0x8814), (0x896C, 0x89D7),
                    (0x869D, 0x86C0), (0x8A16, 0x8A58), (0xB360, 0xB3B5)]:
     for addr, ins in (leaf if start == 0xB360 else caller).items():
         if start <= addr - base < end:
-            print(f"{addr:x} {ins.bytes.hex()} {ins.mnemonic} {ins.op_str}".rstrip())
+            print(f"{addr:x} {ins.bytes.hex()} {ins.mnemonic} {ins.op_str}".rstrip(), flush=True)
 
 
 def immediate(offset, op="cmp"):
@@ -104,7 +104,7 @@ names = [name(0x87D0, 0x8975, 0x897E, 0x8988, 0x8992, 0x8998),
          name(0x87D0, 0x8970, 0x89BF, 0x89C5, 0x89CB, 0x89D1),
          name(0x87D9, 0x87E2, 0x87EC, 0x87F6, 0x8800, 0x880A)]
 assert names == [b":status", b":scheme", b":method"]
-print("decoded names", names)
+print("decoded names", names, flush=True)
 valid_tag, bad_value, error_tag, bad_name, name_tag = [
     immediate(off, "mov") for off in (0x89B8, 0x869D, 0x86A1, 0x8A16, 0x8A1A)]
 assert at(0x89B4).op_str == "word ptr [r14], ax"
@@ -150,20 +150,20 @@ for key, val in zip(["VALID", "BADVALUE", "ERROR", "BADNAME"],
                     [valid_tag, bad_value, error_tag, bad_name]):
     probe = probe.replace(key, str(val))
 rust = ["rustc", "+1.95.0", "--edition=2024", "-O"]
-print(subprocess.check_output(rust[:2] + ["-V"], text=True).strip())
+print(subprocess.check_output(rust[:2] + ["-V"], text=True).strip(), flush=True)
 Path("work").mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     root = Path(tmp)
     lib = root / "libdecimal.rlib"
     src = Path("src/node115-three-digit-decimal/lib.rs")
-    print("lib.rs sha256", hashlib.sha256(src.read_bytes()).hexdigest())
+    print("lib.rs sha256", hashlib.sha256(src.read_bytes()).hexdigest(), flush=True)
     subprocess.run(rust + ["--crate-type=rlib", "--crate-name=decimal", src, "-o", lib], check=True)
     test = root / "probe.rs"
     test.write_text(probe)
     exe = root / "probe"
     subprocess.run(rust + [test, "--extern", f"decimal={lib}", "-o", exe], check=True)
     subprocess.run([exe], check=True)
-print("PASS 4608 name cases, 1000 decimal cases, 65 output bytes per case")
+print("PASS 4608 name cases, 1000 decimal cases, 65 output bytes per case", flush=True)
 
 # Keep the independent implementation's negative compiler comparison.
 with tempfile.TemporaryDirectory(dir="work") as tmp:
@@ -173,6 +173,6 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         [compiled] = [s.data() for s in ELFFile(data).iter_sections()
                       if s.name.startswith(".text.") and "parse_three_digit_ascii" in s.name]
     original = read(".text", min(leaf), 85)
-    print("target leaf", original.hex())
-    print("rustc leaf", compiled.hex())
-    print("raw lengths", len(original), len(compiled), "equal", original == compiled)
+    print("target leaf", original.hex(), flush=True)
+    print("rustc leaf", compiled.hex(), flush=True)
+    print("raw lengths", len(original), len(compiled), "equal", original == compiled, flush=True)
