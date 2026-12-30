@@ -596,7 +596,7 @@ def collect(data):
             or selector[selected_index][4] != 0x4e100cd):
         raise ValueError('selected switch arms differ')
     switches = []
-    for fr, sr, dr in zip(fmt, selector, dispatch):
+    for fr, sr, dr in zip(fmt, selector, dispatch, strict=True):
         i, fe, fo, fb, ft = fr
         _, se, so, sb, st = sr
         _, de, do, db, dt = dr
