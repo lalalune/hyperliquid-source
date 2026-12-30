@@ -206,6 +206,6 @@ if __name__ == "__main__":
         require(content == (HERE / name).read_bytes(), "stale " + name)
     if "--register" in sys.argv:
         register()
-    print("node115", TARGET)
+    print("node115", TARGET, flush=True)
     for r in json.loads(report)["records"]:
-        print(hex(r["start"]), "raw", r["raw_equal"], "of", r["end"] - r["start"])
+        print(hex(r["start"]), "raw", r["raw_equal"], "of", r["end"] - r["start"], flush=True)
