@@ -754,15 +754,15 @@ def main():
         if write:
             path.write_bytes(blob)
         require(path.read_bytes() == blob, "drift in %s" % path.relative_to(ROOT))
-    print("target", SHA)
+    print("target", SHA, flush=True)
     for lo, e in executed.items():
         f = record["functions"][lo]
         print("  %s..%s %5d B %s executed %d/%d" % (lo, f["end"], f["size"], f["body_sha256"][:16], e["executed"],
-                                                    e["instructions"]))
-    print("vectors", " ".join("%s %d" % kv for kv in stats.items()), "model agreement all")
-    print("mutants caught", len(caught), "of", len(MUTANTS))
+                                                    e["instructions"]), flush=True)
+    print("vectors", " ".join("%s %d" % kv for kv in stats.items()), "model agreement all", flush=True)
+    print("mutants caught", len(caught), "of", len(MUTANTS), flush=True)
     for c in caught:
-        print("  %-60s %d" % (c["mutant"], c["changed_vectors"]))
+        print("  %-60s %d" % (c["mutant"], c["changed_vectors"]), flush=True)
 
 
 if __name__ == "__main__":
