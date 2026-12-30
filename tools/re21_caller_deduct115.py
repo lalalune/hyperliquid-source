@@ -300,6 +300,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f02, 0x0f03):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -809,6 +811,8 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0x0f02, 0x0f03):  # lar/lsl: no GDT in this model, selector invalid -> ZF=0
+            self.zf = False
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
