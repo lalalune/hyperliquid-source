@@ -32,7 +32,7 @@ def one(xs):
 
 
 def load(name):
-    return json.loads((items / ("RE-002-" + name)).read_text())
+    return json.loads((items / ("RE-002-" + name)).read_text(encoding="utf-8"))
 
 
 inv = load("node115-vendor-inventory/inventory.json")
@@ -222,7 +222,7 @@ def link(got_base):
     for label, (addr, name) in sorted(layout.items(), key=lambda e: e[1][0]):
         script.append(f' .{label} {addr:#x} : {{ *({name}) }}')
     script.extend([f' .got {got_base:#x} : {{ *(.got) }}', ' .text 0x7000000 : { *(.text*) }', '}'])
-    Path("layout").write_text("\n".join(script))
+    Path("layout").write_text("\n".join(script), encoding="utf-8")
     subprocess.run(["ld", "-shared", "-T", "layout", "probe.o", "-o", "layout.so"], check=True)
     linked = ELFFile(io.BytesIO(Path("layout.so").read_bytes()))
     dyn = section(linked, ".dynsym")
