@@ -309,7 +309,7 @@ def main() -> None:
         es, ee = enclosing(int(s, 16))
         assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
     (HERE / "frames.txt").write_text(
-        "\n".join("\t".join(r) for r in frame_rows) + "\n")
+        "\n".join("\t".join(r) for r in frame_rows) + "\n", encoding="utf-8")
 
     # Vtable slots + typeinfos from .rela.dyn / raw vtable bytes.
     relocs = rela_dyn(data)
@@ -369,7 +369,7 @@ def main() -> None:
         rows.append((f"{RELEASE if site in EXPECTED_E8_RELEASE_IN_PACKET else REGISTER_OPTIONS:#x}",
                      f"{site:#x}", "e8", f"{s:#x}..{e:#x}"))
     (HERE / "callers.tsv").write_text(
-        "\n".join("\t".join(r) for r in rows) + "\n")
+        "\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
 
     # maps.tsv
     rows = [("map", "key", "key_source", "insert_site", "atexit_site",
@@ -379,7 +379,7 @@ def main() -> None:
         rows.append((f"{m:#x}", key, src, f"{ins:#x}", f"{atexit:#x}",
                      f"{pack:#x}", f"{flags:#x}", f"{off:#x}", "1"))
     (HERE / "maps.tsv").write_text(
-        "\n".join("\t".join(r) for r in rows) + "\n")
+        "\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
 
     # vtables.tsv: all 62 slots of the three FileSystem vtables + the
     # 14 slots of the Configurable vtable.
@@ -403,7 +403,7 @@ def main() -> None:
         rows.append(("0x64d3430", str(slot), f"{cv:#x}", "",
                      "", slot_names.get(slot, "")))
     (HERE / "vtables.tsv").write_text(
-        "\n".join("\t".join(r) for r in rows) + "\n")
+        "\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
 
     # literals.tsv
     rows = [
@@ -435,7 +435,7 @@ def main() -> None:
         ("0x43a5f7", "block_size", "block-map entry key (cited, #4389)"),
     ]
     (HERE / "literals.tsv").write_text(
-        "\n".join("\t".join(r) for r in rows) + "\n")
+        "\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
 
     # Sanity: the literal strings really are in the binary.
     assert cstr(data, 0x4539B0).startswith(b"EncryptionProvid")
