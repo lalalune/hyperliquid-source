@@ -92,6 +92,7 @@ def main():
     check_fde(data, records["window"])
     # MANIFEST
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(os.path.join(HERE, "MANIFEST.sha256"), encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'caller-5f0ea4f.objdump.txt', 'census.py', 'export_excerpts.py', 'frames.txt', 'records.json', 'relocations.txt', 'verify.py', 'window-5f09e90.objdump.txt']
     for line in open(os.path.join(HERE, "MANIFEST.sha256")):
         parts = line.split()
         if len(parts) == 2:
