@@ -51,7 +51,7 @@ def native():
         ins = list(md.disasm(data, start))
         assert ins[-1].address + ins[-1].size == end
         code.update((i.address, i) for i in ins)
-        print('FDE', hex(fde), hex(start), hex(end), digest)
+        print('FDE', hex(fde), hex(start), hex(end), digest, flush=True)
 
     calls = [a for a, i in code.items() if i.mnemonic == 'call' and i.op_str == hex(REMOTE)]
     assert calls == [0x2e7cf35, 0x2e7d0a5, 0x2e7d1d4, 0x2e7d252]
@@ -73,23 +73,23 @@ def native():
     for lo, hi in ranges:
         while lo <= hi:
             i = code[lo]
-            print(f'{lo:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}')
+            print(f'{lo:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}', flush=True)
             lo += i.size
 
     for table, dest in [(0x468720, 0x15aeb15), (0x468730, 0x15aee40)]:
         assert table + struct.unpack('<i', read(table, 4))[0] == dest
-        print('state 0', hex(table), '->', hex(dest))
+        print('state 0', hex(table), '->', hex(dest), flush=True)
     entry, = (t for a, t, v in struct.iter_unpack('<QQq', elf.get_section_by_name('.rela.dyn').data())
               if a == 0x64df508)
     assert entry & 0xffffffff == 6
     assert elf.get_section_by_name('.dynsym').get_symbol(entry >> 32).name == 'memcpy'
-    print('GLOB_DAT 0x64df508 memcpy')
+    print('GLOB_DAT 0x64df508 memcpy', flush=True)
     slots = {0x64e14a8: 0x2e7db50, 0x64df770: 0x1680bd0, 0x645a230: 0x448bd0}
     rel = {a: v for a, t, v in struct.iter_unpack('<QQq', elf.get_section_by_name('.rela.dyn').data())
            if t == 8 and a in slots}
     assert rel == slots
     for a, v in slots.items():
-        print('RELATIVE', hex(a), hex(v))
+        print('RELATIVE', hex(a), hex(v), flush=True)
     for a, va in [(0x15aeb05, 0x468720), (0x15aee30, 0x468730), (0x15aedfa, 0x64df508),
                   (0x15aedda, 0x64e14a8), (0x2e7db00, 0x64df770),
                   (0x2e7daed, 0x620b69), (0x2e7daf4, 0x645a230)]:
@@ -100,7 +100,7 @@ def native():
     assert path.endswith(b'hyper-fork/src/client/connect/http.rs') and (line, col) == (546, 55)
     msg = read(0x620b69, 53)
     assert msg == b'divide by zero error when dividing duration by scalar'
-    print(path.decode(), line, col, msg.decode())
+    print(path.decode(), line, col, msg.decode(), flush=True)
     return read(REMOTE, 367)
 
 
@@ -122,18 +122,18 @@ def regression(directory):
     run('rustc', '+1.95.0', '--edition=2024', '--test', '-O', unit, '-o', exe)
     failure = subprocess.run([exe, name], capture_output=True, text=True)
     assert failure.returncode == 101 and 'did not panic as expected' in failure.stdout
-    print('base', BASE, name, 'did not panic as expected (exit 101)')
+    print('base', BASE, name, 'did not panic as expected (exit 101)', flush=True)
 
 
 def rebuilt(directory, target):
     regression(directory)
     cmd = ['rustc', '+1.95.0', '--test', '--edition=2024', '--crate-name', 'hyper_fork',
            '-Copt-level=3', '-Ccodegen-units=1', '-Coverflow-checks=yes', '--emit=obj,link']
-    print(*cmd, '--out-dir <scratch>', SRC / 'lib.rs')
+    print(*cmd, '--out-dir <scratch>', SRC / 'lib.rs', flush=True)
     run(*cmd, '--out-dir', directory, SRC / 'lib.rs')
     tests = run(directory / 'hyper_fork', '--test-threads=1')
     assert '10 passed; 0 failed' in tests
-    print(tests.split('; finished in')[0].strip())
+    print(tests.split('; finished in')[0].strip(), flush=True)
     with (directory / 'hyper_fork.o').open('rb') as stream:
         obj = ELFFile(stream)
         symbols = obj.get_section_by_name('.symtab')
@@ -141,7 +141,7 @@ def rebuilt(directory, target):
         idx = sym['st_shndx']
         body = obj.get_section(idx).data()
         assert sym['st_value'] == 0 and sym['st_size'] == len(body) == len(target)
-        print('object', sha(body), body.hex())
+        print('object', sha(body), body.hex(), flush=True)
         assert sha(body) == '64b60ab1e7954cbbb5252407808f29f67d2d94d5bb4aa58230021119633efd9b'
         rela, = (s for s in obj.iter_sections() if s['sh_type'] == 'SHT_RELA' and s['sh_info'] == idx)
         for r in rela.iter_relocations():
@@ -150,21 +150,21 @@ def rebuilt(directory, target):
             if 'expect_failed' in name or 'rust_dealloc' in name:
                 name = 'expect_failed' if 'expect_failed' in name else '__rust_dealloc'
             name = re.sub(r'\.Lanon\..*', '.Lanon', name)
-            print('RELA', hex(r['r_offset']), describe_reloc_type(r['r_info_type'], obj), name, r['r_addend'])
+            print('RELA', hex(r['r_offset']), describe_reloc_type(r['r_info_type'], obj), name, r['r_addend'], flush=True)
             assert r['r_offset'] >= 242
             if r['r_offset'] == 0x11c:
                 assert obj.get_section(ref['st_shndx']).data() == read(0x620b69, 53)
     compare(body, target)
     diff = [i for i, (x, y) in enumerate(zip(body, target)) if x != y]
-    print('raw equal', len(target)-len(diff), '/', len(target), 'no masks. differing offsets', *diff)
-    print('target tail +242', target[242:].hex())
+    print('raw equal', len(target)-len(diff), '/', len(target), 'no masks. differing offsets', *diff, flush=True)
+    print('target tail +242', target[242:].hex(), flush=True)
     corrupt = bytearray(body)
     assert corrupt[0x29] == 5
     corrupt[0x29] = 4
     try:
         compare(corrupt, target)
     except AssertionError:
-        print('rejected corrupt stride shift 5 -> 4, unmodified prefix 242/242')
+        print('rejected corrupt stride shift 5 -> 4, unmodified prefix 242/242', flush=True)
     else:
         raise AssertionError('corrupt divisor accepted')
 
@@ -172,7 +172,7 @@ def rebuilt(directory, target):
 if not __debug__:
     raise RuntimeError('assertions required')
 assert sha(NODE.read_bytes()) == DIGEST
-print('RE-001 #3906', DIGEST, run('rustc', '+1.95.0', '-V').strip(), capstone.__version__, elftools.__version__)
+print('RE-001 #3906', DIGEST, run('rustc', '+1.95.0', '-V').strip(), capstone.__version__, elftools.__version__, flush=True)
 with NODE.open('rb') as image, tempfile.TemporaryDirectory(dir='work') as scratch:
     elf = ELFFile(image)
     rebuilt(Path(scratch), native())
