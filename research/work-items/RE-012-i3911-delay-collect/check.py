@@ -94,14 +94,14 @@ def register(report):
     reg.LINK.ID = 'delay-collect'
     reg.LINK.FUNCTIONS = {'collect': (START, 'Writer delay report row collection (Vec from_iter over the drained ReadSite map)')}
     reg.SHARD = ROOT / 'research/byte-windows/fp-transport.json'
-    pretty = reg.SHARD.read_text().startswith('{\n  "schema_version"')
+    pretty = reg.SHARD.read_text(encoding="utf-8").startswith('{\n  "schema_version"')
     index = ROOT / 'research/byte-windows.json'
-    indent_index = index.read_text().startswith('{\n  "schema_version"')
+    indent_index = index.read_text(encoding="utf-8").startswith('{\n  "schema_version"')
     reg.register(report)
     if indent_index:
-        index.write_text(json.dumps(json.loads(index.read_text()), indent=2) + '\n')
+        index.write_text(json.dumps(json.loads(index.read_text(encoding="utf-8")), indent=2) + '\n', encoding="utf-8")
     if pretty:
-        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2) + '\n')
+        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text(encoding="utf-8")), indent=2) + '\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
