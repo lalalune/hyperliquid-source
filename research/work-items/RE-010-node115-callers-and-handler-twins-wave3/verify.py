@@ -27,6 +27,15 @@ PACKETS = HERE.parent
 ROOT = HERE.parents[2]
 NODE = ROOT / "artifacts/node/115/hl-node"
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def _load(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
@@ -444,7 +453,7 @@ def main():
             require(len(saved["records"]) == len(records), "record count drift")
         print(f"REBUILD OK: {len(records)} FDEs, {len(blob)} B, {out['total_relocations']} explicit bound relocs, 0 non-reloc diffs")
     else:
-        saved = json.loads((HERE / "records.json").read_text())
+        saved = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_214_2134)
         blob = bytes.fromhex((HERE / "rebuilt.hex").read_text().strip())
         require(d.digest(blob) == saved["rebuilt_sha256"], "rebuilt.hex sha256")
         require(len(saved["records"]) == len(SPECS), "spec count")
