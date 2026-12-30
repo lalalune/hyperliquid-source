@@ -47,6 +47,8 @@ class TestNode115StakingDelegation(unittest.TestCase):
             self.assertEqual(actual, digest, f"digest mismatch for {name}")
         expected_files = {"README.md", "records.json", "verify.py"}
         self.assertEqual(set(listed.keys()), expected_files)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-staking-delegation/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'records.json', 'verify.py'])
 
     def test_rust_constants_match_verified_records(self) -> None:
         records = json.loads(RECORDS_JSON.read_text(encoding="utf-8"))
