@@ -13,11 +13,11 @@ SHARD = "research/byte-windows/dep-rust-alloc-02.json"
 
 def main():
     index = ROOT / "research/byte-windows.json"
-    before = json.loads(index.read_text())
+    before = json.loads(index.read_text(encoding="utf-8"))
     if SHARD not in before["shards"]:
         raise ValueError("missing allocator shard")
     register(HERE)
-    after = json.loads(index.read_text())
+    after = json.loads(index.read_text(encoding="utf-8"))
     row = after["windows"].pop()
     if (row["component"], row["dependency"], row["evidence"]) != (
         "l1-shared", "rust-alloc", (HERE / "census.json").relative_to(ROOT).as_posix()
@@ -26,10 +26,10 @@ def main():
     # The allocator shard also contains rows reclassified as vendored-crates.
     # Repartitioning it would rewrite unrelated registrations.
     path = ROOT / SHARD
-    shard = json.loads(path.read_text())
+    shard = json.loads(path.read_text(encoding="utf-8"))
     shard["windows"].append(row)
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
-    index.write_text(json.dumps(after, separators=(",", ":"), ensure_ascii=False) + "\n")
+    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    index.write_text(json.dumps(after, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
