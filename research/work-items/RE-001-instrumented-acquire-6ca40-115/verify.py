@@ -33,7 +33,7 @@ START, END = 0x606CA40, 0x606CC6A
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -80,7 +80,7 @@ for line in (HERE / "main.txt").read_text().splitlines():
     checked += 1
 if checked < 50:
     fail(f"too few instructions checked: {checked}")
-print(f"instruction bytes checked: {checked}")
+print(f"instruction bytes checked: {checked}", flush=True)
 
 # 5. FDE range.
 frames = subprocess.run(
@@ -146,4 +146,4 @@ out2 = mod.acquire({"ctx": None, "flag_nonzero": False,
                     "type_code": 0x34}, hooks2)
 if out2["events"] != ["prologue", "lock"]:
     fail("fallback lock-only model spot check failed")
-print("ALL CHECKS PASSED")
+print("ALL CHECKS PASSED", flush=True)
