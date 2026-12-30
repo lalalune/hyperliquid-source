@@ -171,7 +171,7 @@ def main() -> None:
     parser.add_argument("--binary", type=Path, default=TARGET)
     parser.add_argument("--out", type=Path, default=TASK)
     args = parser.parse_args()
-    print(json.dumps(write_outputs(args.binary.read_bytes(), args.out), indent=2))
+    print(json.dumps(write_outputs(args.binary.read_bytes(), args.out), indent=2), flush=True)
 
 
 if __name__ == "__main__":
