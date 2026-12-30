@@ -16,7 +16,7 @@ os.chdir(Path(__file__).resolve().parents[3])
 capture = Path("artifacts/node/115/hl-node")
 digest = hashlib.sha256(capture.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("RE-001 #3906 node115", digest, "capstone", cs.__version__, "pyelftools", elftools.__version__)
+print("RE-001 #3906 node115", digest, "capstone", cs.__version__, "pyelftools", elftools.__version__, flush=True)
 engine = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 engine.detail = True
 stream = capture.open("rb")
@@ -41,7 +41,7 @@ def frame(addr, start, end, expected):
     assert hashlib.sha256(raw).hexdigest() == expected
     ins = {i.address: i for i in engine.disasm(raw, start)}
     assert sum(i.size for i in ins.values()) == length
-    print(f"FDE {addr:#x} CIE {cie:#x} [{start:#x},{end:#x}) {length} bytes {len(ins)} insns", expected)
+    print(f"FDE {addr:#x} CIE {cie:#x} [{start:#x},{end:#x}) {length} bytes {len(ins)} insns", expected, flush=True)
     return ins
 
 
@@ -76,7 +76,7 @@ assert accept in reachable()
 for pc in (0x5c83722, 0x5c839b9, 0x5c839c7, 0x5c839ce, 0x5c83ea9,
            0x5c83eb1, 0x5c83ebd, 0x5c83ed0, 0x5c83ed8):
     assert accept not in reachable(pc), hex(pc)
-print("9 split/call/compare instructions dominate success in direct CFG")
+print("9 split/call/compare instructions dominate success in direct CFG", flush=True)
 
 
 def rip(pc):
@@ -92,13 +92,13 @@ rela = elf.get_section_by_name(".rela.dyn")
 entry = next(r for r in rela.iter_relocations() if r["r_offset"] == slot)
 assert entry["r_info_type"] == 6
 assert elf.get_section(rela["sh_link"]).get_symbol(entry["r_info_sym"]).name == "bcmp"
-print(".gnu_debugaltlink", hex(slot), "GLOB_DAT bcmp")
+print(".gnu_debugaltlink", hex(slot), "GLOB_DAT bcmp", flush=True)
 for lo, hi in ((0x5c8368f, 0x5c836b4), (0x5c836dc, 0x5c836e4),
                (0x5c83717, 0x5c83730), (0x5c839b0, 0x5c839ce),
                (0x5c83ea2, 0x5c83ed8)):
     for pc, i in body.items():
         if lo <= pc <= hi:
-            print(f"{pc:x} {i.bytes.hex():20} {i.mnemonic} {i.op_str}")
+            print(f"{pc:x} {i.bytes.hex():20} {i.mnemonic} {i.op_str}", flush=True)
 note = elf.get_section(3)
 assert note.name == ".note.gnu.build-id" and note["sh_offset"] == 0x31c
 assert note.data()[:16] == struct.pack("<III", 4, 20, 3) + b"GNU\0"
