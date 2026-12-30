@@ -386,10 +386,10 @@ def register(rows, blob, write):
         for name, data in files.items():
             (ROOT/name).write_bytes(data)
             reg["evidence_sha256"][name] = sha(data)
-        (ROOT/SHARD).write_text(json.dumps(kept(shard), separators=(",", ":"))+"\n")
+        (ROOT/SHARD).write_text(json.dumps(kept(shard), separators=(",", ":"))+"\n", encoding="utf-8")
         if SHARD not in reg["shards"]:
             reg["shards"].append(SHARD)
-        (ROOT/INDEX).write_text(json.dumps(reg, indent=2)+"\n")
+        (ROOT/INDEX).write_text(json.dumps(reg, indent=2)+"\n", encoding="utf-8")
     for name, data in files.items():
         assert (ROOT/name).read_bytes() == data and reg["evidence_sha256"][name] == sha(data)
         print(name, len(data), sha(data))
