@@ -263,7 +263,7 @@ def main():
         if m and int(m.group(1), 16) == PAIR_CTOR:
             blocks.append((i, cur))
             cur = []
-    print(f"pair-ctor blocks: {len(blocks)}")
+    print(f"pair-ctor blocks: {len(blocks)}", flush=True)
 
     out_blocks = []
     for bi, (call_idx, binstrs) in enumerate(blocks):
@@ -434,15 +434,15 @@ def main():
         f.write("call\tfunc\tobj\tdso\n")
         for r in atexits:
             f.write(f"{r['call']}\t{r['func']}\t{r['obj']}\t{r['dso']}\n")
-    print("ranges:")
+    print("ranges:", flush=True)
     for r in ranges:
-        print(" ", r["call"], r["map"], r["first"], r["last"])
-    print("helpers:")
+        print(" ", r["call"], r["map"], r["first"], r["last"], flush=True)
+    print("helpers:", flush=True)
     for h in helpers:
-        print(" ", h)
-    print("atexit:")
+        print(" ", h, flush=True)
+    print("atexit:", flush=True)
     for r in atexits:
-        print(" ", r)
+        print(" ", r, flush=True)
 
     # --- special pairs: time-aware move-chain decoding -----------------
     # moves: (idx, dest_temp, src_temp); builders: (idx, temp, kind)
@@ -579,9 +579,9 @@ def main():
                     f"{s['type'] if s['type'] is not None else ''}\t"
                     f"{s['verification'] if s['verification'] is not None else ''}\t"
                     f"{s['flags'] if s['flags'] is not None else ''}\n")
-    print("specials (final installs):")
+    print("specials (final installs):", flush=True)
     for s in specials:
-        print(" ", s)
+        print(" ", s, flush=True)
 
     # --- section-name strings: string-ctor calls to a .bss global ------
     sections = []
@@ -604,9 +604,9 @@ def main():
         f.write("call\tdest\tliteral\n")
         for s in sections:
             f.write(f"{s['call']}\t{s['dest']}\t{s['literal']}\n")
-    print("sections:")
+    print("sections:", flush=True)
     for s in sections:
-        print(" ", s)
+        print(" ", s, flush=True)
     return 0
 
 
