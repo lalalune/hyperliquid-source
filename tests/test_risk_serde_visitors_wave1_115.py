@@ -18,6 +18,8 @@ class RiskSerdeVisitorsWave1Test(unittest.TestCase):
         self.assertIn("18/18 negative controls rejected", r.stdout)
 
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-i3916-risk-serde-visitors-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'offline.log', 'records.json', 'register.py', 'verify.py'])
         subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=PKT, capture_output=True, text=True, check=True,
