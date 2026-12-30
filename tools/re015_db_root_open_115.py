@@ -11,6 +11,28 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -548,7 +570,7 @@ def verify_name_descriptor(image):
 def number_parameters(image):
     def instruction(site, prefix, size):
         value = image.read(site,size,True)
-        need(value.startswith(prefix), 'size calculation instruction changed')
+        need(_startswith_strict(value, prefix), 'size calculation instruction changed')
         return value
     high = instruction(0x57c660d,b'\x48\xc1\xe8',4)[3]
     left = instruction(0x57c6614,b'\x49\xc1\xe7',4)[3]
@@ -599,7 +621,7 @@ def binding_fields(image):
     result = []
     for label,site,prefix,width,expected,source in specifications:
         raw = image.read(site,len(prefix)+width,True)
-        need(raw.startswith(prefix), 'binding store opcode differs')
+        need(_startswith_strict(raw, prefix), 'binding store opcode differs')
         offset = int.from_bytes(raw[len(prefix):],'little')
         need(offset == expected, 'binding field offset differs')
         result.append((label,hx(site),hx(offset),source,raw.hex()))
