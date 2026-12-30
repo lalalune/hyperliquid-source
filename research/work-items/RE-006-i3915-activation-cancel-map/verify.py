@@ -24,6 +24,15 @@ for d in ("RE-006-i3915-trigger-activation","RE-006-i3915-trigger-modify","RE-00
     sys.path.insert(0,str(WI/d))
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def load(name,path):
     spec=importlib.util.spec_from_file_location(name,path); m=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m); return m
@@ -140,7 +149,7 @@ def main():
                  vectors_sha256=hashlib.sha256(vectors.encode()).hexdigest(),
                  cancel_map_sha256=hashlib.sha256(text.encode()).hexdigest(),counts=counts,
                  mutation=dict(patch="0x59035e9..0x59035eb -> nop",base=base,mutated=mut))
-    old=json.loads((HERE/"records.json").read_text()) if (HERE/"records.json").exists() else {}
+    old=json.loads((HERE/"records.json").read_text(), object_pairs_hook=_strict_object_pairs_215_2204) if (HERE/"records.json").exists() else {}
     if a.cargo: records["rust"]=rust(a.target_dir)
     elif "rust" in old: records["rust"]=old["rust"]
     body=json.dumps(records,indent=1,sort_keys=True)+"\n"
