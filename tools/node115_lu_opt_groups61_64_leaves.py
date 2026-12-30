@@ -27,6 +27,41 @@ import struct
 import subprocess
 import sys
 
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
+def _strict_load_and_close(loader, handle, *args, **kwargs):
+    """json.load from a just-opened handle and always close it.
+
+    ``json.load(open(path))`` never closes the file
+    deterministically: the handle is left to
+    refcounting/garbage collection, which Python does not
+    guarantee, and when the parse fails the retained traceback
+    keeps the handle -- and its fd -- alive past the error.
+    Closing in a finally makes the lifetime explicit on success
+    and failure alike; the parsed value is unchanged.
+    """
+    try:
+        return loader(handle, *args, **kwargs)
+    finally:
+        handle.close()
+
+
 SLUG = "RE-001-node115-lu-opt-groups61-64-leaves"
 BINARY_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 BINARY_SIZE = 105896032
@@ -120,12 +155,12 @@ def main():
     packet_dir = os.environ.get("HL274_PACKET_DIR") or os.path.join(root, "research/work-items", SLUG)
 
     # 1. Binary identity
-    data = open(binary_path, "rb").read()
+    data = _strict_read_and_close(open(binary_path, "rb"), 'read')
     check(len(data) == BINARY_SIZE, "binary size %d" % BINARY_SIZE)
     check(hashlib.sha256(data).hexdigest() == BINARY_SHA256, "binary SHA-256 match")
 
     # 2. records.json shape
-    rec = json.load(open(os.path.join(packet_dir, "records.json")))
+    rec = _strict_load_and_close(json.load, open(os.path.join(packet_dir, "records.json")))
     check(rec["packet"] == SLUG, "records packet slug")
     check(rec["base"] == "05bc2de303c05525b71e7e257426e741bc66a390", "records base hash")
     exhibits = {e["name"]: e for e in rec["exhibits"]}
@@ -151,10 +186,10 @@ def main():
 
     # 4. Exhibit bytes + strict recounts
     for name, _node, hs, he, _kind in EXPECTED:
-        raw = open(os.path.join(packet_dir, name + ".hex"), "rb").read()
+        raw = _strict_read_and_close(open(os.path.join(packet_dir, name + ".hex"), "rb"), 'read')
         check(raw == data[hs - 0x1000:he - 0x1000], "%s .hex equals binary slice" % name)
         check(len(raw) == he - hs, "%s length == FDE size" % name)
-        txt = open(os.path.join(packet_dir, name + ".objdump.txt")).read().splitlines()
+        txt = _strict_read_and_close(open(os.path.join(packet_dir, name + ".objdump.txt")), 'read').splitlines()
         strict = sum(1 for l in txt if STRICT_RE.match(l))
         check(strict == exhibits[name]["strict"], "%s strict recount %d" % (name, strict))
         check(exhibits[name]["bytes"] == he - hs, "%s records bytes" % name)
@@ -175,13 +210,13 @@ def main():
     # 6. Value mechanisms
     obj = {}
     for name, _node, hs, he, _kind in EXPECTED:
-        obj[name] = open(os.path.join(packet_dir, name + ".objdump.txt")).read()
+        obj[name] = _strict_read_and_close(open(os.path.join(packet_dir, name + ".objdump.txt")), 'read')
     check("# 67125f0" in obj["prof_sys_thread_name"], "g61 lea target .bss 0x67125f0")
     check("# 6712370" in obj["prof_time_resolution"], "g62 index lea .bss 0x6712370")
     check("# 64ffca0" in obj["prof_time_resolution"], "g62 table lea .data 0x64ffca0")
     check("# 64ffb58" in obj["zero_realloc"], "g64 index lea .data 0x64ffb58")
     check("# 64ffb40" in obj["zero_realloc"], "g64 table lea .data 0x64ffb40")
-    check(open(os.path.join(packet_dir, "lg_san_uaf_align.hex"), "rb").read().hex()
+    check(_strict_read_and_close(open(os.path.join(packet_dir, "lg_san_uaf_align.hex"), "rb"), 'read').hex()
           == "f30f1efab802000000c3", "g63 stub bytes endbr64+mov $0x2+ret")
     # .data table reads (.data file offset = VA - 0x3000)
     def dq(va):
@@ -235,7 +270,7 @@ def main():
             if not os.path.isfile(rp):
                 continue
             try:
-                collect_ranges(json.load(open(rp)), priors)
+                collect_ranges(_strict_load_and_close(json.load, open(rp)), priors)
                 seen_slugs.add(slug)
             except Exception:
                 continue
