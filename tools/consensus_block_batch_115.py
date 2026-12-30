@@ -48,6 +48,21 @@ STEP_LIMIT = 200000
 MUTANT_STEP_LIMIT = 120000
 
 
+
+def _relative_map_218_2334(rows):
+    # One slot, one target: building this map by dict comprehension
+    # silently kept the last addend when .rela.dyn carried two
+    # R_X86_64_RELATIVE entries for the same slot, so conflicting
+    # relocation evidence passed as a single binding.
+    out = {}
+    for slot, kind, addend, _ in rows:
+        if kind != 8:
+            continue
+        if slot in out:
+            raise ValueError('duplicate relative relocation slot: %#x' % slot)
+        out[slot] = addend
+    return out
+
 class EvidenceError(Exception):
     pass
 
@@ -109,7 +124,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = _relative_map_218_2334(self.relocations())
         return self.relative_map
 
     def location(self, slot, relative):
