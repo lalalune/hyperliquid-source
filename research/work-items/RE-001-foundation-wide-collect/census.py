@@ -64,7 +64,7 @@ def check_helpers(t, probes):
         checks[hex(a)] = dict(model=tag, destinations=edges, matches=matches,
                               raw_sha256=v.sha(raw))
         print('secondary', hex(a), tag, len(raw), 'symbols', len(matches),
-              'operands', [hex(d) for d in edges])
+              'operands', [hex(d) for d in edges], flush=True)
     return checks
 
 
@@ -90,10 +90,10 @@ def main(root):
     assert __debug__ and not (root/'a').samefile(root/'b')
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA == guard['DIGEST']
-    print('RE-001 #3906 node #115', v.SHA)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip())
+    print('RE-001 #3906 node #115', v.SHA, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip(), flush=True)
     print('Python', sys.version.split()[0], 'pyelftools', v.elftools.__version__,
-          'capstone', guard['capstone'].__version__)
+          'capstone', guard['capstone'].__version__, flush=True)
     hashes, offsets = {}, {}
     frames = v.eh_frame_records(t.raw)[1]
     index = {f['start']: f for f in frames}
@@ -105,16 +105,16 @@ def main(root):
         r, = [r for r in elf.get_section_by_name('.rela.plt').iter_relocations() if r['r_offset'] == slot]
         assert r['r_info_type'] == 7 and r['r_addend'] == 0
         assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
-        print('unwind import', hex(slot))
+        print('unwind import', hex(slot), flush=True)
         r, = [r for r in elf.get_section_by_name('.rela.dyn').iter_relocations() if r['r_offset'] == COPY]
         assert r['r_info_type'] == 6 and r['r_addend'] == 0
         assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == 'memcpy'
-        print('memcpy import', hex(COPY))
+        print('memcpy import', hex(COPY), flush=True)
     probes = {}
     for tag in ['112', '120', '224', 'Value', 'Annotation', 'Elements', 'E104']:
         probes[tag], hashes[tag] = load(root/'a'/tag)
         assert load(root/'b'/tag)[1] == hashes[tag]
-        print('equal objects', tag, hashes[tag])
+        print('equal objects', tag, hashes[tag], flush=True)
     secondary = check_helpers(t, probes)
     records, blob = [], b''
     for a, (size, stride, drop, vec, caller) in CASES.items():
@@ -131,11 +131,11 @@ def main(root):
         sites = guard['incoming'](text, base, a, frames)
         assert [(s['caller'], s['site']) for s in sites] == callers
         assert all(s['opcode'] == 'call' for s in sites)
-        print(hex(a), size, 'stride', stride, 'raw', stats['raw_equal_bytes'], 'calls', sites)
+        print(hex(a), size, 'stride', stride, 'raw', stats['raw_equal_bytes'], 'calls', sites, flush=True)
         tables = unwind(obj, fn, t, frame)
         assert tables['object_lsda'] == tables['target_lsda']
         assert len(tables['object_lsda']) == (88 if stride == 224 else 80)
-        print('unwind', tables)
+        print('unwind', tables, flush=True)
         copies = 3 if stride == 224 else 0
         edges = [0x64df498, 0x64df480] + [COPY]*copies + [
             drop, FREE, FREE, vec, RESUME, drop, RESUME, FREE, RESUME, FREE, PANIC]
@@ -145,7 +145,7 @@ def main(root):
         twins = guard['twins'](text, base, code, rels, frames)
         assert [r['start'] for r in twins] == [b for b in CASES if CASES[b][1] == stride]
         assert all(r['slots'] == edges for r in twins)
-        print('layout peers', [hex(twin['start']) for twin in twins])
+        print('layout peers', [hex(twin['start']) for twin in twins], flush=True)
         refs = []
         for (x, k, s, add), dest, role in zip(reloc, edges, roles, strict=True):
             label = s.name or obj.sections[s['st_shndx']].name
@@ -165,7 +165,7 @@ def main(root):
                 assert len(helpers) == 1
                 assert not helpers[0][-1] and hex(dest) in secondary
             refs.append(dict(destination=dest, resolved=resolved, symbol=label, helpers=helpers))
-            print(hex(x), k, hex(dest), hex(resolved) if isinstance(resolved, int) else resolved, role, helpers)
+            print(hex(x), k, hex(dest), hex(resolved) if isinstance(resolved, int) else resolved, role, helpers, flush=True)
         spans = list(zip([0]+[x+4 for x, *_ in reloc], [x for x, *_ in reloc]+[size]))
 
         def accepts(b):
@@ -182,7 +182,7 @@ def main(root):
             bad = bytearray(raw)
             bad[x] ^= 1
             assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
-        print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels))
+        print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels), flush=True)
         records.append(dict(start=a, end=a+size, frame=frame, symbol=name, callers=sites,
             source_body_sha256=v.sha(code), target_body_sha256=v.sha(raw), source_offset=offsets.setdefault(code, len(blob)),
             comparison=stats, relocations=rels, references=refs, peers=twins, unwind=tables))
@@ -195,7 +195,7 @@ def main(root):
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == '__main__':
