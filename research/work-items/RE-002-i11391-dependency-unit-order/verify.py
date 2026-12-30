@@ -89,6 +89,7 @@ def main(argv):
             require(P.read_root(r) == pad["builds"][u], f"padding.json row {u}")
         print(f"rebuilt {u} units: same record")
 
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'build.sh', 'builds.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/chrono/Cargo.toml', 'harness/iana-time-zone/Cargo.toml', 'harness/iana-time-zone/src/lib.rs', 'harness/rust_decimal/Cargo.toml', 'harness/rust_decimal/build.rs', 'harness/src/main.rs', 'offline.log', 'order.py', 'padding.json', 'padding.py', 'results.json', 'sources.py', 'variants.json', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         d, name = line.split(maxsplit=1)
         require(hashlib.sha256((HERE / name).read_bytes()).hexdigest() == d, "manifest " + name)
