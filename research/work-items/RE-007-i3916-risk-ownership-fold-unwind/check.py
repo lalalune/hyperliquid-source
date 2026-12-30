@@ -143,10 +143,10 @@ def main():
       instructions=len(ins),tools=dict(capstone=capstone.__version__))
     excerpt='va\tbytes\tmnemonic\toperands\n'+'\n'.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}'.rstrip() for i in ins.values() if i.address>=0x24e5f1d or i.address in [0x24e5d69,0x24e5d6c,0x24e5e0c,0x24e5e85,0x24e5e89,0x24e5e9e])+'\n'
     if '--write' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(HERE/'cleanup.tsv').write_text(excerpt)
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(HERE/'cleanup.tsv').write_text(excerpt, encoding="utf-8")
     else:
-        assert json.loads((HERE/'observations.json').read_text())==result
-        assert (HERE/'cleanup.tsv').read_text()==excerpt
+        assert json.loads((HERE/'observations.json').read_text(encoding="utf-8"))==result
+        assert (HERE/'cleanup.tsv').read_text(encoding="utf-8")==excerpt
     print(f'PASS #115: {len(ins)} instructions, 5 LSDA rows, all 6 calls assigned, 4 distinct landing pads, {len(controls)} controls')
     print('Pricing and bounds preserve original allocation; grow cleanup uses stack copy; zero capacity skips free; nonzero passes capacity*24 and flags 0.')
     print('No captured execution; all five extent mismatches remain open.')
