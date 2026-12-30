@@ -47,7 +47,7 @@ def sib_source(src, length):
 def sib_relocs(ref):
     if not ref:
         return []
-    v = json.loads((ROOT / ref["path"]).read_text())
+    v = json.loads((ROOT / ref["path"]).read_text(encoding="utf-8"))
     for k in ref["pointer"]:
         v = v[k]
     return [v] if isinstance(v, dict) else v
@@ -67,8 +67,8 @@ def site_values(start, body, relocs):
 
 
 def main():
-    rows = json.loads((HERE / "twins.json").read_text())
-    edges = json.loads((HERE / "edges.json").read_text())
+    rows = json.loads((HERE / "twins.json").read_text(encoding="utf-8"))
+    edges = json.loads((HERE / "edges.json").read_text(encoding="utf-8"))
     blob = bytearray(); at = dict(); recs = []
     for row in rows:
         start, length, sid = row["start"], row["length"], row["sibling"]
@@ -101,7 +101,7 @@ def main():
                method="sibling source-body reuse over relocation-masked identical #115 FDEs",
                site_values_columns=["source_offset", "sibling_resolved", "twin_resolved"],
                records=recs)
-    (HERE / "comparison.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "comparison.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
     print("records", len(recs), "bytes", sum(r["bytes"] for r in recs), "bodies", len(at), len(blob))
 
 
