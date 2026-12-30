@@ -175,7 +175,7 @@ def main():
         "tools": {"python": sys.version.split()[0], "capstone": capstone.__version__},
     }
     records.update(collect(image))
-    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n", encoding="utf-8")
     bad = [a for a in records["anchors"] if not a.get("boundary")]
     bad += [s for s in records["slots"] if s["observed"] != s["expected"]]
     bad += [s for s in records["strings"] if s["observed"] != s["text"]]
