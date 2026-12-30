@@ -39,6 +39,8 @@ class OraclePrettySer46b4230(unittest.TestCase):
         listed = {line.split("  ")[1]: line.split("  ")[0] for line in lines}
         present = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*") if p.is_file()} - {"MANIFEST.sha256"}
         self.assertEqual(set(listed), present)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3914-oracle-pretty-46b4230/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'harness/src/ext.rs', 'harness/src/main.rs', 'offline.log', 'verify.py'])
         for name, digest in listed.items():
             self.assertEqual(sha((PACKET / name).read_bytes()), digest, name)
         for name, digest in self.doc["inputs"].items():
