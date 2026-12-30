@@ -81,7 +81,7 @@ def check_digest():
     digests = [f.get("sha256") for f in prov.get("files", [])]
     if DIGEST not in digests:
         fail("digest not bound in provenance/artifacts.json")
-    print("ok: digest + provenance")
+    print("ok: digest + provenance", flush=True)
 
 
 def check_manifest():
@@ -93,7 +93,7 @@ def check_manifest():
         got = hashlib.sha256(open(os.path.join(HERE, rel), "rb").read()).hexdigest()
         if got != want:
             fail("manifest mismatch: " + rel)
-    print("ok: manifest")
+    print("ok: manifest", flush=True)
 
 
 def check_excerpts():
@@ -102,7 +102,7 @@ def check_excerpts():
         kept = open(os.path.join(HERE, "excerpts", fname)).read()
         if fresh != kept:
             fail("excerpt regeneration mismatch: " + fname)
-    print("ok: excerpts regenerate byte-for-byte")
+    print("ok: excerpts regenerate byte-for-byte", flush=True)
 
 
 def check_instructions():
@@ -120,7 +120,7 @@ def check_instructions():
         if raw != got:
             fail("instruction bytes mismatch vs raw binary: %#x" % addr)
     print("ok: %d gate + %d extra instructions byte-for-byte"
-          % (len(GATE), len(EXTRA)))
+          % (len(GATE), len(EXTRA)), flush=True)
 
 
 def check_frames():
@@ -144,7 +144,7 @@ def check_frames():
         rec = records["windows"][name]
         if int(rec["address"], 16) != start or int(rec["end"], 16) != stop:
             fail("records window mismatch: " + name)
-    print("ok: frames")
+    print("ok: frames", flush=True)
 
 
 def check_census():
@@ -168,7 +168,7 @@ def check_census():
         rel += mod.scan_rela(data, mod.RELAPLT_OFF, mod.RELAPLT_SIZE, target)
         if rel != []:
             fail("census RELATIVE addends for " + name)
-    print("ok: census")
+    print("ok: census", flush=True)
 
 
 def check_model_tests():
@@ -176,10 +176,10 @@ def check_model_tests():
         [sys.executable, "tests/test_double_accumulation_115.py"],
         capture_output=True, text=True, cwd=ROOT)
     if proc.returncode != 0:
-        print(proc.stdout)
-        print(proc.stderr)
+        print(proc.stdout, flush=True)
+        print(proc.stderr, flush=True)
         fail("model tests failed")
-    print("ok: model tests")
+    print("ok: model tests", flush=True)
 
 
 def main():
@@ -190,7 +190,7 @@ def main():
     check_frames()
     check_census()
     check_model_tests()
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
