@@ -24,7 +24,7 @@ def evidence(packet, start):
     best = None
     for f in sorted((ROOT / "research/work-items" / packet).glob("*.json")):
         acc = []
-        walk(json.loads(f.read_text()), acc)
+        walk(json.loads(f.read_text(encoding="utf-8")), acc)
         for o in acc:
             if not any(v in keys for v in o.values() if isinstance(v, (int, str)) and not isinstance(v, bool)):
                 continue
@@ -35,11 +35,11 @@ def evidence(packet, start):
 
 
 def main():
-    spec = json.loads((PACKET / "owners.json").read_text())
+    spec = json.loads((PACKET / "owners.json").read_text(encoding="utf-8"))
     ids = {r["id"]: r for r in spec["corrections"]}
     found = {}
     for f in sorted((ROOT / "research/byte-windows").glob("*.json")):
-        for w in json.loads(f.read_text()).get("windows", []):
+        for w in json.loads(f.read_text(encoding="utf-8")).get("windows", []):
             if w["id"] in ids:
                 found.setdefault(w["id"], []).append((f.name, w))
     bad = 0
@@ -52,7 +52,7 @@ def main():
         w = hits[0][1]
         kind, text = evidence(r["packet"], w["start"])
         rule = r.get("writer_rule")
-        if kind is None and rule and rule["text"] in (ROOT / "research/work-items" / r["packet"] / rule["file"]).read_text():
+        if kind is None and rule and rule["text"] in (ROOT / "research/work-items" / r["packet"] / rule["file"]).read_text(encoding="utf-8"):
             kind, text = "writer-rule", rule["file"] + " selects only: " + rule["text"][:60]
         ok = w.get("dependency") == spec["dependency"] and kind is not None
         bad += not ok
