@@ -464,8 +464,23 @@ def check_compression_supported(cf):
     _require_fields('COMPRESSION_NAMES', 'Status')
     if cf.get("helper_ok_state") is not None:
         return Status(0, 0, 0, cf["helper_ok_state"])
-    supported = set(cf["supported_compression"])
+    # CompressionType values are exact ints: True/1.0 hash and
+    # compare equal to 1 (Snappy), so a bool/float spelling in
+    # any of the four fields passed the linked-codec check as
+    # a codec nobody selected, and an unhashable entry crashed
+    # raw in the set build. Refuse non-exact spellings first.
+    supported_raw = cf["supported_compression"]
+    if type(supported_raw) not in (list, tuple, set, frozenset) or \
+            any(type(v) is not int for v in supported_raw):
+        raise ValueError("supported_compression must hold exact ints")
+    supported = set(supported_raw)
     per_level = cf["compression_per_level"]
+    if type(per_level) not in (list, tuple) or \
+            any(type(v) is not int for v in per_level):
+        raise ValueError("compression_per_level must hold exact ints")
+    for field in ("compression", "blob_compression_type"):
+        if type(cf[field]) is not int:
+            raise ValueError(field + " must be an exact int")
     if per_level:
         for level in per_level:
             if level not in supported:
