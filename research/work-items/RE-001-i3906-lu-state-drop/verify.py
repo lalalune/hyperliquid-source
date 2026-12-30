@@ -140,12 +140,12 @@ for pc,dest in [(0x158e7c2,0x5cdf300),(0x158e895,child),(0x158eb7d,s)]:
 check(ops[0x158e7d0].op_str=="ecx, byte ptr [rbx + 0x3c8]" and ops[0x158e7d9].op_str=="ecx, 3"
       and ops[0x158e7dc].op_str=="0x158e88e" and ops[0x158e88e].op_str=="rbx, 0x30"
       and ops[0x158e892].op_str==ops[0x158eb7a].op_str=="rdi, rbx",caller)
-print(hex(a),hex(caller+0x19f8),hex(caller+0x1db7),len(local),len(data(child)),list(map(hex,calls)))
+print(hex(a),hex(caller+0x19f8),hex(caller+0x1db7),len(local),len(data(child)),list(map(hex,calls)), flush=True)
 register(s,"second","state 0 or 3",[child,slot,slot],
          dict(caller=caller,lsda=a,child_calls=calls,child_sha256=sha(data(child)),local_size=len(local)))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
