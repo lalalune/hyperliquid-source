@@ -43,7 +43,7 @@ def rejects(fn):
     raise ValueError('corruption survived validation')
 
 def replay():
-    pins = json.loads((HERE / 'inputs.json').read_text())
+    pins = json.loads((HERE / 'inputs.json').read_text(encoding="utf-8"))
     for path, sha in pins['sha256'].items():
         require(digest((ROOT / path).read_bytes()) == sha, 'input digest: ' + path)
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
@@ -56,7 +56,7 @@ def replay():
                 offset = s['offset'] + va - s['address']
                 return data[offset:offset+n]
         raise ValueError('VA outside file sections')
-    x = json.loads((PRIOR / 'records.json').read_text())
+    x = json.loads((PRIOR / 'records.json').read_text(encoding="utf-8"))
     blob = (PRIOR / 'bodies.bin').read_bytes()
     def source(r):
         s = x['sources'][r['source']]
