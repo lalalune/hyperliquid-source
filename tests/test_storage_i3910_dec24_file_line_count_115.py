@@ -26,6 +26,9 @@ class StorageFileLineCountTests(unittest.TestCase):
             files = {str(p.relative_to(packet)) for p in packet.rglob("*")
                      if p.is_file() and "__pycache__" not in p.parts}
             self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
+            import pathlib
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-dec24-file-line-count/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'harness/base/build_mode.rs', 'harness/base/fu.rs', 'harness/base/lib.rs', 'harness/base/limited.rs', 'harness/base/shell.rs', 'harness/base/static_config.rs', 'harness/base/word.rs', 'harness/jem_shim.rs', 'harness/main.rs', 'offline.log', 'proposed-window.json', 'records.json', 'verify.py'])
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-dec24-file-line-count-unwind/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'offline.log', 'records.json', 'results.tsv', 'verify.py'])
 
     def test_proposed_window(self):
         rec = json.loads((PACKET / "records.json").read_text())
