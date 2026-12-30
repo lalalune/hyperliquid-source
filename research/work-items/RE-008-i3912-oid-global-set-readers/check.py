@@ -65,7 +65,7 @@ def callees(t, funcs, fn, start):
 
 
 def compare(out):
-    t, plan = base.Target(), json.loads((HERE / 'plan.json').read_text())
+    t, plan = base.Target(), json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
     want = census.wanted()[1]
     assert sum(len(r['starts']) for r in plan['records']) == len(want)
     pool, where, windows, extra, cache = bytearray(), {}, [], {}, {}
@@ -146,11 +146,11 @@ if __name__ == '__main__':
         doc, pool = compare(a.build)
         text = json.dumps(doc, separators=(',', ':')) + '\n'
         if a.write:
-            js.write_text(text)
+            js.write_text(text, encoding="utf-8")
             binary.write_bytes(pool)
         else:
-            assert text == js.read_text() and pool == binary.read_bytes()
+            assert text == js.read_text(encoding="utf-8") and pool == binary.read_bytes()
             print('fresh build equals the stored bodies')
-    check(json.loads(js.read_text()), binary.read_bytes())
+    check(json.loads(js.read_text(encoding="utf-8")), binary.read_bytes())
     if a.register:
         census.register()
