@@ -167,7 +167,14 @@ def slot_address(vtable_slots, slot):
     """The function address a vtable holds at `slot`, or None when
     the slot is null."""
     entry = _slot_value(vtable_slots, slot)
-    return entry[0] if entry else None
+    # Truthiness conflated a stored (0, name) entry with a
+    # null slot, and a malformed entry (a bare string/int)
+    # returned its first element/character as an address.
+    if entry is None:
+        return None
+    if type(entry) is not tuple or len(entry) != 2 or type(entry[0]) is not int:
+        raise ValueError('vtable slot entry is not an (address, name) pair')
+    return entry[0]
 
 
 # --- clocks ------------------------------------------------------------
