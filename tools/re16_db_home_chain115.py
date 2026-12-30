@@ -1766,7 +1766,7 @@ def run_case(m, c, which):
     env = Env(m, c)
     env.install()
     regs = build_case_regions(m, c, which)
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     if which == "a":
         m.regs[7], m.regs[6] = OUT_AT, CTX_AT
