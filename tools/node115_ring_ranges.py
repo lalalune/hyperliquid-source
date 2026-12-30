@@ -330,7 +330,7 @@ def inspect(data):
     require([(r['address'], r['mnemonic']) for r in calls] == [(c[0], 'call') for c in CALLERS],
             'Direct caller census/target changed')
     callers = []
-    for call, (site, owner, end, lo, hi) in zip(calls, CALLERS):
+    for call, (site, owner, end, lo, hi) in zip(calls, CALLERS, strict=True):
         owner_frame = image.frame(owner, end)
         require(owner <= lo <= site < hi <= end, 'Caller context outside owner')
         context = decode(image.read(lo, hi - lo), lo)
