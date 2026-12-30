@@ -381,7 +381,7 @@ def generate(deps: Path = DEFAULT_DEPS):
         'records': records,
     }
     (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
-    print(json.dumps(out['summary'], indent=1))
+    print(json.dumps(out['summary'], indent=1), flush=True)
 
 
 def verify():
@@ -435,7 +435,7 @@ def verify():
         f"VERIFIED RE-001-node115-first-party-serde-wave4-census: {len(seen)} windows, "
         f"{total_bytes:,} bytes across {census['summary']['components']} components "
         f"({census['summary']['unique_families']} families, 0 relaxed)"
-    )
+    , flush=True)
 
 
 def main():
