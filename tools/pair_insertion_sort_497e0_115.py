@@ -40,7 +40,10 @@ def insertion_sort(pairs):
     element as its two byte values, a dict as its two keys, or a
     list, none of which is the documented pair shape.
     """
-    if type(pairs) not in (list, tuple):
+    # Identity, not membership: tuple membership compares with
+    # ==, so a metaclass __eq__ answering True passed a foreign
+    # iterable as the pair range the routine sorts.
+    if type(pairs) is not list and type(pairs) is not tuple:
         raise ValueError("pairs must be an exact list or tuple")
     if pairs:
         # MASK is the native qword width: a rebound or deleted
