@@ -246,4 +246,4 @@ if __name__ == '__main__':
         result = build(args.binary, args.rustc, args.output, args.controls)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, str(error)+'\n')
-    print(json.dumps({'status': result['status'], 'cases_per_profile': result['case_count']}))
+    print(json.dumps({'status': result['status'], 'cases_per_profile': result['case_count']}), flush=True)
