@@ -1140,7 +1140,7 @@ def main():
     a = ap.parse_args()
     s = generate(a.out, Path(a.binary).read_bytes())
     print(json.dumps({k: s[k] for k in ('total_cases', 'total_mismatches', 'model_mutants_killed',
-                                        'model_mutants_total', 'image_mutants_killed', 'image_mutants_total')}))
+                                        'model_mutants_total', 'image_mutants_killed', 'image_mutants_total')}), flush=True)
     ok = (s['total_mismatches'] == 0 and s['model_mutants_killed'] == s['model_mutants_total']
           and s['image_mutants_killed'] == s['image_mutants_total']
           and all(c['uncovered'] == 0 for c in s['copies']))
