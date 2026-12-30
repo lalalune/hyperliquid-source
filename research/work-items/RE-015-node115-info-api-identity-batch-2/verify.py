@@ -45,6 +45,15 @@ TARGETS = [(0x22B6490, 0x22B6CC3, FIRST, BODY), (0x22B6CD0, 0x22B7503, SECOND, C
            (0x22B7510, 0x22B7D43, FIRST, CORE), (0x22B7D50, 0x22B8583, SECOND, BODY)]
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def destinations(market, row):
     """Linked destination of every relocation, in field order."""
     _, name, book, lookup = market
@@ -257,7 +266,7 @@ def main():
         doc, bodies = generate(node, args.target_dir)
         (HERE / "bodies.bin").write_bytes(bodies)
         (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304)
     bodies = (HERE / "bodies.bin").read_bytes()
     check(doc, bodies, node)
     if args.rebuild:
