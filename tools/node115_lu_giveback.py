@@ -1503,7 +1503,7 @@ def check(name, cond, detail=""):
         raise TypeError('check requires UTF-8 text name and detail') from None
     if type(cond) is not bool:
         raise TypeError('check requires exact bool condition')
-    print(("ok: " if cond else "FAIL: ") + name + ("" if cond else " " + detail))
+    print(("ok: " if cond else "FAIL: ") + name + ("" if cond else " " + detail), flush=True)
     if not cond:
         FAILURES.append(name)
 
@@ -1791,10 +1791,10 @@ def main():
     except ValueError as exc:
         check("identity reader", False, str(exc))
     if FAILURES:
-        print("verifier: FAILED (%d)" % len(FAILURES))
+        print("verifier: FAILED (%d)" % len(FAILURES), flush=True)
         sys.exit(1)
     print("verifier: all checks passed (6 exhibits, 387 bytes, 93 strict, "
-          "census 8 E8 sites, MANIFEST 18 entries)")
+          "census 8 E8 sites, MANIFEST 18 entries)", flush=True)
 
 
 if __name__ == "__main__":
