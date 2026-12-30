@@ -32,6 +32,8 @@ def has_rustc_195() -> bool:
 
 class TestBridgeI3917QuorumEngine115(unittest.TestCase):
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3917-bridge-quorum-engine-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bridge_quorum.rs', 'comparison.json', 'placed.bin', 'unlinked.bin', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         rows = parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 6)
