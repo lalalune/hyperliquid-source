@@ -371,6 +371,37 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 2 and window[pos + 1] == 0xFE and window[pos + 2] == 0x08 and window[pos + 3] == 0x38 and window[pos + 4] >> 6 == 3:
+        # AVX512DQ/VL vpmovm2q
+        # (F3 0F38 38 W1), pp=F3,
+        # m-mmmm=02, unmasked
+        # mask-register source
+        # form with dest above
+        # 15, EVEX.128 (L'L=00),
+        # b=0, no imm8, reserved
+        # EVEX.vvvv=1111, U=1 and
+        # EVEX.V'=1, aaa=000,
+        # z=0. P0 low bits fix
+        # EVEX.R'=0 (dest 16-31)
+        # and m-mmmm 0F38;
+        # inverted R extends the
+        # ModRM reg field, X/B
+        # ignored for the k
+        # source. Source is
+        # mask register k0-k7 in
+        # ModRM r/m (mod=3 only,
+        # no memory operand).
+        # Dest 0-15, W=0
+        # (vpmovm2d), pp/m-mmmm/
+        # vvvv/U/V'/aaa/z/b/L'L
+        # mismatch, other opcode,
+        # memory r/m, legacy/REX
+        # before EVEX fall
+        # through. row.width 16.
+        mod_rm = window[pos + 4]
+        dest = ((mod_rm >> 3) & 7) | (0 if window[pos] & 0x80 else 8) | 16
+        pos += 5
+        return finish("vpmovm2q", ("x", dest), ("k", mod_rm & 7), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -788,7 +819,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1432,6 +1465,37 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmovm2q":
+            # AVX512DQ/VL mask to
+            # qword elements, dest
+            # above 15 form
+            # (row.width 16, b=0,
+            # EVEX.128, unmasked).
+            # Each of 2 qword lanes
+            # is all ones when the
+            # corresponding source
+            # mask bit is set, else
+            # zero; source bits
+            # above 1 ignored,
+            # bits above 128 zeroed.
+            # 32 vector regs, low
+            # 128 of self.zmm synced
+            # with self.xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            mask = self.k[row.b[1]]
+            result = 0
+            for lane in range(2):
+                if mask >> lane & 1:
+                    result |= 0xFFFFFFFFFFFFFFFF << (64 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
