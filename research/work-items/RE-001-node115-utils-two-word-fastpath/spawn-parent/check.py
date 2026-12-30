@@ -14,7 +14,7 @@ print(pin, run("rustc", "+1.95.0", "--version").strip())
 root = here.parent.parent/"RE-002-node115-thinlto-std-vendor-census"
 for name in ("Cargo.lock", "Cargo.toml", "src/main.rs"):
     print(name, digest((root/"sv1"/name).read_bytes()))
-records = {x["start"]: x for x in json.loads((root/"census.json").read_text())["records"]}
+records = {x["start"]: x for x in json.loads((root/"census.json").read_text(encoding="utf-8"))["records"]}
 rec = records[spawn]
 objects = [Path("work/audit-sv1-"+d)/"x86_64-unknown-linux-gnu/release/deps"/rec["cgu"] for d in "ab"]
 raw, fields = builds(objects, rec["symbol"])
@@ -24,7 +24,7 @@ w = {x["start"]: x for x in json.loads(run("git", "show", rev+":research/byte-wi
 row = w[spawn]
 old = prior(row, len(raw))
 p = row["relocations"]
-residual = json.loads(Path(p["path"]).read_text())
+residual = json.loads(Path(p["path"]).read_text(encoding="utf-8"))
 for key in p["pointer"]:
     residual = residual[key]
 pending = {x["offset"]: x for x in residual}
