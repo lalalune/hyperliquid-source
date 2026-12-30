@@ -19,6 +19,15 @@ FLAGS = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3", "-Coverflow-chec
          "--crate-name", "release", "release.rs", "-o", "release"]
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, reason):
     if not ok:
         raise ValueError(reason)
@@ -149,7 +158,7 @@ def measure():
 if __name__ == "__main__":
     print(HERE.name, SHA)
     record = measure()
-    require(record == json.loads((HERE / "records.json").read_text()), "record drift")
+    require(record == json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_219_0004), "record drift")
     require(record["linked"]["body"] == (HERE / "rebuilt.hex").read_text().strip(), "body drift")
     print("two identical links", record["linked"]["elf_sha256"])
     print(hex(START), hex(END), "raw equal", record["raw_equal"], "of 27, non-relocation 19 of 19")
