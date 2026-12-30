@@ -39,6 +39,8 @@ def _find_binary() -> Path | None:
 
 class TestAbciBookFlagsB37bb4f0(unittest.TestCase):
     def test_manifest_and_hygiene(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3923-abci-book-flags-b-37bb4f0/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/b/Cargo.toml', 'harness/b/src/main.rs', 'harness/l/Cargo.toml', 'harness/l/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         mp = PACKET_DIR / "MANIFEST.sha256"
         self.assertTrue(mp.is_file())
         entries = verify_packets.parse_manifest(mp)
