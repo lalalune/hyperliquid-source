@@ -3383,14 +3383,14 @@ def build(out):
     os.makedirs(out, exist_ok=True)
     counters = {"int": 0, "huffman": 0, "string": 0, "get": 0, "literal": 0, "idx": 0, "name": 0, "drop": 0}
     coverage = set()
-    with open(os.path.join(out, "cases.tsv"), "w", newline="\n") as handle:
+    with open(os.path.join(out, "cases.tsv"), "w", newline="\n", encoding="utf-8") as handle:
         handle.write("kind\tinput\tresult\n")
         stream_checks(image, table, handle.write, counters, coverage)
-    with open(os.path.join(out, "table-summary.tsv"), "w", newline="\n") as handle:
+    with open(os.path.join(out, "table-summary.tsv"), "w", newline="\n", encoding="utf-8") as handle:
         handle.writelines(table_summary(table))
-    with open(os.path.join(out, "static-rows.tsv"), "w", newline="\n") as handle:
+    with open(os.path.join(out, "static-rows.tsv"), "w", newline="\n", encoding="utf-8") as handle:
         write_static_rows(image, handle.write)
-    with open(os.path.join(out, "call-sites.tsv"), "w", newline="\n") as handle:
+    with open(os.path.join(out, "call-sites.tsv"), "w", newline="\n", encoding="utf-8") as handle:
         handle.write("callee\tcallee_va\tcall_va\tprefix_imm\n")
         for name, va in (("decode_int", F_INT), ("huffman_decode", F_HUFF), ("decode_string", F_STRING),
                          ("table_get", F_GET), ("decode_literal", F_LITERAL), ("header_clone", F_CLONE)):
@@ -3399,8 +3399,8 @@ def build(out):
                 if name == "decode_literal":
                     imm = prefix_immediate(image, site, 0xB9)
                 handle.write("%s\t%#x\t%#x\t%s\n" % (name, va, site, "-" if imm is None else imm))
-    with open(os.path.join(out, "controls.tsv"), "w", newline="\n") as handle, \
-            open(os.path.join(out, "equivalent-mutants.tsv"), "w", newline="\n") as equiv:
+    with open(os.path.join(out, "controls.tsv"), "w", newline="\n", encoding="utf-8") as handle, \
+            open(os.path.join(out, "equivalent-mutants.tsv"), "w", newline="\n", encoding="utf-8") as equiv:
         handle.write("style\ttarget\taddress\tchange\tverdict\tfirst_difference\n")
         equiv.write("mutant\tchange\treason\n")
         total, detected, equivalent = run_controls(image, table, handle.write, equiv.write)
@@ -3408,7 +3408,7 @@ def build(out):
     summary = {"cases": cases, "negative_controls": total, "negative_detected": detected, "equivalent": equivalent,
                "cases_by_kind": counters, "binary_sha256": SHA256, "table_va": TABLE_VA,
                "instructions_executed_distinct": len(coverage)}
-    with open(os.path.join(out, "measure.json"), "w", newline="\n") as handle:
+    with open(os.path.join(out, "measure.json"), "w", newline="\n", encoding="utf-8") as handle:
         json.dump(summary, handle, indent=1, sort_keys=True)
         handle.write("\n")
     return summary
