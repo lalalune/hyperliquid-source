@@ -68,7 +68,7 @@ def specialize(root,tmp,compact):
         dest = tmp/crate
         shutil.copytree(root/"src"/base/"vendor"/crate,dest)
         path = dest/rel
-        lines = path.read_text().splitlines(keepends=True)
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
         if base=="node-runtime":
             for i,name in ([] if compact else [(490,"serialize_element"),(619,"serialize_key")]):
                 require(lines[i-1].strip()=="#[inline]" and name in lines[i],"serde_json version")
@@ -79,7 +79,7 @@ def specialize(root,tmp,compact):
             for i in ([] if compact else [57,27,18]):
                 require(lines[i-1].strip().startswith("fn serialize"),"ruint version")
                 lines.insert(i-1,"    #[inline(always)]\n")
-        path.write_text("".join(lines))
+        path.write_text("".join(lines), encoding="utf-8")
 
 
 IMPACT, FUNDING, FEE = 0x4ffbce0,0x502c2a0,0x50750d0
