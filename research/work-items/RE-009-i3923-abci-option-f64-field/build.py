@@ -11,10 +11,10 @@ RMP = Path('src/node115-db/vendor/rmp-0.8.14')
 
 
 def edit(path, old, new, count=1):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     if text.count(old) != count:
         raise ValueError((path, old))
-    path.write_text(text.replace(old, new))
+    path.write_text(text.replace(old, new), encoding="utf-8")
 
 
 def build(out, variant):
@@ -29,15 +29,15 @@ def build(out, variant):
         with (probe/'Cargo.toml').open('a') as f:
             f.write('\n[patch.crates-io]\nrmp-serde = { path = "../rmps" }\nrmp = { path = "../rmp" }\n')
         lock = probe/'Cargo.lock'
-        parts = lock.read_text().split('[[package]]')
+        parts = lock.read_text(encoding="utf-8").split('[[package]]')
         for n, section in enumerate(parts):
             if section.startswith(('\nname = "rmp"\n', '\nname = "rmp-serde"\n')):
                 parts[n] = ''.join(s for s in section.splitlines(True) if not s.startswith(('source =', 'checksum =')))
-        lock.write_text('[[package]]'.join(parts))
+        lock.write_text('[[package]]'.join(parts), encoding="utf-8")
     main = Path('app/src/main.rs')
-    text = (BASE/main).read_text().replace('oracle_px:', 'partial_liquidation_cooldown:').replace('last_px:', '#[serde(rename = "A")]\n    amount:')
+    text = (BASE/main).read_text(encoding="utf-8").replace('oracle_px:', 'partial_liquidation_cooldown:').replace('last_px:', '#[serde(rename = "A")]\n    amount:')
     field = {'option': 'Option<f64>', 'narrow': 'Option<f32>', 'required': 'f64'}[variant]
-    (probe/main).write_text(text.replace(': f64,', ': '+field+','))
+    (probe/main).write_text(text.replace(': f64,', ': '+field+','), encoding="utf-8")
     subprocess.run(['cargo', '+1.95.0', 'build', '--offline', '--locked', '--release', '-j4',
                     '--manifest-path', probe/'Cargo.toml', '--target-dir', out/'target'],
                    env=dict(os.environ, RUSTFLAGS='-Csave-temps'), check=True)
