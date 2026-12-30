@@ -7,7 +7,7 @@ from pathlib import Path
 parent = Path(__file__).resolve().parents[1]
 with contextlib.redirect_stdout(io.StringIO()) as prev:
     runpy.run_path(str(parent/'attached-value/trace.py'))
-assert prev.getvalue() == (parent/'attached-value/trace.log').read_text()
+assert prev.getvalue() == (parent/'attached-value/trace.log').read_text(encoding="utf-8")
 from settings import code, digest, img, md, span, imm, edge, slot
 from lookup import records, groups, rels, show, cs
 print(digest, 'attached-value replay equal')
