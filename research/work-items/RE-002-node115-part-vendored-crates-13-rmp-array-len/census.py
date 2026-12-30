@@ -112,7 +112,7 @@ def main(argv):
             if "--write" in argv:
                 (HERE / name).write_bytes(raw)
             require((HERE / name).read_bytes() == raw, name + " is not reproduced")
-    doc = json.loads((HERE / "census.json").read_text())
+    doc = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     blob = (HERE / "bodies.bin").read_bytes()
     require(doc["target_sha256"] == SHA and [r["start"] for r in doc["records"]] == [f["start"] for f in FUNCS],
             "committed records")
@@ -146,14 +146,14 @@ def main(argv):
                             relocations=dict(path=rel + "/census.json", pointer=["records", i, "relocations"])))
         ids = {w["id"] for w in new}
         shard = ROOT / SHARD
-        rows = [w for w in json.loads(shard.read_text())["windows"] if w["id"] not in ids] + new
+        rows = [w for w in json.loads(shard.read_text(encoding="utf-8"))["windows"] if w["id"] not in ids] + new
         rows.sort(key=lambda w: w["start"])
-        shard.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(",", ":")) + "\n")
+        shard.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(",", ":")) + "\n", encoding="utf-8")
         path = ROOT / "research/byte-windows.json"
-        reg = json.loads(path.read_text())
+        reg = json.loads(path.read_text(encoding="utf-8"))
         for name in ("bodies.bin", "census.json"):
             reg["evidence_sha256"][rel + "/" + name] = sha((HERE / name).read_bytes())
-        path.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+        path.write_text(json.dumps(reg, separators=(",", ":")) + "\n", encoding="utf-8")
         print("registered", len(new), "windows in", SHARD)
 
 
