@@ -302,6 +302,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xec, 0xed, 0xee, 0xef, 0x6c, 0x6d, 0x6e, 0x6f):
+        pass
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1085,6 +1087,17 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xec, 0xed, 0xee, 0xef, 0x6c, 0x6d, 0x6e, 0x6f):  # in/out dx, ins/outs: no port state modelled
+            if op in (0xec, 0xed):
+                self.set_reg(0, 8 if op == 0xec else size, 0, f)
+            elif op in (0x6c, 0x6d):  # insb/insd to [rdi]
+                n = 1 if op == 0x6c else size // 8
+                self.store(self.regs[7] & M64, n, 0)
+                self.regs[7] = (self.regs[7] + (n if not getattr(self, "df", False) else -n)) & M64
+            elif op in (0x6e, 0x6f):  # outsb/outsd from [rsi]
+                n = 1 if op == 0x6e else size // 8
+                self.load(self.regs[6] & M64, n)
+                self.regs[6] = (self.regs[6] + (n if not getattr(self, "df", False) else -n)) & M64
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
