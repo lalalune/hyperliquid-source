@@ -98,7 +98,7 @@ def rejected(call, what):
     try:
         call()
     except SystemExit as e:
-        print(f"NEGATIVE {what} rejected: {str(e)[:110]}")
+        print(f"NEGATIVE {what} rejected: {str(e)[:110]}", flush=True)
         return
     raise SystemExit(f"FAIL: {what} accepted")
 
@@ -109,10 +109,10 @@ def check(t):
     fp.check(fp.stable(document(recs, out)) == fp.stable(old) and out == blob, "records differ")
     for r in recs:
         print(f"OK {r['start']:#x} {r['bytes']} B, {r['non_relocation_bytes']} non-relocation bytes equal, "
-              f"{r['raw_equal_bytes']} raw-equal, {len(r['relocations'])} relocations")
+              f"{r['raw_equal_bytes']} raw-equal, {len(r['relocations'])} relocations", flush=True)
         for d in r["destinations"]:
-            print("   ", " ".join(f"{k}={v}" for k, v in d.items()))
-    print("CHECK OK:", json.dumps(old["total"]))
+            print("   ", " ".join(f"{k}={v}" for k, v in d.items()), flush=True)
+    print("CHECK OK:", json.dumps(old["total"]), flush=True)
     return old, blob
 
 
@@ -138,7 +138,7 @@ def self_test(t):
     bad = copy.deepcopy(old["records"])
     bad[0]["relocations"][0]["offset"] += 1
     rejected(lambda: fp.records(t, WINDOWS[:1], committed(blob, bad)), "relocation shifted by one byte")
-    print(f"SELF-TEST OK: {len(WINDOWS) * len(BITS)} bit controls, {n} E8/E9 destinations at FDE starts")
+    print(f"SELF-TEST OK: {len(WINDOWS) * len(BITS)} bit controls, {n} E8/E9 destinations at FDE starts", flush=True)
 
 
 def rebuild(t, write=False):
@@ -162,7 +162,7 @@ def rebuild(t, write=False):
         for w in WINDOWS:
             if w["va"] in vas:
                 rejected(lambda: fp.records(t, [w], chosen(funcs)), f"source control ({label}) {w['va']:#x}")
-    print("REBUILD OK: two identical builds, 0 registry crates")
+    print("REBUILD OK: two identical builds, 0 registry crates", flush=True)
 
 
 def main():
