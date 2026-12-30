@@ -212,9 +212,9 @@ def main():
  t=Target();live=build(t);n=controls(t,live)
  if build(t)!=live:raise ValueError("positive replay after controls")
  payload=json.dumps(live,indent=2,sort_keys=True)+'\n'
- if args.record:(HERE/'observations.json').write_text(payload)
+ if args.record:(HERE/'observations.json').write_text(payload, encoding="utf-8")
  else:
-  if json.loads((HERE/'observations.json').read_text())!=live:raise ValueError('observations differ')
+  if json.loads((HERE/'observations.json').read_text(encoding="utf-8"))!=live:raise ValueError('observations differ')
  print(json.dumps({'target_sha256':SHA,'copies':3,'resolved_two_hop_pairs':3,'checked_inline_and_outline_guards':6,
  'fde_extents':len(live['functions']),'negative_controls_rejected':n,'capstone':capstone.__version__,'target_executed':False},sort_keys=True))
 if __name__=='__main__':main()
