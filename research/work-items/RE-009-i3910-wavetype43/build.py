@@ -91,7 +91,7 @@ def build(d):
         source=Path("research/work-items/RE-002-node115-elf-root-"+kind)
         original=source/(kind+".rs")
         gen=d/(kind+".rs")
-        gen.write_text(modified(original.read_text(),kind))
+        gen.write_text(modified(original.read_text(encoding="utf-8"),kind), encoding="utf-8")
         counts=(2,3,4,5,6,7,8,12,16) if kind=="sets" else (3,16)
         for n in counts:
             for mode,path in [("exported",original),("generic",gen)]:
@@ -117,4 +117,4 @@ if __name__=="__main__":
     d=Path(sys.argv[1])
     d.mkdir()
     result=build(d)
-    (d/"order.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
+    (d/"order.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n", encoding="utf-8")
