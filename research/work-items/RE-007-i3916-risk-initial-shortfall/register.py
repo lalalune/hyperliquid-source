@@ -13,8 +13,8 @@ COMP = ROOT / "research/components.json"
 
 
 def main() -> None:
-    rec = json.loads((HERE / "records.json").read_text())["records"][0]
-    bw = json.loads(BW.read_text())
+    rec = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"][0]
+    bw = json.loads(BW.read_text(encoding="utf-8"))
 
     # Pin evidence hashes
     for f in ("records.json", "bodies.bin"):
@@ -54,14 +54,14 @@ def main() -> None:
             break
     if not replaced:
         raise RuntimeError("existing window node115-risk-available-margin-shortfall-3bebd70 not found")
-    BW.write_text(json.dumps(bw, separators=(",", ":")) + "\n")
+    BW.write_text(json.dumps(bw, separators=(",", ":")) + "\n", encoding="utf-8")
 
-    comp = json.loads(COMP.read_text())
+    comp = json.loads(COMP.read_text(encoding="utf-8"))
     for c in comp["components"]:
         if c["id"] == "risk":
             if "src/node115-risk-initial-shortfall" not in c["implementation_paths"]:
                 c["implementation_paths"].append("src/node115-risk-initial-shortfall")
-    COMP.write_text(json.dumps(comp, indent=2) + "\n")
+    COMP.write_text(json.dumps(comp, indent=2) + "\n", encoding="utf-8")
     print("UPGRADED_OK: node115-risk-available-margin-shortfall-3bebd70 -> 898/898 B relocation-qualified (0 diffs)")
 
 
