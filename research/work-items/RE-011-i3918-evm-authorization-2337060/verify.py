@@ -26,6 +26,15 @@ CASES = (
 )
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def compare(node, obj):
     ends = {r['start']: r['end'] for r in dispatch.eh_frame_records(node)[1]}
     check(ends[0x2258060] == 0x22583ac and ends[0x2262880] == 0x2262bcc, 'list extent')
@@ -84,7 +93,7 @@ def main():
             print('rejected', new, reason)
         else:
             raise ValueError('control passed')
-    check(report == json.loads((HERE / 'records.json').read_text()), 'records changed')
+    check(report == json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_213_2104), 'records changed')
     check(bodies == (HERE / 'bodies.bin').read_bytes(), 'object bytes changed')
     print('rebuild matches records and unmodified object bodies')
 
