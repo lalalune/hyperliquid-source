@@ -25,6 +25,28 @@ import json
 import pathlib
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -395,7 +417,7 @@ def compare_parse(res, cbuf, path, front, back, root, want, sites):
     out = res["out"]
     consumed, kind, off, plen = want
     got = (base.u(out, 0, 8), out[8], base.u(out, 0x10, 8) - (PATH_AT + PRE), base.u(out, 0x18, 8))
-    same_struct = cbuf[:0x3b].startswith(struct.pack("<QQ", PATH_AT + PRE, len(path)))
+    same_struct = _startswith_strict(cbuf[:0x3b], struct.pack("<QQ", PATH_AT + PRE, len(path)))
     ok = got == (consumed, kind, off, plen) and same_struct
     return ok, f"consumed={consumed} kind={kind:#x} off={off} len={plen}" if ok else f"MISMATCH want={want} got={got}"
 
