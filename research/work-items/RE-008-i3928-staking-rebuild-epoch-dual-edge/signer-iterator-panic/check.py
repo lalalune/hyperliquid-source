@@ -10,7 +10,7 @@ here = Path(__file__).resolve().parent
 prior = here.parent/'signer-error-dispatch'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     v = runpy.run_path(str(prior/'check.py'))
-assert log.getvalue() == (prior/'offline.log').read_text()
+assert log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8")
 node = v['node']
 print('RE-008 #3928 #115', v['old']['DIGEST'])
 
