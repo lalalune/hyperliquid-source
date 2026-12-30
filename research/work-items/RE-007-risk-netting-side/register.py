@@ -8,7 +8,7 @@ sys.path.insert(0, "tools")
 import vaults_registry_i3925 as registry
 
 p = Path(__file__).resolve().parent.relative_to(Path.cwd().resolve())
-r = json.loads((p/"qualified.json").read_text())
+r = json.loads((p/"qualified.json").read_text(encoding="utf-8"))
 body = (p/"qualified.bin").read_bytes()
 if (r["start"] != 0x469b990 or r["end"] != 0x469bc9f or len(body) != 783
         or hashlib.sha256(body).hexdigest() != r["source_body_sha256"]
