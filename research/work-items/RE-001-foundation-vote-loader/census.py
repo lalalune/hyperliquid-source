@@ -42,7 +42,7 @@ def witness(t, dest, packet, filename):
     assert v.sha(code) == rec['source_body_sha256'] and v.sha(raw) == rec['target_body_sha256']
     stats = v.compare(code, raw, rec['relocations'])
     assert stats['relocation_qualified']
-    print('independent', packet, hex(dest), n, stats['raw_equal_bytes'])
+    print('independent', packet, hex(dest), n, stats['raw_equal_bytes'], flush=True)
     return dict(packet=packet, comparison=stats, source_sha256=v.sha(code))
 
 
@@ -52,7 +52,7 @@ def child(t, objects, owner, label, dest):
     if dest in MISSES:
         sizes = len(fn[1]), t.fde[dest] - dest
         assert sizes == MISSES[dest]
-        print('extent mismatch', hex(dest), sizes)
+        print('extent mismatch', hex(dest), sizes, flush=True)
         return dict(sizes=sizes, symbol=fn[0], source_sha256=v.sha(fn[1]),
                     target_sha256=v.sha(t.read(dest, sizes[1])), relocations=fields(fn))
     result = prior_vote['measure'](t, fn, dest)
@@ -93,7 +93,7 @@ def compare(t, index, objects, obj, fn, a, expected):
     u = unwind(obj, fn, t, frame)
     assert u['object_lsda'] == u['target_lsda'] and len(u['object_lsda']) == 224
     assert u['object_cfi'] == u['target_cfi']
-    print(hex(a), len(code), v.sha(code), result['raw_equal_bytes'], result['non_relocation_bytes'], u)
+    print(hex(a), len(code), v.sha(code), result['raw_equal_bytes'], result['non_relocation_bytes'], u, flush=True)
     refs, bindings = [], {}
     for (x, k, s, add), dest in zip(reloc, expected, strict=True):
         label = s.name or obj.sections[s['st_shndx']].name
@@ -119,7 +119,7 @@ def compare(t, index, objects, obj, fn, a, expected):
             else:
                 helper = child(t, objects, obj, label, dest)
             resolved = dest
-        print(hex(x), k, label, hex(dest), resolved)
+        print(hex(x), k, label, hex(dest), resolved, flush=True)
         refs.append(dict(destination=dest, symbol=label, resolved=resolved, helper=helper))
     offsets = [r['offset'] for r in rels]
     spans = list(zip([0]+[x+4 for x in offsets], offsets+[len(raw)]))
@@ -138,7 +138,7 @@ def compare(t, index, objects, obj, fn, a, expected):
         bad = bytearray(raw)
         bad[x] ^= 1
         assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
-    print('rejected bit mutations', 8*len(raw), 'masked redirects', len(offsets), 'boundary controls 4')
+    print('rejected bit mutations', 8*len(raw), 'masked redirects', len(offsets), 'boundary controls 4', flush=True)
     return dict(start=a, end=frame['end'], frame=frame, symbol=name, source_body_sha256=v.sha(code),
                 target_body_sha256=v.sha(raw), comparison=result, relocations=rels, references=refs, unwind=u)
 
@@ -147,7 +147,7 @@ def main(root):
     assert __debug__
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print('RE-001 #3906 node #115', v.SHA)
+    print('RE-001 #3906 node #115', v.SHA, flush=True)
     frames = v.eh_frame_records(t.raw)[1]
     index = {frame['start']: frame for frame in frames}
     with Path('artifacts/node/115/hl-node').open('rb') as file:
@@ -161,7 +161,7 @@ def main(root):
             r, = [r for r in elf.get_section_by_name(table).iter_relocations() if r['r_offset'] == va]
             assert r['r_info_type'] == kind and r['r_addend'] == 0
             assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == symbol
-            print('import', hex(va), symbol)
+            print('import', hex(va), symbol, flush=True)
     assert not (root/'a').samefile(root/'b')
     objects, hashes = load(root/'a')
     assert len(hashes) == 2 and load(root/'b')[1] == hashes
@@ -184,7 +184,7 @@ def main(root):
                  witness(t, 0x1c5e710, 'foundation-vote-value', 'census.json')]
     assert '21ValidatorL1VoteAction' in fn[0] and '6Record' in fn[0]
     assert peers[1]['slots'] != EDGES
-    print('caller', sites)
+    print('caller', sites, flush=True)
     row = compare(t, index, objects, obj, fn, BULK, EDGES)
     row.update(source_offset=0, callers=sites)
     controls = {}
@@ -192,7 +192,7 @@ def main(root):
         other, shas = load(root/mode)
         _, alt = select(other)
         assert len(alt[1]) == extent != len(blob)
-        print(mode, len(alt[1]), v.sha(alt[1]))
+        print(mode, len(alt[1]), v.sha(alt[1]), flush=True)
         controls[mode] = dict(objects=shas, length=len(alt[1]), sha256=v.sha(alt[1]), relocations=fields(alt))
     doc = dict(target_sha256=v.SHA, records=[row], objects=hashes, peers=peers,
                controls=controls, witnesses=witnesses)
@@ -200,7 +200,7 @@ def main(root):
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
-        print(name, v.sha(data))
+        print(name, v.sha(data), flush=True)
 
 
 if __name__ == '__main__':
