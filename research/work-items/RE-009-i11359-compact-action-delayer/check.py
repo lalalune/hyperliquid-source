@@ -19,7 +19,7 @@ row = bind(image.data)["slots"][41]
 assert int(row["box_field"], 16) == 0x40c0
 assert int(row["method_0"], 16) == 0x3d26420
 print("slot 41 at +0x40c0, visitor 0x3d26420")
-templates = json.loads((TRAVERSAL / "records.json").read_text())["templates"]
+templates = json.loads((TRAVERSAL / "records.json").read_text(encoding="utf-8"))["templates"]
 for va, stride, offset in [
     (0x3c5be70, 40, 16),
 ]:
