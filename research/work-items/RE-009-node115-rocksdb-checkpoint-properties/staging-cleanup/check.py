@@ -12,12 +12,12 @@ if hashlib.sha256(data).hexdigest() != TARGET or not __debug__:
     raise SystemExit("need authenticated #115 and enabled checks")
 print("RE-009 #3910 Linux x86-64 #115", TARGET)
 index = Path("work/index/node-115-fde")
-assert json.loads(index.with_suffix(".json").read_text())["binary_sha256"] == TARGET
+assert json.loads(index.with_suffix(".json").read_text(encoding="utf-8"))["binary_sha256"] == TARGET
 with index.with_suffix(".tsv").open() as f:
     ends = {int(r["start_va"], 16): int(r["end_va"], 16)
             for r in csv.DictReader(f, delimiter="\t")}
 native = {w["start"]: w for p in Path("research/byte-windows").glob("dep-native-*.json")
-          for w in json.loads(p.read_text())["windows"]}
+          for w in json.loads(p.read_text(encoding="utf-8"))["windows"]}
 slots = {
     0x64c9690: (0x5e4b620, "DBImpl20DisableFileDeletions"),
     0x64e20e0: (0x5d341d0, "rocksdb_checkpoint_object_create"),
