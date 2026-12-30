@@ -22,6 +22,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 TARGET = ROOT/'artifacts/node/115/hl-node'
 PACKET = ROOT/'research/work-items/RE-001-node115-fee-schedule-gate'
@@ -533,14 +552,14 @@ def generate(binary, output):
                                            f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snap)], text=True)
             return asm, decode_export(asm, a, b, code(data, a, b-a))
         asm, ins = dis(*HELPER)
-        (output/'helper.objdump.txt').write_bytes(asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
+        (output/'helper.objdump.txt').write_bytes(_replace_strict(asm, str(snap), '<authenticated-node115>').encode('utf-8'))
         full, full_ins = dis(*CALLER)
         sites = {int(x['head'], 16) for x in report['certificate']['loops']} | {int(x['start'], 16) for x in report['certificate']['loops']}
         sites |= set(INPUT_BINDINGS) | {s for seed in SEEDS for s in seed['sites']} | {0x36a283a, 0x36a2847, 0x36a2a0d, 0x36a2a47, 0x36a2a81, FAIL, RANGE_FAIL}
         require(sites <= set(full_ins), 'claimed site is not a native instruction start')
         for name, (a, b) in WINDOWS.items():
             w, _ = dis(a, b)
-            (output/f'{name}.objdump.txt').write_bytes(w.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
+            (output/f'{name}.objdump.txt').write_bytes(_replace_strict(w, str(snap), '<authenticated-node115>').encode('utf-8'))
         succ, text, indirect = native_cfg(full, *CALLER)
         rbx_w = {a for a, t in text.items() if writes(t, {'rbx', 'ebx', 'bx', 'bl'})}
         rbp_w = {a for a, t in text.items() if writes(t, {'rbp', 'ebp', 'bp', 'bpl'})}
