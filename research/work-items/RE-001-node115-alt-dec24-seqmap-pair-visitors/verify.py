@@ -181,7 +181,7 @@ def rebuild(base, census, blob):
             bp.require(bool(a) and a == b, f"{name}: the two builds differ")
         for r in runs:
             bp.require(census_from(r) == (census, blob), "rebuild does not reproduce the census")
-    print("two rebuilds identical for", " ".join(BUILDS))
+    print("two rebuilds identical for", " ".join(BUILDS), flush=True)
 
 
 def main():
@@ -204,7 +204,7 @@ def main():
         a.rebuild.mkdir(exist_ok=True)
         rebuild(a.rebuild, census, (HERE / "bodies.bin").read_bytes())
     print(HERE.name, "windows", r["windows"], "bytes", r["bytes"], "raw equal", r["raw_equal_bytes"],
-          "controls rejected", r["controls_rejected"])
+          "controls rejected", r["controls_rejected"], flush=True)
 
 
 if __name__ == "__main__":
