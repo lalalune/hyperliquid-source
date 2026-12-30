@@ -20,6 +20,26 @@ import math
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -122,7 +142,7 @@ def call_rows(image, start):
         elif insn.key == 0xFF:
             slot = slot_of(image, insn)
             if slot is not None and (image.data[insn.modrm] >> 3) & 7 == 2:
-                rows.append((insn.va, "slot_call", image.slots.get(slot, 0), f"slot={slot:#x}"))
+                rows.append((insn.va, "slot_call", _get_strict(image.slots, slot, 0), f"slot={slot:#x}"))
     return rows
 
 
@@ -278,7 +298,7 @@ class Machine(cpu.Machine):
         super().__init__(image)
         self.case, self.start, self.log = case, start, []
         self.roles = roles_for(image, start)
-        self.layout = LAYOUT.get(start)
+        self.layout = _get_strict(LAYOUT, start)
 
     # -- scalar double instructions: movsd, cvtsi2sd, unpcklps, subpd, unpckhpd, addsd, mulsd/mulpd, divsd, ucomisd
     def step(self):
@@ -287,13 +307,13 @@ class Machine(cpu.Machine):
         if key == 0x98:          # cbw / cwde / cdqe
             self.pc = insn.va + insn.size
             if insn.rex & 8:
-                v = self.get(cpu.RAX, 32)
+                v = _get_strict(self, cpu.RAX, 32)
                 self.put(cpu.RAX, 64, None if v is None else (v - (1 << 32) if v >> 31 else v) & U64)
             elif insn.wide16:
-                v = self.get(cpu.RAX, 8)
+                v = _get_strict(self, cpu.RAX, 8)
                 self.put(cpu.RAX, 16, None if v is None else ((v | 0xff00) if v >> 7 else v))
             else:
-                v = self.get(cpu.RAX, 16)
+                v = _get_strict(self, cpu.RAX, 16)
                 self.put(cpu.RAX, 32, None if v is None else ((v | 0xffff0000) if v >> 15 else v))
             return
         if isinstance(key, tuple) and key[0] == 0x0F and insn.modrm is not None and self.sse(insn, key[1], data):
@@ -400,7 +420,7 @@ class Machine(cpu.Machine):
         return bytes(self.load(at + i, 1) for i in range(n))
 
     def frame(self):
-        return self.get(cpu.RSP, 64)
+        return _get_strict(self, cpu.RSP, 64)
 
     def rel(self, value):
         """Stack addresses are logged as offsets from the entry stack pointer."""
@@ -410,10 +430,10 @@ class Machine(cpu.Machine):
 
     def call(self, target, where):
         _require_fields(self, "case", "start", "log", "roles", "layout")
-        role = self.roles.get(target)
+        role = _get_strict(self.roles, target)
         if role is None:
             raise cpu.Done(f"unexpected call {target:#x}", where)
-        a = [self.get(r, 64) for r in (cpu.RDI, cpu.RSI, cpu.RDX, cpu.RCX, cpu.R8, cpu.R9)]
+        a = [_get_strict(self, r, 64) for r in (cpu.RDI, cpu.RSI, cpu.RDX, cpu.RCX, cpu.R8, cpu.R9)]
         ret = getattr(self, "stub_" + role)(a)
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
@@ -621,7 +641,7 @@ def run_eq(image, a, b, seen=None):
     finally:
         if seen is not None:
             seen |= m.seen
-    return ("ret", m.get(cpu.RAX, 8))
+    return ("ret", _get_strict(m, cpu.RAX, 8))
 
 
 # ---------------------------------------------------------------- the reconstructions
@@ -943,7 +963,7 @@ def generate(out_dir):
             mismatches += not ok
             total += 1
             key = outcome(got)
-            counts[key] = counts.get(key, 0) + 1
+            counts[key] = _get_strict(counts, key, 0) + 1
             digest.update(key.encode() + b"\n")
             sig = (key, case["dur"], case["once"], case["norm"], case["path"][:1])
             if sig not in first_seen:
