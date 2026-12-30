@@ -246,11 +246,11 @@ if __name__ == "__main__":
         if args.write:
             path.write_bytes(payload)
         require(path.read_bytes() == payload, name)
-        print(sha(payload), name)
-    print("node115", SHA, "two builds identical")
-    print(doc["first_cohort"], "forwarders compared by RE-001-node115-abci-leaf-forwarders")
+        print(sha(payload), name, flush=True)
+    print("node115", SHA, "two builds identical", flush=True)
+    print(doc["first_cohort"], "forwarders compared by RE-001-node115-abci-leaf-forwarders", flush=True)
     for r in doc["records"]:
         m = r["comparison"]
         print("%#x..%#x" % (r["start"], r["end"]), r["role"], m["raw_equal_bytes"], "raw",
               m["equal_non_relocation_bytes"], "stable", r["unwind"], r["destination"],
-              len(r["descriptors"]), "descriptors", len(r["got_entries"]), "got", len(r["call_sites"]), "calls")
+              len(r["descriptors"]), "descriptors", len(r["got_entries"]), "got", len(r["call_sites"]), "calls", flush=True)
