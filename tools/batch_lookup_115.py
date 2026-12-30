@@ -184,7 +184,12 @@ def sweep_aftermath(f10, options78, clear):
     # alone would fill a str's characters or a dict's keys as
     # entry records, and a bool element aliases index 1.
     if type(clear) not in (list, tuple) or any(
-            type(i) is not int for i in clear):
+            type(i) is not int or i < 0 for i in clear):
+        # A clear entry is an index into the swept range: a
+        # negative spelling names no entry of that range, yet
+        # the fill returned it to be installed as a record at
+        # index -1, aliasing the range's last entry in any
+        # list-shaped record store.
         raise ValueError(
             "clear must be a list/tuple of exact indices")
     return ("epilogue", list(clear))
