@@ -475,7 +475,7 @@ def snapshot(image):
                         'selection': 'node115 windows of component serialization without a dependency '
                                      'attribution; equal to the owner=serialization rows of ' + INVENTORY},
            'summary': summary, 'problems': problems, 'windows': windows, 'results': results}
-    RECORDS.write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
+    RECORDS.write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n', encoding="utf-8")
     return doc
 
 
@@ -580,7 +580,7 @@ def main():
         print('snapshot', doc['snapshot']['main'], 'problems', len(doc['problems']))
         for line in doc['problems'][:40]:
             print('  ', line)
-    doc = json.loads(RECORDS.read_text())
+    doc = json.loads(RECORDS.read_text(encoding="utf-8"))
     results, problems, reread_ok, reread_total = [], [], 0, 0
     for win in doc['windows']:
         res, bad = check_window(image, win, win['rows'])
