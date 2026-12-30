@@ -16,6 +16,15 @@ selector = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(selector)
 START, END = 0x2f16100, 0x2f16162
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(b): return hashlib.sha256(b).hexdigest()
 def require(ok, why):
     if not ok: raise ValueError(why)
@@ -72,7 +81,7 @@ def main():
         if args.generate:
             (HERE/'records.json').write_text(json.dumps(doc,indent=2)+'\n');(HERE/'bodies.bin').write_bytes(body)
         else:
-            require(doc==json.loads((HERE/'records.json').read_text()),'record reproducibility')
+            require(doc==json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_218_2334),'record reproducibility')
             require(body==(HERE/'bodies.bin').read_bytes(),'body reproducibility')
         if args.self_test:
             controls=[source.replace('500_000_000_000','500_000_000_001'),source.replace('30_000_000_000_000','30_000_000_000_001')]
