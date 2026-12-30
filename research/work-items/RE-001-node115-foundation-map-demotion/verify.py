@@ -134,7 +134,7 @@ def check_anchor(image, objects, roots, slot, rows):
     struct.pack_into("<i", changed, 172, 0x24c5280 - ANCHOR - 176)
     require(compare(body, changed, fields)["relocation_qualified"]
             and not witness(image, objects, slot, roots, ANCHOR, changed, ["CASE001"]), "redirect")
-    print("Rejected three alternative key orders/layouts, threshold 32 and a redirected search.")
+    print("Rejected three alternative key orders/layouts, threshold 32 and a redirected search.", flush=True)
     return dict(start=caller, end=caller + len(caller_body), call=caller + pos,
                 target_hash=sha(caller_body), destination=ANCHOR)
 
@@ -171,7 +171,7 @@ def verify(image, objects, roots):
             (_, layout, edges), compatible = chosen
             add(start, roots[layout], None, layout=layout, compatible=compatible, bindings=edges)
     caller = check_anchor(image, objects, roots, slot, rows)
-    print(f"{len(rows)} production functions, {len(code)} bytes")
+    print(f"{len(rows)} production functions, {len(code)} bytes", flush=True)
     helpers = defaultdict(list)
     for start, row in rows.items():
         for edge in row["bindings"]:
@@ -216,8 +216,8 @@ def verify(image, objects, roots):
                 require((kind, addend, label) == (9, -4, "memcmp"), "search import symbol")
             require(search["bindings_ok"](dest, linked(image, dest), fields, slot), "search GOT")
         add(dest, name, "rust-alloc", parents=refs)
-    print("Direct alloc bodies:", dict(Counter(rows[addr]["method"] for addr in direct)))
-    print("Further tree bodies:", dict(Counter(rows[a]["method"] for a in helpers.keys() - direct)))
+    print("Direct alloc bodies:", dict(Counter(rows[addr]["method"] for addr in direct)), flush=True)
+    print("Further tree bodies:", dict(Counter(rows[a]["method"] for a in helpers.keys() - direct)), flush=True)
 
     registry = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
     old = {w["start"]: w for w in registry["windows"] if w["target"] == "node115"
@@ -230,7 +230,7 @@ def verify(image, objects, roots):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.", flush=True)
     return dict(target_sha256=SHA256, caller=caller, records=records, rechecked=rechecked), code
 
 
