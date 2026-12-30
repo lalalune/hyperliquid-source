@@ -177,7 +177,7 @@ def main():
                    non_relocation_difference_offsets=[])
     if "--write" in sys.argv:
         (HERE / "bodies.bin").write_bytes(c)
-        (HERE / "records.json").write_text(json.dumps(dict(target=str(ELF.relative_to(ROOT)), sha256=SHA, source="bodies.bin", records=[rec]), indent=1) + chr(10))
+        (HERE / "records.json").write_text(json.dumps(dict(target=str(ELF.relative_to(ROOT)), sha256=SHA, source="bodies.bin", records=[rec]), indent=1) + chr(10), encoding="utf-8")
     print(chr(10) + "OK: 0x36c5350 equal outside relocation fields")
 
 
