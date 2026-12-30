@@ -17,11 +17,11 @@ PAIR = runpy.run_path(str(HERE.parent / "RE-001-i3914-digest-vote-pair-115/build
 def prepare(path):
     shutil.copytree(PAIR["SOURCE"], path)
     main, base = path / "src/main.rs", path / "base/src/lib.rs"
-    src, lib = PAIR["traversal"](main.read_text(), base.read_text(), False)
+    src, lib = PAIR["traversal"](main.read_text(encoding="utf-8"), base.read_text(encoding="utf-8"), False)
     src = PAIR["replace"](src, "    pub fn count<", "    #[inline(always)]\n    pub fn count<")
     lib = PAIR["replace"](lib, "    fn sat_sum(self)", "    #[inline(always)]\n    fn sat_sum(self)")
-    main.write_text(src[:src.index("type HashSignatures")] + (HERE / "vote.rs").read_text())
-    base.write_text(lib + (HERE / "stake.rs").read_text())
+    main.write_text(src[:src.index("type HashSignatures")] + (HERE / "vote.rs").read_text(encoding="utf-8"), encoding="utf-8")
+    base.write_text(lib + (HERE / "stake.rs").read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def plain(name):
