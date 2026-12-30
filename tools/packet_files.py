@@ -12,6 +12,28 @@ from pathlib import Path
 
 from byte_progress import compare, digest, load_registry, loads_evidence
 from elf_index import sections
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = 'research/byte-windows.json'
@@ -119,7 +141,7 @@ def previous(row, live=None):
 def packet_row(row, packet):
     """The row whose evidence lies in the folder `packet` of research/work-items."""
     live = row
-    while not row['evidence'].startswith(f'research/work-items/{packet}/'):
+    while not _startswith_strict(row['evidence'], f'research/work-items/{packet}/'):
         row = previous(row, live)
     return row
 
@@ -131,7 +153,7 @@ def own_records(prefix, registry=None):
     again, not another packet's claim to the function."""
     found = set()
     for row in (registry or load_registry(ROOT))['windows']:
-        if row['id'].startswith(prefix):
+        if _startswith_strict(row['id'], prefix):
             while row is not None:
                 found.add((row['evidence'], row['start'], row['end']))
                 row = replaced(row)
@@ -151,12 +173,12 @@ def as_registered(rows, packet):
     for row in rows:
         older = row
         # A row with another id is another packet's own window, not a new version of this one.
-        while not older['evidence'].startswith(prefix):
+        while not _startswith_strict(older['evidence'], prefix):
             prior = replaced(older)
             if prior is None or prior['id'] != row['id']:
                 break
             older = prior
-        result.append(packet_row(row, packet) if older['evidence'].startswith(prefix) else row)
+        result.append(packet_row(row, packet) if _startswith_strict(older['evidence'], prefix) else row)
     return result
 
 
@@ -179,7 +201,7 @@ def unchanged(file, data):
     name, live = Path(file).as_posix(), Path(file).read_bytes()
     if live == data:
         return True
-    if name != INDEX and not name.startswith(SHARDS):
+    if name != INDEX and not _startswith_strict(name, SHARDS):
         return False
     live, expected = loads_evidence(live), json.loads(data)
     if name == INDEX:
