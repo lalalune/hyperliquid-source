@@ -32,6 +32,15 @@ from rebuild import load_fde_map  # noqa: E402
 from verify import decode as decode_target  # noqa: E402
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -256,7 +265,7 @@ def main() -> int:
             doc = make_records(candidate, relocations, symbol, compiler, target)
             (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
 
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     candidate = (HERE / "candidate.bin").read_bytes()
     verify_records(doc, candidate, target, fdes)
     require((HERE / "target.disasm").read_text() == disassembly(target), "target disassembly drift")
