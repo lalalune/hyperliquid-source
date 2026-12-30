@@ -193,6 +193,8 @@ class NegativeTest(unittest.TestCase):
 
 class PacketTest(unittest.TestCase):
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/bridge-event-identifier-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'callees.tsv', 'cases.tsv', 'damage-controls.tsv', 'functions.tsv', 'instructions.tsv', 'jump-tables.tsv', 'measure.json', 'negative-controls.tsv', 'paths.tsv', 'summary.json'])
         lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
