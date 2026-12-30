@@ -26,23 +26,23 @@ def build(dest, control):
     shutil.copytree(BOX["CORE"], core)
     shutil.copytree(VENDOR/"serde_json-1.0.154", reader)
     shutil.copytree(VENDOR/"memchr-2.8.3", search)
-    (core/"src/de/value.rs").write_text(BOX["variant"]())
+    (core/"src/de/value.rs").write_text(BOX["variant"](), encoding="utf-8")
     manifest = harness/"Cargo.toml"
-    manifest.write_text(manifest.read_text().replace("../../../../src/", str(ROOT)+"/src/"))
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace("../../../../src/", str(ROOT)+"/src/"), encoding="utf-8")
     source = harness/"l/src/dex.rs"
-    source.write_text(once(source.read_text(), "    run_json(b);", """    run_json(b);
+    source.write_text(once(source.read_text(encoding="utf-8"), "    run_json(b);", """    run_json(b);
     use serde_json::de::{SliceRead, Read};
     let mut raw = Vec::new();
-    drop(std::hint::black_box(SliceRead::new(b).parse_str_raw(&mut raw)));"""))
+    drop(std::hint::black_box(SliceRead::new(b).parse_str_raw(&mut raw)));"""), encoding="utf-8")
 
     # Retain the bounds check in the caller by omitting a redundant optimizer assumption.
     path = search/"src/arch/generic/memchr.rs"
-    path.write_text(once(path.read_text(), """    if idx >= haystack.len() {
+    path.write_text(once(path.read_text(encoding="utf-8"), """    if idx >= haystack.len() {
         core::hint::unreachable_unchecked();
     }
-""", ""))
+""", ""), encoding="utf-8")
     path = reader/"src/read.rs"
-    s = path.read_text()
+    s = path.read_text(encoding="utf-8")
     start = s.index("    fn position_of_index(")
     end = s.index("    fn skip_to_escape(", start)
     routine = once(s[start:end], "fn position_of_index(&self",
@@ -77,7 +77,7 @@ fn parse_slice_escape(read: &mut SliceRead<'_>, validate: bool, scratch: &mut Ve
         pair = pair.replace("<'de, R: Read<'de>>(", "<'de>(").replace("read: &mut R,", "read: &mut SliceRead<'de>,")
         pair = pair.replace("parse_escape", "parse_slice_escape").replace("parse_unicode_escape", "parse_slice_unicode_escape")
         s = s[:a]+pair+s[b:]
-    path.write_text(s)
+    path.write_text(s, encoding="utf-8")
     hb = ROOT/"src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2"
     prefix = "/home/ubuntu/hl/code_Mainnet/z_vendor/"
     flags = ["-C", "save-temps", "-C", "symbol-mangling-version=v0", "-C", "llvm-args=-import-instr-limit=70"]
