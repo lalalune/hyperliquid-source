@@ -647,7 +647,7 @@ def main(argv=None):
     result = generate(output=args.out, write=write)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print('classes=%s first=%s' % (result['classes'], result['bracket_first_value_writers']))
+    print('classes=%s first=%s' % (result['classes'], result['bracket_first_value_writers']), flush=True)
     return 0
 
 
