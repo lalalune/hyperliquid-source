@@ -74,7 +74,7 @@ OTHER = {
 def crosscheck(d):
     source = PACKETS / OTHER[d]
     meta = 'records.json' if 'alt-vote-maps' in source.name else 'census.json'
-    doc = json.loads((source / meta).read_text())
+    doc = json.loads((source / meta).read_text(encoding="utf-8"))
     row, = [w for w in doc.get('windows', doc.get('records')) if w['start'] == d]
     t = image.body(d)
     assert row['end'] == image.ends[d] and row['target_body_sha256'] == R.digest(t)
@@ -199,7 +199,7 @@ def register(doc):
     # RE-001-global-vote-3b638e0 already registered the DEX instance.
     readers = [r for r in R.unpack(doc) if r['start'] != 0x3b638e0]
     assert R.register(image, readers) == (2, 1581)
-    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
     for name in ("bodies.bin", "comparison.json"):
         pins[R.REL + "/" + name] = R.digest((HERE / name).read_bytes())
     base["replace_windows"](R.ROOT, {}, pins)
@@ -216,11 +216,11 @@ if __name__ == "__main__":
         doc, blob = collect(*args.build)
         check(doc, blob)
         if args.write:
-            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
             data.write_bytes(blob)
-        assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
+        assert json.loads(meta.read_text(encoding="utf-8")) == doc and data.read_bytes() == blob
     else:
-        doc = json.loads(meta.read_text())
+        doc = json.loads(meta.read_text(encoding="utf-8"))
         check(doc, data.read_bytes())
     if args.register:
         register(doc)
