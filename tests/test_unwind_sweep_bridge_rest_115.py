@@ -21,6 +21,8 @@ class UnwindSweepBridgeRest(unittest.TestCase):
         cls.compiled, cls.given = json.loads((PACKET / "compiled.json").read_text()), cls.tool["load"]()
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11364-unwind-sweep-bridge-rest/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'after.rs', 'compiled.json', 'extract.py', 'offline.log', 'placing.py', 'results.tsv', 'routing/Cargo.lock', 'routing/Cargo.toml', 'routing/src/main.rs', 'steps.tsv', 'texts.bin', 'texts.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
