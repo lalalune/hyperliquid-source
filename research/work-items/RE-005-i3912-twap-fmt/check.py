@@ -236,6 +236,6 @@ if __name__ == "__main__":
                tables={hex(a): t for a, t in tables.items()})
     path = HERE / "comparison.json"
     if args.write:
-        path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
-    assert json.loads(path.read_text()) == doc
+        path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    assert json.loads(path.read_text(encoding="utf-8")) == doc
     print("comparison reproduced")
