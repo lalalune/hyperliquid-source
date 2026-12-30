@@ -62,11 +62,11 @@ def registry(live=None):
     if live is None:
         live = "--write" in sys.argv
     if not live:
-        return json.loads(SUBSET.read_text())["windows"]
-    top = json.loads((ROOT / "research/byte-windows.json").read_text())
+        return json.loads(SUBSET.read_text(encoding="utf-8"))["windows"]
+    top = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     ws = list(top.get("windows", []))
     for p in top.get("shards", []):
-        ws += json.loads((ROOT / p).read_text())["windows"]
+        ws += json.loads((ROOT / p).read_text(encoding="utf-8"))["windows"]
     return [w for w in ws if w.get("target") == "node115"]
 
 
@@ -113,13 +113,13 @@ def main():
     reg = registry()
     if "--write" in sys.argv:
         keep = set(refs)
-        gate = json.loads((ROOT / "research/work-items/RE-015-node115-constants-gate-closure/records.json").read_text())
+        gate = json.loads((ROOT / "research/work-items/RE-015-node115-constants-gate-closure/records.json").read_text(encoding="utf-8"))
         keep |= {(int(f["start"], 16), int(f["end"], 16)) for f in gate["cgu_inventory"]} | {(0x1778c60, 0x1778cca)}
         sub = [{k: w.get(k) for k in ("id", "component", "start", "end", "source_kind")} for w in reg
                if (w["start"], w["end"]) in keep or w["component"] == "constants"
                or any(w["start"] < lo_ + sz and w["end"] > lo_ for _, lo_, sz in anchors)]
         SUBSET.write_text(json.dumps({"note": "node 115 windows used by census.py/scope.py, taken from the live registry at --write time",
-                                      "windows": sorted(sub, key=lambda w: (w["start"], w["id"]))}, indent=0) + "\n")
+                                      "windows": sorted(sub, key=lambda w: (w["start"], w["id"]))}, indent=0) + "\n", encoding="utf-8")
         reg = registry(False)
     for w in reg:
         by_extent[(w["start"], w["end"])].append(w)
