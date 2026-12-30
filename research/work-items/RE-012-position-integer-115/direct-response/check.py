@@ -24,7 +24,7 @@ md=cs.Cs(cs.CS_ARCH_X86,cs.CS_MODE_64)
 md.detail=True
 a,b=0x2c7fd80,0x2c80666
 ins={i.address:i for i in md.disasm(elf[a-4096:b-4096],a)}
-saved=(here.parent/"owner.capstone.tsv").read_text().splitlines()
+saved=(here.parent/"owner.capstone.tsv").read_text(encoding="utf-8").splitlines()
 assert len(saved)==len(ins)==486
 stores=[]
 for i,line in zip(ins.values(),saved,strict=True):
@@ -133,9 +133,9 @@ with TemporaryDirectory() as tmp:
                         ("range,","range: range.min(50),")]:
             if opt=="0" and old:
                 continue
-            code=unit.read_text()
+            code=unit.read_text(encoding="utf-8")
             assert not old or code.count(old)==1,old
-            (out/"direct.rs").write_text(code.replace(old,new))
+            (out/"direct.rs").write_text(code.replace(old,new), encoding="utf-8")
             lib=out/"libdirect.rlib"
             run(args+["--crate-type=rlib",out/"direct.rs","-o",lib])
             run(args+["--extern",f"direct={lib}",here/"driver.rs","-o",out/"driver"])
