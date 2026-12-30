@@ -123,7 +123,7 @@ def export(data, secs, fdes, spec, target_arg, out, objdump):
                   "mnemonic":i.mnemonic, "operands":i.op_str} for i in decoded]
         fde = next(f for f in fdes if f["start"] == start and f["end"] == end)
         body = dict(row, fileOffset=hex(off), fde=fde, instructions=insns)
-        (out / (stem + ".json")).write_text(json.dumps(body, indent=2)+"\n")
+        (out / (stem + ".json")).write_text(json.dumps(body, indent=2)+"\n", encoding="utf-8")
         report.append(dict(row, gnuCapstonePartitionsEqual=True))
     return report
 
@@ -133,7 +133,7 @@ def main():
     parser.add_argument("--export", type=Path)
     parser.add_argument("--objdump", default="objdump")
     args = parser.parse_args()
-    spec = json.loads((PACKET / "bindings.json").read_text())
+    spec = json.loads((PACKET / "bindings.json").read_text(encoding="utf-8"))
     target = Path(args.target)
     if not target.is_absolute():
         target = ROOT / target
