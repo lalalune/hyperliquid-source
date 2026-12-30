@@ -173,6 +173,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -296,6 +299,10 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f3a08, 0x0f3a09, 0x0f3a0a, 0x0f3a0b):
+        p = modrm(p)
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1036,6 +1043,37 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f3a08, 0x0f3a09, 0x0f3a0a, 0x0f3a0b):  # roundps/pd/ss/sd: imm8 selects nearest-down/up/truncate; bit2 uses MXCSR (nearest here)
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            import math
+            mode = f["imm"] & 3
+            rnd = (lambda v: float(round(v)), math.floor, math.ceil,
+                   lambda v: float(int(v)) if v == v and abs(v) != float("inf") else v)[mode]
+            if op in (0x0f3a08, 0x0f3a0a):
+                lanes = 4 if op == 0x0f3a08 else 1
+                res = a & ~((1 << (32 * lanes)) - 1) & M128
+                for i in range(lanes):
+                    y = struct.unpack("<f", struct.pack("<I", (b >> (32 * i)) & 0xFFFFFFFF))[0]
+                    v = y if y != y or abs(y) == float("inf") else rnd(y)
+                    res |= struct.unpack("<I", struct.pack("<f", v))[0] << (32 * i)
+            else:
+                lanes = 2 if op == 0x0f3a09 else 1
+                res = a & ~((1 << (64 * lanes)) - 1) & M128
+                for i in range(lanes):
+                    y = struct.unpack("<d", struct.pack("<Q", (b >> (64 * i)) & 0xFFFFFFFFFFFFFFFF))[0]
+                    v = y if y != y or abs(y) == float("inf") else rnd(y)
+                    res |= struct.unpack("<Q", struct.pack("<d", v))[0] << (64 * i)
+            self.xmm[f["reg"]] = res & M128
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
