@@ -1175,7 +1175,7 @@ def controls(image, decoded, seen, n_probe=800):
     sample = {sp: [make_case(image, sp, i) for i in range(n_probe)] for sp in (False, True)}
     sample["prep"] = [make_prep_case(image, i) for i in range(n_probe)]
     for name in MODEL_MUTANTS:
-        cases = [x for pair in zip(sample[False], sample[True]) for x in pair]
+        cases = [x for pair in zip(sample[False], sample[True], strict=True) for x in pair]
         rows.append(("model", name, 1 if detects(image, None, frozenset([name]), cases) else 0, "-"))
     for name in PREP_MUTANTS:
         rows.append(("model", "prep-" + name, 1 if detects(image, None, frozenset([name]), sample["prep"]) else 0, "-"))
