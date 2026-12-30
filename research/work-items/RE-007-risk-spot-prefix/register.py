@@ -8,7 +8,7 @@ sys.path.insert(0, "tools")
 import vaults_registry_i3925 as registry
 
 p = Path(__file__).resolve().parent.relative_to(Path.cwd().resolve())
-r = json.loads((p/"records.json").read_text())
+r = json.loads((p/"records.json").read_text(encoding="utf-8"))
 window = {
     "id": "node115-risk-spot-prefix-3d5e540",
     "component": "risk", "target": "node115", "comparison_mode": "extent-mismatch",
