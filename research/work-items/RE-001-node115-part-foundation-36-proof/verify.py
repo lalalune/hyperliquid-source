@@ -33,7 +33,7 @@ def decode(data, va):
 
 
 def show(i):
-    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 
 
 def fde(addr, start, end, cie):
@@ -44,7 +44,7 @@ def fde(addr, start, end, cie):
     assert aug.startswith(bytes(4) + b"\x01z")
     assert aug[12 if cie == 0xca6ed8 else 20] == 0x1b
     assert (addr + 8 + delta, size) == (start, end - start)
-    print(f"FDE {addr:#x} CIE {cie:#x} [{start:#x},{end:#x}) {size}")
+    print(f"FDE {addr:#x} CIE {cie:#x} [{start:#x},{end:#x}) {size}", flush=True)
     return decode(code[start - va:end - va], start)
 
 
@@ -74,7 +74,7 @@ def check_dispatch(data):
     slots = [table + x for x in unpack_from("<7i", data)]
     if slots[0] != 0x2b6af4a or not all(x in caller for x in slots):
         raise ValueError("invalid dispatch")
-    print("table", hex(table), *map(hex, slots))
+    print("table", hex(table), *map(hex, slots), flush=True)
 
 
 def xref(ins, pc):
@@ -95,11 +95,11 @@ def xref(ins, pc):
 
 
 print("RE-001 #3906", platform.machine(), platform.system(), platform.python_version(),
-      "capstone", cs.__version__, "pyelftools", elftools.__version__)
-print(check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+      "capstone", cs.__version__, "pyelftools", elftools.__version__, flush=True)
+print(check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
 with target.open("rb") as f:
     assert sha256(f.read()).hexdigest() == digest
-    print(target, digest)
+    print(target, digest, flush=True)
     f.seek(0)
     elf = ELFFile(f)
     text = elf.get_section_by_name(".text")
@@ -112,12 +112,12 @@ with target.open("rb") as f:
 
 body = code[leaf - va:leaf - va + 89]
 check_leaf(fde(0xd0092c, leaf, 0x232b209, 0xca6ed8))
-print(source, sha256(source.read_bytes()).hexdigest())
+print(source, sha256(source.read_bytes()).hexdigest(), flush=True)
 with TemporaryDirectory(dir="work") as tmp:
     obj = Path(tmp) / "reader.o"
     cmd = ["rustc", "+1.95.0", "--crate-name", "node115_gated_byte_consume",
            "--edition", "2024", "--crate-type", "lib", "-O", "--emit=obj", str(source)]
-    print(*cmd, "-o <temp>/reader.o")
+    print(*cmd, "-o <temp>/reader.o", flush=True)
     check_output(cmd + ["-o", str(obj)])
     with obj.open("rb") as f:
         objelf = ELFFile(f)
@@ -128,9 +128,9 @@ with TemporaryDirectory(dir="work") as tmp:
                        for s in objelf.iter_sections())
         compiled = objelf.get_section(idx).data()
         assert sym["st_value"] == 0 and sym["st_size"] == len(compiled)
-        print(sym.name, compiled.hex())
+        print(sym.name, compiled.hex(), flush=True)
 compare(body, compiled)
-print("raw equal", len(body), sha256(body).hexdigest(), "relocations=0 mask=none")
+print("raw equal", len(body), sha256(body).hexdigest(), "relocations=0 mask=none", flush=True)
 caller = fde(0x1185874, 0x2b6aea0, 0x2b6bae9, 0x103d604)
 other = fde(0x11b2f7c, 0x2e37230, 0x2e37358, 0x103d604)
 callee = fde(0xd009c8, vector, 0x232be87, 0xca6ed8)
@@ -161,6 +161,6 @@ for fn, args in [(compare, (body[:33] + b"\x77" + body[34:], compiled)),
     try:
         fn(*args)
     except ValueError as err:
-        print("rejected", err)
+        print("rejected", err, flush=True)
     else:
         raise AssertionError("accepted corruption")
