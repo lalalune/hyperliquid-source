@@ -325,7 +325,7 @@ def collect_peer_intervals():
             if rec_file.parent.resolve() == HERE.resolve():
                 continue
             try:
-                d = json.loads(rec_file.read_text())
+                d = json.loads(rec_file.read_text(encoding="utf-8"))
             except Exception:
                 continue
             rows = d if isinstance(d, list) else d.get('windows', d.get('records', []))
@@ -368,7 +368,7 @@ def _overlaps(merged, starts, s, e):
 
 
 def lock_package_entry(lock_path: Path, pkg_name: str):
-    text = lock_path.read_text()
+    text = lock_path.read_text(encoding="utf-8")
     for block in text.split('[[package]]')[1:]:
         m = re.search(r'^name = "([^"]+)"', block, re.M)
         if m and m.group(1) == pkg_name:
@@ -398,7 +398,7 @@ def generate(deps: Path = DEFAULT_DEPS):
     for f in fdes:
         starts_cnt[f['start']] = starts_cnt.get(f['start'], 0) + 1
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     taken = [
         (w['start'], w['end'])
         for w in registry['windows']
@@ -551,12 +551,12 @@ def generate(deps: Path = DEFAULT_DEPS):
         },
         'records': records,
     }
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(out['summary'], indent=1))
 
 
 def verify():
-    census = json.loads((HERE / 'census.json').read_text())
+    census = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     data = (ROOT / TARGET).read_bytes()
     if sha(data) != census['target']['sha256']:
@@ -564,7 +564,7 @@ def verify():
     if sha(bodies) != census['bodies']['sha256'] or len(bodies) != census['bodies']['bytes']:
         raise AssertionError('bodies.bin digest/size mismatch')
 
-    licenses = json.loads((HERE / 'licenses.json').read_text())
+    licenses = json.loads((HERE / 'licenses.json').read_text(encoding="utf-8"))
     missing_lic = set(census['lock_packages']) - set(licenses)
     if missing_lic:
         raise AssertionError(f'missing license entries: {sorted(missing_lic)}')
