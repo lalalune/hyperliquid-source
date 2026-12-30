@@ -323,11 +323,11 @@ def register(doc, code, node):
         require(hits in ([], [window['id']]), f'already registered {hits}')
         windows.append(window)
         at += size
-    index = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    index = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     if SHARD not in index['shards']:
-        (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[]), separators=(',', ':')) + '\n')
+        (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[]), separators=(',', ':')) + '\n', encoding="utf-8")
         index['shards'].append(SHARD)
-        (ROOT / 'research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':')) + '\n')
+        (ROOT / 'research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':')) + '\n', encoding="utf-8")
     upsert_windows(windows, shard=SHARD, evidence={n: U.hashlib.sha256((ROOT / n).read_bytes()).hexdigest() for n in (js, binary)})
     print('registered', *[w['id'] for w in windows])
 
@@ -350,10 +350,10 @@ def main():
         doc, code = collect(args.build.resolve())
         text = json.dumps(doc, separators=(',', ':')) + '\n'
         if args.write:
-            js.write_text(text)
+            js.write_text(text, encoding="utf-8")
             binary.write_bytes(code)
-        require(js.read_text() == text and binary.read_bytes() == code, 'the build differs from the stored result')
-    doc, code, node = json.loads(js.read_text()), binary.read_bytes(), Node()
+        require(js.read_text(encoding="utf-8") == text and binary.read_bytes() == code, 'the build differs from the stored result')
+    doc, code, node = json.loads(js.read_text(encoding="utf-8")), binary.read_bytes(), Node()
     require(doc['target_sha256'] == U.SHA256 and [int(k, 16) for k in doc['functions']] == list(TARGETS), 'identity')
     print('node #115', U.SHA256)
     at = rejected = 0
