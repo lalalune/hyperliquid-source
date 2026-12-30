@@ -459,6 +459,41 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0x62 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 2 and window[pos] & 0x1C == 0x10
+            and (window[pos + 1] >> 3) & 15 == 15 and window[pos + 1] & 3 == 1
+            and not window[pos + 2] & 0x90 and window[pos + 2] & 0x08
+            and window[pos + 2] & 7 and window[pos + 3] in (162, 163)
+            and ((window[pos + 2] >> 5) & 3)
+            == (1 if window[pos + 3] in (163,)
+                and not window[pos + 1] & 0x80 else 0)
+            and window[pos + 4] >> 6 != 3 and window[pos + 4] & 7 == 4):
+        scatter_w = window[pos + 1] >> 7
+        scatter_mask = window[pos + 2] & 7
+        scatter_op = window[pos + 3]
+        scatter_data = ((window[pos + 4] >> 3) & 7) | (0 if window[pos] & 0x80 else 8)
+        scatter_mod = window[pos + 4] >> 6
+        scatter_sib = window[pos + 5]
+        scatter_scale = 1 << (scatter_sib >> 6)
+        scatter_index = ((scatter_sib >> 3) & 7) | (0 if window[pos] & 0x40 else 8)
+        scatter_base = (scatter_sib & 7) | (0 if window[pos] & 0x20 else 8)
+        pos += 6
+        if scatter_mod == 0 and (scatter_sib & 7) == 5:
+            scatter_base = None
+            scatter_disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        elif scatter_mod == 1:
+            scatter_disp = struct.unpack_from("<b", window, pos)[0]
+            pos += 1
+        elif scatter_mod == 2:
+            scatter_disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        else:
+            scatter_disp = 0
+        return finish({(0xA2, 0): "vscatterdps", (0xA3, 0): "vscatterqps", (0xA2, 1): "vscatterdpd", (0xA3, 1): "vscatterqpd"}[(scatter_op, scatter_w)],
+                      ("x", scatter_data),
+                      ("m", scatter_base, scatter_index, scatter_scale,
+                       scatter_disp, False), 16, cc=scatter_mask)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1557,27 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("vscatterdps", "vscatterqps", "vscatterdpd", "vscatterqpd"):
+            index_size, data_size, count = {"vscatterdps": (4, 4, 4), "vscatterqps": (8, 4, 4), "vscatterdpd": (4, 8, 2), "vscatterqpd": (8, 8, 2)}[op]
+            if index_size == 8 and count == 4:
+                indices = getattr(self, "ymm", self.xmm)[row.b[2]]
+            else:
+                indices = self.xmm[row.b[2]]
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            mask = self.k[row.cc]
+            base = self.regs[row.b[1]] if row.b[1] is not None else 0
+            data = self.xmm[row.a[1]]
+            for lane in range(count):
+                if mask >> lane & 1:
+                    index = indices >> (8 * index_size * lane) & MASK[index_size]
+                    if index & SIGN[index_size]:
+                        index -= 1 << (8 * index_size)
+                    address = (base + index * row.b[3] + row.b[4]) & MASK[8]
+                    self.memory.write(address, data_size,
+                                      data >> (8 * data_size * lane)
+                                      & MASK[data_size])
+            self.k[row.cc] = 0
         else:
             self.step_vector(row, op)
         return row.next
