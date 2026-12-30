@@ -101,11 +101,11 @@ def verify(image, deps):
         code.extend(body)
     require(any(r["start"] == entry["destination"] and not r["relocations"] for r in rows),
             "missing entry search")
-    print(f"{sum(map(len, witnesses.values()))} rebuilt searches, {len(rows)} target FDEs, {len(code)} bytes")
+    print(f"{sum(map(len, witnesses.values()))} rebuilt searches, {len(rows)} target FDEs, {len(code)} bytes", flush=True)
     print(sum(not r["relocations"] for r in rows), "unmasked bodies,",
           sum(r["comparison"]["raw_equal_bytes"] for r in rows), "raw equal bytes,",
-          sum(len(r["relocations"]) for r in rows), "verified memcmp fields")
-    print("Rejected changed opcodes and redirected memcmp slots.")
+          sum(len(r["relocations"]) for r in rows), "verified memcmp fields", flush=True)
+    print("Rejected changed opcodes and redirected memcmp slots.", flush=True)
     return dict(target_sha256=SHA256, entry=entry, memcmp_slot=slot, records=rows), code
 
 
