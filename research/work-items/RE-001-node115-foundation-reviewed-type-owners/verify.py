@@ -135,7 +135,7 @@ def main():
     summary = {"target_sha256": tro.SHA, "candidates": len(rows),
                "verdicts": {k: {"windows": tally[k], "bytes": size[k]} for k in sorted(tally)}}
     (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    print(json.dumps(summary))
+    print(json.dumps(summary), flush=True)
     if "--apply" in sys.argv:
         touched = set()
         moved = []
@@ -147,7 +147,7 @@ def main():
             (ROOT / p).write_text(json.dumps(shards[p], separators=(",", ":")) + "\n")
         if moved:
             (PACKET / "moved.tsv").write_text("window_id\tstart_va\tcomponent\n" + "".join(moved))
-        print("rewrote", len(touched), "shards; moved", len(moved))
+        print("rewrote", len(touched), "shards; moved", len(moved), flush=True)
 
 
 if __name__ == "__main__":
