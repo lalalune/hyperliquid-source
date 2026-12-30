@@ -15,6 +15,28 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _endswith_strict(value, suffix, *args):
+    """endswith() that refuses an empty computed suffix.
+
+    value.endswith(suffix) with a computed suffix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".endswith("") is True, so a suffix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the suffix was
+    produced. Reject an empty suffix; a non-empty suffix (including
+    a tuple of non-empty suffixes and the optional start/end slice
+    arguments) delegates unchanged to value.endswith.
+    """
+    suffixes = suffix if isinstance(suffix, tuple) else (suffix,)
+    if not suffixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in suffixes):
+        raise ValueError(
+            "endswith suffix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.endswith(suffix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -431,7 +453,7 @@ def inspect_static(data):
     location = read(data, secs, LOCATION_VA, 24)
     require(location == struct.pack('<QQII', 0, PATH_SIZE, 88, 9), 'source Location changed')
     literal = read(data, secs, PATH_VA, PATH_SIZE)
-    require(hashlib.sha256(literal).hexdigest() == PATH_SHA and literal.endswith(PATH_SUFFIX),
+    require(hashlib.sha256(literal).hexdigest() == PATH_SHA and _endswith_strict(literal, PATH_SUFFIX),
             'source path changed')
     rels = [s for s in secs if s['name'] == '.rela.dyn']
     require(len(rels) == 1, 'source relocation section changed')
