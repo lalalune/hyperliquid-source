@@ -126,9 +126,9 @@ def main():
         probe = root / "probe"
         shutil.copytree(HERE/"probe", probe)
         shared = probe / "base/src/lib.rs"
-        shared.write_text(shared.read_text().replace("../../../../", str(HERE.parent)+"/"))
+        shared.write_text(shared.read_text(encoding="utf-8").replace("../../../../", str(HERE.parent)+"/"), encoding="utf-8")
         source = probe / "exch/src/lib.rs"
-        source.write_text(source.read_text().replace("Vec::with_capacity(4)", "Vec::with_capacity(5)"))
+        source.write_text(source.read_text(encoding="utf-8").replace("Vec::with_capacity(4)", "Vec::with_capacity(5)"), encoding="utf-8")
         n, altered, _ = build(root/"five", probe)
         wrong, bad_ops = altered[n]
     body, ops = functions[name]
