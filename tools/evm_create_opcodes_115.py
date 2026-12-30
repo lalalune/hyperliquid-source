@@ -250,6 +250,9 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0xa0, 0xa1, 0xa2, 0xa3):
+        form["imm"] = struct.unpack_from("<Q", code, p)[0]
+        p += 8
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +778,12 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xa0, 0xa1, 0xa2, 0xa3):  # mov al/rAX, moffs64 and reverse
+            width = 8 if op in (0xA0, 0xA2) else size
+            if op in (0xA0, 0xA1):
+                self.set_reg(0, width, self.load(f["imm"], width // 8), f)
+            else:
+                self.store(f["imm"], width // 8, self.regs[0] & ((1 << width) - 1))
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
