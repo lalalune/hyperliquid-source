@@ -28,7 +28,7 @@ CHECKS = []
 
 def check(name, ok, detail=""):
     CHECKS.append((name, bool(ok), detail))
-    print(f"[{'PASS' if ok else 'FAIL'}] {name} {detail}")
+    print(f"[{'PASS' if ok else 'FAIL'}] {name} {detail}", flush=True)
 
 
 def sections(data):
@@ -67,14 +67,14 @@ def main():
         p = HERE / path.strip()
         if not p.exists() or hashlib.sha256(p.read_bytes()).hexdigest() != h:
             ok = False
-            print(f"  manifest mismatch: {path}")
+            print(f"  manifest mismatch: {path}", flush=True)
     listed = {l.split(None, 1)[1].strip() for l in manifest}
     actual = {p.name for p in HERE.iterdir()
               if p.is_file() and p.name not in ("MANIFEST.sha256", "__pycache__")}
     if listed != actual:
         ok = False
         print(f"  manifest set != dir set: extra={listed - actual} "
-              f"missing={actual - listed}")
+              f"missing={actual - listed}", flush=True)
     check("MANIFEST.sha256", ok, f"{len(manifest)} files")
 
     # 3. Excerpts byte-identical to fresh objdump.
@@ -90,7 +90,7 @@ def main():
             cwd=ROOT, text=True).replace("artifacts/node/115/hl-node", "work/hl-node-115.bin")
         if (HERE / name).read_text() != fresh:
             ok = False
-            print(f"  excerpt differs: {name}")
+            print(f"  excerpt differs: {name}", flush=True)
     check("excerpts byte-identical", ok, f"{len(funcs)} excerpts")
 
     # 4. FDE ranges.
@@ -103,7 +103,7 @@ def main():
         _fn, s, e = line.split("\t")
         if (int(s, 16), int(e, 16)) not in fdes:
             ok = False
-            print(f"  FDE missing: {s}..{e}")
+            print(f"  FDE missing: {s}..{e}", flush=True)
     check("FDE ranges", ok)
 
     # 5. Raw-binary spot bytes.
@@ -119,7 +119,7 @@ def main():
         got = va_bytes(data, secs, va, len(want))
         if got != want:
             ok = False
-            print(f"  spot mismatch {label}: {got!r} != {want!r}")
+            print(f"  spot mismatch {label}: {got!r} != {want!r}", flush=True)
     # E8 rel32 at the three host RegisterOptions call sites -> 0x6099ce0.
     for site in (0x5FD73CB, 0x5FD73F1, 0x5FD7417):
         off = TEXT_OFF + (site - TEXT_VA)
@@ -127,7 +127,7 @@ def main():
         rel = struct.unpack_from("<i", data, off + 1)[0]
         if site + 5 + rel != 0x6099CE0:
             ok = False
-            print(f"  call target mismatch at {site:#x}")
+            print(f"  call target mismatch at {site:#x}", flush=True)
     # lea rel32 for the three maps at the host sites.
     for site, target in ((0x5FD73B9, 0x6504C60), (0x5FD73E7, 0x6504C20),
                          (0x5FD740D, 0x6504BE0)):
@@ -135,7 +135,7 @@ def main():
         rel = struct.unpack_from("<i", data, off + 3)[0]
         if site + 7 + rel != target:
             ok = False
-            print(f"  lea target mismatch at {site:#x}")
+            print(f"  lea target mismatch at {site:#x}", flush=True)
     check("raw-binary spot bytes", ok, f"{len(spots)} literals/packs + "
           "3 E8 + 3 lea")
 
@@ -161,7 +161,7 @@ def main():
         name = va_bytes(data, secs, r[2], len(want))
         if name != want:
             ok = False
-            print(f"  typeinfo mismatch at {va:#x}: {name!r}")
+            print(f"  typeinfo mismatch at {va:#x}: {name!r}", flush=True)
     check("vtable typeinfo names", ok)
 
     # 7. Lea-reference census (recomputed).
@@ -192,11 +192,11 @@ def main():
           (r.stdout.replace("artifacts/node/115/hl-node", "work/hl-node-115.bin").strip().splitlines() or [""])[-1])
 
     failed = [n for n, ok_, _ in CHECKS if not ok_]
-    print(f"\n{len(CHECKS) - len(failed)}/{len(CHECKS)} checks passed")
+    print(f"\n{len(CHECKS) - len(failed)}/{len(CHECKS)} checks passed", flush=True)
     if failed:
-        print("FAILED:", failed)
+        print("FAILED:", failed, flush=True)
         sys.exit(1)
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
