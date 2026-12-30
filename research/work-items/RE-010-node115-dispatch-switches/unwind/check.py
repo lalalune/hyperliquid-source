@@ -18,12 +18,12 @@ def build():
     with tempfile.TemporaryDirectory(dir=v.ROOT/'work') as d:
         d = Path(d)
         # Reuse the archived harness without modifying the earlier packet.
-        roots = (P/'roots.rs').read_text()
+        roots = (P/'roots.rs').read_text(encoding="utf-8")
         start = roots.index('#[inline(never)]\nfn elapsed(')
-        roots = roots[:start] + (HERE/'elapsed.rs').read_text() + roots[roots.index('impl<const T: bool> Timing', start):]
+        roots = roots[:start] + (HERE/'elapsed.rs').read_text(encoding="utf-8") + roots[roots.index('impl<const T: bool> Timing', start):]
         roots = roots.replace('../../../src/', str(v.ROOT/'src') + '/')
-        (d/'roots.rs').write_text(roots)
-        (d/'slots.rs').write_text((P/'slots.rs').read_text())
+        (d/'roots.rs').write_text(roots, encoding="utf-8")
+        (d/'slots.rs').write_text((P/'slots.rs').read_text(encoding="utf-8"), encoding="utf-8")
         lib = str(d/'libslots.rlib')
         subprocess.run(['rustc', *v.FLAGS, '--crate-type=rlib', 'slots.rs', '-o', lib], cwd=d, check=True)
         subprocess.run(['rustc', *v.FLAGS, '--extern', 'slots='+lib, 'roots.rs',
@@ -143,7 +143,7 @@ def main():
         report[name] = data
         print(name, 'LSDA equal bytes before/after',*[sum(x==y for x,y in zip(raw,t))
               for t in (table(original,name),table(obj,name))], '/',len(raw),'two controls rejected')
-    (HERE/'tables.json').write_text(json.dumps(report,indent=2)+'\n')
+    (HERE/'tables.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
