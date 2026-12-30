@@ -27,6 +27,30 @@ import os
 import re
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -248,7 +272,7 @@ def main():
     got_table = [read_cstr(data, rela[0x64FFD80 + i * 8])
                  for i in range(9)]
     check("mutex table names", got_table == MUTEX_TABLE,
-          ",".join(got_table))
+          _join_fields_strict(got_table))
     ok_children = True
     for i in range(10):
         base = 0x64DAC60 + i * 40
@@ -382,7 +406,7 @@ def main():
     got_root = [read_cstr(data, rela[0x64DA500 + i * 40 + 0x08])
                 for i in range(13)]
     check("root children names", got_root == ROOT_CHILDREN,
-          ",".join(got_root))
+          _join_fields_strict(got_root))
 
     # Disjointness vs merged tree.
     claimed = collect_claimed(ROOT)
