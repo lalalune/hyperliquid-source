@@ -2559,7 +2559,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     image = load_image()
-    print(json.dumps(write_out(pathlib.Path(args.out), image), sort_keys=True))
+    print(json.dumps(write_out(pathlib.Path(args.out), image), sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
