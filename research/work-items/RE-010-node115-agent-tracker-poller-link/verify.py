@@ -1725,8 +1725,8 @@ def main():
                   wide_window=wide)
     out = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
-        (HERE / "facts.json").write_text(out)
-    require((HERE / "facts.json").read_text() == out, "facts.json differs from the derived facts")
+        (HERE / "facts.json").write_text(out, encoding="utf-8")
+    require((HERE / "facts.json").read_text(encoding="utf-8") == out, "facts.json differs from the derived facts")
     hops = facts["hops"]
     print("verified: %d paths (%d stated branches: %d derived from tracked bytes, %d by executing decoded bytes, "
           "%d audited off the walk) and %d drop walks (%d branches, all derived), the fresh-arm tag selects variant "
