@@ -81,7 +81,7 @@ def main() -> None:
                 except ValueError:
                     pass
         print(f"target 0x{target:x}: confirmed {[(hex(v), k) for v, k in confirmed]} "
-              f"relocation-stored {[hex(h) for h in stored]}")
+              f"relocation-stored {[hex(h) for h in stored]}", flush=True)
         if confirmed != EXPECTED[target] or stored != EXPECTED_RELOCS[target]:
             ok = False
     sys.exit(0 if ok else 1)
