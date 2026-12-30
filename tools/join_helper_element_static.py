@@ -733,8 +733,15 @@ def _census_fde(data, secs, start, end):
                             newt |= taint.get(src, set())
                     elif base_mnem in ('and', 'or', 'xor') and len(ops) == 2:
                         # Bitwise ops still derive from the destination
-                        # (and $0x0 is the one spelling that severs it).
-                        if not (base_mnem == 'and' and ops[0] == '$0x0'):
+                        # (and with a zero immediate severs it, in any
+                        # spelling: $0, $0x0, $0x00, ...).
+                        zero_imm = False
+                        if base_mnem == 'and' and ops[0].startswith('$'):
+                            try:
+                                zero_imm = int(ops[0][1:], 0) == 0
+                            except ValueError:
+                                zero_imm = False
+                        if not zero_imm:
                             src = _reg_of(ops[0])
                             newt = set(taint.get(dst, set()))
                             if src:
