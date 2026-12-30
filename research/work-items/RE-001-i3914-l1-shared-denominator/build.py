@@ -31,7 +31,7 @@ USER_GRADES = {"sole-caller-owned": ("O",), "callers-owned": ("A", "UP"), "priva
 
 
 def tsv_rows(path):
-    lines = path.read_text().splitlines()
+    lines = path.read_text(encoding="utf-8").splitlines()
     head = lines[0].split("\t")
     return [dict(zip(head, line.split("\t"))) for line in lines[1:] if line]
 
@@ -186,11 +186,11 @@ def build():
 def main():
     tsv, summ = build()
     if "--write" in sys.argv:
-        (PACKET / "inventory.tsv").write_text(tsv)
-        (PACKET / "summary.json").write_text(summ)
+        (PACKET / "inventory.tsv").write_text(tsv, encoding="utf-8")
+        (PACKET / "summary.json").write_text(summ, encoding="utf-8")
     else:
-        assert (PACKET / "inventory.tsv").read_text() == tsv, "inventory.tsv differs from a rebuild"
-        assert (PACKET / "summary.json").read_text() == summ, "summary.json differs from a rebuild"
+        assert (PACKET / "inventory.tsv").read_text(encoding="utf-8") == tsv, "inventory.tsv differs from a rebuild"
+        assert (PACKET / "summary.json").read_text(encoding="utf-8") == summ, "summary.json differs from a rebuild"
     print(summ, end="")
 
 
