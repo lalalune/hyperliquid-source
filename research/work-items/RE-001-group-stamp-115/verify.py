@@ -41,6 +41,7 @@ def main():
     data = BIN.read_bytes()
     check("artifact digest", hashlib.sha256(data).hexdigest() == DIGEST)
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'caller_0x5f6c5a0.objdump', 'census.py', 'export_excerpts.py', 'frames.txt', 'maximum_0x5f6c540.objdump', 'predicate_0x5f6c4e0.objdump', 'preserved/tests/test_group_stamp_115.py', 'preserved/tools/group_stamp_115.py', 'records.json', 'relocations.txt', 'verify.py']
     for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
         if line.strip():
             digest, path = line.split(None, 1)
