@@ -177,6 +177,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -299,6 +302,10 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f3a20, 0x0f3a21, 0x0f3a22):
+        p = modrm(p)
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1058,6 +1065,30 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f3a20, 0x0f3a21, 0x0f3a22):  # pinsrb/pinsrd/pinsrq/insertps: insert r/m lane into xmm dest
+            if not f["p66"]:
+                fail(f"unsupported {op:#x} form at {va:#x}")
+            a = self.xmm[f["reg"]]
+            if op == 0x0f3a20:
+                width, count = 8, 16
+                lane = self.get(f["rm"], 8, f, va)
+                at = width * (f["imm"] % count)
+                self.xmm[f["reg"]] = (a & ~(((1 << width) - 1) << at) & M128) | (lane << at)
+            elif op == 0x0f3a22:
+                width, count = (64, 2) if f["rex"] & 8 else (32, 4)
+                lane = self.get(f["rm"], width, f, va)
+                at = width * (f["imm"] % count)
+                self.xmm[f["reg"]] = (a & ~(((1 << width) - 1) << at) & M128) | (lane << at)
+            else:  # insertps: imm[7:6] src lane, imm[5:4] dest lane, imm[3:0] zero mask
+                rm = f["rm"]
+                b = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 4)
+                src_lane = (b >> (32 * ((f["imm"] >> 6) & 3))) & 0xFFFFFFFF if rm[0] == "r" else b & 0xFFFFFFFF
+                at = 32 * ((f["imm"] >> 4) & 3)
+                res = (a & ~(0xFFFFFFFF << at) & M128) | (src_lane << at)
+                for i in range(4):
+                    if (f["imm"] >> i) & 1:
+                        res &= ~(0xFFFFFFFF << (32 * i)) & M128
+                self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
