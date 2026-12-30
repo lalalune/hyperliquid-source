@@ -207,6 +207,16 @@ CODE_IO_ERROR = 5
 def log_file_name(wal_dir, number):
     """LogFileName: MakeFileName formats "%06llu.%s" and joins
     wal_dir + "/" + that (0x603cb70, format at 0x4394a1)."""
+    # The number is a u64 file number: "%06d" truncated a
+    # float (1.9 -> 000001), spelled True as file 1, and
+    # rendered -1 as "-00001", so a malformed number aliased
+    # an existing WAL file that CreateWAL would then open or
+    # recycle. A non-str/empty wal_dir likewise spelled a
+    # "None/..." or root-absolute name. Refuse both.
+    if type(wal_dir) is not str or not wal_dir:
+        raise ValueError("log_file_name requires a non-empty str wal_dir")
+    if type(number) is not int or not 0 <= number <= (1 << 64) - 1:
+        raise ValueError("log_file_name requires a u64 file number")
     return "%s/%06d.log" % (wal_dir, number)
 
 
