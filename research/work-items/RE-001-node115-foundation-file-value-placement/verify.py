@@ -86,4 +86,4 @@ if __name__ == "__main__":
         if args.save:
             (HERE / name).write_text(result + "\n")
         require((HERE / name).read_text() == result + "\n", name)
-    print(report["sha256"], hex(START), "174/174 raw equal, six references from", hex(PEER))
+    print(report["sha256"], hex(START), "174/174 raw equal, six references from", hex(PEER), flush=True)
