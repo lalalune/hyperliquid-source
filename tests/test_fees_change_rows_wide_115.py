@@ -64,6 +64,8 @@ class FeeChangeRowsWide115(unittest.TestCase):
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
         self.assertEqual(set(rows), files)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-node115-fee-change-rows-wide/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/fees/Cargo.toml', 'probe/fees/lib.rs', 'probe/jem/Cargo.toml', 'probe/jem/lib.rs', 'probe/lib.rs', 'records.json', 'verify.py'])
         for name, digest in rows.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         self.assertNotIn("crates.io-index", (PACKET / "probe/Cargo.lock").read_text())
