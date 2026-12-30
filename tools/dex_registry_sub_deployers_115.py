@@ -1508,8 +1508,8 @@ def build(data, out):
                                                     len(got['log']), got['panic'] is not None)).encode())
         if n % 6 == 0:
             spec = case.get('tag', case.get('state'))
-            case_rows.append((n, fam, ci + 1, json.dumps(spec, default=str), json.dumps(case.get('set')),
-                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:]),
+            case_rows.append((n, fam, ci + 1, json.dumps(spec, default=str, sort_keys=True), json.dumps(case.get('set'), sort_keys=True),
+                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:], sort_keys=True),
                               case.get('alloc_fail', ''), steps, len(got['data']), got['cap'], len(got['log']),
                               'ok' if not r else 'MISMATCH'))
     if mism:
