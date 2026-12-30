@@ -16,6 +16,28 @@ import math
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2564,7 +2586,7 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
             rows.append("\t".join(map(str, (s["name"], "%#x" % s["wrapper"], "%#x" % s["hash"], "%#x" % s["builder"],
                                             "%#x" % s["slot"], s["status"], i, fname, ftype + "/" + kind, "%#x" % offset,
                                             " ".join("%#x/%d" % r for r in reads)))))
-    (out / "layouts.tsv").write_text("\n".join(rows) + "\n")
+    (out / "layouts.tsv").write_text(_join_lines_strict(rows) + "\n")
     (out / "cases.tsv").write_text("action\tmode\tindex\tchain_index\tchain_id\tdigest\tresult\n" +
                                    "\n".join(lines["cases.tsv"]) + "\n")
     enc = ["action\twrapper\tcid_offset\tselector_labels\tsteps_zero_record\tencode_type"]
