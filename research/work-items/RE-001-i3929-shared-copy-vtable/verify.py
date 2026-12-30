@@ -153,11 +153,11 @@ for s,expected,callers in rows:
     check([dec[i].disp for i in (20,24,27,30)]==[16,16,0,0],"copy widths")
     check(dec[33].address+dec[33].size+dec[33].disp==0x6433038,"returned table")
     check(dec[42].op_str=="edi, 1" and dec[47].op_str=="esi, 0x11","failure layout")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(dynamic_slot=slot))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
