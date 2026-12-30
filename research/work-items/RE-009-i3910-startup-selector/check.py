@@ -168,8 +168,8 @@ if __name__ == '__main__':
     text = json.dumps(trace, indent=2) + '\n'
     output = HERE / 'trace.json'
     if args.write:
-        output.write_text(text)
-    need(output.read_text() == text, 'trace mismatch')
+        output.write_text(text, encoding="utf-8")
+    need(output.read_text(encoding="utf-8") == text, 'trace mismatch')
     print(SHA, trace['panic_location'])
     print('PASS', trace['panic_literal'], trace['panic_text'])
     print('PASS', trace['rejected_unrelated_panic'])
