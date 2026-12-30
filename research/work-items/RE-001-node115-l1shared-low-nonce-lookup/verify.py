@@ -148,8 +148,8 @@ def main():
                   source_hashes={p: digest((HERE / "probe" / p).read_bytes())
                                  for p in ("Cargo.lock", "Cargo.toml", "src/main.rs")})
     result["mutations_rejected"] = mutations(result)
-    print(result["byte_comparison"], "rejected", result["mutations_rejected"])
-    print("NO CREDIT: two panic Location operands reference a different source path")
+    print(result["byte_comparison"], "rejected", result["mutations_rejected"], flush=True)
+    print("NO CREDIT: two panic Location operands reference a different source path", flush=True)
     path = HERE / "records.json"
     if args.write:
         path.write_text(json.dumps(result, indent=2) + "\n")
