@@ -53,7 +53,7 @@ def check_digest():
     bound = any(f.get("sha256") == DIGEST for f in prov["files"])
     if not bound:
         fail("digest not bound in provenance/artifacts.json")
-    print("ok: digest + provenance")
+    print("ok: digest + provenance", flush=True)
 
 
 def check_manifest():
@@ -65,7 +65,7 @@ def check_manifest():
         got = hashlib.sha256(open(path, "rb").read()).hexdigest()
         if got != want:
             fail("manifest mismatch: " + name)
-    print("ok: manifest")
+    print("ok: manifest", flush=True)
 
 
 def objdump(start, stop):
@@ -82,7 +82,7 @@ def check_excerpts():
         fresh = objdump(start, stop)
         if fresh != kept:
             fail("excerpt regeneration mismatch: " + fname)
-    print("ok: excerpts regenerate byte-for-byte")
+    print("ok: excerpts regenerate byte-for-byte", flush=True)
 
 
 def parse_bytes(text):
@@ -121,7 +121,7 @@ def check_instructions():
             if raw != got:
                 fail("instruction bytes mismatch vs raw binary: %#x" % addr)
             total += 1
-    print("ok: %d gate + extra instructions byte-for-byte" % total)
+    print("ok: %d gate + extra instructions byte-for-byte" % total, flush=True)
 
 
 def check_frames():
@@ -145,7 +145,7 @@ def check_frames():
             fail("records start mismatch: " + name)
         if found.get(start) != stop - start:
             fail("FDE range mismatch: " + name)
-    print("ok: FDE ranges")
+    print("ok: FDE ranges", flush=True)
 
 
 def check_census():
@@ -173,7 +173,7 @@ def check_census():
             if want != have:
                 fail("census mismatch: %s %s: %r != %r"
                      % (name, field, want, have))
-    print("ok: census")
+    print("ok: census", flush=True)
 
 
 def check_tests():
@@ -182,7 +182,7 @@ def check_tests():
         capture_output=True, text=True, cwd=ROOT)
     if proc.returncode != 0:
         fail("model tests failed:\n" + proc.stdout + proc.stderr)
-    print("ok: model tests")
+    print("ok: model tests", flush=True)
 
 
 def main():
@@ -193,7 +193,7 @@ def main():
     check_frames()
     check_census()
     check_tests()
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
