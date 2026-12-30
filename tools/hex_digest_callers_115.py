@@ -313,7 +313,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     c = result['census']
-    print(f"slot_calls={c['slot_calls']} fixed={c['fixed_shape_sites']} other={c['other_sites']}")
+    print(f"slot_calls={c['slot_calls']} fixed={c['fixed_shape_sites']} other={c['other_sites']}", flush=True)
     return 0
 
 
