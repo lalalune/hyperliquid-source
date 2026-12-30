@@ -716,13 +716,13 @@ def main(argv=None):
         print(f"verified: body {checked['body_hashes']['function'][:16]}...; "
               f"{len(rows)} cases agree with the one-shot reference; "
               f"arm(b'123456789', 0x00) = "
-              f"{checksum_xxh32_arm(b'123456789', 0):#010x}")
+              f"{checksum_xxh32_arm(b'123456789', 0):#010x}", flush=True)
         if args.out is None:
             return 0
     result = generate(data, args.out)
     print(f"wrote packet to {args.out}: "
           f"{result['cases']['count']} cases, aggregate "
-          f"{result['cases']['aggregate_sha256'][:16]}...")
+          f"{result['cases']['aggregate_sha256'][:16]}...", flush=True)
     return 0
 
 
