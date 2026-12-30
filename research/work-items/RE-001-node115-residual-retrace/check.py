@@ -111,7 +111,7 @@ def check(root, original):
         assert list(elf.address_offsets(va, size)) == [va]
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     path = BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
-    rows = {r[0]: r for r in (line.split('\t') for line in path.read_text().splitlines())}
+    rows = {r[0]: r for r in (line.split('\t') for line in path.read_text(encoding="utf-8").splitlines())}
     for va, *_ in CASES:
         row = rows[hex(va)]
         assert not row[-1] and int(row[1], 16) == frames[va]['end']
