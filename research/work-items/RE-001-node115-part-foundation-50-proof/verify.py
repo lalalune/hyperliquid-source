@@ -17,7 +17,7 @@ crate = Path("src/node115-first-party-byte-census")
 binary = Path("artifacts/node/115/hl-node")
 digest = hashlib.sha256(binary.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("RE-001 #3906 #115", digest, "capstone", cs.__version__)
+print("RE-001 #3906 #115", digest, "capstone", cs.__version__, flush=True)
 decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 decoder.detail = True
 
@@ -50,11 +50,11 @@ def graph(elf, fde, start, end):
             assert op.operands[0].type == cs.CS_OP_IMM
             pending.append(op.operands[0].imm)
         if pc + op.size == end and op.mnemonic == "call":
-            print("terminal call", hex(pc), op.op_str)
+            print("terminal call", hex(pc), op.op_str, flush=True)
             continue
         if op.mnemonic not in ("jmp", "ret", "ud2", "int3"):
             pending.append(pc + op.size)
-    print(f"FDE {fde:#x} [{start:#x},{end:#x}) ordinary flow instructions={len(seen)}")
+    print(f"FDE {fde:#x} [{start:#x},{end:#x}) ordinary flow instructions={len(seen)}", flush=True)
     return seen
 
 
@@ -62,7 +62,7 @@ def show(g, start, end, expected):
     buf = bytearray()
     while start < end:
         ins = g[start]
-        print(f"{start:x} {ins.bytes.hex()} {ins.mnemonic} {ins.op_str}".rstrip())
+        print(f"{start:x} {ins.bytes.hex()} {ins.mnemonic} {ins.op_str}".rstrip(), flush=True)
         buf.extend(ins.bytes)
         start += ins.size
     assert start == end and hashlib.sha256(buf).hexdigest() == expected
@@ -80,7 +80,7 @@ with binary.open("rb") as stream:
         op = (caller if pc in caller else inline)[pc]
         assert op.mnemonic == ("jno" if pc in (0x3d6ec67, 0x4230433) else "call")
         assert op.operands[0].imm == dest
-        print(hex(pc), op.mnemonic, hex(dest))
+        print(hex(pc), op.mnemonic, hex(dest), flush=True)
     target = show(leaf, 0x45514d0, 0x4551523,
                   "00bc78a91f54a791f2a241c7673c49ffbba6874ef36928bb474faa0f94add03b")
     show(caller, 0x3d6ecb0, 0x3d6ecff,
@@ -101,7 +101,7 @@ def compare(path, name, reference):
         body = section.data()[pos:pos+sym["st_size"]]
         if body != reference:
             raise ValueError(name + " raw mismatch")
-        print(name, len(body), "raw equal, no relocations")
+        print(name, len(body), "raw equal, no relocations", flush=True)
 
 
 with tempfile.TemporaryDirectory(dir="work") as tmp:
@@ -123,7 +123,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         compare(out / "ring_pair.o", "row_offset", corrupt)
     except ValueError as exc:
         assert str(exc) == "row_offset raw mismatch"
-        print("rejected corrupt 0x45514f5 jb -> jbe:", exc)
+        print("rejected corrupt 0x45514f5 jb -> jbe:", exc, flush=True)
     else:
         raise AssertionError("accepted changed branch")
     subprocess.run(["cargo", "+1.95.0", "test", "--release", "--offline", "--locked",
