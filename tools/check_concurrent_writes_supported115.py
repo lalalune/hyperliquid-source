@@ -70,6 +70,15 @@ import sys
 from pathlib import Path
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -663,8 +672,8 @@ def verify_cases():
             rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
     mismatches = 0
     for row in rows:
-        inputs = json.loads(row["inputs_json"])
-        expected = json.loads(row["expected_json"])
+        inputs = json.loads(row["inputs_json"], object_pairs_hook=_strict_object_pairs_216_2234)
+        expected = json.loads(row["expected_json"], object_pairs_hook=_strict_object_pairs_216_2234)
         got = run_case(inputs)
         if got != expected:
             mismatches += 1
@@ -717,7 +726,7 @@ def _fde_hashes(data, secs):
     legs = []
     census = json.load(open(
         Path(__file__).resolve().parents[1] / "research" / "work-items" /
-        "RE-002-node115-vendor-census" / "census.json"))["records"]
+        "RE-002-node115-vendor-census" / "census.json"), object_pairs_hook=_strict_object_pairs_216_2234)["records"]
     rec = {r["start"]: r for r in census}
     body = _read_va(data, secs, START, END - START)
     legs.append(("body hash",
