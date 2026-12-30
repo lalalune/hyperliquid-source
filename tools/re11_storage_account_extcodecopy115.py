@@ -36,6 +36,27 @@ import json
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2488,7 +2509,7 @@ def tw_model(c, mut=frozenset()):
     if value == 0 or "remove_any" in mut:
         if c["outer_items"] == 0 and "ignore_outer_items" not in mut:
             return out
-    oslot, _ = outer.find(addr, tw_addr_hash(addr, c["secret"], c["seed"], mut), mut)
+    oslot, _ = _search_strict(outer, 'find', addr, tw_addr_hash(addr, c["secret"], c["seed"], mut), mut)
     if oslot is None:
         if value == 0:
             return out
@@ -2499,7 +2520,7 @@ def tw_model(c, mut=frozenset()):
     growth, items = inner["growth"], inner["items"]
     h = tw_key_hash(key, inner["secret"], c["seed"], mut)
     if value == 0 or "remove_any" in mut:
-        slot, _ = it.find(key, h, mut)
+        slot, _ = _search_strict(it, 'find', key, h, mut)
         if slot is None:
             return out
         old = it.slots[slot][1]
@@ -2514,7 +2535,7 @@ def tw_model(c, mut=frozenset()):
             calls.append(("reserve", addr.hex()))
             growth = TW_RESERVED_GROWTH
             edits.append(("inner", "growth", growth))
-        slot, ins = it.find(key, h, mut)
+        slot, ins = _search_strict(it, 'find', key, h, mut)
         if slot is not None:
             old = it.slots[slot][1]
             edits.append(("value", slot, value))
