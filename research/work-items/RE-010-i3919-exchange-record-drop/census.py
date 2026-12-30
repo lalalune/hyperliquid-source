@@ -28,10 +28,10 @@ def build(directory):
     probe = directory / "probe"
     shutil.copytree(BASE/"probe", probe)
     base = probe/"base/src/lib.rs"
-    base.write_text(base.read_text().replace("../../../../", str(BASE.parent)+"/"))
+    base.write_text(base.read_text(encoding="utf-8").replace("../../../../", str(BASE.parent)+"/"), encoding="utf-8")
     src = probe/"exch/src/lib.rs"
-    text = src.read_text().split("use std::mem::ManuallyDrop;")[0]
-    src.write_text(text.replace("ManuallyDrop<Row>", "Row").replace("ManuallyDrop<Details>", "Details"))
+    text = src.read_text(encoding="utf-8").split("use std::mem::ManuallyDrop;")[0]
+    src.write_text(text.replace("ManuallyDrop<Row>", "Row").replace("ManuallyDrop<Details>", "Details"), encoding="utf-8")
     names = {START: event.NAMES[event.EVENT]}
     return event.build(directory/"build", probe, names)
 
@@ -87,7 +87,7 @@ def main():
         require(first == build(Path(tmp)/"b"), "two clean builds")
     funcs, frames = first
     name, body, ops = funcs[START]
-    old = json.loads((BASE/"census.json").read_text())["automatic_drop"]
+    old = json.loads((BASE/"census.json").read_text(encoding="utf-8"))["automatic_drop"]
     require(body.hex() == old["source_hex"] and [list(r) for r in ops] == old["operands"],
             "archived negative")
     require(len(body) == 239 and old["end"]-old["start"] == 238, "negative control extent")
