@@ -171,5 +171,5 @@ def main():
         if a.objdump is None: p.error("--collect requires --objdump")
         result=collect(a.artifact,a.packet,a.objdump)
     else: result=verify(a.artifact.read_bytes(),a.packet)
-    print(json.dumps(result,sort_keys=True))
+    print(json.dumps(result,sort_keys=True), flush=True)
 if __name__=="__main__": main()
