@@ -203,6 +203,15 @@ class ROT13BlockCipher:
         self.groups_registered = []
 
     def register_group(self, name, options_map):
+        # dispatch registers exactly one named group at the
+        # pinned MAP_BLOCK address; an empty/non-string name
+        # or a non-address map was recorded verbatim, so the
+        # registry certified a group nothing can resolve.
+        if type(self) is not ROT13BlockCipher \
+                or type(name) is not str or not name \
+                or type(options_map) is not int \
+                or not 0 < options_map <= MASK64:
+            raise ValueError("group requires an exact cipher, name and map address")
         _field(self, "groups_registered").append((name, options_map))
 
 
