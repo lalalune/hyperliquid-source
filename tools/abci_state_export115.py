@@ -710,7 +710,7 @@ def route_case(full_path, component_tag, component, sink, suffix):
     if split <= 0:
         return 'text'
     ext = component[split + 1:]
-    if len(ext) == len(suffix) and all(fold_ascii(a) == fold_ascii(b) for a, b in zip(ext, suffix)):
+    if len(ext) == len(suffix) and all(fold_ascii(a) == fold_ascii(b) for a, b in zip(ext, suffix, strict=True)):
         return 'binary'
     return 'text'
 
