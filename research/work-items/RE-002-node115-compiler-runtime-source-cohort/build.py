@@ -50,7 +50,7 @@ def crate_independent_symbol(name):
 
 
 def prior_rows():
-    rows = json.loads((CENSUS / "census.json").read_text())["records"]
+    rows = json.loads((CENSUS / "census.json").read_text(encoding="utf-8"))["records"]
     result = {}
     for key, start in SELECTION.items():
         row, = [r for r in rows if r["start"] == start]
@@ -154,7 +154,7 @@ def main():
                 # -Zbuild-std request compiles core as well as compiler_builtins.
                 core, = list(builtins.parent.glob("libcore-*.rlib"))
                 dep_info = core.with_name(core.name.removeprefix("lib")).with_suffix(".d")
-                if str(library / "core/src/lib.rs") not in dep_info.read_text().replace(r"\ ", " "):
+                if str(library / "core/src/lib.rs") not in dep_info.read_text(encoding="utf-8").replace(r"\ ", " "):
                     raise ValueError("core dependency record does not name the authenticated release source")
                 artifacts = {"compiler-builtins": builtins, "rust-core": core}
                 record, body, archives = extract_archives(artifacts, rows, work, tools["objdump"])
@@ -174,9 +174,9 @@ def main():
                     objdump_version=subprocess.check_output([tools["objdump"], "--version"], text=True).splitlines()[0],
                     records=builds[0]["records"], builds=builds)
     args.output.mkdir(parents=True)
-    (args.output / "build-results.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    (args.output / "build-results.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
     ref_doc = {"rust_release": "1.95.0", "references": references[0]}
-    (args.output / "source-referents.json").write_text(json.dumps(ref_doc, indent=2) + "\n")
+    (args.output / "source-referents.json").write_text(json.dumps(ref_doc, indent=2) + "\n", encoding="utf-8")
     (args.output / "bodies.bin").write_bytes(blobs[0])
     (args.output / "control-1.94.1.bin").write_bytes(blobs[2])
 
