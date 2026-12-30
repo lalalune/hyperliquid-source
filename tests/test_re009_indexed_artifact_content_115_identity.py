@@ -77,6 +77,8 @@ class IdentityTest(unittest.TestCase):
 
     # ---------------------------------------------------------- controls
     def test_packet_manifest_and_render_round_trip(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-indexed-artifact-content-codec-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'callees.tsv', 'entry-cases.tsv', 'enum-cases.tsv', 'functions.tsv', 'ident-cases.tsv', 'instructions.tsv', 'jump-tables.tsv', 'name-pools.tsv', 'negative-controls.tsv', 'seed-cases.tsv', 'summary.json'])
         listed = {}
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ', 1)
