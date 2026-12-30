@@ -171,7 +171,12 @@ def _append_scan(obj, record):
     if type(obj.scan_inline) is not list or type(
             obj.scan_heap) is not list:
         raise ValueError("scan lists must be exact lists")
-    if len(obj.scan_inline) <= 7:
+    # Once records have spilled to the heap vector, later
+    # appends belong after them there: routing by the inline
+    # length alone put a new record into a short inline list
+    # ahead of the already-spilled heap records, so
+    # scan_records came back out of append order.
+    if len(obj.scan_inline) <= 7 and not obj.scan_heap:
         obj.scan_inline.append(record)
         return
     if len(obj.scan_heap) >= _wrap64(obj.scan_heap_capacity):
