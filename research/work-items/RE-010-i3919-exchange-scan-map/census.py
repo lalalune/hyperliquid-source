@@ -337,7 +337,7 @@ def main():
         shutil.copytree(HERE/"probe", alt)
         for crate in ("base", "exch"):
             src = alt/crate/"src/lib.rs"
-            src.write_text(src.read_text().replace("Vec<[u64; 2]>", "Vec<u64>"))
+            src.write_text(src.read_text(encoding="utf-8").replace("Vec<[u64; 2]>", "Vec<u64>"), encoding="utf-8")
         narrow = build(d/"narrow", alt, True)
     records, controls, bodies = [], [], bytearray()
     for a, func in funcs.items():
