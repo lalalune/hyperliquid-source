@@ -237,6 +237,10 @@ OTHER_FLAG_STORES = (0x47832e9, 0x47849a8)   # +0x25c = 0 after indirect calls; 
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    # A negative size matched a section and sliced to b''; a va/size
+    # outside the qword address space is not a native read either.
+    if not 0 <= va < (1 << 64) or size < 0 or va + size > (1 << 64):
+        raise ValueError('read requires a qword va and non-negative size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
