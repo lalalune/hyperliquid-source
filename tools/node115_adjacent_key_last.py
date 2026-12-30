@@ -715,9 +715,9 @@ def main():
     try:
         r = generate(args.binary, args.out)
     except (ValueError, OSError, StopIteration, struct.error) as error:
-        print(f'{NAME}: {error}', file=sys.stderr)
+        print(f'{NAME}: {error}', file=sys.stderr, flush=True)
         return 1
-    print(json.dumps({'target_sha256': SHA, 'start': hex(START), **r['metrics']}, sort_keys=True))
+    print(json.dumps({'target_sha256': SHA, 'start': hex(START), **r['metrics']}, sort_keys=True), flush=True)
     return 0
 
 
