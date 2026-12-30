@@ -250,6 +250,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x9c, 0x9d):
+        pass
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +777,28 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x9c, 0x9d):  # pushf/popf: CF/PF/AF/ZF/SF/DF/OF, reserved bit 1 set
+            if op == 0x9C:
+                value = ((0x001 if self.cf else 0) | 0x002 | (0x004 if self.pf else 0)
+                         | (0x010 if getattr(self, "af", False) else 0)
+                         | (0x040 if self.zf else 0) | (0x080 if self.sf else 0)
+                         | (0x400 if getattr(self, "df", False) else 0)
+                         | (0x800 if getattr(self, "of", False) else 0))
+                if size == 16:
+                    self.regs[4] = (self.regs[4] - 2) & M64
+                    self.store(self.regs[4], 2, value)
+                else:
+                    self.push(value)
+            else:
+                if size == 16:
+                    value = self.load(self.regs[4], 2)
+                    self.regs[4] = (self.regs[4] + 2) & M64
+                else:
+                    value = self.pop()
+                self.cf, self.pf = bool(value & 0x001), bool(value & 0x004)
+                self.af, self.zf = bool(value & 0x010), bool(value & 0x040)
+                self.sf, self.df = bool(value & 0x080), bool(value & 0x400)
+                self.of = bool(value & 0x800)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
