@@ -143,7 +143,7 @@ def controls(image, obj, std):
             require(str(exc) == failure, "wrong rejection " + str(exc))
         else:
             raise ValueError("accepted mutation")
-    print("Rejected opcode, minimum branch, age slot, call, template, divisor, timestamp and GOT changes.")
+    print("Rejected opcode, minimum branch, age slot, call, template, divisor, timestamp and GOT changes.", flush=True)
 
 
 if __name__ == "__main__":
@@ -158,7 +158,7 @@ if __name__ == "__main__":
     doc, code = verify(image, obj, std)
     for row in doc["records"] + doc["rechecked"]:
         print(hex(row["start"]), row["comparison"]["raw_equal_bytes"], "raw of",
-              row["end"]-row["start"], "bytes,", len(row["relocations"]), "relocations")
+              row["end"]-row["start"], "bytes,", len(row["relocations"]), "relocations", flush=True)
     controls(image, obj, std)
     for filename, content in [("records.json", json.dumps(doc, indent=2) + "\n"),
                               ("rebuilt.hex", code.hex() + "\n")]:
