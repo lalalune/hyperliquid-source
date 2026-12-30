@@ -7,6 +7,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -40,7 +59,7 @@ def load(path):
         raise ValueError('unsupported .rela.dyn')
     relocs = {}
     for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        where, info, addend = struct.unpack_from('<QQq', data, off)
+        where, info, addend = _unpack_from_strict('<QQq', data, off)
         if info & 0xffffffff == 8:
             relocs[where] = addend & ((1 << 64) - 1)
     return data, read, relocs
@@ -125,7 +144,7 @@ def generate(path, out):
         call = None
         for pos in range(len(head)-6):
             if head[pos:pos+2] == b'\xff\x15':
-                disp = struct.unpack_from('<i', head, pos+2)[0]
+                disp = _unpack_from_strict('<i', head, pos+2)[0]
                 slot = target + pos + 6 + disp
                 if slot in relocs:
                     call = (target + pos, slot, relocs[slot])
