@@ -21,7 +21,7 @@ packet = Path(__file__).resolve().parent
 sha = lambda data: hashlib.sha256(data).hexdigest()
 blob = x.BINARY.read_bytes()
 assert sha(blob) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("node115", sha(blob))
+print("node115", sha(blob), flush=True)
 image = x.Image(blob)
 md = Cs(CS_ARCH_X86, CS_MODE_64)
 md.detail = True
@@ -39,7 +39,7 @@ def fde(start, end):
     for i in rows.values():
         if i.group(CS_GRP_JUMP):
             assert i.operands[0].type == CS_OP_IMM and i.operands[0].imm in rows
-    print("FDE", hex(start), hex(end), len(rows), "instructions")
+    print("FDE", hex(start), hex(end), len(rows), "instructions", flush=True)
     return rows
 
 
@@ -55,11 +55,11 @@ assert sha(target) == window["target_body_sha256"]
 relocs = json.loads(Path(window["evidence"]).read_text())["records"][0]["relocations"]
 diff = [j for j, pair in enumerate(zip(ref, target)) if pair[0] != pair[1]]
 assert set(diff) <= {r["offset"]+j for r in relocs for j in range(4)}
-print("registered builder source", sha(ref), "target", sha(target))
-print("raw differences", len(diff), *diff)
+print("registered builder source", sha(ref), "target", sha(target), flush=True)
+print("raw differences", len(diff), *diff, flush=True)
 r, = [r for r in relocs if r["offset"] == 473]
 assert (r["kind"], r["symbol"], r["addend"]) == (9, "chainspec_make_genesis_header", -4)
-print("builder object +471", ref[471:477].hex(), "R_X86_64_GOTPCREL +473 chainspec_make_genesis_header -4")
+print("builder object +471", ref[471:477].hex(), "R_X86_64_GOTPCREL +473 chainspec_make_genesis_header -4", flush=True)
 
 
 def rip(i):
@@ -81,14 +81,14 @@ assert block_zero == (2, 0)
 key = rip(body[0x5bcda2b])
 assert read(key, 6) == b"London" and read(0x940c50+11*8, 8) == (6).to_bytes(8, "little")
 assert read(links[0x64be9c8+11*8][1], 6) == b"London"
-print("London id 11, key", hex(key), "memcmp GLOB_DAT", hex(cmp_slot), "builder RELATIVE", hex(rip(call)), "->", hex(min(body)))
+print("London id 11, key", hex(key), "memcmp GLOB_DAT", hex(cmp_slot), "builder RELATIVE", hex(rip(call)), "->", hex(min(body)), flush=True)
 for rows, start, stop in [(insert, 0x5bcc84e, 0x5bcc86c), (builder, 0x5bcd154, 0x5bcd16d),
                           (body, 0x5bcda2b, 0x5bcda32), (body, 0x5bcda73, 0x5bcda8c),
                           (body, 0x5bcdab4, 0x5bcdab8), (body, 0x5bcdaeb, 0x5bcdb72), (body, 0x5bcdc5c, 0x5bcdc6d),
                           (body, 0x5bce24c, 0x5bce251), (body, 0x5bce3c8, 0x5bce3d9)]:
     for pc, i in rows.items():
         if start <= pc < stop:
-            print(hex(pc), i.bytes.hex(), i.mnemonic, i.op_str)
+            print(hex(pc), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
 
 
 # Check direct stack references across the slice discontinuity, including vector overlaps.
@@ -167,10 +167,10 @@ conditions = [None, (5,), (4, 0), block_zero, (2, 1), (2, maximum),
 expected = []
 for condition in conditions:
     values = [header(condition, fee) for fee in fees]
-    print("lookup", condition, "=>", *values)
+    print("lookup", condition, "=>", *values, flush=True)
     expected.extend(zip(fees, values))
 assert header((2, 0), 17) == 17 and header((2, 0), 17, b"Londom") is None
-print("REJECT single-byte corrupt key London -> Londom: Some(17) -> None")
+print("REJECT single-byte corrupt key London -> Londom: Some(17) -> None", flush=True)
 
 
 def option(n):
@@ -196,11 +196,11 @@ def check(crate, path, before):
         assert original == option(fee)
         checked += 1
         failures += actual != option(value)
-    print("base" if before else "fixed", source, "checked", checked, "header mismatches", failures)
+    print("base" if before else "fixed", source, "checked", checked, "header mismatches", failures, flush=True)
     assert failures == (24 if before else 0)
 
 
-print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
 current = Path("src/reth-chainspec")
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     root = Path(tmp)
