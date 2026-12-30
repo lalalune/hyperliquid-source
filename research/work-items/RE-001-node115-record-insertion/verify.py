@@ -50,12 +50,12 @@ def verify(packet=Path(__file__).resolve().parent):
     for name, text in [('records.json', bind.json_text(record)), ('README.md', bind.readme_text(record))]:
         if (packet / name).read_bytes() != text.encode('utf-8'):
             raise ValueError('regenerated evidence mismatch: ' + name)
-    print('Verified exact whitelist, node #115 digest, leaf, caller census, Locations and README.')
+    print('Verified exact whitelist, node #115 digest, leaf, caller census, Locations and README.', flush=True)
 
 
 if __name__ == '__main__':
     try:
         verify()
     except (ValueError, OSError) as error:
-        print('record-insertion verify: ' + str(error), file=sys.stderr)
+        print('record-insertion verify: ' + str(error), file=sys.stderr, flush=True)
         sys.exit(1)
