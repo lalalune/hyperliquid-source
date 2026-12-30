@@ -2629,7 +2629,7 @@ def write_outputs(image, results, out):
             old.unlink()
 
     def tsv(name, header, rows):
-        with open(out / name, "w", newline="\n") as handle:
+        with open(out / name, "w", newline="\n", encoding="utf-8") as handle:
             handle.write("\t".join(header) + "\n")
             for row in rows:
                 handle.write("\t".join(str(x) for x in row) + "\n")
@@ -2678,10 +2678,10 @@ def write_outputs(image, results, out):
     measure = {"cases": results["cases"], "negative_controls": len(controls), "negative_detected": detected, "equivalent": len(eq_rows),
                "unreached_mutants": len(unreached), "mismatches": sum(c["mismatches"] for c in results["copies"])}
     summary = {"run_digest": results["digest"].hexdigest(), "copies": results["copies"], "binary_sha256": SHA256}
-    with open(out / "measure.json", "w", newline="\n") as handle:
+    with open(out / "measure.json", "w", newline="\n", encoding="utf-8") as handle:
         json.dump(measure, handle, indent=1, sort_keys=True)
         handle.write("\n")
-    with open(out / "results.json", "w", newline="\n") as handle:
+    with open(out / "results.json", "w", newline="\n", encoding="utf-8") as handle:
         json.dump(summary, handle, indent=1, sort_keys=True)
         handle.write("\n")
     return measure, survived
