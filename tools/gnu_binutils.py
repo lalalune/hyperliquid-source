@@ -30,7 +30,7 @@ _VERSION = r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*))?"
 def _banner_pattern(name):
     return (
         rf"\ufffd*\s*GNU {re.escape(name)}"
-        rf"(?: \(GNU Binutils(?:[ ;][^)]*)?\))? {_VERSION}"
+        rf"(?: \(GNU Binutils(?:[ ;][^)]*)?\))? (?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*))?"
         rf"(?:\s|\ufffd)*"
     )
 
@@ -61,7 +61,7 @@ def _validated_name(name):
     would make shutil.which execute a caller-chosen file and then attest
     it under that spelling.
     """
-    if type(name) is not str or _TOOL_NAME.fullmatch(name) is None:
+    if type(name) is not str or re.fullmatch(r"[a-z][a-z0-9_-]*", name) is None:
         return None
     return name
 
