@@ -368,8 +368,8 @@ if __name__ == "__main__":
             controls[cfg] = sorted(alternate)
             if cfg == "copy_stamp":
                 copy_result = analyze(data,*alternate[2572],TIMED,negative=True)
-                print("tuple copy, non-relocation differences",len(copy_result["non_relocation_difference_offsets"]))
-        print(cfg, controls[cfg])
+                print("tuple copy, non-relocation differences",len(copy_result["non_relocation_difference_offsets"]), flush=True)
+        print(cfg, controls[cfg], flush=True)
     check(controls == {"single":[1343,1516], "local_growth":[1327,1548,2556],"copy_stamp":[1343,1548,2572]}, "negative extents")
     blob, records, helpers = b"", [], []
     for va, size in [(MEMBERSHIP,1548),(TIMED,2572),(EXPIRY,1343)]:
@@ -380,7 +380,7 @@ if __name__ == "__main__":
         helpers.extend(children)
         for r in [record]+children:
             print(hex(r["start"]), r["raw_equal_bytes"], "/", r["bytes"], "raw equal,",
-                  len(r["relocations"]), "fields,", r["equal_non_relocation_bytes"], "equal outside fields")
+                  len(r["relocations"]), "fields,", r["equal_non_relocation_bytes"], "equal outside fields", flush=True)
     files = [HERE/"probe.rs", HERE/"keys.rs", HERE/"set.rs", COMMON, ROOT/"src/node115-base/src/l1_map.rs",
              HARNESS/"Cargo.lock", HARNESS/"Cargo.toml", HARNESS/"base/src/lib.rs",
              HARNESS/"support/src/lib.rs", HARNESS/"support/Cargo.toml", HARNESS/"base/Cargo.toml", GROWTH/"linked-comparison.json", GROWTH/"linked-code.bin"]
@@ -392,8 +392,8 @@ if __name__ == "__main__":
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
-    print("RE-001 #115", DIGEST, "two identical builds per probe")
-    print("opcode, truncation, single key, local growth and all 72 root redirect controls passed")
+    print("RE-001 #115", DIGEST, "two identical builds per probe", flush=True)
+    print("opcode, truncation, single key, local growth and all 72 root redirect controls passed", flush=True)
     if args.register:
         from register_census_delta import register
         register(HERE)
