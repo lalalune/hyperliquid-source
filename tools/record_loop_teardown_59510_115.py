@@ -100,5 +100,13 @@ def record_loop_teardown(holder):
             else:
                 ops.append((index, field_index, op))
     if holder["buffer_size"] is not None:
-        ops.append(("free_buffer", _qword("buffer_size", holder["buffer_size"])))
+        buffer_size = _qword("buffer_size", holder["buffer_size"])
+        # The buffer is the vector allocation [begin, capacity
+        # end) and the records occupy [begin, end) inside it, so
+        # it cannot be smaller than the record range. A size
+        # below records * 0x1d8 (including 0 with records present)
+        # was freed as if it held records it cannot contain.
+        if buffer_size < len(holder["records"]) * RECORD_STRIDE:
+            raise ValueError("buffer smaller than the record range")
+        ops.append(("free_buffer", buffer_size))
     return ops
