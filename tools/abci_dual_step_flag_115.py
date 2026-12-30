@@ -232,7 +232,13 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value, active=()):
+    def check(value, active=(), depth=0):
+        # A deeply nested but acyclic record is exact evidence
+        # types all the way down, yet check() recursed on it
+        # until RecursionError instead of refusing with the
+        # documented ValueError. Bound the nesting depth.
+        if depth > 100:
+            raise ValueError('render evidence nested too deeply')
         if type(value) is str:
             # A lone surrogate is an exact str but not UTF-8
             # text: json.dumps would emit it as an invalid
@@ -255,7 +261,7 @@ def render(result):
             if id(value) in active:
                 raise ValueError('render requires acyclic exact evidence values')
             for item in value:
-                check(item, active + (id(value),))
+                check(item, active + (id(value),), depth + 1)
             return
         if type(value) is dict:
             if id(value) in active:
@@ -263,8 +269,8 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
-                check(key)
-                check(item, active + (id(value),))
+                check(key, (), depth + 1)
+                check(item, active + (id(value),), depth + 1)
             return
         raise ValueError('render requires exact evidence values')
 
