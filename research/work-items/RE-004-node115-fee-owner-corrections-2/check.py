@@ -31,7 +31,7 @@ def load_inventory():
 
 def analyse(inv, img):
     evidence = inv.direct_evidence(img)
-    seeds = json.loads((INVENTORY / "seeds.json").read_text())
+    seeds = json.loads((INVENTORY / "seeds.json").read_text(encoding="utf-8"))
     inv.load_seeds(img, seeds)
     roots = {int(r["start"], 16): r for r in seeds["field_roots"]}
     rows = []
@@ -91,8 +91,8 @@ def main():
     path = HERE / "records.json"
     text = json.dumps(result, indent=1) + "\n"
     if args.write:
-        path.write_text(text)
-    elif path.read_text() != text:
+        path.write_text(text, encoding="utf-8")
+    elif path.read_text(encoding="utf-8") != text:
         raise SystemExit("records.json differs")
     print("owners supported:", len(result["windows"]))
 
