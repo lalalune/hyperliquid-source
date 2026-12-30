@@ -71,7 +71,7 @@ def main():
             off, info, add = struct.unpack_from("<QQq", data, sec["offset"] + i * 24)
             if (info & 0xFFFFFFFF) == 8 and add in by_target:
                 result[by_target[add]]["relative_addends"].append(hex(off))
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2), flush=True)
     return 0
 
 
