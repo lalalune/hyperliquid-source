@@ -43,6 +43,8 @@ class PrivateForksProvenance115Tests(unittest.TestCase):
             digest, rel = line.split('  ', 1)
             entries[rel] = digest
         self.assertEqual(set(entries), {'README.md', 'records.json', 'verify.py'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-private-forks-provenance/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'records.json', 'verify.py'])
         for rel, digest in entries.items():
             actual = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
             self.assertEqual(actual, digest, f'Digest mismatch for {rel}')
