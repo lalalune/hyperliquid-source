@@ -65,7 +65,7 @@ def main(argv):
         blob, doc = results[0]
         c.require(sorted(r["start"] for r in doc["records"]) == sorted(SELECT), "selected FDEs")
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
         print(len(results), "identical builds;", "excluded", doc["excluded"])
     doc = json.loads((HERE / "census.json").read_bytes())
     print("verified", json.dumps(c.verify(doc, (HERE / "bodies.bin").read_bytes())))
@@ -73,7 +73,7 @@ def main(argv):
         print(hex(r["start"]), r["end"] - r["start"], "raw_equal", r["raw_equal_bytes"],
               "masked fields", len(r["relocations"]), r["symbol"])
     if argv[:1] == ["--register"]:
-        (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows(doc)), separators=(",", ":")) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows(doc)), separators=(",", ":")) + "\n", encoding="utf-8")
         print("wrote", SHARD, len(doc["records"]), "windows")
 
 
