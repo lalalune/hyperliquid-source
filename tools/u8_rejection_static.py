@@ -242,4 +242,4 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, default=ROOT / 'work/u8-rejection-115')
     args = parser.parse_args()
     report = generate(args.binary, args.output)
-    print(json.dumps({'functions': len(report['ranges']), 'bytes': sum(x['bytes'] for x in report['ranges'].values()), 'executed': False}))
+    print(json.dumps({'functions': len(report['ranges']), 'bytes': sum(x['bytes'] for x in report['ranges'].values()), 'executed': False}), flush=True)
