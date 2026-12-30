@@ -1521,9 +1521,9 @@ def static_evidence(image):
         a, b = ENTRIES[(fam, "alt")], ENTRIES[(fam, "ord")]
         la = [x for x in decoded[a] if x[1] is not None]
         lb = [x for x in decoded[b] if x[1] is not None]
-        same_len = len(la) == len(lb) and all(x[1]["len"] == y[1]["len"] for x, y in zip(la, lb))
-        diff = [f"{x[0] - a:#x}" for x, y in zip(la, lb) if mask_form(x[1]) != mask_form(y[1])]
-        ind = [(slots[f"{a:#x}"][f"{x[0]:#x}"], slots[f"{b:#x}"][f"{y[0]:#x}"]) for x, y in zip(la, lb)
+        same_len = len(la) == len(lb) and all(x[1]["len"] == y[1]["len"] for x, y in zip(la, lb, strict=True))
+        diff = [f"{x[0] - a:#x}" for x, y in zip(la, lb, strict=True) if mask_form(x[1]) != mask_form(y[1])]
+        ind = [(slots[f"{a:#x}"][f"{x[0]:#x}"], slots[f"{b:#x}"][f"{y[0]:#x}"]) for x, y in zip(la, lb, strict=True)
                if x[1]["bytes"][:2] == b"\xff\x15"]
         twins[fam] = {"alt": f"{a:#x}", "ord": f"{b:#x}", "same_instruction_lengths": same_len, "instructions": len(la),
                       "differing_after_masking_displacements": diff,
