@@ -59,6 +59,8 @@ class SerializationDropAndVecDecodeWave1Test(unittest.TestCase):
         manifest = PACKET / "MANIFEST.sha256"
         entries = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(entries), 10)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3907-serialization-drop-and-vec-decode-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['Cargo.lock', 'README.md', 'app_cgu1.rs', 'app_cgu2.rs', 'app_dec633.rs', 'bincode_fork.rs', 'bodies.bin', 'offline.log', 'rebuild.py', 'records.json', 'types_crate.rs'])
         for line in manifest.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if not line:
