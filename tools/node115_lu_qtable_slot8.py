@@ -1567,7 +1567,7 @@ def fail(msg):
     if type(msg) is not str or any(
             0xD800 <= ord(c) <= 0xDFFF for c in msg):
         raise ValueError('fail requires exact str message')
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -1587,7 +1587,7 @@ def main():
             fail(f"node size {len(data)} != {NODE_SIZE}")
         if hashlib.sha256(data).hexdigest() != NODE_SHA:
             fail("node SHA-256 mismatch")
-        print(f"node digest OK: {NODE_SIZE} bytes")
+        print(f"node digest OK: {NODE_SIZE} bytes", flush=True)
         sections = _sections(data)
         if sections[".text"][:3] != (TEXT_VA, TEXT_OFF, TEXT_LEN):
             fail(".text slice is not exact")
@@ -1616,7 +1616,7 @@ def main():
         for slot in _got_slots(all_lines, pinned):
             if slot not in rela:
                 fail(f"exhibited GOT {slot:#x} has no relocation")
-        print("table slots + GOT + Location relocs OK")
+        print("table slots + GOT + Location relocs OK", flush=True)
 
         for name, (lo, hi, sha) in BODIES.items():
             off = _va_offset(sections, lo, hi - lo, 0x1000, name)
@@ -1625,7 +1625,7 @@ def main():
                 fail(f"{name}.hex != binary body")
             if hashlib.sha256(body).hexdigest() != sha:
                 fail(f"{name} SHA-256 mismatch")
-        print("4 bodies OK: 20B + 209B + 160B + 27B")
+        print("4 bodies OK: 20B + 209B + 160B + 27B", flush=True)
 
         eh_addr, eh_off, eh_size, _ehe = sections[".eh_frame"]
         fde_set = set(_parse_eh_frame(
@@ -1634,7 +1634,7 @@ def main():
             if (lo, hi) not in fde_set:
                 fail(f"FDE range missing for {name}: "
                      f"{hex(lo)}..{hex(hi)}")
-        print("FDE ranges OK")
+        print("FDE ranges OK", flush=True)
 
         msg_off = _va_offset(sections, PANIC_MSG_ADDR, PANIC_MSG_LEN,
                              0, "panic message")
@@ -1646,7 +1646,7 @@ def main():
         if data[file_off:file_off + PANIC_FILE_LEN] \
                 != PANIC_FILE.encode("ascii"):
             fail("panic Location file string mismatch")
-        print("panic Location + message OK")
+        print("panic Location + message OK", flush=True)
 
         text = data[TEXT_OFF:TEXT_OFF + TEXT_LEN]
         lea_hits, e8 = _census(text, TEXT_VA)
@@ -1659,14 +1659,14 @@ def main():
         print(f"lea sites: {len(lea_hits)}, E8: slot0 0, slot8 0, "
               f"slot2 {len(e8['e8_slot2_wake_by_ref'])}, "
               f"slot3 {len(e8['e8_slot3_drop'])}, "
-              f"proceed {len(e8['e8_proceed'])}")
+              f"proceed {len(e8['e8_proceed'])}", flush=True)
         if _check_manifest(PACKET) != 14:
             fail("MANIFEST entry count is not exact")
     except ValueError as exc:
         fail("identity reader: %s" % exc)
     print("Verified node #115 lu.rs Q-table slot+0x8 packet: "
           "table 0x64c6ef8, slot+0x8 wake 0x5cfd8c0..0x5cfd991 "
-          "(209B), clone 20B, wake-by-ref 160B, drop 27B")
+          "(209B), clone 20B, wake-by-ref 160B, drop 27B", flush=True)
 
 
 if __name__ == "__main__":
