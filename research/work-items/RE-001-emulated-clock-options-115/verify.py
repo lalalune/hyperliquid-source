@@ -33,7 +33,7 @@ CHECKS = []
 def check(name, ok, detail=""):
     CHECKS.append((name, ok, detail))
     if not ok:
-        print(f"FAIL: {name} {detail}")
+        print(f"FAIL: {name} {detail}", flush=True)
 
 
 def sha256_file(path: Path) -> str:
@@ -55,7 +55,7 @@ def main() -> None:
         digest, name = line.split(None, 1)
         if sha256_file(HERE / name) != digest:
             ok = False
-            print(f"FAIL: manifest mismatch {name}")
+            print(f"FAIL: manifest mismatch {name}", flush=True)
     check("manifest", ok, f"{len(manifest)} files")
 
     # 3. excerpt regeneration
@@ -65,7 +65,7 @@ def main() -> None:
         got = (HERE / f"fn-{start:x}.txt").read_text()
         if want != got:
             ok = False
-            print(f"FAIL: excerpt fn-{start:x}.txt differs")
+            print(f"FAIL: excerpt fn-{start:x}.txt differs", flush=True)
     check("excerpts regenerate", ok, f"{len(E.EXCERPTS)} files")
 
     # 4. FDEs
@@ -209,10 +209,10 @@ def main() -> None:
           (r.stdout.strip().splitlines() or [""])[-1])
 
     failed = [c for c in CHECKS if not c[1]]
-    print(f"{len(CHECKS) - len(failed)}/{len(CHECKS)} checks passed")
+    print(f"{len(CHECKS) - len(failed)}/{len(CHECKS)} checks passed", flush=True)
     if failed:
         sys.exit(1)
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
