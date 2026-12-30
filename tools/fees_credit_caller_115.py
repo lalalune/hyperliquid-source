@@ -368,6 +368,38 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x42 and window[pos + 1] == 0xFD and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 7 and window[pos + 3] == 0x55 and window[pos + 4] >> 6 == 3:
+        # AVX512VPOPCNTDQ/VL
+        # vpopcntq masked
+        # EVEX.128 register-
+        # source, dest xmm16-31,
+        # source xmm0-15
+        # (66 0F38 55 W1), pp01,
+        # m-mmmm=02, aaa=k1-k7,
+        # z merging/zeroing,
+        # b=0, L'L=00, vvvv=1111,
+        # V'=1, U=1. Inverted
+        # R'=0 gives dest bit4,
+        # inverted R extends
+        # dest reg; X=1 keeps
+        # source below 16,
+        # inverted B extends rm.
+        # Unmasked, dest<=15,
+        # source>15, memory,
+        # b/L'L/W/U/pp/mm/opcode
+        # mismatch, legacy/REX
+        # fall through. cc packs
+        # aaa | z<<3; width 16,
+        # size 6.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        return finish("vpopcntq", ("x", reg | evex_r | 16), ("x", rm | evex_b), 16, cc=aaa | z << 3)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -787,7 +819,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1452,6 +1485,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpopcntq":
+            # Packed qword popcount
+            # of source xmm0-15
+            # (row.b) to dest
+            # xmm16-31 (row.a),
+            # writemask aaa=row.cc&7,
+            # z=row.cc>>3: masked-off
+            # lanes keep old dest
+            # (merging) or zero
+            # (zeroing). Mask,
+            # source and old dest
+            # read before write.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src = self.xmm[row.b[1]]
+            old = self.xmm[row.a[1]]
+            mask = self.k[row.cc & 7]
+            result = 0
+            for i in range(2):
+                if mask >> i & 1:
+                    lane = bin((src >> (64 * i)) & 0xFFFFFFFFFFFFFFFF).count("1")
+                elif row.cc >> 3 & 1:
+                    lane = 0
+                else:
+                    lane = (old >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                result |= lane << (64 * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
