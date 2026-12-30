@@ -170,6 +170,7 @@ def main():
         o.require((reply, after) != plain[name][1:3], f"undetected {at:#x}")
         print(f"control {at:#x} detected: {why}; {reply[0]}")
     # MANIFEST
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (o.HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'mutations.sh', 'off_world.py', 'offline.log', 'target.txt', 'verify.py']
     for line in (o.HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split(None, 1)
         o.require(hashlib.sha256((o.HERE / name).read_bytes()).hexdigest() == digest, "digest of " + name)
