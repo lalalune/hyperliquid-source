@@ -398,6 +398,17 @@ def _validate_state(state, bucket_count):
     if not _is_null_qword(head) and (type(head) is not int
                                      or head not in nodes):
         raise ValueError("head link is dangling")
+    # The next links form the one list from the head: a node
+    # no head walk reaches is invisible to the find phase, so
+    # its key inserted a second time as a duplicate. Refuse
+    # orphan nodes before insert mutates anything.
+    reachable = set()
+    cur = head
+    while not _is_null_qword(cur):
+        reachable.add(cur)
+        cur = nodes[cur]["next"]
+    if reachable != set(nodes):
+        raise ValueError("node list holds orphan nodes")
     for slot in buckets:
         if not _is_null_qword(slot) and (type(slot) is not int or (
                 slot != BB and slot not in nodes)):
