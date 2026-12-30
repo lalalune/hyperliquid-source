@@ -530,7 +530,7 @@ def validate(actual, evidence):
     validate_evidence(evidence)
     if not isinstance(actual, list) or len(actual) != len(evidence['fdes']):
         raise AssertionError('fde record count mismatch')
-    for derived, saved in zip(actual, evidence['fdes']):
+    for derived, saved in zip(actual, evidence['fdes'], strict=True):
         _validate_record(derived)
         if derived != saved:
             raise AssertionError('fde record mismatch: %r != %r'
