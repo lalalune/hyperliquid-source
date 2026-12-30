@@ -11,8 +11,8 @@ def build(out):
     (out / "src").mkdir(parents=True)
     shutil.copy(packet / "probe.rs", out / "src/lib.rs")
     shutil.copy(packet / "Cargo.lock", out)
-    manifest = (packet / "Cargo.toml.in").read_text().replace("@ROOT@", str(Path.cwd()))
-    (out / "Cargo.toml").write_text(manifest)
+    manifest = (packet / "Cargo.toml.in").read_text(encoding="utf-8").replace("@ROOT@", str(Path.cwd()))
+    (out / "Cargo.toml").write_text(manifest, encoding="utf-8")
     crate = "rmp-0.8.14"
     shutil.copytree(Path("src/node115-db/vendor") / crate, out / crate)
     target = "x86_64-unknown-linux-gnu"
