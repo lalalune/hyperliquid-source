@@ -42,7 +42,7 @@ def validate(results, node):
 
 
 def main():
-    results = json.loads((HERE / 'results.json').read_text())
+    results = json.loads((HERE / 'results.json').read_text(encoding="utf-8"))
     node = base.Node(base.NODE)
     r = validate(results, node)
     by = {}
