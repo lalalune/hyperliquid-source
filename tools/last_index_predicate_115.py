@@ -41,7 +41,15 @@ def last_index_predicate(link_byte, index, flag_byte, count):
     if not (_s32(index) > 0
             or (_exact_int(flag_byte, "flag_byte") & 0xFF) != 0):
         return 0
-    if _u32(_exact_int(count, "count") - 1) == _u32(index):
+    # A non-positive count has no last element: with count=0
+    # the count-minus-one wrap matched index=-1 (admitted by
+    # the flag arm) and reported a last index in an empty
+    # range. The comparison only names an element when the
+    # signed count is positive.
+    count = _s32(_exact_int(count, "count"))
+    if count <= 0:
+        return 0
+    if _u32(count - 1) == _u32(index):
         return 1
     return 0
 
