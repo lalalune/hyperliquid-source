@@ -1228,7 +1228,7 @@ def run_case(m, c, pad_drops):
     m.regions[0][2][:] = bytes([STACK_FILL]) * len(m.regions[0][2])
     inb = m.add_region(IN_AT, IN_SIZE, c["in"])
     out = m.add_region(OUT_AT, OUT_SIZE + OUT_SLACK, c["out"])
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6], m.regs[2], m.regs[1] = OUT_AT, IN_AT, c["a"], c["b"]
     m.run(BODY, limit=5000)
