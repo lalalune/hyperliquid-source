@@ -24,14 +24,14 @@ from fde_extents import eh_frame_records
 sha = lambda b: hashlib.sha256(b).hexdigest()
 data = (root / "artifacts/node/115/hl-node").read_bytes()
 assert sha(data) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("node115", sha(data), platform.machine(), platform.python_version(), cs.__version__)
+print("node115", sha(data), platform.machine(), platform.python_version(), cs.__version__, flush=True)
 secs = sections(data)
 _, frames = eh_frame_records(data, secs)
 base, end = 0x433d930, 0x433da51
 for start, stop in [(base, end), (0x162a290, 0x162a42b),
                     (0x3cc83c0, 0x3cc87a2), (0x3f15c10, 0x3f15db0)]:
     assert [f["end"] for f in frames if f["start"] == start] == [stop]
-    print("FDE", hex(start), hex(stop), stop-start)
+    print("FDE", hex(start), hex(stop), stop-start, flush=True)
 
 
 def read(v, size):
@@ -47,7 +47,7 @@ md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 ins = {i.address: i for i in md.disasm(body, base)}
 assert sum(i.size for i in ins.values()) == len(body)
-print("caller", sha(body), len(ins), "instructions")
+print("caller", sha(body), len(ins), "instructions", flush=True)
 pending, seen = [base], set()
 while pending:
     pc = pending.pop()
@@ -61,7 +61,7 @@ while pending:
         pending.append(pc+i.size)
 assert seen == set(ins)
 for i in ins.values():
-    print(f"{i.address:x} {i.bytes.hex():20} {i.mnemonic} {i.op_str}".rstrip())
+    print(f"{i.address:x} {i.bytes.hex():20} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 
 
 def rip(pc):
@@ -78,10 +78,10 @@ rela, = [s for s in secs if s["name"] == ".rela.dyn"]
 rel, = [(n, t, a) for n, (v, t, a) in enumerate(struct.iter_unpack(
     "<QQq", data[rela["offset"]:rela["offset"]+rela["size"]])) if v == slot]
 assert rel[1:] == (8, 0x162a290)
-print("call via", hex(slot), "RELA file", hex(rela["offset"]+24*rel[0]), "->", hex(rel[2]))
+print("call via", hex(slot), "RELA file", hex(rela["offset"]+24*rel[0]), "->", hex(rel[2]), flush=True)
 scale, infinity = [struct.unpack("<d", read(rip(v), 8))[0] for v in (0x433d9d1, 0x433d9e5)]
 assert (scale, infinity) == (1e9, math.inf)
-print("constants", hex(rip(0x433d9d1)), scale, hex(rip(0x433d9e5)), infinity)
+print("constants", hex(rip(0x433d9d1)), scale, hex(rip(0x433d9e5)), infinity, flush=True)
 
 # Specialize the date helper to year zero, ordinal 1 or 2, no leap seconds.
 # The fixture domain permits exact integer subtraction before normalization.
@@ -168,9 +168,9 @@ for old, now in pairs:
             corrupt.append(" ".join(map(str, (*fields[:12], wrong, *fields[13:]))))
 payload = ("\n".join(rows)+"\n").encode()
 assert set(counts) == {0, 1, 2, 255} and corrupt
-print("vectors", len(rows), sha(payload), sorted(counts.items()), "mutant changes", len(corrupt))
+print("vectors", len(rows), sha(payload), sorted(counts.items()), "mutant changes", len(corrupt), flush=True)
 rust = ["rustc", "+1.95.0"]
-print(subprocess.check_output(rust+["-V"], text=True).strip())
+print(subprocess.check_output(rust+["-V"], text=True).strip(), flush=True)
 with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
     lib = Path(tmp) / "libnode115_packed_date_difference.rlib"
     exe = Path(tmp) / "check"
@@ -184,8 +184,8 @@ with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
                                 "-o", caller], check=True)
         subprocess.run(cmd+dep+["-L", "dependency="+tmp, packet/"check.rs", "--extern", "elapsed="+str(caller),
                             "-o", exe], check=True)
-        print("opt", opt, subprocess.check_output([exe], input=payload).decode().strip())
+        print("opt", opt, subprocess.check_output([exe], input=payload).decode().strip(), flush=True)
         result = subprocess.run([exe], input=(corrupt[0]+"\n").encode(), capture_output=True)
         assert result.returncode != 0 and b"case 0" in result.stderr
         print("ID 125 -> 124 rejected", result.returncode,
-              next(x for x in result.stderr.decode().splitlines() if "case 0" in x))
+              next(x for x in result.stderr.decode().splitlines() if "case 0" in x), flush=True)
