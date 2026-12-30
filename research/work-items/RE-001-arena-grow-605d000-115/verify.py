@@ -163,6 +163,7 @@ def model_and_differential():
     assert "0 failed" in proc.stdout, proc.stdout[-400:]
 
 def manifest():
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(os.path.join(P, "MANIFEST.sha256"), encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['../../../tests/test_arena_grow_115.py', '../../../tools/arena_grow_115.py', 'README.md', 'census.py', 'differential.py', 'excerpts/cleanup-605cfd6.objdump.txt', 'excerpts/create-60d5000.objdump.txt', 'excerpts/frames.txt', 'excerpts/helpers-60d4f70.objdump.txt', 'excerpts/main-605d000.objdump.txt', 'excerpts/notify-605e830.objdump.txt', 'export_excerpts.py', 'records.json', 'relocations.txt', 'verify.py']
     path = os.path.join(P, "MANIFEST.sha256")
     assert os.path.isfile(path), "missing MANIFEST.sha256"
     for line in open(path, encoding="utf-8"):
