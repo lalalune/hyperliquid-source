@@ -96,7 +96,7 @@ def target(image):
                        (TABLE + 24, 0x36CD530), (TABLE + 32, 0x36CCBC0), (CELL, START)]:
         check(rel[slot] == dest, hex(slot))
         image.exact_fde(dest)
-        print(f"{slot:#x} -> {dest:#x}")
+        print(f"{slot:#x} -> {dest:#x}", flush=True)
     check([slot for slot, dst in rel.items() if dst == START] == [CELL], "initializer pointer")
     check(data(0x36CCBE2, 2) == b"\xff\x13", "indirect initializer call")
     # Replay the closure on a scratch copy of the pre-init cell. The pointer
@@ -115,7 +115,7 @@ def target(image):
           "closure did not call through cell")
     fields = struct.unpack("<6QI", mem.bytes_at(cell, 52))
     check(fields == (0, 8, 0, 0, 0, (1970 << 13) | 16 | 8 | 2, 0), "default words")
-    print("0x36ccbe2 -> 0x3714110, initialized words", fields)
+    print("0x36ccbe2 -> 0x3714110, initialized words", fields, flush=True)
     return data(START, END - START)
 
 
@@ -123,7 +123,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--register", action="store_true")
     args = parser.parse_args()
-    print(HERE.name, SHA, subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print(HERE.name, SHA, subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     symbol, body = build()
     check(build() == (symbol, body), "unstable builds")
     _, alternate = build(control=True)
@@ -132,13 +132,13 @@ def main():
     check(body == captured, "raw body")
     check(image.text_bytes()[1].count(body) == 1, "text uniqueness")
     check(alternate != captured, "year control")
-    print("1971 control differences", [i for i in range(len(body)) if alternate[i] != captured[i]])
+    print("1971 control differences", [i for i in range(len(body)) if alternate[i] != captured[i]], flush=True)
     for i in range(len(body)):
         mutant = bytearray(body)
         mutant[i] ^= 1
         check(mutant != captured, f"byte {i}")
-    print(symbol, body.hex())
-    print("49/49 raw bytes twice, zero text relocations, 49/49 one-bit controls rejected")
+    print(symbol, body.hex(), flush=True)
+    print("49/49 raw bytes twice, zero text relocations, 49/49 one-bit controls rejected", flush=True)
     row = {
         "id": "node115-i3925-vaults-third-default-3714110",
         "component": "vaults", "target": "node115", "start": START, "end": END,
@@ -157,7 +157,7 @@ def main():
         check(not registry.overlaps(), "existing overlaps")
         check(not any(w["target"] == "node115" and w["start"] < END and START < w["end"]
                       for w in registry.load()["windows"]), "occupied interval")
-        print("pre-registration overlaps 0, interval free")
+        print("pre-registration overlaps 0, interval free", flush=True)
         BODY.write_text(body.hex() + "\n")
         RECORD.write_text(json.dumps(evidence, indent=2) + "\n")
         pins = {str(f.relative_to(ROOT)): digest(f.read_bytes()) for f in [BODY, RECORD]}
@@ -171,7 +171,7 @@ def main():
     check(row in moved.restore(index["windows"]), "registration drift")
     for f in [BODY, RECORD]:
         check(index["evidence_sha256"][str(f.relative_to(ROOT))] == digest(f.read_bytes()), f)
-    print("post-registration overlaps 0, verified registry and both pins")
+    print("post-registration overlaps 0, verified registry and both pins", flush=True)
 
 
 if __name__ == "__main__":
