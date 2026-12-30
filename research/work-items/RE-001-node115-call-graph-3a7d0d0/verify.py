@@ -457,7 +457,7 @@ def main():
                 len(evidence["rip_relative_indirect_outgoing"]),
                 len(evidence["other_indirect_outgoing"]),
             )
-        )
+        , flush=True)
 
 
 if __name__ == "__main__":
