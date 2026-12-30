@@ -26,6 +26,15 @@ R_X86_64_GLOB_DAT, R_X86_64_RELATIVE = 6, 8
 BRANCHES = {"jmp", "je", "jne", "jb", "jae", "jbe", "ja", "jl", "jle", "jg", "jge", "js", "jns"}
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(condition, label):
     if not condition:
         raise ValueError(label)
@@ -248,7 +257,7 @@ def main():
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     parser.add_argument("--export", action="store_true", help="rewrite disassembly.txt")
     args = parser.parse_args()
-    records = json.loads((HERE / "records.json").read_text())
+    records = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     data = args.target.read_bytes()
     require(hashlib.sha256(data).hexdigest() == PIN == records["target_sha256"], "target SHA-256")
     require(capstone.__version__ == records["capstone"], "Capstone version")
