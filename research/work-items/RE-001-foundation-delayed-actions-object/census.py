@@ -70,7 +70,7 @@ def main(first, second, control):
     assert __debug__
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0])
+    print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0], flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     with Path("artifacts/node/115/hl-node").open("rb") as file:
         elf = v.ELFFile(file)
@@ -95,7 +95,7 @@ def main(first, second, control):
         raw = t.read(at, 5)
         assert a <= at <= frames[a]["end"]-5 and raw[0] == 0xe8
         assert at+5+v.i32(raw, 1) == dest
-        print("call", hex(a), hex(at), raw.hex(), hex(dest))
+        print("call", hex(a), hex(at), raw.hex(), hex(dest), flush=True)
     for site, addr, label in [
         (0x1f43c0b, 0x64204d8, b"struct ActionDelayer with 6 elements"),
         (0x1bde0c9, 0x641d3b0, b"struct ActionDelayer with 6 elements"),
@@ -105,14 +105,14 @@ def main(first, second, control):
     ]:
         assert site+7+v.i32(t.read(site, 7), 3) == addr
         assert t.read(t.rel.get(addr, addr), len(label)) == label
-        print("label", hex(site), hex(addr), label)
+        print("label", hex(site), hex(addr), label, flush=True)
     for addr in (0x2676030, 0x22f9bc3, 0x22f9c23):
         assert t.read(addr+3, 4) == struct.pack("<I", 328)
-        print("stride", hex(addr), 328)
+        print("stride", hex(addr), 328, flush=True)
     files = units(first, 8)
     for p, q in zip(files, units(second, 8), strict=True):
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-        print("identical", p.name, v.sha(p.read_bytes()))
+        print("identical", p.name, v.sha(p.read_bytes()), flush=True)
     objects = list(map(v.state.Obj, files))
     value_reader(t, frames, objects)
     controls = list(map(v.state.Obj, units(control, 4)))
@@ -124,7 +124,7 @@ def main(first, second, control):
         obj, fn = select(objects, codec)
         _, neg = select(controls, codec)
         assert len(neg[1]) == miss and len(fn[1]) == size
-        print("four units rejected", codec, miss, v.sha(neg[1]))
+        print("four units rejected", codec, miss, v.sha(neg[1]), flush=True)
         assert frames[a]["end"] == t.fde[a] == a+size
         target = t.read(a, size)
         rel = s.fields(fn)
@@ -132,7 +132,7 @@ def main(first, second, control):
         assert stats["relocation_qualified"] and s.destinations(target, a, fn) == edges
         counts, errors, _ = v.state.operand_check(t, obj, fn, a)
         assert not errors
-        print(hex(a), fn[0], counts, stats)
+        print(hex(a), fn[0], counts, stats, flush=True)
         cfi, lsda = v.unwind(obj, fn, t, frames[a])
         refs, helpers = dependencies(t, frames, objects, obj, fn, edges)
         controls_for(t, a, fn, edges)
@@ -146,7 +146,7 @@ def main(first, second, control):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 def value_reader(t, frames, objects):
@@ -159,7 +159,7 @@ def value_reader(t, frames, objects):
     rel = s.fields(fn)
     result = v.compare(body, target, rel)
     assert result["relocation_qualified"] and not v.state.operand_check(t, obj, fn, a)[1]
-    print("Vec reader", hex(a), fn[0], v.sha(body), v.sha(target), result)
+    print("Vec reader", hex(a), fn[0], v.sha(body), v.sha(target), result, flush=True)
     v.unwind(obj, fn, t, frames[a])
     want = [
         0x577f80, 0x64e4218, 0x578304, 0x2657d90, 0x18a7270, 0x2684690, 0x18a7270,
@@ -171,7 +171,7 @@ def value_reader(t, frames, objects):
     assert s.destinations(target, a, fn) == want
     slots = {**GOT, 0x64e4218: 0x346da40, 0x64dfca8: 0x16815e0, 0x64df848: 0x1681e40}
     for (x, k, sym, add), dest in zip(fn[2], want, strict=True):
-        print("value", hex(x), k, add, hex(dest), s.label(obj, sym))
+        print("value", hex(x), k, add, hex(dest), s.label(obj, sym), flush=True)
         assert add == (896 if x == 0xc8 else -4)
         if k == 9:
             assert t.rel[dest] == slots[dest] and slots[dest] in frames
@@ -187,7 +187,7 @@ def value_reader(t, frames, objects):
                 offset = value-4*i
                 assert 0 <= offset < n and offset == v.i32(t.read(dest+4*i, 4), 0)+dest-a
                 offsets.append(offset)
-            print("jump offsets", hex(dest), offsets)
+            print("jump offsets", hex(dest), offsets, flush=True)
         else:
             j, off, _ = obj.referent(sym, 0)
             assert k == 2 and off == 0
@@ -203,11 +203,11 @@ def value_reader(t, frames, objects):
                 assert t.read(dest, 24) == struct.pack("<QQII", 0, 61, line, col)
                 assert source.endswith(b"rmp-serde-1.3.0/src/decode.rs")
                 assert t.read(t.rel[dest], 61).endswith(b"rmp-serde/src/decode.rs")
-                print("different paths, matching decode.rs", line, col)
+                print("different paths, matching decode.rs", line, col, flush=True)
     same = sorted(p for p in t.bylen[n] if v.compare(body, t.read(p, n), rel)["relocation_qualified"])
     assert len(same) == 30
     assert [p for p in same if s.destinations(t.read(p, n), p, fn) == want] == [a]
-    print("mask peers", [hex(p) for p in same], "only", hex(a), "passes all operands")
+    print("mask peers", [hex(p) for p in same], "only", hex(a), "passes all operands", flush=True)
 
 
 def dependencies(t, frames, objects, obj, fn, edges):
@@ -239,12 +239,12 @@ def dependencies(t, frames, objects, obj, fn, edges):
                 target = t.read(t.rel[dest], 60)
                 assert source.endswith(b"serde_json-1.0.152/src/read.rs")
                 assert target.endswith(b"serde_json/src/read.rs") and source != target
-                print("different paths, matching read.rs", line, col)
+                print("different paths, matching read.rs", line, col, flush=True)
             else:
                 j, off, _ = unit.referent(loc, 0)
                 b = DATA[dest]
                 assert unit.bytes(j)[off:off+len(b)] == b == t.read(dest, len(b))
-                print("literal", hex(dest), b)
+                print("literal", hex(dest), b, flush=True)
         elif name not in helpers:
             (j, f), = [(j, f) for j, o in enumerate(objects) if o is obj or sym["st_shndx"] == "SHN_UNDEF"
                        for f in o.funcs if f[0] == name.removeprefix(".text.").removeprefix("unlikely.")]
@@ -252,8 +252,8 @@ def dependencies(t, frames, objects, obj, fn, edges):
             ok = n == len(f[1]) and v.compare(f[1], t.read(dest, n), s.fields(f))["relocation_qualified"]
             assert ok == (dest in {0x1b447c0, 0x18bdb30, 0x2777430, 0x1db9350})
             helpers[name] = [j, len(f[1]), n, ok]
-            print("child", hex(dest), helpers[name], v.sha(f[1]))
-        print(hex(x), k, add, hex(dest), hex(resolved), name)
+            print("child", hex(dest), helpers[name], v.sha(f[1]), flush=True)
+        print(hex(x), k, add, hex(dest), hex(resolved), name, flush=True)
         refs.append(dict(symbol=name, destination=dest, resolved=resolved))
     return refs, helpers
 
@@ -276,13 +276,13 @@ def controls_for(t, a, fn, edges):
         bad = bytearray(target)
         struct.pack_into("<i", bad, x, alt-a-x-4)
         assert layout(bad) and not matches(bad)
-        print("tuple drop swap rejected", hex(x), hex(d), hex(alt))
+        print("tuple drop swap rejected", hex(x), hex(d), hex(alt), flush=True)
     assert matches(target) and not any(matches(b) for b in (target[:-1], target+b"\0", t.read(a+1, size), t.read(a-1, size)))
     for i in range(size*8):
         bad = bytearray(target)
         bad[i//8] ^= 1 << (i%8)
         assert not matches(bad)
-    print("rejected", size*8, "bit flips, shifts and length +/-1")
+    print("rejected", size*8, "bit flips, shifts and length +/-1", flush=True)
 
 
 if __name__ == "__main__":
