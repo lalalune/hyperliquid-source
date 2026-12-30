@@ -364,6 +364,17 @@ def lookup_thresholds(image):
 def lookup_length_bucket(length, thresholds):
     need(type(length) is int, 'invalid key length')
     length &= (1 << 64) - 1  # qword length compared against imm8 thresholds
+    # The bucket labels below hardcode the pinned boundaries
+    # (17, 7, 3) lookup_thresholds() reads from the binary,
+    # but any other triple was accepted and then mislabelled:
+    # thresholds (10, 5, 2) called length 10 'at_least_17' and
+    # length 6 '8_to_16'. A float/bool/str spelling likewise
+    # steered the comparisons. Only the pinned exact triple
+    # spells these labels.
+    need(type(thresholds) in (tuple, list) and len(thresholds) == 3
+         and all(type(t) is int for t in thresholds)
+         and tuple(thresholds) == (17, 7, 3),
+         'invalid lookup thresholds')
     upper, middle, lower = thresholds
     if length >= upper:
         return 'at_least_17'
