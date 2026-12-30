@@ -13,6 +13,6 @@ if __name__ == '__main__':
     try:
         verify_packet(Path(__file__).resolve().parent)
     except (ValueError, OSError) as error:
-        print(f'verification failed: {error}', file=sys.stderr)
+        print(f'verification failed: {error}', file=sys.stderr, flush=True)
         raise SystemExit(1)
-    print('node #115 adjacent-key-last: whitelist, hashes and regeneration passed')
+    print('node #115 adjacent-key-last: whitelist, hashes and regeneration passed', flush=True)
