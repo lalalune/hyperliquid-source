@@ -98,7 +98,7 @@ def read(va, data, size=None):
 def fde_map():
     text = subprocess.run(['readelf', '-wf', str(TARGET)],
                           check=True, capture_output=True,
-                          text=True).stdout
+                          text=True, encoding="utf-8").stdout
     extents = {}
     for line in text.splitlines():
         if 'pc=' not in line:
@@ -144,7 +144,7 @@ def pinned_bodies(data):
 def frame_lines():
     text = subprocess.run(['readelf', '-wf', str(TARGET)],
                           check=True, capture_output=True,
-                          text=True).stdout
+                          text=True, encoding="utf-8").stdout
     wanted = []
     spans = list(OWNERS.values())
     spans += [(s, e) for s, e, _ in PINNED_BODIES.values()]
@@ -161,7 +161,7 @@ def exports(role):
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
          '--start-address', hex(start), '--stop-address', hex(end),
          str(TARGET)], check=True, capture_output=True,
-        text=True).stdout
+        text=True, encoding="utf-8").stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
 
@@ -169,7 +169,7 @@ def disasm_rows(start, end):
     text = subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, encoding="utf-8").stdout
     rows = []
     pat = re.compile(r'^\s+([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*'
                      r'\t(.*)$')
