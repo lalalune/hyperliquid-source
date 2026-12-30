@@ -180,6 +180,30 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 PACKET = Path(__file__).resolve().parents[1] / "research" / "work-items" / \
@@ -325,7 +349,7 @@ class RealFS:
         if status is not None:
             return status, None
         path = self._p(fname)
-        path.parent.mkdir(parents=True, exist_ok=True)
+        _strict_mkdir(path.parent, parents=True)
         with open(path, "wb"):
             pass
         return IOStatus.ok(), FileHandle(fname, self)
@@ -695,7 +719,7 @@ def live_engine_check():
             fs = RealFS(root)
             fs.files = {}
             old = Path(root) / "db" / "000003.log"
-            old.parent.mkdir(parents=True, exist_ok=True)
+            _strict_mkdir(old.parent, parents=True)
             old.write_bytes(b"old-wal-bytes")
             state = DBState(dbname="db", wal_dir="", fs=fs)
             s = create_wal(state, 9, 3, 0)
