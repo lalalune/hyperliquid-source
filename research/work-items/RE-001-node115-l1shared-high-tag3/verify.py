@@ -207,11 +207,11 @@ def controls(source, target, record):
 def main():
     rust = subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip()
     require(rust == "rustc 1.95.0 (59807616e 2026-04-14)", rust)
-    print(HERE.name, SHA, rust)
+    print(HERE.name, SHA, rust, flush=True)
     node = Image(NODE, True)
     command = ["cargo", "+1.95.0", "rustc", "--bin", "tag3", "--release", "--offline",
                "--locked", "--", "-Clink-arg=-Wl,--emit-relocs"]
-    print("cd probe &&", " ".join(command))
+    print("cd probe &&", " ".join(command), flush=True)
     builds = []
     for i in range(2):
         with tempfile.TemporaryDirectory() as tmp:
@@ -223,8 +223,8 @@ def main():
     require(builds[0] == builds[1], "two builds differ")
     source, record = builds[0]
     record["negative_controls"] = controls(source, node.function(START, SIZE), record)
-    print(record["comparison"])
-    print("rejected mutations", record["negative_controls"])
+    print(record["comparison"], flush=True)
+    print("rejected mutations", record["negative_controls"], flush=True)
     for name, data in [("body.bin", source), ("records.json", (json.dumps(record, indent=2)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
