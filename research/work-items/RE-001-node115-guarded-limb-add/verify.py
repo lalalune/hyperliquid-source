@@ -32,7 +32,7 @@ def verify():
     with bind.TARGET.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         if bind.render(bind.collect(data)) != (PACKET / 'records.json').read_bytes():
             raise ValueError('Regenerated record mismatch')
-    print('Packet whitelist, hashes and authenticated regeneration verified')
+    print('Packet whitelist, hashes and authenticated regeneration verified', flush=True)
 
 
 if __name__ == '__main__':
