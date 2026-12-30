@@ -11,7 +11,7 @@ prior = here.parent/'i3928-profile-consume'
 with redirect_stdout(io.StringIO()) as log:
     c = runpy.run_path(str(prior/'check.py'))
 lines = log.getvalue().splitlines()
-assert lines[2:] == (prior/'offline.log').read_text().splitlines()[2:]
+assert lines[2:] == (prior/'offline.log').read_text(encoding="utf-8").splitlines()[2:]
 print(*lines[:11], *lines[-2:], sep='\n')
 x, image, base = (c[k] for k in ('x','image','base'))
 src = c['source'].parent/'profiles/submit.rs'
