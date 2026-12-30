@@ -248,7 +248,7 @@ def _overlaps(merged, starts, s, e):
 
 
 def lock_package_entry(lock_path: Path, pkg_name: str):
-    text = lock_path.read_text()
+    text = lock_path.read_text(encoding="utf-8")
     for block in text.split('[[package]]')[1:]:
         m = re.search(r'^name = "([^"]+)"', block, re.M)
         if m and m.group(1) == pkg_name:
@@ -323,7 +323,7 @@ def generate(deps: Path):
     for f in fdes:
         starts_cnt[f['start']] = starts_cnt.get(f['start'], 0) + 1
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     taken = [
         (w['start'], w['end'])
         for w in registry['windows']
@@ -547,7 +547,7 @@ def generate(deps: Path):
         },
         'records': records,
     }
-    (HERE / 'census.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, separators=(',', ':')) + '\n', encoding="utf-8")
     print(json.dumps(out['summary'], indent=1))
 
 
@@ -601,7 +601,7 @@ def rebuild_and_verify(census: dict) -> None:
 
 
 def verify(rebuild: bool = False):
-    census = json.loads((HERE / 'census.json').read_text())
+    census = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     data = (ROOT / TARGET).read_bytes()
     if sha(data) != TARGET_SHA256 or sha(data) != census['target']['sha256']:
@@ -612,7 +612,7 @@ def verify(rebuild: bool = False):
         if sha((ROOT / lf['path']).read_bytes()) != lf['sha256']:
             raise AssertionError(f"lockfile digest mismatch: {lf['path']}")
 
-    licenses = json.loads((HERE / 'licenses.json').read_text())
+    licenses = json.loads((HERE / 'licenses.json').read_text(encoding="utf-8"))
     missing_lic = set(census['lock_packages']) - set(licenses)
     if missing_lic:
         raise AssertionError(f'missing license entries: {sorted(missing_lic)}')
