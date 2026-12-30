@@ -60,7 +60,7 @@ def check(root):
     records = []
     n = len(body)
     for va, (seq, pair_fn, site, parent, price, guard, duration, collect, label, grow) in CASES.items():
-        row, = [line.split('\t') for line in ledger.read_text().splitlines() if line.startswith(hex(va)+'\t')]
+        row, = [line.split('\t') for line in ledger.read_text(encoding="utf-8").splitlines() if line.startswith(hex(va)+'\t')]
         assert not row[-1] and int(row[1], 16) == frames[va]['end'] == va+n
         target = code(va)
         ops, outer, inner = decode(va), decode(parent), decode(collect)
