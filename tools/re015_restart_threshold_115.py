@@ -625,7 +625,7 @@ def main(argv=None):
     else:
         comparison = None
     summary = generate(data, args.out)
-    print(json.dumps(summary if comparison is None else comparison, sort_keys=True))
+    print(json.dumps(summary if comparison is None else comparison, sort_keys=True), flush=True)
     return 0
 
 
@@ -633,5 +633,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (OSError, ValueError, struct.error) as exc:
-        print('collector:', str(exc), file=sys.stderr)
+        print('collector:', str(exc), file=sys.stderr, flush=True)
         raise SystemExit(1)
