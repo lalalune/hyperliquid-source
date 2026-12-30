@@ -60,6 +60,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -541,7 +561,7 @@ class Tracker:
     def join(a, b):
         out = dict(a)
         for key, values in b.items():
-            merged = out.get(key, frozenset()) | values
+            merged = _get_strict(out, key, frozenset()) | values
             out[key] = merged if len(merged) <= 4 else frozenset()
         return out
 
@@ -551,7 +571,7 @@ class Tracker:
         defined_here = set()
 
         def get(name):
-            return values.get(name, set())
+            return _get_strict(values, name, set())
 
         def setv(name, new_values):
             values[name] = set(new_values)
@@ -1250,7 +1270,7 @@ def describe_arm(blocks, edges, region, entry, branch_block, merge,
                 elif operand[0] == "mem" \
                         and operand[1]["base"] == "rip":
                     slot = insn.comment_target()
-                    resolved = slot_targets.get(slot)
+                    resolved = _get_strict(slot_targets, slot)
                     transfers.append({
                         "kind": "call_slot", "site": hx(insn.va),
                         "slot": hx(slot) if slot is not None else None,
@@ -1619,7 +1639,7 @@ def analyse(data):
     shapes = {}
     for seq in all_sequences:
         shape = f"{seq['set_arm']['kind']}/{seq['clear_arm']['kind']}"
-        shapes[shape] = shapes.get(shape, 0) + 1
+        shapes[shape] = _get_strict(shapes, shape, 0) + 1
     exact_pairs = {
         (arm_pair_key(seq)[0],
          seq["clear_arm"]["region_sha256"]
@@ -1669,7 +1689,7 @@ def analyse(data):
     }
     for site in sites:
         census["rip_sites_by_kind"][site["kind"]] = \
-            census["rip_sites_by_kind"].get(site["kind"], 0) + 1
+            _get_strict(census["rip_sites_by_kind"], site["kind"], 0) + 1
 
     records = {
         "target_sha256": hashlib.sha256(data).hexdigest(),
