@@ -29,7 +29,7 @@ def main():
     actual = module.extract(module.TARGET.read_bytes())
     if actual != json.loads((HERE / 'records.json').read_text()):
         raise SystemExit('records differ from regenerated target evidence')
-    print(f"verified helper=0x{actual['helper_call']['destination']:x} fde=0x{actual['caller_fde']['start']:x}..0x{actual['caller_fde']['end']:x}")
+    print(f"verified helper=0x{actual['helper_call']['destination']:x} fde=0x{actual['caller_fde']['start']:x}..0x{actual['caller_fde']['end']:x}", flush=True)
 
 
 if __name__ == '__main__':
