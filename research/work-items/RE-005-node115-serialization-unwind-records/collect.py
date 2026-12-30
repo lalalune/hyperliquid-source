@@ -65,7 +65,7 @@ def run_shell(script, dump):
 
 def main():
     out = Path(sys.argv[1])
-    lines = sys.argv[2:] or [l.strip() for l in (PACKET / 'packets.txt').read_text().splitlines() if l.strip()]
+    lines = sys.argv[2:] or [l.strip() for l in (PACKET / 'packets.txt').read_text(encoding="utf-8").splitlines() if l.strip()]
     for line in lines:
         words = line.split()
         name, script = words[0], words[1] if len(words) > 1 else 'rebuild.py'
