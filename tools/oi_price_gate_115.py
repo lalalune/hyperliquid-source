@@ -21,6 +21,28 @@ import random
 import re
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2904,14 +2926,14 @@ def render(evidence):
     files = {"evidence.json": (json.dumps(evidence, indent=2, sort_keys=True) + "\n").replace("\x40", "[at]")}
     lines = ["target\tsite\tcall\tcaller_fde\tcaller_fde_end"]
     lines += ["%#x\t%#x\t%s\t%#x\t%#x" % row_ for row_ in sites]
-    files["call_sites.tsv"] = "\n".join(lines) + "\n"
+    files["call_sites.tsv"] = _join_lines_strict(lines) + "\n"
     files["cases.tsv"] = "\n".join(["copy\tlabel\toutcome"] + case_lines) + "\n"
     lines = ["function\tva\tkind\tresult\tkilled_by\treason"]
     lines += ["%#x\t%#x\t%s\t%s\t%s\t%s" % (row_["function"], row_["va"], row_["kind"], row_["result"], row_["by"], reason_for(row_)) for row_ in results]
-    files["mutations.tsv"] = "\n".join(lines) + "\n"
+    files["mutations.tsv"] = _join_lines_strict(lines) + "\n"
     lines = ["control\tkind\tdetected\tby"]
     lines += ["%s\t%s\t%d\t%s" % (row_["control"], row_["kind"], row_["detected"], row_["by"]) for row_ in controls]
-    files["controls.tsv"] = "\n".join(lines) + "\n"
+    files["controls.tsv"] = _join_lines_strict(lines) + "\n"
     files["measure.json"] = json.dumps(measure, indent=2, sort_keys=True) + "\n"
     return files
 
