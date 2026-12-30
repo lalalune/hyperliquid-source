@@ -231,8 +231,8 @@ def main():
     record = HERE / 'records.json'
     data = json.dumps(result, indent=2) + '\n'
     if sys.argv[1:] == ['--write']:
-        record.write_text(data)
-    check(record.read_text() == data, 'records changed')
+        record.write_text(data, encoding="utf-8")
+    check(record.read_text(encoding="utf-8") == data, 'records changed')
     print('PASS', NODE, 'two builds, edge and corruption controls, 482-byte destructuring control')
 
 
