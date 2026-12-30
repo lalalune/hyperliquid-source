@@ -348,7 +348,7 @@ def main():
     parser.add_argument("--objects",nargs=2,type=Path,help="two output directories from rebuild.sh")
     parser.add_argument("--event-object",type=Path,help="optional role A context.o")
     args = parser.parse_args()
-    print(HERE.name,"node115",SHA)
+    print(HERE.name,"node115",SHA, flush=True)
     def record(filename,data):
         path = HERE / filename
         output = data if isinstance(data,str) else json.dumps(data,indent=2,sort_keys=True)+"\n"
@@ -377,7 +377,7 @@ def main():
         registry = (HERE/"snapshots.tsv").read_text()
         if args.check_registry:
             check(archive(image)==registry, "pinned registry")
-            print("Three local Git registries match snapshots.tsv")
+            print("Three local Git registries match snapshots.tsv", flush=True)
         gaps, counts = reconcile(image,registry)
         record("gaps.tsv",gaps)
         compiler = json.loads((HERE/"compiler.json").read_text())
@@ -389,15 +389,15 @@ def main():
                     check(digest(Path(name).read_bytes())==expected,"changed probe dependency: "+name)
                     count += 1
             check(count > 0, "empty source dependencies")
-            print("Vendored source files in prior probe dependency list match", count)
+            print("Vendored source files in prior probe dependency list match", count, flush=True)
             for output in args.objects:
                 obj, = output.glob("libdriver.*candidate*.o")
                 rebuilt = extract(obj)
                 check(compiler==rebuilt, "compiler record differs")
-                print("adapter object matches",rebuilt["object_sha256"])
+                print("adapter object matches",rebuilt["object_sha256"], flush=True)
         if args.event_object:
             record("event-negative.json",event_comparison(args.event_object,event))
-            print("role A event unwind comparison recorded or checked")
+            print("role A event unwind comparison recorded or checked", flush=True)
         results = compare(image,compiler)
         tests = controls(image,compiler)
         event_counts = dict(calls=len(incoming),callers=len(set(x["caller"] for x in incoming)),
@@ -410,11 +410,11 @@ def main():
                snapshots_sha256=digest(registry.encode()),event=event,callers=event_counts,
                coverage=counts,adapter=results,controls=tests))
         for v,row in results.items():
-            print(v,row["size"],"bytes;",row["relocations"],"relocations; placed text, LSDA and CFI agree")
-        print("corruption controls rejected",len(tests))
-        print("event",json.dumps(event_counts,sort_keys=True))
-        print("registry",json.dumps(counts,sort_keys=True))
-        print("No captured binary execution. No acceptance gate change.")
+            print(v,row["size"],"bytes;",row["relocations"],"relocations; placed text, LSDA and CFI agree", flush=True)
+        print("corruption controls rejected",len(tests), flush=True)
+        print("event",json.dumps(event_counts,sort_keys=True), flush=True)
+        print("registry",json.dumps(counts,sort_keys=True), flush=True)
+        print("No captured binary execution. No acceptance gate change.", flush=True)
 
 
 if __name__ == "__main__":
