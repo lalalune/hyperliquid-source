@@ -56,7 +56,7 @@ def verify(packet=PACKET):
 if __name__ == '__main__':
     try:
         record = verify()
-        print('Verified node #115 indirect triplet insertion: manifest and static regeneration agree.')
+        print('Verified node #115 indirect triplet insertion: manifest and static regeneration agree.', flush=True)
     except (ValueError, OSError, UnicodeError) as error:
-        print(f'indirect-triplet-insertion: {error}', file=sys.stderr)
+        print(f'indirect-triplet-insertion: {error}', file=sys.stderr, flush=True)
         sys.exit(1)
