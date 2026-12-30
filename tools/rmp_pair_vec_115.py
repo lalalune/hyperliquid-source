@@ -911,6 +911,12 @@ class Machine:
             if v >> (src - 1):
                 v -= 1 << src
             self.set_reg(f["reg"], size, v, f)
+        elif op == 0x0fbc and f["rep"]:  # tzcnt: count trailing zeros
+            src = self.get(f["rm"], size, f, va)
+            count = size if src == 0 else (src & -src).bit_length() - 1
+            self.set_reg(f["reg"], size, count, f)
+            self.cf = src == 0
+            self.zf = count == 0
         elif op == 0x0fbc:
             a = self.get(f["rm"], size, f, va)
             if f["rep"]:  # tzcnt: dest = size and CF set on a zero source
