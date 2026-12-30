@@ -29,6 +29,27 @@ import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -1831,13 +1852,13 @@ def _branch_sites(data, secs, target):
         base = sec['address']
         for op, acc in ((0xE8, direct), (0xE9, tail)):
             needle = bytes((op,))
-            i = body.find(needle)
+            i = _search_strict(body, 'find', needle)
             while i != -1:
                 if i + 5 <= len(body):
                     disp = struct.unpack_from('<i', body, i + 1)[0]
                     if base + i + 5 + disp == target:
                         acc.add(base + i)
-                i = body.find(needle, i + 1)
+                i = _search_strict(body, 'find', needle, i + 1)
     return direct, tail
 
 
@@ -1863,15 +1884,15 @@ def _consumption_on_hit(rows, site_row, flag_addr, imul_addr):
     """Block-walk from the flag test's jump: the imul block must be reached on
     exactly the flag==0 (hit) side of the branch."""
     addrs = sorted(rows)
-    jcc = addrs[addrs.index(flag_addr) + 1]
+    jcc = addrs[_search_strict(addrs, 'index', flag_addr) + 1]
     m = re.match(r'^(j\w+)\s+(0x[0-9a-f]+)$', rows[jcc][1])
     if not m:
         raise PacketError(f'site {site_row:#x}: no conditional jump after the flag test')
     mnemonic, target = m.group(1), int(m.group(2), 16)
-    fall = addrs[addrs.index(jcc) + 1]
+    fall = addrs[_search_strict(addrs, 'index', jcc) + 1]
 
     def reaches(start, goal):
-        i = addrs.index(start)
+        i = _search_strict(addrs, 'index', start)
         for a in addrs[i:]:
             if a == goal:
                 return True
