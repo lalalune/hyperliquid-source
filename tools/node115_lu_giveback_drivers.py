@@ -54,6 +54,28 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _endswith_strict(value, suffix, *args):
+    """endswith() that refuses an empty computed suffix.
+
+    value.endswith(suffix) with a computed suffix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".endswith("") is True, so a suffix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the suffix was
+    produced. Reject an empty suffix; a non-empty suffix (including
+    a tuple of non-empty suffixes and the optional start/end slice
+    arguments) delegates unchanged to value.endswith.
+    """
+    suffixes = suffix if isinstance(suffix, tuple) else (suffix,)
+    if not suffixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in suffixes):
+        raise ValueError(
+            "endswith suffix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.endswith(suffix, *args)
+
+
 
 SLUG = "RE-001-node115-lu-giveback-drivers"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1241,8 +1263,7 @@ def _validate_tables():
     _path(HERE, "tools path"); _path(ROOT, "repo path")
     _path(PACKET, "packet path"); _path(PACKET_DIR, "packet path")
     _path(BIN, "binary path")
-    if PACKET != PACKET_DIR or not PACKET.endswith(
-            os.path.join("research", "work-items", SLUG)):
+    if PACKET != PACKET_DIR or not _endswith_strict(PACKET, os.path.join("research", "work-items", SLUG)):
         raise ValueError("PACKET table is not exact")
     if SLUG != "RE-001-node115-lu-giveback-drivers":
         raise ValueError("SLUG table is not exact")
@@ -1995,7 +2016,7 @@ def main():
                                os.path.join(dirpath, d))]
             if "records.json" not in files:
                 continue
-            if os.path.abspath(dirpath).endswith(SLUG):
+            if _endswith_strict(os.path.abspath(dirpath), SLUG):
                 continue
             try:
                 other = _parse_json(
