@@ -6,7 +6,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     prior = runpy.run_path(str(Path(__file__).parent.parent/'approval-write/check.py'))
 root, wire, data = (prior[k] for k in ('root','wire','data'))
 def records(file):
-    return list(map(json.loads,(root/file).read_text().splitlines()))
+    return list(map(json.loads,(root/file).read_text(encoding="utf-8").splitlines()))
 
 def raw(name):
     return '-' if name is None else name.encode().hex()
