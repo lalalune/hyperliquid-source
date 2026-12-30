@@ -258,7 +258,7 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         for role,(a,b,_) in OWNERS.items():
             rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
@@ -267,14 +267,14 @@ def generate(binary,output):
             if role=='consumer_large':
                 # No 10,617-byte objdump export is retained, but the flag
                 # trace sites are validated as native instruction starts.
-                asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True)
+                asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
                 ins=decode_export(asm,a,b,read(data,a,b-a)[1])
                 required=[0x15a3bc5,0x15a3bcc,0x15a3bcf,0x15a3c55,0x15a3c59,0x15a3c5b,0x15a3c5e,
                           0x15a3f80,0x15a3f85,0x15a4276,0x15a427b,0x15a5b22,0x15a5b30,0x15a5b35]
                 if not set(required)<=set(ins):
                     raise ValueError('scratch flag trace site not native instruction start')
                 continue
-            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True)
+            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
             ins=decode_export(asm,a,b,read(data,a,b-a)[1])
             required={'accessor':[0x1568d85,0x1568d8c,0x1568d93,0x1568d97,0x1568d99,0x1568d9b,0x1568d9e,0x1568db2,0x1568dce],
                       'consumer_defaults':[0x1506840,0x150685e,0x150686e]}[role]
