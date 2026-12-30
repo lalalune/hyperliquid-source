@@ -86,6 +86,7 @@ class Mach(al.Machine):
     def reset(self):
         super().reset()
         self.of = None
+        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
 
     def fetch(self, va):
         form = self.cache.get(va)
@@ -99,6 +100,7 @@ class Mach(al.Machine):
         return form
 
     def flags_add(self, a, b, size):
+        self.af = ((a & 0xF) + (b & 0xF)) > 0xF  # carry out of bit 3
         res = a + b
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -109,6 +111,7 @@ class Mach(al.Machine):
         return res
 
     def flags_sub(self, a, b, size):
+        self.af = (a & 0xF) < (b & 0xF)
         self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
         hb = size - 1
@@ -136,9 +139,29 @@ class Mach(al.Machine):
             return not self.zf and self.sf == self.of
         fail(f"unsupported condition {code} at {va:#x}")
 
+    def flags_adc(self, a, b, size):
+        self.af = ((a & 0xF) + (b & 0xF) + (1 if self.cf else 0)) > 0xF
+        return super().flags_adc(a, b, size)
+
+    def flags_sbb(self, a, b, size):
+        self.af = (a & 0xF) < (b & 0xF) + (1 if self.cf else 0)  # borrow into bit 4
+        return super().flags_sbb(a, b, size)
+
     def step(self, va):
         self.seen.add(va)
-        return super().step(va)
+        f = self.fetch(va)
+        op = f["op"]
+        count = None
+        if op in (0xc0, 0xc1, 0x0fa4, 0x0fac):  # shift/rotate/shld/shrd by imm8
+            count = f["imm"] & (63 if f["size"] == 64 else 31)
+        elif op in (0xd0, 0xd1):  # shift/rotate by one
+            count = 1
+        elif op in (0xd2, 0xd3, 0x0fa5, 0x0fad):  # shift/rotate/shld/shrd by CL
+            count = (self.regs[1] & 0xFF) & (63 if f["size"] == 64 else 31)
+        nxt = super().step(va)
+        if count:
+            self.af = None  # AF undefined after SHL/SHR/SAR/ROL/SHLD/SHRD (Intel SDM)
+        return nxt
 
 
 def decode_lock(code, va):
