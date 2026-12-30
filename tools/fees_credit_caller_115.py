@@ -368,6 +368,50 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x9F == 0x92 and window[pos + 1] & 0x87 == 0x86 and window[pos + 2] & 0xF8 == 0x20 and window[pos + 2] & 7 and window[pos + 3] == 0x26 and window[pos + 4] >> 6 == 3:
+        # AVX512BW vptestnmw
+        # (F3 0F38 26 W1), pp10,
+        # m-mmmm=02, masked
+        # register-source form,
+        # dest mask k0-k7 in
+        # ModRM.reg (EVEX.R=1,
+        # R'=1), first source
+        # ymm16-31 via V'=0,
+        # writemask aaa=k1-k7,
+        # no zeroing (z=0),
+        # EVEX.256 (L'L=01), b=0.
+        # P0 inverted X/B extend
+        # second src rm, reserved
+        # bits 0, m-mmmm 0F38;
+        # P1 W=1, vvvv inverted
+        # first src low bits,
+        # U=1, pp=10; P2 z=0,
+        # L'L=01, b=0, V' inverted
+        # first src bit4 (=1),
+        # aaa=k1-k7. Second
+        # source is r/m ymm reg
+        # only (mod == 3, EVEX.X/B
+        # extend rm ymm0-31).
+        # Unmasked, first src
+        # 0-15 (V'=1), memory
+        # source, b=1, z=1,
+        # L'L!=01, W/U/pp/mm/R/R'
+        # or opcode mismatch,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # first src | aaa << 5;
+        # width 32.
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 15) | 16
+        aaa = window[pos + 2] & 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("y", rm | evex_x | evex_b)
+        cc = src1 | aaa << 5
+        return finish("vptestnmw", ("k", reg), operand, 32, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -787,7 +831,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1452,6 +1497,44 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vptestnmw":
+            # AVX512BW packed word
+            # test-NOT-AND to mask,
+            # masked register-source
+            # form first src above
+            # 15 (row.cc packs first
+            # src reg | aaa << 5,
+            # width 32, b=0, z=0,
+            # EVEX.256). Per word
+            # lane i: result bit i
+            # is NOT (src1 word AND
+            # src2 word), i.e. set
+            # iff the AND is zero;
+            # writemask aaa gates
+            # result bits, lanes
+            # with clear writemask
+            # bit give 0. Writemask
+            # and both sources read
+            # before dest write
+            # (dest may alias the
+            # writemask register).
+            # Vector file widened
+            # to 32.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src1 = self.xmm[row.cc & 31]
+            src2 = self.xmm[row.b[1]]
+            mask = self.k[row.cc >> 5 & 7]
+            result = 0
+            for i in range(16):
+                if mask >> i & 1:
+                    w1 = (src1 >> (16 * i)) & 0xFFFF
+                    w2 = (src2 >> (16 * i)) & 0xFFFF
+                    if not (w1 & w2):
+                        result |= 1 << i
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
