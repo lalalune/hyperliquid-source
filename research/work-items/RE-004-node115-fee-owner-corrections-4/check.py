@@ -117,8 +117,8 @@ def main():
     path = HERE / "records.json"
     text = json.dumps(result, indent=1) + "\n"
     if args.write:
-        path.write_text(text)
-    elif path.read_text() != text:
+        path.write_text(text, encoding="utf-8")
+    elif path.read_text(encoding="utf-8") != text:
         raise SystemExit("records.json differs")
     print("owners supported:", len(result["windows"]))
 
