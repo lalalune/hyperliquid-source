@@ -791,10 +791,10 @@ def refresh_ownership(root=ROOT):
               datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
               "issues": {}, "pull_requests": {}}
     for number in sorted(issues):
-        raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/issues/{number}"], text=True)
+        raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/issues/{number}"], text=True, stdin=subprocess.DEVNULL)
         result["issues"][number] = _gh_issue(raw, number)
     for number in sorted(pulls, key=int):
-        raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/pulls/{number}"], text=True)
+        raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/pulls/{number}"], text=True, stdin=subprocess.DEVNULL)
         pull = _gh_pull(raw, number)
         # The reviews endpoint caps a page at 100 entries; a prior-attempt
         # PR with more reviews would otherwise lose its latest current-head
@@ -804,7 +804,7 @@ def refresh_ownership(root=ROOT):
         while True:
             suffix = "?per_page=100" if page == 1 else f"?per_page=100&page={page}"
             reviews_raw = subprocess.check_output(
-                ["gh", "api", f"repos/{REPO}/pulls/{number}/reviews{suffix}"], text=True)
+                ["gh", "api", f"repos/{REPO}/pulls/{number}/reviews{suffix}"], text=True, stdin=subprocess.DEVNULL)
             batch = _gh_reviews(reviews_raw, number)
             reviews.extend(batch)
             if len(batch) < 100:
@@ -818,7 +818,7 @@ def refresh_ownership(root=ROOT):
                               (review.get("submitted_at") or "") > (latest_by_reviewer[login].get("submitted_at") or "")):
                     latest_by_reviewer[login] = review
         current_states = {review.get("state") for review in latest_by_reviewer.values()}
-        requested_raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/pulls/{number}/requested_reviewers"], text=True)
+        requested_raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/pulls/{number}/requested_reviewers"], text=True, stdin=subprocess.DEVNULL)
         requested = _gh_requested_reviewers(requested_raw, number)
         if pull["merged"]:
             review_state = "merged"
