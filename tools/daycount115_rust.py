@@ -4,6 +4,27 @@ import sys
 
 import evm_amount_scale as engine
 import daycount115_static as target
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 class NoExternalMemory:
     def in_rodata(self,*args): return False
@@ -149,7 +170,7 @@ def verify(rustc,output):
                        ('leap','(year + 3) / 4','(year + 2) / 4',0),
                        ('flag','(start + 3) % 7','(start + 4) % 7',719163))
     for _name,old,_new,_day in mutation_controls:
-        if source.count(old)!=1:raise ValueError('Review changed source and corruption controls')
+        if _search_strict(source, 'count', old)!=1:raise ValueError('Review changed source and corruption controls')
     output.mkdir(parents=True,exist_ok=False)
     flags=['--crate-name','node115_daycount_date','--edition=2024','--crate-type=lib',
            '--target=x86_64-unknown-linux-gnu','-C','opt-level=3','-C','panic=abort',
