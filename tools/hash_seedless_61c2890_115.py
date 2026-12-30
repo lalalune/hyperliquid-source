@@ -96,7 +96,12 @@ PRIME32_1 = 0x9E3779B1
 PRIME64_1 = 0x9E3779B185EBCA87
 PRIME_MIX = 0x165667B19E3779F9
 
-INIT = [
+# The accumulator init is a pinned constant table (the prime
+# ladder): as a mutable list any importer could rewrite an
+# accumulator in place before a later hash read it, silently
+# hashing with a different init than the body bakes in. A
+# tuple, copied per run, keeps the table read-only.
+INIT = (
     0x00000000C2B2AE3D,  # PRIME32_3
     0x9E3779B185EBCA87,  # PRIME64_1
     0xC2B2AE3D27D4EB4F,  # PRIME64_2
@@ -105,7 +110,7 @@ INIT = [
     0x0000000085EBCA77,  # PRIME32_2
     0x27D4EB2F165667C5,  # PRIME64_5
     0x000000009E3779B1,  # PRIME32_1
-]
+)
 
 SECRET = bytes.fromhex(
     "b8fe6c3923a44bbe7c01812cf721ad1cded46de9839097db7240a4a4"
@@ -170,7 +175,7 @@ def final_acc(data):
         # through stripes (and a final partial stripe read from
         # before the buffer) no entry would ever run.
         raise ValueError("data must be at least 241 bytes: %d" % n)
-    acc = INIT[:]
+    acc = list(INIT)
     nb = n >> 10
     for b in range(nb):
         for k in range(16):
