@@ -178,8 +178,8 @@ def verify(rebuild=False, write=False):
         print("rustc +1.95.0", *FLAGS, "main.rs")
         print("Two independent rustc builds agree")
     else:
-        body = bytes.fromhex(code.read_text())
-        meta = json.loads(path.read_text())["object"]
+        body = bytes.fromhex(code.read_text(encoding="utf-8"))
+        meta = json.loads(path.read_text(encoding="utf-8"))["object"]
     offset = node.offset(START)
     target = node.blob[offset:offset+END-START]
     metrics = compare(body, meta, target)
@@ -191,8 +191,8 @@ def verify(rebuild=False, write=False):
     for dest, data in ((path, json.dumps(packet, indent=2) + "\n"),
                        (code, "\n".join(body[i:i+64].hex() for i in range(0, len(body), 64)) + "\n")):
         if write:
-            dest.write_text(data)
-        require(dest.read_text() == data, dest.name)
+            dest.write_text(data, encoding="utf-8")
+        require(dest.read_text(encoding="utf-8") == data, dest.name)
     print("node115", d.SHA)
     print(f"{START:#x}..{END:#x} {metrics['raw_equal_bytes']}/{len(body)} raw, "
           f"{metrics['equal_non_relocation_bytes']} equal outside {len(FIELDS)} relocations")
