@@ -98,7 +98,7 @@ def cleanup(decoder,a,target):
 def build_rows(im, directory, sliced, code, pending):
     source = check_source(directory, sliced)
     require((directory/'driver.rs').read_bytes()==(HERE/'driver.rs').read_bytes() and
-            (directory/'lib.rs').read_text().endswith((HERE/'layouts.rs').read_text()), 'probe source')
+            (directory/'lib.rs').read_text(encoding="utf-8").endswith((HERE/'layouts.rs').read_text(encoding="utf-8")), 'probe source')
     direct = snapshot['DIRECT'] if sliced else scope['DIRECT']
     literals = snapshot['LITERALS'] if sliced else scope['LITERALS']
     index, symbols = release['inputs'](directory)
@@ -273,7 +273,7 @@ def verify(im, directory):
     prior = set()
     for sub in ('scopes','snapshot','results','owned'):
         packet = HERE.parent/('RE-001-node115-foundation-lock-'+sub)/'records.json'
-        prior.update(r['start'] for r in json.loads(packet.read_text())['records'])
+        prior.update(r['start'] for r in json.loads(packet.read_text(encoding="utf-8"))['records'])
     large = {int(key,16) for key in checks if im.exact_fde(int(key,16))[1]-int(key,16)>2000}
     pending = sorted(large-prior)
     require(all(hex(a) in collector for a in large) and len(large)==140 and len(pending)==25 and set(SHARED)<=set(pending),'scope inventory')
@@ -365,6 +365,6 @@ if __name__ == '__main__':
     for filename,content in [('records.json',json.dumps(doc,indent=2)+'\n'),('rebuilt.hex',code.hex()+'\n')]:
         path = HERE/filename
         if args.save:
-            path.write_text(content)
+            path.write_text(content, encoding="utf-8")
         else:
-            require(path.read_text() == content,f'changed {filename}')
+            require(path.read_text(encoding="utf-8") == content,f'changed {filename}')
