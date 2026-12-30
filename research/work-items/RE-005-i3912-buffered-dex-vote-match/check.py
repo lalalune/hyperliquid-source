@@ -266,7 +266,7 @@ def register(document):
     image = R.Image(R.NODE.read_bytes())
     R.REL, R.PREFIX, R.HERE = REL, PREFIX, HERE
     print('registered', *R.register(image, R.unpack(document)))
-    pins = json.loads((R.ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
+    pins = json.loads((R.ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['evidence_sha256']
     for name in ('comparison.json', 'bodies.bin'):
         pins[f'{REL}/{name}'] = R.digest((HERE / name).read_bytes())
     replace_windows(R.ROOT, {}, pins)
@@ -287,10 +287,10 @@ def main():
         assert first == second, 'the two builds differ'
         text = json.dumps(first[0], separators=(',', ':')) + '\n'
         if args.write:
-            js.write_text(text)
+            js.write_text(text, encoding="utf-8")
             binary.write_bytes(first[1])
-        assert js.read_text() == text and binary.read_bytes() == first[1]
-    document = json.loads(js.read_text())
+        assert js.read_text(encoding="utf-8") == text and binary.read_bytes() == first[1]
+    document = json.loads(js.read_text(encoding="utf-8"))
     check(document, binary.read_bytes())
     if args.register:
         register(document)
