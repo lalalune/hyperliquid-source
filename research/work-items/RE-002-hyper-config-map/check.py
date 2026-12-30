@@ -168,7 +168,7 @@ def helper_checks(folder, prefix, report):
 def check_layout(ver, variant):
     # Compile a separate offset_of! check from the verbatim type declaration.
     base = Path('work') / f'hcfg{ver[-2:]}{variant}'
-    source = (base/f'hyper-{ver}/src/client/connect/http.rs').read_text()
+    source = (base/f'hyper-{ver}/src/client/connect/http.rs').read_text(encoding="utf-8")
     declaration = re.search(r'struct Config \{.*?\n\}', source, re.S)[0]
     flag = 0x50 if variant == 'plain' else 0x70
     code = '#![allow(dead_code)]\nuse std::{net::*,time::Duration};\n' + declaration
