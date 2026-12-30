@@ -284,7 +284,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print('shared counter: fast tag 2 checks, slow tag 0 skips')
+    print('shared counter: fast tag 2 checks, slow tag 0 skips', flush=True)
     return 0
 
 
