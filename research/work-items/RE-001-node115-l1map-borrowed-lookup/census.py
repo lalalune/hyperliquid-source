@@ -110,7 +110,7 @@ def compare(objects, frames, read, decoder, text):
             assert caller <= site <= frames[caller]['end'] - 5
             call = {i.address: i for i in decoder.disasm(read(caller, site+5-caller), caller)}[site]
             assert call.bytes[0] == 0xe8 and rel(call.bytes, 1, site)+4 == addr
-            print('caller', hex(caller), hex(site), call.bytes.hex(), '->', hex(addr))
+            print('caller', hex(caller), hex(site), call.bytes.hex(), '->', hex(addr), flush=True)
         expected = [(9, 'memcmp', MEMCMP)]
         helpers = []
         if addr in TAGGED:
@@ -124,7 +124,7 @@ def compare(objects, frames, read, decoder, text):
                 body = sec2.data()
                 assert len(body) == n and body == read(va, n)
                 assert sum(i.size for i in decoder.disasm(body, va)) == n
-                print('supporting helper', hex(va), n, 'raw equal', sha(body))
+                print('supporting helper', hex(va), n, 'raw equal', sha(body), flush=True)
                 helpers.append(dict(frame=frames[va], symbol=sym2.name, raw_equal=n, sha256=sha(body),
                                     unwind=nested.unwind(obj2, sym2, frames[va], read)))
         elif addr == LOOKUP:
@@ -139,7 +139,7 @@ def compare(objects, frames, read, decoder, text):
         for f, ins, d in zip(fields, calls, dests, strict=True):
             assert ins.address + ins.size == addr + f['offset'] + 4
             assert ins.bytes[:-4] == (b'\xe8' if d != MEMCMP else b'\xff\x15')
-            print(' ', hex(ins.address), ins.bytes.hex(), '->', hex(d))
+            print(' ', hex(ins.address), ins.bytes.hex(), '->', hex(d), flush=True)
         equal = nested.prior.equal
         assert equal(addr, target, code, fields, dests)
         for bad in [target[1:], target+b'\0', read(addr+1, size)]:
@@ -151,7 +151,7 @@ def compare(objects, frames, read, decoder, text):
             assert not equal(addr, bad, code, fields, dests)
         raw = sum(x == y for x, y in zip(target, code))
         print(hex(addr), label, raw, '/', size, 'raw, equal outside', len(fields),
-              'fields. Rejected short, long, shifted, wrong destination and', size, 'bit flips')
+              'fields. Rejected short, long, shifted, wrong destination and', size, 'bit flips', flush=True)
         rows.append(dict(start=addr, end=addr+size, frame=frame, symbol=sym.name, method=label,
                          status='relocation-qualified', source_length=size, source_offset=len(blob),
                          source_body_sha256=sha(code), target_body_sha256=sha(target), raw_equal=raw,
@@ -169,7 +169,7 @@ def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
-          'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+          'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     run(['rustc', '+1.95.0', '-Vv'])
     elf = ELFFile(io.BytesIO(image))
     frames = {f['start']: f for f in eh_frame_records(image)[1]}
@@ -182,11 +182,11 @@ def main():
              if r['r_offset'] == MEMCMP]
     assert slot['r_info_type'] == 6 and not slot['r_addend']
     assert elf.get_section_by_name('.dynsym').get_symbol(slot['r_info_sym']).name == 'memcmp'
-    print('GLOB_DAT', hex(MEMCMP), 'memcmp')
+    print('GLOB_DAT', hex(MEMCMP), 'memcmp', flush=True)
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for path in [HERE / 'rows.rs', BASE / 'driver.rs', PRIOR, nested.PRIOR,
                  VENDOR / 'Cargo.toml', *sorted(VENDOR.glob('src/**/*.rs'))]:
-        print(path, sha(path.read_bytes()))
+        print(path, sha(path.read_bytes()), flush=True)
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         first, second = [compare(build(Path(tmp) / part), frames, read, decoder,
                                  elf.get_section_by_name('.text')) for part in ('first', 'second')]
@@ -197,7 +197,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert data == (HERE / name).read_bytes()
-        print('two builds agree', name, sha(data))
+        print('two builds agree', name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
