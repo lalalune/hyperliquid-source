@@ -55,7 +55,7 @@ def choose_spare_writer(src):
     body = read(file, ORIGINAL).decode()
     start = body.index("    // SAFETY:", body.index("pub fn encode_fixed_size"))
     end = body.index("    value.encode", start)
-    file.write_text(body[:start] + "    let mut out = vec.spare_capacity_mut();\n" + body[end:])
+    file.write_text(body[:start] + "    let mut out = vec.spare_capacity_mut();\n" + body[end:], encoding="utf-8")
     read(file, SPARE)
 
 
