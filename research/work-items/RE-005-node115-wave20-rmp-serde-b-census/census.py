@@ -207,7 +207,7 @@ def location_proof(data, text, loc_by_va, start, relocations):
 
 def occupied_intervals():
     out = []
-    for w in json.loads((ROOT / 'research/byte-windows.json').read_text())['windows']:
+    for w in json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['windows']:
         if w.get('target') == 'node115' and not w.get('id', '').startswith(WAVE20_PREFIX):
             out.append((w['start'], w['end']))
     out.sort()
@@ -271,7 +271,7 @@ def window_entry(start, end, tsha, boff, bsha, label, index):
 
 
 def candidate_fdes(fde_by_start, occ):
-    bucket = json.loads(BUCKET_FILE.read_text())
+    bucket = json.loads(BUCKET_FILE.read_text(encoding="utf-8"))
     if bucket['target_sha256'] != TARGET_SHA256:
         raise SystemExit('bucket_fdes.json target mismatch')
     cands = {}
@@ -341,7 +341,7 @@ def generate(deps_dirs):
     (HERE / 'bodies.bin').write_bytes(bytes(buf))
     total = sum(r['bytes'] for r in records)
     raw = sum(r['raw_equal_bytes'] for r in records)
-    bucket = json.loads(BUCKET_FILE.read_text())
+    bucket = json.loads(BUCKET_FILE.read_text(encoding="utf-8"))
     doc = {
         'schema_version': 1,
         'work_item': HERE.name,
@@ -367,7 +367,7 @@ def generate(deps_dirs):
         'windows': windows,
         'records': records,
     }
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(f'GENERATED {len(windows)} windows / {total} B ({raw} B raw-equal), '
           f'{len(index)} unique bodies ({len(buf)} B), rejected_fp_loc={rejected_fp}, by_harness={dict(by_harness)}')
 
@@ -392,14 +392,14 @@ def verify(do_rebuild=False, windows_path=None, bodies_path=None, quiet=False):
     text, loc_by_va, fde_by_start = load_node115(data)
     t_va, t_off = text['address'], text['offset']
     occ = occupied_intervals()
-    doc = json.loads(Path(windows_path or HERE / 'windows.json').read_text())
+    doc = json.loads(Path(windows_path or HERE / 'windows.json').read_text(encoding="utf-8"))
     bodies = Path(bodies_path or HERE / 'bodies.bin').read_bytes()
     summ = doc['summary']
     if sha(bodies) != summ['bodies_bin_sha256'] or len(bodies) != summ['bodies_bin_bytes']:
         raise SystemExit('bodies.bin digest/size mismatch')
     if doc['target_sha256'] != TARGET_SHA256 or doc['window_prefix'] != WINDOW_PREFIX:
         raise SystemExit('Header mismatch')
-    bucket = set(json.loads(BUCKET_FILE.read_text())['fdes'])
+    bucket = set(json.loads(BUCKET_FILE.read_text(encoding="utf-8"))['fdes'])
     windows, records = doc['windows'], doc['records']
     if len(windows) != len(records) or len(windows) != summ['windows']:
         raise SystemExit('Window/record count mismatch')
