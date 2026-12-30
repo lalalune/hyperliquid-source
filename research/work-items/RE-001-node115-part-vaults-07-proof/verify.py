@@ -38,14 +38,14 @@ def compare(label, source, target, fields):
     diff = [k for k, (x, y) in enumerate(zip(source, target)) if x != y]
     assert set(diff) <= covered
     print(label, len(source), "raw_diff", diff, "placed_diff 0", "object", source.hex(),
-          "target", target.hex(), "predicted", fields)
+          "target", target.hex(), "predicted", fields, flush=True)
 
 
 def reject(name, check):
     try:
         check()
     except AssertionError:
-        print("rejected", name)
+        print("rejected", name, flush=True)
         return
     raise ValueError(name)
 
@@ -57,7 +57,7 @@ def flip(data, off):
 node = Path("artifacts/node/115/hl-node")
 digest = sha256(node.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("node115", digest)
+print("node115", digest, flush=True)
 elf = ELFFile(node.open("rb"))
 obj = ELFFile(one(Path("work/v7/release/deps").glob("seqmap*alt_state*cgu.00*.o")).open("rb"))
 lib = ELFFile(open("work/v7/lib.o", "rb"))
@@ -67,7 +67,7 @@ func = one(s for s in sym.iter_symbols() if s["st_info"]["type"] == "STT_FUNC"
 idx = func["st_shndx"]
 body = obj.get_section(idx).data()
 assert func["st_value"] == 0 and len(body) == 8286
-print("reader", func.name, sha256(body).hexdigest())
+print("reader", func.name, sha256(body).hexdigest(), flush=True)
 text = section(elf, ".text")
 base = elf.get_section_by_name(".text")["sh_addr"]
 va = 0x18c1e80
@@ -78,7 +78,7 @@ diff = {i for i, (x,y) in enumerate(zip(body,raw)) if x != y}
 assert all(r["r_info_type"] in (2,4,9) for r in rels)
 assert len(mask) == 4*len(rels) == 444 and len(diff) == 424 and diff <= mask
 print("reader raw", len(body)-len(diff), "of", len(body), "outside RELA", len(body)-len(mask),
-      "equal, fields", [(hex(r["r_offset"]),r["r_info_type"],r["r_addend"]) for r in rels])
+      "equal, fields", [(hex(r["r_offset"]),r["r_info_type"],r["r_addend"]) for r in rels], flush=True)
 cs = Cs(CS_ARCH_X86, CS_MODE_64)
 
 
@@ -105,7 +105,7 @@ fde = prev+4+i32(eh,prev-eb)
 assert bounds(fde) == (va,len(body))
 cie = prev+4-i32(eh,prev-eb+4)
 assert cie == following+4-i32(eh,following-eb+4)
-print("frame",hex(fde),"cie",hex(cie),"reader",hex(va),hex(va+len(body)))
+print("frame",hex(fde),"cie",hex(cie),"reader",hex(va),hex(va+len(body)), flush=True)
 
 # Find the same local matcher in the assigned crate and in the derived reader.
 local = one(s for s in lib.get_section_by_name(".symtab").iter_symbols()
@@ -119,7 +119,7 @@ while pos != -1:
     matches.add(base+pos)
     pos = text.find(matcher,pos+1)
 assert len(matches) == 3
-print("standalone local_bytes_rmp",matcher.hex(), "hits",sorted(map(hex,matches)))
+print("standalone local_bytes_rmp",matcher.hex(), "hits",sorted(map(hex,matches)), flush=True)
 used = set()
 for peer, pf in [(0x318db60,0x11d5b8c),(0x4c0b3f0,0x12e8a54)]:
     assert bounds(pf) == (peer,8461)
@@ -128,7 +128,7 @@ for peer, pf in [(0x318db60,0x11d5b8c),(0x4c0b3f0,0x12e8a54)]:
              if i.bytes[0] == 0xe8 and i.address+5+i32(i.bytes,1) in matches]
     assert len(calls) == 2
     used.add(one({dest for _,dest in calls}))
-    print("peer", [(hex(a),hex(b)) for a,b in calls])
+    print("peer", [(hex(a),hex(b)) for a,b in calls], flush=True)
 helper = one(matches-used)
 assert bounds(0xcd7214) == (helper,len(matcher))
 
@@ -159,7 +159,7 @@ for r in rels:
     elif "SubAccountTracker" in sec.name and "visit_bytes" in sec.name and "FieldVisitor" in sec.name:
         assert sec.data() == matcher and r["r_info_type"] == 4
         assert sym.get_symbol(r["r_info_sym"])["st_value"] == 0 and r["r_addend"] == -4
-        print("helper section",sec.name)
+        print("helper section",sec.name, flush=True)
         selected.append((r,helper,"call"))
 assert len(selected) == 5
 bases = sorted(r["r_addend"]+4 for r,_,op in selected if op == "lea")
@@ -167,7 +167,7 @@ assert bases == [0,900,972]
 for b,end in zip(bases,bases[1:]+[1872]):
     labels = {x+b-va for x in expected[b//4:end//4]}
     assert labels <= ins.keys()
-    print("switch",hex(table+b), (end-b)//4, "labels", sorted(map(hex,labels)))
+    print("switch",hex(table+b), (end-b)//4, "labels", sorted(map(hex,labels)), flush=True)
 resolved = set()
 for r,dest,op in selected:
     off = r["r_offset"]
@@ -175,14 +175,14 @@ for r,dest,op in selected:
     assert i.mnemonic == op
     start = i.address-va
     predicted = dest+r["r_addend"]-(va+off)
-    print(hex(i.address),i.mnemonic,i.op_str, "RELA", r["r_info_type"], r["r_addend"],hex(dest))
+    print(hex(i.address),i.mnemonic,i.op_str, "RELA", r["r_info_type"], r["r_addend"],hex(dest), flush=True)
     compare(op,body[start:off+4],raw[start:off+4],[(off-start,predicted)])
     if op == "call":
         reject("peer copy",lambda: compare(op,body[start:off+4],raw[start:off+4],
                                             [(off-start,predicted+min(used)-helper)]))
     resolved.update(range(off,off+4))
 assert len(resolved & diff) == 20
-print("newly predicted differences",len(resolved & diff),"remaining",len(diff-resolved))
+print("newly predicted differences",len(resolved & diff),"remaining",len(diff-resolved), flush=True)
 
 # Check compiler CIE, FDE and exception section as complete records.
 oe = section(obj,".eh_frame")
@@ -200,12 +200,12 @@ cr = one(r for r in er if co <= r["r_offset"] < co+len(cf))
 assert (cr["r_offset"]-co,cr["r_info_type"],cr["r_addend"],sym.get_symbol(cr["r_info_sym"]).name) == (
     19,2,0,"DW.ref.rust_eh_personality")
 slot = one(a for a,t,v in iter_unpack("<QQq",section(elf,".rela.dyn")) if t == 8 and v == 0x5cad7b0)
-print("personality R_X86_64_RELATIVE",hex(slot),"-> 0x5cad7b0")
+print("personality R_X86_64_RELATIVE",hex(slot),"-> 0x5cad7b0", flush=True)
 compare("CIE",cf,eh[cie-eb:cie-eb+len(cf)],[(19,slot-cie-19)])
 exc = elf.get_section_by_name(".gcc_except_table")
 lsda = exc["sh_addr"]+unique(exc.data(),ls.data())
 assert lsda+len(ls.data()) == following+17+i32(eh,following-eb+17)
-print("LSDA",hex(lsda),len(ls.data()),"raw_diff 0",ls.data().hex())
+print("LSDA",hex(lsda),len(ls.data()),"raw_diff 0",ls.data().hex(), flush=True)
 target_frame = eh[fde-eb:following-eb]
 fields = [(4,fde+4-cie),(8,va-fde-8),(17,lsda-fde-17)]
 compare("FDE",ff,target_frame,fields)
@@ -249,17 +249,17 @@ def check_lsda(d):
 actual = exc.data()[lsda-exc["sh_addr"]:lsda-exc["sh_addr"]+ls.data_size]
 rows = check_lsda(actual)
 assert len(rows) == 34
-print("LSDA start,length,pad,action",rows)
+print("LSDA start,length,pad,action",rows, flush=True)
 for r,_,op in selected:
     if op == "call":
         site = r["r_offset"]-1
         protected = one(row for row in rows if row[0] <= site and site+5 <= sum(row[:2]))
         assert protected == (607,1532,8140,0)
-        print("call",hex(va+site),"protected by",protected)
+        print("call",hex(va+site),"protected by",protected, flush=True)
 for start in (8140,8143,8148):
     i = ins[start]
     assert body[start:start+i.size] == i.bytes
-    print("landing",hex(i.address),i.bytes.hex(),i.mnemonic,i.op_str)
+    print("landing",hex(i.address),i.bytes.hex(),i.mnemonic,i.op_str, flush=True)
 reject("truncated LSDA",lambda: check_lsda(actual[:-1]))
 reject("first nonzero landing pad bit flip",lambda: check_lsda(flip(actual,16)))
-print("PASS")
+print("PASS", flush=True)
