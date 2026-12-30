@@ -57,7 +57,7 @@ def replay(root, out):
     items = root/"research/work-items"
     api = runpy.run_path(str(items/"RE-001-node115-lock-name/rebuild.py"))
     image = (root/"artifacts/node/115/hl-node").read_bytes()
-    prior = json.loads((items/OLD/"compiled.json").read_text())
+    prior = json.loads((items/OLD/"compiled.json").read_text(encoding="utf-8"))
     control = (items/OLD/"bodies.bin").read_bytes()
     check(digest(image) == NODE == prior["target_sha256"], "captured ELF")
     frames = {r["start"]: r for r in fde_extents(image)[1] if r["section"] == ".text"}
