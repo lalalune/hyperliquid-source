@@ -8,6 +8,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -302,8 +322,8 @@ def verify_target(data: bytes, *, check_digest: bool = True) -> dict:
         fde_facts[hex(va)] = {"start": hex(hits[0]["start"]), "end": hex(hits[0]["end"]), "section": hits[0]["section"]}
     relocs = _relocations(data, secs)
     for slot, target in RELOCS_EXPECTED.items():
-        if relocs.get(slot) != target:
-            raise ValueError(f"relocation {slot:#x}: got {relocs.get(slot)!r}, expected {target:#x}")
+        if _get_strict(relocs, slot) != target:
+            raise ValueError(f"relocation {slot:#x}: got {_get_strict(relocs, slot)!r}, expected {target:#x}")
     call_bytes = {}
     for va, slot in INDIRECT_CALLS.items():
         call_bytes[hex(va)] = {"slot": hex(slot), "bytes": _check_call(data, secs, va, slot, True)}
