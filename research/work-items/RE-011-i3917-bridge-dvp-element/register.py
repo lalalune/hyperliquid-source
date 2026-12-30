@@ -11,7 +11,7 @@ LABEL = ("Bridge2 MessagePack dvp element writer: rmp-serde MaybeUnknownLengthCo
 
 
 def load(path):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     data = json.loads(text)
     for kw in (dict(separators=(",", ":")), dict(), dict(indent=2)):
         if json.dumps(data, **kw) + chr(10) == text:
@@ -20,12 +20,12 @@ def load(path):
 
 
 def main():
-    rec = json.loads((HERE / "records.json").read_text())["functions"]["0x41abee0"]
+    rec = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["functions"]["0x41abee0"]
     main_path = ROOT / "research/byte-windows.json"
     reg, kw = load(main_path)
     for name in ("body.bin", "records.json"):
         reg["evidence_sha256"][P + "/" + name] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    main_path.write_text(json.dumps(reg, **kw) + chr(10))
+    main_path.write_text(json.dumps(reg, **kw) + chr(10), encoding="utf-8")
     shard_path = ROOT / "research/byte-windows/fp-bridge.json"
     shard, kw = load(shard_path)
     shard["windows"] = [w for w in shard["windows"] if w["id"] != "node115-i3917-bridge-dvp-element-41abee0"]
@@ -41,7 +41,7 @@ def main():
                         "GOT symbol or panic Location" % len(rec["relocations"])),
         evidence=P + "/records.json",
         relocations=dict(path=P + "/records.json", pointer=["functions", "0x41abee0", "relocations"])))
-    shard_path.write_text(json.dumps(shard, **kw) + chr(10))
+    shard_path.write_text(json.dumps(shard, **kw) + chr(10), encoding="utf-8")
 
 
 if __name__ == "__main__":
