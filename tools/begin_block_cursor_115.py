@@ -185,7 +185,10 @@ def bind(data, fdes):
         'component': 'abci',
         'function': hex(BEGIN_BLOCK_A),
         'loop': [hex(0x54bffb9), hex(0x54c0188)],
-        'fields': FIELDS,
+        # A copy: handing out the module-level FIELDS dict
+        # itself let a caller mutating one result corrupt
+        # the field descriptions every later bind returns.
+        'fields': dict(FIELDS),
         'entry_guard': 'pmn != 0 and box +0x710 != 0, else pmc := (0xf6401a, 0)',
         'cursor': 'pmi Some -> copied 20-byte key, None -> zero key',
         'iterators': {
