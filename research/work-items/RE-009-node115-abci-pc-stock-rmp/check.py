@@ -67,7 +67,7 @@ def write(build):
         r["equals_pc_field_writers_body"] = body == prior[start]
         records.append(r)
     doc = dict(target_sha256=OLD["NODE"], rmp_serde="1.3.0 unmodified", records=records)
-    (HERE / "result.json").write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / "result.json").write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
 
 
 def verify():
