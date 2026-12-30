@@ -12,6 +12,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _endswith_strict(value, suffix, *args):
+    """endswith() that refuses an empty computed suffix.
+
+    value.endswith(suffix) with a computed suffix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".endswith("") is True, so a suffix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the suffix was
+    produced. Reject an empty suffix; a non-empty suffix (including
+    a tuple of non-empty suffixes and the optional start/end slice
+    arguments) delegates unchanged to value.endswith.
+    """
+    suffixes = suffix if isinstance(suffix, tuple) else (suffix,)
+    if not suffixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in suffixes):
+        raise ValueError(
+            "endswith suffix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.endswith(suffix, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -601,7 +623,7 @@ def location_rows(image):
         length, line, column = struct.unpack('<QII', image.read(address + 8, 16))
         need(0 < length <= 1024 and line > 0 and column > 0, 'invalid Location fields')
         path = image.read(reloc['addend'], length)
-        need(path.endswith(suffix.encode('ascii')), 'Location path suffix mismatch')
+        need(_endswith_strict(path, suffix.encode('ascii')), 'Location path suffix mismatch')
         rows.append({'label': label, 'reference_va': hex(ref), 'location_va': hex(address),
                      'location_file_offset': hex(image.offset(address, 24)),
                      'relocation_file_offset': hex(reloc['file_offset']),
