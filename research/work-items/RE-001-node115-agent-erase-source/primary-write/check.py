@@ -41,7 +41,7 @@ def add(i, r):
     e = r['expected']
     results.append((i,[e['code'] or 0x1a2,e['limit'],e['primary'],e['extras'],e['pending'],e['owners']]))
 
-for i,line in enumerate((base/'writes.jsonl').read_text().splitlines()):
+for i,line in enumerate((base/'writes.jsonl').read_text(encoding="utf-8").splitlines()):
     add(i,json.loads(line))
 data = ''.join(cases).encode()
 out = subprocess.check_output(['work/shared-primary'],input=data)
