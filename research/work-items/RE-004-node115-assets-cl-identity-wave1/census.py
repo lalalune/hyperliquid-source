@@ -252,7 +252,7 @@ def templates(deps):
 def generate(deps):
     data, text, fde_end = load_target()
     occ = occupied_intervals()
-    work = json.loads((ROOT / WORKLIST).read_text())
+    work = json.loads((ROOT / WORKLIST).read_text(encoding="utf-8"))
     if work['target_sha256'] != TARGET_SHA256:
         raise SystemExit('work list digest mismatch')
     cands = {}
@@ -329,7 +329,7 @@ def generate(deps):
         'records': records,
     }
     (HERE / 'bodies.bin').write_bytes(bytes(bodies))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(f'GENERATED {len(windows)} windows / {total} B ({raw} raw-equal), {len(index)} unique bodies')
 
 
@@ -346,7 +346,7 @@ def rebuild():
 
 def verify(do_rebuild=False, doc=None, bodies=None, quiet=False):
     data, text, fde_end = load_target()
-    doc = doc or json.loads((HERE / 'windows.json').read_text())
+    doc = doc or json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     occ = occupied_intervals(doc['windows'])
     bodies = bodies if bodies is not None else (HERE / 'bodies.bin').read_bytes()
     sm = doc['summary']
