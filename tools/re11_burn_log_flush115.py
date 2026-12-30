@@ -254,6 +254,13 @@ def growvec_addr(k):
 def memcmp_ret(a, b):
     if type(a) not in (bytes, bytearray) or type(b) not in (bytes, bytearray):
         raise ValueError('memcmp_ret requires exact bytes/bytearray a/b')
+    # zip() stops at the shorter operand, so a proper
+    # prefix compared equal (return 0) to the longer
+    # buffer. The stub's caller always passes equal-length
+    # address bytes; refuse a length mismatch instead of
+    # inventing an ordering the native memcmp never made.
+    if len(a) != len(b):
+        raise ValueError('memcmp_ret requires equal-length operands')
     for x, y in zip(a, b):
         if x != y:
             return (x - y) & 0xffffffff
