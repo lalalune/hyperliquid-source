@@ -23,8 +23,8 @@ elf = ELFFile(io.BytesIO(data))
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 print("RE-001 #115", SHA, platform.machine(), platform.python_version(),
-      "capstone", cs.__version__, "pyelftools", elftools.__version__)
-print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+      "capstone", cs.__version__, "pyelftools", elftools.__version__, flush=True)
+print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
 
 
 def read(section, va, size):
@@ -44,12 +44,12 @@ def frame(fde, va, size):
     body = read(".text", va, size)
     ins = list(md.disasm(body, va))
     assert sum(i.size for i in ins) == size
-    print(f"FDE {fde:#x} [{va:#x},{va+size:#x}) {len(ins)} instructions")
+    print(f"FDE {fde:#x} [{va:#x},{va+size:#x}) {len(ins)} instructions", flush=True)
     return body, ins
 
 
 def show(i):
-    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 
 
 def schedule(ins):
@@ -145,8 +145,8 @@ for k in range(count):
     if flag == 255:
         changed += actual[dst:dst+32] != snapshot
         if dst == 48 and raw[48:80] == list(range(32)):
-            print("in-place", actual[48:80].hex(), "snapshot", snapshot.hex())
+            print("in-place", actual[48:80].hex(), "snapshot", snapshot.hex(), flush=True)
     rejected += actual != model(bytearray(raw), dst, flag, mutated)
 assert changed and rejected
 print("full-buffer matches", count, "snapshot differences (null flag)", changed,
-      "mutant mismatches", rejected)
+      "mutant mismatches", rejected, flush=True)
