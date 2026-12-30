@@ -146,12 +146,12 @@ def main():
         if args.write:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, 'replay')
-    print('node115', trees.SHA, 'two links', doc['text_sha256'])
-    print('caller', hex(site), '999 bytes vs 1017; two-unit control 1023, offset helper 83 vs 119')
+    print('node115', trees.SHA, 'two links', doc['text_sha256'], flush=True)
+    print('caller', hex(site), '999 bytes vs 1017; two-unit control 1023, offset helper 83 vs 119', flush=True)
     for row in doc['records'] + doc['dependencies']:
         q = row['comparison']
         print(hex(row['start']), hex(row['linked']), q['bytes'], q['raw_equal_bytes'], q['non_relocation_bytes'],
-              len(row['relocations']), row['rejected'])
+              len(row['relocations']), row['rejected'], flush=True)
 
 
 if __name__ == '__main__':
