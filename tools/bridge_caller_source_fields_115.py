@@ -11,6 +11,28 @@ import sys
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_OP_MEM, __version__ as CAPSTONE_VERSION
 from capstone.x86_const import X86_REG_RSP
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -241,7 +263,7 @@ def write_packet(result: dict, out: Path) -> None:
             f.write(f"{variant}\t{src}\t{dst}\t{size}\t{load_va:#x}\t{load_bytes}\t{store_va:#x}\t{store_bytes}\n")
     files = ["evidence.json", "functions.tsv", "instructions.tsv", "source-spans.tsv"]
     lines = [f"{hashlib.sha256((out / name).read_bytes()).hexdigest()}  {name}" for name in files]
-    (out / "MANIFEST.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "MANIFEST.sha256").write_text(_join_lines_strict(lines) + "\n", encoding="utf-8")
 
 
 def main() -> int:
