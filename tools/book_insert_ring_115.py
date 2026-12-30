@@ -1599,6 +1599,13 @@ class Case:
             setattr(self, name, kw.get(name, 0))
 
     def patched(self, **kw):
+        # Only documented slots can be patched: a foreign key
+        # crashed raw with AttributeError from the slots
+        # setattr instead of refusing like other malformed
+        # state here.
+        for name in kw:
+            if type(name) is not str or name not in Case.__slots__:
+                raise ValueError("unknown Case field %r" % (name,))
         _require_fields(self, *Case.__slots__)
         out = Case(**{name: getattr(self, name) for name in Case.__slots__})
         for name, value in kw.items():
