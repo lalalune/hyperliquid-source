@@ -373,6 +373,46 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x9F == 0x93 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0xF8 == 0x20 and window[pos + 2] & 7 and window[pos + 3] == 0x1E and window[pos + 4] >> 6 == 3:
+        # AVX512F vpcmpuq imm8
+        # (66 0F3A 1E W1), pp01,
+        # m-mmmm=03, masked
+        # register-source form,
+        # k dest k0-k7, writemask
+        # aaa=k1-k7, no {z} (z=0),
+        # EVEX.256 (L'L=01), b=0,
+        # first source ymm16-31
+        # via V'=0 (above-15
+        # slice), imm8 predicate.
+        # P0 R=R'=1 (k dest reg
+        # not extended), reserved
+        # bits 0, inverted X/B
+        # extend second src rm
+        # ymm0-31; P1 W=1, vvvv
+        # inverted first src low
+        # bits, U=1, pp=01; P2
+        # z=0, L'L=01, b=0, V'=0,
+        # aaa=k1-k7. Second src
+        # register only (mod==3),
+        # imm8 follows ModRM.
+        # Unmasked, z, src1 0-15
+        # (V'=1), EVEX.128/512,
+        # memory src, b=1, W/U/pp/
+        # mm/reserved mismatch,
+        # other opcode, legacy/
+        # REX before EVEX fall
+        # through. cc packs src1
+        # | aaa << 5 | imm8 << 8;
+        # width 32.
+        src1 = ((~window[pos + 1] >> 3) & 15) | 16
+        aaa = window[pos + 2] & 7
+        mod_rm = window[pos + 4]
+        reg, rm = (mod_rm >> 3) & 7, mod_rm & 7
+        src2 = rm | (0 if window[pos] & 0x20 else 8) | (0 if window[pos] & 0x40 else 16)
+        imm8 = window[pos + 5]
+        pos += 6
+        cc = src1 | aaa << 5 | imm8 << 8
+        return finish("vpcmpuq", ("k", reg), ("x", src2), 32, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -795,7 +835,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1458,6 +1499,49 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpcmpuq":
+            # AVX512F unsigned
+            # qword compare to k,
+            # masked register-src
+            # form, first source
+            # ymm16-31 (row.cc packs
+            # src1 | aaa << 5 |
+            # imm8 << 8, width 32,
+            # b=0, EVEX.256, z=0,
+            # V'=0). Predicate is
+            # imm8 & 7: 0 eq, 1 lt,
+            # 2 le, 3 false, 4 neq,
+            # 5 nlt, 6 nle, 7 true,
+            # unsigned qword lanes
+            # of src1 (row.cc) vs
+            # src2 (row.b). Writemask
+            # aaa gates result bits:
+            # clear mask bit gives
+            # dest bit 0, bits above
+            # lane 3 zero. Mask and
+            # sources read before
+            # dest k write (dest may
+            # alias writemask).
+            # Vector file widened
+            # to 32.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src1 = self.xmm[row.cc & 31]
+            src2 = self.xmm[row.b[1]]
+            mask = self.k[row.cc >> 5 & 7]
+            pred = row.cc >> 8 & 7
+            result = 0
+            for i in range(4):
+                if mask >> i & 1:
+                    a = (src1 >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                    b = (src2 >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                    hit = (a == b, a < b, a <= b, False, a != b,
+                           a >= b, a > b, True)[pred]
+                    if hit:
+                        result |= 1 << i
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
