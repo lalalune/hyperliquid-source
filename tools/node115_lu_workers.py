@@ -318,19 +318,19 @@ def main():
     failures, manifest_msg = run_checks(data)
     if failures:
         for f in failures:
-            print("FAIL: %s" % f)
+            print("FAIL: %s" % f, flush=True)
         return 1
     total_bytes = sum(e - s for _, s, e, _ in EXCERPTS)
     total_strict = sum(s for *_, s in EXCERPTS)
     print("verifier: all checks passed (%d excerpts, %d key-byte sites, "
           "census %d E8 sites, MANIFEST %s)"
           % (len(EXCERPTS), len(KEY_BYTES),
-             sum(len(v[0]) for v in EXPECTED_CENSUS.values()), manifest_msg))
+             sum(len(v[0]) for v in EXPECTED_CENSUS.values()), manifest_msg), flush=True)
     print("verifier: exhibit totals %d bytes, %d strict mnemonics"
-          % (total_bytes, total_strict))
+          % (total_bytes, total_strict), flush=True)
     if not have_gnu_objdump():
         print("verifier: disassembly text not regenerated (no GNU objdump); "
-              "exhibit bytes checked against the image")
+              "exhibit bytes checked against the image", flush=True)
     return 0
 
 
