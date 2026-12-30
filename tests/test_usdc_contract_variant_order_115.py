@@ -28,6 +28,8 @@ class Order(unittest.TestCase):
         lines = (P / 'MANIFEST.sha256').read_text().splitlines()
         self.assertEqual({x.split('  ', 1)[1] for x in lines},
                          {p.name for p in P.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3912-usdc-contract-variant-order/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'check.py', 'offline.log', 'rebuilt.json'])
         for line in lines:
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((P / rel).read_bytes()).hexdigest(), digest, rel)
