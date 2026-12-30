@@ -340,4 +340,4 @@ if __name__ == '__main__':
     args = ap.parse_args()
     r = generate(args.binary, args.output)
     print(json.dumps({'functions': len(r['owners']),
-                      'bytes': sum(x['bytes'] for x in r['owners']), 'executed': False}))
+                      'bytes': sum(x['bytes'] for x in r['owners']), 'executed': False}), flush=True)
