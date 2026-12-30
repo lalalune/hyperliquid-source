@@ -54,6 +54,13 @@ def chunked_array_teardown(holder):
         raise ValueError("slots must be an exact list")
     ops = []
     for _slot in slots:
+        # Each slot holds a chunk pointer: an exact-string
+        # token or an exact-integer qword spelling. A
+        # bool/float/list/None slot is not a pointer at
+        # all, yet it was recorded as a sized delete of a
+        # 0x200 chunk nobody supplied.
+        if type(_slot) is not str and type(_slot) is not int:
+            raise ValueError("chunk slot is not a pointer value")
         ops.append(("free_chunk", CHUNK_SIZE))
     # The tail reads +0x08 only after traversing the slot range,
     # so its presence is required only here.
