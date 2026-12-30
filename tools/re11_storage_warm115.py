@@ -25,6 +25,27 @@ import json
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1236,21 +1257,21 @@ class World:
         if mp.items == 0:
             return False
         h = hash_addr(addr, mp.seed, self.g[0], self.mut)
-        i = mp.find(h, addr, lambda e, k: e.addr == k)
+        i = _search_strict(mp, 'find', h, addr, lambda e, k: e.addr == k)
         if i is None:
             return False
         s = mp.slots[i].inner
         if s.items == 0 and "probe_empty_set" not in self.mut:
             return False
         hk = hash_u256(key, s.seed, self.g, self.mut)
-        return s.find(hk, key, lambda a, b: a == b) is not None
+        return _search_strict(s, 'find', hk, key, lambda a, b: a == b) is not None
 
     def sload(self, addr, key, skip, created):
         """0x4e33680: (dl, slot index or None).  dl 0 = warm, 1 = cold (journal tag 9), 2 = cold load skipped."""
         mut = self.mut
         st = self.storage[addr]
         h = hash_slot_key(key, st.seed, self.g[0], mut)
-        i = st.find(h, key, lambda p, k: p[:32] == k)
+        i = _search_strict(st, 'find', h, key, lambda p, k: p[:32] == k)
         txid = self.txid
         pad = bytes([STACK_FILL]) * 3
         if i is not None:
