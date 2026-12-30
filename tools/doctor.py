@@ -230,7 +230,18 @@ def _ghidra_version(ghidra):
     except OSError:
         return None
     version = None
+    # java.util.Properties joins a logical line ending in an odd
+    # number of backslashes with the next physical line (its
+    # leading whitespace stripped): reading physical lines alone
+    # reported a continued version truncated, backslash included,
+    # as the version the installation claims.
+    logical = []
     for line in text.splitlines():
+        if logical and (len(logical[-1]) - len(logical[-1].rstrip('\\'))) % 2 == 1:
+            logical[-1] = logical[-1][:-1] + line.lstrip(' \t\f')
+        else:
+            logical.append(line)
+    for line in logical:
         match = re.match(r'\s*application\.version\s*[=:]\s*(.*?)\s*$', line)
         if match:
             version = match.group(1) or None
