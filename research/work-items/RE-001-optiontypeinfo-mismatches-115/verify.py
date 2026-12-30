@@ -115,6 +115,7 @@ def main():
     check(sha256(BIN) == ARTIFACT_SHA256, "binary sha256 matches packet")
 
     print("== 2. manifest ==")
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'builddboptions-60c2e20.objdump.txt', 'census-21b.tsv', 'census.py', 'census_21b.py', 'dboptions-ctor-60b2db0.objdump.txt', 'entries.tsv', 'export_excerpts.py', 'field-21b-owner-5a897e0.objdump.txt', 'frames.txt', 'gen_records.py', 'immutabledboptions-ctor-60a3b60.objdump.txt', 'pair-ctor-5d400f0.objdump.txt', 'record-dtor-5d3f950.objdump.txt', 'records.json', 'relocations.txt', 'static-initializer-60aa2b0.objdump.txt', 'string-ctor-609fb90.objdump.txt', 'verify.py']
     manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
     listed = {}
     for line in manifest:
