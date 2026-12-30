@@ -177,7 +177,7 @@ def main():
              (s.split("\t") for s in ledger.read_text().splitlines()[1:]) if not owner}
     require(all(empty[a] == spans[a] == a+SIZE for a in CASES), "S3")
     data, records, links = b"", [], {}
-    print("node115",trees.SHA)
+    print("node115",trees.SHA, flush=True)
     for kind,stride in [("narrow",20),("wide",96)]:
         folder = Path((args.build/kind/"root").read_text().strip())
         b, rows, h = run(node,spans,folder/"first",stride)
@@ -188,7 +188,7 @@ def main():
         require(fn["st_size"] == 1171, "control length")
         links[kind] = dict(text_sha256=h, control_length=1171,
                            control_hash=digest(control.read(fn["st_value"],1171)))
-        print(kind,"two links",h,"control",fn["st_size"])
+        print(kind,"two links",h,"control",fn["st_size"], flush=True)
         for r in rows:
             r["source_offset"] = len(data)
             records.append(r)
@@ -203,9 +203,9 @@ def main():
         q = r["comparison"]
         print(hex(x),q["raw_equal_bytes"],"raw",q["equal_non_relocation_bytes"],"outside",
               len(r["relocations"]),"fields",r["rejected"],"mutations rejected",
-              negative["equal_non_relocation_bytes"],"outside with wrong stride")
+              negative["equal_non_relocation_bytes"],"outside with wrong stride", flush=True)
         for f in r["relocations"]:
-            print(hex(f["offset"]),f["type"],hex(f["target"]),hex(f["linked"]))
+            print(hex(f["offset"]),f["type"],hex(f["target"]),hex(f["linked"]), flush=True)
     doc = dict(target_sha256=trees.SHA,links=links,records=records)
     for name,blob in [("bodies.bin",data),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
         if args.write:
