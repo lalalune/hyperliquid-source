@@ -181,9 +181,9 @@ def verify(im,directory):
                    comparison=metrics,bindings=links,relocations=fields,source_offset=len(rebuilt))
         (other if a in (0x5616320,0x1457040) else rows).append(row)
         rebuilt.extend(raw)
-        print(f'{a:#x} {method} {metrics["raw_equal_bytes"]}/{len(raw)} raw.')
+        print(f'{a:#x} {method} {metrics["raw_equal_bytes"]}/{len(raw)} raw.', flush=True)
     require(probe and len(rows) == 6,'comparison coverage')
-    print(f'{len(edges)} decoded calls. Serializer probe {len(probe["source_hex"])//2}/{probe["target_size"]} bytes.')
+    print(f'{len(edges)} decoded calls. Serializer probe {len(probe["source_hex"])//2}/{probe["target_size"]} bytes.', flush=True)
     controls(im,rows+other,rebuilt)
     return dict(target_sha256=SHA256,records=rows,rechecked=other,serializer_probe=probe,
                 context=sites,calls=edges),rebuilt
@@ -233,7 +233,7 @@ def controls(im, records, source):
                 raise ValueError('accepted redirect')
             target[pos] ^= 1
             count += 1
-    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects.')
+    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects.', flush=True)
 
 
 if __name__ == '__main__':
