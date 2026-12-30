@@ -24,10 +24,10 @@ if __name__ == "__main__":
         (scratch/shard).parent.mkdir(parents=True)
         existing = json.loads((ROOT/shard).read_bytes())
         (scratch/index.relative_to(ROOT)).write_text(json.dumps(
-            dict(schema_version=1, windows=delta, shards=[])))
+            dict(schema_version=1, windows=delta, shards=[])), encoding="utf-8")
         assert shard_registry(scratch)["shards"] == [shard]
         # Existing rows can have other component allocations. Leave them in place.
         existing["windows"].extend(json.loads((scratch/shard).read_bytes())["windows"])
-        (ROOT/shard).write_text(json.dumps(existing, indent=2, ensure_ascii=False) + "\n")
+        (ROOT/shard).write_text(json.dumps(existing, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     doc["windows"] = [w for w in doc["windows"] if not w["id"].startswith(WINDOW_PREFIX)]
-    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n")
+    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
