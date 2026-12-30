@@ -10,7 +10,7 @@ here = Path(__file__).resolve().parent
 prior = here.parent / 'active-round-pair'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     pair = runpy.run_path(str(prior / 'check.py'))
-assert log.getvalue() == (prior / 'offline.log').read_text()
+assert log.getvalue() == (prior / 'offline.log').read_text(encoding="utf-8")
 build, body, node, out = (pair[k] for k in ('build', 'body', 'node', 'out'))
 sha = pair['r']['sha']
 start = 0x3cdad90
@@ -29,7 +29,7 @@ for addr, code in [(0x3cdadbf,'48f7d90f90c14883f8200f92c220ca80fa01'),
     assert node.read(addr,len(code)//2).hex()==code, node.read(addr,len(code)//2).hex()
 
 s = pair['types']
-fragment = (here/'insert.rs').read_text()
+fragment = (here/'insert.rs').read_text(encoding="utf-8")
 def variant(text):
     return s[:s.index('    #[inline(never)]')] + text + s[s.index('    #[inline(never)]', s.index('pub fn insert')):]
 
