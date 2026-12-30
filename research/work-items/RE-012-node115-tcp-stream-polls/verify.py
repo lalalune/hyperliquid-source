@@ -15,6 +15,15 @@ from byte_progress import compare, summarize
 from elf_index import sections
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -446,7 +455,7 @@ def expected_build():
     # A different codegen partition changed three already-unmatched bodies.
     # Construct the second complete expectation from those exact bytes, keeping
     # all comparison metrics, bindings and the original build intact.
-    records = json.loads((HERE / 'records.json').read_text())
+    records = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_217_2304)
     changes = json.loads((HERE / 'registry-build.json').read_text())
     require(changes['target'] == SHA256, 'registry target')
     replacements = changes['changes']
