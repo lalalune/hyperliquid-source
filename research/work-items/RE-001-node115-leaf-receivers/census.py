@@ -108,7 +108,7 @@ def analyze(blob,index):
     registry=load_registry(index)
     digest=sha(json.dumps(registry,sort_keys=True,separators=(',',':')).encode())
     assert digest=='7673dc95fd7dcfd2b3056d8221574ed344d47973c64e245ba23364281db12c49'
-    print("node 115",SHA,"registry",digest)
+    print("node 115",SHA,"registry",digest, flush=True)
     rows={r['start']:r for r in registry['windows'] if r['target']=='node115'}
     def inside(name,p,n):
         sec=image.secs[name]
@@ -242,13 +242,13 @@ def analyze(blob,index):
     holds={hex(a):list(map(hex,sorted(slots[a]))) for a in sorted(forward-uses.keys()-rows.keys())}
     assert not holds
     assert len(records)==78 and len(desc)==245 and len(forward)==64
-    print("constructor jumps",len(forward),"prior",len(forward&rows.keys()),"held",holds)
-    print("descriptors",len(desc),"new",len(records),"slots",sum(len(r['incoming']) for r in records))
-    print("fields",sorted(Counter(r['field'] for r in records).items()))
+    print("constructor jumps",len(forward),"prior",len(forward&rows.keys()),"held",holds, flush=True)
+    print("descriptors",len(desc),"new",len(records),"slots",sum(len(r['incoming']) for r in records), flush=True)
+    print("fields",sorted(Counter(r['field'] for r in records).items()), flush=True)
     print("bytes raw fixed",*[sum(r['comparison'][k] for r in records)
-              for k in ("bytes","raw_equal_bytes","non_relocation_bytes")])
+              for k in ("bytes","raw_equal_bytes","non_relocation_bytes")], flush=True)
     for r in records:
-        print(hex(r['start']),hex(r['end']),r['role'],r.get('got','-'),r.get('destination','-'),len(r['descriptors']))
+        print(hex(r['start']),hex(r['end']),r['role'],r.get('got','-'),r.get('destination','-'),len(r['descriptors']), flush=True)
     return bytes(bodies),dict(target_sha256=SHA,registry=digest,object_sha256=sha(blob),models=tables,
         descriptors=desc,callers=callers,records=records,held=holds,constructor_got=ignored)
 
