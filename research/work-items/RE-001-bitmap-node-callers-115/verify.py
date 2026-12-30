@@ -37,7 +37,7 @@ FAIL = []
 
 def check(name, ok, detail=""):
     (PASS if ok else FAIL).append(name)
-    print(("PASS " if ok else "FAIL ") + name + ((" -- " + detail) if detail else ""))
+    print(("PASS " if ok else "FAIL ") + name + ((" -- " + detail) if detail else ""), flush=True)
 
 
 def run(args, **kw):
@@ -72,7 +72,7 @@ def main():
         path = os.path.join(HERE, name)
         if not os.path.exists(path) or hashlib.sha256(open(path, "rb").read()).hexdigest() != h:
             manifest_ok = False
-            print("  manifest mismatch:", name)
+            print("  manifest mismatch:", name, flush=True)
     packet_files = sorted(
         f for f in os.listdir(HERE)
         if os.path.isfile(os.path.join(HERE, f)) and f != "MANIFEST.sha256"
@@ -101,9 +101,9 @@ def main():
                 new_spelling = b"\trep stos %rax,(%rdi)"
                 if a.replace(old_spelling, new_spelling) != b.replace(old_spelling, new_spelling):
                     same = False
-                    print("  excerpt differs:", name)
+                    print("  excerpt differs:", name, flush=True)
                 else:
-                    print("  redundant ES display spelling differs:", name)
+                    print("  redundant ES display spelling differs:", name, flush=True)
                 # Retain the committed raw evidence even after a format-only match.
                 shutil.copy2(os.path.join(tmp, name), os.path.join(HERE, name))
         check("excerpts-regenerate", same and r.returncode == 0,
@@ -147,7 +147,7 @@ def main():
                    "--stop-address=%#x" % end, BIN]).stdout
         if line not in out:
             spot_ok = False
-            print("  spot-check mismatch at %#x: %s" % (va, line.strip()))
+            print("  spot-check mismatch at %#x: %s" % (va, line.strip()), flush=True)
     check("spot-check-3-random-instructions", spot_ok,
           "seed 115: %s" % ", ".join(hex(v) for v, _, _ in picks))
 
@@ -177,7 +177,7 @@ def main():
             va = int(vt["vtable_base"], 16) + int(slot["offset"], 16)
             if relmap.get(va) != int(slot["target"], 16):
                 rel_ok = False
-                print("  RELATIVE mismatch at %#x" % va)
+                print("  RELATIVE mismatch at %#x" % va, flush=True)
     check("vtable-relocations", rel_ok, "65 vtable slots")
 
     # 9. Typeinfo names and literals match the raw binary.
@@ -211,11 +211,11 @@ def main():
              "tests/test_bitmap_node_callers_115.py"])
     check("model-tests", r.returncode == 0, r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr.strip().splitlines()[-1])
 
-    print()
+    print(flush=True)
     if FAIL:
-        print("FAILED: %s" % ", ".join(FAIL))
+        print("FAILED: %s" % ", ".join(FAIL), flush=True)
         return 1
-    print("ALL CHECKS PASSED (%d checks)" % len(PASS))
+    print("ALL CHECKS PASSED (%d checks)" % len(PASS), flush=True)
     return 0
 
 
