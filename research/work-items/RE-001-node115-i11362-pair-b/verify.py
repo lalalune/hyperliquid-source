@@ -21,7 +21,7 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 with open("artifacts/node/115/hl-node", "rb") as f:
     elf = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
 assert hashlib.sha256(elf).hexdigest() == SHA
-print("RE-001-node115-i11362-pair-b", SHA)
+print("RE-001-node115-i11362-pair-b", SHA, flush=True)
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 prior = Path("research/work-items/RE-001-node115-function-owners")
 vote, wrapper = "VoteEthDepositAction", "L1ValidatorVoteBridgeDepositAction"
@@ -91,14 +91,14 @@ for s in sorted(starts):
     if w:
         assert w["end"] == end and w["target_body_sha256"] == digest
     print("FDE", hex(s), hex(end), hex(p), elf[p:p+16].hex(), digest,
-          w.get("id", "-"), w.get("component", "-"), w.get("dependency", "-"))
+          w.get("id", "-"), w.get("component", "-"), w.get("dependency", "-"), flush=True)
 
 def raw_ins(i):
     a, size = i[:2]
     return elf[a-4096:a-4096+size]
 
 def trace(label, block):
-    print(label, hex(block[0][0]), b"".join(map(raw_ins, block)).hex())
+    print(label, hex(block[0][0]), b"".join(map(raw_ins, block)).hex(), flush=True)
 
 def ref(i):
     assert i[2] == "lea" and "rip" in i[3]
@@ -122,7 +122,7 @@ def string(p):
     length, = struct.unpack_from("<Q", elf, p-8192+8)
     assert 0x430400 <= a < a+length <= 0xb9ea40
     data = elf[a:a+length]
-    print("slice", hex(p), hex(off), elf[off:off+24].hex(), length, data.hex())
+    print("slice", hex(p), hex(off), elf[off:off+24].hex(), length, data.hex(), flush=True)
     return data.decode("ascii")
 
 def slot(s, table, delta):
@@ -134,7 +134,7 @@ offsets = {s: {i[0]: n for n, i in enumerate(code[s])} for s in roots | {writer}
 def entry(s, t, tag):
     p = t + 4*tag
     b = slot(s, t, i32(p))
-    print("slot", hex(s), hex(t), tag, hex(p), elf[p:p+4].hex(), hex(b[0][0]))
+    print("slot", hex(s), hex(t), tag, hex(p), elf[p:p+4].hex(), hex(b[0][0]), flush=True)
     return b
 
 def check_arm(b, tag):
@@ -167,7 +167,7 @@ for s in sorted(roots):
         assert any(i[2] == "cmp" and i[3].endswith("], 6") for i in b[7:stop])
         assert b[stop-1][2] == "mov" and b[stop-1][3].endswith(f", {tag+134:#x}")
         trace("arm", b[:stop+1])
-        print(name, hex(ref(b[0])), hex(tab), hex(b[6][0]), hex(dest), hex(b[stop-1][0]), b[stop-1][3])
+        print(name, hex(ref(b[0])), hex(tab), hex(b[6][0]), hex(dest), hex(b[stop-1][0]), b[stop-1][3], flush=True)
         if s == 0x2bd6140:
             assert b[stop][2:] == ("jmp", "0x2bd8373") and b[stop-1][3].startswith("eax,")
         pair.append(dest)
@@ -191,7 +191,7 @@ for tag, strings in [(45, ["Action", "VoteEthDeposit", "type", vote]),
         a = ref(b[1+3*k])
         assert elf[a:a+len(name)] == name.encode()
         assert b[3+3*k][2] == "mov" and int(b[3+3*k][3].split(", ")[1], 0) == len(name)
-        print("literal", hex(a), name)
+        print("literal", hex(a), name, flush=True)
 
 def vtable(p, fn):
     assert elf[p-8192:p-8192+24] == struct.pack("<QQQ", 0, 0, 1)
@@ -210,7 +210,7 @@ def edges(s, dest):
     hits = calls(s, dest)
     assert len(hits) == 2
     for i in hits:
-        print("edge", hex(s), hex(i[0]), raw_ins(i).hex(), hex(dest))
+        print("edge", hex(s), hex(i[0]), raw_ins(i).hex(), hex(dest), flush=True)
 
 for d, (parent, visitor, expect) in groups.items():
     edges(parent, d)
@@ -220,7 +220,7 @@ for d, (parent, visitor, expect) in groups.items():
     for x in refs(d, tab):
         trace("decoder-fields", [x])
     i = only(refs(visitor, tab))
-    print("visitor-fields", hex(visitor), hex(i[0]), hex(tab))
+    print("visitor-fields", hex(visitor), hex(i[0]), hex(tab), flush=True)
     byte_keys(code[visitor])
     trace("visit_bytes", code[visitor])
     # The derive diagnostic and the Expected trait object are separate anchors.
@@ -233,12 +233,12 @@ for d, (parent, visitor, expect) in groups.items():
     off = rel[p+24][1]
     i = only(refs(d, p))
     k = code[d].index(i)
-    print("vtable", hex(d), hex(p), elf[p-8192:p-8192+24].hex(), hex(off), elf[off:off+24].hex(), hex(expect))
+    print("vtable", hex(d), hex(p), elf[p-8192:p-8192+24].hex(), hex(off), elf[off:off+24].hex(), hex(expect), flush=True)
     trace("pass-vtable", code[d][k:k+4])
     v = code[expect]
     assert len(v) == 6 and v[4][2:] == ("mov", "edx, 0x1b") and v[5][2:] == ("jmp", "rax")
     assert elf[ref(v[3]):ref(v[3])+27] == b"struct VoteEthDepositAction"
-    print("visitor-literal", hex(ref(v[3])), elf[ref(v[3]):ref(v[3])+27].hex())
+    print("visitor-literal", hex(ref(v[3])), elf[ref(v[3]):ref(v[3])+27].hex(), flush=True)
     trace("expecting", v)
 
 # Exhaustive direct rel32 candidates into the 13 proposed bodies. Reconcile every
@@ -252,15 +252,15 @@ for hit in re.compile(b"[\xe8\xe9]").finditer(elf, 0x1418300, 0x63efa00-4):
     if target in focus:
         found.add((a, target))
 assert found == wanted and len(found) == 33, (found-wanted, wanted-found)
-print("rel32 reconciled", len(found))
-print("PASS", len(starts), "FDEs", len(win), "registry hashes", 2*len(roots), "decoder arms", len(arms), "serializer arms")
+print("rel32 reconciled", len(found), flush=True)
+print("PASS", len(starts), "FDEs", len(win), "registry hashes", 2*len(roots), "decoder arms", len(arms), "serializer arms", flush=True)
 
 def reject(name, check, reason):
     try:
         check()
     except AssertionError as err:
         assert str(err) == reason
-        print("rejected", name, reason)
+        print("rejected", name, reason, flush=True)
     else:
         raise AssertionError("accepted " + name)
 
@@ -277,12 +277,12 @@ bad = bytearray(elf[0x288a660-4096:0x288a770-4096])
 bad[0x18] ^= 1
 reject("key-bit", lambda: byte_keys(list(md.disasm_lite(bad, 0x288a660))), "key bytes")
 
-print("owner\tstart_va\tend_va\tbytes\trole\tprior_rule\tcomponent\tdependency\tproposed_component\twindow_id")
+print("owner\tstart_va\tend_va\tbytes\trole\tprior_rule\tcomponent\tdependency\tproposed_component\twindow_id", flush=True)
 for s in sorted(focus):
     w = win[s]
     role = "decoder" if s in groups else "visit_bytes" if s in fields else "expecting"
     assert (w["component"], w.get("dependency")) == (("foundation", "vendored-crates") if s in groups else ("bridge", None))
     print("owner", hex(s), hex(w["end"]), w["end"]-s, role, old[s][6], w["component"],
-          w.get("dependency", "-"), "action-wire", w["id"], sep="\t")
+          w.get("dependency", "-"), "action-wire", w["id"], sep="\t", flush=True)
 for label, addrs in [("visitors", fields|expected), ("decoders", groups), ("all", focus)]:
-    print("PASS", label, len(addrs), "bytes", sum(win[s]["end"]-s for s in addrs))
+    print("PASS", label, len(addrs), "bytes", sum(win[s]["end"]-s for s in addrs), flush=True)
