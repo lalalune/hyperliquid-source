@@ -60,7 +60,7 @@ def decode(data, pc):
 with node.open("rb") as stream:
     elf = mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ)
 assert sha(elf) == digest
-print(here.name, "node115", digest)
+print(here.name, "node115", digest, flush=True)
 sec = sections(elf)
 
 
@@ -99,7 +99,7 @@ refs = {hex(i.address): i.bytes.hex() for i in decode(read(".text", caller, 1739
         if i.mnemonic == "call" and i.operands[0].type == capstone.CS_OP_IMM
         and i.operands[0].imm == va}
 assert list(refs) == ["0x2a4f6d1", "0x2a4f80c"]
-print("reader", hex(va), hex(end), "FDE", hex(fde), "caller sites", *refs)
+print("reader", hex(va), hex(end), "FDE", hex(fde), "caller sites", *refs, flush=True)
 slots = {0x64df480: 0x6355830, 0x64df498: 0x141e264, 0x64efa28: 0x5cad7b0}
 assert sorted((p, info, s) for p, info, s in iter_unpack("<QQq", read(".rela.dyn"))
               if p in slots) == [(p, 8, s) for p, s in slots.items()]
@@ -161,7 +161,7 @@ for start, index, shard in [
         data = placed(data, start, fold["relocations"])
     assert data == read(".text", start, row["end"]-start)
     helpers[hex(start)] = [row["id"], len(data), sha(data)]
-print("six archived helper bodies verified, including placed fold. PLT JUMP_SLOT _Unwind_Resume")
+print("six archived helper bodies verified, including placed fold. PLT JUMP_SLOT _Unwind_Resume", flush=True)
 
 # Bind by compiler symbol, not by copying the captured operand.
 bindings = {"get": 0x4716a30, "fail": 0x64df498, "malloc": 0x64df480,
@@ -227,16 +227,16 @@ with tempfile.TemporaryDirectory(dir=work) as tmp:
         return (path/name).read_bytes()
 
     assert inspect(build(base, "prior.o"))[0] == before
-    print("replayed prior", len(before), "vs", size, "extent mismatch", sha(before))
+    print("replayed prior", len(before), "vs", size, "extent mismatch", sha(before), flush=True)
     obj = build(source, "first.o")
     assert build(source, "second.o") == obj
     raw, rel, sc, sf, sl = inspect(obj)
-    print("two identical objects", sha(obj))
+    print("two identical objects", sha(obj), flush=True)
     alt, alt_rel, *_ = inspect(build(source, "control.o", "--cfg", "no_miss_hint"))
     run(rust + ["--test", "-o", "fixtures"])
     tests = run(["./fixtures", "--test-threads=1"])
     assert "6 passed; 0 failed" in tests
-    print("\n".join(line for line in tests.splitlines() if line.startswith("test ") and " ... " in line))
+    print("\n".join(line for line in tests.splitlines() if line.startswith("test ") and " ... " in line), flush=True)
 
 assert len(raw) == len(alt) == size
 calls = [i for i in decode(target, va) if i.mnemonic == "call"]
@@ -250,12 +250,12 @@ for ins, r in zip(calls, rel):
         assert op.type == capstone.CS_OP_IMM
         dst = op.imm
     assert hex(dst) == r["dest"]
-    print(hex(ins.address), r["role"], "->", hex(dst))
+    print(hex(ins.address), r["role"], "->", hex(dst), flush=True)
 
 linked = placed(raw, va, rel)
 diff = [i for i in range(size) if raw[i] != target[i]]
 assert diff == [r["offset"] + j for r in rel for j in range(4)] and linked == target
-print("raw", size-len(diff), "/", size, "placed", size, "/", size, "no masks")
+print("raw", size-len(diff), "/", size, "placed", size, "/", size, "no masks", flush=True)
 
 
 def place_frames(c, f):
@@ -271,7 +271,7 @@ def place_frames(c, f):
 
 
 assert place_frames(sc, sf) == (tc, tf) and sl == tl
-print("placed CIE 32/32, placed FDE 64/64, raw LSDA 20/20")
+print("placed CIE 32/32, placed FDE 64/64, raw LSDA 20/20", flush=True)
 alternate = placed(alt, va, alt_rel)
 controls = {"omit_miss_hint_placed_differences": sum(a != b for a, b in zip(alternate, target))}
 assert controls["omit_miss_hint_placed_differences"] > 0
@@ -293,7 +293,7 @@ bad = bytearray(sl)
 bad[12] ^= 1
 assert bad != tl
 controls["rejected_unwind_changes"] = ["CFA offset", "landing pad"]
-print("controls", controls)
+print("controls", controls, flush=True)
 
 record = dict(target_sha256=digest, id=old["id"], component="info-api", start=va, end=end,
               target_body_sha256=sha(target), target=target.hex(), caller_xrefs=refs,
@@ -318,7 +318,7 @@ fde_size, lsda_size = unwind.frame_sizes(frame_info)
 proof = dict(result="equal", record=unwind.frame_digest(frame_info), symbol="reader",
              fde_bytes=fde_size, lsda_bytes=lsda_size, evidence=str(packet/"records.json"))
 assert unwind.validate_unwind_record(proof, va, unwind.uc.load_target())
-print("unwind registry", proof["record"], fde_size, lsda_size)
+print("unwind registry", proof["record"], fde_size, lsda_size, flush=True)
 entry = {k: old[k] for k in ("id", "component", "target", "label", "start", "end",
                               "target_body_sha256", "source_kind", "boundary_basis")}
 entry.update(source=dict(path=str(packet/"placed.bin"), encoding="binary", offset=0,
@@ -331,11 +331,11 @@ for name, data in [("records.json", (json.dumps(record, indent=2)+"\n").encode()
     if sys.argv[1:]:
         (here/name).write_bytes(data)
     assert (here/name).read_bytes() == data, name
-    print(sha(data), name)
+    print(sha(data), name, flush=True)
 
 if str(candidate) in shards:
     for name in ("placed.bin", "records.json"):
         assert registry["evidence_sha256"][str(packet/name)] == sha((here/name).read_bytes())
-    print("active reader registration verified")
+    print("active reader registration verified", flush=True)
 else:
-    print("prior mismatch is registered, verified replacement available")
+    print("prior mismatch is registered, verified replacement available", flush=True)
