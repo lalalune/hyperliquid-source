@@ -195,12 +195,12 @@ for s, parent, arg, offsets, stride, release in rows:
     check(not compare(funcs[other][0], data(s), funcs[other][1])["relocation_qualified"], "swap")
     check(release in ends and 0x1daeb80 in ends, "cleanup boundaries")
     expected = [0x1daeb80, release, free, release, free, 0x63f0a50, panic]
-    print(hex(s), hex(parent), offsets, stride, hex(release))
+    print(hex(s), hex(parent), offsets, stride, hex(release), flush=True)
     register(s, name, f"{stride} byte stride, payload +16", expected,
              dict(parent=parent, calls=calls, stride=stride, payload_offset=16, swap_rejected=True))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
