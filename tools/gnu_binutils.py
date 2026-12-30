@@ -47,7 +47,14 @@ def validated_banner(name, text):
     # attesting a tool whose --version text never said so.
     if _validated_name(name) is None or type(text) is not str:
         return None
-    lines = [candidate for candidate in text.splitlines() if candidate.strip()]
+    # --version output is newline-delimited: splitlines() also
+    # breaks on \x0c/\u2028 and friends, so a banner with garbage
+    # glued on after a form feed read as a clean first line and
+    # attested a tool whose version line never said that alone.
+    # Split on \n only (tolerating a trailing \r).
+    lines = [candidate[:-1] if candidate.endswith("\r") else candidate
+             for candidate in text.split("\n")]
+    lines = [candidate for candidate in lines if candidate.strip()]
     if not lines or re.fullmatch(_banner_pattern(name), lines[0]) is None:
         return None
     return lines[0]
