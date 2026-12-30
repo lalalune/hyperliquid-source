@@ -445,7 +445,7 @@ def main() -> None:
     assert cstr(data, 0x4552C0).startswith(b"ReadOnlyFileSyst")
     assert cstr(data, 0x4510E0).startswith(b"CountedFileSyste")
     assert cstr(data, 0x4565B0).startswith(b"MemoryFileSystem")
-    print("census OK")
+    print("census OK", flush=True)
 
 
 if __name__ == "__main__":
