@@ -2015,7 +2015,7 @@ def call_text(rec):
             parts.append(f"S+{a[1]:#x}")
         elif isinstance(a, tuple) and a[0] in ("copy", "stack"):
             parts.append("stack:" + a[1][:8].hex())
-        elif isinstance(a, int):
+        elif (isinstance(a, int) and not isinstance(a, bool)):
             parts.append(f"{a:#x}")
         else:
             parts.append(str(a))
@@ -2077,7 +2077,7 @@ def generate(out, per_body=PER_BODY, head_cases=HEAD_CASES):
 
     rows = ["index\tname\thow\tpresence\ttarget\toffset\tname_written_when"]
     for i, (name, how, pres, target, off) in enumerate(HEAD_FIELDS):
-        if isinstance(target, int):
+        if (isinstance(target, int) and not isinstance(target, bool)):
             key, whow, test, shape, role = WRITERS[target]
             nm = name or key
             when = "flag==1" if test == "one" else "flag!=0"
