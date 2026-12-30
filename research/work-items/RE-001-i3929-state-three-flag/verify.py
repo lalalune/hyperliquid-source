@@ -145,7 +145,7 @@ for s,parent,off,peer,pending,second,first in rows:
     for pos in (35,99):
         check(dec[pos].disp==0x8dc and dec[pos].operands[1].imm==0,"reset")
     check(dec[72].op_str==dec[83].op_str==hex(first),"landing")
-    print(hex(s),hex(parent),hex(pending),hex(first))
+    print(hex(s),hex(parent),hex(pending),hex(first), flush=True)
     register(s,name,f"flag after {pending:#x}",[pending,second,first,first,0x64df4c0,0x63f0a50],
              dict(caller=parent,offset=off,pending_call=peer))
 name, = [k for k in funcs if "10OtherOwner" in k]
@@ -157,12 +157,12 @@ check(dec[1].disp==0xb82 and dec[12].op_str=="eax, 3","state")
 check(dec[20].op_str=="rdi, 0x5a8" and dec[41].op_str=="rdi, 0x30","layout")
 for pos in (32,53):
     check(dec[pos].disp==0xb81 and dec[pos].operands[1].imm==0,"reset")
-print(hex(s),hex(parent),hex(pending),hex(0x5a5ae00))
+print(hex(s),hex(parent),hex(pending),hex(0x5a5ae00), flush=True)
 register(s,name,"flag before tag",[pending,0x5a5ae00,0x63f0a50],
          dict(caller=parent,offset=5007,pending_calls=[3347,4927],disable_branch_fold=True))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
