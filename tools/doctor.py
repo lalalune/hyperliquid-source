@@ -213,6 +213,39 @@ def probe_gnu(name):
     return result
 
 
+def _properties_escape(text, index):
+    """Decode one backslash escape at ``index``; return (char, consumed).
+
+    java.util.Properties decodes ``\\uXXXX`` in keys and values alike, so
+    ``application.versio\\u006e`` is the ``application.version`` key and
+    ``12\\u002e1`` is the version ``12.1``. A malformed unicode escape
+    (fewer than four hex digits) must not crash the preflight: it falls
+    back to the escaped character itself, like any other escape.
+    """
+    escaped = text[index + 1]
+    if escaped == 'u':
+        digits = text[index + 2:index + 6]
+        if len(digits) == 4 and all(c in '0123456789abcdefABCDEF'
+                                    for c in digits):
+            return chr(int(digits, 16)), 6
+    return {'t': '\t', 'n': '\n', 'r': '\r', 'f': '\f'}.get(
+        escaped, escaped), 2
+
+
+def _properties_unescape(text):
+    """Decode properties escapes in a value the same way as in a key."""
+    out, index = [], 0
+    while index < len(text):
+        if text[index] == '\\' and index + 1 < len(text):
+            decoded, consumed = _properties_escape(text, index)
+            out.append(decoded)
+            index += consumed
+        else:
+            out.append(text[index])
+            index += 1
+    return ''.join(out)
+
+
 def _ghidra_version(ghidra):
     """Read application.version the way a Java properties file spells it.
 
@@ -220,7 +253,8 @@ def _ghidra_version(ghidra):
     repeated key (last one wins, as in java.util.Properties) must not crash
     the preflight or report a stale/empty version. The separator may also
     be bare whitespace (``application.version 12.1``), the key may escape
-    its dot (``application\\.version``), and a trailing backslash joins
+    its dot (``application\\.version``), a ``\\uXXXX`` escape may spell
+    any key or value character, and a trailing backslash joins
     the next line onto the value; those spellings reported no version, or
     a truncated one ending in the continuation backslash. The value itself
     stays opaque: doctor reports what the installation claims, it does not
@@ -258,10 +292,9 @@ def _ghidra_version(ghidra):
         while index < len(line):
             char = line[index]
             if char == '\\' and index + 1 < len(line):
-                key.append({'t': '\t', 'n': '\n', 'r': '\r',
-                            'f': '\f'}.get(line[index + 1],
-                                            line[index + 1]))
-                index += 2
+                decoded, consumed = _properties_escape(line, index)
+                key.append(decoded)
+                index += consumed
             elif char in ' \t\f=:':
                 break
             else:
@@ -272,7 +305,7 @@ def _ghidra_version(ghidra):
         rest = line[index:].lstrip(' \t\f')
         if rest[:1] in ('=', ':'):
             rest = rest[1:].lstrip(' \t\f')
-        version = rest.strip() or None
+        version = _properties_unescape(rest.strip()) or None
     return version
 
 def report():
