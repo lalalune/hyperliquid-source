@@ -48,7 +48,7 @@ def owner(symbol):
 
 
 def scope():
-    rows = (HERE / "scope.tsv").read_text().splitlines()[1:]
+    rows = (HERE / "scope.tsv").read_text(encoding="utf-8").splitlines()[1:]
     return {int(a, 16): int(b, 16) for a, b, _ in (r.split("\t") for r in rows)}
 
 
@@ -222,7 +222,7 @@ def main(argv):
         require(all(r == results[0] for r in results), "builds differ")
         blob, doc = results[0]
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
         print(len(results), "identical builds;", "excluded", doc["excluded"])
     doc = json.loads((HERE / "census.json").read_bytes())
     print("verified", json.dumps(verify(doc, (HERE / "bodies.bin").read_bytes())))
