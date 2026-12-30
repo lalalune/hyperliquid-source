@@ -57,13 +57,13 @@ def fields(elf, sc):
 
 def build(deps):
     lib, = deps.glob("libtikv_jemallocator-*.rlib")
-    source = SOURCE.read_text()
+    source = SOURCE.read_text(encoding="utf-8")
     first = source.index("#[derive")
     last = source.index("/// Stand-in", first)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         out = Path(tmp)
-        (out/"types.rs").write_text(source[first:last] + "pub fn order(keys:&mut [Key]) { keys.sort() }\n")
-        (out/"keys.rs").write_text(source[:first] + "use types::{Key, Market};\n" + source[last:])
+        (out/"types.rs").write_text(source[first:last] + "pub fn order(keys:&mut [Key]) { keys.sort() }\n", encoding="utf-8")
+        (out/"keys.rs").write_text(source[:first] + "use types::{Key, Market};\n" + source[last:], encoding="utf-8")
         rustc = ["rustc", "+1.95.0", *FLAGS]
         subprocess.run([*rustc, *TYPES, "types.rs"], cwd=out, check=True,
                        env=dict(os.environ, RUSTC_BOOTSTRAP="1"))
