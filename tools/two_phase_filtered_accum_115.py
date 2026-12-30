@@ -110,6 +110,24 @@ def new_acc():
             "fa8": 0, "fb0": 0, "fb8": 0, "fc0": 0}
 
 
+_ACC_KEYS = {"f88", "f90", "f98", "fa0",
+             "fa8", "fb0", "fb8", "fc0"}
+
+
+def _exact_acc(acc):
+    # The block is exactly the eight leaf counters, each a
+    # qword: a missing counter crashed raw with KeyError and
+    # an extra one rode along as if the block were
+    # well-formed. Require the exact key set and read every
+    # counter at qword width.
+    if type(acc) is not dict or set(acc) != _ACC_KEYS:
+        raise ValueError(
+            "accumulator must be the exact counter block")
+    for key in _ACC_KEYS:
+        u64(acc[key])
+    return acc
+
+
 def accumulate(acc, elt):
     """The leaf 0x5f6b590, exactly as the native code applies it."""
     # The element and the accumulator block are plain dicts keyed
@@ -124,8 +142,7 @@ def accumulate(acc, elt):
     if type(acc) is not dict:
         raise ValueError("accumulator must be an exact dict")
     _exact_keys(elt, set(LEAF_FIELDS), "element")
-    _exact_keys(acc, {"f88", "f90", "f98", "fa0",
-                      "fa8", "fb0", "fb8", "fc0"}, "accumulator")
+    _exact_acc(acc)
     for field in LEAF_FIELDS:
         if field not in elt:
             raise ValueError("element is missing field %s" % field)
@@ -170,6 +187,13 @@ def scan(groups, predicate, virtual_chain, acc=None):
     # table still returns without touching any of them.
     if type(groups) is not list:
         raise ValueError("groups must be an exact list")
+    # Validate the block before the empty-table return: that
+    # return handed the caller's acc back as the scan result
+    # unchecked, so a missing/extra/bool counter (or a
+    # non-dict) on an empty table certified a block no
+    # accumulate could have produced. The oracles stay
+    # untouched on the empty path.
+    _exact_acc(acc)
     count = len(groups)
     if count <= 0:
         return {"acc": acc, "special": 0, "phase2": "not-run",
@@ -206,17 +230,13 @@ def scan(groups, predicate, virtual_chain, acc=None):
                 break
         if capped:
             break
-    if type(acc) is not dict:
-        raise ValueError("accumulator must be an exact dict")
-    _exact_keys(acc, {"f88", "f90", "f98", "fa0",
-                      "fa8", "fb0", "fb8", "fc0"}, "accumulator")
     # Every counter is a qword, as accumulate() reads them: when
     # nothing accumulated, validating only the f98 gate would
     # return a block whose other counters are bool/int-subclass
     # spellings (or missing entirely) as if it were well-formed.
-    for key in ("f88", "f90", "f98", "fa0",
-                "fa8", "fb0", "fb8", "fc0"):
-        u64(acc[key])
+    # Re-read the whole block here too: an oracle may have
+    # rewritten it during phase 1.
+    _exact_acc(acc)
     if u64(acc["f98"]) != 0:
         return {"acc": acc, "special": special,
                 "phase2": "skipped-f98-nonzero", "log": log}
