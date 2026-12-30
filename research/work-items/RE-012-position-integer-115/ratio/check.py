@@ -74,11 +74,11 @@ def check(d,opt,change=None):
     if not change:
         run(lib+["--crate-name=node115_position_integer",src/"lib.rs"],cwd=d)
         run(lib+[src/"margin.rs"],cwd=d)
-    code = (src/"ratio.rs").read_text()
+    code = (src/"ratio.rs").read_text(encoding="utf-8")
     if change:
         assert code.count(change[0]) == 1
         code = code.replace(*change)
-    (d/"ratio.rs").write_text(code)
+    (d/"ratio.rs").write_text(code, encoding="utf-8")
     run(lib+["ratio.rs","--extern","margin=libmargin.rlib","--extern",
              "node115_position_integer=libnode115_position_integer.rlib"],cwd=d)
     run(args+[packet/"driver.rs","-L",".","--extern","ratio=libratio.rlib"],cwd=d)
