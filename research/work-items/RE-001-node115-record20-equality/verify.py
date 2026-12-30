@@ -34,7 +34,7 @@ def main():
         for name in ('README.md', 'records.json'):
             if (out / name).read_bytes() != (HERE / name).read_bytes():
                 raise ValueError('regenerated evidence differs: ' + name)
-    print('Manifest and regenerated evidence verified.')
+    print('Manifest and regenerated evidence verified.', flush=True)
 
 
 if __name__ == '__main__':
