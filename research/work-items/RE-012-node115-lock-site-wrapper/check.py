@@ -109,8 +109,8 @@ def main():
         c["raw_equal_bytes"], c["relocation_bytes"]))
     print("caller %#x binds the instance at %s" % (report["caller"]["start"], report["caller"]["track_call_offsets"]))
     if args.write:
-        (HERE / "records.json").write_text(json.dumps(report, indent=1) + "\n")
-        (HERE / "rebuilt.hex").write_text(data)
+        (HERE / "records.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+        (HERE / "rebuilt.hex").write_text(data, encoding="utf-8")
 
 
 if __name__ == "__main__":
