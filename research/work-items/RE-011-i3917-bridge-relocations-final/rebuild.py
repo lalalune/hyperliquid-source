@@ -35,7 +35,7 @@ def copies():
     """Rows that reuse the compiled body of another window: does every text operand start like the one of that window, and
     has every callee the same body outside its own operands? The strings have no terminator: without a length in the code only three letters are compared."""
     image, files, count = engine.Image(), engine.Files(), Counter()
-    rows = json.loads((HERE / "previous.json").read_text())["windows"]
+    rows = json.loads((HERE / "previous.json").read_text(encoding="utf-8"))["windows"]
     copied = {r["start"]: engine.lineage(files, r) for r in rows if r["id"].startswith(("node115-dcopy-", "node115-xcopy-"))}
     makers = {}
     for _, doc in engine.shards():
