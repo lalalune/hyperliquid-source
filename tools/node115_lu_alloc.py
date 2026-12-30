@@ -1161,10 +1161,15 @@ def scan_targets(text, text_addr, op, target):
     hits = []
     i = text.find(bytes([op]))
     while i != -1:
-        if i + 5 <= len(text):
-            rel = struct.unpack("<i", text[i + 1:i + 5])[0]
-            if text_addr + i + 5 + rel == target:
-                hits.append(text_addr + i)
+        if i + 5 > len(text):
+            # A candidate opcode in the last four bytes is
+            # truncated input: silently skipping it let a
+            # census over a cut-off .text report a complete
+            # hit list for an image that was never whole.
+            raise ValueError("census image ends inside a rel32")
+        rel = struct.unpack("<i", text[i + 1:i + 5])[0]
+        if text_addr + i + 5 + rel == target:
+            hits.append(text_addr + i)
         i = text.find(bytes([op]), i + 1)
     return hits
 
