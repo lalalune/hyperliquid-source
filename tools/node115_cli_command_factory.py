@@ -206,7 +206,7 @@ def main():
     record = collect(args.artifact.read_bytes(), spec)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'records.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf8', newline=chr(10))
-    print('Node115 declaration record: 14 commands / 24 registrations / 20 validator bindings')
+    print('Node115 declaration record: 14 commands / 24 registrations / 20 validator bindings', flush=True)
 
 if __name__ == '__main__':
     main()
