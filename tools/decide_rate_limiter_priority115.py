@@ -50,6 +50,27 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 
 def _require_fields(*names):
@@ -389,7 +410,7 @@ def live_check():
     for opcode, kind, width in ((0xE8, "call", 5), (0xE9, "jmp", 5)):
         i = 0
         while True:
-            i = text.find(bytes([opcode]), i)
+            i = _search_strict(text, 'find', bytes([opcode]), i)
             if i < 0 or i + 5 > n:
                 break
             disp = struct.unpack_from("<i", text, i + 1)[0]
