@@ -62,7 +62,7 @@ def main():
     if os.path.lexists(project_dir / (name + '.gpr')):
         raise SystemExit('Existing Ghidra project found. Reuse it explicitly; do not reimport or overwrite it.')
     print(render_import_plan(ghidra, project_dir, name, ROOT / relative,
-                             ROOT / 'work' / f'{name}.ghidra.log', windows=os.name == 'nt'))
+                             ROOT / 'work' / f'{name}.ghidra.log', windows=os.name == 'nt'), flush=True)
 
 
 if __name__ == '__main__':
