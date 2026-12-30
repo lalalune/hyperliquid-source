@@ -262,20 +262,20 @@ def main():
     doc, body = build(t, frames, a)
     assert (doc, body) == build(t, frames, b)
     doc['ordering'] = ordering(t)
-    print('node115', c.SHA)
+    print('node115', c.SHA, flush=True)
     for key, addr in [('reader',SET), ('pair',PAIR)]:
         r = doc[key]
         print(hex(addr), r['bytes'], 'raw', r['raw_equal_bytes'], 'outside fields',
-              r['non_relocation_bytes'], 'LSDA', len(r['frame']['lsda_hex'])//2, r['operands'])
+              r['non_relocation_bytes'], 'LSDA', len(r['frame']['lsda_hex'])//2, r['operands'], flush=True)
     for addr, r in [('0x51d37f0', doc['insertion']), ('0x4c8d9d0', doc['insertion']['recursive'])]:
         print(addr, 'raw', r['raw_equal_bytes'], 'outside fields', r['non_relocation_bytes'],
-              'extra CFI nops', r['frame']['extra_source_nops'])
-    print('path', doc['path'])
-    print('internal direct helpers', len(doc['helpers'])-2, '/', len(doc['helpers']))
+              'extra CFI nops', r['frame']['extra_source_nops'], flush=True)
+    print('path', doc['path'], flush=True)
+    print('internal direct helpers', len(doc['helpers'])-2, '/', len(doc['helpers']), flush=True)
     for addr, w in doc['wrappers'].items():
         nxt = w['next']
-        print(addr, w['label'], w['code'], w['tail'], nxt['source_size'], nxt['target_size'], nxt.get('relocation_qualified'))
-    print('control', doc['control'])
+        print(addr, w['label'], w['code'], w['tail'], nxt['source_size'], nxt['target_size'], nxt.get('relocation_qualified'), flush=True)
+    print('control', doc['control'], flush=True)
     for name, blob in [('bodies.bin', body), ('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
         path = HERE/name
         if '--write' in sys.argv:
