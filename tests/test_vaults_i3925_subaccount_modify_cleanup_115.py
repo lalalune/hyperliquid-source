@@ -13,6 +13,8 @@ NODE = ROOT / "artifacts/node/115/hl-node"
 
 class VaultsSubAccountModifyCleanupTests(unittest.TestCase):
     def test_manifest_is_complete_and_exact(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3925-vaults-subaccount-modify-cleanup/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'candidate.bin', 'candidate.dis', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/eq/Cargo.toml', 'harness/eq/src/lib.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/err.rs', 'harness/l1/src/hash.rs', 'harness/l1/src/lib.rs', 'harness/l1/src/map.rs', 'harness/l1/src/sub_account.rs', 'harness/l1/src/vault.rs', 'offline.log', 'records.json', 'target.bin', 'target.dis', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         entries = [line.split(None, 1) for line in manifest.read_text().splitlines() if line.strip()]
         paths = {rel.strip() for _, rel in entries}
