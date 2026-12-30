@@ -404,7 +404,7 @@ def main() -> int:
         (HERE / "placed.bin").write_bytes(blob)
         (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
         s = doc["summary"]
-        print(f"WROTE {s['windows']} windows ({len(blob)} B, {s['relocations']} relocations, {s['gottpoff_ie_le_relaxations']} gottpoff-ie-le)")
+        print(f"WROTE {s['windows']} windows ({len(blob)} B, {s['relocations']} relocations, {s['gottpoff_ie_le_relaxations']} gottpoff-ie-le)", flush=True)
 
     if args.check or args.self_test:
         comm_blob = (HERE / "placed.bin").read_bytes()
@@ -414,9 +414,9 @@ def main() -> int:
         s = doc["summary"]
         if args.self_test:
             c = run_controls(img, blob, doc)
-            print(f"SELF-TEST PASS: {s['windows']} windows ({s['bytes']}/{s['bytes']} B raw-equal, {s['relocations']} relocations audited incl. {s['gottpoff_ie_le_relaxations']} TLS relaxations, {c['controls_rejected']}/8 controls rejected)")
+            print(f"SELF-TEST PASS: {s['windows']} windows ({s['bytes']}/{s['bytes']} B raw-equal, {s['relocations']} relocations audited incl. {s['gottpoff_ie_le_relaxations']} TLS relaxations, {c['controls_rejected']}/8 controls rejected)", flush=True)
         else:
-            print(f"CHECK PASS: {s['windows']} windows ({s['bytes']}/{s['bytes']} B raw-equal, {s['relocations']} relocations audited)")
+            print(f"CHECK PASS: {s['windows']} windows ({s['bytes']}/{s['bytes']} B raw-equal, {s['relocations']} relocations audited)", flush=True)
     return 0
 
 
