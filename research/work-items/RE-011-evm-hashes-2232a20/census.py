@@ -54,9 +54,9 @@ def compile_pairs(work, test):
     shutil.copyfile(vendor/"README.md", work/"README.md")
     path = src/"encode.rs"
     marker = "fn from(se: &Serializer<W, C>) -> Self"
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     check(text.count(marker) == 1, "constructor")
-    path.write_text(text.replace(marker, "#[inline(always)] " + marker))
+    path.write_text(text.replace(marker, "#[inline(always)] " + marker), encoding="utf-8")
     deps = work/"target/release/deps"
     rust = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3", "-Coverflow-checks=y"]
     sp.run(rust + ["--crate-name", "rmp_serde", "--crate-type=rlib", "-Cembed-bitcode=yes",
@@ -273,7 +273,7 @@ def register():
         owner["windows"].append(row)
     for p, data in [(index, doc), (shard, owner)]:
         style = dict(indent=2) if p.read_bytes().startswith(b"{\n") else dict(separators=(",", ":"))
-        p.write_text(json.dumps(data, **style) + "\n")
+        p.write_text(json.dumps(data, **style) + "\n", encoding="utf-8")
 
 
 def replay(stored, fresh):
