@@ -903,7 +903,7 @@ def gate_model(height, head, flag, tag, target, queue_word):
 def equal_saved_digest(saved, computed):
     if type(saved) not in (bytes, bytearray) or type(computed) not in (bytes, bytearray) or len(saved) != 32 or len(computed) != 32:
         raise ValueError('expected two 32-byte values')
-    return all(a == b for a, b in zip(saved, computed))
+    return all(a == b for a, b in zip(saved, computed, strict=True))
 
 
 def check_window(data, secs, label, start, end, expected):
