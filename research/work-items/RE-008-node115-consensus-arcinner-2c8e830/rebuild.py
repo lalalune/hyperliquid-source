@@ -224,7 +224,7 @@ def main():
     else:
         require(not any(getattr(args, name) for name in EXPECTED), "object directories require --write")
         # Re-link retained raw bodies and recheck every byte and relocation record.
-        report = json.loads((HERE / "comparison.json").read_text())
+        report = json.loads((HERE / "comparison.json").read_text(encoding="utf-8"))
         target = target_body()
         require((HERE / "target.bin").read_bytes() == target, "target.bin drift")
         images = {}
@@ -272,7 +272,7 @@ def main():
                 controls["rejected_single_byte_mutations"] == mutations and
                 controls["rejected_length_controls"] == 2, "corruption control record drift")
         expected = json.dumps(report, indent=2) + "\n"
-        require((HERE / "comparison.json").read_text() == expected, "comparison formatting")
+        require((HERE / "comparison.json").read_text(encoding="utf-8") == expected, "comparison formatting")
     print("verified target 0x2c8e830..0x2c8e8f7; exact candidates: 0")
     for name, expected in EXPECTED.items():
         print(name, "differences", expected["differences"])
