@@ -215,7 +215,7 @@ def cross_check(data, rows):
         assert body == v.va_bytes(data, a, n)
         print('external rmp', hex(a), pos, n, v.sha(body))
     dex = HERE.parent/'RE-007-node115-dex-registry-identity-batch-5'
-    row = json.loads((dex/'records.json').read_text())['records'][14]
+    row = json.loads((dex/'records.json').read_text(encoding="utf-8"))['records'][14]
     assert row['start'] == 0x226cf70 and row['end']-row['start'] == 172
     pos = row['source_offset']
     code = (dex/'bodies.bin').read_bytes()[pos:pos+172]
