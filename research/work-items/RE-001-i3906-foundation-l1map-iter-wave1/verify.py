@@ -581,7 +581,7 @@ def main() -> int:
         f"({raw_equal_windows}/{len(records)} 100% raw-equal = {total_raw_equal_bytes}/{total_bytes} B, "
         f"{total_placed_relocs} zero-peeking relocs placed, {total_surviving_relocs} surviving, "
         f"0 non-reloc diffs, controls OK)"
-    )
+    , flush=True)
     return 0
 
 
