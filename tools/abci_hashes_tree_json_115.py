@@ -171,8 +171,13 @@ def bind(data, fdes):
             if _respelled(f, ('end',)) or 'end' not in f \
                     or type(f['end']) is not int:
                 raise ValueError('reached fde end must be an exact int')
+            # A second record for the same start makes the
+            # writer extent ambiguous: stopping at the first
+            # certified recursion sites against whichever end
+            # happened to be listed first.
+            if node_end is not None:
+                raise ValueError('node writer FDE is duplicated')
             node_end = f['end']
-            break
     if node_end is None:
         raise ValueError('node writer FDE changed')
     node_calls = direct_calls(data, NODE)
