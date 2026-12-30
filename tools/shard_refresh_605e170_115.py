@@ -98,6 +98,11 @@ def park_miller_step(seed):
 def index_mask(shift_dword):
     """(1 << (shift & 31)) - 1, the 32-bit shl/sub pair."""
     shift_dword = _exact(shift_dword, "shift dword")
+    # The shift field is a dword: a negative or over-wide
+    # spelling wrapped through & 31 into a mask (shift -1
+    # gave the full 31-bit mask) no stored dword spells.
+    if not 0 <= shift_dword <= 0xFFFFFFFF:
+        raise ValueError("shift dword must be a u32")
     _pinned("U32", 0xFFFFFFFF)
     return ((1 << (shift_dword & 31)) - 1) & U32
 
