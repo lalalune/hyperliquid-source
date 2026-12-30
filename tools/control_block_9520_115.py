@@ -151,7 +151,14 @@ def reset_control_block(block):
     # the vptr rewrite below, after the count already moved.
     target = _field(block, "target", "block")
     freed = _field(block, "freed", "block")
-    _field(block, "vptr", "block")
+    vptr = _field(block, "vptr", "block")
+    # This reset is reached through vtable 0x64cd880 only: an
+    # unconstructed block (vptr still None, before step 5 of the
+    # constructor) or the sibling family at 0x64cd8a0 (whose count
+    # lives at target +0x04, not +0x00) must not decrement this
+    # family's +0x00 count or be freed by its deleting destructor.
+    if type(vptr) is not int or vptr != VTABLE_ADDRESS:
+        raise ValueError("block vptr is not this family's vtable")
     if type(target) is not Target:
         raise ValueError("block target must be an exact Target")
     if type(freed) is not bool:

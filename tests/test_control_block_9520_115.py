@@ -379,6 +379,33 @@ def test_respelled_field_keys_refuse():
           and target.use_count == 3)
 
 
+def test_foreign_vptr_refused_before_decrement():
+    # Unconstructed block: vptr is still None (constructor step 5
+    # not run), so this family's reset must not decrement.
+    target = Target(use_count=5)
+    block = Block(target)
+    try:
+        reset_control_block(block)
+        check("unconstructed block reset raises", False)
+    except ValueError:
+        check("unconstructed block reset raises", True)
+    check("refused unconstructed reset leaves count",
+          target.use_count == 5 and block.vptr is None)
+    # Sibling family vtable 0x64cd8a0: its count is at target
+    # +0x04, so this family's deleting destructor must refuse
+    # before decrementing +0x00 or marking the block freed.
+    sibling = Block(target)
+    sibling.vptr = 0x64CD8A0
+    try:
+        delete_control_block(sibling)
+        check("sibling vptr delete raises", False)
+    except ValueError:
+        check("sibling vptr delete raises", True)
+    check("refused sibling delete leaves count and freed",
+          target.use_count == 5 and sibling.freed is False
+          and sibling.vptr == 0x64CD8A0)
+
+
 def main():
     test_construct_basic()
     test_construct_constants()
@@ -393,6 +420,7 @@ def main():
     test_exact_object_shapes()
     test_deleted_modelled_fields_refuse()
     test_respelled_field_keys_refuse()
+    test_foreign_vptr_refused_before_decrement()
     print("%d checks pass" % len(CHECKS))
 
 
