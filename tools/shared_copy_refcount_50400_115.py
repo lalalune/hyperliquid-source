@@ -45,6 +45,16 @@ def _exact_dict(value, name):
     return value
 
 
+def _field(mapping, name, what):
+    # A missing documented field is a malformed record, refused
+    # with ValueError like every other bad shape here, not a raw
+    # KeyError leaking the dict representation. Only fields on
+    # the arm actually taken go through here.
+    if not any(type(key) is str and key == name for key in mapping):
+        raise ValueError("%s is missing field %r" % (what, name))
+    return mapping[name]
+
+
 def _check_record(name, value):
     # The record is 16 raw bytes: an exact byte buffer spelling
     # counts, measured in underlying bytes (a multi-byte-format
@@ -84,14 +94,14 @@ def _count(value):
 
 def _copy(source):
     _exact_dict(source, "source")
-    selector = source["selector"]
+    selector = _field(source, "selector", "source")
     if not _is_null_qword(selector):
         _exact_dict(selector, "selector")
-    if not _is_null_qword(selector) and _byte(selector["byte_68"]) != 0:
-        dest = _check_record("alt", source["alt"])
+    if not _is_null_qword(selector) and _byte(_field(selector, "byte_68", "selector")) != 0:
+        dest = _check_record("alt", _field(source, "alt", "source"))
         kind = "alt"
     else:
-        dest = _check_record("base", source["base"])
+        dest = _check_record("base", _field(source, "base", "source"))
         kind = "base"
     return dest, [("copy", kind)]
 
@@ -109,7 +119,7 @@ def _increment(ops, control, flag_nonzero):
     # store: a refused spelling leaves the control untouched.
     _exact_dict(control, "control")
     plain = _flag(flag_nonzero)
-    count = (_count(control["count"]) + 1) & UINT32_MAX
+    count = (_count(_field(control, "count", "control")) + 1) & UINT32_MAX
     control["count"] = count
     ops.append(("add" if plain else "lock_add", control, count))
 
