@@ -221,20 +221,25 @@ def read(va, data, size=None):
             size is not None and (type(size) is not int or size < 0)):
         raise ValueError(
             'read requires exact int va, bytes data, int size')
+    # Overlapping file-backed sections both claim the va:
+    # taking the first silently pinned whichever bytes the
+    # section order happened to put first.
+    hits = []
     for section in sections(data):
         if section.get('type') == 8 or not (section.get('flags', 2) & 2):
             continue
         start = section['address']
         if start <= va < start + section['size']:
-            off = section['offset'] + (va - start)
-            if size is None:
-                return data[off:section['offset']
-                            + section['size']]
-            check(off + size <= section['offset']
-                  + section['size'],
-                  f'read overruns section at {va:#x}')
-            return data[off:off + size]
-    raise ValueError(f'no section holds {va:#x}')
+            hits.append(section)
+    if len(hits) != 1:
+        raise ValueError(f'no unique section holds {va:#x}')
+    section = hits[0]
+    off = section['offset'] + (va - section['address'])
+    if size is None:
+        return data[off:section['offset'] + section['size']]
+    check(off + size <= section['offset'] + section['size'],
+          f'read overruns section at {va:#x}')
+    return data[off:off + size]
 
 
 def fde_extents(data):
