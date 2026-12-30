@@ -16,6 +16,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1216,13 +1238,13 @@ def render(image, result):
     files = {}
     rows = ["body\tva\tsize\top\tbytes"]
     rows += ["%s\t%#x\t%d\t%s\t%s" % r for r in instruction_rows(subject)]
-    files["instructions.tsv"] = "\n".join(rows) + "\n"
+    files["instructions.tsv"] = _join_lines_strict(rows) + "\n"
     rows = ["index\tvariant\tlock_word\tentries\tmembers\toutcome\tcount\tevents\tsteps"]
     rows += ["%d\t%s\t%#x\t%d\t%d\t%s\t%d\t%d\t%d" % r for r in result["sample"]]
-    files["cases.tsv"] = "\n".join(rows) + "\n"
+    files["cases.tsv"] = _join_lines_strict(rows) + "\n"
     rows = ["control\tdetected\tfirst_case"]
     rows += ["%s\t%d\t%d" % (label, int(ok), first) for label, ok, first in result["controls"]]
-    files["controls.tsv"] = "\n".join(rows) + "\n"
+    files["controls.tsv"] = _join_lines_strict(rows) + "\n"
     detected = sum(1 for _, ok, _ in result["controls"] if ok)
     summary = dict(
         binary_sha256=SHA256,
