@@ -138,6 +138,12 @@ def relocations(data):
             continue
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                # One slot, one entry: a duplicated relocation
+                # slot silently overwrote the first entry here,
+                # so conflicting .rela.dyn evidence passed as
+                # a single binding. Refuse duplicates.
+                if va in rel:
+                    raise ValueError('duplicate relocation slot: %#x' % va)
                 rel[va] = addend
     return rel
 
