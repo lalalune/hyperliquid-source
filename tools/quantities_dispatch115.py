@@ -1658,6 +1658,30 @@ import collections  # noqa: E402
 import json  # noqa: E402
 import random  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 FN = 0x2913750
 FN_END = 0x2914169
 RANGE_FN = 0x22b3160
@@ -2498,7 +2522,7 @@ def flow_report(harness, targets):
 
 def write_out(out, image):
     result = run_all(image, out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
 
     def put(name, text):
         (out / name).write_bytes(text.encode())
