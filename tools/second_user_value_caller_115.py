@@ -164,6 +164,12 @@ CALLERS = {VISITOR: (0x3314f4e,), TUPLE: (0x470e80b,), SEQUENCE: (0x3217169,),
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read va requires exact bytes data and int va/size')
+    # A negative size passes the va+size<=end mapping test
+    # and then slices data[off:off+size], returning almost
+    # the whole image (size=-1 at a section start) instead
+    # of refusing a read that cannot exist.
+    if size < 0:
+        raise ValueError('read va requires a non-negative size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
