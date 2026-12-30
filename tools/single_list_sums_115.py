@@ -112,6 +112,13 @@ def link(header, nodes):
     # mutating the header or any node.
     if len({id(node) for node in nodes}) != len(nodes):
         raise ValueError("nodes holds a duplicate list node")
+    if not nodes:
+        # An empty chain is the empty list (first node == header):
+        # falling through set header.next and left header.first
+        # pointing at the previously linked chain, so the windows
+        # kept summing nodes a relink had removed.
+        header.first = header
+        return header
     prev = header
     for node in nodes:
         if prev is header:
