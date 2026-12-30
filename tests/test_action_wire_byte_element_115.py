@@ -26,6 +26,8 @@ class ByteElement(unittest.TestCase):
         cls.body = (P / "body.bin").read_bytes()
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3912-byte-element-4e11020/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'body.bin', 'build.sh', 'collect.sh', 'compare.py', 'crates.py', 'offline.log', 'placed.bin', 'reader.rs', 'records.json', 'register.py', 'table.bin', 'tagged.rs'])
         lines = [line.split("  ", 1) for line in (P / "MANIFEST.sha256").read_text().splitlines()]
         self.assertEqual({name for _, name in lines}, {p.name for p in P.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"})
         for digest, name in lines:
