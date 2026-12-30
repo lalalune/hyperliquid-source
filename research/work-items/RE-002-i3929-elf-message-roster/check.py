@@ -11,7 +11,7 @@ root = Path("research/work-items")
 previous = root/"RE-002-i3929-elf-write-zero"
 with contextlib.redirect_stdout(io.StringIO()) as output:
     prev = runpy.run_path(str(previous/"check.py"))
-assert output.getvalue() == (previous/"offline.log").read_text()
+assert output.getvalue() == (previous/"offline.log").read_text(encoding="utf-8")
 u,t,md,read,disp,slot,ref,fork,function,literal,data,bodies,old,word,vtable = (
     prev[k] for k in "u t md read disp slot ref fork function literal data bodies old word vtable".split())
 vendor = prev["prior"]["prior"]["vendor"]
@@ -208,7 +208,7 @@ print("totals",len(bodies),len({x[0] for x in bodies.values()}),sum(len(x[0]) fo
 
 # Reconcile by FDE/site key. The earlier logs remain separate evidence.
 def logged(packet,tag):
-    lines=(root/("RE-002-i3929-elf-"+packet)/"offline.log").read_text().splitlines()
+    lines=(root/("RE-002-i3929-elf-"+packet)/"offline.log").read_text(encoding="utf-8").splitlines()
     return [line.split() for line in lines if line.startswith(tag+" ")]
 
 
