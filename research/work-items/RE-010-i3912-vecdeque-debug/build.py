@@ -136,11 +136,11 @@ def main():
               "OK" if ok else "FAIL")
     text = json.dumps(doc, indent=1) + "\n"
     if "--write" in sys.argv:
-        (HERE / "records.json").write_text(text)
+        (HERE / "records.json").write_text(text, encoding="utf-8")
         (HERE / "bodies.bin").write_bytes(bodies)
     if "--check" in sys.argv:
         assert (HERE / "bodies.bin").read_bytes() == bodies, "bodies.bin does not reproduce"
-        assert (HERE / "records.json").read_text() == text, "records.json does not reproduce"
+        assert (HERE / "records.json").read_text(encoding="utf-8") == text, "records.json does not reproduce"
         print("check: stored records.json and bodies.bin reproduce")
 
 
