@@ -138,10 +138,10 @@ if __name__ == "__main__":
     require(compiled == capture(args.second), "build disagreement")
     row = check(Target(),compiled)
     doc = dict(target_sha256=SHA,records=[row])
-    print("node115",SHA,hex(A),row["source_symbol"])
-    print(row["target_hex"],compiled[0].hex(),row["comparison"])
+    print("node115",SHA,hex(A),row["source_symbol"], flush=True)
+    print(row["target_hex"],compiled[0].hex(),row["comparison"], flush=True)
     for name,data in [("bodies.bin",compiled[0]),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data,name)
-        print(name,sha(data))
+        print(name,sha(data), flush=True)
