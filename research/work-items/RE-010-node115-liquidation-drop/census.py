@@ -48,10 +48,10 @@ def build(deps, reverse=False):
         src = HERE / "drop.rs"
         if reverse:
             old = "    pub rows: Map,\n    pub keys: Vec<Key>,"
-            alt = src.read_text().replace(old, "    pub keys: Vec<Key>,\n    pub rows: Map,")
-            check(alt != src.read_text(), "negative fixture")
+            alt = src.read_text(encoding="utf-8").replace(old, "    pub keys: Vec<Key>,\n    pub rows: Map,")
+            check(alt != src.read_text(encoding="utf-8"), "negative fixture")
             src = Path(tmp) / "reverse.rs"
-            src.write_text(alt)
+            src.write_text(alt, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", *FLAGS, "-Ldependency=" + str(deps),
                         "--extern", "tikv_jemallocator=" + str(lib), str(src)],
                        cwd=tmp, check=True)
