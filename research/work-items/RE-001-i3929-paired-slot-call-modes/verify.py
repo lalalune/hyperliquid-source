@@ -157,11 +157,11 @@ for s,expected,callers in rows:
     call=child[off]
     slot=call.address+call.size+call.disp
     check(call.mnemonic=="call" and slot==0x64e14d8 and targets[slot]==0x5cf22f0 and child[off+6].disp==9,"common callee and result byte")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(child=expected[0],incoming=refs))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
