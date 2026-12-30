@@ -25,6 +25,15 @@ REFERENTS = {
 }
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(b):
     return hashlib.sha256(b).hexdigest()
 
@@ -99,7 +108,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--build', action='store_true')
     args = parser.parse_args()
-    records = json.loads((HERE / 'records.json').read_text())
+    records = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     body = (HERE / 'candidate.bin').read_bytes()
     if args.build:
         rebuilt, fields = build()
