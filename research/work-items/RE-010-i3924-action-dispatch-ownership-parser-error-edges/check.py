@@ -147,6 +147,6 @@ def controls(t):
 if __name__=='__main__':
  t=Target();out=prove(t);n=controls(t);assert prove(t)==out
  path=HERE/'observations.json'
- if '--record' in sys.argv:path.write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
- else:assert json.loads(path.read_text())==out
+ if '--record' in sys.argv:path.write_text(json.dumps(out,indent=2,sort_keys=True)+'\n', encoding="utf-8")
+ else:assert json.loads(path.read_text(encoding="utf-8"))==out
  print(json.dumps({'sha256':SHA,'resolved_parser_error_call_sites':6,'constructor_paths':3,'distinct_cleanup_targets':2,'fde_extents':len(out['functions']),'negative_controls_rejected':n,'capstone':capstone.__version__,'target_executed':False},sort_keys=True))
