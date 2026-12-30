@@ -192,14 +192,14 @@ def main():
         r["source_offset"] = len(data)
         doc["records"].append(r)
         data += body
-        print("node115",trees.SHA,"two links",link["text_sha256"],"control",link["control_length"])
+        print("node115",trees.SHA,"two links",link["text_sha256"],"control",link["control_length"], flush=True)
         q = r["comparison"]
         print(hex(x),q["raw_equal_bytes"],"raw",q["equal_non_relocation_bytes"],"outside",
-              len(r["relocations"]),"fields",r["rejected"],"mutations rejected")
+              len(r["relocations"]),"fields",r["rejected"],"mutations rejected", flush=True)
         for f in r["relocations"]:
-            print(hex(f["offset"]),f["type"],hex(f["target"]),hex(f["linked"]))
+            print(hex(f["offset"]),f["type"],hex(f["target"]),hex(f["linked"]), flush=True)
         for h in link["helpers"]:
-            print(hex(h["start"]),h["target_size"],h["source_size"],h.get("comparison",{}).get("raw_equal_bytes","open"))
+            print(hex(h["start"]),h["target_size"],h["source_size"],h.get("comparison",{}).get("raw_equal_bytes","open"), flush=True)
     for name,blob in [("bodies.bin",data),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(blob)
