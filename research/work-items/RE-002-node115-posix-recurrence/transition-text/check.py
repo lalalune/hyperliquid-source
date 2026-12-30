@@ -21,7 +21,7 @@ def check(ranges, decisions):
     assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
     frames = sp.check_output(["readelf", "-wf", target], text=True)
     print(sp.check_output(["readelf", "--version"], text=True).splitlines()[0])
-    windows = json.loads(Path("research/byte-windows/dep-vendored-crates-01.json").read_text())["windows"]
+    windows = json.loads(Path("research/byte-windows/dep-vendored-crates-01.json").read_text(encoding="utf-8"))["windows"]
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     insns = {}
     for start in ranges:
@@ -37,7 +37,7 @@ def check(ranges, decisions):
         assert hashlib.sha256(body).hexdigest() == row["target_body_sha256"]
         assert hashlib.sha256(other).hexdigest() == src["body_sha256"]
         reloc = row["relocations"]
-        fields = json.loads(Path(reloc["path"]).read_text())
+        fields = json.loads(Path(reloc["path"]).read_text(encoding="utf-8"))
         for key in reloc["pointer"]:
             fields = fields[key]
         mask = {i for r in fields for i in range(r["offset"], r["offset"] + r["width"])}
@@ -66,7 +66,7 @@ def compare(packet):
         for file in sorted(ref.glob("*.rs")):
             print(file.name, hashlib.sha256(file.read_bytes()).hexdigest())
         with (ref / "rule.rs").open("a") as f:
-            f.write("\n" + (packet / "reference.rs").read_text())
+            f.write("\n" + (packet / "reference.rs").read_text(encoding="utf-8"))
         with (ref / "mod.rs").open("a") as f:
             f.write("\npub(crate) use rule::expected;\n")
         shutil.copy("src/node115-base/src/posix_recurrence.rs", root)
