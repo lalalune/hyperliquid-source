@@ -54,7 +54,7 @@ SAMPLES = {
 
 
 def fail(msg):
-    print("FAIL:", msg)
+    print("FAIL:", msg, flush=True)
     sys.exit(1)
 
 
@@ -150,7 +150,7 @@ def main():
     ).stdout
     if "failed" in tests and "0 failed" not in tests:
         fail("model tests failed:\n%s" % tests)
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
