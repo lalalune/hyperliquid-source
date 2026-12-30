@@ -744,7 +744,7 @@ def main(argv=None):
     except Fail as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
-    print(json.dumps({"mismatches": s["mismatches"], "twins_agree": s["twins_agree"], "mutants": s["mutants"]}))
+    print(json.dumps({"mismatches": s["mismatches"], "twins_agree": s["twins_agree"], "mutants": s["mutants"]}, sort_keys=True))
     good = s["mismatches"] == 0 and s["twins_agree"] and s["mutants"]["survived"] == 0
     return 0 if good else 2
 
