@@ -29,7 +29,6 @@ def build_shard() -> dict:
     rec = json.loads(RECORDS_JSON.read_text(encoding="utf-8"))
     w = rec["window"]
     u = w["unwind"]
-    rels = [{"offset": r["offset"], "kind": r["kind"], "width": r["width"], "addend": r["addend"]} for r in w["relocations"]]
     return {
         "schema_version": 1,
         "windows": [
@@ -57,7 +56,10 @@ def build_shard() -> dict:
                     f".eh_frame unwind equal (FDE {u['fde_bytes']} B, LSDA {u['lsda_bytes']} B, digest {u['record']})"
                 ),
                 "evidence": f"research/work-items/{HERE.name}/records.json",
-                "relocations": rels,
+                "relocations": {
+                    "path": f"research/work-items/{HERE.name}/records.json",
+                    "pointer": ["window", "relocations"],
+                },
                 "unwind": u,
             }
         ],
