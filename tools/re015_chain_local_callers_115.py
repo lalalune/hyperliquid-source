@@ -7,6 +7,31 @@ from pathlib import Path
 import struct
 import sys
 from types import MappingProxyType
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -101,7 +126,7 @@ def extract(data):
         rows = sorted(all_hits[target], key=lambda r: r['call_site'])
         sites = [row['call_site'] for row in rows]
         if tuple(sites) != expected_sites:
-            raise ValueError(f'{target:#x}: caller census changed: {[hex(x) for x in sites]}')
+            raise ValueError(f'{target:#x}: caller census changed: {[_hex_strict(x) for x in sites]}')
         for row in rows:
             raw = bytes.fromhex(row['call_bytes'])
             if raw[0] != 0xe8 or row['call_site'] + 5 + struct.unpack('<i', raw[1:])[0] != target:
