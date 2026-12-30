@@ -71,7 +71,7 @@ def run(key, patch=None):
 if __name__ == '__main__':
     record([entry, 0x169bf30], 0x47b770, 5)
     rows = {}
-    for line in (base/'encoder-nested-sequences/offline.log').read_text().splitlines():
+    for line in (base/'encoder-nested-sequences/offline.log').read_text(encoding="utf-8").splitlines():
         if not line.startswith('0x'):
             continue
         key = line.split(' ')[1]
