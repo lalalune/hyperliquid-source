@@ -38,7 +38,7 @@ FAILURES = []
 
 
 def check(name, ok, detail=""):
-    print(("PASS" if ok else "FAIL"), name, detail)
+    print(("PASS" if ok else "FAIL"), name, detail, flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -71,7 +71,7 @@ def main():
         got = hashlib.sha256((HERE / name.strip()).read_bytes()).hexdigest()
         if got != want:
             manifest_ok = False
-            print("  manifest mismatch:", name)
+            print("  manifest mismatch:", name, flush=True)
     check("MANIFEST.sha256 matches packet files", manifest_ok)
 
     # 3. Excerpt regeneration.
@@ -85,7 +85,7 @@ def main():
                        f"--stop-address=0x{stop:x}", "work/hl-node-115.bin"])
             if normalized_excerpt(out.stdout) != normalized_excerpt((HERE / name).read_text()):
                 regen_ok = False
-                print("  excerpt mismatch:", name)
+                print("  excerpt mismatch:", name, flush=True)
         check("excerpts regenerate byte-for-byte", regen_ok)
 
         # 5. Three seeded random gate spots.
@@ -109,13 +109,13 @@ def main():
                      if l.strip().startswith(f"{addr:x}:")]
             if not fresh or asm not in fresh[0]:
                 gate_ok = False
-                print("  gate spot mismatch at", hex(addr))
+                print("  gate spot mismatch at", hex(addr), flush=True)
                 continue
             raw = data[addr - 0x1000:addr - 0x1000
                        + len(bytes.fromhex(hexbytes))]
             if raw.hex() != hexbytes.replace(" ", ""):
                 gate_ok = False
-                print("  gate spot raw-bytes mismatch at", hex(addr))
+                print("  gate spot raw-bytes mismatch at", hex(addr), flush=True)
         check("3 seeded gate spots byte-for-byte vs fresh objdump "
               "and raw binary", gate_ok,
               ", ".join(hex(a) for a, _, _ in spots))
@@ -143,14 +143,14 @@ def main():
         for needle in ["cmpq   $0x14,0x18(%rdi)", "_Hash_bytes", "memcmp"]:
             if needle not in text:
                 parse_ok = False
-                print("  parse helper missing", needle, helper)
+                print("  parse helper missing", needle, helper, flush=True)
         four = "mov    0x28(%rbx),%eax" in text
         if helper["field_bytes"] == 4 and not four:
             parse_ok = False
-            print("  type-14 helper lacks the 4-byte store")
+            print("  type-14 helper lacks the 4-byte store", flush=True)
         if helper["field_bytes"] == 1 and four:
             parse_ok = False
-            print("  non-14 helper has a 4-byte store")
+            print("  non-14 helper has a 4-byte store", flush=True)
     check("parse helpers: threshold/hash/memcmp, type-14 width",
           parse_ok)
 
@@ -162,7 +162,7 @@ def main():
         if case["registry"][2:] not in seg or "0x28(%rsi),%al" not in seg \
                 and "0x28(%rsi),%eax" not in seg:
             ser_ok = False
-            print("  serialize case mismatch", case)
+            print("  serialize case mismatch", case, flush=True)
     check("serialize cases: registry lea, reverse scan, shared "
           "assign", ser_ok and "60bab28" in fn)
 
@@ -181,11 +181,11 @@ def main():
     check("model tests pass", res.returncode == 0,
           (res.stdout.strip().splitlines() or [""])[-1])
 
-    print()
+    print(flush=True)
     if FAILURES:
-        print("FAILURES:", ", ".join(FAILURES))
+        print("FAILURES:", ", ".join(FAILURES), flush=True)
         return 1
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
