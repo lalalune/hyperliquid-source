@@ -154,12 +154,12 @@ for loc, line, column in [(0x64459b0, 2489, 9), (0x6445938, 169, 43)]:
     check(relative[loc] == 0x43b901, loc)
     check(struct.unpack_from("<QQII", elf, base+loc) == (0, 69, line, column), loc)
 expected = [0x64df4a0, vec, 0x64df4a0, 0x64459b0, 0x6445938, 0x64df520, cleanup, 0x63f0a50]
-print("sites", len(sites), "bucket counts", 31, "element step", 192)
-print("drain", hex(vec), "cleanup", hex(cleanup))
+print("sites", len(sites), "bucket counts", 31, "element step", 192, flush=True)
+print("drain", hex(vec), "cleanup", hex(cleanup), flush=True)
 register(s, name, "outcome history", expected, dict(sites=sites, step=192, cleanup=cleanup))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
