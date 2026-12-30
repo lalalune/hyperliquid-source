@@ -538,7 +538,7 @@ def run_case(m, c):
     _check_case(c)
     m.reset()
     events = setup(m, c)
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     fam = c["family"]
     m.regs[7] = OUT_AT
