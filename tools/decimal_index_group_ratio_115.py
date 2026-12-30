@@ -93,8 +93,10 @@ def parse_decimal_u64(text):
         digit = byte - 0x30
         if digit < 0 or digit > 9:
             break
-        if value > OVERFLOW_THRESHOLD or (
-            value == OVERFLOW_THRESHOLD and digit > 5
+        # Literal threshold: rebinding the module constant must
+        # not widen what the parser accepts as a u64.
+        if value > 0x1999999999999999 or (
+            value == 0x1999999999999999 and digit > 5
         ):
             return False, None, text[consumed:]
         value = value * 10 + digit
@@ -140,12 +142,12 @@ def group_ratio(elements):
         # instead of computing with the alias. In-range sums
         # still wrap at 64 bits exactly as the binary's do.
         for name, field in (("f10", f10), ("f90", f90), ("f98", f98)):
-            if field < I64_MIN or field > I64_MAX:
+            if field < -(1 << 63) or field > (1 << 63) - 1:
                 raise ValueError(
                     "%s must be a signed 64-bit field value" % name
                 )
-        numerator = (numerator + f90 + f98) & U64_MAX
-        divisor = (divisor + f10) & U64_MAX
+        numerator = (numerator + f90 + f98) & ((1 << 64) - 1)
+        divisor = (divisor + f10) & ((1 << 64) - 1)
     if divisor == 0:
         return -1.0
     return float(numerator) / float(divisor)
@@ -177,7 +179,7 @@ def indexed_group_ratio(key_text, bound, groups):
     # sign-extended for the unsigned compare (cmp %rax,%rsi; jae):
     # bits above bit 31 are not part of it, so read it at native
     # width before extending.
-    if index >= (to_i32(bound) & U64_MAX):
+    if index >= (to_i32(bound) & ((1 << 64) - 1)):
         # The bound failure also returns before the array is
         # indexed, so the groups guard belongs after it.
         return False, None
