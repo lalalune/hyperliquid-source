@@ -16,6 +16,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -725,10 +747,10 @@ def generate(out_dir):
     for start in BODIES:
         for va, kind, target, note in call_rows(image, start):
             call_lines.append(f"{start:#x}\t{va:#x}\t{kind}\t{target:#x}\t{note}")
-    files["cases.tsv"] = "\n".join(case_lines) + "\n"
-    files["mutants.tsv"] = "\n".join(mut_lines) + "\n"
-    files["locations.tsv"] = "\n".join(loc_lines) + "\n"
-    files["calls.tsv"] = "\n".join(call_lines) + "\n"
+    files["cases.tsv"] = _join_lines_strict(case_lines) + "\n"
+    files["mutants.tsv"] = _join_lines_strict(mut_lines) + "\n"
+    files["locations.tsv"] = _join_lines_strict(loc_lines) + "\n"
+    files["calls.tsv"] = _join_lines_strict(call_lines) + "\n"
     files["summary.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
     for name, text in files.items():
         (out_dir / name).write_text(text)
