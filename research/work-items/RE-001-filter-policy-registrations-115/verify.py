@@ -62,6 +62,7 @@ def main() -> int:
     ok &= check("artifact digest",
                 hashlib.sha256(data).hexdigest() == DIGEST, DIGEST[:16])
 
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'export_excerpts.py', 'fn-612d2a0.objdump.txt', 'fn-612de10.objdump.txt', 'fn-61338a0.objdump.txt', 'fn-61339e0.objdump.txt', 'fn-6133b30.objdump.txt', 'fn-6133c80.objdump.txt', 'fn-6133dc0.objdump.txt', 'fn-6133ef0.objdump.txt', 'fn-6134010.objdump.txt', 'fn-6134130.objdump.txt', 'fn-6137810.objdump.txt', 'fn-6137fe0.objdump.txt', 'frames.txt', 'gen_records.py', 'literals.tsv', 'records.json', 'verify.py', 'vtables.tsv']
     manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
     seen = set()
     for line in manifest:
