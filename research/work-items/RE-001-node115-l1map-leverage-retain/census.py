@@ -110,7 +110,7 @@ def frame(im, row, cie, fde, table):
         require(not table and fd[16] == 0, "unexpected LSDA")
     extra = len(fd)-len(tf)
     require(ci == tc and abs(extra) in (0, 4) and fd[4:]+bytes(max(-extra, 0)) == tf[4:]+bytes(max(extra, 0)), "CFI after placement")
-    print("frame", hex(addr), len(tc), len(tf), "additional object padding", extra, "LSDA", len(table))
+    print("frame", hex(addr), len(tc), len(tf), "additional object padding", extra, "LSDA", len(table), flush=True)
     return dict(row=row, cie=cie.hex(), fde=fde.hex(), target_cie=tc.hex(), target_fde=tf.hex(),
                 extra_nops=extra, lsda=table.hex())
 
@@ -168,10 +168,10 @@ def build_delta(records, bodies_sha, census_sha):
 
 def main():
     im = c.load_image(expected=c.TARGET)
-    print("RE-001 #3906 node115", c.TARGET, "capstone", capstone.__version__)
+    print("RE-001 #3906 node115", c.TARGET, "capstone", capstone.__version__, flush=True)
     subprocess.run(["rustc", "+1.95.0", "-Vv"], check=True)
     for path in [HERE/"leverage.rs", SPOT, ASSETS, a.BASE, a.CLEAN/"cleanup.rs", PRIOR, a.PRIOR, a.v.ring.COMMON]:
-        print(path.relative_to(ROOT), c.digest(path.read_bytes()))
+        print(path.relative_to(ROOT), c.digest(path.read_bytes()), flush=True)
     rows = {r["start"]: r for r in c.eh_frame_records(im.blob)[1]}
     data = target_data(im)
     start, end = 0x3ec0880, 0x3ec09e7
@@ -203,7 +203,7 @@ def main():
     for addr in [PRED, TREE]:
         obj, ctrl = tree[addr][1], tail[addr][1]
         diffs = [i for i, (x, y) in enumerate(zip(obj, ctrl)) if x != y]
-        print("tail", hex(addr), len(ctrl), diffs[:20])
+        print("tail", hex(addr), len(ctrl), diffs[:20], flush=True)
         require(len(obj) == len(ctrl) and len(diffs) == 1, "predicate sensitivity")
         negative[hex(addr)] = dict(symbol=tail[addr][0], body=ctrl.hex(), ops=tail[addr][2], changes=diffs)
     doc = dict(target_sha256=c.TARGET, records=records, helpers=helpers, gaps=gaps, controls=negative, data=data,
