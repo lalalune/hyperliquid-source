@@ -205,7 +205,7 @@ def build():
         p = Path(folder)
         require(sha(PROBE.read_bytes()) == "1f89570c96e810ab096f600c49af190b0b4c952a4493f1c488efc58a0d656d38",
                 "allocator")
-        (p/"allocator.rs").write_text(PROBE.read_text().split("use std::io::")[0])
+        (p/"allocator.rs").write_text(PROBE.read_text(encoding="utf-8").split("use std::io::")[0], encoding="utf-8")
         (p/"probe.rs").write_bytes((HERE/"probe.rs").read_bytes())
         subprocess.run(FLAGS, cwd=p, check=True)
         return (p/"probe.o").read_bytes()
