@@ -382,18 +382,18 @@ def main():
     for name, value in live.items():
         if kept.get(name) != value:
             raise ValueError(f'records.json differs from the target at {name}')
-    print(f"Checked {live['functions']} functions, {live['anchors']} anchors.")
+    print(f"Checked {live['functions']} functions, {live['anchors']} anchors.", flush=True)
     for name, value in live['verdicts'].items():
-        print(f"  {name}: {value['functions']} functions, {value['bytes']} bytes")
+        print(f"  {name}: {value['functions']} functions, {value['bytes']} bytes", flush=True)
     for row in live.get('file_bracket_holdout', ()):
         print(f"  hold-out, Locations used <= {row['location_used_at_most']}: "
-              f"{row['same_file']} same file, {row['other_file']} other")
-    print(f'Negative controls rejected ({controls(target, rows)}/22).')
+              f"{row['same_file']} same file, {row['other_file']} other", flush=True)
+    print(f'Negative controls rejected ({controls(target, rows)}/22).', flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError) as error:
-        print(f'verify: {error}', file=sys.stderr)
+        print(f'verify: {error}', file=sys.stderr, flush=True)
         sys.exit(1)
