@@ -60,16 +60,16 @@ def build(unit):
         dep = out / 'libbase_types.rlib'
         base = cmd[:4] + ['--crate-type=rlib', '--crate-name=base_types', '-O',
                           str(ORDERING / 'base-types/src/lib.rs'), '-o', str(dep)]
-        print(*base)
+        print(*base, flush=True)
         subprocess.run(base, check=True)
         cmd += ['--extern', 'base_types=' + str(dep)]
     objects = []
     for i in range(2):
         path = out / f'{unit}{i}.o'
-        print(*cmd, '-o', path)
+        print(*cmd, '-o', path, flush=True)
         subprocess.run(cmd + ['-o', path], check=True)
         objects.append(path.read_bytes())
-        print('object', sha(objects[-1]))
+        print('object', sha(objects[-1]), flush=True)
     assert objects[0] == objects[1]
     return ELFFile(io.BytesIO(objects[0]))
 
@@ -93,7 +93,7 @@ def extract(obj, method, vote):
         k, off = r['r_info_type'], r['r_offset']
         assert roles[len(fields)] in name and r['r_addend'] == -4
         if k == 4:
-            print('helper', name, 'source length', obj.get_section(s['st_shndx']).data_size)
+            print('helper', name, 'source length', obj.get_section(s['st_shndx']).data_size, flush=True)
         if roles[len(fields)] == '.rodata.':
             assert obj.get_section(s['st_shndx']).data() == b'Out of bounds access'
         fields.append(dict(offset=off, kind=k, width=4, addend=-4))
@@ -136,13 +136,13 @@ def main():
     from fde_extents import eh_frame_records
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
-    print(HERE, 'Linux x86-64 node #115', SHA)
-    print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
+    print(HERE, 'Linux x86-64 node #115', SHA, flush=True)
+    print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip(), flush=True)
     for path in (HERE / 'roots.rs', Path('src/node115-base/src/l1_map.rs'),
                  HERE / 'vote.rs', ORDERING / 'src/action.rs', ORDERING / 'src/l1_map.rs',
                  ORDERING / 'base-types/src/lib.rs'):
-        print(path, sha(path.read_bytes()))
+        print(path, sha(path.read_bytes()), flush=True)
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name('.text')
     def read(addr, n):
@@ -166,13 +166,13 @@ def main():
         assert frame['end'] == end and frame['lsda'] is None
         assert text['sh_addr'] <= a < end <= text['sh_addr'] + text.data_size
         target = read(a, end-a)
-        print(hex(a), hex(end), method, 'FDE', hex(frame['fde']), 'LSDA absent')
+        print(hex(a), hex(end), method, 'FDE', hex(frame['fde']), 'LSDA absent', flush=True)
         unit = 'vote' if a == VOTE else 'roots'
         code, fields, fde, cie, symbol = extract(objects[unit], method, a == VOTE)
         if a == VOTE:
             assert read(0x5378a45, 1) == b'\xe8'
             assert destination(read(0x5378a45, 5), 0x5378a45, 1) == 0x4dcc0a0
-            print('previous call 0x5378a45 -> 0x4dcc0a0, GLOB_DAT 0x64df508 memcpy')
+            print('previous call 0x5378a45 -> 0x4dcc0a0, GLOB_DAT 0x64df508 memcpy', flush=True)
         # Only CIE distance and initial PC are link-dependent in these zR FDEs.
         assert read(frame['cie'], len(cie)) == cie
         tf = read(frame['fde'], len(fde))
@@ -186,17 +186,17 @@ def main():
             assert not compare(a, bad, code, fields, dests)
         raw = sum(x == y for x, y in zip(target, code))
         print('raw', raw, '/', len(code), 'outside fields equal', len(code)-4*len(fields),
-              'CIE + FDE program equal, rejected short, long and', len(code), 'single-byte mutations')
+              'CIE + FDE program equal, rejected short, long and', len(code), 'single-byte mutations', flush=True)
         for call in calls:
             parent, = [f for f in frames if f['start'] <= call < f['end']]
             start = parent['start']
             inst = list(decoder.disasm(read(start, call+5-start), start))[-1]
             assert inst.address == call and inst.mnemonic == 'call' and inst.bytes[0] == 0xe8
             assert destination(inst.bytes, call, 1) == a
-            print('caller', hex(start), 'site', hex(call), inst.bytes.hex())
+            print('caller', hex(start), 'site', hex(call), inst.bytes.hex(), flush=True)
         for f, d in zip(fields, dests):
             print('+%#x kind %d -> %#x' % (f['offset'], f['kind'], d),
-                  'target length ' + str(by_start[d]['end']-d) if f['kind'] == 4 else '-')
+                  'target length ' + str(by_start[d]['end']-d) if f['kind'] == 4 else '-', flush=True)
         assert read(dests[-3], 20) == b'Out of bounds access'
         loc = dests[-2]
         assert struct.unpack('<QII', read(loc+8, 16)) == (24, 64, 17)
@@ -216,7 +216,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
