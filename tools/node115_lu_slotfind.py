@@ -1553,7 +1553,7 @@ def _fde_rows(data):
             ["objdump", "-d",
              "--start-address=%s" % hex(FDE_START),
              "--stop-address=%s" % hex(FDE_END), str(BIN)],
-            capture_output=True, text=True, check=True).stdout
+            capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL).stdout
     except (OSError, subprocess.SubprocessError) as exc:
         raise ValueError("objdump FDE disassembly failed: %s"
                          % exc) from exc
