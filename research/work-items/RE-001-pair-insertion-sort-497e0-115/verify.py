@@ -30,7 +30,7 @@ START, END = 0x5D497E0, 0x5D498B5
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -71,7 +71,7 @@ for line in (HERE / "main.txt").read_text().splitlines():
     checked += 1
 if checked < 40:
     fail(f"too few instructions checked: {checked}")
-print(f"instruction bytes checked: {checked}")
+print(f"instruction bytes checked: {checked}", flush=True)
 
 # 5. FDE range.
 frames = subprocess.run(
@@ -132,4 +132,4 @@ for given, want_sorted in cases:
     got = mod.insertion_sort(list(given))
     if got != want_sorted:
         fail(f"spot sort wrong: {given} -> {got}")
-print("ALL CHECKS PASSED")
+print("ALL CHECKS PASSED", flush=True)
