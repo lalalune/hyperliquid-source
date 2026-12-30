@@ -1620,7 +1620,7 @@ def main():
             npass += 1
         else:
             nfail += 1
-            print('FAIL:', msg)
+            print('FAIL:', msg, flush=True)
         return cond
 
     ok = True
@@ -1628,7 +1628,7 @@ def main():
         _validate_tables()
         root = _env_path('HL273_ROOT') or find_root(tool_dir)
         if root is None:
-            print('FAIL: repo root not found')
+            print('FAIL: repo root not found', flush=True)
             return 1
         root = _path(root, "repo root")
         bin_path = _env_path('HL273_BIN') or os.path.join(
@@ -1794,7 +1794,7 @@ def main():
         ok = check(False, 'identity reader: %s' % exc) and ok
 
     print(f'VERIFIER {"OK" if ok else "FAIL"}: {npass} PASS, {nfail} FAIL'
-          f' ({len(seen_slugs)} prior dirs scanned)')
+          f' ({len(seen_slugs)} prior dirs scanned)', flush=True)
     return 0 if ok else 1
 
 
