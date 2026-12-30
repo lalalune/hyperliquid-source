@@ -11,7 +11,7 @@ prior = here.parent/'i3928-profile-submit'
 with redirect_stdout(io.StringIO()) as log:
     sub = runpy.run_path(str(prior/'check.py'))
 lines = log.getvalue().splitlines()
-assert lines[2:] == (prior/'offline.log').read_text().splitlines()[2:]
+assert lines[2:] == (prior/'offline.log').read_text(encoding="utf-8").splitlines()[2:]
 print(*lines[:14],lines[-1],sep='\n')
 x,image,c = (sub[k] for k in ('x','image','c'))
 path = sub['src'].with_name('drain.rs')
