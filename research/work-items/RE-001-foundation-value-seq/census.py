@@ -191,7 +191,7 @@ def extract_unit(directory, image, frames, unit):
                 bad = bytearray(target)
                 bad[4*i] ^= 1
                 assert compiled != bad
-            print(hex(start), "jump tables 225+18", hex(base), sha(compiled), "243 mutations rejected")
+            print(hex(start), "jump tables 225+18", hex(base), sha(compiled), "243 mutations rejected", flush=True)
             for index in (14, 24, 42, 46):
                 r = list(obj.get_section_by_name(".rela"+code.name).iter_relocations())[index]
                 data_sec = obj.get_section(symbols.get_symbol(r["r_info_sym"])["st_shndx"])
@@ -224,7 +224,7 @@ def extract_unit(directory, image, frames, unit):
     assert (ptr["r_offset"], ptr["r_info_type"], ptr["r_addend"]) == (0, 1, 0)
     file = other.get_section(table.get_symbol(ptr["r_info_sym"])["st_shndx"]).data()
     assert file.rstrip(b"\0").endswith(b"serde_core-1.0.229/src/de/value.rs")
-    print("Equal expected string, vtable header, Expected::fmt at +24, location 1096:17, paths differ")
+    print("Equal expected string, vtable header, Expected::fmt at +24, location 1096:17, paths differ", flush=True)
     return result
 
 
@@ -237,12 +237,12 @@ def main():
     assert __debug__ and Path.cwd() == ROOT
     image = Path("artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == SHA
-    print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0])
-    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     assert Path(sys.argv[2]).resolve() != Path(sys.argv[3]).resolve()
     model = Path(sys.argv[1])
     for p in ("Cargo.lock", "Cargo.toml", "b/src/main.rs", "l/src/lib.rs", "u/src/lib.rs"):
-        print(p, sha((model/p).read_bytes()))
+        print(p, sha((model/p).read_bytes()), flush=True)
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name(".text")
     assert text["sh_addr"] - text["sh_offset"] == 4096
@@ -287,12 +287,12 @@ def main():
         frame = frames[start]
         assert frame["end"] == end and caller <= call <= frames[caller]["end"]-5
         assert image[call-4096] == 232 and call+5+i32(image, call-4095) == start
-        print(f"{caller:#x} at {call:#x} -> {start:#x}..{end:#x}", frame)
+        print(f"{caller:#x} at {call:#x} -> {start:#x}..{end:#x}", frame, flush=True)
         name, code, fields, cfi, table = a[start]
         target = image[start-4096:end-4096]
         rels, refs = [], []
-        print("Two equal builds", sha(code), name)
-        print("equal CFI", cfi, "equal LSDA", table)
+        print("Two equal builds", sha(code), name, flush=True)
+        print("equal CFI", cfi, "equal LSDA", table, flush=True)
         if start in OUTER:
             edges = OPERANDS[start]
             assert len(fields) == 76
@@ -328,7 +328,7 @@ def main():
             assert bindings.setdefault(symbol, dest - add - 4) == dest - add - 4
             resolved = relative[dest] if kind == 9 else dest
             assert kind == 2 or resolved in frames or resolved == plt
-            print(f"+{off:#x} kind {kind} {add} {tag} -> {dest:#x} resolves {resolved:#x}")
+            print(f"+{off:#x} kind {kind} {add} {tag} -> {dest:#x} resolves {resolved:#x}", flush=True)
             rels.append(dict(offset=off, width=4, kind=kind, addend=add))
             refs.append(dict(symbol=symbol, destination=dest, resolved=resolved))
 
@@ -347,13 +347,13 @@ def main():
             wrong = bytearray(target)
             struct.pack_into("<i", wrong, off, other - (start + off + 4))
             assert compare(code, wrong, rels)["relocation_qualified"] and not matches(wrong)
-            print("Rejected alternate second visitor", hex(other))
+            print("Rejected alternate second visitor", hex(other), flush=True)
         for i in range(8*len(code)):
             bad = bytearray(target)
             bad[i//8] ^= 1 << (i%8)
             assert not matches(bad)
         stats = compare(code, target, rels)
-        print("Rejected length +/-1, shift and", 8*len(code), "single-bit mutations", stats)
+        print("Rejected length +/-1, shift and", 8*len(code), "single-bit mutations", stats, flush=True)
         assert stats["relocation_qualified"]
         records.append(dict(start=start, end=end, caller=caller, call=call, frame=frame,
                             model=(f"rmp-serde 1.3.0 any_inner for {model_type(start)}" if start in OUTER
@@ -368,7 +368,7 @@ def main():
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == "__main__":
