@@ -182,13 +182,13 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(body))
+    print(model.SHA, "two builds", digest(body), flush=True)
     for r in rows:
         print(hex(r["start"]), hex(r["end"]), "raw", r["raw_equal"], "/", r["end"]-r["start"],
-              "outside fields equal", r["outside"], "LSDA", r["unwind"].get("lsda_bytes"))
+              "outside fields equal", r["outside"], "LSDA", r["unwind"].get("lsda_bytes"), flush=True)
         for address, h in r["helpers"].items():
-            print(address, "helper extent", h["source_length"], "/", h["target_length"])
-    print("PASS contexts, operands, CFI, LSDA, every byte flipped, shift and both length controls")
+            print(address, "helper extent", h["source_length"], "/", h["target_length"], flush=True)
+    print("PASS contexts, operands, CFI, LSDA, every byte flipped, shift and both length controls", flush=True)
 
 
 if __name__ == "__main__":
