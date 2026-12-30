@@ -131,6 +131,18 @@ def frame_of(fdes):
         raise ValueError(
             'frame_of requires exact dict FDE entries with int start/end')
     o = sorted(fdes, key=lambda f: f['start'])
+    # The bisect below picks the last start <= va, so a
+    # duplicate start with a short end (or any overlapping
+    # entry) shadowed the real frame: a site inside the
+    # longer extent was reported frameless (None), and an
+    # empty/backwards extent was accepted as a frame row.
+    # FDE extents are disjoint; refuse anything else.
+    for f in o:
+        if f['start'] >= f['end']:
+            raise ValueError('frame_of requires start < end FDE entries')
+    for prev, cur in zip(o, o[1:]):
+        if cur['start'] < prev['end']:
+            raise ValueError('frame_of requires disjoint FDE entries')
     st = [f['start'] for f in o]
 
     def f(va):
