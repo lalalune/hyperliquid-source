@@ -631,6 +631,8 @@ class Machine:
             elif op == 'neg':
                 a = self.get(ins.rm, size)
                 r = (-a) & m
+                # NEG defines AF: set iff the low nibble is nonzero.
+                self.af = (a & 0xF) != 0
                 self.setflags(r, size, a != 0, a == (1 << (8 * size - 1)))
                 self.put(ins.rm, r, size)
             elif op == 'bt':

@@ -87,6 +87,14 @@ class LogicUndefAfHip3DisabledStateSubrecord(unittest.TestCase):
             self.assertIs(run_ops(mod, [ins("dec")], eax=0x10).af, True, mod.__name__)
             self.assertIs(run_ops(mod, [ins("dec")], eax=0x11).af, False, mod.__name__)
 
+    def test_neg_defines_af(self):
+        # NEG defines AF: set iff the low nibble of the operand is
+        # nonzero (borrow from bit 4), clearing any poison/stale AF.
+        for mod in MODULES:
+            self.assertIs(run_ops(mod, [ins("xor", 0), ins("neg")], eax=0x11).af, True, mod.__name__)
+            self.assertIs(run_ops(mod, [ins("add", 1), ins("neg")], eax=0xF).af, False, mod.__name__)
+            self.assertIs(run_ops(mod, [ins("neg")], eax=0).af, False, mod.__name__)
+
     def test_adc_sbb_unknown_carry_poison_af_and_reject(self):
         cases = [(disabled, "adc"), (disabled, "sbb"), (subrecord, "sbb")]
         for mod, op in cases:

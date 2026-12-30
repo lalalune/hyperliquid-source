@@ -527,6 +527,8 @@ class Machine:
             elif op == 'neg':
                 a = self.get(ins.rm, 8)
                 r = (-a) & MASK
+                # NEG defines AF: set iff the low nibble is nonzero.
+                self.af = (a & 0xF) != 0
                 self.zf, self.cf, self.of = r == 0, a != 0, a == 1 << 63
                 self.put(ins.rm, r, 8)
             elif op == 'jno':
