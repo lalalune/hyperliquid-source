@@ -31,7 +31,14 @@ def _ptr(value, name="pointer"):
     # ids): an object whose __eq__ answers True to everything
     # compared equal to HEADER and ended the walk before any
     # node was summed, and a str subclass could do the same.
-    if value is None or type(value) is str:
+    if value is None:
+        return value
+    if type(value) is str:
+        # An opaque node-id token must identify a node: the
+        # empty string named no node yet walked, matched a
+        # stored '' entry, and summed as a live list element.
+        if value == "":
+            raise ValueError("%s is not a pointer value" % name)
         return value
     raise ValueError("%s is not a pointer value" % name)
 
