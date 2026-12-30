@@ -214,6 +214,15 @@ def write_ip_variant(value, ctx, payload_writer):
     # byte lands: a non-callable writer otherwise crashes raw
     # after {"Ip": is already in the buffer, and a dict/str ctx
     # or a fake buffer spells the pinned layout unchecked.
+    # Member key/punctuation are pinned: rebound, a
+    # foreign JSON member was written.
+    if globals().get("KEY") != b"Ip" or \
+            globals().get("KEY_ADDRESS") != 0x93A200 or \
+            globals().get("OPEN_BRACE") != 0x7B or \
+            globals().get("QUOTE") != 0x22 or \
+            globals().get("COLON") != 0x3A or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("ip variant constants are not pinned")
     if type(ctx) not in (list, tuple) or len(ctx) == 0:
         raise ValueError("ctx must be an exact list/tuple holding the buffer")
     buf = ctx[0]
