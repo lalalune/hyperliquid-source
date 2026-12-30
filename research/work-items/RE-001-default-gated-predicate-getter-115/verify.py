@@ -73,7 +73,7 @@ CALL_SITES = {
 
 
 def fail(msg):
-    print("FAIL: %s" % msg, file=sys.stderr)
+    print("FAIL: %s" % msg, file=sys.stderr, flush=True)
     return 1
 
 
@@ -154,7 +154,7 @@ def main():
         cwd=REPO_ROOT, capture_output=True, text=True)
     if proc.returncode != 0:
         return fail("model tests failed: %s%s" % (proc.stdout, proc.stderr))
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
