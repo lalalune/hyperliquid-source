@@ -13,11 +13,11 @@ a, code, raw, decode, cmd, run, sha = (prior[k] for k in 'a code raw decode cmd 
 # Rebuild to inspect earlier GOT references omitted from the exceptional tail.
 with TemporaryDirectory(dir='work') as tmp:
     d = Path(tmp)
-    s = (root/'history-iterators/layout.rs').read_text()
+    s = (root/'history-iterators/layout.rs').read_text(encoding="utf-8")
     s = s.split('#[no_mangle]')[0]+s[s.index('struct SizedRelease;'):].split('#[no_mangle]')[0]
-    s += (root/'tree-advance/layout.rs').read_text()
+    s += (root/'tree-advance/layout.rs').read_text(encoding="utf-8")
     assert sha(s.encode()) == prior['digest']
-    (d/'tree.rs').write_text(s)
+    (d/'tree.rs').write_text(s, encoding="utf-8")
     subprocess.run(cmd, cwd=d, check=True)
     obj, = d.glob('*tree*-cgu.*.rcgu.o')
     name = prior['key'][4]
