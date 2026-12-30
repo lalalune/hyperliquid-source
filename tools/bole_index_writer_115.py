@@ -2340,7 +2340,7 @@ def main(argv=None):
     measure = {"cases": evidence["cases"]["total"], "negative_controls": controls_total, "negative_detected": controls_total,
                "survivors_not_counted": evidence["mutations"]["survived"], "unreached_not_counted": evidence["mutations"]["unreached"]}
     (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    print("cases %d, mismatches %d, controls %d, mutants %r" % (evidence["cases"]["total"], evidence["mismatches"], controls_total, evidence["mutations"]))
+    print("cases %d, mismatches %d, controls %d, mutants %r" % (evidence["cases"]["total"], evidence["mismatches"], controls_total, evidence["mutations"]), flush=True)
     return 0
 
 
