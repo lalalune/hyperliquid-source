@@ -202,9 +202,9 @@ def analyze(data, objects):
                                  target=index[start]["end"]-start,compiled_sha256=sha(candidate)))
     gaps.sort(key=lambda g:g["start"])
     check([(g["compiled"],g["target"]) for g in gaps] == [(252,350),(268,366)],"caller controls")
-    print(hex(va),metrics["raw_equal_bytes"],"/ 255 raw, 219 outside nine RELA, matched FDEs",len(copies))
+    print(hex(va),metrics["raw_equal_bytes"],"/ 255 raw, 219 outside nine RELA, matched FDEs",len(copies), flush=True)
     for gap in gaps:
-        print(hex(gap["start"]),gap["compiled"],"compiled vs",gap["target"],"target, excluded")
+        print(hex(gap["start"]),gap["compiled"],"compiled vs",gap["target"],"target, excluded", flush=True)
     return [record],body,gaps
 
 
@@ -246,8 +246,8 @@ if __name__ == "__main__":
     objects = build(lib)
     check(objects == build(lib), "nondeterministic objects")
     records, blob, gaps = analyze(data, objects)
-    print("RE-001 #115",DIGEST,"two identical builds,",len(objects),"objects")
-    print("bit flips, redirects, truncation, CFI and LSDA corruption rejected.")
+    print("RE-001 #115",DIGEST,"two identical builds,",len(objects),"objects", flush=True)
+    print("bit flips, redirects, truncation, CFI and LSDA corruption rejected.", flush=True)
     files = [HERE/"probe.rs",HELPERS,ROOT/"src/node115-db/src/snapshot_root.rs",HARNESS/"Cargo.lock",HARNESS/"Cargo.toml",LEDGER]
     doc = dict(target_sha256=DIGEST,cargo=CARGO,rustflags=FLAGS,rustc=RUST,compiler=version,builds=2,
                caller_mismatches=gaps,
