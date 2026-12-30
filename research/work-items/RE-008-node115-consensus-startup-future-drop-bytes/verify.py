@@ -29,6 +29,7 @@ def check(ok, why):
 
 
 def main():
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'bodies.bin', 'build.sh', 'census.json', 'census.py', 'offline.log', 'probe.rs', 'up.rs', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split()
         check(hashlib.sha256((HERE / name).read_bytes()).hexdigest() == digest, name)
