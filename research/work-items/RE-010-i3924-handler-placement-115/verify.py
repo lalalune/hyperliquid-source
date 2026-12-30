@@ -18,6 +18,15 @@ CHILD = ITEMS / "RE-007-node115-child-netting-entry"
 START, END = 0x262aa00, 0x262bb67
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, why):
     if not ok:
         raise ValueError(why)
@@ -201,5 +210,5 @@ def calculate(image):
 if __name__ == "__main__":
     data, report = calculate(uc.load_target())
     check((HERE / "linked.bin").read_bytes() == data, "stored body")
-    check(json.loads((HERE / "records.json").read_bytes()) == report, "stored audit")
+    check(json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_217_2304) == report, "stored audit")
     print("Central arm 10: 46 fields, 4277 -> 4455 raw-equal bytes")
