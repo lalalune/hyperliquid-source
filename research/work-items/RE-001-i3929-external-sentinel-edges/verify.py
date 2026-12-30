@@ -154,11 +154,11 @@ for s,expected,callers in rows:
         check(dec[0].op_str=="eax, eax" and dec[2].op_str=="rax, qword ptr [rdi]" and dec[5].mnemonic=="jno","overflow sentinel")
         check(child[12].op_str=="rsi, qword ptr [rdi]" and child[18].op_str==hex(expected[0]+32),"zero reaches child")
     check(targets[refs[0]]==s and dec[ends[s]-s-1].mnemonic=="ret","slot and return")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(child=expected[0],incoming=refs))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
