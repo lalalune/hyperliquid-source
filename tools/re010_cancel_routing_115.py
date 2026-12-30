@@ -14,6 +14,30 @@ import struct
 
 from elf_index import unwind_index
 from fde_extents import eh_frame_records
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / 'artifacts/node/115/hl-node'
@@ -786,14 +810,14 @@ def build(data):
     for label, items in preflight_cases:
         status, keys = preflight_model(len(items), items, limit, success, forbidden, magic)
         preflight_rows.append((label, len(items), json.dumps(items, separators=(',', ':')),
-                               hex(status), ','.join(str(x) for x in keys)))
+                               hex(status), _join_fields_strict(str(x) for x in keys)))
     boundary_rows = []
     repeat_item = (success, 0, 10000)
     for count in (0, limit - 1, limit, limit + 1):
         # For the rejected sizes the first guard does not inspect the supplied items.
         items = [repeat_item] * min(count, limit - 1)
         status, keys = preflight_model(count, items, limit, success, forbidden, magic)
-        boundary_rows.append((count, str(repeat_item), hex(status), ','.join(str(k) for k in keys)))
+        boundary_rows.append((count, str(repeat_item), hex(status), _join_fields_strict(str(k) for k in keys)))
     clear_rows = []
     for found_first in (False, True):
         for first in (0, 1, 2, (1 << 32) + 1):
@@ -812,7 +836,7 @@ def build(data):
     for label, root, graph in walk_cases:
         code, trace = walk_model(root, graph)
         walk_rows.append((label, root, json.dumps(graph, sort_keys=True, separators=(',', ':')),
-                          code, ','.join(str(x) for x in trace)))
+                          code, _join_fields_strict(str(x) for x in trace)))
     maximum = (1 << 64) - 1
     state_word_rows = []
     for before in (0, 1, 10, maximum - 1, maximum):
