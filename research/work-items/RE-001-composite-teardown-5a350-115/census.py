@@ -57,10 +57,10 @@ def main():
         capture_output=True, text=True, check=True).stdout
     relative = [line for line in relocations.splitlines()
                 if ("%x" % TARGET) in line and "RELATIVE" in line]
-    print("direct calls: %s" % [hex(c) for c in sorted(found["call"])])
-    print("tail jumps: %s" % [hex(c) for c in sorted(found["jmp"])])
-    print("stored qwords: %s" % [hex(q) for q in qwords])
-    print("RELATIVE addends: %d" % len(relative))
+    print("direct calls: %s" % [hex(c) for c in sorted(found["call"])], flush=True)
+    print("tail jumps: %s" % [hex(c) for c in sorted(found["jmp"])], flush=True)
+    print("stored qwords: %s" % [hex(q) for q in qwords], flush=True)
+    print("RELATIVE addends: %d" % len(relative), flush=True)
     return 0
 
 
