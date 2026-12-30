@@ -74,7 +74,7 @@ for label,name in zip(ranges,names,strict=True):
                 (541,2,0x646aa60,'anon.'),(547,9,0x64df830,'unwrap_failed')]
         assert node.relative(0x64df830)==0x1680c10
     if label=='drop':
-        record = json.loads((glue/'records.json').read_text())['records'][0]
+        record = json.loads((glue/'records.json').read_text(encoding="utf-8"))['records'][0]
         assert record['start']==start and record['target_body_sha256']==sha(target)
         plan = [(d['offset'],r['type'],int(d['target'],16),d['symbol'].removeprefix('GOT slot for '))
                 for d,r in zip(record['destinations'],record['relocations'],strict=True)]
