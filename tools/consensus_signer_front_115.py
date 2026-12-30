@@ -2667,7 +2667,7 @@ def range_controls(image):
     for rule in RULES:
         function, site, kind, expected, text = rule
         attempt("rule %#x moved one byte" % site, lambda rule=rule: check_rule(image, (rule[0], rule[1] + 1) + rule[2:]))
-        wrong = expected ^ 2 if isinstance(expected, int) else "mov"
+        wrong = expected ^ 2 if (isinstance(expected, int) and not isinstance(expected, bool)) else "mov"
         attempt("rule %#x with another expectation" % site, lambda rule=rule, wrong=wrong: check_rule(image, rule[:3] + (wrong,) + rule[4:]))
     return rows
 
@@ -2811,7 +2811,7 @@ def render(result, image):
     files["functions.tsv"] = tsv(("function", "end", "bytes", "instructions", "reached_instructions", "name", "role"), rows)
     files["stubs.tsv"] = tsv(("target", "kind", "contract"), [(hex(a), b, c) for a, b, c in CONTRACTS])
     files["gates.tsv"] = tsv(("function", "site", "kind", "expected", "rule"),
-                             [(hex(r[0]), hex(r[1]), r[2], hex(r[3]) if isinstance(r[3], int) else r[3], r[4]) for r, _ in result["pins"]])
+                             [(hex(r[0]), hex(r[1]), r[2], hex(r[3]) if (isinstance(r[3], int) and not isinstance(r[3], bool)) else r[3], r[4]) for r, _ in result["pins"]])
     rows = []
     for target in sorted(SCOPE):
         counts = collections.Counter()
