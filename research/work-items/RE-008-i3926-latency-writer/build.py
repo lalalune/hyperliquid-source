@@ -24,9 +24,9 @@ def specialize(p):
         ("serde_json-1.0.154/src/ser.rs", 410, "fn collect_str<T>"),
     ):
         path = p / "vendor" / module
-        lines = path.read_text().splitlines(keepends=True)
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
         lines[n-1] = tools.replace_once(lines[n-1], token, "#[inline(never)] " + token)
-        path.write_text("".join(lines))
+        path.write_text("".join(lines), encoding="utf-8")
 
 
 def libraries(out, p, prefix):
@@ -40,14 +40,14 @@ def build(p, args, dest, *, tests, flags=(), units=5):
     source = dest / "src"
     shutil.copytree(p / "node/src", source)
     lib = source / "lib.rs"
-    lib.write_text(lib.read_text() + "\npub mod diag;\n")
+    lib.write_text(lib.read_text(encoding="utf-8") + "\npub mod diag;\n", encoding="utf-8")
     shutil.copyfile(HERE / "latency.rs", source / "diag.rs")
     if tests:
         shutil.copyfile(HERE / "check.rs", dest / "main.rs")
     else:
-        text = (p / "hl/src/main.rs").read_text()
+        text = (p / "hl/src/main.rs").read_text(encoding="utf-8")
         text = tools.replace_once(text, "fn main() {", "fn main() {\n    node::diag::retain();")
-        (dest / "main.rs").write_text(text)
+        (dest / "main.rs").write_text(text, encoding="utf-8")
     subprocess.run([*args, *flags, "--crate-name=node", "--crate-type=rlib", "-Clinker-plugin-lto",
                     f"-Ccodegen-units={units}", "src/lib.rs"], cwd=dest, check=True)
     link = [*args, "--crate-name=hl", "-Clto=thin", "-Csave-temps", "--extern=node=libnode.rlib"]
