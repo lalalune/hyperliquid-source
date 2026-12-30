@@ -162,10 +162,10 @@ diff = compare(body, data(0x34aaa50), fields)["non_relocation_difference_offsets
 check(diff == [13, 22, 57, 66, 70, 121], diff)
 register(s, outer, "72-byte sorted iterator", expected, dict(sites=sites, control=diff))
 register(helper, inner, "nested option in the unwind path", expected[1:3], dict(site=s+209))
-print(hex(s), hex(helper), diff)
+print(hex(s), hex(helper), diff, flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
