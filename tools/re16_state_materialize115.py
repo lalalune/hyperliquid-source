@@ -331,7 +331,7 @@ class Machine:
     def reset(self):
         self.regs = [0] * 16
         self.xmm = [0] * 16
-        self.zf = self.sf = self.cf = self.pf = False
+        self.zf = self.sf = self.cf = self.pf = self.af = False
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -423,7 +423,10 @@ class Machine:
             self.regs[r] = (self.regs[r] & ~mask & M64) | (value & mask)
 
     def flags_logic(self, res, size):
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM): poison it
+        # instead of keeping a stale/uninitialised value.
         res &= (1 << size) - 1
+        self.af = None
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
@@ -436,19 +439,28 @@ class Machine:
         self.of = (a >> hb) == (b >> hb) and (res >> hb) != (a >> hb)
         self.zf, self.sf = res == 0, bool(res >> (size - 1))
         self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
         return res
 
     def flags_adc(self, a, b, size):
-        res = a + b + (1 if self.cf else 0)
+        if self.cf is None:
+            self.af = None
+            fail("adc with undefined carry flag")
+        cin = 1 if self.cf else 0
+        res = a + b + cin
         self.cf = res >> size != 0
         res &= (1 << size) - 1
         hb = size - 1
         self.of = ((a >> hb) & 1) == ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
         self.zf, self.sf = res == 0, bool(res >> hb)
         self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
+        self.af = (a & 0xF) + (b & 0xF) + cin > 0xF
         return res
 
     def flags_sbb(self, a, b, size):
+        if self.cf is None:
+            self.af = None
+            fail("sbb with undefined carry flag")
         cin = 1 if self.cf else 0
         self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
@@ -456,6 +468,7 @@ class Machine:
         self.of = ((a >> hb) & 1) != ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
         self.zf, self.sf = res == 0, bool(res >> hb)
         self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
+        self.af = (a & 0xF) < (b & 0xF) + cin
         return res
 
     def flags_sub(self, a, b, size):
@@ -465,6 +478,7 @@ class Machine:
         self.of = (a >> hb) != (b >> hb) and (res >> hb) != (a >> hb)
         self.zf, self.sf = res == 0, bool(res >> (size - 1))
         self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
+        self.af = (a & 0xF) < (b & 0xF)
         return res
 
     def cond(self, code, va):
@@ -700,7 +714,7 @@ class Machine:
                     fail(f"divide error at {va:#x}")
                 self.set_reg(0, size, num // a, f)
                 self.set_reg(2, size, num % a, f)
-                self.zf = self.sf = self.cf = self.of = self.pf = None
+                self.zf = self.sf = self.cf = self.of = self.pf = self.af = None
             elif kind == 2:
                 self.put(f["rm"], size, ~a, f, va)
             elif kind == 3:
@@ -1007,7 +1021,7 @@ class Machine:
                 fail("lzcnt is outside the supported subset")
             a = self.get(f["rm"], size, f, va)
             self.zf = a == 0
-            self.cf = self.of = None
+            self.cf = self.of = self.af = None
             if a:
                 self.set_reg(f["reg"], size, a.bit_length() - 1, f)
         elif op == 0x0feb:  # por
