@@ -9,7 +9,7 @@ import struct
 parent = Path(__file__).resolve().parents[1]
 with redirect_stdout(io.StringIO()) as log:
     ctx = runpy.run_path(str(parent/'caller-landing/check.py'))
-assert log.getvalue() == (parent/'caller-landing/raw.log').read_text()
+assert log.getvalue() == (parent/'caller-landing/raw.log').read_text(encoding="utf-8")
 t = ctx['t']
 print(log.getvalue().splitlines()[0], 'caller cleanup replayed')
 base = Path('research/work-items/RE-002-node115-deps-wave-newtypes')
