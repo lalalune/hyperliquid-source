@@ -36,8 +36,8 @@ for path in ["research/byte-windows.json", *idx["shards"]]:
         for n in windows:
             if w["target"] == "node115" and w["start"] < n["end"] and w["end"] > n["start"]:
                 raise ValueError("overlaps " + w["id"])
-old = shard.read_text()
+old = shard.read_text(encoding="utf-8")
 pretty = old.startswith("{\n")
 print("replaced, added", upsert_windows(windows, shard=str(shard), evidence=pins))
 if pretty:
-    shard.write_text(json.dumps(json.loads(shard.read_text()), indent=2) + "\n")
+    shard.write_text(json.dumps(json.loads(shard.read_text(encoding="utf-8")), indent=2) + "\n", encoding="utf-8")
