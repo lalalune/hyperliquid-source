@@ -96,6 +96,15 @@ PROLOGUE = ["mov rdx, qword ptr [rdi + 0x18]", "movabs r15, 0x7ffffffffffffff8",
             "mov rbx, qword ptr [rdi]", "add r15, 8"]
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Image:
     def __init__(self):
         self.data = TARGET.read_bytes()
@@ -470,7 +479,7 @@ def main():
     if "--write" in sys.argv[1:]:
         (HERE / "records.json").write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
         (HERE / "oracle.tsv").write_text(oracle)
-    assert json.loads((HERE / "records.json").read_text()) == records, "records.json differs"
+    assert json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_213_2104) == records, "records.json differs"
     assert (HERE / "oracle.tsv").read_text() == oracle, "oracle.tsv differs"
     accepted, rejected = check(records)
     emulated = records["emulation"]
