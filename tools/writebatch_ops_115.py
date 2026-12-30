@@ -314,6 +314,14 @@ def check_putentity_sizes(key_len, entity_len):
     (not resolved here); the caller supplies it, modelled as
     key length + value length. Returns a Status, or None when
     both sizes are within bounds."""
+    # The InvalidArgument code and its two messages are pinned:
+    # rebound or deleted constants reported an oversize key or
+    # entity under a foreign code (even OK) or message.
+    if globals().get("INVALID_ARGUMENT") != 4 or \
+            globals().get("KEY_TOO_LARGE_MSG") != "key is too large" or \
+            globals().get("ENTITY_TOO_LARGE_MSG") != \
+            "wide column entity is too large":
+        raise ValueError("putentity status constants are not pinned")
     if _exact(key_len, (1 << 64) - 1, "key length") > 0xFFFFFFFF:
         return Status(INVALID_ARGUMENT, message=KEY_TOO_LARGE_MSG)
     if _exact(entity_len, (1 << 64) - 1, "entity size") > 0xFFFFFFFF:
