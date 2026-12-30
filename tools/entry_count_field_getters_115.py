@@ -128,4 +128,4 @@ if __name__ == "__main__":
     assert guarded_field_getter({"ptr": 0x2000, "sentinel": 0x2000}) == (1, 0)
     assert guarded_field_getter(
         {"ptr": 0x3000, "sentinel": 0x2000, "field30": 7}) == (1, 7)
-    print("entry_count_field_getters_115 smoke OK")
+    print("entry_count_field_getters_115 smoke OK", flush=True)
