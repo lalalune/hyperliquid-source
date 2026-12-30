@@ -41,8 +41,8 @@ def old(d):
 def fork():
     # Use the original two-pass wrapper and error layout, with the established
     # four-width length primitive instead of the wrapper probe's two widths.
-    lib = (OLD/'lib.rs').read_text()
-    rows = (ROW/'lib.rs').read_text()
+    lib = (OLD/'lib.rs').read_text(encoding="utf-8")
+    rows = (ROW/'lib.rs').read_text(encoding="utf-8")
     lib = (lib[:lib.index('#[inline(never)]\npub fn varint_u64')] +
            lib[lib.index('#[inline(never)]\npub fn encode_to_vec_ref'):
                lib.index('#[inline(never)]\npub fn encode_to_vec_val')] +
@@ -72,7 +72,7 @@ def joint(d, fixtures=False):
     d.mkdir()
     for src in [HERE/'app.rs', HERE/'fixtures.rs', OLD/'jem_shim.rs']:
         (d/src.name).write_bytes(src.read_bytes())
-    (d/'size_model.rs').write_text(fork())
+    (d/'size_model.rs').write_text(fork(), encoding="utf-8")
     for lib in ('jem_shim', 'size_model'):
         opts = ['--remap-path-prefix=size_model.rs=' + PATH] if lib == 'size_model' else []
         run(d, *RUST, '--crate-type=rlib', '-Cembed-bitcode=yes', *opts, lib+'.rs')
@@ -80,10 +80,10 @@ def joint(d, fixtures=False):
     run(d, *RUST, '--crate-name=app', '-Csave-temps', LINK, '-Clto=thin', '-Ccodegen-units=16',
         *model, '--extern', 'jem_shim=libjem_shim.rlib', 'app.rs')
     if fixtures:
-        src = (d/'app.rs').read_text()
+        src = (d/'app.rs').read_text(encoding="utf-8")
         for name, source in [('probe', src), ('empty', src.replace('match &v.more {',
                   'match v.more.as_ref().filter(|(p,_)| !p.payload.words.is_empty()) {')),
                   ('skip', src.replace('for p in parts {', 'for p in parts.iter().skip(1) {'))]:
-            (d/(name+'.rs')).write_text(source)
+            (d/(name+'.rs')).write_text(source, encoding="utf-8")
             run(d, *RUST, LINK, '--cfg', 'fixtures', *model, name+'.rs')
     return {name: sha((d/name).read_bytes()) for name in ('app.rs','fixtures.rs','jem_shim.rs','size_model.rs')}
