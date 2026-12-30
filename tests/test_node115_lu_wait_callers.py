@@ -109,6 +109,8 @@ class TestWaitCallers(unittest.TestCase):
         self.assertEqual(0x6714520 + 0x68, 0x6714588)
 
     def test_manifest_hashes(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-wait-callers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_wait_callers.py', '../../../tests/test_node115_lu_wait_callers_identity.py', '../../../tools/node115_lu_wait_callers.py', 'EVIDENCE.md', 'README.md', 'g_wait.hex', 'g_wait.objdump.txt', 'r18_try.hex', 'r18_try.objdump.txt', 'r18_wait.hex', 'r18_wait.objdump.txt', 'r28_wait.hex', 'r28_wait.objdump.txt', 'r38_try.hex', 'r38_try.objdump.txt', 'r38_wait.hex', 'r38_wait.objdump.txt', 'records.json'])
         man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
         self.assertEqual(len([l for l in man if l.strip()]), 18)
         for line in man:
