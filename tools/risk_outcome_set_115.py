@@ -24,6 +24,28 @@ import pathlib
 import struct
 import sys
 import time
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2476,19 +2498,19 @@ def generate(out, per_body=PER_BODY, per_rec=PER_REC, per_next=PER_NEXT):
         b = BODIES[va]
         F = FAMS[b["fam"]]
         lines.append(f"{va:#x}\t{r['end']:#x}\t{r['insns']}\t{b['fam']}\t{F['hdr']:#x}\t{F['rec']:#x}\t{F['nxt']:#x}\t{b['end']:#x}\t{r['msg'][0]:#x}\t{r['msg'][1]}")
-    (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
+    (out / "bodies.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     lines = ["copy_family\trecord_writer\tfde_end\tinstructions\twriter_calls\tkey_test_immediates\tuint\tstr\tnameAndDescription_helper\tnewtype_helper\ttuple_end"]
     for fam, r in sorted(recs.items()):
         F = FAMS[fam]
         lines.append(f"{fam}\t{r['va']:#x}\t{r['end']:#x}\t{r['insns']}\t{r['calls']}\t{','.join(str(x) for x in r['cmps'])}\t{F['wu']:#x}\t{F['ws']:#x}\t"
                      f"{'inline' if F['nd'] is None else format(F['nd'], '#x')}\t{F['nt']:#x}\t{F['tend']:#x}")
-    (out / "records.tsv").write_text("\n".join(lines) + "\n")
+    (out / "records.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     lines = ["iter_next\tfde_end\tinstructions\tcopy_family\tascend_panic_location\ttag_panic_location\tnode_displacements"]
     for va, r in sorted(nrows.items()):
         lines.append(f"{va:#x}\t{r['end']:#x}\t{r['insns']}\t{NEXTS[va]}\t{r['locs'][0]:#x}\t{r['locs'][1]:#x}\t{','.join(hex(d) for d in r['disps'])}")
-    (out / "iter-next.tsv").write_text("\n".join(lines) + "\n")
+    (out / "iter-next.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     lines = ["unit\tcase\tkind\tname_hex\tnodes\trecords\trecord_len\tconfig\tfault_event\toom\troom\tprefix\tout_len\tout_sha256\tresult\tevents"]
     nlines = ["iter_next\tcase\tkind\tnodes\trecords\twords_before\tret_node_offset\twords_after\tboundary"]
@@ -2519,24 +2541,24 @@ def generate(out, per_body=PER_BODY, per_rec=PER_REC, per_next=PER_NEXT):
                                          ",".join(f"{x:#x}" for x in c["words"][:4] + c["words"][8:]), rel,
                                          ",".join(f"{x:#x}" for x in got["words"][:4] + got["words"][8:]),
                                          "-" if got["boundary"] is None else f"{got['boundary'][0]}:{got['boundary'][1]:#x}"]))
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases-sample.tsv").write_text(_join_lines_strict(lines) + "\n")
     (out / "next-cases-sample.tsv").write_text("\n".join(nlines) + "\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "controls.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     lines = ["function\tinstruction_va_of_corruption\tkind\tnote"]
     for va, label, at in equivalent:
         lines.append(f"{va:#x}\t{at:#x}\t{label}\tno generated case distinguishes this byte flip")
-    (out / "undetected-flips.tsv").write_text("\n".join(lines) + "\n")
+    (out / "undetected-flips.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     fns = all_functions()
     lines = ["function\trole\tinstructions\texecuted"]
     for va, n, hit in cov:
         lines.append(f"{va:#x}\t{fns[va]}\t{n}\t{hit}")
-    (out / "coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "coverage.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     detected = sum(1 for _, _, h in ctrl if h is not None)
     summary = {
