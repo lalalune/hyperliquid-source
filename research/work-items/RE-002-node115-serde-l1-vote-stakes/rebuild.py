@@ -36,7 +36,7 @@ def replay(root, out):
     items = root/"research/work-items"
     api = runpy.run_path(str(items/"RE-001-node115-lock-name/rebuild.py"))
     image = (root/"artifacts/node/115/hl-node").read_bytes()
-    prior = json.loads((items/PRIOR/"census.json").read_text())
+    prior = json.loads((items/PRIOR/"census.json").read_text(encoding="utf-8"))
     record, = prior["records"]
     check(digest(image) == prior["target_sha256"] == NODE, "target")
     old = (items/PRIOR/"bodies.bin").read_bytes()
@@ -71,7 +71,7 @@ def replay(root, out):
     check(baseline == old and len(old) == 3386 and len(code) == END-START, "extent/control")
     target = body(START)
     check(digest(target) == record["target_body_sha256"], "target body")
-    report = (out/"lifetime.log").read_text().strip()
+    report = (out/"lifetime.log").read_text(encoding="utf-8").strip()
     check(report == "blocks 182, start 1, ends 2, geps 2, outputs 1, loads 2, copies 1", "proof")
     calls = [0x1F8430B, 0x1F849A9]
     check(len(body(PARENT)) == 6241 and digest(body(PARENT)) == record["caller"]["target_sha256"], "caller")
