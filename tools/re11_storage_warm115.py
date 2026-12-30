@@ -306,6 +306,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0fe6,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -913,6 +915,32 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fe6,):  # cvtpd2dq (66), cvtdq2pd (f3), cvttpd2dq (f2)
+            if sum((f["p66"], f["rep"], f["f2"])) != 1:
+                fail(f"unsupported 0fe6 form at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            if f["rep"]:  # cvtdq2pd from low two signed dwords
+                res = 0
+                for i in range(2):
+                    lane = (b >> (32 * i)) & 0xFFFFFFFF
+                    sv = lane - (1 << 32) if lane >> 31 else lane
+                    res |= struct.unpack("<Q", struct.pack("<d", float(sv)))[0] << (64 * i)
+                self.xmm[f["reg"]] = res
+            else:  # cvtpd2dq rounds, cvttpd2dq truncates; upper half zeroed
+                res = 0
+                for i in range(2):
+                    v = struct.unpack("<d", struct.pack("<Q", (b >> (64 * i)) & 0xFFFFFFFFFFFFFFFF))[0]
+                    iv = round(v) if f["p66"] else int(v)
+                    bits = iv & 0xFFFFFFFF if v == v and -0x80000000 <= iv <= 0x7FFFFFFF else 0x80000000
+                    res |= bits << (32 * i)
+                self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
