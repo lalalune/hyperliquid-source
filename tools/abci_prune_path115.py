@@ -849,11 +849,26 @@ def heap_fallback(values):
 
 def sink_iteration(rows, sentinel):
     """After the selected nonempty pop, stop before the first sentinel row."""
+    # Rows and the sentinel are u64 words (the sibling
+    # heap/sort models require exactly that): a float or
+    # bool row compares equal to the integer sentinel
+    # (1.0 and True both spell 1), so it stopped the
+    # iteration as if the sentinel row had been reached.
+    # Validate the sentinel, the popped last row, and each
+    # row as it is visited; rows past the sentinel stay
+    # unread, as before.
+    require(type(rows) in (list, tuple), 'sink rows must be a list or tuple')
+    require(type(sentinel) is int and 0 <= sentinel < 1 << 64,
+            'sink sentinel is not a u64')
     if not rows:
         return None, []
     last = rows[-1]
+    require(type(last) is int and 0 <= last < 1 << 64,
+            'sink rows are not u64 values')
     visited = []
     for row in rows[:-1]:
+        require(type(row) is int and 0 <= row < 1 << 64,
+                'sink rows are not u64 values')
         if row == sentinel:
             break
         visited.append(row)
