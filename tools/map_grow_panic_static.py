@@ -69,6 +69,25 @@ from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -785,8 +804,7 @@ def generate(binary, output):
                 raise ValueError(f'{name} evidence site not a '
                                  'native instruction start')
             (output / name).write_bytes(
-                asm.replace(str(snapshot),
-                            '<authenticated-node115>').encode('utf-8'))
+                _replace_strict(asm, str(snapshot), '<authenticated-node115>').encode('utf-8'))
     finally:
         snapshot.unlink()
     (output / 'frames.txt').write_bytes(
