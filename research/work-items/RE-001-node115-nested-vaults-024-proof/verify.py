@@ -17,7 +17,7 @@ node = Path("artifacts/node/115/hl-node")
 digest = hashlib.sha256(node.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 print("node115", digest, "Python", platform.python_version(),
-      "pyelftools", elftools.__version__, "Capstone", cs.__version__)
+      "pyelftools", elftools.__version__, "Capstone", cs.__version__, flush=True)
 elf = ELFFile(node.open("rb"))
 dwarf = elf.get_dwarf_info()
 s = dwarf.eh_frame_sec
@@ -56,7 +56,7 @@ for line in Path("work/index/node-115-fde.tsv").read_text().splitlines():
         if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM:
             assert i.operands[0].imm in body
     code.update(body)
-    print(f"FDE {addr:x} {start:x}..{end:x} insns={len(body)} LSDA={lsda[start] or 0:x}")
+    print(f"FDE {addr:x} {start:x}..{end:x} insns={len(body)} LSDA={lsda[start] or 0:x}", flush=True)
 assert set(lsda) == wanted
 
 slots = {}
@@ -109,9 +109,9 @@ diff = [n for n, (a, b) in enumerate(zip(source, target)) if a != b]
 assert diff == [61, 62, 63, 264, 265, 266, 267]
 assert target[264:268] == predicted
 print(f"peer={peer+262:x} GLOB_DAT memcpy={got:x} GOTPCREL +264 A=-4 "
-      f"predicted={predicted.hex()} observed={target[264:268].hex()}")
+      f"predicted={predicted.hex()} observed={target[264:268].hex()}", flush=True)
 print("raw=510/517 diff", diff, "accounted=514/517 residual PLT32 +61",
-      source[61:65].hex(), target[61:65].hex())
+      source[61:65].hex(), target[61:65].hex(), flush=True)
 assert (slots[0x64e0148], slots[0x64e0150], slots[0x64ecb70]) == (
     (8, update), (8, final), (8, perm))
 for owner, site in ((update, 0x5cda9d3), (final, 0x5cdae14)):
@@ -119,9 +119,9 @@ for owner, site in ((update, 0x5cda9d3), (final, 0x5cdae14)):
     frame = max((r for r in cfi[owner] if r["pc"] <= site), key=lambda r: r["pc"])
     assert [(frame[n].type, frame[n].arg) for n in (14, 15)] == [
         ("OFFSET", -32), ("OFFSET", -24)]
-    print(f"CFI {frame['pc']:x} r14=CFA-32 r15=CFA-24 (saved locations)")
+    print(f"CFI {frame['pc']:x} r14=CFA-32 r15=CFA-24 (saved locations)", flush=True)
     sequence(site, "call [0x64ecb70]")
-    print(f"permutation xref {site:x} -> 64ecb70 -> {perm:x}")
+    print(f"permutation xref {site:x} -> 64ecb70 -> {perm:x}", flush=True)
 assert slots[0x64df4a0] == (8, 0x635de30)
 resume = next(md.disasm(read(0x63f0a50, 6), 0x63f0a50))
 assert resume.mnemonic == "jmp" and slots[slot(resume)] == (7, "_Unwind_Resume")
@@ -167,12 +167,12 @@ def check_pad(start, data, site, expected):
     assert not action and (not pad or pad in code)
     if pad != expected:
         raise ValueError(f"{site:x} expected {expected:x} got {pad:x}")
-    print(f"call {site:x} [{lo:x},{hi:x}) pad={pad:x} action={action}")
+    print(f"call {site:x} [{lo:x},{hi:x}) pad={pad:x} action={action}", flush=True)
     return index
 
 
 inner, outer = read(lsda[wrapper], 44), read(lsda[vault], 31)
-print("inner", inner.hex(), "outer", outer.hex())
+print("inner", inner.hex(), "outer", outer.hex(), flush=True)
 serializer = check_pad(wrapper, inner, 0x38d2f2c, 0x38d30c3)
 absorb = check_pad(wrapper, inner, 0x38d2fdb, 0x38d30d7)
 check_pad(wrapper, inner, 0x38d2ff6, 0)
@@ -203,14 +203,14 @@ assert sequence(drop, "push rbx;mov rbx, rdi;mov rsi, [rdi + 0x28];test rsi, rsi
                 "xor edx, edx;pop rbx;jmp [0x64df4a0];pop rbx;ret") == drop + 49
 for a, b in [(0x38d2f4c, 0x38d2f5b), (0x38d2fd3, 0x38d300d), (0x38d30d7, 0x38d30f5),
              (0x46dbaec, 0x46dbafb), (0x46dbb8a, 0x46dbb9f), (drop, drop+49)]:
-    print(f"{a:x}", read(a, b-a).hex())
-print("release 64df4a0 -> 635de30; resume 63f0a50 -> _Unwind_Resume")
+    print(f"{a:x}", read(a, b-a).hex(), flush=True)
+print("release 64df4a0 -> 635de30; resume 63f0a50 -> _Unwind_Resume", flush=True)
 bad = bytearray(inner)
 bad[absorb:absorb+2] = inner[serializer:serializer+2]
 try:
     check_pad(wrapper, bad, 0x38d2fdb, 0x38d30d7)
 except ValueError as err:
     assert str(err) == "38d2fdb expected 38d30d7 got 38d30c3"
-    print("PASS corrupt update LSDA rejected:", err)
+    print("PASS corrupt update LSDA rejected:", err, flush=True)
 else:
     raise AssertionError("accepted serializer cleanup for update")
