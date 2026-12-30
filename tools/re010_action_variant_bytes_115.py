@@ -33,6 +33,30 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records, uleb  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 BINARY = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 VARIANT_COUNT = 92
@@ -771,7 +795,7 @@ def generate(out_dir):
     data = BINARY.read_bytes()
     img = Image(data)
     out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out_dir, parents=True)
     summary = {'binary_sha256': SHA256, 'variant_count': VARIANT_COUNT, 'copies': [],
                'visit_str_siblings_not_decoded': list(VISIT_STR_SIBLINGS),
                'got_calls': {'from_utf8_lossy': {'slot': f'{LOSSY_SLOT:#x}', 'relative_target': f'{img.relative.get(LOSSY_SLOT, 0):#x}'},
