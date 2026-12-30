@@ -11,7 +11,7 @@ from foundation_lsda_call_site import decode_lsda
 parent = Path(__file__).resolve().parents[1]
 with redirect_stdout(io.StringIO()) as log:
     ctx = runpy.run_path(str(parent/'byte-visitor/check.py'))
-assert log.getvalue() == (parent/'byte-visitor/raw.log').read_text()
+assert log.getvalue() == (parent/'byte-visitor/raw.log').read_text(encoding="utf-8")
 t = ctx['t']
 print(log.getvalue().splitlines()[0], 'byte visitor comparisons replayed')
 base = Path('research/work-items/RE-002-node115-deps-wave-content')
