@@ -40,7 +40,7 @@ def main() -> None:
     data = BIN.read_bytes()
     for target, label in TARGETS.items():
         sites = scan_callers(data, target)
-        print(f"{target:#x} ({label}): {[hex(s) for s in sites]}")
+        print(f"{target:#x} ({label}): {[hex(s) for s in sites]}", flush=True)
 
 
 if __name__ == "__main__":
