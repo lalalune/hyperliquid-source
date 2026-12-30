@@ -45,7 +45,7 @@ CENTRAL = [(36, "6gather", 0x231f240), (76, "9last_wins", 0x231a7a0),
 
 
 def base_code():
-    code = (BASE / "base/src/lib.rs").read_text().replace("u64, (u64, String)", TYPES)
+    code = (BASE / "base/src/lib.rs").read_text(encoding="utf-8").replace("u64, (u64, String)", TYPES)
     # Expose the same sort, dedup and storage operations to the exchange probe.
     code = code.replace("        #[inline]\n", "        #[inline(always)]\n")
     code = code.replace("        fn from_sorted_unique", "        pub fn from_sorted_unique")
@@ -69,11 +69,11 @@ def build(profile):
         path = Path(tmp) / "probe"
         shutil.copytree(BASE, path, ignore=shutil.ignore_patterns("target"))
         base = path / "base/src/lib.rs"
-        base.write_text(base_code())
-        source = (HERE / "central.rs").read_text()
+        base.write_text(base_code(), encoding="utf-8")
+        source = (HERE / "central.rs").read_text(encoding="utf-8")
         if profile == "unwind":
             source = source.replace('extern "C" fn last_wins', 'fn last_wins')
-        (path / "exch/src/lib.rs").write_text(source)
+        (path / "exch/src/lib.rs").write_text(source, encoding="utf-8")
         subprocess.run(CARGO, cwd=path, env=dict(os.environ, RUSTFLAGS=LINK,
                        CARGO_TARGET_DIR=str(path / "target")), check=True)
         found = {}
