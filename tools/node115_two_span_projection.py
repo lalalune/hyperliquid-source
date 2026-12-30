@@ -238,4 +238,4 @@ if __name__ == '__main__':
     args = parser.parse_args()
     result = produce(args.out)
     print('Bound %#x: %d bytes, %d instructions, %d rel32 candidates' %
-          (START, result['window']['size'], len(result['instructions']), len(result['direct_rel32_candidates'])))
+          (START, result['window']['size'], len(result['instructions']), len(result['direct_rel32_candidates'])), flush=True)
