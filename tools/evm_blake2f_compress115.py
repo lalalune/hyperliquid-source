@@ -13,6 +13,30 @@ import math
 import pathlib
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1951,11 +1975,11 @@ class Rig:
         try:
             returned = self.m.run(RUN, {RDI: HEAP_OUT, RSI: HEAP_IN, RDX: len(data), RCX: gas_limit})
         except AllocationFailure as failure:
-            return ("alloc-failure", failure.size, failure.align, ",".join(self.route) or "-")
+            return ("alloc-failure", failure.size, failure.align, _join_fields_strict(self.route) or "-")
         if returned != HEAP_OUT:
             raise Halt("run body did not return the out pointer")
         q = [mem.read(HEAP_OUT + 8 * i, 8) for i in range(5)]
-        route = ",".join(self.route) or "-"
+        route = _join_fields_strict(self.route) or "-"
         if q[0] == 0:
             return ("err", q[1], route, len(self.alloc_sizes))
         body = mem.bytes_at(q[1], q[2])
@@ -1991,10 +2015,10 @@ def expected_run(rig, data, gas_limit, scenario, parity, mut=None):
     if scenario == 2:
         route.append("avx2(%d,%d)" % (rounds, 1 if flag else 0))
     if parity == 2:
-        return ("alloc-failure", 1, 0x40, ",".join(route) or "-")
+        return ("alloc-failure", 1, 0x40, _join_fields_strict(route) or "-")
     ptr = HEAP_ALLOC + parity
     vtable = rig.odd_vtable if parity else rig.even_vtable
-    return ("ok", result[1], result[2], vtable, ptr, 0x40, ptr | 1, ",".join(route) or "-", (0x40,))
+    return ("ok", result[1], result[2], vtable, ptr, 0x40, ptr | 1, _join_fields_strict(route) or "-", (0x40,))
 
 
 def ok_summary(row):
@@ -2003,7 +2027,7 @@ def ok_summary(row):
     if row[0] == "err":
         return "err:%x:%s:%d" % (row[1], row[2], row[3])
     return "ok:%s:%d:%x:%x:%x:%x:%s:%s" % (row[1].hex(), row[2], row[3], row[4], row[5], row[6], row[7],
-                                             ",".join(str(x) for x in row[8]))
+                                             _join_fields_strict(str(x) for x in row[8]))
 
 
 # ----------------------------------------------------------------------------- case generation
