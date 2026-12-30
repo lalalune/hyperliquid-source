@@ -146,12 +146,12 @@ ro = sec[".rodata"]["offset"] - sec[".rodata"]["address"]
 check(elf[ro+0x93a177:ro+0x93a17c] == b"OkErr", "keys")
 bad = compare(bytes.fromhex(r["negative"]), data(s), rel)
 check(bad["non_relocation_difference_offsets"] == [10], "tag change")
-print("tag offsets", [x["tag"] for x in sites])
-print("wrong tag displacement", bad["non_relocation_difference_offsets"])
+print("tag offsets", [x["tag"] for x in sites], flush=True)
+print("wrong tag displacement", bad["non_relocation_difference_offsets"], flush=True)
 register(s, name, "Result at +24 and +80", expected, dict(sites=sites, second_symbol=other["symbol"]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
