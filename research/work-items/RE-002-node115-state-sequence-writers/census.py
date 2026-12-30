@@ -130,7 +130,7 @@ def select(argv):
         r["dependency"] = None
         r["label"] = "%s (0x%x)" % (what, r["start"])
     doc["skipped"] = {}
-    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def main(argv):
