@@ -34,6 +34,15 @@ FIELDS = sorted([(o, 9, -4) for o in HELPERS] + [
     (o, 2, {273: 4, 280: 0}.get(o, -4)) for o in [*VALUES, *ALIASES, 831]])
 
 
+def _strict_object_pairs_211_2004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, msg):
     if not ok:
         raise ValueError(msg)
@@ -174,7 +183,7 @@ if __name__ == "__main__":
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
     raw = (HERE / "object.bin").read_bytes()
-    doc = json.loads((HERE / "records.json").read_bytes())
+    doc = json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_211_2004)
     if args.rebuild:
         from build import build
         check(build(extract) == (raw, doc["frame"]), "rebuild")
