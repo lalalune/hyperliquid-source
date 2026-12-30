@@ -28,6 +28,15 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -280,7 +289,7 @@ def main():
         doc = dict(target_sha256=TARGET_SHA256, toolchain="rustc 1.95.0 (59807616e 2026-04-14)", records=records)
         (PACKET / "bodies.bin").write_bytes(blob)
         (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    stored = json.loads((PACKET / "records.json").read_text())["records"]
+    stored = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_212_2034)["records"]
     require(len(stored) == len(records), "record count")
     for a, b in zip(stored, records):
         require(all(a.get(k) == v for k, v in b.items()), "record differs at " + hex(b["start"]))
