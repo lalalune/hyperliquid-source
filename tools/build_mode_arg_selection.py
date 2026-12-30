@@ -671,14 +671,14 @@ def generate(binary, outdir):
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == 'generate':
         generate(TARGET, PACKET)
-        print(f'packet written to {PACKET}')
+        print(f'packet written to {PACKET}', flush=True)
         return 0
     payload = analyze(TARGET.read_bytes())
     retained = json.loads((PACKET / 'records.json').read_text())
     if payload != retained:
-        print('records drift', file=sys.stderr)
+        print('records drift', file=sys.stderr, flush=True)
         return 1
-    print('check OK: build_mode argument selection re-derived')
+    print('check OK: build_mode argument selection re-derived', flush=True)
     return 0
 
 
