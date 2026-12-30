@@ -162,10 +162,10 @@ if __name__ == "__main__":
         if args.generate:
             (HERE/name).write_bytes(payload)
         check((HERE/name).read_bytes() == payload, "stale "+name)
-    print("RE-001 #3929 #115", DIGEST)
-    print("identical objects", sha(obj), "matching shapes", len(doc["matching_shapes"]))
+    print("RE-001 #3929 #115", DIGEST, flush=True)
+    print("identical objects", sha(obj), "matching shapes", len(doc["matching_shapes"]), flush=True)
     for r in doc["records"]:
-        print(hex(r["start"]), r["raw_equal_bytes"], "/", r["bytes"], "raw equal, 103/103 outside RELA")
-    print("passed 206 one-bit changes, 8 redirects, truncation, CFI and LSDA controls")
+        print(hex(r["start"]), r["raw_equal_bytes"], "/", r["bytes"], "raw equal, 103/103 outside RELA", flush=True)
+    print("passed 206 one-bit changes, 8 redirects, truncation, CFI and LSDA controls", flush=True)
     if args.register:
         register_visitors()
