@@ -35,6 +35,28 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1022,30 +1044,30 @@ def render(result, work_name):
             '%#x' % s['start'], '%#x' % s['end'], str(s['end'] - s['start']), '%#x' % s['slot'], ascii_name(s['name']),
             '%#x' % s['record_flag'], str(len(s['fields'])), str(s['steps']), str(s['insns']),
             str(result['cov'][s['start']]), 'yes' if s['call_order_ok'] else 'no']))
-    out['functions.tsv'] = '\n'.join(rows) + '\n'
+    out['functions.tsv'] = _join_lines_strict(rows) + '\n'
     rows = ['start\tindex\tfield\ttype_word\tpayload\tsolidity_type']
     for s in specs:
         for i, (n, tag, payload) in enumerate(s['fields']):
             rows.append('\t'.join(['%#x' % s['start'], str(i), ascii_name(n), '%#x' % tag, str(payload), solidity_type(tag, payload)]))
-    out['fields.tsv'] = '\n'.join(rows) + '\n'
+    out['fields.tsv'] = _join_lines_strict(rows) + '\n'
     rows = ['start\tencode_type\ttype_hash_keccak256']
     for s in specs:
         text = encode_type(PREFIX + s['name'], s['fields'])
         rows.append('\t'.join(['%#x' % s['start'], ascii_name(text), keccak256(text).hex()]))
-    out['eip712.tsv'] = '\n'.join(rows) + '\n'
+    out['eip712.tsv'] = _join_lines_strict(rows) + '\n'
     rows = ['start\tcall_index\tliteral_va\tlength\tliteral\tmatches_call_order']
     for s in specs:
         for i, n in enumerate(s['static_names']):
             rows.append('\t'.join(['%#x' % s['start'], str(i), '%#x' % s['static_lits'][i][0], str(len(n)), ascii_name(n), 'yes' if s['call_order_ok'] else 'no']))
-    out['literals.tsv'] = '\n'.join(rows) + '\n'
+    out['literals.tsv'] = _join_lines_strict(rows) + '\n'
     rows = ['start\tvariant\tseed\tmatches']
     for start, variant, seed, ok in result['cases']:
         rows.append('\t'.join(['%#x' % start, variant, str(seed), 'yes' if ok else 'no']))
-    out['cases-sample.tsv'] = '\n'.join(rows) + '\n'
+    out['cases-sample.tsv'] = _join_lines_strict(rows) + '\n'
     rows = ['kind\tlabel\tfunction\tdetected']
     for kind, label, fn, det in result['negatives']:
         rows.append('\t'.join([kind, label, fn, 'yes' if det else 'no']))
-    out['negatives.tsv'] = '\n'.join(rows) + '\n'
+    out['negatives.tsv'] = _join_lines_strict(rows) + '\n'
     words = dict()
     for s in specs:
         for n, tag, payload in s['fields']:
