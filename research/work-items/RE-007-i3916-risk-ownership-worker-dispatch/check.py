@@ -268,14 +268,14 @@ def main():
                 closure_word_provenance=routes, closure_copy_qword_offsets=copies, controls=controls,
                 claim='static ownership and closure construction; no execution, byte identity, or complete scheduler proof')
     if '--write' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
-        (HERE/'instructions.tsv').write_text('va\tbytes\tmnemonic\toperands\n'+'\n'.join(selected)+'\n')
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+        (HERE/'instructions.tsv').write_text('va\tbytes\tmnemonic\toperands\n'+'\n'.join(selected)+'\n', encoding="utf-8")
     else:
-        saved=json.loads((HERE/'observations.json').read_text())
+        saved=json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
         # Tool versions are recorded, but newer decoders must still reproduce every observation.
         result['tools']=saved['tools']
         assert result==saved, 'observations changed'
-        assert (HERE/'instructions.tsv').read_text() == 'va\tbytes\tmnemonic\toperands\n'+'\n'.join(selected)+'\n'
+        assert (HERE/'instructions.tsv').read_text(encoding="utf-8") == 'va\tbytes\tmnemonic\toperands\n'+'\n'.join(selected)+'\n'
     print(f'PASS node #115 {len(ranges)} FDEs, {len(edges)} direct edges, 2 address-taken callbacks, '
           f'{len(routes)} identical 88-byte closure constructions, {len(copies)} complete closure copies, {len(controls)} negative/boundary controls')
     print('Global registry GOT relocation:',result['global_registry_relocation'])
