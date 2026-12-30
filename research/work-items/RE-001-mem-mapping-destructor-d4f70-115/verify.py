@@ -71,7 +71,7 @@ EXPECTED_FRAMES = [
 
 
 def fail(msg):
-    print("FAIL: %s" % msg, file=sys.stderr)
+    print("FAIL: %s" % msg, file=sys.stderr, flush=True)
     return 1
 
 
@@ -134,7 +134,7 @@ def main():
     if model.returncode != 0 or "ALL TESTS PASSED" not in model.stdout:
         return fail("model tests failed: %s%s"
                     % (model.stdout, model.stderr))
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
