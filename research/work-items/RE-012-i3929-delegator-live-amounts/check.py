@@ -87,7 +87,7 @@ for site, dest in [(0x2f01477,0x2ef4290), (0x2ef42e1,0x2ed8270)]:
     require(at(site, "call").operands[0].imm == dest, "summary dispatch")
 report = "\n".join(rows) + "\n"
 if sys.argv[1:] == ["--record"]:
-    (HERE / "instructions.txt").write_text(report)
+    (HERE / "instructions.txt").write_text(report, encoding="utf-8")
 else:
-    require(report == (HERE / "instructions.txt").read_text(), "instruction evidence changed")
+    require(report == (HERE / "instructions.txt").read_text(encoding="utf-8"), "instruction evidence changed")
 print(f"{SHA}: six FDEs, 25 scales, three indirect and two direct calls matched")
