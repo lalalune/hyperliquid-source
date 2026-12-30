@@ -11,6 +11,7 @@ root = here.parents[2]
 allowed = {'README.md', 'records.json', 'verify.py'}
 if {p.name for p in here.iterdir()} != allowed | {'MANIFEST.sha256'}:
     raise SystemExit('Unexpected packet files')
+assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (here / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'records.json', 'verify.py']
 rows = (here / 'MANIFEST.sha256').read_text().splitlines()
 expected = {}
 for row in rows:
