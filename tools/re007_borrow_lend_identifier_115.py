@@ -42,6 +42,30 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -487,7 +511,7 @@ def event_text(events):
         if e[0] in ('vs', 'vb'):
             parts.append('%s(%s)' % (e[0], esc(e[1])))
         else:
-            parts.append('%s(%s)' % (e[0], ','.join(str(x) for x in e[1:])))
+            parts.append('%s(%s)' % (e[0], _join_fields_strict(str(x) for x in e[1:])))
     return ';'.join(parts) or '-'
 
 
@@ -610,7 +634,7 @@ def build(data, sample_rows=4800):
         for tag, (itable, bound, ops, bad) in sorted(int_tables(image, rows, entries).items()):
             if ops != list(range(OK_MAX + 1)) or bound != OK_MAX:
                 raise Reject('int table of 0x%x is not the identity on 0..3' % entry)
-            int_rows.append(('0x%x' % entry, ARMS[tag], '0x%x' % itable, bound, ','.join(str(o) for o in ops),
+            int_rows.append(('0x%x' % entry, ARMS[tag], '0x%x' % itable, bound, _join_fields_strict(str(o) for o in ops),
                              '0x%x' % bad))
         for i, case in enumerate(all_cases):
             got, ev, steps = run_case(image, entry, form, stubs, rec, case)
