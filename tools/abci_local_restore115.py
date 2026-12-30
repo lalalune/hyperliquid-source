@@ -832,17 +832,17 @@ def main():
     generated = analyse(data)
     if args.historical is not None:
         for line in check_historical(args.historical.read_bytes(), data, sections(data)):
-            print(line)
-        print('historical comparison: validated')
+            print(line, flush=True)
+        print('historical comparison: validated', flush=True)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, contents in sorted(generated.items()):
         (args.out / name).write_bytes(contents)
-    print('validated node 115; wrote ' + str(len(generated)) + ' evidence files')
+    print('validated node 115; wrote ' + str(len(generated)) + ' evidence files', flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, struct.error) as error:
-        print('analysis failed: ' + type(error).__name__ + ': ' + str(error), file=sys.stderr)
+        print('analysis failed: ' + type(error).__name__ + ': ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
