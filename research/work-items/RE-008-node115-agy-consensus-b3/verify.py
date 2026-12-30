@@ -46,6 +46,15 @@ RELOC_KIND_NAMES = {
 }
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
@@ -178,7 +187,7 @@ def audit_placement(rebuilt: bytes, placed: bytes, native: bytes, start_va: int,
 
 def run_self_test() -> None:
     target = load_target_image()
-    rec_doc = json.loads((HERE / "records.json").read_text())
+    rec_doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     require(rec_doc["target_sha256"] == TARGET_SHA256, "records target_sha256 mismatch")
     rebuilt_all = (HERE / "rebuilt.bin").read_bytes()
     placed_all = (HERE / "placed.bin").read_bytes()
