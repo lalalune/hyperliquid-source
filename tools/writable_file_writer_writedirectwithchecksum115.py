@@ -407,6 +407,15 @@ GET_FILE_SIZE_TRACING_WRAPPER_ADDR = 0x600A770  # FSWritableFileTracingWrapper::
 PREV_ERROR_MSG = "Writer has previous error."
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def _make_crc32c_table():
     table = []
     for i in range(256):
@@ -2087,7 +2096,7 @@ def _gen_bindings(rng):
                       "end": hex(TIMER_GUARD_DTOR_ADDR + 82),
                       "size": 82,
                       "sha256": hashes["timer_guard_dtor"]})
-    census = json.load(open(ROOT / CENSUS_PATH))["records"]
+    census = json.load(open(ROOT / CENSUS_PATH), object_pairs_hook=_strict_object_pairs_216_2234)["records"]
     by_start = {r["start"]: r for r in census}
     for addr, fn in ((WDWC_COLD_ADDR,
                       "WriteDirectWithChecksum.cold"),
@@ -2113,7 +2122,7 @@ def _gen_bindings(rng):
                           "raw_equal": rec["raw_equal"],
                           "relocations": rec["relocations"]})
     # Caller census sites (from census.json in the packet).
-    pkt_census = json.load(open(PACKET / "census.json"))
+    pkt_census = json.load(open(PACKET / "census.json"), object_pairs_hook=_strict_object_pairs_216_2234)
     add("caller_census", pkt_census)
     # Vtable slots.
     for slot, name in ((GET_IO_PRIORITY_SLOT, "GetIOPriority"),
@@ -2368,7 +2377,7 @@ def _binding_outcome(case):
         # Re-derive the source hash from the census relocations.
         data = open(_bin_path(), "rb").read()
         start = int(p["start"], 16)
-        rec = json.load(open(ROOT / CENSUS_PATH))["records"]
+        rec = json.load(open(ROOT / CENSUS_PATH), object_pairs_hook=_strict_object_pairs_216_2234)["records"]
         by_start = {r["start"]: r for r in rec}
         end = by_start[start]["end"]
         body = data[_va_to_off(start):_va_to_off(end)]
@@ -2549,8 +2558,8 @@ def verify_cases(path=None):
         for line in fh:
             total += 1
             group, case_id, inputs_s, expected_s = line.rstrip("\n").split("\t")
-            case = json.loads(inputs_s)
-            expected = json.loads(expected_s)
+            case = json.loads(inputs_s, object_pairs_hook=_strict_object_pairs_216_2234)
+            expected = json.loads(expected_s, object_pairs_hook=_strict_object_pairs_216_2234)
             got = case_outcome(case)
             if got != expected:
                 bad += 1
