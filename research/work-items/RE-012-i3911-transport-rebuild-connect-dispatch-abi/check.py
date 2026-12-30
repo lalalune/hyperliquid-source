@@ -94,7 +94,7 @@ def collect():
     _,fde=eh_frame_records(blob)
     assert [(f['start'],f['end']) for f in fde if f['start']==BASE]==[(BASE,0x5ab2e59)]
     native=read(BASE,2009)
-    source=bytes.fromhex((ROOT/'research/work-items/RE-012-node115-connect-poll/rebuilt.hex').read_text())
+    source=bytes.fromhex((ROOT/'research/work-items/RE-012-node115-connect-poll/rebuilt.hex').read_text(encoding="utf-8"))
     assert len(source)==2066 and sha(source)==SOURCE
     a,b=decode(native,BASE),decode(source,0)
     tables=[]
@@ -173,8 +173,8 @@ if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--write',action='store_true');args=p.parse_args()
     report,excerpt=collect()
     for name,text in [('records.json',json.dumps(report,indent=2)+'\n'),('observations.txt',excerpt)]:
-        if args.write:(HERE/name).write_text(text)
-        else:assert (HERE/name).read_text()==text,name+' drift'
+        if args.write:(HERE/name).write_text(text, encoding="utf-8")
+        else:assert (HERE/name).read_text(encoding="utf-8")==text,name+' drift'
     print(json.dumps(dict(copy_register_calls_per_body=6,copy_calls_per_body=13,opaque_calls_remaining=1,
         branch_cases=len(report['routes']),negative_controls=report['negative_controls'],full_identity=False)))
     print('Python',platform.python_version(),'Capstone',capstone.__version__)
