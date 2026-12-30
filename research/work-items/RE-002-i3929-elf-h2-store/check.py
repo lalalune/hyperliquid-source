@@ -255,7 +255,7 @@ def template(a):
     return b[:at+1],count
 
 
-previous = Path("research/work-items/RE-002-i3929-elf-tracing-events/offline.log").read_text()
+previous = Path("research/work-items/RE-002-i3929-elf-tracing-events/offline.log").read_text(encoding="utf-8")
 resolved = set()
 literals = {}
 tables = set()
