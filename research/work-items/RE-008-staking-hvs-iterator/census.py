@@ -45,7 +45,7 @@ def build_delta(records, bodies_sha, census_sha):
 def compile_probe(parent, units=2, width=3):
     with tempfile.TemporaryDirectory(dir=parent) as d:
         out = Path(d)
-        (out / "step.rs").write_text((HERE / "step.rs").read_text().replace("[u32; 3]", f"[u32; {width}]"))
+        (out / "step.rs").write_text((HERE / "step.rs").read_text(encoding="utf-8").replace("[u32; 3]", f"[u32; {width}]"), encoding="utf-8")
         (out / "l1.rs").write_bytes((HERE / "l1.rs").read_bytes())
         def rustc(*args):
             subprocess.run(["rustc", "+1.95.0", "-O", *args], cwd=d, check=True)
