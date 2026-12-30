@@ -34,7 +34,7 @@ MAIN_START, MAIN_END = 0x5963A10, 0x5963A9E
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -75,7 +75,7 @@ for line in (HERE / "main.txt").read_text().splitlines():
     checked += 1
 if checked < 30:
     fail(f"too few instructions checked in main.txt: {checked}")
-print(f"instruction bytes checked in main.txt: {checked}")
+print(f"instruction bytes checked in main.txt: {checked}", flush=True)
 
 # 5. FDE ranges.
 frames = subprocess.run(
@@ -196,4 +196,4 @@ else:
     raise AssertionError("allocator error did not raise")
 assert (buf.capacity, buf.data_ptr) == (3, 0x1000)
 
-print("ALL CHECKS PASSED")
+print("ALL CHECKS PASSED", flush=True)
