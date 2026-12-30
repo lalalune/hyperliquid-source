@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 VA = 0x30cbcf0
 SIZE = 5464
 TABLE = 0x688a48
-EDGES = [int(v, 16) for v in (HERE/'edges.txt').read_text().splitlines()]
+EDGES = [int(v, 16) for v in (HERE/'edges.txt').read_text(encoding="utf-8").splitlines()]
 SLOTS = {0x64e4b08: 0x34005e0, 0x64df4a0: 0x635de30, 0x64dfca8: 0x16815e0,
          0x64df848: 0x1681e40, 0x64df520: 0x1681da0, 0x64df4c0: 0x1680cab}
 KEYS = {0x796429: b'vks', 0x79642c: b'hvs'}
@@ -85,7 +85,7 @@ def check(a, b):
     digest = sha(image.data)
     assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
     ledger = Path('research/work-items/RE-001-node115-fde-residual-ledger-s3/residual.tsv')
-    row, = [l.split('\t') for l in ledger.read_text().splitlines() if l.startswith(hex(VA)+'\t')]
+    row, = [l.split('\t') for l in ledger.read_text(encoding="utf-8").splitlines() if l.startswith(hex(VA)+'\t')]
     assert not row[-1] and int(row[1], 16) == VA+SIZE
     first = extract(a, image)
     assert first == extract(b, image)
