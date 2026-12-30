@@ -587,7 +587,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print(f"getter_calls={sum(result['calls'].values())} names={result['distinct_names']} "
-          f"wrapper_callers={result['wrapper_callers']}")
+          f"wrapper_callers={result['wrapper_callers']}", flush=True)
     return 0
 
 
