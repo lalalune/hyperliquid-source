@@ -508,13 +508,13 @@ def main(argv=None):
               f"{len(rows)} cases agree with the references; "
               f"copy(b'') = {copy_string(b'').hex()!r}; "
               f"copy(b'a') = {copy_string(b'a').hex()!r}; "
-              f"copy(16 bytes) = {copy_string(bytes(range(16))).hex()!r}")
+              f"copy(16 bytes) = {copy_string(bytes(range(16))).hex()!r}", flush=True)
         if args.out is None:
             return 0
     result = generate(data, args.out)
     print(f"wrote packet to {args.out}: "
           f"{result['cases']['count']} cases, aggregate "
-          f"{result['cases']['aggregate_sha256'][:16]}...")
+          f"{result['cases']['aggregate_sha256'][:16]}...", flush=True)
     return 0
 
 
