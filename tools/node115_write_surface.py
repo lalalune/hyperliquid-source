@@ -135,7 +135,7 @@ def main():
         out = subprocess.run(
             ["objdump", "-d", f"--start-address={hex(start)}",
              f"--stop-address={hex(end)}", bpath],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
         fresh = [ln for ln in out.splitlines() if INSTR_RE.match(ln)]
         stored = open(os.path.join(pdir, name + ".objdump.txt")).read()
         stored_lines = [ln for ln in stored.splitlines() if INSTR_RE.match(ln)]
@@ -171,7 +171,7 @@ def main():
     # Tree walk via readelf -r RELATIVE map.
     rela = {}
     out = subprocess.run(["readelf", "-r", bpath],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     for line in out.splitlines():
         m = re.match(r"\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
