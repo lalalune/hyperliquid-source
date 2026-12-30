@@ -184,12 +184,12 @@ def verify(im, directory):
                 row['source_offset'] = len(code)
                 code.extend(raw)
                 records.append(row)
-    print(len(matches),'daily releases,',len(parents),'accumulator edges')
-    print('Rejected',mutations,'code mutations and',redirects,'operand changes.')
-    print('New',summarize([r['comparison'] for r in records]))
-    print('Rechecked',summarize([r['comparison'] for r in rechecked]))
+    print(len(matches),'daily releases,',len(parents),'accumulator edges', flush=True)
+    print('Rejected',mutations,'code mutations and',redirects,'operand changes.', flush=True)
+    print('New',summarize([r['comparison'] for r in records]), flush=True)
+    print('Rechecked',summarize([r['comparison'] for r in rechecked]), flush=True)
     print('Local helper lengths and separate matched target lengths',
-          [(hex(a),len(v['local']['local_hex'])//2,v['local']['target_size']) for a,v in helpers.items()])
+          [(hex(a),len(v['local']['local_hex'])//2,v['local']['target_size']) for a,v in helpers.items()], flush=True)
     return dict(target_sha256=SHA256,records=records,rechecked=rechecked,
                 parents=parents,helpers={hex(a):v for a,v in helpers.items()}),code
 
