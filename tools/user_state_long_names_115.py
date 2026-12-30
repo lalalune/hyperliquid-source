@@ -354,7 +354,7 @@ def main(argv=None):
         raise SystemExit('evidence.json does not match the committed packet')
     table = {k: v['long'] for k, v in result['position_item']['short_to_long'].items()}
     table.update({'f.' + k: v['long'] for k, v in result['f_struct']['short_to_long'].items()})
-    print('position %s' % table)
+    print('position %s' % table, flush=True)
     return 0
 
 
