@@ -143,7 +143,7 @@ def read_inputs():
 
 def read_committed():
     out = []
-    for line in (HERE / 'entries.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'entries.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         _slot, _pc, fde, size, packet = line.split('\t')
         out.append((packet, int(fde, 16), int(size)))
     return out
@@ -282,11 +282,11 @@ def committed_owners(node, texts):
     passes, and the next import takes the current owner.
     """
     owner = {}
-    for w in json.loads((ROOT / SHARD).read_text())['data_windows']:
+    for w in json.loads((ROOT / SHARD).read_text(encoding="utf-8"))['data_windows']:
         for va in range(w['address'], w['address'] + w['size'], 8):
             owner[(va - node.hdr - TABLE_AT) // 8] = (w['component'], w.get('dependency'))
     out, stale = dict(texts), 0
-    for line in (HERE / 'entries.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'entries.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         slot, pc = line.split('\t')[:2]
         pc, mine = int(pc, 16), owner.get(int(slot))
         if pc in out and mine is not None and mine != out[pc]:
@@ -314,7 +314,7 @@ def main():
                        f'committed entries no longer all reproduce: {summary["left_out"]}')
         for name in ('hdr.bin', 'entries.tsv'):
             unwind.require((HERE / name).read_bytes() == files[name], f'{name} differs')
-        unwind.require((ROOT / SHARD).read_text() == shard, f'{SHARD} differs')
+        unwind.require((ROOT / SHARD).read_text(encoding="utf-8") == shard, f'{SHARD} differs')
         unwind.require(json.loads(index_doc()) == json.loads(read('research/data-windows.json')),
                        'research/data-windows.json shard list or pins differ')
         print(f'{len(rows)} committed entries verified against the node; files, shard and pins reproduce')
@@ -325,8 +325,8 @@ def main():
     files, shard = build(node, frames, texts, read_inputs(), taken)
     for name, blob in files.items():
         (HERE / name).write_bytes(blob)
-    (ROOT / SHARD).write_text(shard)
-    (ROOT / 'research/data-windows.json').write_text(index_doc())
+    (ROOT / SHARD).write_text(shard, encoding="utf-8")
+    (ROOT / 'research/data-windows.json').write_text(index_doc(), encoding="utf-8")
     print(files['summary.json'].decode(), end='')
 
 
