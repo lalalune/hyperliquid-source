@@ -38,7 +38,7 @@ def callers(t):
         for addr in sites:
             i = ins[addr]
             assert i.bytes[0] == 0xe8 and resolve(addr, i.bytes, 1) == ROOT
-            print(hex(parent), hex(addr), i.bytes.hex(), i.mnemonic, i.op_str)
+            print(hex(parent), hex(addr), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
         if parent == 0x2ac2050:
             assert ins[0x2ac2076].op_str == 'byte ptr [rbx + 0x10b8], 3'
             assert ins[0x2ac207f].op_str == 'rdi, [rbx + 0xb8]'
@@ -74,7 +74,7 @@ def controls(t, code, body, rows):
         assert qualified(alternative) and not bound(alternative)
     peers = [a for a in t.bylen[len(body)] if 0x28182e0 <= a < 0x372eed0]
     assert [a for a in peers if qualified(t.read(a, len(body)))] == [ROOT]
-    print(len(peers), 'same-size lane FDEs, one match. Rejected 507 flips, 13 redirects, shift and both lengths')
+    print(len(peers), 'same-size lane FDEs, one match. Rejected 507 flips, 13 redirects, shift and both lengths', flush=True)
 
 
 def compare(t, frame, directory):
@@ -89,17 +89,17 @@ def compare(t, frame, directory):
         else:
             assert kind == 9 and t.rel[dst] == address
         row['symbol'] = name
-        print(off, kind, add, hex(dst), hex(address or 0), name)
+        print(off, kind, add, hex(dst), hex(address or 0), name, flush=True)
     stats = c.byte_progress.compare(body, code, rows)
     assert stats['relocation_qualified'] and stats['raw_equal_bytes'] == 465
     lsda = unwind(t, frame, obj, fn)
     assert len(lsda) == 144
-    print(hex(ROOT), hex(frame['fde']), hex(frame['lsda']), '72 LSDA bytes')
+    print(hex(ROOT), hex(frame['fde']), hex(frame['lsda']), '72 LSDA bytes', flush=True)
     controls(t, code, body, rows)
     _, bad = select(directory/'larger')
     mismatch = c.byte_progress.compare(bad[1], code, c.rows_for(bad))
     assert mismatch['non_relocation_difference_offsets'] == [236, 237, 329]
-    print('larger capture', digest(bad[1]), mismatch['non_relocation_difference_offsets'])
+    print('larger capture', digest(bad[1]), mismatch['non_relocation_difference_offsets'], flush=True)
     record = dict(start=ROOT, end=END, offset=0, component='foundation', dependency='rust-core',
                   symbol='Startup cycle '+c.demangle([fn[0]])[0], body_sha256=digest(body),
                   target_body_sha256=digest(code), relocations=rows, exception_table=lsda,
@@ -117,7 +117,7 @@ def main():
     args = ap.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t = c.Target()
-    print(c.SHA)
+    print(c.SHA, flush=True)
     callers(t)
     cies, fs = eh_frame_records(t.raw)
     frame, = [f for f in fs if f['start'] == ROOT]
@@ -129,7 +129,7 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
 
 
 if __name__ == '__main__':
