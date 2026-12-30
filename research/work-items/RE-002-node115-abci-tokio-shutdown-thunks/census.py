@@ -40,7 +40,7 @@ def require(c, msg):
 
 
 def source_record():
-    prev = json.loads((ROOT / PREV_REL / 'census.json').read_text())
+    prev = json.loads((ROOT / PREV_REL / 'census.json').read_text(encoding="utf-8"))
     pb = (ROOT / PREV_REL / 'bodies.bin').read_bytes()
     require(sha(pb) == prev['bodies_sha256'], 'previous bodies digest')
     r = [r for r in prev['records'] if r['raw_name'] == NAME][0]
@@ -117,14 +117,14 @@ def generate(log):
            'window_count': len(recs), 'relocation_qualified_windows': sum(r['relocation_qualified'] for r in recs),
            'total_bytes': 5 * len(recs), 'raw_equal_bytes': sum(r['raw_equal_bytes'] for r in recs),
            'stats': dict(st), 'records': recs}
-    (HERE / 'census.json').write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / 'census.json').write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
     print(json.dumps({k: v for k, v in doc.items() if k not in ('records', 'selection')}), file=log)
 
 
 def verify():
     data = (ROOT / C.TARGET).read_bytes()
     require(sha(data) == C.TARGET_SHA256, 'target digest')
-    doc = json.loads((HERE / 'census.json').read_text())
+    doc = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     src, body, _ = source_record()
     text, _, _, fde_by_start = C.load_node115_elf(data)
     tva, toff = text['address'], text['offset']
