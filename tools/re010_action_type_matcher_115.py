@@ -403,7 +403,7 @@ class Machine:
             self.store(self.addr(opnd, nxt), v.to_bytes(w // 8, 'little'))
 
     def xget(self, opnd, nxt, n=16):
-        if isinstance(opnd, int):
+        if (isinstance(opnd, int) and not isinstance(opnd, bool)):
             return self.x[opnd]
         if opnd[0] == 'r':
             return self.x[opnd[1]]
