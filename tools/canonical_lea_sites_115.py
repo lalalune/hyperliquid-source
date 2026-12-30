@@ -326,6 +326,14 @@ def entry_install(mode, obj, src_ptr, vtable):
     vtable (0x64cd9d0, 0x64cd9e0 or 0x64cd9f0), mode 1
     stores the given pointer, any other mode leaves the
     object alone. Returns 0 in every path."""
+    # mode is the thunk's exact integer selector: True
+    # aliases mode 1 and 0.0/False alias mode 0 under ==,
+    # so a bool/float spelling installed src_ptr or the
+    # vtable although no such mode was selected. Refuse
+    # non-integer spellings before touching slot0; other
+    # exact integers still leave the object alone.
+    if type(mode) is not int:
+        raise ValueError("entry_install mode must be an exact integer")
     if mode == 0:
         obj["slot0"] = vtable
     elif mode == 1:
