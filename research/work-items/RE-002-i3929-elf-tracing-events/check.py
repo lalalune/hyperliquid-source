@@ -47,7 +47,7 @@ def number(va):
     return struct.unpack("<Q", read(dr,va,8))[0]
 
 
-rows = (root/"offline.log").read_text().split("xref_offsets:bytes\n")[1].split("registration ")[0]
+rows = (root/"offline.log").read_text(encoding="utf-8").split("xref_offsets:bytes\n")[1].split("registration ")[0]
 refs = defaultdict(dict)
 expected = set()
 for row in rows.strip().splitlines():
@@ -74,7 +74,7 @@ for row in rows.strip().splitlines():
 
 hits = defaultdict(dict)
 joins = set()
-for row in (root.parent/"RE-002-i3929-elf-tracing-value/offline.log").read_text().splitlines():
+for row in (root.parent/"RE-002-i3929-elf-tracing-value/offline.log").read_text(encoding="utf-8").splitlines():
     if row.startswith("join "):
         _,a,j,t,c,*_ = row.split()
         joins.add(tuple(int(x,16) for x in (a,j,c)))
