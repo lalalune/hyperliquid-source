@@ -40,12 +40,22 @@ def _require(ok: bool, message: str) -> None:
 
 
 def _read_va(data: bytes, address: int, size: int) -> bytes:
+    # A negative size matched a section and sliced from the
+    # buffer tail, and a section offset past the image
+    # returned short/empty bytes as if they were the window.
+    _require(type(data) is bytes and type(address) is int
+             and type(size) is int and 0 <= address
+             and 0 <= size and address + size <= 1 << 64,
+             'read requires exact bytes and u64 geometry')
     matches = [s for s in sections(data)
                if s["type"] != 8 and s["address"] <= address
                and address + size <= s["address"] + s["size"]]
     _require(len(matches) == 1, f"VA {address:#x}+{size:#x} has no unique file mapping")
     s = matches[0]
     offset = s["offset"] + address - s["address"]
+    _require(type(s["offset"]) is int and 0 <= offset
+             and offset + size <= len(data),
+             f"VA {address:#x}+{size:#x} is outside the image bytes")
     return data[offset:offset + size]
 
 
