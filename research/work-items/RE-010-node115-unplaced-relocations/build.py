@@ -107,7 +107,7 @@ def original_window(window):
 
 
 def windows():
-    active = json.loads(SHARD.read_text())["windows"]
+    active = json.loads(SHARD.read_text(encoding="utf-8"))["windows"]
     data = [original_window(w) for w in active if w["start"] in PLACED]
     require(len(data) == len(PLACED) and {w["start"] for w in data} == PLACED.keys(),
             "missing or duplicate original windows")
@@ -123,10 +123,10 @@ def windows():
 def run(image):
     records = []
     for p, ev, rows in windows():
-        entries = list(rebuilt_entries(json.loads((ROOT / ev).read_text())))
+        entries = list(rebuilt_entries(json.loads((ROOT / ev).read_text(encoding="utf-8"))))
         for w in rows:
             src = dict(path=PLACED[w["start"]])
-            placed = bytes.fromhex((ROOT / src["path"]).read_text())
+            placed = bytes.fromhex((ROOT / src["path"]).read_text(encoding="utf-8"))
             require(len(placed) == w["end"] - w["start"], "placed length %#x" % w["start"])
             native = image.bytes(w["start"], w["end"] - w["start"])
             require(digest(native) == w["target_body_sha256"], "target digest %#x" % w["start"])
@@ -164,17 +164,17 @@ def main(argv=None):
         text = r.pop("body").hex() + "\n"
         if args.write:
             bodies.mkdir(exist_ok=True)
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
         else:
-            require(path.read_text() == text, "stale body %s" % path.name)
+            require(path.read_text(encoding="utf-8") == text, "stale body %s" % path.name)
         out.append(r)
     doc = json.dumps(dict(node_sha256=digest(image.blob), packets=PACKETS, records=out), indent=1) + "\n"
     if args.write:
-        (HERE / "relocations.json").write_text(doc)
+        (HERE / "relocations.json").write_text(doc, encoding="utf-8")
     else:
-        require((HERE / "relocations.json").read_text() == doc, "relocations.json is stale")
+        require((HERE / "relocations.json").read_text(encoding="utf-8") == doc, "relocations.json is stale")
     if args.register:
-        data = json.loads(SHARD.read_text())
+        data = json.loads(SHARD.read_text(encoding="utf-8"))
         rel = str((HERE / "relocations.json").relative_to(ROOT))
         by_id = {r["id"]: (i, r) for i, r in enumerate(out)}
         for w in data["windows"]:
@@ -187,7 +187,7 @@ def main(argv=None):
                 w["boundary_basis"] = w["boundary_basis"].split(";")[0] + (
                     "; unplaced rebuilt body with %d declared relocation fields (destinations decoded from the "
                     "target, not compared)" % len(r["relocations"]))
-        SHARD.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+        SHARD.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
     print(json.dumps(dict(windows=len(out), bytes=sum(r["end"] - r["start"] for r in out),
                           raw_equal=sum(r["raw_equal_bytes"] for r in out),
                           relocation=sum(r["relocation_bytes"] for r in out))))
