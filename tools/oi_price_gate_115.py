@@ -102,6 +102,21 @@ ERRORS = HEAP_BASE + 0x7000
 TEXT_BASE = 0x7000000
 ROWS = (ROWS_0, ROWS_1, ROWS_2)
 
+
+def _relative_map_218_2334(rows):
+    # One slot, one target: building this map by dict comprehension
+    # silently kept the last addend when .rela.dyn carried two
+    # R_X86_64_RELATIVE entries for the same slot, so conflicting
+    # relocation evidence passed as a single binding.
+    out = {}
+    for slot, kind, addend, _ in rows:
+        if kind != 8:
+            continue
+        if slot in out:
+            raise ValueError('duplicate relative relocation slot: %#x' % slot)
+        out[slot] = addend
+    return out
+
 class EvidenceError(Exception):
     pass
 
@@ -1887,7 +1902,7 @@ class Harness:
         self.image = image
         self.machine = Machine(image)
         machine = self.machine
-        self.relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        self.relative = _relative_map_218_2334(image.relocations())
         relative = self.relative
         machine.memory.statics.update(relative)
         self.show = {relative[SLOT_SHOW_U32]: "u32", relative[SLOT_SHOW_KIND]: "kind", relative[SLOT_SHOW_F64]: "f64", relative[SLOT_SHOW_SOURCE]: "source"}
