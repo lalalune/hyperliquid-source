@@ -683,9 +683,9 @@ def verify(binary_path):
         if checks[key] != value:
             raise ValueError("check value mismatch: %s = %r"
                              % (key, checks[key]))
-    print("%d cases agree (%d mismatches)" % (len(cases), mismatches))
+    print("%d cases agree (%d mismatches)" % (len(cases), mismatches), flush=True)
     for key, value in checks.items():
-        print("  %s = %r" % (key, value))
+        print("  %s = %r" % (key, value), flush=True)
     return mismatches
 
 
@@ -736,7 +736,7 @@ def main():
             },
         }
         args.out.write_text(json.dumps(result, indent=1) + "\n")
-        print("wrote %s (%d cases)" % (args.out, len(cases)))
+        print("wrote %s (%d cases)" % (args.out, len(cases)), flush=True)
 
 
 if __name__ == "__main__":
