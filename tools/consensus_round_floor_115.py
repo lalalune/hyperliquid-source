@@ -1518,7 +1518,7 @@ class Machine:
                 self.xmm[row.a[1]] = lanes
         elif op == "vptestnmb":
             # AVX512BW/VL packed
-            # byte ANDN test, masked
+            # byte AND-zero test, masked
             # register-source form
             # dest k0-k7, first src
             # ymm16-31 (row.cc packs
@@ -1528,8 +1528,8 @@ class Machine:
             # {z}). Result bit i is
             # set when writemask
             # aaa bit i is set and
-            # ((~src1 byte i) &
-            # src2 byte i) != 0;
+            # (src1 byte i &
+            # src2 byte i) == 0;
             # writemask-clear lanes
             # write 0 (mask dest,
             # no merging). Writemask
@@ -1547,7 +1547,7 @@ class Machine:
             mask = self.k[row.cc >> 5 & 7]
             result = 0
             for i in range(32):
-                if mask >> i & 1 and (~(src1 >> (8 * i)) & (src2 >> (8 * i)) & 0xFF):
+                if mask >> i & 1 and not ((src1 >> (8 * i)) & (src2 >> (8 * i)) & 0xFF):
                     result |= 1 << i
             self.k[row.a[1]] = result
         elif op == "andpd":
