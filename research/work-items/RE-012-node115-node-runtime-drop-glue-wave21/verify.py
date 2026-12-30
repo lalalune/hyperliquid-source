@@ -268,7 +268,7 @@ def main():
     g.add_argument("--write", action="store_true")
     g.add_argument("--survey", action="store_true", help="build every unit count in --build DIR and list which bodies match")
     args = ap.parse_args()
-    functions = json.loads((PACKET / "functions.json").read_text())
+    functions = json.loads((PACKET / "functions.json").read_text(encoding="utf-8"))
     if args.survey:
         require(args.build, "--survey needs --build")
         return survey(functions, os.path.abspath(args.build))
@@ -279,8 +279,8 @@ def main():
     if args.write:
         doc = dict(target_sha256=TARGET_SHA256, toolchain="rustc 1.95.0 (59807616e 2026-04-14)", records=records)
         (PACKET / "bodies.bin").write_bytes(blob)
-        (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    stored = json.loads((PACKET / "records.json").read_text())["records"]
+        (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    stored = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))["records"]
     require(len(stored) == len(records), "record count")
     for a, b in zip(stored, records):
         require(all(a.get(k) == v for k, v in b.items()), "record differs at " + hex(b["start"]))
