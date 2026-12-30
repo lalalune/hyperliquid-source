@@ -573,11 +573,11 @@ def classification_pair(data, secs):
         fields.append({"operand_offset": hex(pos), "target_va": hex(expected),
                        "first_operand": first[pos:pos + 4].hex(),
                        "second_operand": second[pos:pos + 4].hex()})
-    if any(a != b for i, (a, b) in enumerate(zip(first, second)) if i not in masks):
+    if any(a != b for i, (a, b) in enumerate(zip(first, second, strict=True)) if i not in masks):
         raise ValueError("classification windows differ outside checked fields")
     return {"first_va": hex(first_va), "first_file_offset": hex(first_off),
             "second_va": hex(second_va), "second_file_offset": hex(second_off), "size_each": size,
-            "raw_different_byte_positions": sum(a != b for a, b in zip(first, second)),
+            "raw_different_byte_positions": sum(a != b for a, b in zip(first, second, strict=True)),
             "masked_byte_positions": sorted(masks), "mode_register_byte_offset": 6,
             "references": fields, "unmasked_bytes_equal": True,
             "normalization": "One checked mode-register byte and two checked RIP-relative operands; within this target only."}
@@ -727,10 +727,10 @@ def compare_pair(data, secs, kind, left_va, right_va, offsets, host_offset, ends
                          "ordinary_target_va": hex(a_target), "alternate_target_va": hex(b_target),
                          "ordinary_operand": left[pos:pos + 4].hex(),
                          "alternate_operand": right[pos:pos + 4].hex()})
-    if any(a != b for i, (a, b) in enumerate(zip(left, right)) if i not in mask):
+    if any(a != b for i, (a, b) in enumerate(zip(left, right, strict=True)) if i not in mask):
         raise ValueError("non-operand bytes in pair differ")
     return {"variant": kind, "ordinary_start_va": hex(left_va), "alternate_start_va": hex(right_va),
-            "byte_count_each": len(left), "raw_different_byte_positions": sum(a != b for a, b in zip(left, right)),
+            "byte_count_each": len(left), "raw_different_byte_positions": sum(a != b for a, b in zip(left, right, strict=True)),
             "masked_byte_positions": len(mask), "all_unmasked_bytes_equal": True,
             "normalization": "Only the listed checked four-byte PC-relative operands are masked; this is a within-target comparison, not a source build.",
             "operands": operands}
