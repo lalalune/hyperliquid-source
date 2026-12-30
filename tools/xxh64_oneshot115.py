@@ -730,13 +730,13 @@ def main(argv=None):
               f"xxh64(b'', 0) = {xxh64_model(b'', 0):#018x}; "
               f"xxh64(b'abc', 0) = {xxh64_model(b'abc', 0):#018x}; "
               f"xxh64(b'123456789', 0) = "
-              f"{xxh64_model(b'123456789', 0):#018x}")
+              f"{xxh64_model(b'123456789', 0):#018x}", flush=True)
         if args.out is None:
             return 0
     result = generate(data, args.out)
     print(f"wrote packet to {args.out}: "
           f"{result['cases']['count']} cases, aggregate "
-          f"{result['cases']['aggregate_sha256'][:16]}...")
+          f"{result['cases']['aggregate_sha256'][:16]}...", flush=True)
     return 0
 
 
