@@ -247,8 +247,9 @@ def render(result):
         # it appears.
         if type(value) in (str, int, bool, type(None)):
             return
-        if type(value) is float and math.isfinite(value):
-            return
+        # Only the measured threshold float above is evidence;
+        # a second finite-float arm here let a fabricated float
+        # at any other path render as if bind had produced it.
         if type(value) is list:
             if id(value) in active:
                 raise ValueError('render requires exact evidence values')
