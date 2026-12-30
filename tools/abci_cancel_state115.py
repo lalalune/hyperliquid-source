@@ -722,7 +722,12 @@ def _refuse_surrogate_text(value, active=()):
 
 def json_text(value):
     _refuse_surrogate_text(value)
-    return json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
+    # allow_nan defaults on, so a NaN/Infinity anywhere in
+    # the evidence was emitted as the bare tokens NaN /
+    # Infinity, which no JSON parser accepts; the surrogate
+    # guard above already refuses text JSON cannot spell.
+    return json.dumps(value, indent=2, sort_keys=True,
+                      ensure_ascii=True, allow_nan=False) + '\n'
 
 
 def collect(data):
