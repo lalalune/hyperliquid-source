@@ -8,6 +8,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 # Tests import this as a module; direct execution already adds this directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -405,7 +425,7 @@ def _exact_section_rows(rows):
                 or type(row.get('name')) is not str:
             raise ValueError('invalid section rows')
         for key in ('type', 'offset', 'size'):
-            if type(row.get(key)) is not int or row[key] < 0:
+            if type(_get_strict(row, key)) is not int or row[key] < 0:
                 raise ValueError('invalid section rows')
         for key in ('flags', 'address'):
             if key in row and (type(row[key]) is not int or row[key] < 0):
@@ -451,7 +471,7 @@ def file_mapping(data, rows, va, size, executable=False):
     for row in rows:
         if type(row) is not dict or _respelled(
                 row, ('type', 'flags', 'address', 'size')) or any(
-                type(row.get(key)) is not int or row[key] < 0
+                type(_get_strict(row, key)) is not int or row[key] < 0
                 for key in ('type', 'flags', 'address', 'size')):
             raise ValueError('invalid byte range')
     matches = [row for row in rows if row['type'] != 8
@@ -487,11 +507,11 @@ def selected_fdes(data, rows):
     by_index = {row['start']: row for row in index}
     selected = []
     for name, start, end in FDE_PINS:
-        found = by_start.get(start, [])
+        found = _get_strict(by_start, start, [])
         if len(found) != 1 or found[0]['end'] != end:
             raise ValueError('FDE identity or extent mismatch: ' + name)
         rec = found[0]
-        hdr = by_index.get(start)
+        hdr = _get_strict(by_index, start)
         if hdr is None or hdr['fde'] != rec['fde']:
             raise ValueError('FDE/header disagreement: ' + name)
         if any(other['fde'] != rec['fde'] and other['start'] < end
