@@ -179,20 +179,20 @@ if __name__ == '__main__':
     parser.add_argument('--owners', type=Path, help='cross-check a local copy of the pinned owner snapshot')
     args = parser.parse_args()
     base = HERE / 'upper.json'
-    rows = registry(REV) if args.write else json.loads(base.read_text())['selection']
+    rows = registry(REV) if args.write else json.loads(base.read_text(encoding="utf-8"))['selection']
     if args.owners:
         owners = crosscheck(rows, args.owners)
         data = json.dumps(owners, indent=2)+'\n'
         out = HERE / 'ownership.json'
         if args.write:
-            out.write_text(data)
+            out.write_text(data, encoding="utf-8")
         else:
-            require(out.read_text() == data, 'ownership comparison changed')
+            require(out.read_text(encoding="utf-8") == data, 'ownership comparison changed')
         print('different', len(owners['different']), 'additional', len(owners['additional']))
     result = census(rows)
     text = json.dumps(dict(selection=rows, evidence=result), indent=2)+'\n'
     if args.write:
-        base.write_text(text)
+        base.write_text(text, encoding="utf-8")
     else:
-        require(text == base.read_text(), 'census changed')
+        require(text == base.read_text(encoding="utf-8"), 'census changed')
     print({k: val for k, val in result.items() if k != 'rows'})
