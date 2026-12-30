@@ -85,6 +85,15 @@ WINDOWS = [
 ]
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def read_va(data: bytes, secs: list[dict], va: int, n: int) -> bytes:
     hit = [
         s
@@ -203,7 +212,7 @@ def verify_and_build(write: bool) -> dict:
         (HERE / "records.json").write_text(json.dumps(rec, indent=2) + "\n")
     else:
         require((HERE / "bodies.bin").read_bytes() == bytes(bodies), "bodies.bin drift")
-        committed = json.loads((HERE / "records.json").read_text())
+        committed = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_213_2104)
         require(committed["bodies_bin_sha256"] == rec["bodies_bin_sha256"], "records.json bodies sha drift")
         require(len(committed["windows"]) == len(win_records), "window count drift")
         for cw, lw in zip(committed["windows"], win_records):
