@@ -235,7 +235,7 @@ def controls(im, index, data):
     for site in [0x6401200, 0x64014a8, *(v[1] for v in BOXES.values())]:
         reject(site+8, 'table shape')
     print(f"Rejected {len(data['records'])} opcode changes, {len(tables)} method changes, "
-          f"{len(GOT)} GOT changes and 16 data changes. Detected {fields} redirects.")
+          f"{len(GOT)} GOT changes and 16 data changes. Detected {fields} redirects.", flush=True)
 
 
 if __name__ == '__main__':
@@ -254,9 +254,9 @@ if __name__ == '__main__':
             path.write_text(contents)
         else:
             require(path.read_text() == contents, f'changed {fn}')
-    print(len(result['incoming']), 'caller sites, five payload layouts, two observers.')
+    print(len(result['incoming']), 'caller sites, five payload layouts, two observers.', flush=True)
     for dep in (False, True):
         print('Dependencies' if dep else 'Foundation', summarize(
-            [r['comparison'] for r in result['records'] if bool(r['dependency']) == dep]))
+            [r['comparison'] for r in result['records'] if bool(r['dependency']) == dep]), flush=True)
     for gap in result['unmatched']:
-        print('Unmatched', hex(gap['start']), len(gap['source_hex'])//2, len(gap['target_hex'])//2)
+        print('Unmatched', hex(gap['start']), len(gap['source_hex'])//2, len(gap['target_hex'])//2, flush=True)
