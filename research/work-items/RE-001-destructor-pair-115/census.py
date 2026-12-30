@@ -50,13 +50,13 @@ def main(path="work/hl-node-115.bin"):
         if (info & 0xFFFFFFFF) == 8 and add in slots:
             slots[add].append(hex(ro))
     for t in TARGETS:
-        print("target", hex(t))
-        print("  direct calls:", " ".join(calls[t]) if calls[t] else "(none)")
-        print("  tail jumps:", " ".join(tails[t]) if tails[t] else "(none)")
+        print("target", hex(t), flush=True)
+        print("  direct calls:", " ".join(calls[t]) if calls[t] else "(none)", flush=True)
+        print("  tail jumps:", " ".join(tails[t]) if tails[t] else "(none)", flush=True)
         print("  qword hits (file offsets):",
-              " ".join(hits[t]) if hits[t] else "(none)")
+              " ".join(hits[t]) if hits[t] else "(none)", flush=True)
         print("  RELATIVE slots:",
-              " ".join(slots[t]) if slots[t] else "(none)")
+              " ".join(slots[t]) if slots[t] else "(none)", flush=True)
     return 0
 
 
