@@ -47,7 +47,15 @@ PAIRS = {
 
 def _ranges(data):
     from elf_index import sections
-    secs = {x['name']: x for x in sections(data)}
+    secs = {}
+    for x in sections(data):
+        # A dict comprehension silently kept the last of any
+        # duplicate section names, so classify judged table
+        # targets against whichever .rodata came last instead
+        # of refusing an ambiguous section table.
+        if x['name'] in secs:
+            raise ValueError('duplicate section name')
+        secs[x['name']] = x
     if any(n not in secs for n in ('.text', '.rodata')):
         raise ValueError('expected .text and .rodata sections')
     return {n: (secs[n]['address'], secs[n]['address'] + secs[n]['size']) for n in ('.text', '.rodata')}
