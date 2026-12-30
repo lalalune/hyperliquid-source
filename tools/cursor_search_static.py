@@ -328,10 +328,9 @@ SMALL_READER_SET = frozenset(
 EXPECTED_WALK_SIGNATURE_COUNT = 126
 
 COUNT_RE = re.compile(r'movzwl\s+0x62\(%r')
-CHILD_RE = re.compile(r'mov\s+0x68\(%r\w+,\s?%r\w+,8\)')
+CHILD_RE = re.compile('mov\\s+0x68\\(%r\\w+,\\s?%r\\w+,8\\)', flags=re.ASCII)
 KEYCMP_RE = re.compile(
-    r'cmp\s+0x10\(%r\w+,\s?%r\w+,8\)|cmp\s+%r\w+,\s?0x10\(%r\w+,'
-    r'\s?%r\w+,8\)')
+    'cmp\\s+0x10\\(%r\\w+,\\s?%r\\w+,8\\)|cmp\\s+%r\\w+,\\s?0x10\\(%r\\w+,\\s?%r\\w+,8\\)', flags=re.ASCII)
 SETA_RE = re.compile(r'seta\s')
 SBB_RE = re.compile(r'sbb\s')
 
@@ -370,7 +369,7 @@ def authenticate(data):
     return digest
 
 
-_LINE = re.compile(r'^\s+([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
+_LINE = re.compile('^\\s+([0-9a-f]+):\\t[0-9a-f ]+\\t(.*)\\Z', flags=re.ASCII)
 
 
 def decode_body(data, start, end):
@@ -583,7 +582,7 @@ def flag_tests(data, caller_decode):
 
 
 _STORE_RE = re.compile(
-    r'^mov\w*\s+[^,]+,\s*0x[0-9a-f]+\(%rsp\)$')
+    '^mov\\w*\\s+[^,]+,\\s*0x[0-9a-f]+\\(%rsp\\)\\Z', flags=re.ASCII)
 
 
 def slot_reads(data, caller_decode):
