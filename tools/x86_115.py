@@ -194,16 +194,23 @@ def decode(read, va):
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
-            rep = True
+            rep, repne = True, False
         elif byte == 0xF2:
-            repne = True
-        elif byte == 0xF0:
+            rep, repne = False, True
+        elif byte in (0xF0, 0x2E, 0x3E, 0x26):
+            # LOCK and the CS/DS/ES overrides (null in 64-bit mode,
+            # branch hints on Jcc) carry no state in this model.
             pass
-        elif byte != 0x2E:
+        elif 0x40 <= byte <= 0x4F:
+            # Only the last REX counts, and only when it immediately
+            # precedes the opcode: a legacy prefix after a REX byte
+            # cancels that REX, and the last of F2/F3 wins above.
+            rex = byte
+            pos += 1
+            continue
+        else:
             break
-        pos += 1
-    if 0x40 <= window[pos] <= 0x4F:
-        rex = window[pos]
+        rex = 0
         pos += 1
     wide = bool(rex & 8)
     width = 8 if wide else (2 if opsize else 4)
@@ -906,10 +913,15 @@ class Machine:
 
     def encoding_rex(self, row):
         raw = self.read_code(row.va, row.size)
-        pos = 0
-        while pos < len(raw) and raw[pos] in (0x66, 0xF2, 0xF3, 0xF0, 0x2E):
-            pos += 1
-        return raw[pos] if pos < len(raw) and 0x40 <= raw[pos] <= 0x4F else 0
+        rex = 0
+        for byte in raw:
+            if byte in (0x66, 0xF2, 0xF3, 0xF0, 0x2E, 0x3E, 0x26):
+                rex = 0
+            elif 0x40 <= byte <= 0x4F:
+                rex = byte
+            else:
+                break
+        return rex
 
     def set_logic(self, result, width):
         self.cf = self.of = False
