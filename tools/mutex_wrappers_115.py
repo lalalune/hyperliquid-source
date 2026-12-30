@@ -66,7 +66,14 @@ def run_wrapper(op, mutex, result, error_text):
     # text either, so refuse them on both paths alike.
     if "\x00" in error_text:
         raise ValueError("error_text must not contain a NUL byte")
-    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in error_text):
+    # C1 controls (U+0080..U+009F, including NEL) and the
+    # Unicode line/paragraph separators are controls too: each
+    # ends the printed line in a Unicode-aware report stream,
+    # forging extra report lines exactly as an embedded
+    # newline would, so the C0/DEL check alone left the
+    # single-printable-line rule open.
+    if any(ord(ch) < 0x20 or 0x7F <= ord(ch) <= 0x9F
+           or ord(ch) in (0x2028, 0x2029) for ch in error_text):
         raise ValueError("error_text must not contain control "
                          "characters")
     try:
