@@ -93,7 +93,7 @@ def check(root):
         assert list(elf.address_offsets(addr, len(lit))) == [addr]
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     path = BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
-    row, = [line.split('\t') for line in path.read_text().splitlines() if line.startswith(hex(VA)+'\t')]
+    row, = [line.split('\t') for line in path.read_text(encoding="utf-8").splitlines() if line.startswith(hex(VA)+'\t')]
     assert not row[-1] and int(row[1], 16) == frames[VA]['end']
     caller = 0x3d49a60
     md = Cs(CS_ARCH_X86, CS_MODE_64)
@@ -144,7 +144,7 @@ def register(doc, files):
                           evidence={str(f): digest(b) for f, b in files.items()})
     # Preserve the existing EVM shard's indentation after the compact registry writer.
     if multiline:
-        shard.write_text(json.dumps(json.loads(shard.read_bytes()), indent=2)+'\n')
+        shard.write_text(json.dumps(json.loads(shard.read_bytes()), indent=2)+'\n', encoding="utf-8")
 
 
 
