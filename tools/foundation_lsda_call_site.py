@@ -864,7 +864,7 @@ def main(argv):
             raise SystemExit('unexpected argument %r' % arg)
     derived = analyse(path)
     if packet is None:
-        print(json.dumps(derived, indent=2, sort_keys=True))
+        print(json.dumps(derived, indent=2, sort_keys=True), flush=True)
         return 0
     problems = _verify_manifest(packet)
     try:
@@ -879,11 +879,11 @@ def main(argv):
         else:
             problems.extend(compare_recorded(recorded, derived))
     if problems:
-        print('packet mismatch: %d field(s)' % len(problems))
+        print('packet mismatch: %d field(s)' % len(problems), flush=True)
         for problem in problems:
-            print('  ' + problem)
+            print('  ' + problem, flush=True)
         return 1
-    print('packet matches the derived node #115 LSDA record')
+    print('packet matches the derived node #115 LSDA record', flush=True)
     return 0
 
 
