@@ -220,7 +220,7 @@ class Machine(cpu.Machine):
                 src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
             dest = self.xmm[reg]
             self.xmm[reg] = None if dest is None or src is None else bytes(
-                (a - b) & 0xFF for a, b in zip(dest, src))
+                (a - b) & 0xFF for a, b in zip(dest, src, strict=True))
             return
         return super().two_byte(insn, key, bits, rexr, here)
 
@@ -247,7 +247,7 @@ class Machine(cpu.Machine):
         if None in left or None in right:
             cpu.fail("memcmp of unknown bytes")
         self.log.append(("cmp", a[1]))
-        for x, y in zip(left, right):
+        for x, y in zip(left, right, strict=True):
             if x != y:
                 return {cpu.RAX: (x - y) & U64}
         return {cpu.RAX: 0}
