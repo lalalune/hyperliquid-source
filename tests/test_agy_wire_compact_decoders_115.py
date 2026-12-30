@@ -28,6 +28,8 @@ class TestAgyWireCompactDecoders115(unittest.TestCase):
         self.assertIn("controls: 2223 fixed-byte flips, 28 reloc-drop, 4 shift-window", res.stdout)
 
     def test_manifest_and_offline_lockfile(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-agy-wire-compact-decoders/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/app/Cargo.toml', 'probe/app/src/main.rs', 'probe/dec_msig/Cargo.toml', 'probe/dec_msig/src/lib.rs', 'probe/dec_order/Cargo.toml', 'probe/dec_order/src/lib.rs', 'probe/support/Cargo.toml', 'probe/support/src/lib.rs', 'records.json', 'verify.py'])
         res = subprocess.run(
             ["sha256sum", "-c", "--quiet", "MANIFEST.sha256"],
             cwd=PACKET,
