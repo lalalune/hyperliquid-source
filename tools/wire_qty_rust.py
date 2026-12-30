@@ -13,6 +13,27 @@ import shutil
 import subprocess
 
 import wire_qty_normal_form as native
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENT = ROOT / 'src/node115-quantity-preparation'
@@ -206,7 +227,7 @@ def build(binary, rustc, output, controls=False):
             ('zero-scale', 'scale: 0,', 'scale: 8,'),
             ('seven-place-cap', 'let mut scale = 8;', 'let mut scale = 7;'),
             ('low-word-truncation', 'self.coefficient as u32', '(self.coefficient as u16) as u32')]:
-            need(source.count(old) == 1, 'ambiguous Rust mutation site')
+            need(_search_strict(source, 'count', old) == 1, 'ambiguous Rust mutation site')
             folder = output/('source-'+name)
             folder.mkdir()
             path = folder/'lib.rs'
