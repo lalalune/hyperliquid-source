@@ -12,6 +12,28 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-002-node115-xcr0-leaf'
@@ -220,7 +242,7 @@ def generate(binary,output):
                           0x5cae157,0x5cae244,0x5cae24a,0x5cae24c,0x5cae260,0x5cae26c,0x5cae272]
                 if not set(required)<=set(ins):
                     raise ValueError('xcr0 consumer trace site not native instruction start')
-    (output/'frames.txt').write_bytes(('\n'.join(lines)+'\n').encode('utf-8'))
+    (output/'frames.txt').write_bytes((_join_lines_strict(lines)+'\n').encode('utf-8'))
     (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode('utf-8'))
     return report
 
