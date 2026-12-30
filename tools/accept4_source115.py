@@ -116,10 +116,18 @@ def decoded(im, start, end):
 
 def frame_bytes(im, va):
     # eh_frame_records reports ELF virtual addresses, independent of file offsets.
-    sec = next(s for s in im.secs if s['name'] == '.eh_frame')
+    # The frame must lie inside .eh_frame itself: only the upper
+    # bound was checked, so a VA in an earlier section whose
+    # length word happened to end before .eh_frame ends was
+    # returned as a frame, and a duplicate .eh_frame record was
+    # silently resolved to the first one.
+    secs = [s for s in im.secs if s['name'] == '.eh_frame']
+    need(len(secs) == 1, 'exactly one .eh_frame section')
+    sec = secs[0]
     at = im.offset(va, 4)
     n = struct.unpack_from('<I', im.data, at)[0]
-    need(4 <= n < 0xffffffff and at + 4 + n <= sec['offset'] + sec['size'], 'frame bounds')
+    need(4 <= n < 0xffffffff and sec['offset'] <= at
+         and at + 4 + n <= sec['offset'] + sec['size'], 'frame bounds')
     return im.data[at:at + 4 + n]
 
 
