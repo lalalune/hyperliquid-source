@@ -175,7 +175,7 @@ def main():
                                  for p in ("Cargo.lock", "Cargo.toml", "l1/Cargo.toml",
                                            "l1/src/main.rs", "util/Cargo.toml", "util/src/lib.rs")})
     result["mutations_rejected"] = mutations(result)
-    print(result["byte_comparison"], "rejected", result["mutations_rejected"])
+    print(result["byte_comparison"], "rejected", result["mutations_rejected"], flush=True)
     body = bytes.fromhex(result["compiled_hex"])
     result["text_sha256"] = digest(Elf(first).table(".text"))
     binary = HERE / "body.bin"
