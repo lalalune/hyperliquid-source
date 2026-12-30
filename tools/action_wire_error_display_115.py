@@ -14,6 +14,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -351,7 +371,7 @@ def sym_arm(img, va):
             if k[0] == 'rip':
                 tgt = nxt + k[1]
             else:
-                b = reg.get(k[1])
+                b = _get_strict(reg, k[1])
                 disp = k[4]
                 if k[1] in (6,) and op == 'mov_ld':
                     tgt = ('rsi', disp)
@@ -851,7 +871,7 @@ def render(img, rows, targets, start, end, cases, bad, ctl):
     for r in rows:
         if r[2] == 'T':
             for fn, _ in r[4]:
-                fns[fn] = fns.get(fn, 0) + 1
+                fns[fn] = _get_strict(fns, fn, 0) + 1
     L = ['formatter_va\tuses']
     for fn in sorted(fns):
         L.append('%#x\t%d' % (fn, fns[fn]))
@@ -862,12 +882,12 @@ def render(img, rows, targets, start, end, cases, bad, ctl):
     files['negative-controls.tsv'] = '\n'.join(L) + '\n'
     kinds = {}
     for r in rows:
-        kinds[r[2]] = kinds.get(r[2], 0) + 1
+        kinds[r[2]] = _get_strict(kinds, r[2], 0) + 1
     srcs = {}
     for r in rows:
         if r[2] == 'T':
             for _, (sk, _) in r[4]:
-                srcs[sk] = srcs.get(sk, 0) + 1
+                srcs[sk] = _get_strict(srcs, sk, 0) + 1
     gp = None
     for r in rows:
         if r[2] == 'T':
