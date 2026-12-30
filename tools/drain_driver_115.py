@@ -103,7 +103,7 @@ def refresh(outer, aggregate):
     if not callable(aggregate):
         raise ValueError("aggregate must be callable")
     value = aggregate(outer["inner"])
-    if isinstance(value, int):
+    if (isinstance(value, int) and not isinstance(value, bool)):
         if type(value) is not int:
             raise ValueError("aggregate result must be an exact integer")
         value &= 0xffffffffffffffff
@@ -149,7 +149,7 @@ def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
     inner = _exact_dict(outer["inner"], "inner")
     popped = drain_fn(inner, collection, pred_arg)
     # EBP saves the dword from EAX across the refresh call.
-    if isinstance(popped, int):
+    if (isinstance(popped, int) and not isinstance(popped, bool)):
         if type(popped) is not int:
             raise ValueError("drain result must be an exact integer")
         popped &= 0xffffffff
