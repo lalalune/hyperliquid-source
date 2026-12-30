@@ -2711,9 +2711,9 @@ def main(argv=None):
     image = load_image_checked()
     results = run_all(image, args.quick or PER_COPY)
     measure, survived = write_outputs(image, results, args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True), flush=True)
     for row in survived:
-        print("SURVIVED", row)
+        print("SURVIVED", row, flush=True)
     return 0
 
 
