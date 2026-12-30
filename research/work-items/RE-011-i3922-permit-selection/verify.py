@@ -30,6 +30,15 @@ DIRECT = {0x5c842e0: 'Timespec3now', 0x5c84210: 'sub_timespec', 0x63f0a50: '_Unw
 DATA = {0x451210: 16, 0x450170: 16, 0x458d50: 8, 0x459010: 8}
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(condition, message):
     if not condition:
         raise ValueError(message)
@@ -128,7 +137,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--rebuild', action='store_true')
     args = parser.parse_args()
-    r = json.loads((HERE / 'records.json').read_text())
+    r = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_214_2134)
     body = (HERE / 'bodies.bin').read_bytes()
     if args.rebuild:
         with tempfile.TemporaryDirectory() as td:
