@@ -37,6 +37,27 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -497,7 +518,7 @@ class Fn:
             raise Fault(f'{self.label}: first call is not the identifier decoder')
         self.ident_call = calls[0].va
         jt = [i for i in self.insns if i.op == 'lea' and i.b[0] == 'm' and i.b[5] and i.va > self.ident_call]
-        nxt = self.insns[self.insns.index(jt[0]) + 1:self.insns.index(jt[0]) + 4]
+        nxt = self.insns[_search_strict(self.insns, 'index', jt[0]) + 1:_search_strict(self.insns, 'index', jt[0]) + 4]
         if [i.op for i in nxt] != ['movsxd', 'add', 'jmpr']:
             raise Fault(f'{self.label}: no table dispatch after the identifier call')
         self.table_va = jt[0].va + jt[0].size + jt[0].b[4]
@@ -1431,7 +1452,7 @@ def generate(out_dir, data=None):
         killed += hit is not None
         mut_lines.append(f'model\t*\t{variant}\t{"killed " + hit if hit else "SURVIVED"}')
     for label, name, old, new in SPEC_EDITS:
-        if SPEC.count(old) != 1:
+        if _search_strict(SPEC, 'count', old) != 1:
             raise Fault(f'spec edit {name} does not apply exactly once')
         mspec = parse_spec(SPEC.replace(old, new))
         fn = [f for f in fns if f.label == label][0]
