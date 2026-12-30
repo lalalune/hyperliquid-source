@@ -1,0 +1,37 @@
+import pathlib, sys, unittest
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import re11_warm_table115 as target  # noqa: E402
+
+class FakeImage:
+    relative = {}
+    def __init__(self, code):
+        self._code = code
+    def code(self, va, n):
+        return (self._code + b"\x90" * n)[:n]
+    def section_of(self, at):
+        return (None, None)
+    def read(self, at, size):
+        return bytes(size)
+
+def run(code, regs, cf=False):
+    m = target.Machine(FakeImage(code))
+    for i, v in regs.items():
+        m.regs[i] = v
+    m.cf = cf
+    return m, m.step(0x1000)
+
+class ThemeTests(unittest.TestCase):
+    def test_movddup_duplicates_low(self):
+        m = target.Machine(FakeImage(b"\xf2\x0f\x12\xc1"))
+        m.xmm[1] = 0x1122334455667788
+        m.step(0x1000)
+        self.assertEqual(m.xmm[0], 0x1122334455667788 | (0x1122334455667788 << 64))
+    def test_movshdup_picks_odd(self):
+        m = target.Machine(FakeImage(b"\xf3\x0f\x16\xc1"))
+        m.xmm[1] = 1 | (2 << 32) | (3 << 64) | (4 << 96)
+        m.step(0x1000)
+        self.assertEqual(m.xmm[0], 2 | (2 << 32) | (4 << 64) | (4 << 96))
+
+if __name__ == "__main__":
+    unittest.main()
