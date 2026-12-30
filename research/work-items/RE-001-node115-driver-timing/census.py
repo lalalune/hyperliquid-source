@@ -76,7 +76,7 @@ def run(root):
     assert __debug__
     img = c.Image(c.TARGET.read_bytes())
     assert c.sha(img.data) == c.SHA
-    print("node 115", c.SHA)
+    print("node 115", c.SHA, flush=True)
     ends = dict(c.load_fdes(img.data))
     frames = {r["start"]: r for r in c.eh_frame_records(img.data)[1] if r["start"] in LINKS}
     assert all(img.relative[p] == a and a in ends for p, a in SLOTS.items())
@@ -95,7 +95,7 @@ def run(root):
     local = {r["r_offset"]: r["r_addend"] for r in linked.get_section_by_name(".rela.dyn").iter_relocations()
              if r["r_info_type"] == 8}
     print("one-unit constructor", len(negative), "writer linked/target",
-          parts[WRITER][1].data_size, ends[WRITER]-WRITER)
+          parts[WRITER][1].data_size, ends[WRITER]-WRITER, flush=True)
     records = []
     for a, refs in LINKS.items():
         obj, sec = parts[a]
@@ -151,7 +151,7 @@ def run(root):
         unwind = c.unwind(img, obj, sec, frames[a])
         raw = sum(i==j for i,j in zip(y,t))
         print(hex(a), len(t), metrics["raw_equal_bytes"], raw, metrics["non_relocation_bytes"],
-              len(fields), len(hits), len(bound), len(unwind["lsda_hex"])//2, unwind["same_fixed"])
+              len(fields), len(hits), len(bound), len(unwind["lsda_hex"])//2, unwind["same_fixed"], flush=True)
         records.append(dict(start=a, end=ends[a], symbol=sec.name[6:], linked=pc, linked_hex=y.hex(),
                             source=b.hex(), target=t.hex(), comparison=metrics, linked_raw=raw,
                             relocations=fields, fixed_hits=hits, bound=bound, unwind=unwind))
