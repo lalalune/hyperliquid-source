@@ -311,7 +311,7 @@ def main():
     OUTDIR.mkdir(parents=True, exist_ok=True)
     streams = {}
     for name, text in [("inputs", inputs), ("rust", "\n".join(rust)), ("target", "\n".join(target))]:
-        (OUTDIR/(name+".txt")).write_text(text)
+        (OUTDIR/(name+".txt")).write_text(text, encoding="utf-8")
         streams[name] = digest(text.encode())
     fdes = {}
     for start in sorted(REAL | {h.CALLER, 0x28c5160}):
@@ -325,8 +325,8 @@ def main():
     data = json.dumps(result, sort_keys=True, indent=2)+"\n"
     path = HERE/"records.json"
     if args.save:
-        path.write_text(data)
-    require(path.read_text() == data, "replay record drift")
+        path.write_text(data, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == data, "replay record drift")
     print(len(fdes), "bound FDEs including the writer,", len(result["mutations"]), "mutations detected")
 
 
