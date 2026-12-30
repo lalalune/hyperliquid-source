@@ -302,6 +302,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f7c, 0x0f7d, 0x0fd0):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -941,6 +943,39 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f7c, 0x0f7d, 0x0fd0):  # hadd/hsub (0f7c/0f7d), addsub (0fd0); f2 = ps, 66 = pd
+            if f["rep"] or f["p66"] == f["f2"]:
+                fail(f"unsupported {op:#x} form at {va:#x}")
+            rm = f["rm"]
+            a = self.xmm[f["reg"]]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            fmt, width, lanes = ("d", 64, 2) if f["p66"] else ("f", 32, 4)
+            code = "<I" if width == 32 else "<Q"
+            mask = (1 << width) - 1
+            av = [struct.unpack("<" + fmt, struct.pack(code, (a >> (width * i)) & mask))[0] for i in range(lanes)]
+            bv = [struct.unpack("<" + fmt, struct.pack(code, (b >> (width * i)) & mask))[0] for i in range(lanes)]
+            if op == 0x0fd0:
+                out = [av[i] - bv[i] if i % 2 == 0 else av[i] + bv[i] for i in range(lanes)]
+            elif lanes == 4:
+                sgn = 1 if op == 0x0f7c else -1
+                out = [av[0] + sgn * av[1], av[2] + sgn * av[3], bv[0] + sgn * bv[1], bv[2] + sgn * bv[3]]
+            else:
+                sgn = 1 if op == 0x0f7c else -1
+                out = [av[0] + sgn * av[1], bv[0] + sgn * bv[1]]
+            res = 0
+            for i, v in enumerate(out):
+                try:
+                    bits = struct.unpack(code, struct.pack("<" + fmt, v))[0]
+                except OverflowError:
+                    bits = (0x7f800000 if width == 32 else 0x7ff0000000000000) | ((1 << (width - 1)) if v < 0 else 0)
+                res |= bits << (width * i)
+            self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
