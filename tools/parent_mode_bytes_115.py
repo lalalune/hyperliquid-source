@@ -241,7 +241,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print(json.dumps({k: v['mode_byte_stores'] for k, v in result['parents'].items()}))
+    print(json.dumps({k: v['mode_byte_stores'] for k, v in result['parents'].items()}), flush=True)
     return 0
 
 
