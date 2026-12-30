@@ -84,7 +84,7 @@ def pads(row):
 
 def diagnostics(folder):
     counts = Counter()
-    for line in (folder/'diagnostics.log').read_text().splitlines():
+    for line in (folder/'diagnostics.log').read_text(encoding="utf-8").splitlines():
         prefix = 'Error importing module: Failed to import function '
         require(line.startswith(prefix) and line.endswith(' due to None'), 'unexpected diagnostic')
         counts[line[len(prefix):-len(' due to None')]] += 1
@@ -163,10 +163,10 @@ def register(report):
     reg.LINK.ID = 'transport-forward-capture'
     reg.LINK.FUNCTIONS = {'capture': (forward, 'Drop the 152-byte blocking forwarding capture')}
     reg.SHARD = base['ROOT'] / 'research/byte-windows/fp-transport.json'
-    pretty = reg.SHARD.read_text().startswith('{\n  "schema_version"')
+    pretty = reg.SHARD.read_text(encoding="utf-8").startswith('{\n  "schema_version"')
     reg.register(report)
     if pretty:
-        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2)+'\n')
+        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text(encoding="utf-8")), indent=2)+'\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
