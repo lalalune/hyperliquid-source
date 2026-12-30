@@ -160,13 +160,13 @@ check(main["relocation_qualified"] and cleanup["relocation_qualified"], "32-byte
 _, short, short_cleanup = extract_pair(build(source.replace("[u64; 3]", "[u64; 1]")))
 check(short["non_relocation_difference_offsets"] == [205]
       and short_cleanup["non_relocation_difference_offsets"] == [90], "16-byte control")
-print("outer row 40 inner 32 control 16 differences 205 and 90")
-print("row", hex(row), "tree", hex(step))
+print("outer row 40 inner 32 control 16 differences 205 and 90", flush=True)
+print("row", hex(row), "tree", hex(step), flush=True)
 register(s, name, "nested map row cleanup", [slot, step, row, 0x63f0a50, 0x64df4c0],
          dict(calls=[0x36d1ba7, 0x3d86c97], row_edges=[slot, step]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
