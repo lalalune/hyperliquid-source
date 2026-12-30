@@ -145,6 +145,7 @@ def main():
         fail("binary digest mismatch")
 
     # 2. manifest
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(os.path.join(HERE, "MANIFEST.sha256"), encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'builddboptions-60c2e20.objdump.txt', 'census.py', 'configoptions-ctor-60bb890.objdump.txt', 'dboptions-assign-60c3480.objdump.txt', 'dboptions-configurable-ctor-60a47f0.objdump.txt', 'dboptions-copy-ctor-5d38750.objdump.txt', 'dboptions-ctor-60b2db0.objdump.txt', 'dboptions-options-ctor-60b3280.objdump.txt', 'export_excerpts.py', 'frames.txt', 'gen_records.py', 'immutabledboptions-copy-5da6bc0.objdump.txt', 'immutabledboptions-ctor-60a3b60.objdump.txt', 'parse-60cfb60.objdump.txt', 'persist-60d4a00.objdump.txt', 'persist-inner-60d2820.objdump.txt', 'records.json', 'relocations.txt', 'static-init-60aa2b0.objdump.txt', 'verify-options-60d13a0.objdump.txt', 'verify.py']
     manifest = open(os.path.join(HERE, "MANIFEST.sha256")).read().splitlines()
     for line in manifest:
         if not line.strip():
