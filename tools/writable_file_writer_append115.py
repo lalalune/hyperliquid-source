@@ -273,6 +273,56 @@ catalogue-check in a tooled environment is still owed upstream.
 
 import hashlib
 import json
+
+def _strict_json_unique_object(pairs):
+    """Refuse duplicate object keys (plain json.loads silently
+    keeps only the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse NaN/Infinity/-Infinity, which are not valid JSON
+    but plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (e.g. 1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite numbers,
+    so corrupted or hand-edited evidence cannot pass a check its
+    bytes should fail. Hook errors are re-raised as
+    json.JSONDecodeError so existing except clauses keep working;
+    normal documents parse identically to plain json.loads."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
+
+
+def _strict_json_load(fp):
+    """_strict_json_loads for a file object (json.load analogue)."""
+    return _strict_json_loads(fp.read())
+
 import random
 import struct
 import subprocess
@@ -1542,7 +1592,7 @@ def _gen_bindings(rng):
     add("body_hash", {"fn": "Append.cold", "start": hex(COLD_ADDR),
                       "end": hex(COLD_FDE_END), "size": 124,
                       "sha256": hashes["cold"]})
-    census = json.load(open(ROOT / CENSUS_PATH))["records"]
+    census = _strict_json_load(open(ROOT / CENSUS_PATH))["records"]
     by_start = {r["start"]: r for r in census}
     cold = by_start[COLD_ADDR]
     add("census_cold", {"census_id": "node115-vendor-6054600",
@@ -1556,7 +1606,7 @@ def _gen_bindings(rng):
         {"fn": "Append", "census": None,
          "note": "no vendor census record; body hash only"})
     # Caller census sites (from census.json in the packet).
-    pkt_census = json.load(open(PACKET / "census.json"))
+    pkt_census = _strict_json_load(open(PACKET / "census.json"))
     add("caller_census", pkt_census)
     # Vtable slots.
     for slot, name in ((USE_DIRECT_IO_SLOT, "use_direct_io"),
@@ -1785,8 +1835,8 @@ def verify_cases(path=None):
         for line in fh:
             total += 1
             group, case_id, inputs_s, expected_s = line.rstrip("\n").split("\t")
-            case = json.loads(inputs_s)
-            expected = json.loads(expected_s)
+            case = _strict_json_loads(inputs_s)
+            expected = _strict_json_loads(expected_s)
             got = case_outcome(case)
             if got != expected:
                 bad += 1
