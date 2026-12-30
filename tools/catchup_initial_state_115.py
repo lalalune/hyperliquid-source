@@ -163,6 +163,12 @@ def twin_diff(data):
     """Compare the shim with the layout-A builder; return differing rel32 fields."""
     a = read_va(data, SHIM, SHIM_LEN)
     b = read_va(data, TWIN, SHIM_LEN)
+    # Both windows must be the full shim length: a short read
+    # crashed with raw IndexError in the byte compare (or, if
+    # both were short alike, compared a prefix as the whole
+    # shim) instead of refusing the truncated window.
+    if len(a) != SHIM_LEN or len(b) != SHIM_LEN:
+        raise ValueError('shim/twin window is truncated')
     diffs = [i for i in range(SHIM_LEN) if a[i] != b[i]]
     sites = disp_sites(a)
     fields = {}
