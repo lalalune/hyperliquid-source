@@ -58,6 +58,8 @@ class TestNode115StakingCrateMap(unittest.TestCase):
             actual = hashlib.sha256((PACKET_DIR / name).read_bytes()).hexdigest()
             self.assertEqual(actual, digest, f"digest mismatch for {name}")
         self.assertEqual(set(listed.keys()), {"README.md", "records.json", "verify.py"})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-staking-crate-map/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'records.json', 'verify.py'])
 
     def test_rust_lifecycle_constants_match_records(self) -> None:
         records = json.loads(RECORDS_JSON.read_text(encoding="utf-8"))
