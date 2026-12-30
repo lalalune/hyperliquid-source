@@ -347,7 +347,7 @@ def generate(binary, output):
         for name, (a, b) in {'tier_loop': (0x36a1df7, 0x36a2040), 'second_list': (0x36a2040, 0x36a2438),
                              'maker_extend': (0x36a29a4, 0x36a2a0d), 'maker_extend_tail': (0x36a2c56, 0x36a2d59)}.items():
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
-                                           f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snap)], text=True)
+                                           f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snap)], text=True, encoding="utf-8")
             gate.decode_export(asm, a, b, code(data, a, b-a))
             (output/f'{name}.objdump.txt').write_bytes(asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
     (output/'jump-table.txt').write_bytes(('VA 0x799c8c .rodata, five int32 entries relative to the table base\n' +
