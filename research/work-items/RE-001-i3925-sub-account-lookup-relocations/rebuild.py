@@ -112,7 +112,7 @@ def original(w: dict) -> dict:
 
 def rel_rows(w: dict) -> list:
     r = original(w)['relocations']
-    v = json.loads((ROOT / r['path']).read_text())
+    v = json.loads((ROOT / r['path']).read_text(encoding="utf-8"))
     for k in r['pointer']:
         v = v[k]
     return v
