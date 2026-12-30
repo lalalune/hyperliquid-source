@@ -101,7 +101,15 @@ LOCATION_LEAS = (0x5584dff, 0x5584e36, 0x5584e6d)
 def location(data, rel, va):
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
         raise ValueError('location requires exact bytes data, dict rel and int va')
+    # va names a Location record and ptr its relocated string:
+    # a negative va keyed in rel read the header at va+8 near
+    # zero, and a bool/negative ptr was handed to the reader as
+    # if it were the relocated address.
+    if not 0 <= va < 1 << 64:
+        raise ValueError(f'Location address {va:#x} is not a qword')
     ptr = rel.get(va)
+    if type(ptr) is not int or not 0 <= ptr < 1 << 64:
+        raise ValueError(f'no relocation for Location {va:#x}')
     if ptr is None:
         raise ValueError(f'no relocation for Location {va:#x}')
     length = struct.unpack('<Q', read_va(data, va + 8, 8))[0]
