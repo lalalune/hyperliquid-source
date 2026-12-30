@@ -19,7 +19,7 @@ def build(rustc, output):
     (output/'inputs.tsv').write_bytes(inputs)
     (output/'expected.tsv').write_bytes(expected)
     source = native.ROOT/'src/node115-price-core'
-    original = (source/'lib.rs').read_text()
+    original = (source/'lib.rs').read_text(encoding="utf-8")
     compiler = run([rustc, '-vV'], output/'compiler.txt').decode()
     if not compiler.startswith('rustc 1.94.1 '):
         raise ValueError('research compiler must be 1.94.1')
@@ -34,7 +34,7 @@ def build(rustc, output):
             raise ValueError('mutation anchor missing')
         text = text.replace('../../research/work-items/RE-014-price-core-115/target-smoke.tsv', str(native.PACKET/'target-smoke.tsv'))
         candidate = output/(name+'.rs')
-        candidate.write_text(text)
+        candidate.write_text(text, encoding="utf-8")
         for opt in (['0', '3'] if name == 'original' else ['3']):
             stem = name+'-o'+opt
             rlib = output/('lib'+stem+'.rlib')
@@ -60,7 +60,7 @@ def build(rustc, output):
                     raise ValueError('own rlib repeat differs')
             results.append({'variant':name,'opt':opt,'rows':len(expected.splitlines()),'mismatches':mismatches,'smoke_exit':smoke.returncode,'actual_sha256':hashlib.sha256(actual).hexdigest()})
     report = {'target_sha256':native.SHA,'pre_rust_freeze_commit':'bc8bee97','source_sha256':hashlib.sha256((source/'lib.rs').read_bytes()).hexdigest(),'driver_sha256':hashlib.sha256((source/'input_only_driver.rs').read_bytes()).hexdigest(),'compiler':compiler,'runs':results,'captured_process_executed':False,'whole_function_or_machine_byte_equivalence':False}
-    (output/'results.json').write_text(json.dumps(report,indent=2)+'\n')
+    (output/'results.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
     print(json.dumps(report))
 
 if __name__ == '__main__':
