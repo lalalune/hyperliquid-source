@@ -84,11 +84,11 @@ def main():
     path=HERE/'records.json'
     if args.write: path.write_text(json.dumps(a,indent=2)+'\n')
     else: require(json.loads(path.read_text())==a,'saved evidence differs')
-    print('Node #115 '+f.tag3.SHA)
-    print('Two identical complete ELFs and records; immediate code references revalidated')
+    print('Node #115 '+f.tag3.SHA, flush=True)
+    print('Two identical complete ELFs and records; immediate code references revalidated', flush=True)
     for r in a['records']:
-        print(f"{r['start']:#x}..{r['end']:#x}: CIE and CFI exact; FDE exact outside bound address fields; header bound")
-    print(f"Rejected {len(a['controls'])} unwind mutations and {a['code_controls']} code/reference mutations")
-    print('No captured or rebuilt executable run; no new window or gate credit')
+        print(f"{r['start']:#x}..{r['end']:#x}: CIE and CFI exact; FDE exact outside bound address fields; header bound", flush=True)
+    print(f"Rejected {len(a['controls'])} unwind mutations and {a['code_controls']} code/reference mutations", flush=True)
+    print('No captured or rebuilt executable run; no new window or gate credit', flush=True)
 
 if __name__=='__main__': main()
