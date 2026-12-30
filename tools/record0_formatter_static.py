@@ -303,13 +303,13 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, encoding="utf-8")
         for role,(a,b,_) in OWNERS.items():
             rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
                 raise ValueError('native formatter FDE disagreement')
             lines.extend(rows)
-            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True)
+            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True, encoding="utf-8")
             ins=decode_export(asm,a,b,read(data,a,b-a)[1])
             required=[0x16035e0,0x16035e4,0x16035e8,0x16035eb,0x16035f0,0x16035f7,
                       0x16035fc,0x16035ff,0x1603603,0x160360a,0x160360f,0x1603615,
