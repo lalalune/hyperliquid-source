@@ -15,7 +15,7 @@ def verify():
     lines = ''.join(f'{hashlib.sha256((HERE/name).read_bytes()).hexdigest()}  {name}\n' for name in FILES)
     if (HERE/'MANIFEST.sha256').read_text() != lines:
         raise ValueError('manifest mismatch')
-    print('Verified packet whitelist and SHA-256 manifest')
+    print('Verified packet whitelist and SHA-256 manifest', flush=True)
 
 
 if __name__ == '__main__':
