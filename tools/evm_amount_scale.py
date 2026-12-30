@@ -269,6 +269,7 @@ class Machine:
         self.ram = bytearray(RAM_SIZE)
         self.valid = bytearray(RAM_SIZE)
         self.cf = self.zf = self.sf = self.of = self.pf = None
+        self.af = None  # AF: undefined until an AF-defining instruction runs
         self.steps = 0
         self.pc = None
 
@@ -435,6 +436,7 @@ class Machine:
             res = raw & mask
             self.cf = raw > mask
             self.of = bool((((a ^ res) & (b ^ res)) >> (bits - 1)) & 1)
+        self.af = bool((a ^ b ^ res) >> 3 & 1)  # AF: carry/borrow out of bit 3
         self.nz(res, bits)
         if store:
             self.wr(ops[0], res)
@@ -458,6 +460,7 @@ class Machine:
         bits = self.size(ops[0]) * 8
         res = fn(self.rd(ops[0]), self.rd(ops[1]) & ((1 << bits) - 1))
         self.cf = self.of = False
+        self.af = None  # AF is undefined after AND/OR/XOR/TEST (Intel SDM)
         self.nz(res, bits)
         if store:
             self.wr(ops[0], res)
@@ -472,6 +475,7 @@ class Machine:
         if ops[0] == ops[1] and ops[0][0] == 'r':
             self.wr(ops[0], 0)
             self.cf = self.of = self.sf = False
+            self.af = None  # AF is undefined after XOR (Intel SDM)
             self.zf = True
             self.pf = True  # xor r,r: result 0, PF=1
             return
@@ -482,7 +486,9 @@ class Machine:
 
     def i_inc(self, ops):
         bits = self.size(ops[0]) * 8
-        res = (self.rd(ops[0]) + 1) & ((1 << bits) - 1)
+        a = self.rd(ops[0])
+        res = (a + 1) & ((1 << bits) - 1)
+        self.af = bool((a ^ 1 ^ res) >> 3 & 1)  # AF: carry out of bit 3
         self.of = res == 1 << (bits - 1)
         self.nz(res, bits)
         self.wr(ops[0], res)
@@ -491,6 +497,7 @@ class Machine:
         bits = self.size(ops[0]) * 8
         a = self.rd(ops[0])
         res = (a - 1) & ((1 << bits) - 1)
+        self.af = bool((a ^ 1 ^ res) >> 3 & 1)  # AF: borrow out of bit 3
         self.of = a == 1 << (bits - 1)
         self.nz(res, bits)
         self.wr(ops[0], res)
