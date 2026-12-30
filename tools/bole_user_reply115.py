@@ -183,6 +183,13 @@ def tree_shape(keys, height, separators):
 
 
 def tree_capacity(height, separators):
+    # A negative height iterated zero times and silently
+    # certified the leaf capacity for a tree that cannot
+    # exist; a negative separator count was clamped the
+    # same way, and bool/float spellings aliased integers.
+    if type(height) is not int or height < 0 \
+            or type(separators) is not int or separators < 0:
+        raise ValueError('tree height and separators must be exact nonnegative integers')
     count = max(1, min(separators, 11))
     total = 11
     for _ in range(height):
