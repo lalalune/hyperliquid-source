@@ -294,13 +294,36 @@ def _split_ops(text):
 _STORE_BASES = {'mov', 'add', 'sub', 'and', 'or', 'xor', 'inc', 'dec',
                 'movups', 'movaps', 'movdqa', 'movdqu', 'movsd', 'movss',
                 'movlps', 'movhps', 'adc', 'sbb', 'neg', 'not', 'shl', 'shr',
-                'sar', 'rol', 'ror', 'imul'}
+                'sar', 'rol', 'ror', 'imul', 'xchg', 'xadd', 'cmpxchg',
+                'movnti', 'bts', 'btr', 'btc'}
+
+
+# Unary read-modify-write forms: the single operand is both source
+# and destination, so incq (%rax) stores even though it has no
+# second operand. (One-operand imul is absent on purpose: it only
+# reads its memory operand into rdx:rax.)
+_UNARY_RMW = {'inc', 'dec', 'neg', 'not', 'shl', 'shr', 'sar', 'rol', 'ror',
+              'cmpxchg8', 'cmpxchg16'}
+
+# setcc writes its single byte operand; bt only reads, so the
+# bit-test-and-set/reset/complement forms above are stores and
+# plain bt is not.
+_SETCC = {'o', 'no', 'b', 'c', 'nae', 'ae', 'nb', 'nc', 'e', 'z', 'ne',
+          'nz', 'be', 'na', 'a', 'nbe', 's', 'ns', 'p', 'pe', 'np', 'po',
+          'l', 'nge', 'ge', 'nl', 'le', 'ng', 'g', 'nle'}
 
 
 def _is_store(text):
+    if text.startswith('lock '):
+        text = text[len('lock '):]
     mnem, ops = _split_ops(text)
     base = mnem[:-1] if mnem and mnem[-1] in 'bwlq' else mnem
-    if base not in _STORE_BASES or len(ops) < 2:
+    if mnem.startswith('set') and mnem[3:] in _SETCC:
+        return bool(ops) and '(' in ops[-1] \
+            and not ops[-1].startswith('%')
+    if base not in _STORE_BASES and base not in _UNARY_RMW or not ops:
+        return False
+    if len(ops) < 2 and base not in _UNARY_RMW:
         return False
     return '(' in ops[-1] and not ops[-1].startswith('%')
 
