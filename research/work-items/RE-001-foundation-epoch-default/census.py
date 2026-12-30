@@ -56,7 +56,7 @@ def data(t, obj, fmt, sym, dest):
     if dest in (0x4542f0, 0x5d23da):
         expected = b"validator_states" if dest == 0x4542f0 else b"start_time"
         assert buf[at:at+len(expected)] == expected == t.read(dest, len(expected))
-        print("literal", hex(dest), at, expected)
+        print("literal", hex(dest), at, expected, flush=True)
         return
     assert at == 0 and buf == t.read(dest, len(buf))
     (pos, (k, symbol, add)), = obj.relocs[j].items()
@@ -71,20 +71,20 @@ def data(t, obj, fmt, sym, dest):
         raw = t.read(0x2773efb, 7)
         assert raw[1] == 0x8d and 0x2773f02+v.i32(raw, 3) == 0x79c50f
         assert t.read(0x79c50f, 17) == b"struct EpochState"
-        print("Expected", buf.hex(), hex(t.rel[dest+24]), raw.hex(), symbol.name)
+        print("Expected", buf.hex(), hex(t.rel[dest+24]), raw.hex(), symbol.name, flush=True)
 
 
 def main(first, second, before_a, before_b):
     assert __debug__
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0])
+    print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0], flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     for caller, site in CALLERS:
         raw = t.read(site, 5)
         assert caller <= site <= frames[caller]["end"]-5 and raw[0] == 0xe8
         assert site+5+v.i32(raw, 1) == VA
-        print(hex(caller), hex(site), raw.hex(), hex(VA))
+        print(hex(caller), hex(site), raw.hex(), hex(VA), flush=True)
     with Path("artifacts/node/115/hl-node").open("rb") as file:
         elf = v.ELFFile(file)
         slot = 0x63f0a56 + v.i32(t.read(0x63f0a50, 6), 2)
@@ -101,7 +101,7 @@ def main(first, second, before_a, before_b):
     obj = objs[0]
     fn, other = select(obj), select(control[0])
     assert fn[0] == other[0] and len(other[1]) == 4192
-    print("without default rejected", len(other[1]), v.sha(other[1]))
+    print("without default rejected", len(other[1]), v.sha(other[1]), flush=True)
     body, rel = fn[1], s.fields(fn)
     assert len(body) == 3820 and t.fde[VA] == frames[VA]["end"] == VA+3820
     target = t.read(VA, len(body))
@@ -110,12 +110,12 @@ def main(first, second, before_a, before_b):
     for site in (0x1f321b2, 0x1f321fb):
         raw = t.read(site, 5)
         assert raw[0] in (0xb9, 0xbe) and raw[1:] == epoch
-        print("fallback", hex(site), raw.hex())
+        print("fallback", hex(site), raw.hex(), flush=True)
     stats = v.compare(body, target, rel)
     assert stats["relocation_qualified"] and s.destinations(target, VA, fn) == EDGES
     counts, errors, _ = v.state.operand_check(t, obj, fn, VA)
     assert not errors and len(rel) == 85
-    print(hex(VA), fn[0], counts, stats)
+    print(hex(VA), fn[0], counts, stats, flush=True)
     cfi, lsda = v.unwind(obj, fn, t, frames[VA])
     refs, bindings, helpers = [], {}, {}
     for (x, k, sym, add), dest in zip(fn[2], EDGES, strict=True):
@@ -137,14 +137,14 @@ def main(first, second, before_a, before_b):
             n = frames[dest]["end"]-dest
             ok = n == len(f[1]) and v.compare(f[1], t.read(dest, n), s.fields(f))["relocation_qualified"]
             helpers[name] = [j, len(f[1]), n, ok]
-            print("child", hex(dest), helpers[name], v.sha(f[1]))
+            print("child", hex(dest), helpers[name], v.sha(f[1]), flush=True)
             if not ok:
                 assert n != len(f[1])
             if dest == 0x2d58d30:
                 assert "ValidatorState" in name and "Validator" in name and "L1Map" in name
             if dest in (0x1d98050, 0x1db90d0, 0x24aa0d0):
                 assert ok
-        print(hex(x), k, add, hex(dest), hex(resolved), name)
+        print(hex(x), k, add, hex(dest), hex(resolved), name, flush=True)
         refs.append(dict(symbol=name, destination=dest, resolved=resolved))
     spans = list(zip([0]+[r["offset"]+4 for r in rel], [r["offset"] for r in rel]+[len(body)]))
 
@@ -166,7 +166,7 @@ def main(first, second, before_a, before_b):
         bad = bytearray(target)
         bad[i//8] ^= 1 << (i%8)
         assert not matches(bad)
-    print("unique layout, rejected", len(body)*8, "bit flips, shift, length +/-1 and two redirections")
+    print("unique layout, rejected", len(body)*8, "bit flips, shift, length +/-1 and two redirections", flush=True)
     record = dict(start=VA, end=VA+len(body), frame=frames[VA], callers=CALLERS, symbol=fn[0], comparison=stats,
                   cfi=cfi, lsda=lsda, source_offset=0, relocations=rel, references=refs, helpers=helpers,
                   source_body_sha256=v.sha(body), target_body_sha256=v.sha(target))
@@ -175,7 +175,7 @@ def main(first, second, before_a, before_b):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == "__main__":
