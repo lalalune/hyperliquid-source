@@ -108,6 +108,15 @@ WRITERS = [
 ]
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Census:
     def __init__(self, image):
         self.im = image
@@ -364,7 +373,7 @@ def main():
         for e in errors:
             print("FAIL", e)
         sys.exit(1)
-    stored = json.loads((HERE / "records.json").read_text())
+    stored = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_214_2134)
     if stored != json.loads(json.dumps(rec)):
         print("FAIL records.json differs from the re-derived census")
         sys.exit(1)
