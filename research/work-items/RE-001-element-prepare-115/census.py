@@ -70,7 +70,7 @@ def main():
             "qword_hits": qword,
             "relative_addend_hits": rela_hits,
         }
-    print(json.dumps(result, indent=1))
+    print(json.dumps(result, indent=1), flush=True)
 
 
 if __name__ == "__main__":
