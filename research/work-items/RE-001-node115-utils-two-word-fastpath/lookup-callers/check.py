@@ -14,7 +14,7 @@ with contextlib.redirect_stdout(log):
 p = trace["p"]
 check, digest, b, w, builds, objects, native, prior, slot = (
     p[k] for k in "check digest b w builds objects native prior slot".split())
-check(log.getvalue() == (prev/"offline.log").read_text(), "capture replay")
+check(log.getvalue() == (prev/"offline.log").read_text(encoding="utf-8"), "capture replay")
 print(p["pin"], digest(log.getvalue().encode()), p["rev"])
 
 
@@ -26,7 +26,7 @@ def place(a, fixes):
     target = native(a)
     check(len(raw) == len(target), "extent")
     ref = row["relocations"]
-    remaining = json.loads(Path(ref["path"]).read_text())
+    remaining = json.loads(Path(ref["path"]).read_text(encoding="utf-8"))
     for key in ref["pointer"]:
         remaining = remaining[key]
     pending = {f["offset"]: f for f in remaining}
@@ -67,7 +67,7 @@ lookup, cadence = 0x5c9a340, 0x14c4770
 peers = {312:0x5c81950, 368:0x5c74b90, 382:0x5c78aa0}
 p["extents"]({cadence: {"end": cadence+349}, lookup:w[lookup], **{a:w[a] for a in peers.values()}})
 for a, folder in [(peers[312], "environment-lock"), (peers[382], "cstring-adapters")]:
-    lines = (here.parent/folder/"offline.log").read_text().splitlines()
+    lines = (here.parent/folder/"offline.log").read_text(encoding="utf-8").splitlines()
     line, = [l for l in lines if l.startswith(w[a]["id"]+" prior differences")]
     check(bytes.fromhex(line.split()[-1]) == native(a), "linked peer")
     print(hex(a), digest(native(a)))
