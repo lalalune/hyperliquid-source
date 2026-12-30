@@ -188,7 +188,7 @@ def main():
     for pc, addr in [(0x32ca3d6, 0x32e36c0), (0x32ca6c9, 0x313f840)]:
         require(0x32ca1e0 <= pc <= image.fdes[0x32ca1e0]-5 and
                 image.read(pc, 5) == b"\xe8"+struct.pack("<i", addr-pc-5), "tuple call")
-        print(hex(pc), image.read(pc, 5).hex(), "calls", hex(addr))
+        print(hex(pc), image.read(pc, 5).hex(), "calls", hex(addr), flush=True)
     frames = {f["start"]: f for f in model.visitors.eh_frame_records(image.data)[1] if f["start"] in SITES}
     body, rows = inspect(args.builds[0], image, frames)
     require(inspect(args.builds[1], image, frames) == (body, rows), "build drift")
@@ -197,11 +197,11 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(body))
+    print(model.SHA, "two builds", digest(body), flush=True)
     for r in rows:
         print(hex(r["start"]), hex(r["end"]), "raw", r["raw_equal"], "/", r["end"]-r["start"],
-              "outside fields equal", r["outside"], "LSDA bytes", len(r["unwind"]["lsda_bytes"])//2)
-    print("PASS callers, destinations, literal, CFI, LSDA, extent, all unmasked flips, 22 shifted fields")
+              "outside fields equal", r["outside"], "LSDA bytes", len(r["unwind"]["lsda_bytes"])//2, flush=True)
+    print("PASS callers, destinations, literal, CFI, LSDA, extent, all unmasked flips, 22 shifted fields", flush=True)
 
 
 if __name__ == "__main__":
