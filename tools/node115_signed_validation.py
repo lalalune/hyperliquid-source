@@ -147,6 +147,16 @@ def canonical_export(raw):
     # joining bytes lines with str lines.
     if type(raw) is not bytes:
         raise ValueError('canonical_export requires exact bytes input')
+    # The export is objdump text: printable lines, tabs, and LF
+    # line ends. splitlines() also breaks on CR/VT/FF and the
+    # other control separators, so a raw carrying those bytes
+    # was silently rewritten into extra lines (and NUL/DEL
+    # passed through into the retained asm) instead of being
+    # refused as not the text export it claims to canonicalize.
+    if any((byte < 0x20 and byte not in (0x09, 0x0A))
+           or byte in (0x7F, 0x85) for byte in raw):
+        raise ValueError('canonical_export requires text lines '
+                         'with tab/LF only, no control bytes')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
     return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
 
