@@ -9,7 +9,7 @@ assert sha(elf) == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b
 print(capstone.__version__)
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 code = {}
-for line in Path('work/l1-clock-fdes').read_text().splitlines():
+for line in Path('work/l1-clock-fdes').read_text(encoding="utf-8").splitlines():
     a, b = [int(s,16) for s in line.split('pc=')[1].split('..')]
     raw = elf[a-4096:b-4096]
     print(line, b-a, sha(raw))
