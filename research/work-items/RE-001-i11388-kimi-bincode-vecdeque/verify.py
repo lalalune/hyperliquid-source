@@ -552,7 +552,7 @@ def main() -> int:
         "two_builds_byte_identical": True, "corruption_controls_rejected": len(controls),
         "new_matched_coverage_bytes": 0, "mode": "write" if args.write else "replay",
     }
-    print(json.dumps(summary, indent=2, sort_keys=True))
+    print(json.dumps(summary, indent=2, sort_keys=True), flush=True)
     return 0
 
 
