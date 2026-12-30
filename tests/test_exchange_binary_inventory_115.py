@@ -47,6 +47,8 @@ class ExchangeBinaryInventory115Test(unittest.TestCase):
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
         self.assertEqual(listed, {p.name for p in PKT.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-exchange-binary-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'audit.json', 'audit.py', 'bar.json', 'bar.py', 'callees.tsv', 'calls.tsv', 'data.tsv', 'evidence.json.xz', 'exchange_checks.py', 'exchange_inventory.py', 'fields.tsv', 'inventory.tsv', 'moves.tsv', 'offline.log', 'open.tsv', 'operands-open.tsv', 'operands.tsv.xz', 'registered-near.tsv', 'reuse.tsv', 'review.tsv', 'summary.json', 'undecided.tsv', 'unwind.tsv'])
 
     def test_totals_and_tables_follow_from_the_inventory(self) -> None:
         self.assertEqual(len({r["start"] for r in self.rows}), len(self.rows))
