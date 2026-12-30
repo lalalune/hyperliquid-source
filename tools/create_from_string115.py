@@ -545,6 +545,14 @@ def copy_string(src):
     """Model of the binary's std::string copy (the name string):
     len 0 -> empty SSO; len 1 -> single-byte store; len <= 15 ->
     SSO inline copy; len > 15 -> _M_create + memcpy (heap)."""
+    # The modelled std::string holds bytes, but any sized
+    # object was copied verbatim: a 16-char str came back as
+    # ('heap', <str>, True) and a list of ints as the list
+    # itself, neither of which is the name bytes the SSO/heap
+    # split describes; an unsized source crashed raw.
+    if type(src) not in (bytes, bytearray):
+        raise ValueError("copy_string requires exact bytes")
+    src = bytes(src)
     n = len(src)
     if n == 0:
         return "sso", b"", False
