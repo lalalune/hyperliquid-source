@@ -198,8 +198,8 @@ def main():
     if args.out.resolve() != PACKET.resolve():
         for name in ('README.md', 'verify.py'):
             (args.out / name).write_bytes((PACKET / name).read_bytes())
-    (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
-    (args.out / 'MANIFEST.sha256').write_text(manifest(args.out))
+    (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n', encoding="utf-8")
+    (args.out / 'MANIFEST.sha256').write_text(manifest(args.out), encoding="utf-8")
     print('authenticated extraction:', hex(START))
 
 
