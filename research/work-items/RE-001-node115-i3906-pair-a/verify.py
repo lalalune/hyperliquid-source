@@ -30,16 +30,16 @@ sha = lambda data: hashlib.sha256(data).hexdigest()
 with node.open("rb") as f:
     image = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
 assert sha(image) == digest
-print("RE-001-node115-i3906-pair-a #115", digest)
-print("Python", sys.version.split()[0], "Capstone", capstone.__version__)
+print("RE-001-node115-i3906-pair-a #115", digest, flush=True)
+print("Python", sys.version.split()[0], "Capstone", capstone.__version__, flush=True)
 rustc = ["rustc", "+1.95.0"]
 version = subprocess.check_output(rustc + ["-vV"], text=True)
 assert "59807616e1fa2540724bfbac14d7976d7e4a3860" in version
-print(version.strip())
+print(version.strip(), flush=True)
 flags = rustc + ("--edition=2021 --crate-type=cdylib --emit=obj -Copt-level=3 "
                  "-Coverflow-checks=yes -Ccodegen-units=8 -Clto=thin -Csave-temps "
                  "-Csymbol-mangling-version=v0 probe.rs").split()
-print(" ".join(flags))
+print(" ".join(flags), flush=True)
 
 # Pinned ELF section coordinates from readelf -SW. Verify against section headers.
 sh = struct.unpack_from("<Q", image, 40)[0]
@@ -124,7 +124,7 @@ def build(code):
 chain = build(source)
 assert chain == build(source)
 bad = build(source.replace("[u8; 20]", "[u8; 19]"))
-print("Two fresh builds agree on three whole Rust symbols and relocation lists.")
+print("Two fresh builds agree on three whole Rust symbols and relocation lists.", flush=True)
 
 # Find the callee independently. Any qualified match must contain this entire
 # prefix, since the first relocation is later than byte 63.
@@ -140,7 +140,7 @@ def find(raw, rel):
 
 assert find(*chain[insert][1:]) == [insert]
 assert insert not in find(*bad[insert][1:])
-print("Only qualified insertion in .text:", hex(insert))
+print("Only qualified insertion in .text:", hex(insert), flush=True)
 records = {}
 for va, (name, raw, rel) in chain.items():
     target, ops = targets[va]
@@ -158,7 +158,7 @@ for va, (name, raw, rel) in chain.items():
                             relocations=rel, observed_destinations=operands, comparison=result,
                             instructions=listing(ops.values()))
     print(hex(va), result["raw_equal_bytes"], "/", len(raw), "raw,",
-          result["non_relocation_bytes"], "outside fields, all equal")
+          result["non_relocation_bytes"], "outside fields, all equal", flush=True)
 assert records[hex(fold)]["observed_destinations"] == ["0x3900ef0","0x64df4a0","0x64df4a0","0x63f0a50"]
 assert records[hex(insert)]["observed_destinations"] == ["0x64dfb50", "0x3706460"]
 for a, b, off in [(fold, insert, 75), (insert, vacant, 336)]:
@@ -167,7 +167,7 @@ for a, b, off in [(fold, insert, 75), (insert, vacant, 336)]:
     assert row["kind"] == 4 and row["symbol"] == chain[b][0]
     assert targets[a][1][a+off-1].op_str == hex(b)
     assert struct.pack("<i", b-4-(a+off)) == targets[a][0][off:off+4]
-    print("same-build call", hex(a+off-1), "->", hex(b))
+    print("same-build call", hex(a+off-1), "->", hex(b), flush=True)
 
 # The collector supplies the same release slot and unwind destination.
 assert collector[0x457c7e8].bytes[:3] == bytes.fromhex("4c8b2d")
@@ -190,7 +190,7 @@ with subprocess.Popen(["readelf", "-rW", node], stdout=subprocess.PIPE, text=Tru
     assert proc.wait() == 0
 assert all(token in dynamic[key] for key, token in wanted.items())
 assert dynamic["00000000064df4a0"][2] == "R_X86_64_RELATIVE"
-print("Release slot, memcmp import and unwind PLT verified.")
+print("Release slot, memcmp import and unwind PLT verified.", flush=True)
 assert bad[fold][1] == raw
 control = compare(bad[insert][1], targets[insert][0], bad[insert][2])
 assert control["non_relocation_difference_offsets"] == [183]
@@ -199,7 +199,7 @@ for k in range(75, 79):
     corrupt[k] ^= 1
     assert compare(raw, corrupt, rel)["relocation_qualified"]
     assert fold+79+struct.unpack_from("<i", corrupt, 75)[0] != insert
-print("161/161 placed. Rejected four masked call-byte flips. 19-byte suffix fails insert +0xb7.")
+print("161/161 placed. Rejected four masked call-byte flips. 19-byte suffix fails insert +0xb7.", flush=True)
 prior = Path("research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json")
 old = json.loads(prior.read_bytes())["records"][103]
 assert old["start"] == fold and old["target_body_sha256"] == sha(placed)
@@ -220,4 +220,4 @@ if sys.argv[1:] == ["--emit"]:
     (packet/"records.json").write_bytes(data)
 else:
     assert not sys.argv[1:] and data == (packet/"records.json").read_bytes()
-print("PASS records.json", sha(data))
+print("PASS records.json", sha(data), flush=True)
