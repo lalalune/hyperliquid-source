@@ -73,6 +73,8 @@ class TestNetUtilsTransport115(unittest.TestCase):
 
     def test_packet_manifest_valid(self):
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-net-utils-transport/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'records.json'])
         self.assertTrue(manifest.is_file())
         for line in manifest.read_text(encoding="utf-8").splitlines():
             line = line.strip()
