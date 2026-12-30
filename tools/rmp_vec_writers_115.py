@@ -24,6 +24,30 @@ import json
 import pathlib
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -683,7 +707,7 @@ def gen_cases():
 
 def spec_text(spec):
     return "%s cap=%d len=%d fail=%s arg=%s" % (spec["fn"], spec["cap"], spec["len"],
-                                                ",".join(map(str, spec.get("fail_at", ()))) or "-",
+                                                _join_fields_strict(map(str, spec.get("fail_at", ()))) or "-",
                                                 ",".join(hex(x) for x in spec["arg"]) or "-")
 
 
@@ -886,7 +910,7 @@ def main(argv=None):
     cov_lines = ["function\tstart\tbytes\tinstructions\texecuted\tunexecuted_runs"]
     for name, start, size, total, live, runs in coverage_rows(image, executed):
         cov_lines.append("%s\t%#x\t%d\t%d\t%d\t%s" % (name, start, size, total, live,
-                         ",".join("%x-%x:%s" % (a, b, kind) for a, b, kind in runs) or "-"))
+                         _join_fields_strict("%x-%x:%s" % (a, b, kind) for a, b, kind in runs) or "-"))
     (out / "coverage.tsv").write_text("\n".join(cov_lines) + "\n")
     controls = run_controls()
     detected = sum(1 for row in controls if row[2])
