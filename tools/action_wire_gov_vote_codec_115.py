@@ -702,6 +702,8 @@ def unknown_fill_stub(machine, args):
 def arm(codec, tag):
     """Tag dispatch.  vote: a test/cmp chain, 0 -> yes, 1 -> no, every other
     byte -> abstain.  category: an unchecked jump table, only 0..3 defined."""
+    if codec not in CODEC_NAMES or type(tag) is not int or not 0 <= tag <= 0xff:
+        raise ValueError('arm requires a known codec and a tag byte in [0, 255]')
     if codec == 'vote':
         return tag if tag < 2 else 2
     if not 0 <= tag < len(FIELD_NAMES):
