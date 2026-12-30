@@ -250,6 +250,14 @@ def submatch(mode, pattern, query, pos):
         if digits <= 0:
             return -1
         return found + len(pattern)
+    # Wildcard mode validates a non-empty token, but with an
+    # empty separator at pos == len(query) the token start
+    # found = pos + 1 lies past the end and the matcher
+    # returned len(query) + 1 -- a cursor no caller can
+    # honour, accepted as a successful match of nothing.
+    # The integer/float arms already refuse found > len.
+    if pos >= len(query) or found > len(query):
+        return -1
     return found + len(pattern)
 
 
