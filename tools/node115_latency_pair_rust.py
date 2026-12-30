@@ -18,6 +18,17 @@ class Memory(generic.Memory):
  def write(self,a,n,v):self.allowed(a,n,True);return super().write(a,n,v)
  def put_bytes(self,a,b):self.allowed(a,len(b),True);return super().put_bytes(a,b)
 class Machine(generic.Machine):
+ # AF is undefined after AND/OR/XOR/TEST (Intel SDM); the shared
+ # gas_auction_price evaluator models only CF/ZF/SF/OF/PF, so track
+ # AF here: poison it on logic ops, define it on add/sub/adc/sbb.
+ def __init__(self,image,patches=None):
+  super().__init__(image,patches);self.af=None  # AF undefined until defined (Intel SDM)
+ def set_logic(self,result,width):
+  super().set_logic(result,width);self.af=None
+ def add_sub(self,left,right,carry,width,subtract):
+  result=super().add_sub(left,right,carry,width,subtract)
+  self.af=bool((left^right^result)>>4&1)  # AF: carry/borrow out of bit 3
+  return result
  def step(self,row):
   if row.op=='cvtsi2sd':
    raw=bytes(self.read_code(row.va,row.size))
@@ -33,7 +44,7 @@ class Engine:
   # Only lanes 0/1 exist in the native pair; any other spelling
   # (2, True, 0.0, 'x') silently aliased onto a real lane.
   if type(lane) is not int or lane not in (0,1):raise ValueError('lane must be exact int 0 or 1')
-  m=self.m;m.regs=[generic.POISON]*16;m.xmm=[generic.POISON|generic.POISON<<64]*16;m.cf=m.zf=m.sf=m.of=m.pf=False
+  m=self.m;m.regs=[generic.POISON]*16;m.xmm=[generic.POISON|generic.POISON<<64]*16;m.cf=m.zf=m.sf=m.of=m.pf=False;m.af=None
   m.regs[generic.RAX]=s&generic.MASK[8];m.regs[generic.RDX]=n&0xffffffff;m.regs[generic.RSP]=generic.STACK_TOP-0x100;m.regs[generic.RBX]=0x12340000
   start,stop=(0x51c9b26,0x51c9b75) if lane==0 else (0x51c9b9b,0x51c9c06)
   pc=start;seen=set()

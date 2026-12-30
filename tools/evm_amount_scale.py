@@ -269,6 +269,7 @@ class Machine:
         self.ram = bytearray(RAM_SIZE)
         self.valid = bytearray(RAM_SIZE)
         self.cf = self.zf = self.sf = self.of = self.pf = None
+        self.af = None  # AF: undefined until an AF-defining instruction runs
         self.steps = 0
         self.pc = None
 
@@ -435,6 +436,7 @@ class Machine:
             res = raw & mask
             self.cf = raw > mask
             self.of = bool((((a ^ res) & (b ^ res)) >> (bits - 1)) & 1)
+        self.af = bool((a ^ b ^ res) >> 4 & 1)  # AF: carry/borrow out of bit 3
         self.nz(res, bits)
         if store:
             self.wr(ops[0], res)
@@ -458,6 +460,7 @@ class Machine:
         bits = self.size(ops[0]) * 8
         res = fn(self.rd(ops[0]), self.rd(ops[1]) & ((1 << bits) - 1))
         self.cf = self.of = False
+        self.af = None  # AF is undefined after AND/OR/XOR/TEST (Intel SDM)
         self.nz(res, bits)
         if store:
             self.wr(ops[0], res)
@@ -472,6 +475,7 @@ class Machine:
         if ops[0] == ops[1] and ops[0][0] == 'r':
             self.wr(ops[0], 0)
             self.cf = self.of = self.sf = False
+            self.af = None  # AF is undefined after XOR (Intel SDM)
             self.zf = True
             self.pf = True  # xor r,r: result 0, PF=1
             return
@@ -482,7 +486,9 @@ class Machine:
 
     def i_inc(self, ops):
         bits = self.size(ops[0]) * 8
-        res = (self.rd(ops[0]) + 1) & ((1 << bits) - 1)
+        a = self.rd(ops[0])
+        res = (a + 1) & ((1 << bits) - 1)
+        self.af = bool((a ^ 1 ^ res) >> 4 & 1)  # AF: carry out of bit 3
         self.of = res == 1 << (bits - 1)
         self.nz(res, bits)
         self.wr(ops[0], res)
@@ -491,6 +497,7 @@ class Machine:
         bits = self.size(ops[0]) * 8
         a = self.rd(ops[0])
         res = (a - 1) & ((1 << bits) - 1)
+        self.af = bool((a ^ 1 ^ res) >> 4 & 1)  # AF: borrow out of bit 3
         self.of = a == 1 << (bits - 1)
         self.nz(res, bits)
         self.wr(ops[0], res)
@@ -542,6 +549,7 @@ class Machine:
         else:
             self.of = None
         self.nz(res, bits)
+        self.af = None  # AF is undefined after SHL/SHR/SAR (Intel SDM)
         self.wr(ops[0], res)
 
     def i_shl(self, ops):
@@ -568,6 +576,7 @@ class Machine:
         # MSB(original destination); undefined above.
         self.of = bool(res >> (bits - 1)) != bool(a >> (bits - 1)) if count == 1 else None
         self.nz(res, bits)
+        self.af = None  # AF is undefined after SHLD (Intel SDM)
         self.wr(ops[0], res)
 
     def i_shrd(self, ops):
@@ -585,6 +594,7 @@ class Machine:
         # MSB(original destination); undefined above.
         self.of = bool(res >> (bits - 1)) != bool(a >> (bits - 1)) if count == 1 else None
         self.nz(res, bits)
+        self.af = None  # AF is undefined after SHRD (Intel SDM)
         self.wr(ops[0], res)
 
     def i_bsr(self, ops):
@@ -593,10 +603,10 @@ class Machine:
             # BSR with a zero source sets ZF and leaves the destination
             # unchanged; the other flags are undefined.
             self.zf = True
-            self.cf = self.of = self.sf = self.pf = None
+            self.cf = self.of = self.sf = self.pf = self.af = None
             return
         self.zf = False
-        self.cf = self.of = self.sf = self.pf = None
+        self.cf = self.of = self.sf = self.pf = self.af = None
         self.wr(ops[0], src.bit_length() - 1)
 
     def i_mul(self, ops):
