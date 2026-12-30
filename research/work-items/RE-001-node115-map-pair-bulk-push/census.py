@@ -47,13 +47,13 @@ def build_delta(records, bodies_sha, census_sha):
 
 def main():
     root = Path(sys.argv[1])
-    print(subprocess.run(['rustc', '+1.95.0', '-V'], capture_output=True, text=True, check=True).stdout.strip())
+    print(subprocess.run(['rustc', '+1.95.0', '-V'], capture_output=True, text=True, check=True).stdout.strip(), flush=True)
     node, records, bodies, controls, objects = Node(), [], b'', {}, {}
     for probe, modes in CONTROLS.items():
         build, again = Build(root / f'{probe}-a'), Build(root / f'{probe}-b')
         assert build.hashes and build.hashes == again.hashes
         objects[probe] = build.hashes
-        print(probe, 'two clean builds, equal object hashes')
+        print(probe, 'two clean builds, equal object hashes', flush=True)
         name = build.find(NAME)
         code, rels = build.code(name)
         starts = [va for va, row in WINDOWS.items() if row[0] == probe]
@@ -72,13 +72,13 @@ def main():
             other = Build(root / f'{probe}-{mode}')
             size = controls[f'{probe}-{mode}'] = len(other.code(other.find(NAME))[0])
             assert size != len(code)
-            print('control build', probe, mode, size, 'bytes, no match')
+            print('control build', probe, mode, size, 'bytes, no match', flush=True)
     doc = json.dumps(dict(target_sha256=TARGET, objects=objects, records=records, controls=controls), indent=1) + '\n'
     for path, data in ((HERE / 'bodies.bin', bodies), (HERE / 'census.json', doc.encode())):
         if '--write' in sys.argv:
             path.write_bytes(data)
         assert path.read_bytes() == data, path.name
-        print(path.name, sha(data))
+        print(path.name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
