@@ -4,6 +4,14 @@
 Static parsing/disassembly only. This is not a target interpreter or a CLI API.
 Capstone supplies instruction boundaries; retained GNU output cross-checks them.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -326,8 +334,8 @@ def native_crosscheck(image, records, executable, cwd, artifact):
         for line in text.splitlines():
             m = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
             if m:
-                found.append((int(m[1], 16), bytes.fromhex(m[2])))
-        expected = [(int(x['va'], 16), bytes.fromhex(x['bytes'])) for x in records['instructions'][label]]
+                found.append((int(m[1], 16), strict_fromhex(m[2])))
+        expected = [(int(x['va'], 16), strict_fromhex(x['bytes'])) for x in records['instructions'][label]]
         need(found == expected, 'GNU/Capstone instruction address/byte disagreement: '+label)
         outputs[label+'.gnu.objdump'] = p.stdout
         commands.append({'range': label, 'options': args[1:-1],
