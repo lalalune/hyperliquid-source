@@ -71,13 +71,13 @@ for a in (0x2bee530, 0x54c9810, 0x54c9950):
 
 # Compare synthetic missing lookups to the separately built formatter.
 base = Path("research/work-items/RE-001-i3920-hip3-check-and-subdeployers")
-ext = (base/"ext.rs").read_text().replace("[u64; 2]", "std::collections::BTreeSet<usize>").replace("0x4d8", "0x4e0")
-(root/"ext.rs").write_text(ext)
-source = (base/"hip3_check.rs").read_text().replace("#[derive(Debug)]", "")
+ext = (base/"ext.rs").read_text(encoding="utf-8").replace("[u64; 2]", "std::collections::BTreeSet<usize>").replace("0x4d8", "0x4e0")
+(root/"ext.rs").write_text(ext, encoding="utf-8")
+source = (base/"hip3_check.rs").read_text(encoding="utf-8").replace("#[derive(Debug)]", "")
 start = source.index("#[inline(never)]\npub fn check_4c8")
 end = source.index("#[repr(u16)]", start)
-source = source[:start]+(src/"resume.rs").read_text()+"\n"+source[end:]
-(root/"lookup.rs").write_text(source+"\n"+(here/"lookup.rs").read_text())
+source = source[:start]+(src/"resume.rs").read_text(encoding="utf-8")+"\n"+source[end:]
+(root/"lookup.rs").write_text(source+"\n"+(here/"lookup.rs").read_text(encoding="utf-8"), encoding="utf-8")
 print("lookup", sha((root/"lookup.rs").read_bytes()))
 prefix = data[0x7d3212:0x7d3212+43]
 (root/"prefix").write_bytes(prefix)
@@ -95,7 +95,7 @@ assert b"UnknownPdi" not in expected
 
 # Replay the old derived Debug in the same lookup, preserving the failing output.
 old = source.replace("#[repr(u16)]", "#[repr(u16)]\n#[derive(Debug)]", 1)
-(root/"prior.rs").write_text(old)
+(root/"prior.rs").write_text(old, encoding="utf-8")
 run(*args, "--test", root/"prior.rs", "-o", root/"prior")
 prior = subprocess.run([root/"prior", "--test-threads=1", "--nocapture"],
                        check=True, capture_output=True, text=True)
