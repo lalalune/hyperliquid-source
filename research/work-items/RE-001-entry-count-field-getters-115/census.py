@@ -72,7 +72,7 @@ def main():
         result[label] = {"address": hex(target), "direct_calls": calls,
                          "tail_jumps": jumps, "qword_file_offsets": qwords,
                          "relative_addends": rel_addends}
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2), flush=True)
     return 0
 
 
