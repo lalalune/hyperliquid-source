@@ -165,8 +165,8 @@ def main():
     for name, content in [("rebuilt.hex", raw.hex()+"\n"), ("records.json", json.dumps(result, indent=2)+"\n")]:
         path = HERE / name
         if args.write:
-            path.write_text(content)
-        require(path.read_text() == content, "stale " + name)
+            path.write_text(content, encoding="utf-8")
+        require(path.read_text(encoding="utf-8") == content, "stale " + name)
     print(SHA256, len(proof["fdes"]), "FDEs,", len(EDGES), "operands,", len(CHECKS), "instruction samples")
     print("two builds, 76 selected bytes, 64 raw equal, 12 PC32, 76 controls")
     print("existing 253-byte Debug not counted again, decoder", report["decoder"]["source_bytes"],
