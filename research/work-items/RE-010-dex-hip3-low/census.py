@@ -231,6 +231,6 @@ if __name__=='__main__':
         body,text = collect(Path(tmp))
     if sys.argv[1:]==['--write']:
         (HERE/'bodies.bin').write_bytes(body)
-        (HERE/'census.json').write_text(text)
-    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text():
+        (HERE/'census.json').write_text(text, encoding="utf-8")
+    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text(encoding="utf-8"):
         raise SystemExit('usage: census.py [--write], or stale packet')
