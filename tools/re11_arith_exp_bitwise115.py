@@ -2957,7 +2957,7 @@ def case_row(fam, i, c, want, got, ok, oc):
     """One tab-separated case row: operands and results as hex or short SHA-256 tags."""
     kind = c["op"]
     if isinstance(kind, str):  # direct call of a callee body
-        ops = [v for k, v in c.items() if k not in ("op", "mode") and isinstance(v, int)]
+        ops = [v for k, v in c.items() if k not in ("op", "mode") and (isinstance(v, int) and not isinstance(v, bool))]
         if "error" in got:
             res = got["error"]
         elif "panic" in got:
