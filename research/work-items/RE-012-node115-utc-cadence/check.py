@@ -81,7 +81,7 @@ def check(directory, earlier):
     fixed(0x154cf9b, '45392f0f9cc275178b54240c39110f92c2750c8b4c24083908720831c0eb1784d274f8')
     fixed(0x154cfbe, '4883c308418b4608894308498b06488903b001')
 
-    old = json.loads((PRIOR/'records.json').read_text())
+    old = json.loads((PRIOR/'records.json').read_text(encoding="utf-8"))
     chunks = raw.splitlines()
     delta = []
     for r, prev, chunk in zip(report['records'], old['records'], chunks, strict=True):
@@ -187,9 +187,9 @@ if __name__ == '__main__':
         sys.exit()
     for filename, data in [('records.json', json.dumps(report, indent=2)+'\n'), ('rebuilt.hex', raw)]:
         if args.write:
-            (HERE/filename).write_text(data)
+            (HERE/filename).write_text(data, encoding="utf-8")
         else:
-            require((HERE/filename).read_text() == data, filename+' differs')
+            require((HERE/filename).read_text(encoding="utf-8") == data, filename+' differs')
     print(SHA256, len(report['calls']), 'calls,', report['mutations'], 'byte mutations')
     for r in report['records']:
         m = r['comparison']
