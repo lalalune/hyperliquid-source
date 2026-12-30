@@ -56,12 +56,12 @@ def compile_probe(control=None):
     flags = ["rustc", "+1.95.0", "--edition=2021", "--target=x86_64-unknown-linux-gnu",
              "-Copt-level=3", "-Coverflow-checks=yes", "-Csymbol-mangling-version=v0",
              "-Ccodegen-units=5"]
-    source = (HERE / "probe.rs").read_text()
+    source = (HERE / "probe.rs").read_text(encoding="utf-8")
     extra = [f"--cfg={control}"] if control else []
     records = {}
     with TemporaryDirectory() as tmp:
         out = Path(tmp)
-        (out / "app.rs").write_text(source)
+        (out / "app.rs").write_text(source, encoding="utf-8")
         subprocess.run([*flags, "--crate-type=rlib", "--crate-name=jem_shim", str(SHIM.resolve())],
                        cwd=tmp, check=True)
         subprocess.run([*flags, "--crate-type=cdylib", "--crate-name=app", "-Clto=thin",
@@ -189,7 +189,7 @@ def main():
         require((HERE / filename).read_bytes() == data, filename)
     registry = register(placed)
     if args.capture:
-        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n")
+        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n", encoding="utf-8")
     else:
         require(json.loads(Path(SHARD).read_bytes()) == registry, "registry")
     print(SHA256)
