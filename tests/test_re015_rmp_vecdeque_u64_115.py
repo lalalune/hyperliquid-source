@@ -290,6 +290,8 @@ class Packet(unittest.TestCase):
             self.assertEqual(measure["negative_controls"], measure["negative_detected"])
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-rmp-vecdeque-u64-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.tsv', 'cases-sample.tsv', 'chain-cases-sample.tsv', 'chains.tsv', 'controls.tsv', 'coverage.tsv', 'measure.json', 'summary.json'])
         manifest = PACKET / "MANIFEST.sha256"
         rows = [line.split("  ") for line in manifest.read_text().splitlines()]
         self.assertGreaterEqual(len(rows), 9)
