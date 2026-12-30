@@ -74,6 +74,11 @@ class Elf:
 
     def offset(self, va, size=1):
         require(type(va) is int and type(size) is int, 'VA range operands')
+        # A negative size satisfied size <= remaining for
+        # every segment containing va, so offset(va, -100)
+        # returned a file offset for a range that was never
+        # bounds-checked (bytes() refuses the same size).
+        require(va >= 0 and size >= 0, 'VA range operands')
         matches = [s for s in self.loads
                    if s[3] <= va and size <= s[5] - (va - s[3])]
         require(len(matches) == 1, 'unique file-backed VA')
