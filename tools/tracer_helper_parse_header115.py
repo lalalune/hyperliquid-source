@@ -477,7 +477,7 @@ def generate_cases(seed=20261109):
 def write_cases(path):
     """Write cases.tsv (2,400 rows + header) from the seeded generator."""
     split, parse, header = generate_cases()
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write("kind\tinput\twant\n")
         for payload in split:
             fields = split_payload(payload)
