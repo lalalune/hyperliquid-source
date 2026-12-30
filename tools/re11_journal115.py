@@ -25,6 +25,30 @@ import json
 import pathlib
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -814,7 +838,7 @@ def generate(out):
                     rev_lines.append("\t".join(map(str, [
                         c["idx"], f"{copy:#x}", c["nlogs"], c["jlen"], c["jcap"],
                         f"{c['ck'][0]}/{c['ck'][1]}", f"{wtag(c['ck'][2])}vs{wtag(c['water'])}", wtag(c["depth"]),
-                        f"{c['spec']:#x}", oc, ",".join(f"{k}={v}" for k, v in sorted(kinds.items())) or "-",
+                        f"{c['spec']:#x}", oc, _join_fields_strict(f"{k}={v}" for k, v in sorted(kinds.items())) or "-",
                         f"logs={wjs['nlogs']},jlen={wjs['jlen']},depth={wtag(wjs['depth'])}", "yes" if ok else "NO"])))
         seen[copy] = m.seen
     wmach = TraceMachine(image, {WRITE[0] + LOCK_AT: 0x90})
@@ -827,7 +851,7 @@ def generate(out):
             oc = write_class(c, kind, ev, pred)
             classes[oc] = classes.get(oc, 0) + 1
             if c["idx"] % 2 == 0:
-                evs = ",".join(f"{e[0]}" + (f"@{e[2]}/{e[3]}" if e[0] == "grow" else "") for e in ev) or "-"
+                evs = _join_fields_strict(f"{e[0]}" + (f"@{e[2]}/{e[3]}" if e[0] == "grow" else "") for e in ev) or "-"
                 fin = "-" if pred is None else f"slot={pred['idx']},jlen={pred['jlen']},cap={pred['jcap']},count={wtag(pred['count'])}"
                 wr_lines.append("\t".join(map(str, [c["idx"], c["mode"], c["nb"], c["items"], c["jlen"], c["jcap"], oc, evs,
                                                     fin, "yes" if ok else "NO"])))
