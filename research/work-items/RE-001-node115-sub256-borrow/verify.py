@@ -57,6 +57,6 @@ def verify(root=ROOT):
 if __name__ == '__main__':
     try:
         checked = verify()
-        print(f'node #115 {subject.START:#x}: manifest ({checked} files) and regenerated evidence verified')
+        print(f'node #115 {subject.START:#x}: manifest ({checked} files) and regenerated evidence verified', flush=True)
     except (ValueError, OSError) as error:
         raise SystemExit(str(error))
