@@ -250,6 +250,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0fae,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +777,14 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fae,) and f["rep"] and (f["reg"] & 7) in (0, 1, 2, 3) and f["rm"][0] == "r":
+            # rdfsbase/wrfsbase/rdgsbase/wrgsbase: segment base in a GPR
+            kind = f["reg"] & 7
+            attr = "fs_base" if kind in (0, 1) else "gs_base"
+            if kind in (0, 2):
+                self.put(f["rm"], size, getattr(self, attr, 0), f, va)
+            else:
+                setattr(self, attr, self.get(f["rm"], size, f, va))
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
