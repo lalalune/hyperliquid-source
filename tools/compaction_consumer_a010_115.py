@@ -383,7 +383,7 @@ def fill_outer(levels, per_level, owner90, owner98):
     flagged_total = 0
     s_total = 0.0
     for index, (level, (elem, flagged, s_value, dense)) in enumerate(
-            zip(levels, per_level)):
+            zip(levels, per_level, strict=True)):
         elem_total = (elem_total + s32(elem)) & MASK32
         flagged_total = (flagged_total + s32(flagged)) & MASK32
         if level_skip(level, elem):
