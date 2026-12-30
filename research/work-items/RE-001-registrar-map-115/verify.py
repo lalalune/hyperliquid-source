@@ -124,6 +124,7 @@ def main():
         fail("binary digest mismatch")
 
     # 2. manifest
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(os.path.join(HERE, "MANIFEST.sha256"), encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'ctor-61f91b0.objdump.txt', 'export_excerpts.py', 'frames.txt', 'gen_records.py', 'map-dtor-620a500.objdump.txt', 'records.json', 'relocations.txt', 'static-init-620b470.objdump.txt', 'string-assign-5f204e0.objdump.txt', 'verify.py']
     manifest = open(os.path.join(HERE, "MANIFEST.sha256")).read().splitlines()
     for line in manifest:
         if not line.strip():
