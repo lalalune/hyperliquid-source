@@ -330,7 +330,9 @@ def repeats_owned_window(repeats, row, start, end):
     digest = repeats.get((start, end))
     if digest is None:
         return False
-    if isinstance(row, dict):
+    if not isinstance(row, dict):
+        return False
+    if True:
         for key in _TARGET_DIGEST_FIELDS:
             if key in row and row[key] != digest:
                 return False
