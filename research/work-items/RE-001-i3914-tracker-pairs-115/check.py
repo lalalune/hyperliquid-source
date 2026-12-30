@@ -134,7 +134,7 @@ def verify():
         first, control = stored["first"], stored["control"]
     doc = compare(t, first, control)
     if args.write:
-        DOC.write_text(json.dumps(doc, indent=1, sort_keys=True)+"\n")
+        DOC.write_text(json.dumps(doc, indent=1, sort_keys=True)+"\n", encoding="utf-8")
         BODY.write_bytes(bytes.fromhex(first["code"]))
     require(json.loads(DOC.read_bytes()) == doc and sha(BODY.read_bytes()) == doc["source_sha256"], "archive")
 
