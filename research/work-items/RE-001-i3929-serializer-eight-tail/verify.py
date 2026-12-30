@@ -153,11 +153,11 @@ for s,expected,callers in rows:
     pos=section["offset"]+expected[2]-section["address"]
     check(struct.unpack_from("<QII",elf,pos+8)==(59,747,42) and read(targets[expected[2]],59).endswith(b"/serde_json/src/ser.rs"),"serializer source location")
     check(targets[expected[3]]==0x1680e60 and targets[expected[3]] in ends,"panic target")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
