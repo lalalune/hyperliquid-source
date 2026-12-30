@@ -18,6 +18,28 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -303,7 +325,7 @@ def expect(raw, prefix, label):
         label.encode('utf-8')
     except UnicodeEncodeError:
         raise ValueError('expect prefix and label must be UTF-8 text') from None
-    if not raw.startswith(bytes.fromhex(prefix)):
+    if not _startswith_strict(raw, bytes.fromhex(prefix)):
         raise ValueError('unexpected bytes: ' + label)
 
 
@@ -362,7 +384,7 @@ def fixed_immediate(data, secs, va, prefix, fmt):
     """Decode only a specified fixed instruction prefix and its next field."""
     opcode = bytes.fromhex(prefix)
     raw = get_bytes(data, secs, va, len(opcode) + struct.calcsize(fmt))
-    if not raw.startswith(opcode):
+    if not _startswith_strict(raw, opcode):
         raise ValueError('fixed immediate prefix mismatch')
     return struct.unpack_from(fmt, raw, len(opcode))[0], raw
 
