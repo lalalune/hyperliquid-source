@@ -135,12 +135,12 @@ for s, caller, site, disp, width, words in [
         check(inst.mnemonic == "mov" and inst.op_str.startswith(reg + ", qword ptr [rsp"), reg)
         check(inst.operands[1].mem.disp == disp+8*n, "vector")
     check(ops[site+20].mnemonic == "cmp" and ops[site+20].op_str == "rdx, 0x40", "map threshold")
-    print(width, hex(site), hex(s), len(body), "keep-first max", longest)
+    print(width, hex(site), hex(s), len(body), "keep-first max", longest, flush=True)
     register(s, name, f"{width}-byte rows", [], dict(caller=caller, call=site, stack_offset=disp,
              stride=width, words=words, keep_first_max=longest, caller_sha256=sha(data(caller))))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
