@@ -9,7 +9,7 @@ import subprocess
 
 with contextlib.redirect_stdout(io.StringIO()) as log:
     g=runpy.run_path(str(Path(__file__).parent.parent/'quorum-grow-link/check.py'))
-assert log.getvalue()==(Path(__file__).parent.parent/'quorum-grow-link/trace.log').read_text()
+assert log.getvalue()==(Path(__file__).parent.parent/'quorum-grow-link/trace.log').read_text(encoding="utf-8")
 wide=g['wide']
 refs,read,compare,edge,resolve=(wide[k] for k in ('refs','read','compare','edge','resolve'))
 print('RE-008 #3926 Linux x86-64',wide['ctx']['digest'])
