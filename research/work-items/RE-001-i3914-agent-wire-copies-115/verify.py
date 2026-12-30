@@ -141,7 +141,7 @@ def emulate(image):
             trace.append(f'{entry:#x}\t{len(cases_by_entry[entry])}\t{steps}\t{len(visits)}\trejected')
     require(ALLOWED.keys() <= seen, 'helper coverage '+str(sorted(map(hex, ALLOWED.keys()-seen))))
     print(len(rows)-1, 'wire vectors', sum(map(len, cases_by_entry.values())), 'paths', len(seen),
-          'distinct instruction addresses, 8 flag mutations rejected')
+          'distinct instruction addresses, 8 flag mutations rejected', flush=True)
     return {'vectors.tsv': '\n'.join(rows)+'\n', 'execution.tsv': '\n'.join(trace)+'\n'}
 
 
