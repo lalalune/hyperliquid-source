@@ -274,6 +274,29 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x8F and pos == 1 and window[pos] & 31 in (8, 9, 10):
+        # XOP prefix: 8F is POP r/m64 in legacy mode, but a second
+        # byte whose low five bits name XOP map 8, 9 or 10 makes it
+        # an XOP prefix (the POP forms with those ModRM bytes are
+        # the XOP encodings on XOP hardware). Other 8F bytes fall
+        # through to the legacy POP decode below. The inverted
+        # R/X/B bits and W fold into rex like VEX.
+        first, second = window[pos], window[pos + 1]
+        pos += 2
+        vex_map = first & 31
+        vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+        vex_w = second >> 7
+        vex_v = ~second >> 3 & 15
+        vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 10 and not vex_l and vex_pp == 0 and opcode == 0x10 and vex_v == 0:
+            reg, rm = modrm()
+            value = immediate(4) & 0xFFFFFFFF
+            return finish("vtbmbextr", ("r", reg), rm, 8 if vex_w else 4,
+                          target=value)
+        raise EvidenceError("undecodable XOP opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1814,14 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vtbmbextr":
+            bits = 8 * row.width
+            source = self.get(row.b, row.width)
+            start, length = row.target & 0xFF, row.target >> 8 & 0xFF
+            result = (source >> start & ((1 << length) - 1 if length else 0)
+                      if start < bits else 0) & MASK[row.width]
+            self.put(row.a, row.width, result)
+            self.unsupported_flags.update(("cf", "of", "zf", "sf", "pf", "af"))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
