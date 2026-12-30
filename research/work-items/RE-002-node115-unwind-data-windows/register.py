@@ -222,7 +222,7 @@ def collect(layout, windows):
     rows, skipped, seen = [], Counter(), set()
     others = other_data_windows()
     for path in sorted(EXTRACT.glob('*.json')):
-        for row in json.loads(path.read_text())['records']:
+        for row in json.loads(path.read_text(encoding="utf-8"))['records']:
             start = row['start']
             if start in seen:
                 continue
@@ -315,7 +315,7 @@ def committed(layout, windows, refresh=False):
     """
     sources = {s: (HERE / n).read_bytes() for s, n in SOURCES.items()}
     rows, cursor, stale = [], {s: 0 for s in SHARDS}, 0
-    for line in (HERE / 'records.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'records.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         section, va, size, start, component, dependency, fields = line.split('\t')
         va, size, start = int(va, 16), int(size), int(start, 16)
         at = cursor[section]
@@ -354,8 +354,8 @@ def write(files, shards):
     for name, blob in files.items():
         (HERE / name).write_bytes(blob)
     for path, doc in shards.items():
-        (ROOT / path).write_text(compact(doc))
-    (ROOT / 'research/data-windows.json').write_text(json.dumps(index(), indent=2) + '\n')
+        (ROOT / path).write_text(compact(doc), encoding="utf-8")
+    (ROOT / 'research/data-windows.json').write_text(json.dumps(index(), indent=2) + '\n', encoding="utf-8")
 
 
 def compact(doc):
@@ -367,7 +367,7 @@ def compact(doc):
 def index():
     """research/data-windows.json with the two shards listed and their sources pinned."""
     path = ROOT / 'research/data-windows.json'
-    doc = json.loads(path.read_text())
+    doc = json.loads(path.read_text(encoding="utf-8"))
     for section in REGISTERED:
         if SHARDS[section] not in doc['shards']:
             doc['shards'].append(SHARDS[section])
@@ -384,18 +384,18 @@ def main():
     layout, windows = Layout(unwind.load_target()), text_windows()
     if args.refresh_owners:
         rows, stale = committed(layout, windows, refresh=True)
-        skipped = json.loads((HERE / 'summary.json').read_text())['left_out']
+        skipped = json.loads((HERE / 'summary.json').read_text(encoding="utf-8"))['left_out']
         write(*outputs(layout, rows, Counter(skipped)))
         print(f'{stale} records took a new owner')
     elif args.check:
         rows, stale = committed(layout, windows)
-        skipped = json.loads((HERE / 'summary.json').read_text())['left_out']
+        skipped = json.loads((HERE / 'summary.json').read_text(encoding="utf-8"))['left_out']
         files, shards = outputs(layout, rows, Counter(skipped))
         for name, blob in files.items():
             unwind.require((HERE / name).read_bytes() == blob, f'{name} differs')
         for path, doc in shards.items():
-            unwind.require(json.loads((ROOT / path).read_text()) == doc, f'{path} differs')
-        doc = json.loads((ROOT / 'research/data-windows.json').read_text())
+            unwind.require(json.loads((ROOT / path).read_text(encoding="utf-8")) == doc, f'{path} differs')
+        doc = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
         unwind.require(all(SHARDS[s] in doc['shards'] for s in REGISTERED), 'shards not listed')
         for name in ('records.tsv', *(SOURCES[s] for s in REGISTERED)):
             unwind.require(doc['evidence_sha256'].get(f'{PACKET}/{name}') == sha((HERE / name).read_bytes()), f'{name} pin')
@@ -406,7 +406,7 @@ def main():
     else:
         rows, skipped = collect(layout, windows)
         write(*outputs(layout, rows, skipped))
-    print((HERE / 'summary.json').read_text())
+    print((HERE / 'summary.json').read_text(encoding="utf-8"))
 
 
 if __name__ == '__main__':
