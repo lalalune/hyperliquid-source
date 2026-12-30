@@ -15,6 +15,28 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -348,7 +370,7 @@ def displacement(site, raw, opcode):
             or type(raw) is not bytes or type(opcode) is not str:
         raise ValueError('transfer site, bytes, and opcode must be exact')
     prefix = bytes.fromhex(opcode)
-    require(raw.startswith(prefix), 'unexpected transfer opcode')
+    require(_startswith_strict(raw, prefix), 'unexpected transfer opcode')
     if opcode in ('72', '73', '74', '75', '76', '77', '78', '79', 'eb'):
         require(len(raw) == 2, 'invalid short conditional length')
         disp = struct.unpack_from('<b', raw, 1)[0]
@@ -534,7 +556,7 @@ def parse_fields(body):
     def extract(offset, prefix, size, suffix=b''):
         p = bytes.fromhex(prefix)
         actual = body[offset:offset + len(p) + size + len(suffix)]
-        require(actual.startswith(p) and (not suffix or actual.endswith(suffix)),
+        require(_startswith_strict(actual, p) and (not suffix or actual.endswith(suffix)),
                 'unexpected field instruction')
         return int.from_bytes(actual[len(p):len(p) + size], 'little')
     fields = {
@@ -586,7 +608,7 @@ def search_layout(data, secs):
     for label, va, prefix, width, expected in specs:
         pfx = bytes.fromhex(prefix)
         raw, off, name = read_va(data, secs, va, len(pfx) + width)
-        require(name == '.text' and raw.startswith(pfx), 'unexpected search layout instruction')
+        require(name == '.text' and _startswith_strict(raw, pfx), 'unexpected search layout instruction')
         value = int.from_bytes(raw[len(pfx):], 'little') if width else 0
         require(value == expected, 'unexpected search layout operand')
         out.append({'field': label, 'instruction_va': hex(va), 'file_offset': hex(off),
@@ -639,7 +661,7 @@ def analyse(data, expected_sha=SHA115):
                 link_prefix = (b'\x48\x8b\x84\xc2' if step == 0 else (b'\x48\x8b\x94\xd0' if step == 7 else b'\x48\x8b\x84\xd0')) if phase == 'initial' else (b'\x49\x8b\xb4\xf1' if step == 0 else (b'\x4e\x8b\x8c\xce' if step == 7 else b'\x4a\x8b\xb4\xce'))
                 load = body[rel:rel + prefix_len + 4]
                 link = body[rel + prefix_len + 4:rel + item_size]
-                require(load.startswith(load_prefix) and link.startswith(link_prefix), 'unexpected unrolled descent instruction')
+                require(_startswith_strict(load, load_prefix) and _startswith_strict(link, link_prefix), 'unexpected unrolled descent instruction')
                 len_offset = struct.unpack_from('<I', load, prefix_len)[0]
                 child_offset = struct.unpack_from('<I', link, 4)[0]
                 require((len_offset, child_offset) == (fields['node_len_offset'], fields['child_base_offset']), 'inconsistent descent operands')
