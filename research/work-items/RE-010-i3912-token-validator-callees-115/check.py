@@ -208,6 +208,6 @@ if __name__ == '__main__':
                for executor, chain in zip(EXECUTORS, PATHS, strict=True)}
     result = json.dumps(dict(node=SHA, records=records), indent=2) + '\n'
     if len(sys.argv) == 3:
-        Path(sys.argv[2]).write_text(result)
+        Path(sys.argv[2]).write_text(result, encoding="utf-8")
     else:
-        require(result == (HERE / 'records.json').read_text(), 'raw evidence drift')
+        require(result == (HERE / 'records.json').read_text(encoding="utf-8"), 'raw evidence drift')
