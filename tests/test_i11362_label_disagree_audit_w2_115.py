@@ -45,6 +45,8 @@ class LabelDisagreeAuditW2Test(unittest.TestCase):
             listed[name] = digest
         actual = {p.name for p in PACKET.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"}
         self.assertEqual(set(listed), actual)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i11362-label-disagree-audit-w2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'audit_labels.py', 'label-disagree-audit.tsv', 'offline.log', 'summary.json'])
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
