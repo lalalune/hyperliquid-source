@@ -220,7 +220,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print(f"user_states_fields={len(result['user_states_fields'])} value_fields={len(result['per_user_value_fields'])}")
+    print(f"user_states_fields={len(result['user_states_fields'])} value_fields={len(result['per_user_value_fields'])}", flush=True)
     return 0
 
 
