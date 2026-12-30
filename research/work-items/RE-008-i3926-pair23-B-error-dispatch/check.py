@@ -211,7 +211,7 @@ def target_graph(t, a, base, names):
 
 
 def compare_dispatch(t, funcs, alt):
-    old = json.loads((OLD / "records.json").read_text())["error_map"]
+    old = json.loads((OLD / "records.json").read_text(encoding="utf-8"))["error_map"]
     names = [r["name"] for r in old["labels"]]
     before = (OLD / "unequal.bin").read_bytes()[1636:]
     require(digest(before) == old["object_sha256"] and before[0x773:0x77f].hex() ==
