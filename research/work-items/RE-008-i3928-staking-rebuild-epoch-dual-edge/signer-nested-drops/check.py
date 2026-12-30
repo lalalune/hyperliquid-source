@@ -10,7 +10,7 @@ here = Path(__file__).resolve().parent
 previous = here.parent / 'signer-error-dispatch'
 with contextlib.redirect_stdout(io.StringIO()) as replay:
     v = runpy.run_path(str(previous/'check.py'))
-assert replay.getvalue() == (previous/'offline.log').read_text()
+assert replay.getvalue() == (previous/'offline.log').read_text(encoding="utf-8")
 print('RE-008 #3928 Linux x86-64 node #115', v['old']['DIGEST'])
 node = v['node']
 ranges = v['ranges']
