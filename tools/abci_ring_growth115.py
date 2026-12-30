@@ -10,6 +10,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -284,8 +304,8 @@ def select_fdes(data, secs):
     indexed = {row['start']: row for row in index}
     selected = {}
     for role, start, end, expected_hash in OWNED:
-        frame = by_start.get(start)
-        row = indexed.get(start)
+        frame = _get_strict(by_start, start)
+        row = _get_strict(indexed, start)
         if frame is None or row is None or frame['fde'] != row['fde'] or frame['end'] != end:
             raise ValueError('selected FDE or header mismatch')
         body = read_va(data, secs, start, end - start)
@@ -293,8 +313,8 @@ def select_fdes(data, secs):
             raise ValueError('selected FDE body changed')
         selected[role] = (frame, row, body)
     # Context FDE is used only to locate the already recorded exception edge.
-    frame = by_start.get(0x57ea380)
-    row = indexed.get(0x57ea380)
+    frame = _get_strict(by_start, 0x57ea380)
+    row = _get_strict(indexed, 0x57ea380)
     if frame is None or row is None or frame['fde'] != row['fde'] or frame['end'] != 0x57ea4af:
         raise ValueError('prior insertion FDE mismatch')
     return selected, frame
