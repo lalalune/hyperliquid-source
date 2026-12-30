@@ -30,7 +30,7 @@ PASSES = [0]
 
 def fail(msg):
     FAILS.append(msg)
-    print("FAIL:", msg)
+    print("FAIL:", msg, flush=True)
 
 
 def check(cond, msg):
@@ -386,7 +386,7 @@ def main():
             check(got == h, "MANIFEST hash mismatch %s" % path)
 
     print("VERIFIER %s: %d PASS, %d FAIL" % (
-        "OK" if not FAILS else "FAILED", PASSES[0], len(FAILS)))
+        "OK" if not FAILS else "FAILED", PASSES[0], len(FAILS)), flush=True)
     if FAILS:
         sys.exit(1)
 
