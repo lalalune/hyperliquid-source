@@ -346,7 +346,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print(f"pins={result['pins']} path=cls[i].user_states.user_to_state "
-          f"names={len(result['struct_field_names'])}")
+          f"names={len(result['struct_field_names'])}", flush=True)
     return 0
 
 
