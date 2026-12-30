@@ -145,6 +145,16 @@ def call_census(data, targets):
     _require_fields('re', 'struct', 'text')
     if type(data) is not bytes or type(targets) not in (list, tuple) or any(type(t) is not int for t in targets):
         raise ValueError('call census requires exact bytes data and list/tuple of exact int targets')
+    # Targets are qword code addresses, one census row each:
+    # a duplicated target collapsed into a single dict row
+    # (hiding that the caller asked twice, e.g. for two
+    # distinct routines spelled the same), and a negative or
+    # past-2**64 target silently censused as zero call sites
+    # instead of refusing an address no call can reach.
+    if len(set(targets)) != len(targets) or any(
+            not 0 <= t <= 0xFFFFFFFFFFFFFFFF for t in targets):
+        raise ValueError(
+            'call census targets must be distinct qword addresses')
     base, code = text(data)
     want = set(targets)
     out = {t: [] for t in targets}
