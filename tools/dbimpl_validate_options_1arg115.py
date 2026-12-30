@@ -168,6 +168,41 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
+def _strict_load_and_close(loader, handle, *args, **kwargs):
+    """json.load from a just-opened handle and always close it.
+
+    ``json.load(open(path))`` never closes the file
+    deterministically: the handle is left to
+    refcounting/garbage collection, which Python does not
+    guarantee, and when the parse fails the retained traceback
+    keeps the handle -- and its fd -- alive past the error.
+    Closing in a finally makes the lifetime explicit on success
+    and failure alike; the parsed value is unchanged.
+    """
+    try:
+        return loader(handle, *args, **kwargs)
+    finally:
+        handle.close()
+
+
 
 def _require_fields(*names):
     for name in names:
@@ -802,7 +837,7 @@ def verify_cases():
 def _bin_path():
     _require_fields('ARTIFACT_SHA256', 'Path', 'hashlib')
     for path in (Path(__file__).resolve().parents[1] / 'artifacts' / 'node' / '115' / 'hl-node',):
-        data = open(path, "rb").read()
+        data = _strict_read_and_close(open(path, "rb"), 'read')
         if hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256:
             return path
     raise RuntimeError("node #115 artifact not materialized")
@@ -839,7 +874,7 @@ def _fde_hashes(data, secs):
     legs.append(("body hash",
                  hashlib.sha256(body).hexdigest() == BODY_SHA256,
                  hashlib.sha256(body).hexdigest()[:16]))
-    census = json.load(open(
+    census = _strict_load_and_close(json.load, open(
         Path(__file__).resolve().parents[1] / "research" / "work-items" /
         "RE-002-node115-vendor-census" / "census.json"))["records"]
     rec = {r["start"]: r for r in census}[START]
@@ -1002,7 +1037,7 @@ def _caller_scan():
 
 def live_engine_check():
     _require_fields('CHECKS', 'CODE', 'CODE_NAME', 'MESSAGES', '_CHECK_FAIL_OVERRIDES', '_bin_path', '_caller_scan', '_engine_calls', '_fde_hashes', '_field_cmps', '_messages', '_no_lsda', '_sections', 'default_db_options', 'status_ctor', 'validate_options')
-    data = open(_bin_path(), "rb").read()
+    data = _strict_read_and_close(open(_bin_path(), "rb"), 'read')
     secs = _sections(data)
     legs = []
     legs += _fde_hashes(data, secs)
