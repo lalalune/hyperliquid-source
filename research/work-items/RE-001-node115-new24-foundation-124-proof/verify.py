@@ -23,7 +23,7 @@ def sha(data):
 
 
 assert sha(node) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("Linux x86-64 node #115", sha(node))
+print("Linux x86-64 node #115", sha(node), flush=True)
 elf = ELFFile(io.BytesIO(node))
 decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 decoder.detail = True
@@ -44,7 +44,7 @@ def fde(record, start, length):
     assert (record + 8 + delta, size) == (start, length)
     ins = list(decoder.disasm(read(start, size), start))
     assert sum(i.size for i in ins) == size
-    print(f"FDE {record:x} [{start:x},{start+size:x}) insns={len(ins)}")
+    print(f"FDE {record:x} [{start:x},{start+size:x}) insns={len(ins)}", flush=True)
     return ins
 
 
@@ -68,20 +68,20 @@ assert sha(body) == record["target_body_sha256"] == "03a1f390174efc0444428d0dad7
 diff = [i for i in range(len(body)) if source[i] != body[i]]
 mask = {r["offset"] + n for r in record["relocations"] for n in range(r["width"])}
 assert len(diff) == 59 and len(mask) == 72 and set(diff) <= mask
-print("wave6 source", sha(source), "target", sha(body))
-print("raw differences (decimal)", *diff)
+print("wave6 source", sha(source), "target", sha(body), flush=True)
+print("raw differences (decimal)", *diff, flush=True)
 
 code = {i.address: i for i in fde(0x13c8600, insert, 1224)}
 for pc, dest in [(0x5bd51c2, 0x5bcf360), (0x5bd51f5, 0x5bd18f0),
                  (0x5bd560f, 0x5bd4ea0)]:
     assert direct(code[pc]) == dest
-    print(f"{pc:x} call {dest:x}")
+    print(f"{pc:x} call {dest:x}", flush=True)
 
 
 def check(i, expected):
     actual = i.mnemonic + " " + i.op_str
     assert actual == expected, (hex(i.address), actual, expected)
-    print(f"{i.address:x} {i.bytes.hex()} {actual}")
+    print(f"{i.address:x} {i.bytes.hex()} {actual}", flush=True)
 
 
 # Block and Timestamp both advance the index on equality. Check branch
@@ -154,7 +154,7 @@ def inserts(ins):
             continue
         if i.operands[0].type == cs.CS_OP_IMM and direct(i) == insert:
             k, tag = arguments(ins[begin:j])
-            print(f"{i.address:x} call {insert:x} key={k} {name(k)} tag={tag}")
+            print(f"{i.address:x} call {insert:x} key={k} {name(k)} tag={tag}", flush=True)
             rows.append((k, tag))
         begin = j + 1
     return rows
@@ -164,12 +164,12 @@ outer = fde(0x129aa94, 0x4345010, 1123)
 sites = {i.address: i for i in outer}
 for pc, dest in [(0x4345366, 0x5bcc8d0), (0x43453d0, 0x5bccf90)]:
     assert sites[pc].mnemonic == "call" and relative[rip(sites[pc])] == dest
-    print(f"{pc:x} via {rip(sites[pc]):x} -> {dest:x}")
+    print(f"{pc:x} via {rip(sites[pc]):x} -> {dest:x}", flush=True)
 
 builder = {i.address: i for i in fde(0x13c78e0, 0x5bccf90, 2645)}
 handoff = builder[0x5bcd167]
 assert handoff.mnemonic == "call" and relative[rip(handoff)] == 0x5bcd9f0
-print(f"{handoff.address:x} via {rip(handoff):x} -> 5bcd9f0")
+print(f"{handoff.address:x} via {rip(handoff):x} -> 5bcd9f0", flush=True)
 header = {i.address: i for i in fde(0x13c7938, 0x5bcd9f0, 2769)}
 for pc, instruction in [
     (0x5bcdc4b, "cmp rax, 6"), (0x5bcdc4f, "jne 0x5bcdcbb"),
@@ -191,7 +191,7 @@ for record, start, size in [
     if previous:
         edge = next(i for i in pair if i.address == start + 71)
         assert edge.mnemonic == "call" and relative[rip(edge)] == previous
-        print(f"{edge.address:x} via {rip(edge):x} -> {previous:x}")
+        print(f"{edge.address:x} via {rip(edge):x} -> {previous:x}", flush=True)
     previous = start
     calls = inserts(pair)
     assert len(calls) == 2
@@ -203,7 +203,7 @@ assert sorted(k for k, t in rows) == list(range(17))
 # Each actual condition is >= the preceding one, so the checked strict
 # exits never fire. No duplicate key occurs in the captured call sites.
 expected = [name(k) for k, t in rows]
-print("expected", *expected)
+print("expected", *expected, flush=True)
 
 
 def run(*args):
@@ -238,11 +238,11 @@ def compare(exe, inputs, wanted):
     actual = run(exe, *(f"{k}/{t}" for k, t in inputs)).split()
     assert len(actual) == len(wanted)
     errors = sum(a != b for a, b in zip(actual, wanted))
-    print(exe.parent.name, "mismatches", errors, *actual)
+    print(exe.parent.name, "mismatches", errors, *actual, flush=True)
     return errors
 
 
-print(run("rustc", "+1.95.0", "--version"))
+print(run("rustc", "+1.95.0", "--version"), flush=True)
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     directory = Path(tmp)
     assert compare(build(directory, "before"), rows, expected) == 15
@@ -254,4 +254,4 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     damaged = rows.copy()
     damaged[13] = rows[0]
     assert compare(current, damaged, expected[1:13] + expected[:1] + expected[14:]) == 0
-    print("duplicate-key control: 16 rows, Frontier moved to end of block group")
+    print("duplicate-key control: 16 rows, Frontier moved to end of block group", flush=True)
