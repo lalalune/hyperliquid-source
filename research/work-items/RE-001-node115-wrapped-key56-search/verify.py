@@ -54,6 +54,6 @@ def verify(packet=bind.PACKET):
 if __name__ == '__main__':
     try:
         result = verify()
-        print(f"Verified node #115 {bind.START:#x}: complete body, exact whitelist, byte-identical regeneration.")
+        print(f"Verified node #115 {bind.START:#x}: complete body, exact whitelist, byte-identical regeneration.", flush=True)
     except (OSError, ValueError) as error:
         raise SystemExit('verify: ' + str(error))
