@@ -1104,9 +1104,9 @@ def main():
     for f in s['functions']:
         print(f"{f['enum']} {f['kind']} {f['start']}: {f['cases']} cases, {f['mismatches']} mismatches, "
               f"{f['instructions_executed']}/{f['instructions'] - f['int3_padding']} instructions executed, "
-              f"unwind {f['unwind_cases']}/{f['unwind_mismatches']}")
+              f"unwind {f['unwind_cases']}/{f['unwind_mismatches']}", flush=True)
     print(f"mutants {s['mutants']['killed']}/{s['mutants']['total']}, image mutants "
-          f"{s['image_mutants']['killed']}/{s['image_mutants']['total']}")
+          f"{s['image_mutants']['killed']}/{s['image_mutants']['total']}", flush=True)
     bad = bool(s['failed_functions']) or s['mutants']['killed'] != s['mutants']['total'] \
         or s['image_mutants']['killed'] != s['image_mutants']['total']
     return 1 if bad else 0
