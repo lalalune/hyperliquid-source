@@ -82,7 +82,7 @@ def run(directory=None):
         build(directory)
         pool = candidates(directory)
     else:
-        stored, old = (HERE/'bodies.bin').read_bytes(), json.loads((HERE/'records.json').read_text())
+        stored, old = (HERE/'bodies.bin').read_bytes(), json.loads((HERE/'records.json').read_text(encoding="utf-8"))
         pool = [(f['symbol'], stored[f['source_offset']:f['source_offset']+f['length']], f['relocations'],
                  bytes.fromhex(f['exception_table'])) for f in old['functions']]
     functions, records, blob = [], [], b''
@@ -120,9 +120,9 @@ def main():
     report, blob = run(directory)
     text = json.dumps(report, indent=1)+NL
     if '--write' in sys.argv and directory:
-        (HERE/'records.json').write_text(text)
+        (HERE/'records.json').write_text(text, encoding="utf-8")
         (HERE/'bodies.bin').write_bytes(blob)
-    elif text != (HERE/'records.json').read_text() or blob != (HERE/'bodies.bin').read_bytes():
+    elif text != (HERE/'records.json').read_text(encoding="utf-8") or blob != (HERE/'bodies.bin').read_bytes():
         raise ValueError('The packet is stale')
     print(json.dumps(report['totals']))
 
