@@ -1375,7 +1375,7 @@ def main(argv=None):
     data = Path(args.binary).read_bytes()
     binary = Binary(data)
     records, measure = build(binary, Path(args.out))
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True), flush=True)
 
 
 # ---------------------------------------------------------------- argument printers used by the Display body
