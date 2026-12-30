@@ -207,7 +207,7 @@ def load_all_specs():
     ]
     w3_path = HERE / 'wave3_specs.json'
     if w3_path.exists():
-        for entry in json.loads(w3_path.read_text()):
+        for entry in json.loads(w3_path.read_text(encoding="utf-8")):
             all_specs.append((
                 tuple(entry['tokens']),
                 entry['id_prefix'],
@@ -246,7 +246,7 @@ def build_census(root: Path):
     obj, rustc_ver = compile_crate_obj(root)
     funcs = list(object_functions(obj))
 
-    registry = json.loads((root / 'research/byte-windows.json').read_text())
+    registry = json.loads((root / 'research/byte-windows.json').read_text(encoding="utf-8"))
     existing_dep_intervals = [
         (w['start'], w['end']) for w in registry['windows']
         if w['target'] == 'node115' and not w['id'].startswith('node115-fp-')
@@ -427,7 +427,7 @@ def render_readme(census: dict) -> str:
 
 
 def verify_committed(root: Path, rebuild: bool = False):
-    census = json.loads((HERE / 'census.json').read_text())
+    census = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     if len(bodies) != census['bodies']['bytes'] or sha(bodies) != census['bodies']['sha256']:
         raise ValueError('Committed bodies.bin digest/length mismatch')
