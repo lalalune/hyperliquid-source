@@ -10,7 +10,7 @@ here=Path(__file__).resolve().parent
 prior=here.parent/'lookup-response'
 with redirect_stdout(io.StringIO()) as log:
     previous=runpy.run_path(str(prior/'check.py'))
-assert (prior/'offline.log').read_text()==log.getvalue()
+assert (prior/'offline.log').read_text(encoding="utf-8")==log.getvalue()
 print('exact lookup replay',sha256(log.getvalue().encode()).hexdigest())
 print(*log.getvalue().splitlines()[-11:],sep='\n')
 verify=runpy.run_path(str(here.parent/'group-writeback/check.py'))['verify']
