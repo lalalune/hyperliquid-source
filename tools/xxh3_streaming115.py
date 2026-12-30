@@ -643,12 +643,12 @@ def verify():
     blob = _read_binary()
     errors = verify_binary(blob)
     for e in errors:
-        print("FAIL: " + e)
+        print("FAIL: " + e, flush=True)
     cases = generate_cases()
     mismatches = [c for c in cases if not c["match"]]
-    print("%d cases, %d mismatches" % (len(cases), len(mismatches)))
+    print("%d cases, %d mismatches" % (len(cases), len(mismatches)), flush=True)
     for c in mismatches[:5]:
-        print("MISMATCH: %r" % (c,))
+        print("MISMATCH: %r" % (c,), flush=True)
     # The AVX2 replay must agree with the scalar accumulate on stripes.
     rng = random.Random(7)
     for _ in range(200):
@@ -658,9 +658,9 @@ def verify():
         a = _accumulate_512(acc, stripe, secret)
         b = _accumulate_512_avx2(acc, stripe, secret)
         if a != b:
-            print("FAIL: AVX2 replay disagrees with scalar accumulate")
+            print("FAIL: AVX2 replay disagrees with scalar accumulate", flush=True)
             return 1
-    print("AVX2 replay agrees with scalar accumulate on 200 stripes")
+    print("AVX2 replay agrees with scalar accumulate on 200 stripes", flush=True)
     return 1 if (errors or mismatches) else 0
 
 
@@ -686,7 +686,7 @@ def main():
         (args.out / "result.json").write_text(
             json.dumps(result, indent=1) + "\n")
         print("wrote %s (%d cases, %d mismatches)"
-              % (args.out / "result.json", len(cases), len(mismatches)))
+              % (args.out / "result.json", len(cases), len(mismatches)), flush=True)
         raise SystemExit(1 if mismatches else 0)
     parser.print_help()
     raise SystemExit(2)
