@@ -11,6 +11,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -622,7 +642,7 @@ def _exact_copy_row(copies, name):
 
 def _exact_fields(fields, keys):
     if type(fields) is not dict or any(
-            type(fields.get(key)) is not int for key in keys):
+            type(_get_strict(fields, key)) is not int for key in keys):
         raise ValueError('projection fields must be exact int')
     return fields
 
@@ -771,7 +791,7 @@ def generate(data):
     lsda_by_start = {}
     unwind_rows = []
     for label, address, scope in FUNCTIONS:
-        if len(by_start.get(address, [])) != 1 or address not in index_by_start:
+        if len(_get_strict(by_start, address, [])) != 1 or address not in index_by_start:
             raise ValueError('missing or ambiguous selected FDE')
         fde = by_start[address][0]
         indexed = index_by_start[address]
