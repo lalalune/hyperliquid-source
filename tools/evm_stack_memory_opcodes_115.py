@@ -29,6 +29,30 @@ import pathlib
 import random
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -944,7 +968,7 @@ def generate(out):
     with open(out / "handlers.tsv", "w", newline="\n") as fh:
         fh.write("handler\tsize\tcode_sha256_16\ttables_and_opcodes\tname\tindirect_call_targets\n")
         for addr, size, slots, calls in rows:
-            tag = ",".join(f"{t}:{o:#04x}" for t, o in slots)
+            tag = _join_fields_strict(f"{t}:{o:#04x}" for t, o in slots)
             sha = hashlib.sha256(image.code(addr, size)).hexdigest()[:16]
             targets = ",".join(f"{c:#x}" for c in sorted(set(calls)))
             fh.write(f"{addr:#x}\t{size}\t{sha}\t{tag}\t{OPS[slots[0][1]]}\t{targets}\n")
