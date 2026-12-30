@@ -24,7 +24,7 @@ static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 fn main() {
     std::hint::black_box(hl_w12_coll_lib::cached_arguments());
 }
-""")
+""", encoding="utf-8")
 for f in sorted([*root.glob("Cargo.*"), *root.glob("*/Cargo.toml"), *root.glob("*/src/*.rs")]):
     if f.is_file():
         print(f.relative_to(root), sha(f.read_bytes()))
@@ -78,7 +78,7 @@ for addr, site, token, slots, callee in [
     compare(addr, candidate, slots)
 
 relocs = run("readelf", "-rW", elf)
-registry = Path("research/byte-windows.json").read_text()
+registry = Path("research/byte-windows.json").read_text(encoding="utf-8")
 for slot, dest, token, count in [
     (0x64e1290, 0x5c9a530, "3env7args_os", 1),
     (0x64e1298, 0x5caa830, "4ArgsNtNt", 1),
