@@ -113,7 +113,7 @@ def check(root):
     assert relative[0x64df4a0] == 0x635de30
     lib['check_unwind_slots'](elf, data, relative)
     path = P.parent/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
-    rows = {r[0]: r for r in (line.split('\t') for line in path.read_text().splitlines())}
+    rows = {r[0]: r for r in (line.split('\t') for line in path.read_text(encoding="utf-8").splitlines())}
     for _, va, *_ in CASES:
         row = rows[hex(va)]
         assert not row[-1] and int(row[1], 16) == frames[va]['end']
