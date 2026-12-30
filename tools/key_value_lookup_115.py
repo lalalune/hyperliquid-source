@@ -233,12 +233,16 @@ def lookup_id(map_obj, key, hash_value):
     # it is read at 64-bit width: -1 takes the hash path and
     # 2**64 + 3 reads back as 3.
     count = _exact(_require(map_obj, "count"), "count") & MASK64
-    # The computed hash is the qword _Hash_bytes returns in rax.
-    hash_value = _exact(hash_value, "hash_value") & MASK64
+    # The computed hash is the qword _Hash_bytes returns in
+    # rax, and that call runs only on the hash path below:
+    # validating it here refused small-path lookups over a
+    # placeholder for a value the routine never reads, unlike
+    # the key bytes, which stay unread on an empty chain.
     # The sought key is read only where a node key is compared:
     # an empty chain or empty bucket slot returns without it.
     key_bytes = None
     if count > SMALL_LIMIT:
+        hash_value = _exact(hash_value, "hash_value") & MASK64
         bucket_count = _require(map_obj, "bucket_count")
         buckets = _exact_buckets(_require(map_obj, "buckets"), "buckets")
         bucket_index = _bucket_index(hash_value, bucket_count)
