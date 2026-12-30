@@ -284,7 +284,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print('state_path:', result['state_path']['from_step'])
+    print('state_path:', result['state_path']['from_step'], flush=True)
     return 0
 
 
