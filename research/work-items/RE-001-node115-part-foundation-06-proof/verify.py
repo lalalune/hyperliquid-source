@@ -19,10 +19,10 @@ source = Path("src/node115-liquidity-bucket/work_record.rs")
 target = Path("artifacts/node/115/hl-node")
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 assert hashlib.sha256(target.read_bytes()).hexdigest() == digest
-print("RE-001 #3906 node115", digest)
+print("RE-001 #3906 node115", digest, flush=True)
 print(sys.version.split()[0], cs.__version__, elftools.__version__,
-      subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
-print("work_record.rs", hashlib.sha256(source.read_bytes()).hexdigest())
+      subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
+print("work_record.rs", hashlib.sha256(source.read_bytes()).hexdigest(), flush=True)
 with target.open("rb") as stream:
     elf = ELFFile(stream)
     code = elf.get_section_by_name(".text")
@@ -52,7 +52,7 @@ for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
     assert frames[c-origin+field] == 0x1b
     assert va <= a < b <= va+len(text) and a not in ends
     ends[a] = b
-    print(f"FDE {f:x} CIE {c:x} [{a:x},{b:x})")
+    print(f"FDE {f:x} CIE {c:x} [{a:x},{b:x})", flush=True)
 assert ends.keys() == wanted
 
 
@@ -65,7 +65,7 @@ def body(a):
 
 
 def show(i):
-    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
 
 
 def call(insns, addr, dest):
@@ -181,7 +181,7 @@ def run():
         data = "".join(" ".join(map(str, row))+"\n" for row in rows)
         out = subprocess.check_output([exe], input=data, text=True)
         results = [tuple(map(int, line.split())) for line in out.splitlines()]
-    print("Rust output SHA256", hashlib.sha256(out.encode()).hexdigest())
+    print("Rust output SHA256", hashlib.sha256(out.encode()).hexdigest(), flush=True)
     for wrapper, timed, work, helper in family:
         w, t, h = map(body, (wrapper, timed, work))
         call(w, wrapper+0xec, work)
@@ -198,13 +198,13 @@ def run():
                 assert i.operands[0].imm in part
             if work == family[0][2]:
                 show(i)
-        print(f"window {first:x}..{stop:x} plus call", hashlib.sha256(raw).hexdigest())
+        print(f"window {first:x}..{stop:x} plus call", hashlib.sha256(raw).hexdigest(), flush=True)
         seen = set()
         for row, result in zip(rows, results, strict=True):
             actual = interpret(part, row, seen)
             assert actual == result, (row, actual, result)
         assert seen == part.keys()
-        print(len(rows), "matched records;", len(seen), "instructions visited including call")
+        print(len(rows), "matched records;", len(seen), "instructions visited including call", flush=True)
         # Change head >= capacity to head > capacity (CMOVAE -> CMOVA).
         cmov, = [i for i in part.values() if i.mnemonic == "cmovae"]
         pos = cmov.address-first+2
@@ -216,7 +216,7 @@ def run():
         result = results[rows.index(row)]
         bad = interpret(damaged, row, set())
         assert bad != result
-        print(f"corrupt {first+pos:x} 43->47", row, result, "!=", bad)
+        print(f"corrupt {first+pos:x} 43->47", row, result, "!=", bad, flush=True)
 
 
 run()
