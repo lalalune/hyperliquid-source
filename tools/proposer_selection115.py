@@ -127,6 +127,13 @@ class Elf:
     def relas_at(self, start, size):
         if type(start) is not int or type(size) is not int or start < 0 or size < 0:
             raise ValueError('relas_at requires exact int start/size')
+        # The overlap test below is the half-open interval test,
+        # which is only valid for a non-empty query span: an
+        # empty span inside a relocation's 8 bytes still
+        # matched it, attributing a relocation to a zero-length
+        # read. An empty span overlaps nothing.
+        if size == 0:
+            return []
         return [r for r in _field(self, "relas") if r['address'] < start + size
                 and start < r['address'] + 8]
 
