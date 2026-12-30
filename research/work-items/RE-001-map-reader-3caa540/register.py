@@ -9,7 +9,7 @@ from register_census_delta import register
 
 packet = Path(__file__).resolve().parent
 register(packet)
-pins = json.loads(Path("research/byte-windows.json").read_text())["evidence_sha256"]
+pins = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
 for name in ("bodies.bin", "census.json"):
     pins.pop(f"research/work-items/{packet.name}/{name}", None)
 replace_windows(Path.cwd(), {}, evidence_sha256=pins)
