@@ -92,7 +92,7 @@ EXPECTED_FRAMES = [
 
 
 def fail(message):
-    print("FAIL:", message)
+    print("FAIL:", message, flush=True)
     return 1
 
 
@@ -174,7 +174,7 @@ def main():
     if proc.returncode != 0 or "ALL TESTS PASSED" not in proc.stdout:
         return fail("model tests failed: %s%s"
                     % (proc.stdout, proc.stderr))
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
