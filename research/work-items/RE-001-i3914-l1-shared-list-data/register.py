@@ -48,7 +48,7 @@ def reads(node, rel, wanted):
 def shards(records):
     """One shard per owner. The rows are those of the rerun packet; its index edit is left to the landing."""
     index = rules.ROOT / 'research/data-windows.json'
-    real, text = Path.write_text, index.read_text()
+    real, text = Path.write_text, index.read_text(encoding="utf-8")
 
     def write(path, data, *args, **kwargs):
         return len(text) if path == index else real(path, data, *args, **kwargs)
@@ -62,7 +62,7 @@ def shards(records):
 def main():
     argv, sys.argv = sys.argv, sys.argv[:1]
     rules.main()
-    doc, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'data.bin').read_bytes()
+    doc, blob = json.loads((HERE / 'records.json').read_text(encoding="utf-8")), (HERE / 'data.bin').read_bytes()
     node = rules.scan.Node()
     wanted, keep, size = reads(node, node.relocations(), owned()), set(), -1
     while size != len(keep):
@@ -78,7 +78,7 @@ def main():
             data += blob[r['offset']:r['offset'] + r['size']]
     (HERE / 'data.bin').write_bytes(bytes(data))
     doc = {'target_sha256': doc['target_sha256'], 'data_sha256': rules.sha(data), 'records': records}
-    (HERE / 'records.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
     kinds, owners, builds = collections.Counter(), collections.Counter(), collections.Counter()
     for r in records:
         for table, key in ((kinds, f"{r['section']} {r['kind']}"),
@@ -88,7 +88,7 @@ def main():
     results = {'target_sha256': doc['target_sha256'], 'records': len(records), 'bytes': len(data),
                'pointer_slots': sum(len(r['relocations']) for r in records),
                'kinds': dict(sorted(kinds.items())), 'owners': dict(sorted(owners.items())), 'builds': dict(sorted(builds.items()))}
-    (HERE / 'results.json').write_text(json.dumps(results, indent=1) + '\n')
+    (HERE / 'results.json').write_text(json.dumps(results, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(results, indent=1))
     if '--shards' in argv:
         shards(records)
