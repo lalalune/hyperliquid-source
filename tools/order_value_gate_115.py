@@ -305,7 +305,6 @@ class Machine:
         self.regions = []
         self.xmm = {}
         self.flags = None
-        self.af = None
         self.af = False
         self.stubs = {}
         self.stop_at = set()
