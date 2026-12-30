@@ -46,7 +46,7 @@ def anchors(t):
     selected = {}
     for path in ("byte-windows.json", "byte-windows/dep-rust-alloc-01.json",
                  "byte-windows/dep-rust-alloc-02.json"):
-        for w in json.loads((v.ROOT/"research"/path).read_text())["windows"]:
+        for w in json.loads((v.ROOT/"research"/path).read_text(encoding="utf-8"))["windows"]:
             a = w["start"]
             if a in (0x442db80, 0x35c3200, 0x3beb390, 0x43bd910):
                 size = t.fde_extent(a)
@@ -65,7 +65,7 @@ bindings = {"15margin_deficits": (4, 0x3beb390), "12consume_iter": (4, 0x35c3200
 def place(t, name, start, build=None):
     packet = here.parent.with_name("RE-007-node115-risk-deficit-" + name)
     raw = (packet/"bodies.bin").read_bytes()
-    record, = json.loads((packet/"records.json").read_text())["records"]
+    record, = json.loads((packet/"records.json").read_text(encoding="utf-8"))["records"]
     rows = record["relocations"]
     check(v.sha(raw) == record["source_body_sha256"] and
           len(raw) == t.fde_extent(start), "source")
@@ -73,7 +73,7 @@ def place(t, name, start, build=None):
         funcs = {}
         for obj in (build/"release/deps").glob("recon-*.recon.*-cgu.*.rcgu.o"):
             funcs.update(v.functions(obj.read_bytes()))
-        item, = json.loads((packet/"packet.json").read_text())["windows"]
+        item, = json.loads((packet/"packet.json").read_text(encoding="utf-8"))["windows"]
         body, fresh = v.pick(funcs, item)
         check(body == raw and v.strip(fresh) == v.strip(rows), "rebuild")
         rows = fresh
