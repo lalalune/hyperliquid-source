@@ -58,6 +58,15 @@ sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(cond: bool, msg: str) -> None:
     if not cond:
         raise RuntimeError(msg)
@@ -216,7 +225,7 @@ def _build_and_extract(helper: dict, text: bytes, tva: int) -> tuple[bytes, dict
 
 def verify_static(text: bytes, tva: int, frames: dict[int, int]) -> None:
     bodies = (HERE / "bodies.bin").read_bytes()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     require(doc["target_sha256"] == TARGET_SHA256, "target_sha256 mismatch")
     require(hashlib.sha256(bodies).hexdigest() == doc["bodies_sha256"], "bodies_sha256 mismatch")
     require(doc["windows_total"] == len(TARGETS), "windows_total mismatch")
