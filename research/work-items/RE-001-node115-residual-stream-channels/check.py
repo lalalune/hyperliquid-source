@@ -250,11 +250,11 @@ def register(doc, files):
     for f, b in files.items():
         f.write_bytes(b)
     shard = Path('research/byte-windows/fp-transport.json')
-    pretty = shard.read_text().startswith('{\n  ')
+    pretty = shard.read_text(encoding="utf-8").startswith('{\n  ')
     lib['upsert_windows'](windows, shard=str(shard),
                           evidence={str(f): digest(b) for f, b in files.items()})
     if pretty:
-        shard.write_text(json.dumps(json.loads(shard.read_bytes()), indent=2)+'\n')
+        shard.write_text(json.dumps(json.loads(shard.read_bytes()), indent=2)+'\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
