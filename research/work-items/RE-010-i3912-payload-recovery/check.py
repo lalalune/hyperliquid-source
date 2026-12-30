@@ -285,7 +285,7 @@ def build(source):
         args += ["--extern", f"{name}={lib}"]
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         path = Path(tmp)
-        (path/"wallet.rs").write_text(source)
+        (path/"wallet.rs").write_text(source, encoding="utf-8")
         (path/"curve.rs").write_bytes((HERE/"curve.rs").read_bytes())
         subprocess.run(RUST+args+CURVE+["curve.rs"], cwd=path, check=True)
         subprocess.run(RUST+args+FLAGS+["wallet.rs"], cwd=path, check=True)
@@ -304,7 +304,7 @@ def run():
     rows = inputs(img)
     bindings = edges(img)
     calls = "".join(f"run::<{r['index']}>(mode);" for r in rows)
-    source = (HERE/"wallet.rs").read_text().replace("// CASES", calls)
+    source = (HERE/"wallet.rs").read_text(encoding="utf-8").replace("// CASES", calls)
     obj, binary, output = build(source)
     obj2, binary2, output2 = build(source)
     require((obj, output) == (obj2, output2), "repeat build")
@@ -347,6 +347,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     for filename, text in run().items():
         if args.write:
-            (HERE / filename).write_text(text)
-        require((HERE / filename).read_text() == text, "stale " + filename)
+            (HERE / filename).write_text(text, encoding="utf-8")
+        require((HERE / filename).read_text(encoding="utf-8") == text, "stale " + filename)
         print(filename, sha(text.encode()))
