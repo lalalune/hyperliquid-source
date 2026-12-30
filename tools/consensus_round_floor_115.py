@@ -772,7 +772,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -839,11 +839,13 @@ class Machine:
             result = (left - right - carry) & mask
             self.cf = left < right + carry
             self.of = bool((left ^ right) & (left ^ result) & SIGN[width])
+            self.af = (left & 0xF) < (right & 0xF) + carry
         else:
             total = left + right + carry
             result = total & mask
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
@@ -1097,6 +1099,9 @@ class Machine:
             if count:
                 bits = 8 * width
                 self.set_logic(result, width)
+                # AF is undefined after SHL/SHR/SAR (Intel SDM);
+                # poison it instead of keeping a stale value.
+                self.af = None
                 # CF is the last bit shifted out; OF is defined for count 1
                 # (shl: MSB(result) xor CF, shr: original MSB, sar: 0).
                 if op == "shl":
@@ -1182,6 +1187,8 @@ class Machine:
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
+                # AF is undefined after SHLD/SHRD (Intel SDM).
+                self.af = None
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             elif width == 4 and row.a[0] == "r":
