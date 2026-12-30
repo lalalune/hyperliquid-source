@@ -459,6 +459,29 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_pp == 1 and not evex_ll and not evex_v
+                and ((evex_map, evex_op) in ((2, 0x42), (3, 0x26)))
+                and (evex_op == 0x42 or window[pos + 5] == 0)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            name = {(0x42, 0): "vgetexpps", (0x42, 1): "vgetexppd",
+                    (0x26, 0): "vgetmantps",
+                    (0x26, 1): "vgetmantpd"}[(evex_op, evex_w)]
+            if evex_op == 0x26:
+                immediate(1)
+            return finish(name, ("x", reg), rm, 16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1545,37 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("vgetexpps", "vgetexppd", "vgetmantps", "vgetmantpd"):
+            double = op.endswith("pd")
+            size = 8 if double else 4
+            source = self.vector(row.b)
+            result = 0
+            for lane in range(16 // size):
+                raw = (source >> (8 * size * lane)) & MASK[size]
+                if double:
+                    value = struct.unpack("<d", struct.pack("<Q", raw))[0]
+                else:
+                    value = struct.unpack("<f", struct.pack("<I", raw))[0]
+                if op.startswith("vgetexp"):
+                    if math.isnan(value) or math.isinf(value):
+                        out = float("inf")
+                    elif value == 0:
+                        out = float("-inf")
+                    else:
+                        out = float(math.frexp(abs(value))[1] - 1)
+                else:
+                    if math.isnan(value) or math.isinf(value):
+                        out = float("nan")
+                    elif value == 0:
+                        out = math.copysign(0.0, value)
+                    else:
+                        out = math.copysign(math.frexp(abs(value))[0] * 2, value)
+                if double:
+                    bits = struct.unpack("<Q", struct.pack("<d", out))[0]
+                else:
+                    bits = struct.unpack("<I", struct.pack("<f", out))[0]
+                result |= bits << (8 * size * lane)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
