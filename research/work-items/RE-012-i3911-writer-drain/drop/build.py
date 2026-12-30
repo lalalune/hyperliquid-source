@@ -12,8 +12,8 @@ base = work/'split-unified-a'
 
 
 def sources(retain=True, separate=True, stream=True, direct=True):
-    rows = (base/'report_rows.rs').read_text()
-    location = (base/'location.rs').read_text()
+    rows = (base/'report_rows.rs').read_text(encoding="utf-8")
+    location = (base/'location.rs').read_text(encoding="utf-8")
     start = rows.index('    #[inline(never)]\n    fn write_record(')
     end = rows.index('use output::write;', start)
     record = rows[start:end].replace('fn write_record', 'pub fn write_record')
@@ -181,7 +181,7 @@ def ordered_base(net, out, prepare_dirs=None):
             target.symlink_to(f)
         assert target.resolve() == f
     (out/'lib.rs').write_bytes((src/'lib.rs').read_bytes())
-    c = (src/'cadence.rs').read_text()
+    c = (src/'cadence.rs').read_text(encoding="utf-8")
     start = c.index('    pub fn tick(')
     end = c.index('#[cfg(test)]', start)
     gate = """    #[inline(never)]
@@ -207,7 +207,7 @@ def ordered_base(net, out, prepare_dirs=None):
                   'use chrono::NaiveDateTime;\n#[cfg(test)]\nuse chrono::TimeDelta;')
     c = c.replace('    interval: f64,\n    last: Option<NaiveDateTime>,',
                   '    pub interval: f64,\n    pub last: Option<NaiveDateTime>,')
-    (out/'cadence.rs').write_text(c)
+    (out/'cadence.rs').write_text(c, encoding="utf-8")
     if prepare_dirs:
         prepare_dirs(src, out)
     subprocess.run(args+[str(out/'lib.rs')], check=True)
@@ -221,13 +221,13 @@ def build(label, net, *, prepare_dirs=None, driver_flags=(), **options):
     report = label.startswith('report-')
     if report:
         # Reuse the MIT Foundation period probe, without its driver or allocator.
-        rate = (PARENT.parent/'RE-001-node115-foundation-stream-period/main.rs').read_text()
+        rate = (PARENT.parent/'RE-001-node115-foundation-stream-period/main.rs').read_text(encoding="utf-8")
         body = rate[rate.index('static PERIOD:'):rate.index('fn main()')]
-        (out/'rate.rs').write_text('use std::sync::LazyLock;\npub ' + body)
+        (out/'rate.rs').write_text('use std::sync::LazyLock;\npub ' + body, encoding="utf-8")
         location = location.replace('use node115_base::cadence::{FlushGate, PERIOD};',
                                     'use node115_base::cadence::FlushGate;\n    use rate::PERIOD;')
-    (out/'location.rs').write_text(location)
-    (out/'report_rows.rs').write_text(rows)
+    (out/'location.rs').write_text(location, encoding="utf-8")
+    (out/'report_rows.rs').write_text(rows, encoding="utf-8")
     deps = net/'release/deps'
     alloc = integer['join']['SEQ']['WORK']/'alloc/release/deps'
     libs = {'location': out/'liblocation.rlib', 'report_rows': out/'libreport_rows.rlib'}
@@ -279,7 +279,7 @@ if __name__ == '__main__':
     deps = net/'release/deps'
     # Standalone tests of the same gate and the locked base Sample implementation.
     harness = out/'ordered_tests.rs'
-    harness.write_text('pub use node115_base::time;\npub mod cadence;\n')
+    harness.write_text('pub use node115_base::time;\npub mod cadence;\n', encoding="utf-8")
     args = ['rustc', '+1.95.0', '--edition=2024', '--test', '-Copt-level=3',
             '-Coverflow-checks=yes', '-L', 'dependency='+str(deps)]
     for name in ('node115_base', 'chrono'):
