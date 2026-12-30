@@ -178,7 +178,7 @@ def controls(im, rows, source):
                 raise ValueError("accepted code mutation")
             finally:
                 im.blob[idx] ^= 1
-    print("Rejected 12 context mutations, all three opcode mutations and 19 operand redirects.")
+    print("Rejected 12 context mutations, all three opcode mutations and 19 operand redirects.", flush=True)
 
 
 if __name__ == "__main__":
@@ -189,7 +189,7 @@ if __name__ == "__main__":
     image = load_image()
     doc, data = verify(image, args.directory)
     for row in doc["records"]:
-        print(hex(row["start"]), row["comparison"]["bytes"], "bytes,", row["comparison"]["raw_equal_bytes"], "raw equal")
+        print(hex(row["start"]), row["comparison"]["bytes"], "bytes,", row["comparison"]["raw_equal_bytes"], "raw equal", flush=True)
     controls(image, doc["records"], data)
     for filename, content in [("records.json", json.dumps(doc, indent=2) + "\n"),
                               ("rebuilt.hex", data.hex() + "\n")]:
