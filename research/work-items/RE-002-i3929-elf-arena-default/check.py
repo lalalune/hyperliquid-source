@@ -182,7 +182,7 @@ def inside(v):
 
 def rows(packet):
     path = Path(__file__).parent.parent/("RE-002-i3929-elf-"+packet)/"offline.log"
-    data = path.read_text()
+    data = path.read_text(encoding="utf-8")
     assert sha in data
     return [line.split() for line in data.splitlines() if line]
 
