@@ -47,7 +47,7 @@ def rip(i):
 def show(ops, start, end):
     for a, i in ops.items():
         if start <= a < end and i.mnemonic != 'nop':
-            print(f'{a:08x} {bytes(i.bytes).hex():22} {i.mnemonic} {i.op_str}'.rstrip())
+            print(f'{a:08x} {bytes(i.bytes).hex():22} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
 
 
 def check_table(actual, expected):
@@ -55,13 +55,13 @@ def check_table(actual, expected):
         raise ValueError('width table differs')
 
 
-print('RE-001 #3906 python3 -B research/work-items/RE-001-node115-part-foundation-09-proof/verify.py')
-print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
-print(subprocess.check_output(['rustc', '+1.95.0', '-V'], text=True).strip())
+print('RE-001 #3906 python3 -B research/work-items/RE-001-node115-part-foundation-09-proof/verify.py', flush=True)
+print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
+print(subprocess.check_output(['rustc', '+1.95.0', '-V'], text=True).strip(), flush=True)
 assert sha(node) == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-print('#115', sha(node))
+print('#115', sha(node), flush=True)
 for name in ('Cargo.toml', 'Cargo.lock', 'src/lib.rs', 'src/dispatch.rs', 'tests/dispatch.rs'):
-    print(name, sha((source / name).read_bytes()))
+    print(name, sha((source / name).read_bytes()), flush=True)
 ss = sections(node)
 _, frames = eh_frame_records(node, ss)
 
@@ -78,7 +78,7 @@ def body(start, end):
     assert (f['start'], f['end']) == (start, end)
     data = read(start, end - start)
     ops = decode(data, start)
-    print('FDE', hex(start), hex(end), len(data), len(ops), sha(data))
+    print('FDE', hex(start), hex(end), len(data), len(ops), sha(data), flush=True)
     return ops
 
 
@@ -91,7 +91,7 @@ assert slot == 0x64dfca8
 rela, = [s for s in ss if s['name'] == '.rela.dyn']
 rows = struct.iter_unpack('<QQq', read(rela['address'], rela['size']))
 assert [(info, value) for addr, info, value in rows if addr == slot] == [(8, leaf)]
-print('R_X86_64_RELATIVE', hex(slot), '->', hex(leaf))
+print('R_X86_64_RELATIVE', hex(slot), '->', hex(leaf), flush=True)
 show(v, leaf, 0x1681695)
 table = rip(v[0x168160b])
 assert table == 0x46ebe7
@@ -106,7 +106,7 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
                         '-O', '--emit=obj', source / 'src/dispatch.rs', '-o', path], check=True)
         objects.append(path.read_bytes())
     assert objects[0] == objects[1]
-    print('two identical objects', sha(objects[0]))
+    print('two identical objects', sha(objects[0]), flush=True)
     obj = ELFFile(io.BytesIO(objects[0]))
     text, = [s for s in obj.iter_sections() if s.name.startswith('.text.') and 'first_lead' in s.name]
     data, = [s for s in obj.iter_sections() if s.name.startswith('.rodata.') and 'WIDTHS' in s.name]
@@ -116,16 +116,16 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
     assert obj.get_section(sym['st_shndx']).name == data.name
     assert (r['r_offset'], r['r_info_type'], r['r_addend'], sym['st_value']) == (0xac, 2, -4, 0)
     rust = decode(text.data(), 0)
-    print('first_lead', len(text.data()), 'bytes, PC32 +0xac -> WIDTHS -4')
+    print('first_lead', len(text.data()), 'bytes, PC32 +0xac -> WIDTHS -4', flush=True)
     show(rust, 0, len(text.data()))
     check_table(data.data(), expected)
-    print('width table', hex(table), '256/256', sha(expected))
+    print('width table', hex(table), '256/256', sha(expected), flush=True)
     bad = bytearray(data.data())
     bad[0xf5] = 4
     try:
         check_table(bad, expected)
     except ValueError as exc:
-        print('rejected F5 width 0 -> 4:', exc)
+        print('rejected F5 width 0 -> 4:', exc, flush=True)
     else:
         raise AssertionError('accepted corrupt table')
 
@@ -144,7 +144,7 @@ for ops, mask, pair, acc, reg, branch, dest, step in (
     ):
         i = ops[pair + off]
         assert (i.mnemonic, i.op_str) == (mnemonic, args)
-print('PASS paired loads, mask, zero advances by 16, mixed falls back')
+print('PASS paired loads, mask, zero advances by 16, mixed falls back', flush=True)
 
 # Exercise the actual integration test against an independently compiled
 # source mutation. Only our crate is executed, in a temporary directory.
@@ -163,7 +163,7 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
                              '--target-dir', 'target'], cwd=root, capture_output=True, text=True)
     assert result.returncode == 101 and 'ascii_step_peels_or_scans_to_first_high_bit ... FAILED' in result.stdout, result
     assert 'left: (16, None)' in result.stdout and 'right: (8, Some(0))' in result.stdout, result
-    print('rejected cleared low mask byte for 7f*8 80 7f*7')
+    print('rejected cleared low mask byte for 7f*8 80 7f*7', flush=True)
     for line in result.stdout.splitlines():
         if line.strip().startswith(('left:', 'right:', 'test result:')):
-            print(line.split('; finished')[0])
+            print(line.split('; finished')[0], flush=True)
