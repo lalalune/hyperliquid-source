@@ -551,7 +551,7 @@ def generate() -> None:
         f"raw={res['raw_equal_bytes']}/{res['bytes']}, "
         f"non_reloc={res['equal_non_relocation_bytes']}/{res['non_relocation_bytes']}, "
         f"relocation_qualified={res['relocation_qualified']}"
-    )
+    , flush=True)
 
 
 # name, offset, xor value, which body is mutated
@@ -655,13 +655,13 @@ def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
             f"non_reloc={res['equal_non_relocation_bytes']}/{res['non_relocation_bytes']}, "
             f"relocation_qualified={res['relocation_qualified']}, {n}/{n} external witnesses, "
             f"{provenance['tail_call_count']} tail caller)"
-        )
+        , flush=True)
         if rebuild:
-            print("OK: offline rebuild reproduced body.hex and all relocations bit-for-bit")
+            print("OK: offline rebuild reproduced body.hex and all relocations bit-for-bit", flush=True)
         if controls:
-            print(f"OK: {len(rejected)}/{len(MUTATIONS)} single-byte tamper controls rejected:")
+            print(f"OK: {len(rejected)}/{len(MUTATIONS)} single-byte tamper controls rejected:", flush=True)
             for name, msg in rejected:
-                print(f"  - {name}: {msg}")
+                print(f"  - {name}: {msg}", flush=True)
     return res, provenance["tail_call_count"], len(rejected)
 
 
