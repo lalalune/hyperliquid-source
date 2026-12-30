@@ -12,7 +12,7 @@ sys.path.insert(0,str(TRAVERSAL))
 from verify import Image, analyse, text
 
 img = Image()
-records = json.loads((TRAVERSAL / "records.json").read_text())
+records = json.loads((TRAVERSAL / "records.json").read_text(encoding="utf-8"))
 for va in (0x4da0520, 0x4d9eea0, 0x4d9f620, 0x4d9f9e0, 0x4d9dbc0, 0x4da35e0, 0x4da0160, 0x4da2320):
     fields, dispatch, loop = analyse(img, va)
     assert records["visitors"][hex(va)] == fields, hex(va)
