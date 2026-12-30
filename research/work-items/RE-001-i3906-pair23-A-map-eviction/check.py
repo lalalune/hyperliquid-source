@@ -146,7 +146,7 @@ def main():
               "source drift")
     else:
         check(not args.write, "no regeneration without builds")
-        objects = json.loads(path.read_text())["objects"]
+        objects = json.loads(path.read_text(encoding="utf-8"))["objects"]
     with open("artifacts/node/115/hl-node", "rb") as target:
         check(file_digest(target, "sha256").hexdigest() == SHA, "target drift")
         target.seek(0)
@@ -155,8 +155,8 @@ def main():
     data = dict(target_sha256=SHA, source_sha256=digest(args.source.read_bytes()),
                 objects=objects, comparisons=records)
     if args.write:
-        path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
-    check(json.loads(path.read_text()) == data, "packet drift")
+        path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    check(json.loads(path.read_text(encoding="utf-8")) == data, "packet drift")
     print("verified", len(records), "FDEs", len(args.builds), "builds")
 
 
