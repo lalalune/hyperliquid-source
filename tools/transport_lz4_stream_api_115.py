@@ -531,7 +531,7 @@ class Machine:
         self.lo, self.hi = lo, hi
         self.regs = [0] * 16
         self.regs[4] = STACK_TOP
-        self.flags = {'zf': 0, 'sf': 0, 'cf': 0, 'of': 0, 'pf': 0}
+        self.flags = {'zf': 0, 'sf': 0, 'cf': 0, 'of': 0, 'pf': 0, 'af': 0}
         self.writes = {}
         self.fills = []
         self.trace = []
@@ -619,8 +619,10 @@ class Machine:
             r = full & m
             cf = int(full > m)
             of = int((~(a ^ b) & (a ^ r)) >> (bits - 1) & 1)
+        af = int((a & 0xf) < (b & 0xf) + carry_in) if sub else \
+            int((a & 0xf) + (b & 0xf) + carry_in > 0xf)
         self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=cf, of=of,
-                          pf=1 - bin(r & 0xff).count('1') % 2)
+                          pf=1 - bin(r & 0xff).count('1') % 2, af=af)
         return r
 
     def cond(self, cc):
@@ -859,6 +861,8 @@ class Machine:
                 res = (sv >> n) & mask
             if n:
                 self.set_logic(res, bits)
+                # AF is undefined after SHL/SHR/SAR (Intel SDM).
+                self.flags['af'] = None
                 if op == 'shl':
                     cf = bool(v >> (bits - n) & 1) if n <= bits else False
                 elif n <= bits:
