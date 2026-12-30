@@ -250,6 +250,12 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0fa3, 0x0fab, 0x0fb3, 0x0fbb):
+        p = modrm(p)
+    elif op == 0x0fba:
+        p = modrm(p)
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +781,21 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fa3, 0x0fab, 0x0fb3, 0x0fbb, 0x0fba):  # bt/bts/btr/btc, register forms
+            if f["rm"][0] != "r":
+                fail(f"unsupported bt-family memory form at {va:#x}")
+            kind = f["reg"] & 7 if op == 0x0FBA else {0x0FA3: 4, 0x0FAB: 5, 0x0FB3: 6, 0x0FBB: 7}[op]
+            if kind < 4:
+                fail(f"unsupported 0fba form at {va:#x}")
+            idx = (f["imm"] if op == 0x0FBA else self.reg(f["reg"], size, f)) % size
+            a = self.get(f["rm"], size, f, va)
+            self.cf = bool(a >> idx & 1)
+            if kind == 5:
+                self.put(f["rm"], size, a | (1 << idx), f, va)
+            elif kind == 6:
+                self.put(f["rm"], size, a & ~(1 << idx), f, va)
+            elif kind == 7:
+                self.put(f["rm"], size, a ^ (1 << idx), f, va)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
