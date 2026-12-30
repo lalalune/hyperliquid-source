@@ -10,12 +10,12 @@ w = runpy.run_path(str(writer/'verify.py'))
 r = runpy.run_path(str(here.parent/'replay.py'))
 out = Path('work/i3928/pair')
 out.mkdir(parents=True,exist_ok=True)
-types = (writer/'ty.rs').read_text().replace('pub tail: [u64; 5],','pub signer: [u8; 20], pub tail: [u32; 5],')
-reader = (here.parent/'probe.rs').read_text()
+types = (writer/'ty.rs').read_text(encoding="utf-8").replace('pub tail: [u64; 5],','pub signer: [u8; 20], pub tail: [u32; 5],')
+reader = (here.parent/'probe.rs').read_text(encoding="utf-8")
 def part(a,b):
     return reader[reader.index(a):reader.index(b, reader.index(a))]
 types += '\nuse std::collections::{vec_deque,btree_map};\n' + part('pub enum Iter','/// 112 bytes')
-probe = (writer/'probe.rs').read_text() + '\nuse std::hint::black_box;\n'
+probe = (writer/'probe.rs').read_text(encoding="utf-8") + '\nuse std::hint::black_box;\n'
 probe += part('#[derive(Clone','/// Sorted ring') + part('/// 112 bytes','#[repr(C)]')
 probe += part('impl Snapshot {','#[repr(C)]').replace('impl Snapshot {','trait Scan { fn has_signer(&self, signer: &Address) -> bool; }\nimpl Scan for Snapshot {').replace('validator.signer == *signer','validator.signer == signer.0')
 probe += reader[reader.index('impl Snapshots {'):].replace('self.epoch','self.active').replace('btree_map::','std::collections::btree_map::').replace('&VecDeque','&std::collections::VecDeque')
@@ -36,7 +36,7 @@ def build(source):
         extra = [] if name=='ty' else ['--extern','ty=libty.rlib']
         if name=='reader':
             extra += ['-Cllvm-args=--inline-threshold=75']
-        (out/f'{name}.rs').write_text(text)
+        (out/f'{name}.rs').write_text(text, encoding="utf-8")
         flags = [f.replace('units=16','units=4') if name=='reader' else f for f in w['FLAGS']]
         args = ['rustc','+1.95.0',*flags,f'--crate-name={name}',*extra,f'{name}.rs','-o',f'lib{name}.rlib']
         print(' '.join(args),r['sha'](text.encode()))
