@@ -349,7 +349,7 @@ def main(argv: list[str] | None = None) -> int:
         f"raw_equal={raw_eq}/{SIZE}, non_rel={non_rel}/{non_rel}, relocs={len(relocs)}/{len(relocs)}, "
         f"cfi_ops={len(tcfa)}, lsda_sites={len(tcs)}, bit_controls={bit_flips}/{bit_flips}, "
         f"reloc_drop_controls={reloc_drops}/{reloc_drops}"
-    )
+    , flush=True)
     return 0
 
 
