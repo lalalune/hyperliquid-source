@@ -16,7 +16,7 @@ work.mkdir(exist_ok=True, parents=True)
 digest = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 target = Path('artifacts/node/115/hl-node')
 assert sha256(target.read_bytes()).hexdigest() == digest
-print('RE-001 #3906 #115', digest, 'capstone', cs.__version__, 'elftools', elftools.__version__)
+print('RE-001 #3906 #115', digest, 'capstone', cs.__version__, 'elftools', elftools.__version__, flush=True)
 elf = ELFFile(target.open('rb'))
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
@@ -35,7 +35,7 @@ def body(fde, start, end):
     assert fde + 4 - cie == 0x103d604 and length >= 12
     assert fde + 8 + delta == start and start + size == end
     data = read(start, size)
-    print(f'FDE {fde:x} {start:x}..{end:x}', sha256(data).hexdigest())
+    print(f'FDE {fde:x} {start:x}..{end:x}', sha256(data).hexdigest(), flush=True)
     return data
 
 
@@ -55,7 +55,7 @@ reader = body(0x10854f8, base, 0x17cb54b)
 assert caller[0x2923c4d].mnemonic == 'call' and caller[0x2923c4d].operands[0].imm == base
 assert read(rip(caller[0x2923c3c]), caller[0x2923c48].operands[1].imm) == b'NonceSetDe'
 for va in (0x2923c3c, 0x2923c43, 0x2923c48, 0x2923c4d, 0x2923c52, 0x2923c57):
-    print(hex(va), caller[va].mnemonic, caller[va].op_str)
+    print(hex(va), caller[va].mnemonic, caller[va].op_str, flush=True)
 
 
 def extract(data):
@@ -85,7 +85,7 @@ def extract(data):
         offset, = struct.unpack('<i', read(table + marker * 4, 4))
         assert table + offset == at(dest).address
         widths[marker] = at(cmp_va).operands[1].imm
-        print(f'table {table:x}[{marker:x}] -> {table+offset:x} width {widths[marker]}')
+        print(f'table {table:x}[{marker:x}] -> {table+offset:x} width {widths[marker]}', flush=True)
     assert at(0xab74).mnemonic == 'bswap' and at(0xabf5).op_str == 'dx, 8'
     assert at(0xac1f).op_str == 'rax, rcx' and at(0xac26).operands[1].imm == 0
     assert at(0xa94c).op_str == 'ax' and at(0xa94f).op_str == 'word ptr [r14 + 0x22], ax'
@@ -102,7 +102,7 @@ def extract(data):
                    (0xaf12, 0xaf15), (0xb497, 0xb49e)]:
         for va, ins in code.items():
             if at(lo).address <= va <= at(hi).address:
-                print(f'{va:x} {ins.bytes.hex()} {ins.mnemonic} {ins.op_str}')
+                print(f'{va:x} {ins.bytes.hex()} {ins.mnemonic} {ins.op_str}', flush=True)
     return (range(at(0xa7f0).operands[1].imm, at(0xa818).operands[1].imm),
             widths, tags, at(0xa960).operands[1].imm, at(0xa972).operands[1].mem.scale)
 
@@ -113,7 +113,7 @@ bad[0x17cabec - base] ^= 1  # JB -> JAE on the array16 remaining-byte test
 try:
     extract(bytes(bad))
 except ValueError as error:
-    print('rejected mutated reader:', error)
+    print('rejected mutated reader:', error, flush=True)
 else:
     raise AssertionError('accepted reversed short-count branch')
 
@@ -150,6 +150,6 @@ subprocess.run([*rustc, packet / 'probe.rs', '--extern', f'node115_nonce_ring={l
 actual = subprocess.check_output([probe], text=True, input='\n'.join(cases)+'\n').splitlines()
 for case, result, want in zip(cases, actual, expected, strict=True):
     assert result == want, (case, result, want)
-print('rustc 1.95.0', len(actual), 'matches', Counter(x.split()[2] for x in actual))
+print('rustc 1.95.0', len(actual), 'matches', Counter(x.split()[2] for x in actual), flush=True)
 for example in ['2 ', '0 ddababab', '1 dcab', '0 90abcd', '1 90abcd', '2 dd00020001abcd']:
-    print(repr(example), '->', actual[cases.index(example)])
+    print(repr(example), '->', actual[cases.index(example)], flush=True)
