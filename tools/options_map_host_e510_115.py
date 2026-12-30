@@ -57,6 +57,7 @@ def parse_kv_text(text):
     The host destroys the parsed map after a failed parse, so no entries
     are reported then.
     """
+    text = _exact_name(text, "text")
     code, message, entries = parse(text)
     return code, {} if _byte(code, "status code") != OK else entries, message
 
@@ -69,7 +70,10 @@ def id_configure_helper(name, object_id, caller_map, default_name=""):
     'id' is then looked up in that map. Returns (status_code,
     out_name, caller_map_after). Always kOk.
     """
-    caller_map = dict(caller_map)
+    name = _exact_name(name, "name")
+    object_id = _exact_name(object_id, "object_id")
+    default_name = _exact_name(default_name, "default_name")
+    caller_map = dict(_exact_str_map(caller_map, "caller_map"))
     if name == "":
         return OK, object_id, caller_map
     if name == default_name:
@@ -101,7 +105,7 @@ def _exact_name(value, label):
 
 def _cstr_prefix(value):
     """Truncate at the first NUL byte to match strlen@plt on const char*."""
-    return value.split("\x00", 1)[0]
+    return _exact_name(value, "value").split("\x00", 1)[0]
 
 
 def base_predicate(name, object_name, nickname):
@@ -287,7 +291,9 @@ def configure_host(name, opts, obj, caller_map,
     (text) -> (status_code, entries, message) standing in for
     0x60c1190. Returns (status_code, out_name, caller_map_after, note).
     """
-    caller_map = dict(caller_map)
+    name = _exact_name(name, "name")
+    default_name = _exact_name(default_name, "default_name")
+    caller_map = dict(_exact_str_map(caller_map, "caller_map"))
     if name == "" or name == default_name:
         return OK, "", {}, EMPTY_PATH
     if _is_null_qword(obj):
@@ -311,6 +317,8 @@ def configure_host(name, opts, obj, caller_map,
     if not name_gate(out_name, obj["name"], obj.get("nickname"),
                      obj.get("slot16_override")):
         return OK, out_name, caller_map, GATE_FAIL
+    if not callable(serialize) or not callable(parse):
+        raise ValueError("serialize/parse must be callable")
     opts_copy = copy_config(opts)
     status, text = serialize(opts_copy)
     # 0x609e80f..0x609e82b: serialize writes a stack temporary Status at
