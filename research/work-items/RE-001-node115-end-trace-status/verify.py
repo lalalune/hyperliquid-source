@@ -57,13 +57,13 @@ def decode(image):
             row, = (r for r in source["records"] if r["start"] == start)
             require((end, digest) == (row["end"], row["sha256"]), "source link extent/digest")
             name, = {b["symbol"] for b in row["builds"] if SYMBOLS[va] in b["symbol"]}
-        print(f"{start:#x}..{end:#x} {digest} {name}")
+        print(f"{start:#x}..{end:#x} {digest} {name}", flush=True)
         decoded = list(decoder.disasm(bytes(code), va))
         require(sum(i.size for i in decoded) == len(code), "incomplete decode")
         instructions.update((i.address, i) for i in decoded)
     for va, name in IMPORTS.items():
         require(plt_name(image, va) == name, f"PLT {name}")
-        print(f"{va:#x} {name}")
+        print(f"{va:#x} {name}", flush=True)
     return instructions
 
 
@@ -73,7 +73,7 @@ def check(image, ins, show=False):
         actual = i.mnemonic + " " + i.op_str
         require(actual == expected, f"{address:#x} {actual} expected {expected}")
         if show:
-            print(f"{address:#x} {i.bytes.hex():<19} {actual}")
+            print(f"{address:#x} {i.bytes.hex():<19} {actual}", flush=True)
 
     def ptr(address):
         i = ins[address]
@@ -82,7 +82,7 @@ def check(image, ins, show=False):
                 src.base == X86_REG_RIP, "slice address")
         va = address + i.size + src.disp
         if show:
-            print(f"{address:#x} {i.bytes.hex():<19} {i.mnemonic} {i.op_str} -> {va:#x}")
+            print(f"{address:#x} {i.bytes.hex():<19} {i.mnemonic} {i.op_str} -> {va:#x}", flush=True)
         return va
 
     at(0x5d4e44e, "call 0x606ca40")
@@ -113,7 +113,7 @@ def check(image, ins, show=False):
         pos = image.offset(primary)
         require(image.blob[pos:pos+length] == message, "literal")
         if show:
-            print(f"{primary:#x} {message.hex()} {length} bytes, detail length 0")
+            print(f"{primary:#x} {message.hex()} {length} bytes, detail length 0", flush=True)
         if code == 5:
             require((trace.REPORT_CODE, trace.REPORT_MESSAGE.encode(), trace.REPORT_DETAIL) ==
                     (code, message, ""), "EndTrace model")
@@ -127,7 +127,7 @@ def check(image, ins, show=False):
     pos = image.offset(0x433f9f)
     require(image.blob[pos:pos+20] == b"Cannot reset object ", "clock literal")
     if show:
-        print("0x433f9f", image.blob[pos:pos+20].hex(), "20 bytes, detail length 0")
+        print("0x433f9f", image.blob[pos:pos+20].hex(), "20 bytes, detail length 0", flush=True)
     for va, expected in [
         (0x5fd4c60, "call 0x5fd46c0"), (0x5fd4783, "lea rax, [rsp + 0x40]"),
         (0x5fd4788, "lea r15, [rsp + 0x50]"), (0x5fd478d, "mov qword ptr [rsp + 0x10], rax"),
@@ -169,7 +169,7 @@ def check(image, ins, show=False):
 
 def main():
     image = load_image()
-    print("node #115", SHA256)
+    print("node #115", SHA256, flush=True)
     ins = decode(image)
     check(image, ins, show=True)
     # Mutate only local instruction copies after checking the original digest.
@@ -185,10 +185,10 @@ def main():
         try:
             check(image, ins | {va: changed})
         except ValueError as err:
-            print(f"rejected {va:#x}+{index} {err}")
+            print(f"rejected {va:#x}+{index} {err}", flush=True)
         else:
             raise ValueError(f"accepted mutation at {va:#x}")
-    print("PASS 10 FDEs, 5 PLT imports, 3 callers, 11/11 mutations rejected")
+    print("PASS 10 FDEs, 5 PLT imports, 3 callers, 11/11 mutations rejected", flush=True)
 
 
 if __name__ == "__main__":
