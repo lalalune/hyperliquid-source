@@ -19,6 +19,15 @@ ANCHORS={0x5aabd39:'e81255d7ff',0x5aabd58:'e8f354d7ff',0x5aabd78:'e8d354d7ff',0x
 0x5aabefb:'488903',0x5aabefe:'48894b08',0x5aabf02:'4c897b10',0x5aabf06:'4c896318',0x5aabf0a:'4c896b20',0x5aabf0e:'48896b28',
 0x5821251:'833e01',0x582125a:'4883f8f7',0x582125e:'7711',0x5821264:'4883c008',0x582127d:'4883f808',0x582128a:'4881fafb000000',0x58212f8:'31d2',0x58225d9:'4c890e',
 0x5822700:'4889f8c6070340887701885702c3',0x5aac7fb:'83f802',0x5aac877:'83ff01',0x5aac886:'e895f4ffff'}
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(ok,msg):
  # A non-bool condition (1, 'false') passed unchecked, and a
  # non-str message was accepted as the failure text.
@@ -163,6 +172,6 @@ def cases():
 def corpus(data):
  p=parameters(data);return ''.join(f'{m}\t{used}\t{limit}\t{s.hex() or "-"}\t{relation(s,m,used,limit,p)}\n' for m,used,limit,s in cases()).encode()
 def validate(binary):
- data=Path(binary).read_bytes();need(analyze(data)==json.loads((PACKET/'records.json').read_text()),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(raw.splitlines()),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
+ data=Path(binary).read_bytes();need(analyze(data)==json.loads((PACKET/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(raw.splitlines()),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',type=Path,default=ROOT/'artifacts/node/115/hl-node');a=p.parse_args();print(json.dumps(validate(a.binary),indent=2))
