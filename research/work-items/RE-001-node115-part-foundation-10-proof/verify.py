@@ -42,7 +42,7 @@ def front_gate(body):
 def inspect_target():
     data = (R / "artifacts/node/115/hl-node").read_bytes()
     check(sha(data) == TARGET, "capture digest")
-    print("RE-001 #3906 node #115", TARGET, "capstone", cs.__version__)
+    print("RE-001 #3906 node #115", TARGET, "capstone", cs.__version__, flush=True)
     table = sections(data)
     _, frames = eh_frame_records(data, table)
     decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
@@ -59,7 +59,7 @@ def inspect_target():
         check(sha(body) == digest, "FDE bytes")
         ins = {i.address: i for i in decoder.disasm(body, start)}
         check(b"".join(i.bytes for i in ins.values()) == body, "partition")
-        print(f"FDE {start:#x}..{end:#x} bytes={len(body)} instructions={len(ins)}")
+        print(f"FDE {start:#x}..{end:#x} bytes={len(body)} instructions={len(ins)}", flush=True)
         for a, i in ins.items():
             if i.group(cs.CS_GRP_JUMP):
                 check(i.operands[0].type == X86_OP_IMM and i.operands[0].imm in ins,
@@ -76,7 +76,7 @@ def inspect_target():
                 0x5cab5ab, 0x5cab640, 0x5cab69b, 0x5cab6a5, 0x5cab6a9,
                 0x5cab81a, 0x5cab81e, 0x5cab87b,
             }:
-                print(f"{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+                print(f"{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
         if start == 0x5c8e8c0:
             front_gate(body)
             corrupt = bytearray(body)
@@ -84,7 +84,7 @@ def inspect_target():
             try:
                 front_gate(corrupt)
             except ValueError as exc:
-                print("rejected cmp al,1 at 5c8e8f5:", exc)
+                print("rejected cmp al,1 at 5c8e8f5:", exc, flush=True)
             else:
                 raise ValueError("accepted changed front comparison")
     check({0x5c8ea06, 0x5cab671, 0x5cab6c5, 0x5cab7e6, 0x5cab836} <= sites, "body calls")
@@ -116,7 +116,7 @@ def compare():
     inputs = "".join(r["entry"] + "\t" + r["path_hex"].replace("-", "") + "\n" for r in rows)
     units = R / "src/node115-reverse-path-components/src"
     probe = (P / "probe.rs").read_text()
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     with tempfile.TemporaryDirectory(dir=R / "work") as tmp:
         src = Path(tmp) / "comparison.rs"
         exe = src.with_suffix("")
@@ -136,9 +136,9 @@ def compare():
                 want = expected(r["entry"], r["result"])
                 if got != want:
                     if not errors:
-                        print(constructor, "first mismatch", r["case"], r["path_hex"], want, "vs", got)
+                        print(constructor, "first mismatch", r["case"], r["path_hex"], want, "vs", got, flush=True)
                     errors[r["entry"]] += 1
-            print(constructor, "rows", dict(counts), "mismatches", dict(errors))
+            print(constructor, "rows", dict(counts), "mismatches", dict(errors), flush=True)
             check(bool(errors) == (constructor == "Reverse"), "constructor differential")
 
 
