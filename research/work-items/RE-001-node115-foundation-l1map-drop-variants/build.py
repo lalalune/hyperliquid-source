@@ -103,7 +103,7 @@ def generate():
     for n in VALUE_PADS:
         lines.append('    keep_drop::<Key, Value<%d>>();' % n)
     lines.append('}')
-    (HERE / 'harness/bin/src/main.rs').write_text(chr(10).join(lines) + chr(10))
+    (HERE / 'harness/bin/src/main.rs').write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
 
 
 def demangle_type(t):
@@ -135,7 +135,7 @@ def build():
     (HERE / 'bodies.bin').write_bytes(blob)
     rustc = subprocess.run(['rustc', '+1.95.0', '-V'], capture_output=True, text=True).stdout.strip()
     meta = {'rustc': rustc, 'profile': 'release, edition 2024, opt-level 3, overflow-checks off, ThinLTO, codegen-units 2, -C save-temps', 'bodies': recs}
-    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + chr(10))
+    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + chr(10), encoding="utf-8")
     print('bodies', len(recs), 'bytes', len(blob), 'lengths', sorted({r['length'] for r in recs}))
 
 
@@ -163,7 +163,7 @@ def fixed(dests):
 def match(register):
     B = Path(ELF).read_bytes(); assert hashlib.sha256(B).hexdigest() == SHA
     img = Image(B)
-    reg = json.loads(Path('research/byte-windows.json').read_text())
+    reg = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
     node = [w for w in load_registry('.')['windows'] if w['target'] == 'node115' and not w['id'].startswith(PREFIX)]
     iv = sorted((w['start'], w['end']) for w in node); ivs = [s for s, e in iv]
     def covering(s, e):
@@ -173,7 +173,7 @@ def match(register):
     fdes = [(int(r['start_va'], 16), int(r['end_va'], 16)) for r in rows if r['section'] == '.text']
     fde_starts = {s for s, e in fdes}
     blob = (HERE / 'bodies.bin').read_bytes()
-    bodies = json.loads((HERE / 'bodies.json').read_text())['bodies']
+    bodies = json.loads((HERE / 'bodies.json').read_text(encoding="utf-8"))['bodies']
     lengths = {b['length'] for b in bodies}
     assert canon['end'] - canon['start'] in lengths
     def best(s, n):
@@ -215,7 +215,7 @@ def match(register):
     out = {'schema_version': 1, 'work_item': 'RE-001', 'target': ELF, 'target_sha256': SHA, 'canonical': CANON,
            'fixed_destinations': {str(k): v for k, v in sorted(bindings.items())}, 'summary': summary, 'records': records,
            'already_registered_controls': controls, 'rejected': rejected, 'captured_binary_executed': False}
-    (HERE / 'windows.json').write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / 'windows.json').write_text(json.dumps(out, indent=1) + chr(10), encoding="utf-8")
     if register:
         ev = str(HERE / 'windows.json'); ws = []
         for i, r in enumerate(records):
@@ -234,11 +234,11 @@ def match(register):
                        'source_kind': 'rustc 1.95.0 compiler object (layout-equivalent harness)',
                        'boundary_basis': 'Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body',
                        'evidence': ev, 'relocations': {'path': ev, 'pointer': ['records', i, 'relocations']}})
-        Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':'), ensure_ascii=False) + chr(10))
+        Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':'), ensure_ascii=False) + chr(10), encoding="utf-8")
         if SHARD not in reg['shards']: reg['shards'].append(SHARD)
         reg['evidence_sha256'][ev] = hashlib.sha256((HERE / 'windows.json').read_bytes()).hexdigest()
         reg['evidence_sha256'][str(HERE / 'bodies.bin')] = hashlib.sha256(blob).hexdigest()
-        Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + chr(10))
+        Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + chr(10), encoding="utf-8")
     print(json.dumps(summary, indent=1))
 
 
