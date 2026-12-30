@@ -11,7 +11,7 @@ prior = here.parent/'take-88-vector-cfi'
 log = io.StringIO()
 with redirect_stdout(log):
     c = runpy.run_path(str(prior/'compare.py'))
-assert log.getvalue() == (prior/'offline.log').read_text()
+assert log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8")
 s, e, r, m = (c[k] for k in ('s','e','r','model'))
 print('node',s['sha'](s['elf']),'prior replay',s['sha'](log.getvalue().encode()))
 outer, va = 0x2f10640, 0x2f12b90
