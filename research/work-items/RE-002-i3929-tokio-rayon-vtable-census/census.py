@@ -176,7 +176,7 @@ def load_occupied_intervals():
         if p.parent.name == HERE.name or p.name == "licenses.json":
             continue
         try:
-            d = json.loads(p.read_text())
+            d = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
         rows = None
@@ -490,14 +490,14 @@ def generate(deps_dir: Path, delta_path: Path | None):
     if delta_path:
         delta = build_delta(records, sha(bodies_bytes), sha(census_bytes))
         delta_path.parent.mkdir(parents=True, exist_ok=True)
-        delta_path.write_text(json.dumps(delta, indent=2) + "\n")
+        delta_path.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
         print("Wrote delta:", delta_path, f"({len(delta['windows'])} windows)")
 
 
 def verify():
     data = (ROOT / TARGET).read_bytes()
     assert sha(data) == TARGET_SHA256
-    doc = json.loads((HERE / "census.json").read_text())
+    doc = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     bodies = (HERE / "bodies.bin").read_bytes()
     assert doc["target_sha256"] == TARGET_SHA256
     assert sha(bodies) == doc["bodies_sha256"]
