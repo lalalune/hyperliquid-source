@@ -385,7 +385,7 @@ class Harness:
     def make_chain(self, label, caps):
         mem, arena = self.machine.memory, self.arena
         nodes = [arena.alloc(0x28) for _ in caps]
-        for index, (node, cap) in enumerate(zip(nodes, caps)):
+        for index, (node, cap) in enumerate(zip(nodes, caps, strict=True)):
             buf = arena.alloc(24 * max(cap, 1))
             mem.write(node, 8, cap)
             mem.write(node + 8, 8, buf)
@@ -724,7 +724,7 @@ def twin_rows(image):
     left, right = decode_range(image, a0, a1), decode_range(image, b0, b1)
     rows = [("length", "%d" % (a1 - a0), "%d" % (b1 - b0), "")]
     rows.append(("instructions", str(len(left)), str(len(right)), ""))
-    for one, two in zip(left, right):
+    for one, two in zip(left, right, strict=True):
         offset = one.va - a0
         if offset != two.va - b0:
             rows.append(("misaligned", "%#x" % offset, "%#x" % (two.va - b0), one.op))
