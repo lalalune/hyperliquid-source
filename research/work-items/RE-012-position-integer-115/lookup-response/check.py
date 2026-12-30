@@ -13,7 +13,7 @@ with redirect_stdout(io.StringIO()) as replay:
 from check import src,records,elf,compare,bits,digest,unit
 old='64e3e0891f20e5787826fa1b115821f40bb41775ef6f8825a8632ea6720457fc'
 new=sha256((src/'snapshot_response.rs').read_bytes()).hexdigest()
-historical=(prior/'offline.log').read_text()
+historical=(prior/'offline.log').read_text(encoding="utf-8")
 assert historical.count(old)==1 and historical.replace(old,new)==replay.getvalue()
 print('historical snapshot replay, only input hash changed',old,new)
 print(replay.getvalue().splitlines()[:5])
