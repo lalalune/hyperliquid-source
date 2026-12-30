@@ -144,10 +144,10 @@ for addr, ident in [(0x4497590, "node115-fp-ser-orderbook-4497590"), (0x43bd910,
     check(any(w["id"] == ident and w["start"] == addr and w["end"] == ends[addr] for w in windows), ident)
 expected = [0x4497590] + [0x43bd910]*3
 register(s, next(iter(funcs)), "t", expected, dict(parent=parent, call=site, displacement=269, control=[49, 59]))
-print("Tif", hex(s), hex(site), "control", 49, 59)
+print("Tif", hex(s), hex(site), "control", 49, 59, flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
