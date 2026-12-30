@@ -640,7 +640,7 @@ def bind_stubs(rows, kind, va):
     fn = dict(code=stub_code, unknown=stub_unknown, finish=stub_finish, invalid=stub_invalid)
     stubs = {('slot', parse): stub_parse}
     roles = [('slot:0x%x' % parse, 'parse_str'), ('slot:0x%x' % panic, 'unwrap_panic (unreachable: pos+1 is never 0)')]
-    for role, t in zip(want, directs):
+    for role, t in zip(want, directs, strict=True):
         stubs[t] = fn[role]
         roles.append(('0x%x' % t, role))
     return stubs, roles
