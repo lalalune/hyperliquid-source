@@ -99,10 +99,10 @@ def main(root):
     assert __debug__ and not (root/'a').samefile(root/'b')
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA == guard['DIGEST']
-    print('RE-001 #3906 node #115', v.SHA)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip())
+    print('RE-001 #3906 node #115', v.SHA, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip(), flush=True)
     print('Python', sys.version.split()[0], 'pyelftools', v.elftools.__version__,
-          'capstone', guard['capstone'].__version__)
+          'capstone', guard['capstone'].__version__, flush=True)
     frames = v.eh_frame_records(t.raw)[1]
     index = {f['start']: f for f in frames}
     with Path('artifacts/node/115/hl-node').open('rb') as file:
@@ -113,16 +113,16 @@ def main(root):
         r, = [r for r in elf.get_section_by_name('.rela.plt').iter_relocations() if r['r_offset'] == slot]
         assert r['r_info_type'] == 7 and r['r_addend'] == 0
         assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
-        print('unwind import', hex(slot))
+        print('unwind import', hex(slot), flush=True)
         r, = [r for r in elf.get_section_by_name('.rela.dyn').iter_relocations() if r['r_offset'] == COPY]
         assert r['r_info_type'] == 6 and r['r_addend'] == 0
         assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == 'memcpy'
-        print('memcpy import', hex(COPY))
+        print('memcpy import', hex(COPY), flush=True)
     hashes, negative, records, blob = {}, {}, [], b''
     for a, (size, stride, marker, callers) in CASES.items():
         objects, hashes[marker] = load(root/'a'/marker)
         assert load(root/'b'/marker)[1] == hashes[marker]
-        print(marker, 'equal objects', hashes[marker])
+        print(marker, 'equal objects', hashes[marker], flush=True)
         obj, fn = select(objects, a)
         name, code, reloc, _, _ = fn
         frame = index[a]
@@ -133,12 +133,12 @@ def main(root):
         sites = guard['incoming'](text, base, a, frames)
         assert [(s['caller'], s['site']) for s in sites] == callers
         assert all(s['opcode'] == 'call' for s in sites)
-        print(hex(a), size, 'stride', stride, 'raw', stats['raw_equal_bytes'], 'calls', sites)
+        print(hex(a), size, 'stride', stride, 'raw', stats['raw_equal_bytes'], 'calls', sites, flush=True)
         tables = unwind(obj, fn, t, frame)
         assert tables['object_cfi'] == tables['target_cfi']
         assert tables['object_lsda'] == tables['target_lsda']
         assert len(tables['object_lsda'])//2 == {CLEAN: 0, 0x2362530: 100, 0x2374730: 96, 0x2352840: 100}.get(a, 84)
-        print('unwind', tables)
+        print('unwind', tables, flush=True)
         edges = EDGES[a]
         twins = guard['twins'](text, base, code, rels, frames)
         assert [(r['start'], r['slots']) for r in twins] == [(a, edges)]
@@ -162,7 +162,7 @@ def main(root):
                 assert helpers[0][-1] == (dest not in (RESERVE, 0x2437be0, 0x24808e0, 0x2313020,
                                                          0x2442f30, 0x24716c0, 0x2300d00))
             refs.append(dict(destination=dest, resolved=resolved, symbol=label, helpers=helpers))
-            print(hex(x), k, hex(dest), resolved, role, helpers)
+            print(hex(x), k, hex(dest), resolved, role, helpers, flush=True)
         spans = list(zip([0]+[x+4 for x, *_ in reloc], [x for x, *_ in reloc]+[size]))
 
         def accepts(b):
@@ -179,7 +179,7 @@ def main(root):
             bad = bytearray(raw)
             bad[x] ^= 1
             assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
-        print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels))
+        print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels), flush=True)
         records.append(dict(start=a, end=a+size, frame=frame, symbol=name, callers=sites,
             source_body_sha256=v.sha(code), target_body_sha256=v.sha(raw), source_offset=len(blob),
             comparison=stats, relocations=rels, references=refs, peers=twins, unwind=tables))
@@ -192,14 +192,14 @@ def main(root):
             assert not diff and fields(alt) == rels
         elif a == CLEAN:
             assert diff == [0x98] and code[0x98] == 1 and alt[1][0x98] == 2
-        print(marker, 'control', len(alt[1]), 'first differences', diff[:6])
+        print(marker, 'control', len(alt[1]), 'first differences', diff[:6], flush=True)
         negative[marker] = dict(objects=digests, body=alt[1].hex(), relocations=fields(alt))
     report = dict(target_sha256=v.SHA, objects=hashes, records=records, control=negative)
     for name, b in [('census.json', (json.dumps(report, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == '__main__':
