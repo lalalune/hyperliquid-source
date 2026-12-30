@@ -11,6 +11,11 @@ def _exact_path(name, value):
     # decide which tree gets copied into the isolated base.
     if type(value) is not str and type(value) is not type(Path()):
         raise ValueError(f"{name} must be an exact str or Path")
+    # Path('') is Path('.'): an empty root silently selected
+    # the caller's current directory as the tree to copy
+    # from, instead of refusing a root that names nothing.
+    if type(value) is str and not value:
+        raise ValueError(f"{name} must not be empty")
     return Path(value)
 
 
