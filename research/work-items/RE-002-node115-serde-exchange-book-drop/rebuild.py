@@ -85,7 +85,7 @@ def run(root, builds):
     import advice
 
     expected = advice.advice(builds / "baseline") + "\n"
-    require(expected == (builds / "advice.txt").read_text(), "inline policy")
+    require(expected == (builds / "advice.txt").read_text(encoding="utf-8"), "inline policy")
     _, (control, csym) = symbols(parser, builds / "baseline")
     old = control.symbol_bytes(csym)
     require(len(old) == 1142, "unmodified inlining control")
