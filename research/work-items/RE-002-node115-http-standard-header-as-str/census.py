@@ -36,6 +36,6 @@ rep = sorted(((len(k[0]), v) for k, v in cl.items() if len(v) >= 2), key=lambda 
 print('unregistered FDEs', sum(len(v) for v in cl.values()), 'repeated shapes', len(rep),
       'bytes', sum(n * len(v) for n, v in rep), 'distinct', sum(n for n, v in rep))
 (ROOT / 'work').mkdir(exist_ok=True)
-(ROOT / 'work/shapes.json').write_text(json.dumps([[n, v] for n, v in rep]) + '\n')
+(ROOT / 'work/shapes.json').write_text(json.dumps([[n, v] for n, v in rep]) + '\n', encoding="utf-8")
 for n, v in rep[:int(sys.argv[1]) if len(sys.argv) > 1 else 20]:
     print(n, len(v), n * len(v), ' '.join(hex(x) for x in v[:6]))
