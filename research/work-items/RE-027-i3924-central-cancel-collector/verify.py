@@ -20,6 +20,15 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 RUSTFLAGS = '-Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax -Awarnings'
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise SystemExit('FAIL: ' + message)
@@ -343,7 +352,7 @@ def main(argv=None):
         require((HERE / 'bodies.bin').read_bytes() == bodies, 'committed bodies.bin')
         require(json.loads((HERE / 'records.json').read_text())['records'] == records, 'committed records.json')
         print('rebuilt: %d functions equal the committed bodies' % len(records))
-    check(json.loads((HERE / 'records.json').read_text())['records'], (HERE / 'bodies.bin').read_bytes(), node, fde)
+    check(json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_218_2334)['records'], (HERE / 'bodies.bin').read_bytes(), node, fde)
 
 
 if __name__ == '__main__':
