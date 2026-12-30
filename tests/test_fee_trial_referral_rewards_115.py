@@ -41,6 +41,8 @@ class TestFeeTrialReferralRewards115(unittest.TestCase):
             digest, rel = line.split(None, 1)
             entries[rel] = digest
         self.assertEqual(set(entries), {"README.md", "evidence.json"})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-fee-trial-referral-rewards/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'evidence.json'])
         for rel, expected in entries.items():
             actual = hashlib.sha256((PACKET_DIR / rel).read_bytes()).hexdigest()
             self.assertEqual(actual, expected, f"manifest mismatch for {rel}")
