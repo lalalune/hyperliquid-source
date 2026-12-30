@@ -40,6 +40,15 @@ SIZE, N = 30, 81
 FIELDS = (3, 18)              # disp32 of `lea len_table(%rip),%rax` and `lea rel_table(%rip),%rsi`
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, msg):
     if not ok:
         raise SystemExit('FAIL: ' + msg)
@@ -154,7 +163,7 @@ def main():
     ap.add_argument('--rebuild', action='store_true', help='also compile probe/lib.rs (rustc 1.95.0) and compare')
     args = ap.parse_args()
     im = Image()
-    rec = json.loads((HERE / 'records.json').read_text())
+    rec = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
     strs = names()
     require(rec['strings'] == strs, 'records.json strings equal probe/lib.rs')
     body = (HERE / 'bodies.bin').read_bytes()
