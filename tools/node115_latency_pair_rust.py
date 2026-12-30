@@ -27,7 +27,7 @@ class Machine(generic.Machine):
   super().set_logic(result,width);self.af=None
  def add_sub(self,left,right,carry,width,subtract):
   result=super().add_sub(left,right,carry,width,subtract)
-  self.af=bool((left^right^result)>>3&1)  # AF: carry/borrow out of bit 3
+  self.af=bool((left^right^result)>>4&1)  # AF: carry/borrow out of bit 3
   return result
  def step(self,row):
   if row.op=='cvtsi2sd':

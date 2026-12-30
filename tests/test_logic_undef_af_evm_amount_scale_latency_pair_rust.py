@@ -63,6 +63,23 @@ class EvmAmountScaleAF(unittest.TestCase):
         self.assertIsNone(m.af)
 
 
+    def test_add_sub_af_bit4_not_bit3(self):
+        # 0x08+0x08 carries out of the low nibble (AF=True) although
+        # bit 3 of (a^b^res)=0x10 is 0; 0x10-0x08 borrows likewise.
+        m = eas_machine()
+        m.setreg(0, 0x08)
+        m.setreg(1, 0x08)
+        m.i_add([RAX, RCX])
+        self.assertIs(m.af, True)
+        m.setreg(0, 0x10)
+        m.i_sub([RAX, RCX])
+        self.assertIs(m.af, True)
+        m.setreg(0, 0x08)
+        m.i_inc([RAX])  # low nibble 8 -> 9, no carry
+        self.assertIs(m.af, False)
+        m.i_dec([RAX])  # low nibble 9 -> 8, no borrow
+        self.assertIs(m.af, False)
+
     def test_shifts_poison_af_zero_count_preserves(self):
         m = eas_machine()
         m.i_add([RAX, RCX])
@@ -117,6 +134,11 @@ class LatencyPairAF(unittest.TestCase):
         self.assertIs(m.af, True)
         self.assertEqual(m.add_sub(0x01, 1, 0, 8, False), 0x02)
         self.assertIs(m.af, False)
+        # Bit-4 cases: 0x08+0x08 carries, 0x10-0x08 borrows.
+        self.assertEqual(m.add_sub(0x08, 0x08, 0, 8, False), 0x10)
+        self.assertIs(m.af, True)
+        self.assertEqual(m.add_sub(0x10, 0x08, 0, 8, True), 0x08)
+        self.assertIs(m.af, True)
 
 
 if __name__ == "__main__":
