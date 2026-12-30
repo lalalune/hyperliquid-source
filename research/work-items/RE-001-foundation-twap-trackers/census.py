@@ -68,7 +68,7 @@ def call(t, base, pc, dest):
     assert base <= pc <= t.fde[base]-5 and dest in t.fde
     b = t.read(pc, 5)
     assert b == b"\xe8" + struct.pack("<i", dest-pc-5)
-    print(hex(base), hex(pc), b.hex(), "call", hex(dest))
+    print(hex(base), hex(pc), b.hex(), "call", hex(dest), flush=True)
 
 
 def text(t, base, pc, slot, expected):
@@ -77,7 +77,7 @@ def text(t, base, pc, slot, expected):
     assert b[1] == 0x8d and b[2] & 0xc7 == 5 and pc+7+v.i32(b, 3) == slot
     addr = t.rel.get(slot, slot)
     assert t.read(addr, len(expected)) == expected
-    print(hex(base), hex(pc), b.hex(), hex(slot), hex(addr), expected)
+    print(hex(base), hex(pc), b.hex(), hex(slot), hex(addr), expected, flush=True)
 
 
 def anchors(t):
@@ -113,25 +113,25 @@ def nested(t, objects, a, outer):
     parent_fn, = [f for f in objects[3].funcs if "deserialize" in f[0]
                   and any(sym.name == outer[0] for _, _, sym, _ in f[2])]
     assert market in parent_fn[0] and kind in parent_fn[0]
-    print("outer dispatcher", parent_fn[0], len(parent_fn[1]), t.fde[parent]-parent)
+    print("outer dispatcher", parent_fn[0], len(parent_fn[1]), t.fde[parent]-parent, flush=True)
 
     # Follow the emitted references by exact symbol, including both sides
     # of the diamond. Only the two dispatchers and record may differ in size.
     def follow(fn, index, dest, tag, qualify=True):
         x, k, sym, add = fn[2][index]
-        print("object edge", hex(x), k, add, tag)
+        print("object edge", hex(x), k, add, tag, flush=True)
         assert k == (9 if tag == "visit_map" else 4) and add == -4 and tag in sym.name
         assert market in sym.name and kind in sym.name
         child, = [f for o in objects for f in o.funcs if f[0] == sym.name]
         n = t.fde[dest]-dest
-        print("child", hex(dest), child[0], len(child[1]), n)
+        print("child", hex(dest), child[0], len(child[1]), n, flush=True)
         if qualify:
             assert len(child[1]) == n
         if len(child[1]) == n:
             raw = t.read(dest, n)
             stats = v.compare(child[1], raw, v.state.rows_for(child))
             print("source/target SHA256, raw equal, unmasked differences", v.sha(child[1]),
-                  v.sha(raw), stats["raw_equal_bytes"], len(stats["non_relocation_difference_offsets"]))
+                  v.sha(raw), stats["raw_equal_bytes"], len(stats["non_relocation_difference_offsets"]), flush=True)
             assert stats["relocation_qualified"] == qualify
         return child
 
@@ -156,8 +156,8 @@ def main(first, second):
     assert __debug__ and len({Path(x).resolve() for x in (first, second)}) == 2
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0])
-    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     with Path("artifacts/node/115/hl-node").open("rb") as file:
         elf = v.ELFFile(file)
@@ -165,7 +165,7 @@ def main(first, second):
             r, = [r for r in elf.get_section_by_name(sec).iter_relocations() if r["r_offset"] == slot]
             assert r["r_info_type"] == kind and r["r_addend"] == 0
             assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name
-            print(hex(slot), name, kind)
+            print(hex(slot), name, kind, flush=True)
     objects = m.load(first, second)
     anchors(t)
     records, bodies, bindings = [], b"", {}
@@ -176,7 +176,7 @@ def main(first, second):
         fn, = [f for f in obj.funcs if all(mark in f[0] for mark in
                ("4Rows", "4User", "TwapId", "StrRead", "visit_map", market, kind))]
         name, code, fields, section, _ = fn
-        print("section", section, hex(a), name)
+        print("section", section, hex(a), name, flush=True)
         assert section not in sections
         sections.add(section)
         nested(t, objects, a, fn)
@@ -186,7 +186,7 @@ def main(first, second):
         cfi, lsda = v.unwind(obj, fn, t, frames[a])
         counts, errors, _ = v.state.operand_check(t, obj, fn, a)
         assert not errors, errors
-        print(counts)
+        print(counts, flush=True)
         target = t.read(a, n)
         rels, refs = [], []
         for (x, k, s, add), dest in zip(fields, edges, strict=True):
@@ -216,8 +216,8 @@ def main(first, second):
             if resolved in (0x635de30, 0x1681da0, 0x1680cab):
                 assert {0x635de30: "_rjem_sdallocx", 0x1681da0: "panic_const_add_overflow",
                         0x1680cab: "panic_in_cleanup"}[resolved] in label
-            print("child unit, source size, target size, qualified", helpers)
-            print(hex(x), k, add, hex(dest), hex(resolved), label)
+            print("child unit, source size, target size, qualified", helpers, flush=True)
+            print(hex(x), k, add, hex(dest), hex(resolved), label, flush=True)
             refs.append(dict(symbol=label, destination=dest, resolved=resolved, helpers=helpers))
             rels.append(dict(offset=x, width=4, kind=k, addend=add))
         spans = list(zip([0]+[x+4 for x, *_ in fields], [x for x, *_ in fields]+[n]))
@@ -236,7 +236,7 @@ def main(first, second):
                  for (x, *_), d in zip(fields, edges, strict=True))]
         assert exact == [a], (same_layout, exact)
         assert set(same_layout) == {*PLAN, 0x278fb60}
-        print("layout peers", [hex(b) for b in same_layout], "unique binding", hex(a))
+        print("layout peers", [hex(b) for b in same_layout], "unique binding", hex(a), flush=True)
         for peer in same_layout:
             if peer == a:
                 continue
@@ -249,14 +249,14 @@ def main(first, second):
                 wrong = bytearray(target)
                 struct.pack_into("<i", wrong, x, alternate-a-x-4)
                 assert v.compare(code, wrong, rels)["relocation_qualified"] and not matches(wrong)
-                print("rejected sibling", hex(a+x), hex(alternate))
+                print("rejected sibling", hex(a+x), hex(alternate), flush=True)
         for i in range(8*n):
             bad = bytearray(target)
             bad[i//8] ^= 1 << (i%8)
             assert not matches(bad)
         stats = v.compare(code, target, rels)
         assert stats["relocation_qualified"]
-        print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats)
+        print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats, flush=True)
         if a == CONTROL:
             assert code == bodies[:n]
             continue
@@ -273,7 +273,7 @@ def main(first, second):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == "__main__":
