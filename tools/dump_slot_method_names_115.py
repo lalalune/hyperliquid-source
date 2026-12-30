@@ -64,6 +64,16 @@ def _name(value):
     return value
 
 
+def _class_name(value):
+    # An unknown class name reached SLOTS[value]/NAMES[value]
+    # and crashed raw with KeyError instead of the ValueError
+    # every other malformed spelling in this model gets.
+    _name(value)
+    if value not in SLOTS:
+        raise ValueError("unknown class name: %r" % value)
+    return value
+
+
 # Vtable addresses (typeinfo-verified class names in records.json).
 VTABLES = {
     "EnvLogger": 0x64CDA68,
@@ -158,7 +168,7 @@ NAMES = {
 def vtable_slot(class_name, slot):
     """Function address at `slot` of `class_name`'s vtable."""
     _require_fields('SLOTS', '_name')
-    _name(class_name)
+    _class_name(class_name)
     if type(slot) is not int or slot not in SLOTS[class_name]:
         raise ValueError("slot must be an exact recorded index")
     return SLOTS[class_name][slot]
@@ -251,7 +261,7 @@ def get_printable_options(class_name):
     the secondary-adapter wrapper.
     """
     _require_fields('BASE_GET_PRINTABLE_OPTIONS', 'SLOTS', '_name')
-    _name(class_name)
+    _class_name(class_name)
     fn = SLOTS[class_name][4] if class_name in (
         "BlockBasedTableFactory", "CuckooTableFactory",
         "PlainTableFactory") else SLOTS[class_name][25]
@@ -269,7 +279,10 @@ def cache_name(class_name):
     __cxa_pure_virtual, so calling it aborts.
     """
     _require_fields('NAMES', '_name')
-    _name(class_name)
+    _class_name(class_name)
+    if class_name not in NAMES and class_name not in (
+            "Cache", "CacheWithSecondaryAdapter"):
+        raise ValueError("no Name() recorded for %r" % class_name)
     if class_name == "Cache":
         raise ValueError("base Cache::Name is __cxa_pure_virtual")
     if class_name == "CacheWithSecondaryAdapter":
@@ -306,7 +319,7 @@ def collector_to_string(factory_slot20):
 def collector_to_string_for_class(class_name):
     """ToString() dispatch for a concrete collector factory class."""
     _require_fields('SLOTS', '_name', 'collector_to_string')
-    _name(class_name)
+    _class_name(class_name)
     return collector_to_string(SLOTS[class_name][20])
 
 
