@@ -26,7 +26,7 @@ class Image:
  def read(self,a,n):
   o=self.offset(a,n);return self.b[o:o+n]
 def obligations(im,only=None):
- scope=json.loads((PACKET/'scope.json').read_text());require(scope['target_sha256']==SHA,'wrong scope target')
+ scope=json.loads((PACKET/'scope.json').read_text(encoding="utf-8"));require(scope['target_sha256']==SHA,'wrong scope target')
  if only is not None:require(sum(p['name']==only for p in scope['pins']+scope['data_pins'])==1,'unknown obligation')
  for p in scope['pins']+scope['data_pins']:
   if only is not None and p['name']!=only:continue
@@ -109,9 +109,9 @@ def collect(data,native=False):
   require(len(blocks)==len(RANGES),'readelf extents disagree');exports['frames.txt']='\n\n'.join(blocks)+'\n'
  return {'target_sha256':SHA,'coordinate_system':'original ELF VA','owners':owners,'scope':scope,'calls':calls,'branches':edges,'relocation_writers':list(bindings.values()),'bindings':{hex(k):hex(v) for k,v in BINDINGS.items()},'imports':imported,'waitid_dispatch':{'va':'0x947e7c','bytes':table.hex(),'targets':[hex(x) for x in destinations]},'limits':'Complete selected static process wait control flow and pidfd status projection. Kernel/import outcomes, callers outside the retained scope, panic/unwind side effects and native runtime equivalence remain boundaries.'},exports
 if __name__=='__main__':
- ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,required=True);a=ap.parse_args();require(not a.out.exists(),'output must be fresh');record,exports=collect(TARGET.read_bytes(),True);a.out.mkdir(parents=True);(a.out/'records.json').write_text(dump(record))
- for name,text in exports.items():(a.out/name).write_text(text)
+ ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,required=True);a=ap.parse_args();require(not a.out.exists(),'output must be fresh');record,exports=collect(TARGET.read_bytes(),True);a.out.mkdir(parents=True);(a.out/'records.json').write_text(dump(record), encoding="utf-8")
+ for name,text in exports.items():(a.out/name).write_text(text, encoding="utf-8")
  versions={'python':sys.version.split()[0],'capstone':capstone_version}
  for t in ['objdump','readelf','llvm-objdump']:
   lines=subprocess.check_output([t,'--version'],text=True).splitlines();versions[t]=next((l.strip() for l in lines if 'LLVM version' in l),lines[0])
- (a.out/'tools.json').write_text(dump(versions));print(dump({'fdes':len(record['owners']),'bytes':sum(o['length'] for o in record['owners']),'instructions':sum(o['instructions'] for o in record['owners']),'calls':len(record['calls']),'branches':len(record['branches'])}))
+ (a.out/'tools.json').write_text(dump(versions), encoding="utf-8");print(dump({'fdes':len(record['owners']),'bytes':sum(o['length'] for o in record['owners']),'instructions':sum(o['instructions'] for o in record['owners']),'calls':len(record['calls']),'branches':len(record['branches'])}))
