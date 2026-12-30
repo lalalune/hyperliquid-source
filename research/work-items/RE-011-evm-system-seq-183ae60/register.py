@@ -20,6 +20,6 @@ if __name__ == '__main__':
         obj = json.loads(shard.read_bytes())
         obj['windows'].extend(part)
         style = dict(indent=2) if shard.read_bytes().startswith(b'{\n') else dict(separators=(',', ':'))
-        shard.write_text(json.dumps(obj, **style) + '\n')
+        shard.write_text(json.dumps(obj, **style) + '\n', encoding="utf-8")
     doc['windows'] = [w for w in doc['windows'] if not w['id'].startswith(WINDOW_PREFIX)]
-    index.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False) + '\n')
+    index.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
