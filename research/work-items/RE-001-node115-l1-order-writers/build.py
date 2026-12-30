@@ -11,7 +11,7 @@ MAP = Path(__file__).with_name('map.rs')
 
 
 def probe():
-    s = (SOURCE/'l/src/lib.rs').read_text()
+    s = (SOURCE/'l/src/lib.rs').read_text(encoding="utf-8")
     pos = s.index('    let mut s = rmp_serde::Serializer::new')
     s = s[:pos] + """    let mut plain = rmp_serde::Serializer::new(Vec::new());
     let _ = std::hint::black_box(v.serialize(&mut plain));
@@ -25,14 +25,14 @@ def probe():
     let n: L1Map<Oid, TrailingStopOrder<M>> = std::hint::black_box(L1Map::Small(VecDeque::new()));
     write_all(&n, w);
 """)
-    return s + '\n' + MAP.read_text()
+    return s + '\n' + MAP.read_text(encoding="utf-8")
 
 
 def build(out, text):
     shutil.copytree(SOURCE, out)
     manifest = out/'Cargo.toml'
-    manifest.write_text(manifest.read_text().replace('path = "../', f'path = "{SOURCE}/../'))
-    (out/'l/src/lib.rs').write_text(text)
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace('path = "../', f'path = "{SOURCE}/../'), encoding="utf-8")
+    (out/'l/src/lib.rs').write_text(text, encoding="utf-8")
     env = dict(os.environ, CARGO_TARGET_DIR=str(out/'target'),
                RUSTFLAGS='-C save-temps -C symbol-mangling-version=v0')
     subprocess.run(['cargo', '+1.95.0', 'build', '--locked', '--offline', '--release', '-j4'],
