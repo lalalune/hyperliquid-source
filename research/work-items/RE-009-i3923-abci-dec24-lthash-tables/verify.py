@@ -66,6 +66,15 @@ ONCE_LOCATION = 0x63FE278
 IV = struct.pack("<8I", 0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A, 0x510E527F, 0x9B05688C, 0x1F83D9AB, 0x5BE0CD19)
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(ok, message):
     if not ok:
         raise ValueError(message)
@@ -346,7 +355,7 @@ def assemble(node, bodies):
 
 def stored():
     raw = (HERE / "bodies.bin").read_bytes()
-    doc = json.loads((HERE / "records.json").read_bytes())
+    doc = json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_213_2104)
     return {r["role"]: {"code": raw[r["source_offset"]:r["source_offset"] + r["source_length"]],
                         "relocations": r["object_relocations"], "lsda": bytes.fromhex(r["lsda"])}
             for r in doc["records"]}
