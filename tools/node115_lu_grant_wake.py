@@ -80,7 +80,13 @@ def parse_sections(data):
 
     by_name = {}
     for (name_off, stype, addr, offset, size) in sections:
-        by_name[get_str(name_off)] = (addr, offset, size, stype)
+        name = get_str(name_off)
+        # A second section with the same name silently replaced
+        # the first, so the census ran over whichever .text or
+        # .rela.dyn came last instead of refusing the ambiguity.
+        if name in by_name:
+            raise ValueError('duplicate section name %r' % name)
+        by_name[name] = (addr, offset, size, stype)
     rela = {}
     for (addr, offset, size, stype) in by_name.values():
         if stype == 4:  # SHT_RELA
@@ -88,6 +94,8 @@ def parse_sections(data):
                 (r_offset, r_info, r_addend) = struct.unpack_from("<QQq", data, offset + j)
                 r_type = r_info & 0xFFFFFFFF
                 if r_type == 8:  # R_X86_64_RELATIVE
+                    if r_offset in rela:
+                        raise ValueError('duplicate relocation at %#x' % r_offset)
                     rela[r_offset] = r_addend
     return by_name, rela
 
