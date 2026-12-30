@@ -144,15 +144,15 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(); ap.add_argument('--record',action='store_true'); ap.add_argument('--census',action='store_true')
     args=ap.parse_args(); result,raw=run(args.census)
     if args.record:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
-        (HERE/'selected-disassembly.txt').write_text(raw)
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+        (HERE/'selected-disassembly.txt').write_text(raw, encoding="utf-8")
     else:
-        saved=json.loads((HERE/'observations.json').read_text())
+        saved=json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
         # Tool versions are recorded; compatible versions may reproduce the evidence.
         saved.pop('tools'); result.pop('tools')
         if not args.census:
             saved.pop('rip_xrefs',None)
             saved.pop('direct_xrefs',None)
         require(result==saved,'recorded evidence changed')
-        require(raw==(HERE/'selected-disassembly.txt').read_text(),'raw disassembly changed')
+        require(raw==(HERE/'selected-disassembly.txt').read_text(encoding="utf-8"),'raw disassembly changed')
     print(json.dumps({'status':'pass','fdes':len(FDE),'anchors':len(ANCHORS),'rejected_controls':result['rejected_controls'],'census':args.census}))
