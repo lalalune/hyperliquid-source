@@ -2789,7 +2789,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     summary = generate(args.out)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
     return 0 if summary["undetected_unexplained"] == 0 else 1
 
 
