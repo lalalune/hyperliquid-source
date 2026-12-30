@@ -68,6 +68,12 @@ def _validated_sections(secs):
              'section record is not the exact section identity')
         for field in ('type', 'flags', 'address', 'offset', 'size'):
             _exact(row[field], 'section ' + field, 0, U64)
+        # Each field fits a qword on its own, but address+size can
+        # still run past the top of the address space: such a
+        # section answered a read at the last VA as if its span
+        # continued beyond 2**64, a mapping no ELF section names.
+        need(row['address'] + row['size'] <= 1 << 64,
+             'section span outside address space')
     return secs
 
 
