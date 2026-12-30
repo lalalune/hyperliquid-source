@@ -173,13 +173,13 @@ def main():
     out = root / 'work/reproduced'
     out.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, str(root / 'tools/artifacts.py'), 'verify'],
-                   check=True)
+                   check=True, stdin=subprocess.DEVNULL)
     for relative, name in [('artifacts/node/115/hl-node', 'hl-node-115'),
                            ('artifacts/visor/captured/hl-visor', 'hl-visor')]:
         path = out / f'{name}.inventory.json'
         result = subprocess.run(
             [sys.executable, '-I', str(root / 'tools/legacy/inv.py'),
-             str(root / relative), str(path)], capture_output=True, check=True)
+             str(root / relative), str(path)], capture_output=True, check=True, stdin=subprocess.DEVNULL)
         (out / f'{name}.stdout').write_bytes(result.stdout)
         (out / f'{name}.stderr').write_bytes(result.stderr)
         expected = root / f'research/imported/{name}.inventory.json'
