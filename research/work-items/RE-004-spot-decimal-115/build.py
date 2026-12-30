@@ -9,7 +9,7 @@ def run(cmd,log,**kwargs):
  return result.stdout
 
 def build(rustc,out):
- source=native.ROOT/'src/node115-spot-decimal';original=(source/'lib.rs').read_text()
+ source=native.ROOT/'src/node115-spot-decimal';original=(source/'lib.rs').read_text(encoding="utf-8")
  changes=[('first-index','first.get(i)','first.get(i.saturating_add(1))'),
  ('second-index','decimals.get(i)','decimals.get(i.saturating_add(1))'),
  ('decimal-ceiling','decimal > 8','decimal >= 8'),
@@ -26,13 +26,13 @@ def build(rustc,out):
  for name,anchor,replacement in changes:
   if original.count(anchor)!=1:raise ValueError('missing/ambiguous mutation anchor '+name)
   variants.append((name,original.replace(anchor,replacement)))
- inputs,expected=native.verify();record=json.loads((native.PACKET/'FREEZE.json').read_text())
+ inputs,expected=native.verify();record=json.loads((native.PACKET/'FREEZE.json').read_text(encoding="utf-8"))
  out.mkdir(parents=True,exist_ok=False);(out/'inputs.tsv').write_bytes(inputs);(out/'expected.tsv').write_bytes(expected)
  compiler=run([rustc,'-vV'],out/'compiler.txt').decode()
  if not compiler.startswith('rustc 1.94.1 '):raise ValueError('research compiler must be1.94.1')
  results=[]
  for name,text in variants:
-  text=text.replace('../../research/work-items/RE-004-spot-decimal-115/target-smoke.tsv',str(native.PACKET/'target-smoke.tsv'));text=text.replace('../../research/work-items/RE-004-spot-decimal-115/client_fixture.rs',str(native.PACKET/'client_fixture.rs'));candidate=out/(name+'.rs');candidate.write_text(text)
+  text=text.replace('../../research/work-items/RE-004-spot-decimal-115/target-smoke.tsv',str(native.PACKET/'target-smoke.tsv'));text=text.replace('../../research/work-items/RE-004-spot-decimal-115/client_fixture.rs',str(native.PACKET/'client_fixture.rs'));candidate=out/(name+'.rs');candidate.write_text(text, encoding="utf-8")
   for opt in (['0','3'] if name=='original' else ['3']):
    stem=name+'-o'+opt;flags=['--edition=2021','-D','warnings','-C','opt-level='+opt];rlib=out/('lib'+stem+'.rlib')
    run([rustc,*flags,'--crate-name','node115_spot_decimal','--crate-type','rlib',candidate,'-o',rlib],out/(stem+'-library.log'))
@@ -48,6 +48,6 @@ def build(rustc,out):
     if run([exe],out/'own-rlib-repeat.tsv',input=inputs)!=actual:raise ValueError('own rlib repeat differs')
    results.append(dict(variant=name,opt=opt,rows=record['rows'],mismatches=mismatches,smoke_exit=smoke.returncode,actual_sha256=hashlib.sha256(actual).hexdigest()))
  report=dict(target_sha256=native.SHA,pre_rust_output_freeze_commit='045c9a21c7362a2100ce0e942d94514fbaacd3e7',source_sha256=hashlib.sha256((source/'lib.rs').read_bytes()).hexdigest(),driver_sha256=hashlib.sha256((source/'input_only_driver.rs').read_bytes()).hexdigest(),input_sha256=record['input_sha256'],expected_sha256=record['expected_sha256'],compiler=compiler,runs=results,captured_process_executed=False,ABI_or_whole_caller_equivalence=False)
- (out/'results.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+ (out/'results.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8");print(json.dumps(report))
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--rustc',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();build(a.rustc.resolve(),a.output.resolve())
