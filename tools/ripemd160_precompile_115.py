@@ -2171,14 +2171,14 @@ def control_inputs(image):
 def model_mutant_detected(kind, param, ctl):
     compress_in, compress_out, wrapper_in, wrapper_out = ctl
     if kind == "model-table":
-        for (s, b), want in zip(compress_in, compress_out):
+        for (s, b), want in zip(compress_in, compress_out, strict=True):
             if compress_model(s, words_of(b), param) != want:
                 return True
-        for data, (got, events) in zip(wrapper_in, wrapper_out):
+        for data, (got, events) in zip(wrapper_in, wrapper_out, strict=True):
             if wrapper_model(data, param)[0] != got:
                 return True
         return False
-    for data, (got, events) in zip(wrapper_in, wrapper_out):
+    for data, (got, events) in zip(wrapper_in, wrapper_out, strict=True):
         try:
             res, ev = wrapper_model(data, None, param)
         except ValueError:
@@ -2268,7 +2268,7 @@ def machine_mutant_detected(image, kind, param, ctl):
             return False
         rig = Rig(image, patches, stub_compress=True)
         rig.m.step_limit = MUTANT_STEP_LIMIT
-        for data, (got, events) in zip(wrapper_in, wrapper_out):
+        for data, (got, events) in zip(wrapper_in, wrapper_out, strict=True):
             res, ev, _ = rig.run_wrapper(data)
             if res != got or ev != events:
                 return True
@@ -2631,7 +2631,7 @@ def sha_mutant_detected(param, ctl):
     compress_in, compress_out = ctl
     if sha_wrapper_model(b"abc", param)[0] != hashlib.sha256(b"abc").digest():
         return True
-    return any(sha_compress_model(s, b, param) != want for (s, b), want in zip(compress_in, compress_out))
+    return any(sha_compress_model(s, b, param) != want for (s, b), want in zip(compress_in, compress_out, strict=True))
 
 
 def sha_pad_mutants():
