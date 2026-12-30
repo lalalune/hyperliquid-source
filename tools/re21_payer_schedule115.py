@@ -1412,11 +1412,11 @@ def main(argv=None):
     try:
         summary = generate(args.out)
     except ToolError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(f"error: {exc}", file=sys.stderr, flush=True)
         return 1
     bad = summary["schedule_mismatches"] + summary["compose_mismatches"] + summary["payer_mismatches"]
     bad += summary["negative_controls"] - summary["negative_controls_killed"]
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
     return 1 if bad else 0
 
 
