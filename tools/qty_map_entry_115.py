@@ -1729,6 +1729,30 @@ class Machine:
 import argparse  # noqa: E402
 import bisect as _bisect  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 MIN = 1 << 63                      # capacity niche that marks the B-tree variant of the hybrid map
 SLOT_MEMCMP = 0x64DFB50            # imported compare, read through the GOT
 SLOT_DEALLOC = 0x64DF4A0
@@ -2244,7 +2268,7 @@ def sha_lines(lines):
 
 def generate(out, search_cases=2500, entry_cases=4000, battery=220, debit_cases=3000):
     out = pathlib.Path(out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     image = load_image()
     files = {}
     controls = []
