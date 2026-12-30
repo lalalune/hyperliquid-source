@@ -761,7 +761,7 @@ def compare_recorded(recorded, derived, path=''):
             problems.append('%s: recorded %d entries, derived %d'
                             % (path, len(recorded), len(derived)))
         else:
-            for index, (left, right) in enumerate(zip(recorded, derived)):
+            for index, (left, right) in enumerate(zip(recorded, derived, strict=True)):
                 problems.extend(compare_recorded(left, right,
                                                  '%s[%d]' % (path, index)))
     elif recorded != derived:
