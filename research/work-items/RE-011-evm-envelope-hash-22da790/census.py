@@ -33,10 +33,10 @@ def build(work):
     h, out = work/"model", work/"out"
     (h/"src").mkdir(parents=True)
     shutil.copyfile(src/"Cargo.lock", h/"Cargo.lock")
-    (h/"Cargo.toml").write_text((src/"Cargo.toml").read_text().replace("../../../src/", str(ROOT/"src")+"/"))
+    (h/"Cargo.toml").write_text((src/"Cargo.toml").read_text(encoding="utf-8").replace("../../../src/", str(ROOT/"src")+"/"), encoding="utf-8")
     (h/"jem").mkdir()
-    (h/"jem/Cargo.toml").write_text((src/"jem/Cargo.toml").read_text().replace("../../RE-002-", str(ITEMS)+"/RE-002-"))
-    (h/"src/lib.rs").write_text("//! Probe binary only.\n")
+    (h/"jem/Cargo.toml").write_text((src/"jem/Cargo.toml").read_text(encoding="utf-8").replace("../../RE-002-", str(ITEMS)+"/RE-002-"), encoding="utf-8")
+    (h/"src/lib.rs").write_text("//! Probe binary only.\n", encoding="utf-8")
     shutil.copyfile(HERE/"roots.rs", h/"src/main.rs")
     sp.run(["cargo","+1.95.0","rustc","--release","--offline","--locked","--bin","alloy_codecs",
             "--manifest-path",h/"Cargo.toml","--target-dir",out,"-j5","--","-Csave-temps",
@@ -154,8 +154,8 @@ def register():
         doc["windows"].remove(w)
         data["windows"].append(w)
     style = dict(indent=2) if pretty else dict(separators=(",", ":"))
-    shard.write_text(json.dumps(data, **style)+"\n")
-    index.write_text(json.dumps(doc, separators=(",", ":"))+"\n")
+    shard.write_text(json.dumps(data, **style)+"\n", encoding="utf-8")
+    index.write_text(json.dumps(doc, separators=(",", ":"))+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
