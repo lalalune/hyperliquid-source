@@ -38,7 +38,7 @@ MAIN_START, MAIN_END = 0x57CF5D0, 0x57CF85A
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -79,7 +79,7 @@ for line in (HERE / "main.txt").read_text().splitlines():
     checked += 1
 if checked < 150:
     fail(f"too few instructions checked in main.txt: {checked}")
-print(f"instruction bytes checked in main.txt: {checked}")
+print(f"instruction bytes checked in main.txt: {checked}", flush=True)
 
 # 5. FDE ranges.
 frames = subprocess.run(
@@ -224,4 +224,4 @@ mod.write_str(buf, payload, mod.pinned_growth(buf))
 assert buf.bytes() == b"\xda\x02\x00" + payload
 assert [r for r in buf.grow_requests if r[1] == len(payload)]
 
-print("ALL CHECKS PASSED")
+print("ALL CHECKS PASSED", flush=True)
