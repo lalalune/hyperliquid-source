@@ -110,7 +110,7 @@ def main(argv=None):
     if args.write:
         write_tsv(HERE / "inventory.tsv", HEADER, rows)
         write_tsv(HERE / "dropped.tsv", DROP_HEADER, dropped)
-        (HERE / "summary.json").write_text(json.dumps(s, indent=1, sort_keys=True) + "\n")
+        (HERE / "summary.json").write_text(json.dumps(s, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(s, indent=1, sort_keys=True))
     if not args.write:
         same = read_tsv(HERE / "inventory.tsv") == rows and read_tsv(HERE / "dropped.tsv") == dropped
