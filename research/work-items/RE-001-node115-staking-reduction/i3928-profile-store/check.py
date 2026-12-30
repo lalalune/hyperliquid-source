@@ -10,7 +10,7 @@ old=here.parent/'i3928-profile-membership'
 with contextlib.redirect_stdout(io.StringIO()) as capture:
     prior=runpy.run_path(str(old/'check.py'))
 lines=capture.getvalue().splitlines()
-assert lines[5:]==(old/'offline.log').read_text().splitlines()[5:]
+assert lines[5:]==(old/'offline.log').read_text(encoding="utf-8").splitlines()[5:]
 print(*lines[:5],lines[-1],sep='\n')
 from check import Vote, x, image, base, dump, sha256, source, tree
 Member=prior['Member']
@@ -94,11 +94,11 @@ def probe(cases,gate):
             check_output(['rustc','--edition='+edition,'-O','--crate-name='+name,
                           '--crate-type=rlib',path,'-o',lib])
             args+=['--extern',name+'='+lib]
-        driver=(old/'probe.rs').read_text()
+        driver=(old/'probe.rs').read_text(encoding="utf-8")
         target='Member => Some((&mut pending, &mut pair)),'
         assert driver.count(target)==1
         src=Path(tmp)/'probe.rs'
-        src.write_text(driver.replace(target,gate))
+        src.write_text(driver.replace(target,gate), encoding="utf-8")
         exe=tmp+'/probe'
         check_output(['rustc','--edition=2024','-O',src,*args,'-o',exe])
         return check_output([exe],input=b''.join(cases)).decode().splitlines()
