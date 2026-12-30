@@ -21,6 +21,25 @@ import pathlib
 import re
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -910,7 +929,7 @@ def text_calls(image):
         at = hit.start()
         if at + 5 > size:
             continue
-        target = (address + at + 5 + struct.unpack_from("<i", blob, at + 1)[0]) & 0xFFFFFFFFFFFFFFFF
+        target = (address + at + 5 + _unpack_from_strict("<i", blob, at + 1)[0]) & 0xFFFFFFFFFFFFFFFF
         if target in wanted:
             found.append((address + at, target, blob[at] == 0xE8))
     return found
