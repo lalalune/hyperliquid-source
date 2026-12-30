@@ -412,6 +412,8 @@ class Packet(unittest.TestCase):
             self.assertEqual(measure["negative_controls"], measure["negative_detected"])
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/risk-outcome-record-set-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.tsv', 'cases-sample.tsv', 'controls.tsv', 'coverage.tsv', 'iter-next.tsv', 'measure.json', 'next-cases-sample.tsv', 'records.tsv', 'summary.json', 'undetected-flips.tsv'])
         rows = [line.split("  ") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
         self.assertGreaterEqual(len(rows), 9)
         for digest, name in rows:
