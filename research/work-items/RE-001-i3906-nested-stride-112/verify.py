@@ -137,15 +137,15 @@ for element, expected in [("u64", [108, 130, 152]), ("[u32; 4]", [])]:
     check(mask == rel, mask)
     diff = compare(candidate, data(child), mask)["non_relocation_difference_offsets"]
     check(diff == expected, diff)
-    print(element, "same outer body, loop differences", diff, sha(candidate))
+    print(element, "same outer body, loop differences", diff, sha(candidate), flush=True)
 register(child, nested, "nested loop", [slot], dict(stride=112, narrow_offsets=[108, 130, 152]))
 for s in (0x2300d00, 0x242d220):
     register(s, "first", "outer release", [child, slot], dict(stride=112, nested_symbol=nested))
 for record in records:
-    print(hex(record["start"]), [hex(edge) for edge in record["edges"]])
+    print(hex(record["start"]), [hex(edge) for edge in record["edges"]], flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
