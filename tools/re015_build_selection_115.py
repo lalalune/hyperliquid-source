@@ -979,7 +979,7 @@ def main():
     result = collect(data)
     if args.compare_94 is not None:
         comparison = historical_compare(args.compare_94.read_bytes(), data)
-        print(json.dumps(comparison, sort_keys=True))
+        print(json.dumps(comparison, sort_keys=True), flush=True)
     emit(result, args.out)
     return 0
 
@@ -988,8 +988,8 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except OSError as error:
-        print('re015_build_selection_115: ' + (error.strerror or 'I/O error'), file=sys.stderr)
+        print('re015_build_selection_115: ' + (error.strerror or 'I/O error'), file=sys.stderr, flush=True)
         raise SystemExit(1)
     except (ValueError, struct.error) as error:
-        print('re015_build_selection_115: ' + str(error), file=sys.stderr)
+        print('re015_build_selection_115: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
