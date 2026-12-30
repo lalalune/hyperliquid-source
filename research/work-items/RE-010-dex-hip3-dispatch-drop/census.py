@@ -51,15 +51,15 @@ def build(tmp):
     shutil.copytree(HARNESS,probe)
     for path in ('Cargo.lock','Cargo.toml','l/Cargo.toml'):
         f = probe/path
-        f.write_text(f.read_text().replace('node-runtime/vendor/serde_json','global-constants/vendor/serde_json')
-                     .replace('1.0.154','1.0.152'))
+        f.write_text(f.read_text(encoding="utf-8").replace('node-runtime/vendor/serde_json','global-constants/vendor/serde_json')
+                     .replace('1.0.154','1.0.152'), encoding="utf-8")
     dex = probe/'l/src/dex.rs'
-    src = dex.read_text()
+    src = dex.read_text(encoding="utf-8")
     keep = '    std::hint::black_box(core::ptr::drop_in_place::<serde_json::Error> as unsafe fn(*mut serde_json::Error));'
     if src.count('    run_json(b);')!=1:
         raise ValueError('consumer')
     src = src.replace("contexts::<Hip3StarState>(b);","").replace("jsons::<Hip3StarState>(b);","")
-    dex.write_text(src.replace('    run_json(b);','    run_json(b);\n'+keep))
+    dex.write_text(src.replace('    run_json(b);','    run_json(b);\n'+keep), encoding="utf-8")
     hb = ROOT/'src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2'
     flags = ['-C','save-temps','-C','symbol-mangling-version=v0','-C','llvm-args=-import-instr-limit=70',
              f'--remap-path-prefix={vendor}=/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json',
@@ -219,6 +219,6 @@ if __name__=='__main__':
         body,text = collect(dest)
     if sys.argv[1:]==['--write']:
         (HERE/'bodies.bin').write_bytes(body)
-        (HERE/'census.json').write_text(text)
-    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text():
+        (HERE/'census.json').write_text(text, encoding="utf-8")
+    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text(encoding="utf-8"):
         raise SystemExit('usage: census.py [--write], or stale packet')
