@@ -26,6 +26,8 @@ class ThinLtoWave3Census115Tests(unittest.TestCase):
         self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
 
     def test_packet_verifies_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-thinlto-wave3-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'licenses.json', 'w3_alloy25/Cargo.lock', 'w3_alloy25/Cargo.toml', 'w3_alloy25/src/main.rs', 'w3_matrix/Cargo.lock', 'w3_matrix/Cargo.toml', 'w3_matrix/src/main.rs', 'w3_revm41/Cargo.lock', 'w3_revm41/Cargo.toml', 'w3_revm41/src/main.rs', 'w3cs/Cargo.lock', 'w3cs/Cargo.toml', 'w3cs/src/main.rs'])
         self.mod.verify()
         lines = [l for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 10)
