@@ -9,12 +9,12 @@ here = Path(__file__).resolve().parent
 prior = here.parent/'signer-reserve-branches'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     g = runpy.run_path(str(prior/'check.py'))
-assert log.getvalue() == (prior/'offline.log').read_text()
+assert log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8")
 v, node, frames = (g[k] for k in ('v','node','frames'))
 print('RE-008 #3928 #115', v['old']['DIGEST'])
 with contextlib.redirect_stdout(io.StringIO()) as log:
     u = runpy.run_path(str(here.parent/'signer-unwind/check.py'))
-assert log.getvalue() == (here.parent/'signer-unwind/offline.log').read_text()
+assert log.getvalue() == (here.parent/'signer-unwind/offline.log').read_text(encoding="utf-8")
 word, record, target, compare, uleb = (u[k] for k in ('word','record','target','compare','uleb'))
 md = u['w']['md']
 
