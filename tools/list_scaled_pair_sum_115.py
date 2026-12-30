@@ -117,7 +117,14 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
         # to match 0x5f130ca (`call 5f09a50`) followed by 0x5f130cf
         # (`mov (%rbx),%rbx`).
         payload = _field(node, "payload", "list node")
-        _field(node, "next_node", "list node")
+        nxt = _field(node, "next_node", "list node")
+        if nxt is not header and nxt is not None \
+                and type(nxt) is not ListNode:
+            # Refuse before the callee: a malformed next
+            # pointer otherwise let this element reach the
+            # callee before the chain refused.
+            raise ValueError(
+                "list chain holds a node that is not an exact list node")
         if not callable(pair_total):
             raise ValueError("callee is not callable")
         result = pair_total(payload, arg1, arg2)
