@@ -132,6 +132,8 @@ class Regeneration(unittest.TestCase):
             names = sorted(p.name for p in Path(d).iterdir())
             for name in names:
                 self.assertEqual((Path(d) / name).read_bytes(), (PACKET / name).read_bytes(), name)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-action-msgpack-number-identifier-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'cases.tsv', 'constants.tsv', 'copies.tsv', 'coverage.tsv', 'insns.tsv', 'mutants.tsv', 'summary.json', 'tables.tsv'])
         manifest = {}
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             h, name = line.split('  ', 1)
