@@ -52,6 +52,8 @@ class UpperVaOwnersW2Test(unittest.TestCase):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             listed[name] = digest
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i11362-upper-va-owners-w2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'offline.log', 'resolve_upper.py', 'summary.json', 'upper-double-claims.tsv', 'upper-registered-unknowns.tsv', 'upper-unregistered-unknowns.tsv'])
         actual = {p.name for p in PACKET.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"}
         self.assertEqual(set(listed), actual)
         for name, digest in listed.items():
