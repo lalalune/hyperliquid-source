@@ -695,7 +695,7 @@ def generate():
     (OUT / 'frames.txt').write_text(''.join(frame_lines(data)))
     for role in sorted(EXPORTED):
         (OUT / f'{role}.objdump.txt').write_text(exports(data, role))
-    print(f'wrote packet payloads to {OUT}')
+    print(f'wrote packet payloads to {OUT}', flush=True)
 
 
 if __name__ == '__main__':
@@ -706,4 +706,4 @@ if __name__ == '__main__':
     if args.generate:
         generate()
     else:
-        print(json.dumps(analyze(), indent=1, sort_keys=True))
+        print(json.dumps(analyze(), indent=1, sort_keys=True), flush=True)
