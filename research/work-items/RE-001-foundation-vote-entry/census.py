@@ -61,7 +61,7 @@ def compile_probe(directory, units):
     args = ["rustc", "+1.95.0", "--crate-type=lib", "--edition=2024", "--target=x86_64-unknown-linux-gnu",
             "-Copt-level=3", "-Coverflow-checks=yes", f"-Ccodegen-units={units}", "-Crelocation-model=pie",
             "--emit=obj", str(PACKET / "vote.rs"), f"--remap-path-prefix={ENTRY}=base/src"]
-    print(" ".join(args), "--out-dir <fresh work directory>")
+    print(" ".join(args), "--out-dir <fresh work directory>", flush=True)
     subprocess.run(args + ["--out-dir", directory], check=True)
     objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(Path(directory).glob("*.o"))]
     obj, = [o for o in objects if o.get_section_by_name(".text.default_vote")]
@@ -79,7 +79,7 @@ def check_object(obj, image, fde):
         sym = symtab.get_symbol(r["r_info_sym"])
         name = sym.name or section_for(obj, r).name
         assert token in name
-        print(f"+{off:#x} kind={kind} addend=-4 {name} -> {dest:#x}")
+        print(f"+{off:#x} kind={kind} addend=-4 {name} -> {dest:#x}", flush=True)
         fields.append(dict(offset=off, kind=kind, width=4, addend=-4))
     assert section_for(obj, rs[4]).data() == image[0x5ee15f:0x5ee173] == b"Out of bounds access"
     loc = section_for(obj, rs[5])
@@ -101,7 +101,7 @@ def check_object(obj, image, fde):
     target = fde["fde"]
     assert u32(frame, pos) == u32(image, target) == 52
     assert frame[pos+12:pos+56] == image[target+12:target+56]
-    print("CIE equal, FDE range and CFA program equal", frame[pos+12:pos+56].hex())
+    print("CIE equal, FDE range and CFA program equal", frame[pos+12:pos+56].hex(), flush=True)
     return fields
 
 
@@ -114,11 +114,11 @@ def main():
     assert __debug__ and Path.cwd() == ROOT
     image = NODE.read_bytes()
     assert digest(image) == SHA
-    print("RE-001 #3906 Linux x86-64 node #115", SHA)
-    print(sys.version.split()[0], "pyelftools", elftools.__version__)
-    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 Linux x86-64 node #115", SHA, flush=True)
+    print(sys.version.split()[0], "pyelftools", elftools.__version__, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     for p in (PACKET / "vote.rs", BASE, ENTRY / "l1_map/entry.rs"):
-        print(p, digest(p.read_bytes()))
+        print(p, digest(p.read_bytes()), flush=True)
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name(".text")
     assert text["sh_addr"] <= START < END <= text["sh_addr"] + text["sh_size"]
@@ -126,26 +126,26 @@ def main():
     frames = {f["start"]: f for f in eh_frame_records(image)[1]}
     fde = frames[START]
     assert fde["end"] == END and fde["lsda"] is None
-    print("target FDE", fde)
+    print("target FDE", fde, flush=True)
     target = image[START-4096:END-4096]
     for call, destination in [(0x28b146a, 0x2dbb700), (0x28b1477, START)]:
         assert image[call-4096] == 0xe8 and displacement(image, call-4095, 4096) == destination
-        print(f"call {call:#x} -> {destination:#x}")
+        print(f"call {call:#x} -> {destination:#x}", flush=True)
     dynamic = {r["r_offset"]: r for r in elf.get_section_by_name(".rela.dyn").iter_relocations()}
     for slot, dest in [(0x64df770, 0x1680bd0), (0x642faf0, 0x4402cd)]:
         assert dynamic[slot]["r_info_type"] == 8 and dynamic[slot]["r_addend"] == dest
-        print(f"RELATIVE {slot:#x} -> {dest:#x}")
+        print(f"RELATIVE {slot:#x} -> {dest:#x}", flush=True)
     assert image[0x4402cd:0x4402cd+24] == b"base/src/l1_map/entry.rs"
     memcpy = dynamic[0x64df508]
     assert memcpy["r_info_type"] == 6
     assert elf.get_section_by_name(".dynsym").get_symbol(memcpy["r_info_sym"]).name == "memcpy"
     for callee in [0x1680bd0, 0x24ba4d0, 0x26d93a0]:
         end = frames[callee]["end"]
-        print(f"callee {callee:#x}..{end:#x}", digest(image[callee-4096:end-4096]))
+        print(f"callee {callee:#x}..{end:#x}", digest(image[callee-4096:end-4096]), flush=True)
     for i, units in enumerate([1, 4, 4]):
         with tempfile.TemporaryDirectory(dir="work") as tmp:
             obj, raw = compile_probe(tmp, units)
-            print("source", len(raw), digest(raw))
+            print("source", len(raw), digest(raw), flush=True)
             if not i:
                 assert len(raw) != len(target)
                 continue
@@ -164,8 +164,8 @@ def main():
         bad[i] ^= 1
         assert not accepts(bad)
     stats = compare(raw, target, fields)
-    print(stats)
-    print("Rejected truncation, extension and one low-bit flip at each byte including all operands")
+    print(stats, flush=True)
+    print("Rejected truncation, extension and one low-bit flip at each byte including all operands", flush=True)
     record = dict(start=START, end=END, source_offset=0, source_body_sha256=digest(raw), target_body_sha256=digest(target),
                   relocations=fields, destinations=[hex(d) for _, _, _, d in EDGES], comparison=stats)
     out = json.dumps(dict(target_sha256=SHA, records=[record]), indent=2) + "\n"
@@ -173,7 +173,7 @@ def main():
         Path(BODIES).write_bytes(raw)
         Path(CENSUS).write_text(out)
     assert Path(BODIES).read_bytes() == raw and Path(CENSUS).read_text() == out
-    print("target", digest(target), "verified", CENSUS, digest(out.encode()))
+    print("target", digest(target), "verified", CENSUS, digest(out.encode()), flush=True)
 
 
 if __name__ == "__main__":
