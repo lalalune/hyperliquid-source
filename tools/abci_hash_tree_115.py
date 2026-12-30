@@ -304,7 +304,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     t = result['tree']
-    print(f"self_calls={len(t['self_calls'])} outside={len(t['callers_outside'])} root_calls={len(result['root']['slot_calls'])}")
+    print(f"self_calls={len(t['self_calls'])} outside={len(t['callers_outside'])} root_calls={len(result['root']['slot_calls'])}", flush=True)
     return 0
 
 
