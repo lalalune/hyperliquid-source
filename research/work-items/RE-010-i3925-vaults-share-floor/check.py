@@ -174,7 +174,7 @@ def main():
     for name in ("baseline", "strict", "inclusive"):
         require((first/name).read_bytes() == (second/name).read_bytes(), "build drift")
     old = inspect(node, (first/"baseline").read_bytes())
-    require(unplaced(json.loads(json.dumps(old))) == unplaced(json.loads((BASE/"caller.json").read_text())), "baseline")
+    require(unplaced(json.loads(json.dumps(old))) == unplaced(json.loads((BASE/"caller.json").read_text(encoding="utf-8"))), "baseline")
     result = compare(node, old, (first/"strict").read_bytes(), (first/"inclusive").read_bytes())
     print(json.dumps(result, indent=1))
 
