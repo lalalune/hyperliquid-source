@@ -180,7 +180,7 @@ def replay(deps, visitor_deps):
     path = TABLES/'placements.tsv'
     require(digest(path.read_bytes()) == 'f6f8019b8481004633e8e0c3649f71e4a59ef34fad56f6c215261e60a998fac0',
             'dispatch table locations')
-    rows = {int(r['start'], 16):r for r in csv.DictReader(path.read_text().splitlines(), delimiter='\t')}
+    rows = {int(r['start'], 16):r for r in csv.DictReader(path.read_text(encoding="utf-8").splitlines(), delimiter='\t')}
     jump_data = (TABLES/'linked-tables.bin').read_bytes()
     census = json.loads((INPUT/'census.json').read_bytes())
     require(census['target_sha256'] == TARGET and census['window_count'] == 1117, 'input cohort')
