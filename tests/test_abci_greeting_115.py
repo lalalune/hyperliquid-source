@@ -186,6 +186,22 @@ class GreetingEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.callsite_witness([row], 0x100, 0)
 
+    def test_callsite_entry_must_be_exact_record(self):
+        class Key(str):
+            pass
+
+        full = dict(lsda=0x2000, file_offset=16, start=0x100, end=0x105,
+                    landing=None, action=0, raw=b'\x00\x05\x00\x00')
+        self.assertEqual(m.callsite_witness([full], 0x100, 5), full)
+        for entry in (dict(start=0x100, end=0x105, bogus='x'),
+                      {Key('start'): 0x100, Key('end'): 0x105},
+                      dict(start=0x100, end=0x105, raw='not-bytes'),
+                      dict(start=0x100, end=0x105, raw=b''),
+                      dict(start=0x100, end=0x105, file_offset=-1),
+                      dict(start=0x100, end=0x105, file_offset=True)):
+            with self.subTest(entry=entry), self.assertRaises(ValueError):
+                m.callsite_witness([entry], 0x100, 5)
+
     def test_copy_boundaries(self):
         self.assertEqual(m.map_copy(12, 10, 100, 10), 102)
         for pos in (9, 13, 20):
