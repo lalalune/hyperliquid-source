@@ -1109,10 +1109,10 @@ def main():
                           'registration_count':
                           records['registration_census']['count'],
                           'getter_census_sites':
-                          len(records['direct_call_census']['field_getter'])}))
+                          len(records['direct_call_census']['field_getter'])}), flush=True)
     else:
         generate(args.binary, Path(args.output))
-        print(f'wrote {args.output}')
+        print(f'wrote {args.output}', flush=True)
 
 
 if __name__ == '__main__':
