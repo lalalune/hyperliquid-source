@@ -1710,7 +1710,7 @@ class Harness:
             raise Halt("memcmp size")
         left, right = m.memory.bytes_at(regs[RDI], count), m.memory.bytes_at(regs[RSI], count)
         regs[RAX] = 0
-        for one, two in zip(left, right):
+        for one, two in zip(left, right, strict=True):
             if one != two:
                 regs[RAX] = (one - two) & MASK[4]
                 break
@@ -2432,7 +2432,7 @@ def spec_controls(image, cases):
             raise EvidenceError("probe case crashed: %s" % error)
     out = []
     for name, spec in wrong_specs():
-        out.append(("wrong rule: " + name, any(spec(case) != answer for case, answer in zip(probe, found))))
+        out.append(("wrong rule: " + name, any(spec(case) != answer for case, answer in zip(probe, found, strict=True))))
     return out
 
 
