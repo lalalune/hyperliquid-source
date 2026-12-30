@@ -84,7 +84,7 @@ def helper(target, fn, va):
                 r['tls_offset'] = -0x460
     assert len(body) == len(code)
     stats = c.byte_progress.compare(body, code, rel)
-    print('helper', hex(va), len(code), stats['raw_equal_bytes'], stats['relocation_qualified'])
+    print('helper', hex(va), len(code), stats['raw_equal_bytes'], stats['relocation_qualified'], flush=True)
     assert stats['relocation_qualified']
     return dict(bytes=len(body), compiled_sha256=digest(body), target_sha256=digest(code))
 
@@ -114,8 +114,8 @@ def check_body(body, code, rel):
         struct.pack_into('<i', changed, off, dest-START-off-4)
         assert c.byte_progress.compare(body, changed, rel)['relocation_qualified']
         assert not valid(changed)
-        print('rejected redirection', hex(START+off), hex(dest))
-    print('rejected all single-byte low-bit flips, shift, truncation, extension')
+        print('rejected redirection', hex(START+off), hex(dest), flush=True)
+    print('rejected all single-byte low-bit flips, shift, truncation, extension', flush=True)
     return stats
 
 
@@ -170,7 +170,7 @@ def compare(t, target, frame, directory):
                     assert HELPERS[va] in label
                     if hex(va) not in helpers:
                         helpers[hex(va)] = helper(target, funcs[key][1], va)
-        print(hex(START+i), k, add, hex(va), label)
+        print(hex(START+i), k, add, hex(va), label, flush=True)
         labels.append(label)
     assert set(helpers) == set(map(hex, HELPERS))
     assert len(rel) == 58
@@ -178,8 +178,8 @@ def compare(t, target, frame, directory):
     assert b'\x48\x83\xec\x78' in code[:16]
     table = unwind(t, frame, obj, fn)
     assert len(table) == 2*152
-    print('LSDA', table)
-    print(name, stats, 'FDE', hex(frame['fde']), 'LSDA', hex(frame['lsda']), len(table)//2)
+    print('LSDA', table, flush=True)
+    print(name, stats, 'FDE', hex(frame['fde']), 'LSDA', hex(frame['lsda']), len(table)//2, flush=True)
     row = dict(start=START, end=frame['end'], offset=0, component='foundation',
                dependency='vendored-crates', symbol='Shell task '+name,
                body_sha256=digest(body), target_body_sha256=digest(code), relocations=rel,
@@ -200,7 +200,7 @@ def main():
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = c.Target(), rebuild.Target()
     assert digest(t.raw) == c.SHA
-    print(c.SHA, capstone.__version__)
+    print(c.SHA, capstone.__version__, flush=True)
     cies, frames = eh_frame_records(t.raw)
     frame, = [f for f in frames if f['start'] == START]
     assert cies[frame['cie']]['personality_slot'] == 0x64efa28
@@ -211,14 +211,14 @@ def main():
     assert t.read(0x5c9f140, 14) == bytes.fromhex('6448833c25a0fbffff000f94c0c3')
     _, control, _, _ = extract(args.control)
     assert len(control[1]) == 1328 and b'\x48\x83\xec\x68' in control[1][:16]
-    print('implicit drop rejected', len(control[1]), digest(control[1]))
+    print('implicit drop rejected', len(control[1]), digest(control[1]), flush=True)
     first, second = [compare(t, target, frame, d) for d in args.dirs]
     assert first == second
     for file, content in zip(('bodies.bin', 'census.json'), first):
         if args.write:
             (HERE/file).write_bytes(content)
         assert (HERE/file).read_bytes() == content
-        print(file, digest(content))
+        print(file, digest(content), flush=True)
     c.HERE = HERE
     c.verify()
 
