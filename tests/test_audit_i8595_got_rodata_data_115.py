@@ -21,6 +21,8 @@ audit = _load_audit()
 
 class TestAuditI8595GotRodataData115(unittest.TestCase):
     def test_packet_manifest_matches_committed_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-release-got-rodata-data-audit/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'got_rodata_audit.py', 'offline.log', 'records.json'])
         manifest = PACKET_DIR / 'MANIFEST.sha256'
         self.assertTrue(manifest.is_file())
         rows = [
