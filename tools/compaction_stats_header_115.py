@@ -78,7 +78,17 @@ def _c_string(text):
     """
     if type(text) is not str:
         raise TypeError("C string must be an exact string: %r" % (text,))
-    return text.split("\x00", 1)[0]
+    part = text.split("\x00", 1)[0]
+    # The formatted text is encoded for the caller's buffer: a
+    # lone surrogate has no UTF-8 spelling and crashed raw with
+    # UnicodeEncodeError inside snprintf instead of refusing
+    # like the other malformed C strings. Only the part before
+    # the NUL is read, so only that part is checked.
+    try:
+        part.encode("utf-8")
+    except UnicodeEncodeError:
+        raise TypeError("C string must be UTF-8 encodable")
+    return part
 
 
 def _second_map(second):
