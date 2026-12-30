@@ -924,12 +924,12 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     for name, payload in sorted(files.items()):
         (args.out / name).write_bytes(payload)
-    print('Generated %d deterministic evidence files.' % len(files))
+    print('Generated %d deterministic evidence files.' % len(files), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error, UnicodeError) as exc:
-        print('schedule-cancel evidence error: %s' % exc, file=sys.stderr)
+        print('schedule-cancel evidence error: %s' % exc, file=sys.stderr, flush=True)
         raise SystemExit(1)
