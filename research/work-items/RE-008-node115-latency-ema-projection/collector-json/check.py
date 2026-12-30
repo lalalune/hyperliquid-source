@@ -9,7 +9,7 @@ packet = Path(__file__).parent
 line = packet.parent/'collector-line'
 with contextlib.redirect_stdout(io.StringIO()) as previous:
     ctx = runpy.run_path(str(line/'check.py'))
-assert previous.getvalue() == (line/'offline.log').read_text()
+assert previous.getvalue() == (line/'offline.log').read_text(encoding="utf-8")
 ops, data, literal, digits, run, node, md, sha = (
     ctx[k] for k in ('ops','data','literal','table','run','node','md','sha'))
 print('RE-001 #3906 Linux x86-64 node #115', sha(data))
