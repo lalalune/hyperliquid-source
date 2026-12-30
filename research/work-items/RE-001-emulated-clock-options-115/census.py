@@ -332,7 +332,7 @@ def main() -> None:
     for s, e in PINNED_FDES:
         frames_out.append(f"{names[s]}\t{s:#x}\t{e:#x}")
     (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n")
-    print("wrote callers.tsv, literals.tsv, maps.tsv, frames.txt")
+    print("wrote callers.tsv, literals.tsv, maps.tsv, frames.txt", flush=True)
 
 
 if __name__ == "__main__":
