@@ -52,7 +52,7 @@ def check(k):
     native = nat.bodies[a]
     _, forward = m['verify_body'](nat, a, native, body, refs)
     m['verify_constants'](nat, a, forward, constants)
-    obj = json.loads((Path('work/polls3911')/(k+'.json')).read_text())
+    obj = json.loads((Path('work/polls3911')/(k+'.json')).read_text(encoding="utf-8"))
     frame = nat.frames[a]
     f, l = frame['fde'], frame['lsda']
     x = bytes.fromhex(obj['fde_hex'])
