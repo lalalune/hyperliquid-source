@@ -58,6 +58,14 @@ def _exact_entries(entries):
     # the plain table.
     if type(entries) not in (list, tuple, dict):
         raise ValueError("entries is not an exact list/tuple/dict")
+    # Snapshot the table once: the fallback callables run between
+    # index reads, and a fallback mutating the caller's list/dict
+    # rewrote entries the scan had not reached yet, so the result
+    # attested a table nobody handed in. Tuples are already fixed.
+    if type(entries) is list:
+        return list(entries)
+    if type(entries) is dict:
+        return dict(entries)
     return entries
 
 
