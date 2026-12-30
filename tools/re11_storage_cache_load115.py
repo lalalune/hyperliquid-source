@@ -181,6 +181,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -304,6 +307,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f3804, 0x0f3805, 0x0f3806, 0x0f3807):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -921,6 +926,36 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f3804, 0x0f3805, 0x0f3806, 0x0f3807):  # pmaddubsw (unsigned x signed bytes, saturated) and phsub horizontal subtracts
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            sx = lambda v, bits: v - (1 << bits) if v >> (bits - 1) else v
+            if op == 0x0f3804:
+                out = []
+                for i in range(8):
+                    v = ((a >> (16 * i)) & 0xFF) * sx((b >> (16 * i)) & 0xFF, 8) + \
+                        ((a >> (16 * i + 8)) & 0xFF) * sx((b >> (16 * i + 8)) & 0xFF, 8)
+                    out.append(max(-0x8000, min(0x7FFF, v)))
+                self.xmm[f["reg"]] = sum((v & 0xFFFF) << (16 * i) for i, v in enumerate(out))
+            else:
+                width = 32 if op == 0x0f3806 else 16
+                mask = (1 << width) - 1
+                av = [sx((a >> (width * i)) & mask, width) for i in range(128 // width)]
+                bv = [sx((b >> (width * i)) & mask, width) for i in range(128 // width)]
+                out = [av[2 * i] - av[2 * i + 1] for i in range(len(av) // 2)] + \
+                      [bv[2 * i] - bv[2 * i + 1] for i in range(len(bv) // 2)]
+                if op == 0x0f3807:
+                    out = [max(-0x8000, min(0x7FFF, v)) for v in out]
+                self.xmm[f["reg"]] = sum((v & mask) << (width * i) for i, v in enumerate(out))
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
