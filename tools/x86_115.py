@@ -464,6 +464,14 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x00 and repne and not (opsize or rep):
+            # LKGS r/m16 (F2 0F 00 /6, FRED): load GS from a selector
+            # but place the descriptor base in IA32_KERNEL_GS_BASE.
+            # The plain 0F 00 /6 form is reserved, not LKGS.
+            reg, rm = modrm()
+            if reg & 7 != 6:
+                raise EvidenceError("unsupported lkgs group at %#x" % va)
+            return finish("lkgs", rm, w=2)
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
@@ -1260,6 +1268,10 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op == "lkgs":
+            # Privileged (CPL 0) and segment/MSR state is not modeled,
+            # so refuse instead of inventing a GS base.
+            raise Halt("unmodeled privileged lkgs at %#x" % row.va)
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
         elif op == "cbw":
