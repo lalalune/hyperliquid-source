@@ -14,4 +14,4 @@ for name, line in zip(NAMES, lines):
         raise SystemExit('manifest mismatch: ' + name)
 if {p.name for p in HERE.iterdir()} != set(NAMES) | {'MANIFEST.sha256'}:
     raise SystemExit('unexpected packet file')
-print('Packet manifest verified')
+print('Packet manifest verified', flush=True)
