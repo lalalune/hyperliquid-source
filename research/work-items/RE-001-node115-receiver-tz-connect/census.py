@@ -207,7 +207,7 @@ if __name__ == "__main__":
     t = Target()
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
     body, records = b"", []
-    print("node115", SHA)
+    print("node115", SHA, flush=True)
     for a in SITES:
         obj = read_object(args.first, a)
         require(obj == read_object(args.second, a), "build disagreement")
@@ -220,4 +220,4 @@ if __name__ == "__main__":
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
