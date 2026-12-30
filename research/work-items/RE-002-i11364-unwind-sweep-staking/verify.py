@@ -154,9 +154,9 @@ def run_build_sh_harnesses(ledger, keep=False):
             pdir = WORK / "tracker-result-drop-probe"
             shutil.rmtree(pdir, ignore_errors=True)
             pdir.mkdir(parents=True)
-            alloc = (ROOT / "research/work-items/RE-008-staking-pending-step-3d6b810/allocator.rs").read_text()
-            probe = (ROOT / rel / "probe.rs").read_text()
-            (pdir / "probe.rs").write_text(alloc + probe)
+            alloc = (ROOT / "research/work-items/RE-008-staking-pending-step-3d6b810/allocator.rs").read_text(encoding="utf-8")
+            probe = (ROOT / rel / "probe.rs").read_text(encoding="utf-8")
+            (pdir / "probe.rs").write_text(alloc + probe, encoding="utf-8")
             deps = stage / f"{TRIPLE}/release/deps"
             flags = list(BASE_FLAGS)
             flags[6] = "-Ccodegen-units=2"
@@ -187,13 +187,13 @@ def run_rustc_script_harnesses(ledger, keep=False):
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     began = time.time()
-    base_l1 = (ROOT / "src/node115-base/src/l1_map.rs").read_text()
+    base_l1 = (ROOT / "src/node115-base/src/l1_map.rs").read_text(encoding="utf-8")
     src = (
         "#[allow(dead_code)] mod l1_map {\n" + base_l1 + "\n}\nuse l1_map::L1Map;\n"
-        + (ROOT / rel / "allocator.rs").read_text()
-        + (ROOT / rel / "probe.rs").read_text()
+        + (ROOT / rel / "allocator.rs").read_text(encoding="utf-8")
+        + (ROOT / rel / "probe.rs").read_text(encoding="utf-8")
     )
-    (out / "probe.rs").write_text(src)
+    (out / "probe.rs").write_text(src, encoding="utf-8")
     flags = list(BASE_FLAGS)
     flags[8] = "-Cllvm-args=-import-instr-limit=100"
     r = subprocess.run([*flags, *THIN_FLAGS, "-Awarnings"], cwd=out, capture_output=True, text=True)
@@ -287,20 +287,20 @@ def run_rustc_script_harnesses(ledger, keep=False):
     out.mkdir(parents=True)
     began = time.time()
     tree_dir = items / "RE-008-node115-lifecycle-btreemap-from-vecdeque"
-    extra = (ROOT / rel / "links.rs").read_text()
+    extra = (ROOT / rel / "links.rs").read_text(encoding="utf-8")
     up_src = (
-        (tree_dir / "bridge.rs").read_text()
+        (tree_dir / "bridge.rs").read_text(encoding="utf-8")
         + extra.replace("#[unsafe(no_mangle)]", "#[inline(never)]")
         + "\npub enum Link { A(K), B(K), C }\n"
     )
     down_src = (
-        (tree_dir / "candidate.rs").read_text()
+        (tree_dir / "candidate.rs").read_text(encoding="utf-8")
         + extra
         + "\nuse bridge::Link;\n"
-        + (ROOT / rel / "sort.rs").read_text()
+        + (ROOT / rel / "sort.rs").read_text(encoding="utf-8")
     )
-    (out / "bridge.rs").write_text(up_src)
-    (out / "candidate.rs").write_text(down_src)
+    (out / "bridge.rs").write_text(up_src, encoding="utf-8")
+    (out / "candidate.rs").write_text(down_src, encoding="utf-8")
     rust21 = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes"]
     r0 = subprocess.run([*rust21, "--crate-type=rlib", "bridge.rs", "-Awarnings"], cwd=out, capture_output=True, text=True)
     if r0.returncode != 0:
