@@ -155,11 +155,11 @@ for s,expected,callers in rows:
         check(dec[w].op_str=="rbx, -1" and dec[w+6].mnemonic=="lock dec" and dec[w+6].disp==8,"weak")
         check(dec[w+13].op_str=="esi, 0x28","outer allocation")
     check(dec[258].op_str=="0x5a3eac0","landing helper")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(dynamic_slot=slot))
 print("compared", len(records), "registered", len(selected), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
