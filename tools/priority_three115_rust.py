@@ -9,6 +9,15 @@ BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 CRATE=ROOT/'src/node115-priority-three'
 PACKET=ROOT/'research/work-items/RE-014-priority-three-115'
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok,message):
     if type(ok) is not bool:raise ValueError('require condition must be exact bool')
     if type(message) is not str:raise ValueError('require message must be exact str')
@@ -115,7 +124,7 @@ def native_projection(prefix,cursor,count,values):
 
 def native_record(data):
     require(len(data)==105896032 and hashlib.sha256(data).hexdigest()==SHA256,'Wrong node115 target')
-    report=native.analyze(data);retained=json.loads((native.PACKET/'records.json').read_bytes());require(report==retained,'Retained native certificate changed')
+    report=native.analyze(data);retained=json.loads((native.PACKET/'records.json').read_bytes(), object_pairs_hook=_strict_object_pairs_216_2234);require(report==retained,'Retained native certificate changed')
     image=engine.Image(data);_,frames=eh_frame_records(data)
     from capstone import Cs,CS_ARCH_X86,CS_MODE_64
     cs=Cs(CS_ARCH_X86,CS_MODE_64);owners=[]
