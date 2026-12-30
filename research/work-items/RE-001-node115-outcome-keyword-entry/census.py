@@ -70,7 +70,7 @@ def analyze(files):
         f = obj.frame(sc,off)
         cause = unwind.cause(f,im.frame(va))
         print(hex(va), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"],
-              "stable", metrics["relocation_qualified"], cause)
+              "stable", metrics["relocation_qualified"], cause, flush=True)
         return dict(start=va,end=va+n,symbol=name,source_body_sha256=sha(code),target_body_sha256=sha(raw),
                     relocations=masks,links=links,comparison=metrics,unwind=cause),code,raw
 
@@ -148,11 +148,11 @@ if __name__ == "__main__":
     first, second = map(Path, sys.argv[1:3])
     files = read_objects(first)
     require(not first.samefile(second) and files and files == read_objects(second), "repeat")
-    print("node115", SHA, len(files), "identical objects")
+    print("node115", SHA, len(files), "identical objects", flush=True)
     body, doc = analyze(files)
     for name, payload in [("bodies.bin",body),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
         path = HERE/name
         if sys.argv[3:] == ["--write"]:
             path.write_bytes(payload)
         require(path.read_bytes() == payload, name)
-        print(sha(payload), name)
+        print(sha(payload), name, flush=True)
