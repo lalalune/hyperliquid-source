@@ -1682,7 +1682,7 @@ def analyze(data):
             'memmove_element_shifts': site_list(census['memmove_tainted']),
             'other_copy_sites': [
                 {'site': _hx(a), 'slot': k,
-                 'size': _hx(s) if isinstance(s, int) else s,
+                 'size': _hx(s) if (isinstance(s, int) and not isinstance(s, bool)) else s,
                  'dest_element_derived': t}
                 for a, k, s, t in census['copy_other']],
             'head_stores': site_list(census['head_stores']),
@@ -1692,7 +1692,7 @@ def analyze(data):
             'node_field_stores': census['node_field_stores'],
             'slot_calls': [
                 {'site': _hx(a), 'slot': k,
-                 'size': _hx(s) if isinstance(s, int) else s,
+                 'size': _hx(s) if (isinstance(s, int) and not isinstance(s, bool)) else s,
                  'dest_element_derived': t}
                 for a, k, s, t in census['slot_calls']],
         }
