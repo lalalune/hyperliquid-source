@@ -188,8 +188,8 @@ def main():
             "relocation-qualified" if c.get("relocation_qualified") else "unmatched")
         print("%#x %s: %d/%d %s" % (r["start"], r["purpose"], r["source_size"], r["target_size"], state))
     if args.write:
-        (HERE / "records.json").write_text(json.dumps(report, indent=1) + "\n")
-        (HERE / "rebuilt.hex").write_text(data)
+        (HERE / "records.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+        (HERE / "rebuilt.hex").write_text(data, encoding="utf-8")
 
 
 if __name__ == "__main__":
