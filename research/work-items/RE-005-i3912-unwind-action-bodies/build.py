@@ -80,7 +80,7 @@ def dispatch(out):
     for mode in ('spot', 'stream', 'borrow'):
         path = out / mode
         path.mkdir(parents=True)
-        (path / 'serializer.rs').write_text(gen['source'](mode))
+        (path / 'serializer.rs').write_text(gen['source'](mode), encoding="utf-8")
         for k, name in [('SCHEMA', 'dispatch_model.rs'), ('VARIANTS', 'variants.rs')]:
             shutil.copyfile(gen[k], path / name)
         run(RUST + ['-Clto=thin', '--crate-name=serializer', '--crate-type=lib',
@@ -93,14 +93,14 @@ def dispatch(out):
     for name, code in [('multi', gen['source']()), ('single', single['source'](single['routes']()))]:
         path = out / name
         path.mkdir()
-        (path / 'method.rs').write_text(code)
+        (path / 'method.rs').write_text(code, encoding="utf-8")
         for k, fn in [('FALLBACK', 'fallback.rs'), ('SCHEMA', 'schema.rs')]:
             shutil.copyfile(gen[k], path / fn)
         run(RUST + ['--crate-name=method', '--crate-type=lib', '--emit=obj,link', 'method.rs'], path)
     path = out / 'weight'
     path.mkdir()
     weight = runpy.run_path(str(PACKETS / 'RE-010-node115-action-weight-dispatch/verify.py'))
-    (path / 'weight.rs').write_text(weight['source']())
+    (path / 'weight.rs').write_text(weight['source'](), encoding="utf-8")
     run(RUST + ['--crate-name=wire', '--crate-type=lib', '--emit=obj', 'weight.rs'], path)
     path = out / 'seconds'
     path.mkdir()
@@ -120,12 +120,12 @@ def cancellation(out):
     # nops. Put this existing method in a separate Rust module so it can
     # precede seconds in the same object, keeping both executable bodies.
     source = PACKETS / 'RE-010-node115-action-delay-seconds/dispatch.rs'
-    text = source.read_text()
+    text = source.read_text(encoding="utf-8")
     lo = text.index('#[inline(never)]\npub fn is_cancel')
     hi = text.index('#[inline(never)]\npub fn seconds')
     out.mkdir()
     (out / 'dispatch.rs').write_text(text[:lo] + 'pub mod cancel { use super::*;\n' +
-                                      text[lo:hi] + '}\npub use cancel::is_cancel;\n' + text[hi:])
+                                      text[lo:hi] + '}\npub use cancel::is_cancel;\n' + text[hi:], encoding="utf-8")
     ext = out.parent / 'dispatch/seconds/libext.rlib'
     run(RUST + ['--emit=obj', '--crate-type=lib', '--extern', f'ext={ext}', '--crate-name=sec',
                 '-Ccodegen-units=1', 'dispatch.rs'], out)
@@ -136,7 +136,7 @@ def readers(out, name):
     # and byte inputs reuse the *complete* Cargo dependencies of d-16 only.
     def recipe(tag):
         path = PACKETS / ('RE-005-' + tag) / 'build.sh'
-        return (path.read_text().replace('--jobs 5', '--jobs 1').replace('-threads=4', '-threads=1')
+        return (path.read_text(encoding="utf-8").replace('--jobs 5', '--jobs 1').replace('-threads=4', '-threads=1')
                 .replace('CARGO_BUILD_JOBS=5', 'CARGO_BUILD_JOBS=1')
                 .replace('p=$(dirname "$0")', 'p=' + str(path.parent.relative_to(ROOT))))
     if name == 'json':
@@ -239,7 +239,7 @@ def main():
     jobs = args.jobs
     if not jobs:
         first = ['d-16', 'd-5', 's-24', 'dispatch']
-        others = (HERE / 'builds.txt').read_text().splitlines()
+        others = (HERE / 'builds.txt').read_text(encoding="utf-8").splitlines()
         jobs = first + [name for name in others if name not in first]
     for job in jobs:
         out = root / job
