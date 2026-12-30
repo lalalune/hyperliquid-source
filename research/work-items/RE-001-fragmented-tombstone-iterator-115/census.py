@@ -108,12 +108,12 @@ def scan(path="work/hl-node-115.bin"):
 def main(path="work/hl-node-115.bin"):
     calls, tails, hits, slots = scan(path)
     for t in TARGETS:
-        print("target", hex(t))
-        print("  direct calls:", " ".join(hex(v) for v in calls[t]) if calls[t] else "(none)")
-        print("  tail jumps:", " ".join(hex(v) for v in tails[t]) if tails[t] else "(none)")
+        print("target", hex(t), flush=True)
+        print("  direct calls:", " ".join(hex(v) for v in calls[t]) if calls[t] else "(none)", flush=True)
+        print("  tail jumps:", " ".join(hex(v) for v in tails[t]) if tails[t] else "(none)", flush=True)
         print("  qword hits (file offsets):",
-              " ".join(hex(v) for v in hits[t]) if hits[t] else "(none)")
-        print("  RELATIVE slots:", " ".join(hex(v) for v in slots[t]) if slots[t] else "(none)")
+              " ".join(hex(v) for v in hits[t]) if hits[t] else "(none)", flush=True)
+        print("  RELATIVE slots:", " ".join(hex(v) for v in slots[t]) if slots[t] else "(none)", flush=True)
     return 0
 
 
