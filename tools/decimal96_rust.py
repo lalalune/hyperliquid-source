@@ -143,7 +143,7 @@ def build(args):
               'captured_execution_or_emulation': False, 'abi_or_whole_function_equivalence': False,
               'component_gates_changed': False}
     (out/'RESULT.json').write_text(json.dumps(result, indent=2)+'\n')
-    print(json.dumps({'status': 'PASS', 'cases': static['cases'], 'profiles': 3, 'compiled_mutants': len(mutants), 'operand_controls': 2}))
+    print(json.dumps({'status': 'PASS', 'cases': static['cases'], 'profiles': 3, 'compiled_mutants': len(mutants), 'operand_controls': 2}), flush=True)
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
