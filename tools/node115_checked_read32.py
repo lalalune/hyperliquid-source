@@ -8,6 +8,27 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -96,7 +117,7 @@ def scan_callers(data, text_offset):
     for opcode in (b'\xe8', b'\xe9'):
         pos = text_offset
         while True:
-            pos = data.find(opcode, pos, limit - 4)
+            pos = _search_strict(data, 'find', opcode, pos, limit - 4)
             if pos < 0:
                 break
             site = TEXT_START + pos - text_offset
