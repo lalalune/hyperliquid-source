@@ -210,7 +210,7 @@ def windows(doc):
 
 def registered():
     """The shard without prior_candidate: the registry's archive of an earlier row for the same function."""
-    shard = json.loads((ROOT / SHARD).read_text())
+    shard = json.loads((ROOT / SHARD).read_text(encoding="utf-8"))
     for w in shard['windows']:
         prior = w.pop('prior_candidate', None)
         if prior is not None:
@@ -270,9 +270,9 @@ def main():
     if a.generate:
         blob, doc = generate(image, a.generate)
         (HERE / 'bodies.bin').write_bytes(blob)
-        (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
-        (ROOT / SHARD).write_text(json.dumps(windows(doc), indent=1) + '\n')
-    blob, doc = (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'records.json').read_text())
+        (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
+        (ROOT / SHARD).write_text(json.dumps(windows(doc), indent=1) + '\n', encoding="utf-8")
+    blob, doc = (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     require(registered() == windows(doc), 'shard differs from records')
     n, size, raw, count, split = check(image, blob, doc)
     if a.rebuild:
