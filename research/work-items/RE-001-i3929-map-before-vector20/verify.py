@@ -140,11 +140,11 @@ check(dec[12].disp==24 and dec[150].op_str==hex(step),"map")
 for off in (175,225):
     check(dec[off].op_str=="rax, 2" and dec[off+4].op_str=="rsi, [rax + rax*4]","stride")
 check(dec[194].mnemonic=="jmp" and dec[235].mnemonic=="call","exits")
-print(hex(s),hex(parent),hex(step))
+print(hex(s),hex(parent),hex(step), flush=True)
 register(s,name,"map at +24, vector at +0",[free,step,free,free,0x63f0a50],dict(caller=parent,calls=[1399,1797]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
