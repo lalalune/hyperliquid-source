@@ -23,7 +23,7 @@ assert clear[0x5ceb06e].operands[0].imm==min(remove)
 assert clear[0x5ceb030].op_str=='0x5ceb075'
 assert clear[0x5ceb106].mnemonic=='lock cmpxchg'
 assert [clear[a].disp for a in [0x5ceb016,0x5ceb028,0x5ceb0bb,0x5ceb0c0,0x5ceb0d7,0x5ceb0ec]]==[40,32,72,40,64,48]
-rows=[list(map(int,l.split('cancelrow ')[1].split())) for l in (here/'tests.log').read_text().splitlines() if 'cancelrow ' in l]
+rows=[list(map(int,l.split('cancelrow ')[1].split())) for l in (here/'tests.log').read_text(encoding="utf-8").splitlines() if 'cancelrow ' in l]
 assert len(rows)==32 and len({tuple(r[:3]) for r in rows})==16
 def score(code):
     def imm(a):
