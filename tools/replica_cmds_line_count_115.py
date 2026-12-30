@@ -175,7 +175,11 @@ def bind(data, fdes):
     }
 
 
-def _exact_evidence(value, active=()):
+def _exact_evidence(value, active=(), depth=0):
+    # A deeply nested but acyclic record recursed until a
+    # raw RecursionError instead of the documented ValueError.
+    if depth > 100:
+        raise ValueError('render evidence nested too deeply')
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves.
     # Anything else (tuple, int key, float/NaN, bytes, subclass) would
@@ -194,12 +198,12 @@ def _exact_evidence(value, active=()):
                 key.encode('utf-8')
             except UnicodeEncodeError:
                 raise ValueError('render requires UTF-8 text keys')
-            _exact_evidence(item, active + (id(value),))
+            _exact_evidence(item, active + (id(value),), depth + 1)
     elif type(value) is list:
         if id(value) in active:
             raise ValueError('render requires acyclic evidence')
         for item in value:
-            _exact_evidence(item, active + (id(value),))
+            _exact_evidence(item, active + (id(value),), depth + 1)
     elif type(value) is str:
         try:
             value.encode('utf-8')
