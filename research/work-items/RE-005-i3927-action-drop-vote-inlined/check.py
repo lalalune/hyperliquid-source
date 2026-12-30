@@ -49,7 +49,7 @@ def register(doc):
     R.REL = HERE.relative_to(R.ROOT).as_posix()
     R.PREFIX = "node115-aw-action-drop-vote-inlined-"
     print("registered", R.register(image, R.unpack(doc)))
-    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
     for name in ("bodies.bin", "comparison.json"):
         pins[R.REL + "/" + name] = R.digest((HERE / name).read_bytes())
     units["base"]["replace_windows"](R.ROOT, {}, pins)
@@ -65,14 +65,14 @@ def register(doc):
             boundary_basis="Starts where the lea of the function points and ends at the next table or with the last compiled case",
             evidence=R.REL + "/comparison.json", relocations=None))
         at += len(raw)
-    (R.ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":")) + "\n")
+    (R.ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":")) + "\n", encoding="utf-8")
     path = R.ROOT / "research/data-windows.json"
-    index = json.loads(path.read_text())
+    index = json.loads(path.read_text(encoding="utf-8"))
     if SHARD not in index["shards"]:
         index["shards"].append(SHARD)
     for name in ("comparison.json", "tables.bin"):
         index["evidence_sha256"][R.REL + "/" + name] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(index, indent=2) + "\n")
+    path.write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
     print("registered", len(windows), "jump tables,", at, "bytes")
 
 
@@ -91,7 +91,7 @@ def main():
             for path, raw in zip(files, built):
                 path.write_bytes(raw)
         assert [path.read_bytes() for path in files] == built
-    doc = json.loads(files[0].read_text())
+    doc = json.loads(files[0].read_text(encoding="utf-8"))
     units["check"](doc, files[1].read_bytes())
     check_tables(doc, files[2].read_bytes())
     if args.register:
