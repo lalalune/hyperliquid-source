@@ -215,6 +215,16 @@ def object_teardown(obj):
     add(_read_buffer("buf_80", members["buf_80"]))
     add(_read_string("str_28", members["str_28"]))
     add(_read_string("str_08", members["str_08"]))
+    # Each member owns its buffer: the chain walk already
+    # refuses a revisited node, but two string/buffer members
+    # spelling one pointer emitted two sized deletes of the
+    # same allocation. Refuse before any op list escapes.
+    freed = set()
+    for op in ops:
+        if op[0] == "delete":
+            if op[1] in freed:
+                raise ValueError("two members own pointer %#x" % op[1])
+            freed.add(op[1])
     return ops
 
 
