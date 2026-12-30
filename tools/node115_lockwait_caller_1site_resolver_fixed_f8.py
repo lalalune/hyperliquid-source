@@ -410,7 +410,7 @@ def check(label, ok, detail=""):
     else:
         FAIL += 1
         FAILURES.append(label + " :: " + detail)
-        print("FAIL: " + label + " :: " + detail)
+        print("FAIL: " + label + " :: " + detail, flush=True)
 
 
 def read(path):
@@ -878,13 +878,13 @@ def _priors_fingerprint(root, cand):
 
 def main(argv=()):
     if type(argv) not in (list, tuple) or argv:
-        print("usage: python3 tools/node115_" + NAME + ".py", file=sys.stderr)
+        print("usage: python3 tools/node115_" + NAME + ".py", file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     try:
         node = read(BIN)
     except ValueError:
-        print("FAIL: identity reader binary is not a regular file")
+        print("FAIL: identity reader binary is not a regular file", flush=True)
         return 1
     check("binary size 105896032", len(node) == 105896032, str(len(node)))
     check("binary sha256",
@@ -1890,7 +1890,7 @@ def main(argv=()):
                 bad.append((m, p))
                 break
     check("disjointness NONE", not bad, str(bad[:3]))
-    print("priors scanned: %d" % len(priors))
+    print("priors scanned: %d" % len(priors), flush=True)
     # next candidate 0x63a3f10..0x63a41d0 must itself be disjoint from priors
     nxt_bad = [p for p in priors
                if 0x63A3F10 < p[1] and p[0] < 0x63A41D0]
@@ -1985,11 +1985,11 @@ def main(argv=()):
     check("README.md present",
           os.path.exists(os.path.join(PACKET, "README.md")))
 
-    print("PASS %d FAIL %d" % (PASS, FAIL))
+    print("PASS %d FAIL %d" % (PASS, FAIL), flush=True)
     if FAILURES:
-        print("FAILURES:")
+        print("FAILURES:", flush=True)
         for f in FAILURES:
-            print(" - " + f)
+            print(" - " + f, flush=True)
     return 0 if FAIL == 0 else 1
 
 if __name__ == "__main__":
