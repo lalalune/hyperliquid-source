@@ -253,7 +253,7 @@ def main(argv=None):
     report = extract(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    print(f"verified key={report['map_entry']['key']} source=r15+0x30 tags=4")
+    print(f"verified key={report['map_entry']['key']} source=r15+0x30 tags=4", flush=True)
 
 
 if __name__ == '__main__':
