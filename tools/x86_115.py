@@ -170,6 +170,144 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+
+def lane_values(value, size, total=64):
+    mask = (1 << (8 * size)) - 1
+    return [(value >> (8 * size * i)) & mask for i in range(total // size)]
+
+
+def pack_lanes(values, size):
+    mask = (1 << (8 * size)) - 1
+    return sum((v & mask) << (8 * size * i) for i, v in enumerate(values))
+
+
+def signed_lane(value, size):
+    bits = 8 * size
+    return value - (1 << bits) if value >> (bits - 1) & 1 else value
+
+
+def vec_read(machine, reg, total):
+    if total <= 16:
+        return machine.xmm[reg] & ((1 << (8 * total)) - 1)
+    ymm = getattr(machine, "ymm", {})
+    if total == 32:
+        return ymm.get(reg, machine.xmm[reg]) & ((1 << 256) - 1)
+    zmm = getattr(machine, "zmm", {})
+    return zmm.get(reg, ymm.get(reg, machine.xmm[reg]))
+
+
+def vec_write(machine, reg, total, value):
+    """Write a vector register; narrower EVEX writes zero the upper
+    bits, and lazy ymm/zmm state stays in sync with the xmm low half."""
+    value &= (1 << (8 * total)) - 1
+    if not hasattr(machine, "ymm"):
+        machine.ymm = {}
+    if not hasattr(machine, "zmm"):
+        machine.zmm = {}
+    machine.xmm[reg] = value & ((1 << 128) - 1)
+    machine.ymm[reg] = value & ((1 << 256) - 1)
+    machine.zmm[reg] = value
+    return value
+
+
+def src_read(machine, operand, total):
+    if operand[0] == "x":
+        return vec_read(machine, operand[1], total)
+    return machine.memory.read(machine.address(operand), total)
+
+
+def masked_merge(machine, reg, total, value, mask, lane_size, zeroing):
+    if not hasattr(machine, "kregs"):
+        machine.kregs = [0] * 8
+    old = vec_read(machine, reg, total)
+    lanes = lane_values(value, lane_size, total)
+    old_lanes = lane_values(old, lane_size, total)
+    bits = machine.kregs[mask] if mask else (1 << len(lanes)) - 1
+    out = [lanes[i] if bits >> i & 1 else (0 if zeroing else old_lanes[i])
+           for i in range(len(lanes))]
+    return vec_write(machine, reg, total, pack_lanes(out, lane_size))
+
+
+def fp_lane_value(bits, size):
+    if size == 4:
+        return struct.unpack("<f", struct.pack("<I", bits & 0xFFFFFFFF))[0]
+    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+
+
+def fp_lane_bits(value, size):
+    if size == 4:
+        return struct.unpack("<I", struct.pack("<f", value))[0]
+    return struct.unpack("<Q", struct.pack("<d", value))[0]
+
+
+def f16_value(bits):
+    sign = -1.0 if bits >> 15 & 1 else 1.0
+    exp = bits >> 10 & 31
+    frac = bits & 1023
+    if exp == 31:
+        return math.copysign(math.inf, sign) if not frac else math.nan
+    if exp == 0:
+        return sign * frac / 1024.0 * 2 ** -14
+    return sign * (1 + frac / 1024.0) * 2 ** (exp - 15)
+
+
+def f16_bits(value):
+    if value != value:
+        return 0x7E00
+    sign = 0x8000 if math.copysign(1.0, value) < 0 else 0
+    if math.isinf(value):
+        return sign | 0x7C00
+    if value == 0:
+        return sign
+    mant, exp = math.frexp(abs(value))
+    # value = mant * 2**exp with mant in [0.5, 1); normal form is
+    # (1 + frac/1024) * 2**(e - 15).
+    e = exp + 14
+    if e >= 31:
+        return sign | 0x7C00
+    if e <= 0:
+        frac = round(abs(value) / 2 ** -24)
+        return sign | min(frac, 1023) if frac < 1024 else sign | 0x0400
+    frac = round((mant * 2 - 1) * 1024)
+    if frac == 1024:
+        frac, e = 0, e + 1
+        if e >= 31:
+            return sign | 0x7C00
+    return sign | e << 10 | frac
+
+
+def bf16_value(bits):
+    return struct.unpack("<f", struct.pack("<I", (bits & 0xFFFF) << 16))[0]
+
+
+def bf16_bits(value):
+    bits = struct.unpack("<I", struct.pack("<f", value))[0]
+    if value != value:
+        return 0x7FC0
+    # Round to nearest even on the dropped low 16 bits.
+    rounded = bits + 0x7FFF + (bits >> 16 & 1)
+    return rounded >> 16 & 0xFFFF
+
+
+def saturate(value, size, signed_out, signed_in=True):
+    bits = 8 * size
+    if signed_out:
+        return max(-(1 << (bits - 1)), min((1 << (bits - 1)) - 1, value))
+    return max(0, min((1 << bits) - 1, value))
+
+
+def float_to_int(value, size, signed, truncate):
+    bits = 8 * size
+    lo = -(1 << (bits - 1)) if signed else 0
+    hi = (1 << (bits - 1)) - 1 if signed else (1 << bits) - 1
+    if value != value:
+        return lo if signed else hi
+    rounded = math.trunc(value) if truncate else round(value)
+    if rounded < lo or rounded > hi:
+        return lo if signed else hi
+    return rounded
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +412,21 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62 and window[pos] == 0xF4 and window[pos + 2] == 0x18:
+        # APX PUSH2/POP2 (extended EVEX, map 4): the first register is
+        # the inverted VVVV field, the second is ModRM.rm; only
+        # registers below r16 (payload bytes F4/18) are decoded.
+        if pos != 1:
+            raise EvidenceError("APX prefix not at start at %#x" % va)
+        first = ~window[pos + 1] >> 3 & 15
+        pos += 3
+        opcode = window[pos]
+        pos += 1
+        reg, rm = modrm()
+        if rm[0] != "r" or (opcode, reg) not in ((0xFF, 6), (0x8F, 0)):
+            raise EvidenceError("unsupported PUSH2/POP2 form at %#x" % va)
+        return finish("vpush2pop2", rm, None, 8, cc=first,
+                      target=1 if opcode == 0x8F else 0)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1944,15 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vpush2pop2":
+            if row.target:
+                first = self.pop(8)
+                second = self.pop(8)
+                self.regs[row.cc] = first
+                self.regs[row.a[1]] = second
+            else:
+                self.push(self.regs[row.a[1]], 8)
+                self.push(self.regs[row.cc], 8)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
