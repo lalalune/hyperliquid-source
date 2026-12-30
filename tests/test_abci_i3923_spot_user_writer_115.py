@@ -25,6 +25,8 @@ class SpotUserWriter115(unittest.TestCase):
         del cls.node
 
     def test_static_replay_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3923-abci-spot-user-writer/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['Cargo.lock', 'Cargo.toml.in', 'README.md', 'baseline.bin', 'build.sh', 'helpers.bin', 'offline.log', 'previous.json', 'records.json', 'src/main.rs', 'src/tests.rs', 'successor.log', 'unwind.bin', 'verify.py', 'writer.bin'])
         for path, data in proof.artifacts(self.node, self.source).items():
             if str(path) == str(proof.CODE):
                 live_doc = proof.json.loads((proof.ROOT / path).read_bytes())
