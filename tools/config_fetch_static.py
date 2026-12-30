@@ -1251,7 +1251,8 @@ def aligned_text(data, role):
 _LINE = re.compile(r'^\s*([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
 _ALIGNED = re.compile(r'^\s*([0-9a-f]+):\t(.*)$')
 _MEM = re.compile(r'\[(\w+)([+-]0x[0-9a-f]+)?\]')
-_MEM_INDEX = re.compile(r'\[(\w+)\+(\w+)\*1\]')
+_MEM_INDEX = re.compile(
+    r'\[(\w+)\+([a-z]\w*)(?:\*[1248])?(?:[+-]0x[0-9a-f]+)?\]')
 _RIP = re.compile(r'\[rip\+0x[0-9a-f]+\].*#\s*([0-9a-f]+)')
 _DIRECT = re.compile(r'^call\s+([0-9a-f]+)\s')
 
