@@ -51,7 +51,7 @@ def extract(archives,name,root):
     filename = name+".crate"
     with tarfile.open(fileobj=io.BytesIO(pinned(archives/filename,ARCHIVES[filename])),mode="r:gz") as ar:
         ar.extractall(root,filter="data")
-    info = tomllib.loads((root/name/"Cargo.toml").read_text())["package"]
+    info = tomllib.loads((root/name/"Cargo.toml").read_text(encoding="utf-8"))["package"]
     assert info["name"]+"-"+info["version"] == name
 
 
@@ -117,7 +117,7 @@ def main():
             name = "keccak-asm-"+version
             extract(args.archives,name,work)
             src = work/name/"src"
-            positions = [(i,line.index("bsz - num")+1) for i,line in enumerate((src/"state.rs").read_text().splitlines(),1)
+            positions = [(i,line.index("bsz - num")+1) for i,line in enumerate((src/"state.rs").read_text(encoding="utf-8").splitlines(),1)
                          if "memset" in line and "bsz - num" in line]
             assert positions == [(119 if release==9 else 113,40)]
             sources[version] = dict(hashes={f:digest((src/f).read_bytes()) for f in PARTS},position=positions[0])
@@ -125,7 +125,7 @@ def main():
     inputs = dict(archives=ARCHIVES,files=FILES,sources=sources,builds={})
     for version,lock in VERSIONS.items():
         inputs["builds"][version] = compile_pair(args.archives,out,version,lock)
-    (out/"inputs.json").write_text(json.dumps(inputs,sort_keys=True,indent=2)+"\n")
+    (out/"inputs.json").write_text(json.dumps(inputs,sort_keys=True,indent=2)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
