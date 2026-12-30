@@ -884,19 +884,19 @@ def canonical(payload: dict) -> str:
 
 def main(argv):
     if len(argv) != 2 or argv[1] not in ("generate", "check"):
-        print(__doc__)
+        print(__doc__, flush=True)
         return 2
     data = TARGET.read_bytes()
     payload = analyze(data)
     out = PACKET / "records.json"
     if argv[1] == "generate":
         out.write_text(canonical(payload))
-        print(f"wrote {out}")
+        print(f"wrote {out}", flush=True)
     else:
         require(out.read_text() == canonical(payload),
                 "records.json differs from the binary-derived "
                 "payload")
-        print("records.json matches the binary-derived payload")
+        print("records.json matches the binary-derived payload", flush=True)
     return 0
 
 
