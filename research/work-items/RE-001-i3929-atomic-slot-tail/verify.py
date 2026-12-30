@@ -152,11 +152,11 @@ for s,expected,callers in rows:
     check(dec[14].mnemonic=="jmp" and targets[expected[0]]==child and child in ends,"release target")
     if offset==16:
         check(s==0x1616d70 and targets[0x6403de8]==targets[0x6403e28]==s,"two incoming slots")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers,child=child,field=offset))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
