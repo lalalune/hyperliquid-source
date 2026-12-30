@@ -1630,6 +1630,30 @@ import hashlib as stdlib_hashlib
 import json
 import os
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 RUN = 0x5C16650          # run(out, input_ptr, input_len, gas_limit)
 DISPATCH = 0x5BEBAC0     # provider slot +0x58: (rounds, h, m, t, f)
 COMPRESS = 0x5C38870     # portable BLAKE2b F body
@@ -2325,7 +2349,7 @@ def digest_rejected():
 
 def build(out):
     out = pathlib.Path(out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     image = load_image()
     case_lines = ["index\tkind\tscenario\tparity\tinput_len\tgas_limit\toutcome\tresult_sha256_16"]
     compress_lines = ["index\trounds\tflag_word\tresult_sha256_16"]
