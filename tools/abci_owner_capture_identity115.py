@@ -339,7 +339,7 @@ def generate(out):
             for row in report['anchors']), encoding='utf-8')
     print(f"verified {len(report['fdes'])} FDEs and {len(report['anchors'])} anchors; "
           f"constructor slot {report['constructor_call']['got_slot']} -> "
-          f"{report['constructor_call']['relative_relocation_addend']}")
+          f"{report['constructor_call']['relative_relocation_addend']}", flush=True)
 
 
 def main():
