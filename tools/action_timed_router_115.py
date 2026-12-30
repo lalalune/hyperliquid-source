@@ -379,6 +379,49 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x03 and window[pos + 1] == 0xFD and window[pos + 2] & 0x70 == 0x00 and window[pos + 2] & 8 and window[pos + 2] & 7 and window[pos + 3] == 0x09 and window[pos + 4] >> 6 == 3:
+        # AVX512DQ/VL vrndscalepd
+        # (66 0F3A 09 W1), pp01,
+        # m-mmmm=03, masked
+        # register-source imm8
+        # form, dest xmm16-31 via
+        # EVEX.R'=0, writemask
+        # aaa=k1-k7, z merging or
+        # zeroing, EVEX.128
+        # (L'L=00), b=0. P0
+        # inverted R extends dest
+        # reg, inverted X/B extend
+        # src rm, reserved bits 0,
+        # m-mmmm 0F3A; P1 W=1,
+        # vvvv=1111 unused, U=1,
+        # pp=01 (0xFD); P2 z,
+        # L'L=00, b=0, V'=1
+        # unused, aaa=k1-k7.
+        # Source is r/m xmm reg
+        # only (mod == 3), imm8
+        # follows ModRM. Unmasked,
+        # dest 0-15 (R'=1), memory
+        # source, b=1, L'L!=00,
+        # W/vvvv/U/pp/mm/V' or
+        # opcode mismatch,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # aaa | z << 3 | imm8 << 8;
+        # width 16.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", rm | evex_x | evex_b)
+        imm8 = window[pos]
+        pos += 1
+        cc = aaa | z << 3 | imm8 << 8
+        return finish("vrndscalepd", ("x", reg | evex_r | 16), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -806,7 +849,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1434,6 +1478,99 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrndscalepd":
+            # AVX512DQ/VL packed
+            # float64 round to
+            # fraction bits, masked
+            # register-source imm8
+            # form dest above 15
+            # (row.cc packs aaa |
+            # z << 3 | imm8 << 8,
+            # width 16, b=0,
+            # EVEX.128). imm8[7:4]
+            # fraction-bit count
+            # 0-15; mode imm8[1:0]
+            # (0 nearest-even, 1
+            # floor, 2 ceil, 3 trunc)
+            # when imm8[2]=0, else
+            # MXCSR (default
+            # nearest-even, none
+            # modelled); imm8[3] SAE
+            # no result change.
+            # Lane i with writemask
+            # bit i set gets rounded
+            # src lane; masked-off
+            # keeps old dest lane
+            # (merging) or zero
+            # ({z}); NaN quieted
+            # sign/payload kept,
+            # inf/zero unchanged,
+            # zero result keeps src
+            # sign, exact subnormal
+            # and tie rounding;
+            # upper bits zeroed.
+            # Mask, src and old dest
+            # read before write
+            # (alias allowed).
+            # Vector file widened
+            # to 32.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src = self.xmm[row.b[1]]
+            old = self.xmm[row.a[1]]
+            mask = self.k[row.cc & 7]
+            imm8 = row.cc >> 8 & 0xFF
+            result = 0
+            for i in range(2):
+                if mask >> i & 1:
+                    bits = (src >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                    sign = bits >> 63 & 1
+                    exp = bits >> 52 & 0x7FF
+                    mant = bits & ((1 << 52) - 1)
+                    if exp == 0x7FF and mant:
+                        lane = bits | 1 << 51
+                    elif exp == 0x7FF or not (exp or mant):
+                        lane = bits
+                    else:
+                        frac = imm8 >> 4
+                        mode = 0 if imm8 & 4 else imm8 & 3
+                        if exp:
+                            sig = (1 << 52) | mant
+                            shift = exp - 1023 - 52
+                        else:
+                            sig = mant
+                            shift = -1074
+                        if shift + frac >= 0:
+                            lane = bits
+                        else:
+                            drop = -(shift + frac)
+                            quot = sig >> drop
+                            rem = sig & ((1 << drop) - 1)
+                            half = 1 << (drop - 1)
+                            if mode == 0:
+                                inc = rem > half or (rem == half and quot & 1)
+                            elif mode == 1:
+                                inc = bool(rem) and sign
+                            elif mode == 2:
+                                inc = bool(rem) and not sign
+                            else:
+                                inc = False
+                            quot += inc
+                            if not quot:
+                                lane = sign << 63
+                            else:
+                                blen = quot.bit_length()
+                                e = blen - 1 - frac
+                                sig53 = quot << (53 - blen)
+                                lane = sign << 63 | (e + 1023) << 52 | sig53 & ((1 << 52) - 1)
+                elif row.cc >> 3 & 1:
+                    lane = 0
+                else:
+                    lane = (old >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                result |= lane << (64 * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
