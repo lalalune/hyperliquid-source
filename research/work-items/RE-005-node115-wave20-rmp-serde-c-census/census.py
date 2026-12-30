@@ -191,7 +191,7 @@ def location_proof(data, text, loc_by_va, start, relocations):
 
 def occupied_intervals():
     out = []
-    for w in json.loads((ROOT / 'research/byte-windows.json').read_text())['windows']:
+    for w in json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['windows']:
         if w.get('target') == 'node115' and not w.get('id', '').startswith(WAVE20_PREFIX):
             out.append((w['start'], w['end']))
     out.sort()
@@ -261,7 +261,7 @@ def generate(deps: Path):
     text, loc_by_va, fde_by_start = load_node115(data)
     t_va, t_off = text['address'], text['offset']
     occ = occupied_intervals()
-    bucket = json.loads(BUCKET_FILE.read_text())
+    bucket = json.loads(BUCKET_FILE.read_text(encoding="utf-8"))
     cands = {}
     for s in bucket['fdes']:
         e = fde_by_start.get(s)
@@ -333,7 +333,7 @@ def generate(deps: Path):
         'windows': windows,
         'records': records,
     }
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(f'GENERATED {len(windows)} windows / {total} B ({raw} B raw-equal), '
           f'{len(index)} unique bodies ({len(buf)} B), rejected_fp_loc={rejected_fp}')
 
@@ -354,7 +354,7 @@ def verify(do_rebuild=False, windows_path=None, bodies_path=None, quiet=False):
     text, loc_by_va, fde_by_start = load_node115(data)
     t_va, t_off = text['address'], text['offset']
     occ = occupied_intervals()
-    doc = json.loads(Path(windows_path or HERE / 'windows.json').read_text())
+    doc = json.loads(Path(windows_path or HERE / 'windows.json').read_text(encoding="utf-8"))
     bodies = Path(bodies_path or HERE / 'bodies.bin').read_bytes()
     summ = doc['summary']
     if sha(bodies) != summ['bodies_bin_sha256'] or len(bodies) != summ['bodies_bin_bytes']:
