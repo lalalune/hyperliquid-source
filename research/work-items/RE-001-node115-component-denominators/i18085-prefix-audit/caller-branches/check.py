@@ -10,7 +10,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 with redirect_stdout(io.StringIO()) as log:
     import links as target
-assert log.getvalue() == Path(target.__file__).with_name('links.log').read_text()
+assert log.getvalue() == Path(target.__file__).with_name('links.log').read_text(encoding="utf-8")
 print('node115', sha256(target.data).hexdigest(), 'visitor replay OK')
 base = Path('research/work-items/RE-002-node115-deps-wave-content')
 index = (base/'census.json').read_bytes()
