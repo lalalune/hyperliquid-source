@@ -168,7 +168,10 @@ def relative_relocations(data):
             continue
         if sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
-        for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        blob = data[sec['offset']:sec['offset'] + sec['size']]
+        if len(blob) != sec['size']:
+            raise ValueError(f"relocation section {sec['name']} is truncated")
+        for va, info, addend in struct.iter_unpack('<QQq', blob):
             if info & 0xffffffff == 8:
                 rel[va] = addend
     return rel
@@ -178,7 +181,10 @@ def text(data):
     if type(data) is not bytes:
         raise ValueError('text lookup requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
-    return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
+    raw = data[sec['offset']:sec['offset'] + sec['size']]
+    if len(raw) != sec['size']:
+        raise ValueError('.text section is truncated')
+    return sec['address'], raw
 
 
 def frame_starts(fdes):
