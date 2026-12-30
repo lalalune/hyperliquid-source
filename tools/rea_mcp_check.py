@@ -21,6 +21,30 @@ import sys
 from artifacts import ROOT
 from mcp_stdio import JsonLineReader
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 PROTOCOL_VERSION = '2025-06-18'
 
 
@@ -164,7 +188,7 @@ def main(argv=None):
     args = p.parse_args(argv)
     expected = load_expected_version(ROOT / 'config/rea.json')
     work = ROOT / 'work/rea-smoke'
-    work.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(work, parents=True)
     with (work / 'mcp-stderr.log').open('wb') as diagnostics:
         launch = [sys.executable, str(ROOT / 'tools/rea.py')]
         if args.native_smoke:
