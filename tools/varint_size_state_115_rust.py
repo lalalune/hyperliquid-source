@@ -11,6 +11,15 @@ PACKET = ROOT / 'research/work-items/RE-005-varint-size-state-rust-115'
 COMPONENT = ROOT / 'src/node115-varint-size-state'
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(ok, message):
     # A truthy spelling (1, "false", [1]) passed as the checked fact,
     # and a non-str message rode into the error unchecked.
@@ -39,9 +48,9 @@ def build(rustc, output):
     subprocess.run([sys.executable, str(ROOT / 'tools/varint_size_state_115_freeze.py'), str(replay)], check=True)
     for file in ('owners.json', 'native-controls.json'):
         need((replay / file).read_bytes() == (PACKET / file).read_bytes(), 'native evidence differs: ' + file)
-    freeze = json.loads((PACKET / 'FREEZE.json').read_text())
+    freeze = json.loads((PACKET / 'FREEZE.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     need(not freeze['new115_source_exists'], 'expected pre115source freeze')
-    current = json.loads((replay / 'FREEZE.json').read_text())
+    current = json.loads((replay / 'FREEZE.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     for field in freeze:
         if field != 'new115_source_exists':
             need(current[field] == freeze[field], 'freeze differs: ' + field)
