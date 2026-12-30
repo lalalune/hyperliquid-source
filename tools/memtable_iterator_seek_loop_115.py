@@ -296,6 +296,15 @@ class MemtableIteratorSeekLoop:
         self.hash_fn = hash_fn  # hook(ptr_len) -> hash int
         self.acquire = acquire  # hook(target) -> start qword, None/0 unset
         self.reposition = reposition  # hook(state) -> None (+0x20 gate inline seq)
+        # inner_start is the caller-supplied cursor index into
+        # entries: a negative value indexed the last entry
+        # through Python wrap-around and the seek reported
+        # entry -1 as where it stopped, and True aliased
+        # index 1. Refuse a cursor outside the entry range
+        # (len(entries) itself is the past-the-end cursor).
+        if type(inner_start) is not int \
+                or not 0 <= inner_start <= len(entries):
+            raise ValueError("inner_start is not an entry index")
         self.pos = inner_start
         self.probe_subtrahend = probe_subtrahend
         self.ready = False
@@ -433,6 +442,12 @@ class MemtableIteratorSeekLoop:
                 self.calls.append("timer-destroy")
             return SeekResult(None, self.ready, self.reports,
                               self.perf_events, self.calls)
+        if type(self.pos) is not int or self.pos < 0:
+            # A refresh/reposition hook rewrote the cursor out
+            # of the entry range after construction; filling
+            # from it would read entries[-1] and report a
+            # negative stopping entry.
+            raise ValueError("seek cursor is not an entry index")
         if self.pos >= len(self.entries):
             # Model guard: the binary's inner buffer past the end is not
             # pinned by this window, so a fill past the end is not run.
