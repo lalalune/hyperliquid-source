@@ -89,6 +89,7 @@ def main(argv):
         print("xref control recomputed from", xroot.relative_to(HERE.parents[2]))
     print("xref control:", [(x["units"], x["same_object_refs"], x["cross_object_refs"]) for x in xc])
 
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'census.json', 'census.py', 'harness-control.json', 'harness_control.py', 'verify.py', 'xref-control.json', 'xref_control.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         h, name = line.split(maxsplit=1)
         require(hashlib.sha256((HERE / name).read_bytes()).hexdigest() == h, "manifest " + name)
