@@ -303,6 +303,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f1a, 0x0f1b):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -931,6 +933,10 @@ class Machine:
             self.put(("r", f["reg"]), size, a.bit_length() - 1, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f1a, 0x0f1b) and f["rep"]:
+            # MPX bounds: no bounds registers modelled; validate operand only
+            if f["rm"][0] == "m":
+                self.ea(f["rm"], f, va)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
