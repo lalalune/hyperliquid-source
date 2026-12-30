@@ -151,7 +151,11 @@ class Node:
         # Capacity of the string as built: inline strings carry no
         # heap buffer, so their dispose is a no-op; heap strings
         # free length + 1 bytes. The builder stores at most 15
-        # bytes inline.
+        # bytes inline. Only an exact str is that string: a
+        # dict/list spelling has a length too and would spell
+        # the inline/heap arm without being the string.
+        if type(s) is not str:
+            raise ValueError("node string is not an exact str")
         self.s_inline = len(s) <= 15
 
     def __repr__(self):
@@ -170,9 +174,15 @@ class Container:
 
 def _dispose(node, events):
     """Dispose one node's string (binary order: the only string)."""
-    _exact_string(node)
-    if not node.s_inline:
-        events.append(("dispose", node.label, len(node.s) + 1))
+    s = _exact_string(node)
+    # Derive the inline/heap arm from the string being
+    # disposed, not the s_inline flag cached when the node
+    # was built: a node whose string was replaced after
+    # construction kept the old flag, so a short replacement
+    # was freed as a heap buffer of length + 1 and a long
+    # replacement was never freed at all.
+    if len(s) > 15:
+        events.append(("dispose", node.label, len(s) + 1))
 
 
 def _build(node, src):
