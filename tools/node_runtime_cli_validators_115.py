@@ -22,6 +22,30 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BINARY = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 FUNCS = {'u64': 0x56544b0, 'ip': 0x56546c0, 'bool': 0x56547d0, 'ipv4_reader': 0x167ccb0, 'addr_val': 0x5654920,
@@ -1176,7 +1200,7 @@ def main():
     args = ap.parse_args()
     img = load()
     out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     rng = random.Random(DEFAULT_SEED)
     cases = bad = 0
     cov = {}
