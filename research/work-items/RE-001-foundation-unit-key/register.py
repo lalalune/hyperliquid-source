@@ -21,4 +21,4 @@ doc["windows"].extend(rows)
 registry["windows"] = [r for r in registry["windows"] if not r["id"].startswith(WINDOW_PREFIX)]
 for path, contents in [(shard, doc), (index, registry)]:
     style = {"indent": 2} if path == index and pretty else {"separators": (",", ":")}
-    path.write_text(json.dumps(contents, **style) + "\n")
+    path.write_text(json.dumps(contents, **style) + "\n", encoding="utf-8")
