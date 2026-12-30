@@ -28,6 +28,30 @@ sys.path.insert(0, str(ROOT / "tools"))
 import quantity_pass_x86_115 as cpu  # noqa: E402
 from decimal_from_f64_115 import spec_kernel  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 SHA256 = cpu.SHA256
 ENTRY = 0x2C4FE30
 SINK = 0x2C509B0
@@ -667,7 +691,7 @@ def main(argv=None):
     parser.add_argument("--cases", type=int, default=10000)
     args = parser.parse_args(argv)
     out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     image = cpu.load_image()
     fast, slow = Harness(image), Harness(image, real_kernel=True)
     cases = corpus(args.cases)
