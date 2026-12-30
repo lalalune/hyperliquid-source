@@ -150,13 +150,13 @@ pc = caller+273+8
 check(ops[caller+240].operands[0].imm == child and ops[pc-5].op_str == "rdi, [rsp + 8]"
       and ops[pc].operands[0].imm == s and ops[pc+8].operands[0].imm == 0x2ee76e0
       and ops[pc+16].operands[0].imm == 0x63f0a50, pc)
-print(hex(a),hex(pc),hex(s),hex(b),hex(child))
-print(prior["id"],len(local),len(old),[hex(v) for v in refs])
+print(hex(a),hex(pc),hex(s),hex(b),hex(child), flush=True)
+print(prior["id"],len(local),len(old),[hex(v) for v in refs], flush=True)
 register(s, "second", "88-byte rows", [child,slot,slot,0x63f0a50],
          dict(caller=caller,call=pc,lsda=[a,b],child_window=prior["id"],references=refs,local_length=len(local)))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
