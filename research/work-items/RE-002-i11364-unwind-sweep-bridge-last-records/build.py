@@ -34,14 +34,14 @@ SPLIT = 'bridge_w7_harness/'
 
 def flags(packet):
     """The FLAGS list of a packet's verify.py."""
-    text, names = (ROOT / ITEMS / packet / 'verify.py').read_text(), {}
+    text, names = (ROOT / ITEMS / packet / 'verify.py').read_text(encoding="utf-8"), {}
     exec(re.search(r'^FLAGS = \[.*?\]', text, re.S | re.M).group(0), names)
     return names['FLAGS']
 
 
 def unwinding(text):
     """The edit of unwinding_callee.py: the stand-in for the vote insert 0x368d380 may unwind, as in #115."""
-    script, names = (ROOT / ITEMS / 'RE-011-i3917-bridge-unwind-objects/unwinding_callee.py').read_text(), {}
+    script, names = (ROOT / ITEMS / 'RE-011-i3917-bridge-unwind-objects/unwinding_callee.py').read_text(encoding="utf-8"), {}
     exec(script[script.index('OLD = '):script.index('work, out')], names)
     if text.count(names['OLD']) != 1:
         raise SystemExit('build: insert_vote not found once')
@@ -86,18 +86,18 @@ def staged(out, packet, edits):
         if name.startswith('src/bridge/'):
             stage.link_tree(tree, Path(name).parent)
             path = tree / name
-        old = path.read_text()
+        old = path.read_text(encoding="utf-8")
         new = edit(old)
         if new == old:
             raise SystemExit('build: %s not changed' % name)
         path.unlink()
-        path.write_text(new)
+        path.write_text(new, encoding="utf-8")
     return folder
 
 
 def run(command, folder, log):
     r = subprocess.run([str(c) for c in command], cwd=folder, capture_output=True, text=True, env=dict(os.environ, CARGO_INCREMENTAL='0'))
-    log.write_text(r.stdout + r.stderr)
+    log.write_text(r.stdout + r.stderr, encoding="utf-8")
     return r.returncode
 
 
