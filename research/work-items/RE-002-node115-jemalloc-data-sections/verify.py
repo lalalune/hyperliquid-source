@@ -26,6 +26,15 @@ SECTIONS = (".data.rel.ro", ".data")
 REL = lambda p: p.relative_to(ROOT).as_posix()
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(b):
     return hashlib.sha256(b).hexdigest()
 
@@ -181,7 +190,7 @@ def shard(rep):
 
 def offline():
     elf, dyn = node()
-    rep = json.loads((HERE / "records.json").read_text())
+    rep = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
     blob = (HERE / "compiled.bin").read_bytes()
     require(digest(blob) == rep["compiled_bin_sha256"], "compiled.bin")
     others = other_windows()
