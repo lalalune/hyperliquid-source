@@ -248,13 +248,13 @@ class Machine(cpu.Machine):
             if mine is None or other is None:
                 self.xmm[reg] = None
             elif key[1] == 0x74:
-                self.xmm[reg] = bytes(0xFF if a == b else 0 for a, b in zip(mine, other))
+                self.xmm[reg] = bytes(0xFF if a == b else 0 for a, b in zip(mine, other, strict=True))
             elif key[1] == 0xEB:      # 66 0F EB POR xmm, xmm/m128
-                self.xmm[reg] = bytes(a | b for a, b in zip(mine, other))
+                self.xmm[reg] = bytes(a | b for a, b in zip(mine, other, strict=True))
             elif key[1] == 0xDF:      # 66 0F DF PANDN: (not dest) and src
-                self.xmm[reg] = bytes((~a & 0xFF) & b for a, b in zip(mine, other))
+                self.xmm[reg] = bytes((~a & 0xFF) & b for a, b in zip(mine, other, strict=True))
             else:
-                self.xmm[reg] = bytes(a & b for a, b in zip(mine, other))
+                self.xmm[reg] = bytes(a & b for a, b in zip(mine, other, strict=True))
             return
         super().step()
 
@@ -295,7 +295,7 @@ class Machine(cpu.Machine):
         left, right = self.bytes_at(a[0], a[2]), self.bytes_at(a[1], a[2])
         if None in left or None in right:
             cpu.fail("memcmp of unknown bytes")
-        for x, y in zip(left, right):
+        for x, y in zip(left, right, strict=True):
             if x != y:
                 return (x - y) & U64
         return 0
