@@ -79,6 +79,15 @@ BUILD = ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "--t
 FLAGS = "-Csave-temps -Clinker=true -Awarnings"
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build(edits=()):
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
@@ -280,7 +289,7 @@ def self_test(nat, start, body, refs, constants):
 
 
 def load():
-    data = json.loads((HERE / "records.json").read_text())
+    data = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     blob = bytes.fromhex((HERE / "rebuilt.hex").read_text())
     require(data["target_sha256"] == SHA256, "target")
     for rec in data["records"]:
