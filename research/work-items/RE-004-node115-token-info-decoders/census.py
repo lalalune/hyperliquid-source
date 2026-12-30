@@ -28,9 +28,9 @@ def sha(b):
 
 def functions():
     """{start: (type, component, dependency)} of functions.tsv and, if present, extra.tsv (see discover.py)"""
-    rows = [x.split('\t') + [''] for x in (HERE / 'functions.tsv').read_text().splitlines()[1:]]
+    rows = [x.split('\t') + [''] for x in (HERE / 'functions.tsv').read_text(encoding="utf-8").splitlines()[1:]]
     if (HERE / 'extra.tsv').exists():
-        rows += [x.split('\t') for x in (HERE / 'extra.tsv').read_text().splitlines()[1:]]
+        rows += [x.split('\t') for x in (HERE / 'extra.tsv').read_text(encoding="utf-8").splitlines()[1:]]
     return {int(a, 16): (t, c, d) for a, t, c, d in rows}
 
 
@@ -106,7 +106,7 @@ def demangle(name):
 def write(objdirs):
     t, fam = base.Target(), functions()
     assert all(a in t.fde for a in fam)
-    old = json.loads((HERE / 'census.json').read_text())['windows'] if (HERE / 'census.json').exists() else []
+    old = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))['windows'] if (HERE / 'census.json').exists() else []
     pool0 = (HERE / 'bodies.bin').read_bytes() if old else b''
     keep = {w['start']: (w, pool0[w['offset']:w['offset'] + w['end'] - w['start']]) for w in old}
     hit = occupied()
@@ -139,7 +139,7 @@ def write(objdirs):
            'bytes_total': sum(w['end'] - w['start'] for w in windows),
            'raw_equal_bytes': sum(w['raw_equal_bytes'] for w in windows), 'unique_bodies': len(where), 'windows': windows}
     (HERE / 'bodies.bin').write_bytes(pool)
-    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
     print(doc['windows_total'], 'windows', doc['bytes_total'], 'bytes', doc['raw_equal_bytes'], 'raw-equal', len(keep) - len(old), 'new')
 
 
@@ -156,7 +156,7 @@ def occupied(all_windows=False):
 
 
 def register():
-    doc = json.loads((HERE / 'census.json').read_text())
+    doc = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     rel, path = HERE.relative_to(ROOT).as_posix(), ROOT / 'research/byte-windows.json'
     rows = [{'id': f"{PREFIX}{w['start']:x}", 'label': f"{w['symbol'][:180]} (0x{w['start']:x})", 'component': w['component'],
              **({'dependency': w['dependency']} if 'dependency' in w else {}),
@@ -171,7 +171,7 @@ def register():
     def dump(p, v):
         p.write_text(json.dumps(v, separators=(',', ':')) + '\n', encoding='utf-8')
     dump(ROOT / SHARD, {'schema_version': 1, 'windows': rows})
-    index = json.loads(path.read_text())
+    index = json.loads(path.read_text(encoding="utf-8"))
     index['shards'] = sorted({*index['shards'], SHARD})
     for name in ('bodies.bin', 'census.json'):
         index['evidence_sha256'][f'{rel}/{name}'] = sha((HERE / name).read_bytes())
@@ -182,7 +182,7 @@ def register():
 
 def verify(objdirs):
     t, fam = base.Target(), functions()
-    doc, pool = json.loads((HERE / 'census.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    doc, pool = json.loads((HERE / 'census.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
     fresh = candidates(t, objdirs, [w['start'] for w in doc['windows']]) if objdirs else None
     last = 0
     for w in doc['windows']:
