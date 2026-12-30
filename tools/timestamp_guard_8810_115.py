@@ -79,7 +79,7 @@ def _is_null_pointer(value, name):
         # 0.0 is not the null qword and 1.0 hashes/compares
         # equal to pointer 1: a float spelling names no slot.
         raise ValueError("%s must not be a float" % name)
-    if isinstance(value, int):
+    if (isinstance(value, int) and not isinstance(value, bool)):
         if type(value) is not int:
             # An int subclass masks through its own __and__, so
             # its face value is not the pointer being tested.
