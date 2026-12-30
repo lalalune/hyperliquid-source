@@ -154,13 +154,13 @@ _, wide, refs = iterator(build(source.replace("[u64; 1]", "[u64; 3]")))
 check(compare(wide, data(sibling), refs)["relocation_qualified"], "40-byte body")
 diff = compare(wide, data(s), refs)["non_relocation_difference_offsets"]
 check(diff == [78, 117, 186], diff)
-print("collector 0x5b99ed2 slice 0x57d76b0")
-print("24 vs 40", diff)
+print("collector 0x5b99ed2 slice 0x57d76b0", flush=True)
+print("24 vs 40", diff, flush=True)
 register(s, name, "cache iterator", [row_slice, row_slice, slot, row_slice, slot, 0x63f0a50, 0x64df4c0],
          dict(call=0x5b99ed2, sibling=sibling, differences=diff))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
