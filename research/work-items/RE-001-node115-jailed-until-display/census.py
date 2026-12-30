@@ -61,7 +61,7 @@ def caller(t):
             and dest(ctx, SITE, 38) == msg and dest(ctx, SITE, 49) == 0x64df6f0, "format arguments")
     template = t.read(msg, 16)
     require(template == b"\x0dJailed until \xc0\0", "template")
-    print(hex(CALLER), "tag 160", hex(SITE), hex(msg), template)
+    print(hex(CALLER), "tag 160", hex(SITE), hex(msg), template, flush=True)
     return dict(start=CALLER, head=head.hex(), table=table, tag=160, arm=SITE,
                 instructions=ctx.hex(), template_address=msg, template=template.hex())
 
@@ -83,7 +83,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 def main(first, second, write):
     t = Target()
-    print("RE-001 #3929 node115", SHA)
+    print("RE-001 #3929 node115", SHA, flush=True)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         r, = [r for r in csv.reader(f, delimiter="\t") if r[0] == hex(A)]
     require(r[1:4] == [hex(A+75), "75", ""] and not r[-1], "ledger")
@@ -117,7 +117,7 @@ def main(first, second, write):
                 and dest(raw, A, pos) == slot, "binding")
         links.append(dict(symbol=sym, **binding(t, slot, va, ty)))
         masks.append(dict(offset=pos, width=4, kind=k, addend=add))
-        print(pos, ty, hex(slot), hex(va), links[-1]["size"], "helper bytes")
+        print(pos, ty, hex(slot), hex(va), links[-1]["size"], "helper bytes", flush=True)
     require(not compare(negative, raw, masks)["relocation_qualified"], "Debug control")
     stats = compare(code, raw, masks)
     require(stats["relocation_qualified"] and stats["equal_non_relocation_bytes"] == 67, "stable")
@@ -134,13 +134,13 @@ def main(first, second, write):
                   source_body_sha256=sha(code), target_body_sha256=sha(raw), target_hex=raw.hex(),
                   caller=context, links=links, relocations=masks,
                   comparison=stats, cie=frame["cie"].hex(), cfa=frame["cfa"].hex())
-    print(hex(A), n, stats["raw_equal_bytes"], "raw, 67 stable, shift and 75 flips and Debug rejected")
+    print(hex(A), n, stats["raw_equal_bytes"], "raw, 67 stable, shift and 75 flips and Debug rejected", flush=True)
     doc = dict(target_sha256=SHA, records=[record])
     for path, data in [(HERE/"bodies.bin", code), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
-        print(sha(data), path.name)
+        print(sha(data), path.name, flush=True)
 
 
 if __name__ == "__main__":
