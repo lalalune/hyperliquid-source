@@ -303,6 +303,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f51,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -918,6 +920,29 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f51,):  # sqrtps/sqrtpd/sqrtss/sqrtsd
+            if sum((f["p66"], f["rep"], f["f2"])) > 1:
+                fail(f"unsupported SSE prefix combination at {va:#x}")
+            fmt, width, lanes = ("d", 64, 2) if f["p66"] else ("f", 32, 1) if f["rep"] else ("d", 64, 1) if f["f2"] else ("f", 32, 4)
+            rm = f["rm"]
+            a = self.xmm[f["reg"]]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            elif lanes > 1:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            else:
+                b = self.load(self.ea(rm, f, va), width // 8)
+            mask = (1 << width) - 1
+            code = "<I" if width == 32 else "<Q"
+            res = a & ~((1 << (width * lanes)) - 1) & M128
+            for i in range(lanes):
+                y = struct.unpack("<" + fmt, struct.pack(code, (b >> (width * i)) & mask))[0]
+                v = float("nan") if y < 0 else y if y == 0 else y ** 0.5
+                res |= struct.unpack(code, struct.pack("<" + fmt, v))[0] << (width * i)
+            self.xmm[f["reg"]] = res & M128
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
