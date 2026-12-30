@@ -122,8 +122,8 @@ for at, old, new in [(0x2c4fb08, 100, 99), (0x446afc8, 0x70, 0x71),
     mutant = d.machine({at: new})
     i = next(i for i, c in enumerate(inputs) if oracle(mutant, c) != expected[i])
     print("rejected", hex(at), old, new, i)
-extra = (o.src/"resume_dispatch.rs").read_text()+(o.src/"resume_resolve.rs").read_text()
-cases = (here/"cases.rs").read_text()
+extra = (o.src/"resume_dispatch.rs").read_text(encoding="utf-8")+(o.src/"resume_resolve.rs").read_text(encoding="utf-8")
+cases = (here/"cases.rs").read_text(encoding="utf-8")
 obj = d.build(o.root, extra, cases)
 got = subprocess.run([o.root/"owned"], input=b"".join(inputs), capture_output=True, check=True).stdout
 print("inputs", len(inputs), o.sha(b"".join(inputs)), "oracle", o.sha(b"".join(expected)), "Rust", o.sha(got))
@@ -143,6 +143,6 @@ result = dict(address="0x2c4faf0", target_sha256=o.sha(o.data), target_size=len(
               raw_sha256=o.sha(raw), raw_equal=raw == target, placement=None,
               dependencies=[s.split() for s in block.splitlines()[2:]])
 print("resolver", size, len(target), o.sha(raw))
-(o.root/"compiler.hex").write_text(raw.hex()+"\n")
-(o.root/"body.json").write_text(json.dumps(result, indent=2)+"\n")
+(o.root/"compiler.hex").write_text(raw.hex()+"\n", encoding="utf-8")
+(o.root/"body.json").write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8")
 assert size != len(target)
