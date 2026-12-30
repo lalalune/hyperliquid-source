@@ -236,6 +236,7 @@ def census(data):
 def check_manifest():
     manifest = os.path.join(PACKET_DIR, "MANIFEST.sha256")
     with open(manifest, encoding="utf-8") as f:
+        assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(manifest, encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['../../../tests/test_node115_lu_workers.py', '../../../tools/node115_lu_workers.py', 'EVIDENCE.md', 'README.md', 'callee_gate.hex', 'callee_gate.objdump.txt', 'records.json', 'wA_call.hex', 'wA_call.objdump.txt', 'wA_gate.hex', 'wA_gate.objdump.txt', 'wA_mode.hex', 'wA_mode.objdump.txt', 'wB_head.hex', 'wB_head.objdump.txt']
         entries = []
         for line in f:
             line = line.strip()
