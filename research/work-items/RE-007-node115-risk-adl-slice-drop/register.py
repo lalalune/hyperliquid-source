@@ -5,7 +5,7 @@ from verify import HERE, ROOT, ID, inv, overlaps, sha
 
 def main():
     windows=inv.registry(); overlaps(windows,ID in windows)
-    record=json.loads((HERE/'records.json').read_text())['records'][0]
+    record=json.loads((HERE/'records.json').read_text(encoding="utf-8"))['records'][0]
     rel=str(HERE.relative_to(ROOT))
     window={'id':ID,'target':'node115','component':'risk','dependency':'rust-core',
             'start':record['start'],'end':record['end'],
@@ -17,11 +17,11 @@ def main():
             'source':{'path':rel+'/bodies.bin','encoding':'binary','offset':0,'length':60,'body_sha256':record['source_body_sha256']},
             'relocations':{'path':rel+'/records.json','pointer':['records',0,'relocations']}}
     shard='research/byte-windows/risk-adl-slice-drop.json'
-    (ROOT/shard).write_text(json.dumps({'schema_version':1,'windows':[window]},indent=2)+'\n')
-    p=ROOT/'research/byte-windows.json'; doc=json.loads(p.read_text())
+    (ROOT/shard).write_text(json.dumps({'schema_version':1,'windows':[window]},indent=2)+'\n', encoding="utf-8")
+    p=ROOT/'research/byte-windows.json'; doc=json.loads(p.read_text(encoding="utf-8"))
     if shard not in doc['shards']: doc['shards'].append(shard)
     for name in ['records.json','bodies.bin']:
         doc['evidence_sha256'][rel+'/'+name]=sha((HERE/name).read_bytes())
-    p.write_text(json.dumps(doc,indent=2)+'\n')
+    p.write_text(json.dumps(doc,indent=2)+'\n', encoding="utf-8")
     overlaps(inv.registry(),True)
 if __name__=='__main__': main()
