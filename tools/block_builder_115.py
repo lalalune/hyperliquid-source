@@ -337,6 +337,12 @@ class BlockBuilder:
     # -- Add (0x612a1b0) -------------------------------------------
 
     def add(self, key, value, value_delta=None):
+        # finished_ (+0x4c) seals the block: Finish appended the
+        # restarts/trailer, so a later Add would append entries
+        # after the trailer and corrupt the sealed block. Reset
+        # (which clears finished_) is the way back to adding.
+        if self.finished != 0:
+            raise ValueError("builder is finished; reset before adding")
         # Key/value/delta are native Slices: refuse non-buffer
         # spellings up front, before any restart bookkeeping or
         # buffer append, so a refusal leaves the builder intact
