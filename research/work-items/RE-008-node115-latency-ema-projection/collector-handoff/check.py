@@ -26,7 +26,7 @@ for pc, dest in [(0x4d55b90, 0x5b80ea0), (0x4d55bb8, 0x5b2e730),
     assert pc+op.size+int.from_bytes(op.bytes[-4:], 'little', signed=True) == dest
 specs = {}
 for folder in ('collector-linked', 'collector-build', 'collector-hits', 'collector-growth'):
-    report = json.loads((root/folder/'records.json').read_text())
+    report = json.loads((root/folder/'records.json').read_text(encoding="utf-8"))
     assert report['target_sha256'] == tools['SHA']
     for spec in report.get('bodies', [report]):
         if spec.get('placed_equal'):
@@ -169,6 +169,6 @@ records = dict(target_sha256=tools['SHA'], inputs={str(p): sha(p.read_bytes()) f
 for filename, value in [('compiler.hex', raw.hex()+'\n'), ('records.json', json.dumps(records, indent=2)+'\n')]:
     path = packet/filename
     if path.exists():
-        assert path.read_text() == value
+        assert path.read_text(encoding="utf-8") == value
     else:
-        path.write_text(value)
+        path.write_text(value, encoding="utf-8")
