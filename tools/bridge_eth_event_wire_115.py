@@ -2780,7 +2780,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (args.out / name).write_text(text, encoding="ascii", newline="\n")
-    print(json.dumps({"files": sorted(files)}))
+    print(json.dumps({"files": sorted(files)}, sort_keys=True))
     return 0
 
 
