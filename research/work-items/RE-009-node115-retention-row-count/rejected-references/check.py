@@ -68,7 +68,7 @@ def extract(folder):
         print("debug callback",off,"source",len(code),sha(code),"target 205")
     growth=[e for e in obj.edges(markers) if '8grow_one17' in e[3][0]]
     require(len(growth)==2, "two growth calls")
-    accepted=bytes.fromhex((q.parent/"scan-ownership/compiler.hex").read_text())
+    accepted=bytes.fromhex((q.parent/"scan-ownership/compiler.hex").read_text(encoding="utf-8"))
     for off,k,d,(name,sec,p) in growth:
         require((k,d,p)==(4,-4,0) and name==sec,"growth call")
         print(markers,hex(off),name)
@@ -92,7 +92,7 @@ def extract(folder):
             fields.append(dict(offset=o,width=4,kind=k,addend=d,symbol=n,reference=hex(addr),destination=hex(to)))
         require([f["offset"] for f in fields]==list(refs[a]),"fields")
         out[a]=label,b,fields
-    require(out[finish][1] == bytes.fromhex((q.parent/"scan-growth/compiler.hex").read_text())[100:],
+    require(out[finish][1] == bytes.fromhex((q.parent/"scan-growth/compiler.hex").read_text(encoding="utf-8"))[100:],
             "shared finish_grow bytes")
     (shared,)=[e for e in obj.edges(owned[3][1]) if e[0]==54]
     require(shared[1:3]==(4,-4) and shared[3][1]==names[finish], "shared grow")
@@ -131,5 +131,5 @@ for a,(name,body,fields) in first.items():
     blob += body
 for file,text in [("compiler.hex",blob.hex()),("records.json",json.dumps(records,indent=2))]:
     if "--record" in sys.argv:
-        (q/file).write_text(text+"\n")
-    require((q/file).read_text()==text+"\n", "record drift")
+        (q/file).write_text(text+"\n", encoding="utf-8")
+    require((q/file).read_text(encoding="utf-8")==text+"\n", "record drift")
