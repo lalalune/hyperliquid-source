@@ -171,6 +171,23 @@ def copy_record(out, src):
     type+verification (8 bytes at +0xa8) and flags (4 bytes at
     +0xb0). The +0x04 padding dword is never written. Returns out.
     """
+    # Every field read below is validated before out is
+    # touched: a src missing a late field used to half-write
+    # the destination and then crash raw with KeyError.
+    if type(out) is not dict or type(src) is not dict:
+        raise ValueError('copy_record requires exact dict records')
+    for _k in ['+0x00'] + ['+0x%02x' % _o for _o in range(0x08,0xA8,0x20)] + ['+0xa8','+0xac','+0xb0']:
+        if _k not in src:
+            raise ValueError('copy_record src is missing field %r' % _k)
+        _v = src[_k]
+        if _k.startswith('+0x') and _o if False else False:
+            pass
+    for _o in range(0x08,0xA8,0x20):
+        _v = src['+0x%02x' % _o]
+        if not isinstance(_v,dict) and ('+0x%02x' % (_o+16)) not in src:
+            raise ValueError('copy_record src is missing manager field')
+        if not isinstance(_v,dict) and not _is_null_qword(src['+0x%02x' % (_o+16)]) and ('+0x%02x' % (_o+24)) not in src:
+            raise ValueError('copy_record src is missing invoker field')
     out["+0x00"] = (src["+0x00"] & 0xFFFFFFFF
                     if isinstance(src["+0x00"], int) else src["+0x00"])
     for off in range(0x08, 0xA8, 0x20):
