@@ -319,29 +319,29 @@ def main():
     site = node.read(0x2be3ecd, 6)
     require(site[:2] == b"\xff\x15" and m.dest(site, 0x2be3ecd, 2) == 0x64e7900 and
             node.relative[0x64e7900] == START, "caller")
-    print("RE-001 #3914 node #115", trees.SHA)
+    print("RE-001 #3914 node #115", trees.SHA, flush=True)
     builds = [[verify(node, args.root/side/units) for units in ("5", "6", "admit")]
               for side in ("first", "second")]
     require(builds[0] == builds[1], "repeat build")
     (control, _), (record, body), (extra, other_body) = builds[0]
     extra["compiled_hex"] = other_body.hex()
     for units, row in ((5, control), (6, record), ("6+admit", extra)):
-        print("two links", units, row["text_sha256"], hex(row["linked"]))
+        print("two links", units, row["text_sha256"], hex(row["linked"]), flush=True)
         q = row["comparison"]
         print("raw", q["raw_equal_bytes"], "of", SIZE, "outside target fields",
               q["equal_non_relocation_bytes"], "of", q["non_relocation_bytes"],
-              "qualified", q["relocation_qualified"])
-        print("ranges", row["source_frame"]["routes"])
+              "qualified", q["relocation_qualified"], flush=True)
+        print("ranges", row["source_frame"]["routes"], flush=True)
     for f in record["relocations"]:
-        print(hex(f["offset"]), f["type"], hex(f["target"]), hex(f["linked"]), f["symbol"])
+        print(hex(f["offset"]), f["type"], hex(f["target"]), hex(f["linked"]), f["symbol"], flush=True)
     for r in record["endpoints"]:
         print("callee", hex(r["target"]), hex(r["linked"]), r["target_size"], r["linked_size"],
-              "raw", r.get("raw_equal", "unequal extents"))
-    print("rejected", record["rejected"], "and 15 omissions")
+              "raw", r.get("raw_equal", "unequal extents"), flush=True)
+    print("rejected", record["rejected"], "and 15 omissions", flush=True)
     for r in extra["removal"] + extra["joint"]:
         print(hex(r["target"]), hex(r["linked"]), r["size"], "bytes",
               r["comparison"]["raw_equal_bytes"], "raw", r["comparison"]["equal_non_relocation_bytes"],
-              "outside", len(r["fields"]), "fields", r["rejected"], "rejected")
+              "outside", len(r["fields"]), "fields", r["rejected"], "rejected", flush=True)
     doc = dict(target_sha256=trees.SHA, records=[record], control=control, admit=extra)
     for name, raw in (("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)):
         if args.write:
