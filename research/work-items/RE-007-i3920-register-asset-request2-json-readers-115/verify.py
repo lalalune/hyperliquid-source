@@ -45,6 +45,15 @@ EXPECTING = b"struct RegisterAssetRequest2 with 5 elements"
 PC32, PLT32, GOTPCREL, GOTPCRELX, REX_GOTPCRELX = 2, 4, 9, 41, 42
 
 
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, why):
     if not ok:
         raise ValueError(why)
@@ -210,7 +219,7 @@ def compare(image_name, start, end, expected, body, rows, target):
 
 
 def committed():
-    meta = json.loads((HERE / "records.json").read_text())
+    meta = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_212_2034)
     bodies = (HERE / "bodies.bin").read_bytes()
     require(meta["target_sha256"] == TARGET_SHA256 and digest(bodies) == meta["bodies_sha256"], "records and bodies disagree")
     return meta, bodies
