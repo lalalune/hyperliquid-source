@@ -35,7 +35,7 @@ def main():
     want = needed(data)
     print('#115:', ' '.join(want))
     ok, first = True, want[0]
-    for line in (HERE / 'probe.log').read_text().splitlines():
+    for line in (HERE / 'probe.log').read_text(encoding="utf-8").splitlines():
         case, libraries = line.rsplit(': ', 1)
         libraries = libraries.split()
         # The first reference decides: `extern crate`, then `use`, then paths in code.
