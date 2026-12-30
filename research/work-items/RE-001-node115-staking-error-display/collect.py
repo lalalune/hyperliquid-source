@@ -284,7 +284,7 @@ def collect(data, output, *, identity=True):
     cie_raw = data[cie_off:cie_off + cie_size]
     require(fde_size == 2536 and cie_size == 24, 'display FDE mismatch')
     output.mkdir(parents=True, exist_ok=True)
-    (output / 'display.objdump.txt').write_text(objdump)
+    (output / 'display.objdump.txt').write_text(objdump, encoding="utf-8")
     record = {
         'target': 'node115',
         'target_sha256': SHA,
@@ -313,8 +313,8 @@ def collect(data, output, *, identity=True):
         'implementation_bytes': 0,
         'requested_gates': [],
     }
-    (output / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
-    (output / 'tool-versions.json').write_text(json.dumps(versions, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(record, indent=2) + '\n', encoding="utf-8")
+    (output / 'tool-versions.json').write_text(json.dumps(versions, indent=2) + '\n', encoding="utf-8")
     return record
 
 
@@ -325,7 +325,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     record = collect((ROOT / 'artifacts/node/115/hl-node').read_bytes(), args.output)
     if args.check:
-        require(record == json.loads((PACKET / 'records.json').read_text()), 'retained record changed')
+        require(record == json.loads((PACKET / 'records.json').read_text(encoding="utf-8")), 'retained record changed')
         for name in ('display.objdump.txt', 'tool-versions.json'):
             require((args.output / name).read_bytes() == (PACKET / name).read_bytes(), 'retained export changed')
     print(json.dumps({'arms': record['dispatch']['arm_count'], 'selected': len(record['selection']['arms']),
