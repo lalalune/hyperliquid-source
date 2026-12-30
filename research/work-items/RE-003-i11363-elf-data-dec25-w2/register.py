@@ -53,7 +53,7 @@ def content(row):
 def records(folder):
     out = {}
     for path in sorted(Path(folder).rglob('*.json')):
-        doc = json.loads(path.read_text())
+        doc = json.loads(path.read_text(encoding="utf-8"))
         for row in doc['records'] if isinstance(doc, dict) else ():
             out[row['build'], row['start']] = row
     return out
@@ -130,12 +130,12 @@ def main():
         return self_test(layout, windows)
     if mode == '--check':
         rows, stale = R.committed(layout, windows)
-        files, shards = R.outputs(layout, rows, Counter(json.loads((HERE / 'summary.json').read_text())['left_out']))
+        files, shards = R.outputs(layout, rows, Counter(json.loads((HERE / 'summary.json').read_text(encoding="utf-8"))['left_out']))
         for name, blob in files.items():
             unwind.require((HERE / name).read_bytes() == blob, f'{name} differs')
-        doc = json.loads((ROOT / 'research/data-windows.json').read_text())
+        doc = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
         for path, shard in shards.items():
-            unwind.require((ROOT / path).read_text() == R.compact(shard), f'{path} differs')
+            unwind.require((ROOT / path).read_text(encoding="utf-8") == R.compact(shard), f'{path} differs')
             unwind.require(path in doc['shards'], 'shard not listed')
         for name in ('records.tsv', 'lsda.bin'):
             unwind.require(doc['evidence_sha256'][f'{R.PACKET}/{name}'] == R.sha((HERE / name).read_bytes()), f'{name} pin')
@@ -146,8 +146,8 @@ def main():
     rows, skipped, seen = collect(mode, sys.argv[2], layout, windows)
     R.write(*R.outputs(layout, rows, skipped))
     (HERE / 'builds.tsv').write_text('function\tpacket\tobject_sha256_24\tsymbol\n' + ''.join(
-        f'{s:x}\t{b}\t{o.removesuffix(".o")}\t{n}\n' for s, (b, o, n) in sorted(seen.items())))
-    print((HERE / 'summary.json').read_text(), end='')
+        f'{s:x}\t{b}\t{o.removesuffix(".o")}\t{n}\n' for s, (b, o, n) in sorted(seen.items())), encoding="utf-8")
+    print((HERE / 'summary.json').read_text(encoding="utf-8"), end='')
 
 
 if __name__ == '__main__':
