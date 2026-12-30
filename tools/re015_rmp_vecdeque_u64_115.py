@@ -303,6 +303,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x91, 0x92, 0x93, 0x94, 0x95, 0x96, 0x97):
+        form["r"] = (op & 7) | ((rex & 1) << 3)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1050,6 +1052,10 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x91, 0x92, 0x93, 0x94, 0x95, 0x96, 0x97):  # xchg rAX, r (REX.B reaches r8-r15)
+            a, b = self.reg(0, size, f), self.reg(f["r"], size, f)
+            self.set_reg(0, size, b, f)
+            self.set_reg(f["r"], size, a, f)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
