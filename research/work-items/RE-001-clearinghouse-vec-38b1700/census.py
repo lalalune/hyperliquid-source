@@ -149,10 +149,10 @@ def inspect(folder, frames, read, dyn):
     excluded = {j for r, _ in pair.refs(cobj, csec) for j in range(r["r_offset"], r["r_offset"]+4)}
     diff = [i for i in range(560) if i not in excluded and ctrl[i] != target[i]]
     assert len(excluded) == 64 and diff == list(range(455, 464))
-    print("Vec control", sha(ctrl), "non-field differences", diff)
+    print("Vec control", sha(ctrl), "non-field differences", diff, flush=True)
     print("visitor", hex(START), "raw", sum(x == y for x, y in zip(target, code)), "/560",
-          "outside", 560-len(mask), "fields", len(fields))
-    print("helper lengths (object, target)", [(hex(k), v["lengths"]) for k, v in helpers.items()])
+          "outside", 560-len(mask), "fields", len(fields), flush=True)
+    print("helper lengths (object, target)", [(hex(k), v["lengths"]) for k, v in helpers.items()], flush=True)
     return code, dict(start=START, end=END, frame=frames[START], symbol=sym.name,
                       source_body_sha256=sha(code), target_body_sha256=sha(target), raw_target=target.hex(),
                       raw_equal=sum(x == y for x, y in zip(target, code)), outside=560-len(mask),
@@ -185,7 +185,7 @@ def main():
     assert not left.samefile(right) and sys.argv[3:] in ([], ["--write"])
     image = Path("artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == pair.SHA
-    print(pair.SHA, sys.version.split()[0], capstone.__version__, elftools.__version__)
+    print(pair.SHA, sys.version.split()[0], capstone.__version__, elftools.__version__, flush=True)
     elf = ELFFile(io.BytesIO(image))
     frames = {r["start"]: r for r in eh_frame_records(image)[1]}
     text = elf.get_section_by_name(".text")
@@ -198,7 +198,7 @@ def main():
 
     call, = [i for i in md.disasm(read(PARENT, frames[PARENT]["end"]-PARENT), PARENT) if i.address == SITE]
     assert call.mnemonic == "call" and call.op_str == hex(START)
-    print(hex(SITE), call.bytes.hex(), "calls", hex(START))
+    print(hex(SITE), call.bytes.hex(), "calls", hex(START), flush=True)
     dyn = {d: (i, v) for d, i, v in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())}
     for slot, dest in GOT.items():
         assert dyn[slot] == (8, dest)
@@ -207,14 +207,14 @@ def main():
     assert elf.get_section_by_name(".dynsym").get_symbol(info >> 32).name == "memcpy"
     code, row = inspect(left, frames, read, dyn)
     assert (code, row) == inspect(right, frames, read, dyn)
-    print("two builds agree, shifts, length changes, 560 bit flips and twin rejected")
+    print("two builds agree, shifts, length changes, 560 bit flips and twin rejected", flush=True)
     row.update(source_offset=0, caller=frames[PARENT], site=SITE, call=call.bytes.hex(), got=GOT)
     doc = dict(target_sha256=pair.SHA, records=[row])
     for filename, data in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if sys.argv[3:]:
             (HERE/filename).write_bytes(data)
         assert (HERE/filename).read_bytes() == data
-        print(filename, sha(data))
+        print(filename, sha(data), flush=True)
 
 
 if __name__ == "__main__":
