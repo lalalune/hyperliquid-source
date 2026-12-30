@@ -158,9 +158,9 @@ def main():
     text = json.dumps(document, indent=1) + '\n'
     if args.write:
         (PACKET / 'model.bin').write_bytes(model)
-        (PACKET / 'records.json').write_text(text)
+        (PACKET / 'records.json').write_text(text, encoding="utf-8")
     if not args.trial:
-        require((PACKET / 'records.json').read_text() == text, 'records.json differs')
+        require((PACKET / 'records.json').read_text(encoding="utf-8") == text, 'records.json differs')
     c = document['comparison']
     print(json.dumps({'target_bytes': document['target']['bytes'], 'model_bytes': document['model']['bytes'],
                       'target_instructions': c['target_instructions'], 'model_instructions': c['model_instructions'],
