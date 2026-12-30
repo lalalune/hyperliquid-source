@@ -12,8 +12,8 @@ ROOT = HERE.parents[2]
 def bodies():
     # Include the private newtype and exactly the two production functions.
     tcp = ROOT/'src/net-utils/src/tcp'
-    types = (tcp/'asynchronous.rs').read_text()
-    logs = (tcp/'asynchronous/logs.rs').read_text()
+    types = (tcp/'asynchronous.rs').read_text(encoding="utf-8")
+    logs = (tcp/'asynchronous/logs.rs').read_text(encoding="utf-8")
     key = '#[repr(transparent)]\nstruct RegistryKey(Key);'
     if types.count(key) != 1:
         raise ValueError('registry representation changed')
@@ -23,7 +23,7 @@ def bodies():
 
 def build(cargo, messages, out):
     deps = (cargo/'release/deps').resolve()
-    artifacts = [x for x in map(json.loads, messages.read_text().splitlines())
+    artifacts = [x for x in map(json.loads, messages.read_text(encoding="utf-8").splitlines())
                  if x['reason'] == 'compiler-artifact']
 
     def extern(*names):
@@ -43,7 +43,7 @@ def build(cargo, messages, out):
     if list(out.glob('*.o')):
         raise ValueError('choose a fresh output directory')
     snippet = out/'bodies.rs'
-    snippet.write_text(bodies())
+    snippet.write_text(bodies(), encoding="utf-8")
     rustc = ['rustc', '+1.95.0', '--edition=2024', '-Copt-level=3', '-Coverflow-checks=yes',
              '-Ccodegen-units=16', '-L', f'dependency={deps}', '--out-dir', str(out)]
     subprocess.run(rustc + ['--crate-name', 'stream', '--crate-type=rlib', '-Clinker-plugin-lto',
