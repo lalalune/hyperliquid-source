@@ -77,6 +77,8 @@ class ConnectionWorkDrop(unittest.TestCase):
                 V["place"](self.image, va, bad)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3927-connection-work-drop/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'build.sh', 'compiler.json', 'connection.rs', 'offline.log', 'permit.rs', 'placed.bin', 'records.json', 'shift.json', 'tables.bin', 'verify.py'])
         files = {"README.md", "build.sh", "compiler.json", "connection.rs", "permit.rs", "verify.py",
                  "records.json", "shift.json", "offline.log", "placed.bin", "tables.bin"}
         for line in (P/"MANIFEST.sha256").read_text().splitlines():
