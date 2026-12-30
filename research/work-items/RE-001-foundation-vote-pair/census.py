@@ -74,7 +74,7 @@ def data(t, obj, other, sym, va):
     assert start+x+4+v.i32(target, x) == 0x5f3f54
     assert t.read(0x5f3f54, 17) == other.bytes(literal["st_shndx"]) == b"a tuple of size 2"
     assert fmt[1][:14] == target[:14] and fmt[1][18:] == target[18:]
-    print("tuple vtable", hex(va), b.hex(), hex(start), fmt[0], fmt[1].hex(), target.hex())
+    print("tuple vtable", hex(va), b.hex(), hex(start), fmt[0], fmt[1].hex(), target.hex(), flush=True)
 
 
 def select(obj, n, key="10CValidator"):
@@ -94,14 +94,14 @@ def witnesses(t, frames, obj, vote, control, selected):
     pair = selected[READER]
     neg = select(control, 1074, "7Address")
     assert neg[1] == pair[1] and select(control, 136, "7Address")[1] == selected[RESULT][1]
-    print("Address control shares both unlinked bodies", v.sha(neg[1]))
+    print("Address control shares both unlinked bodies", v.sha(neg[1]), flush=True)
     for i, va, size in [(6, 0x1eaa1c0, 4154), (18, 0x1d9f610, 276)]:
         f = child(control, neg, i)
         assert len(f[1]) == size != t.fde[va]-va
-        print("Address child mismatch", hex(va), size, v.sha(f[1]), f[0])
+        print("Address child mismatch", hex(va), size, v.sha(f[1]), f[0], flush=True)
     action_drop = child(obj, pair, 10)
     assert len(action_drop[1]) == 790 and t.fde[0x1db1b80] == 0x1db1b80+779
-    print("action drop mismatch", 790, 779, v.sha(action_drop[1]), action_drop[0])
+    print("action drop mismatch", 790, 779, v.sha(action_drop[1]), action_drop[0], flush=True)
     for i, va, owner in [(6, 0x1eaa1c0, obj), (18, 0x1d9f610, obj), (3, 0x2943460, vote)]:
         f = child(obj, pair, i, owner)
         assert len(f[1]) == t.fde[va]-va
@@ -114,7 +114,7 @@ def witnesses(t, frames, obj, vote, control, selected):
         counts, errors, _ = v.state.operand_check(t, owner, f, va)
         assert not errors, errors
         print("child witness", hex(va), f[0], v.sha(f[1]), len(f[1]),
-              stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"], counts)
+              stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"], counts, flush=True)
         v.unwind(owner, f, t, frames[va])
 
 
@@ -122,8 +122,8 @@ def main(first, second, control):
     assert __debug__ and len({Path(x).resolve() for x in (first, second, control)}) == 3
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0])
-    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     with Path("artifacts/node/115/hl-node").open("rb") as file:
         elf = v.ELFFile(file)
@@ -132,11 +132,11 @@ def main(first, second, control):
             r, = [r for r in elf.get_section_by_name(sec).iter_relocations() if r["r_offset"] == slot]
             assert r["r_info_type"] == kind and r["r_addend"] == 0
             assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name
-            print(hex(slot), name, kind)
+            print(hex(slot), name, kind, flush=True)
     for unit in ("00", "11", "13"):
         p, q = v.unit(first, unit), v.unit(second, unit)
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-        print("two equal objects", unit, v.sha(p.read_bytes()))
+        print("two equal objects", unit, v.sha(p.read_bytes()), flush=True)
     obj, other = (v.state.Obj(v.unit(first, unit)) for unit in ("00", "13"))
     selected = {a: select(obj, n) for a, (n, _) in CASES.items()}
     witnesses(t, frames, obj, v.state.Obj(v.unit(first, "11")),
@@ -147,16 +147,16 @@ def main(first, second, control):
         n = len(code)
         assert frames[a]["end"] == t.fde[a] == a+n
         assert t.sec[".text"][0] <= a < a+n <= t.sec[".text"][0]+t.sec[".text"][2]
-        print(hex(a), frames[a], name)
+        print(hex(a), frames[a], name, flush=True)
         for caller, site in CALLS[a]:
             assert caller <= site <= frames[caller]["end"]-5
             b = t.read(site, 5)
             assert b[0] == 0xe8 and site+5+v.i32(b, 1) == a
-            print(hex(caller), hex(site), b.hex())
+            print(hex(caller), hex(site), b.hex(), flush=True)
         cfi, lsda = v.unwind(obj, fn, t, frames[a])
         counts, errors, _ = v.state.operand_check(t, obj, fn, a)
         assert not errors, errors
-        print(counts)
+        print(counts, flush=True)
         target = t.read(a, n)
         rels, refs = [], []
         for (x, k, s, add), dest in zip(fields, EDGES[a], strict=True):
@@ -176,7 +176,7 @@ def main(first, second, control):
                 data(t, obj, other, s, dest)
             if dest in selected:
                 assert label.removeprefix(".text.") == selected[dest][0]
-            print(hex(x), k, add, hex(dest), hex(resolved), label)
+            print(hex(x), k, add, hex(dest), hex(resolved), label, flush=True)
             refs.append(dict(symbol=label, destination=dest, resolved=resolved))
             rels.append(dict(offset=x, width=4, kind=k, addend=add))
         spans = list(zip([0]+[x+4 for x, *_ in fields], [x for x, *_ in fields]+[n]))
@@ -192,7 +192,7 @@ def main(first, second, control):
         exact = [p for p in same_layout if all(p+x+4+v.i32(t.read(p+x, 4), 0) == d
                  for (x, *_), d in zip(fields, EDGES[a], strict=True))]
         assert exact == [a], exact
-        print("same layout", len(same_layout), "with all destinations", [hex(p) for p in exact])
+        print("same layout", len(same_layout), "with all destinations", [hex(p) for p in exact], flush=True)
         x = fields[0][0]
         wrong = bytearray(target)
         struct.pack_into("<i", wrong, x, 0x1d75560-a-x-4)
@@ -203,7 +203,7 @@ def main(first, second, control):
             assert not matches(bad)
         stats = v.compare(code, target, rels)
         assert stats["relocation_qualified"]
-        print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats)
+        print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats, flush=True)
         records.append(dict(start=a, end=a+n, frame=frames[a], callers=CALLS[a], symbol=name,
                             source_offset=len(bodies), source_body_sha256=v.sha(code),
                             target_body_sha256=v.sha(target), relocations=rels, references=refs,
@@ -214,7 +214,7 @@ def main(first, second, control):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == "__main__":
