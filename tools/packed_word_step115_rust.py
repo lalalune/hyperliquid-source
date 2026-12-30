@@ -316,4 +316,4 @@ if __name__ == '__main__':
     parser.add_argument('--out', required=True)
     args = parser.parse_args()
     result = verify(args.rustc, args.out)
-    print(json.dumps({k: result[k] for k in ('initialization_cases', 'step_cases', 'observed_failed_cas', 'mismatches')}))
+    print(json.dumps({k: result[k] for k in ('initialization_cases', 'step_cases', 'observed_failed_cas', 'mismatches')}), flush=True)
