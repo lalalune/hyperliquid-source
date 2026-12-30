@@ -99,9 +99,9 @@ def main():
         probe = d/"probe"
         shutil.copytree(HERE/"probe", probe)
         base = probe/"base/src/lib.rs"
-        base.write_text(base.read_text().replace("../../../../", str(HERE.parent)+"/"))
+        base.write_text(base.read_text(encoding="utf-8").replace("../../../../", str(HERE.parent)+"/"), encoding="utf-8")
         path = probe/"exch/src/lib.rs"
-        path.write_text(path.read_text().replace("[u64; 4]", "[u64; 2]"))
+        path.write_text(path.read_text(encoding="utf-8").replace("[u64; 4]", "[u64; 2]"), encoding="utf-8")
         bad, _, _ = build(d/"wrong", probe)
     print("two builds agree, direct candidates", len(refs["candidates"]))
     rows = c.eh_frame_records(im.blob)[1]
