@@ -533,7 +533,7 @@ class Fn:
                 raise Fault(f'{start:#x}: role {role} has two targets')
             self.role[i.va] = role
         if anchor is not None:
-            same = [a.raw == b.raw for a, b in zip(anchor.insns, self.insns) if a.op not in ('call', 'callr')]
+            same = [a.raw == b.raw for a, b in zip(anchor.insns, self.insns, strict=True) if a.op not in ('call', 'callr')]
             if len(anchor.insns) != len(self.insns) or not all(same):
                 raise Fault(f'{start:#x}: not a layout copy of {anchor.start:#x}')
             if {self.start + va - anchor.start: r for va, r in anchor.role.items()} != self.role:
@@ -1384,7 +1384,7 @@ def load_fns(img):
     for kind, k in KINDS.items():
         anchor = Fn(img, kind, k['funcs'][0])
         fns[kind] = [anchor] + [Fn(img, kind, s, anchor) for s in k['funcs'][1:]]
-        for caller, f in zip(KEY_READERS, fns[kind]):
+        for caller, f in zip(KEY_READERS, fns[kind], strict=True):
             ins = decode(img, caller + k['caller_call'])
             if ins.op != 'call' or ins.va + ins.size + ins.b != f.start:
                 raise Fault(f'{caller:#x}+{k["caller_call"]:#x} does not call {f.start:#x}')
