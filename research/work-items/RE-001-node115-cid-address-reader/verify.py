@@ -80,7 +80,7 @@ def main():
         literals[hex(site)] = [hex(va), text, bytes.fromhex(text[2:]).hex()]
     print(json.dumps(dict(node115_sha256=DIGEST, indexed_ranges=windows, caller_edges=callers,
                           iterator_edges=iterator, fields=fields, embedded_cids=literals),
-                     indent=2, sort_keys=True))
+                     indent=2, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
