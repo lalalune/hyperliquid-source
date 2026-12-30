@@ -182,7 +182,7 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = bytes(16)
                 return
             dest, src = self.xmm[reg], self.x128(operand)
-            self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src))
+            self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src, strict=True))
             return
         if two == 0x28 and mand in (0xf2, 0xf3):
             raise cpu.ToolError("movapd/movaps with F2/F3 mandatory prefix at %#x" % here)
