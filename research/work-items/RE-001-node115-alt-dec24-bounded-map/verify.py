@@ -225,10 +225,10 @@ def main():
             write(census, blob)
         bp.require((HERE / "bodies.bin").read_bytes() == blob and
                    json.loads((HERE / "census.json").read_bytes()) == census, "rebuild does not reproduce the census")
-        print("two rebuilds identical")
+        print("two rebuilds identical", flush=True)
     r = verify_packet(a.self_test)
     print(HERE.name, "windows", r["windows"], "bytes", r["bytes"], "raw equal", r["raw_equal_bytes"],
-          "controls rejected", r["controls_rejected"])
+          "controls rejected", r["controls_rejected"], flush=True)
 
 
 if __name__ == "__main__":
