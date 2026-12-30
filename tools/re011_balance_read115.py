@@ -11,6 +11,30 @@ from pathlib import Path
 import struct
 import sys
 import tomllib
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -1147,7 +1171,7 @@ def collect(data):
     flows = []
     for length in range(5):
         for seq in itertools.product(variants, repeat=length):
-            flows.append((','.join(x.decode('ascii') for x in seq), field_flow(seq, names)))
+            flows.append((_join_fields_strict(x.decode('ascii') for x in seq), field_flow(seq, names)))
 
     constants = read_guard_constants(image)
     values = sorted({0, 1, 2, 7, 8, 15, 16, 17, 18, 19, 30, 31, 32,
