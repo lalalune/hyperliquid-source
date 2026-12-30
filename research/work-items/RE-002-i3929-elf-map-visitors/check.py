@@ -253,7 +253,7 @@ def verify(a, f, k, row):
 
 
 previous = Path("research/work-items/RE-002-i3929-elf-map-tables/offline.log")
-covered = {int(line.split()[1], 16) for line in previous.read_text().splitlines() if line.startswith("T ")}
+covered = {int(line.split()[1], 16) for line in previous.read_text(encoding="utf-8").splitlines() if line.startswith("T ")}
 assert len(covered) == 115
 data, code, ids, templates = {}, {}, {}, {}
 links = Counter()
