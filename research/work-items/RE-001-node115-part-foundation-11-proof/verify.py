@@ -109,4 +109,4 @@ if sys.argv[1:] == ["--write"]:
     path.write_text(output)
 else:
     assert output == path.read_text(), "offline replay mismatch"
-print(output, end="")
+print(output, end="", flush=True)
