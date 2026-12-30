@@ -95,7 +95,9 @@ def _check(value, name):
             raise ValueError(f"{name}: short value needs no capacity")
         if data is None:
             raise ValueError(f"{name}: short value needs a buffer")
-        if len(data) > MAX_SHORT:
+        # Pinned inline capacity: a rebound MAX_SHORT
+        # admitted short strings over 15 bytes.
+        if len(data) > 15:
             raise ValueError(f"{name}: short value over 15 bytes")
 
 
