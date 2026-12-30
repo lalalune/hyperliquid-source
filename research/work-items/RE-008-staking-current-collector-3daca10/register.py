@@ -20,8 +20,8 @@ def main():
     index["windows"].remove(row)
     shard = json.loads((ROOT / dest).read_bytes())
     shard["windows"].append(row)
-    (ROOT / dest).write_text(json.dumps(shard, separators=(",", ":")) + "\n")
-    registry.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+    (ROOT / dest).write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    registry.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
