@@ -41,10 +41,10 @@ def register(rows):
     """Point the existing same-extent windows at this evidence; their ids and extents stay."""
     source, proof = [str(p.relative_to(Path.cwd())) for p in (BIN, DOC)]
     main_path = Path("research/byte-windows.json")
-    reg = json.loads(main_path.read_text())
+    reg = json.loads(main_path.read_text(encoding="utf-8"))
     every = [(main_path, w) for w in reg["windows"]]
     for shard in reg["shards"]:
-        every += [(Path(shard), w) for w in json.loads(Path(shard).read_text()).get("windows", [])]
+        every += [(Path(shard), w) for w in json.loads(Path(shard).read_text(encoding="utf-8")).get("windows", [])]
     for i, row in enumerate(rows):
         wid, _, label = WANT[row["start"]]
         hits = [(path, w) for path, w in every
@@ -99,7 +99,7 @@ def main():
     if a.register:
         path, reg = register(rows)
         reg["evidence_sha256"].update({str(q.relative_to(Path.cwd())): C.digest(q.read_bytes()) for q in (BIN, DOC)})
-        path.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+        path.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
         print("registered", len(rows), "windows in", path)
 
 
