@@ -137,7 +137,13 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     key_len, key_start = parsed
     if type(key_capacity) is not int or key_capacity < 0:
         raise ValueError("key_capacity must be an exact unsigned integer")
-    if key_len < ((key_capacity + 8) & MASK64):
+    # Compare without masking: key_capacity is already an
+    # exact unsigned integer, so masking capacity + 8 to
+    # 64 bits wrapped a huge capacity (2**64 - 1, or wider)
+    # to a tiny bound and a key far shorter than
+    # capacity + 8 passed the too-short check and could
+    # validate. The unmasked comparison reports it short.
+    if key_len < key_capacity + 8:
         return (False, MSG_KEY_SHORT)
     if len(buffer) - key_start < key_len:
         return (False, MSG_KEY_LONG)
