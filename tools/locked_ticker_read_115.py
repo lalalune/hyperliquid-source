@@ -308,6 +308,13 @@ class Histogram:
     def percentile(self, pct):
         if type(pct) is not float:
             raise ValueError('percentile requires exact float operand')
+        # pct is a percentage of the count: a NaN threshold makes
+        # every cumulative comparison false so the scan fell
+        # through to max, +inf / pct > 100 did the same, and a
+        # negative pct clamped to min -- each silently spelling a
+        # plausible percentile instead of being refused.
+        if not math.isfinite(pct) or not 0.0 <= pct <= 100.0:
+            raise ValueError('percentile requires a finite pct in [0, 100]')
         """0x606b260 (vtable slot 0x60, via thunk 0x606b530)."""
         buckets = _field(self, "buckets", "histogram")
         if type(buckets) is not list or len(buckets) != BUCKET_COUNT:
