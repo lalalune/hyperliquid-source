@@ -15,6 +15,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -451,7 +471,7 @@ def location(data, secs, relocs, addr, suffix):
     require(pointer_word == 0 and 0 < length <= 256, 'invalid Location record')
     if type(relocs) is not dict or type(suffix) is not str:
         raise ValueError('invalid Location operands')
-    entry = relocs.get(addr)
+    entry = _get_strict(relocs, addr)
     if type(entry) is not dict or type(entry.get('addend')) is not str:
         raise ValueError('missing Location relocation')
     try:
@@ -613,7 +633,7 @@ def analyse(data, expected_sha=SHA115):
     functions, windows, transfers, layouts, unwind, bodies, descent, unwind_calls = [], [], [], [], [], [], [], []
     extra_functions, extra_points, extra_unwind, extra_bodies, family_edges = [], [], [], {}, []
     for role, start, expected_end, expected_body_sha in BODIES:
-        found = fdes_by_start.get(start, [])
+        found = _get_strict(fdes_by_start, start, [])
         require(len(found) == 1 and start in indexed, 'missing or ambiguous FDE')
         fde = found[0]
         require(fde['end'] == expected_end and indexed[start]['fde'] == fde['fde'],
@@ -717,7 +737,7 @@ def analyse(data, expected_sha=SHA115):
             row['target'] = hex(0x64767a8)
         context.append(row)
     for role, start, end, body_sha in EXTRA_BODIES:
-        found = fdes_by_start.get(start, [])
+        found = _get_strict(fdes_by_start, start, [])
         require(len(found) == 1 and start in indexed, 'missing or ambiguous extra FDE')
         fde = found[0]
         require(fde['end'] == end and indexed[start]['fde'] == fde['fde'], 'extra unwind mismatch')
