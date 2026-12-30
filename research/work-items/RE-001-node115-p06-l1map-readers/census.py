@@ -36,7 +36,7 @@ C.objects, C.attribution = objects, attribution
 def keep(old_path):
     """Put the bodies of an earlier bodies.bin first, unchanged: other shards point into this file by offset."""
     old = Path(old_path).read_bytes()
-    pool, doc = (HERE / "bodies.bin").read_bytes(), json.loads((HERE / "census.json").read_text())
+    pool, doc = (HERE / "bodies.bin").read_bytes(), json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     new, where = bytearray(old), {}
     for w in doc["windows"]:
         body = pool[w["offset"]:w["offset"] + w["end"] - w["start"]]
@@ -49,7 +49,7 @@ def keep(old_path):
         w["offset"] = where[body]
     doc["unique_bodies"] = len(where)
     (HERE / "bodies.bin").write_bytes(bytes(new))
-    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
     print("kept", len(old), "bytes; bodies.bin now", len(new), "bytes")
 
 if __name__ == "__main__":
