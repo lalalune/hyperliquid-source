@@ -91,7 +91,7 @@ def main():
     require(inputs[0] == (HERE / "prune.bin").read_bytes(), "compiler output")
     require(placed == (HERE / "placed.bin").read_bytes(), "placed output")
     require(result == json.loads((HERE / "records.json").read_bytes()), "records")
-    print("2374/2374 after measured placement, 35 fields, matching unwind")
+    print("2374/2374 after measured placement, 35 fields, matching unwind", flush=True)
 
 
 if __name__ == "__main__":
