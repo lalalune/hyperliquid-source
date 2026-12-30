@@ -795,6 +795,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = None  # tri-state: AF starts undefined; only add/sub-family defines it
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -851,6 +852,7 @@ class Machine:
 
     def set_logic(self, result, width):
         self.cf = self.of = False
+        self.af = None  # AF is undefined after and/or/xor/test and shl/shr/sar (Intel SDM)
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
@@ -859,11 +861,13 @@ class Machine:
         mask = MASK[width]
         if subtract:
             result = (left - right - carry) & mask
+            self.af = (left & 0xF) < (right & 0xF) + carry  # borrow into bit 4
             self.cf = left < right + carry
             self.of = bool((left ^ right) & (left ^ result) & SIGN[width])
         else:
             total = left + right + carry
             result = total & mask
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF  # carry out of bit 3
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
@@ -925,6 +929,8 @@ class Machine:
     def step(self, row):
         op = row.op
         width = row.width
+        if op in ("mul", "imul1", "imul2", "imul3", "div"):
+            self.af = None  # AF is undefined after mul/imul/div (Intel SDM)
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
         elif op == "jcc":
@@ -1025,6 +1031,7 @@ class Machine:
                 result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
             self.put(row.a, width, result)
             if count:
+                self.af = None  # AF is undefined after rol/ror (Intel SDM)
                 # CF is the last bit rotated; OF is defined for count 1.
                 # SF/ZF/PF are not affected by rotates.
                 self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
@@ -1208,6 +1215,7 @@ class Machine:
                     value = pair >> count & MASK[width]
                     self.cf = bool(pair >> (count - 1) & 1) if count <= 2 * bits else False
                 self.put(row.a, width, value)
+                self.af = None  # AF is undefined after shld/shrd (Intel SDM)
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
