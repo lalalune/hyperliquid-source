@@ -370,6 +370,8 @@ class CommittedEvidence(Base):
         self.assertTrue(all(row[-1] == "match" for row in self.rows("cases.tsv")))
 
     def test_manifest_hashes_match_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/abci-state-save-timed-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'calls.tsv', 'cases.tsv', 'measure.json', 'mutants.tsv', 'rust-extension.log', 'summary.json'])
         import hashlib
         for line in (EVIDENCE / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
