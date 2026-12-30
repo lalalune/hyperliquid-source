@@ -1,0 +1,12 @@
+$ python3 -B research/work-items/RE-002-node115-rmp-text-sequence/verify.py --rebuild --controls
+rebuilt 1 bodies equal to bodies.bin
+0x417c0b0 691 bytes 644 raw equal 13 fields 44 lsda
+verified 1 functions 691 bytes
+controls rejected: 7 not applicable: 2
+$ python3 -B research/work-items/RE-002-node115-rmp-text-sequence/control_builds.py
+units16 function [728] bytes; node 691 ; comparison rejected
+nohand4 function [709] bytes; node 691 ; comparison rejected
+noballast4 function [728] bytes; node 691 ; comparison rejected
+plain16 function [726] bytes; node 691 ; comparison rejected
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)

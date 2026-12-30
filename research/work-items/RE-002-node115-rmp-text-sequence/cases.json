@@ -1,0 +1,32 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--features",
+    "ballast,byhand"
+   ],
+   "units": 4
+  }
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12rmp_text_seq(\\.llvm\\.\\d+)?$": "0x3d50540",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12rmp_text_seq(\\.llvm\\.\\d+)?$": "0x41c6610",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB7_6config15StructMapConfigNtB1M_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_12rmp_text_seq(\\.llvm\\.\\d+)?$": "0x41acd70",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x417c0b0",
+   "build": "main",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1y_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqRIBX_NtNtB11_6string6StringEECs[0-9A-Za-z]+_12rmp_text_seq(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut rmp_serde::Serializer<Vec<u8>, StructMapConfig<DefaultConfig>> as serde::Serializer>::collect_seq::<&Vec<String>> [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}
