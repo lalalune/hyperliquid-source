@@ -13,6 +13,8 @@ PACKET = ROOT / "research/work-items/RE-001-node115-assets-operand-content"
 
 class AssetsOperandContent(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-assets-operand-content/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'builds/cap.py', 'builds/cross/cargo', 'builds/cross/env.sh', 'builds/cross/fakear', 'builds/cross/fakecc', 'builds/cross/fakeld', 'builds/cross/linux.toml', 'builds/cross/nm', 'builds/cross/rustc', 'builds/cross/sed', 'builds/data-step.sh', 'builds/hb.sh', 'builds/jfix.sh', 'builds/links.py', 'builds/load.py', 'builds/lt.sh', 'builds/pack.py', 'builds/place.py', 'builds/py/sitecustomize.py', 'builds/pycall.py', 'builds/readers.sh', 'builds/stdfix.py', 'builds/step.sh', 'builds/steps.tsv', 'compiled.json.gz', 'content.py', 'counts.json', 'keys.tsv.gz', 'names.tsv.gz', 'names/build.sh', 'names/growth.rs', 'offline.log', 'operands.tsv.gz'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
