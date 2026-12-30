@@ -123,11 +123,11 @@ def main():
             for t in r["evidence"].split(";"):
                 tokens += 1
                 assert not holds(int(r["start"], 16), shifted(t)), (r["start"], t)
-    print("node 115", SHA)
-    print("rows", len(rows), "extents equal .eh_frame, cited facts re-derived", tokens)
+    print("node 115", SHA, flush=True)
+    print("rows", len(rows), "extents equal .eh_frame, cited facts re-derived", tokens, flush=True)
     for k, v in sorted(total.items()):
-        print("%-16s compared %3d %7d B   uncompared %3d %7d B" % (k, *v))
-    print("controls: all", len(rows), "extended extents and all", tokens, "altered facts rejected")
+        print("%-16s compared %3d %7d B   uncompared %3d %7d B" % (k, *v), flush=True)
+    print("controls: all", len(rows), "extended extents and all", tokens, "altered facts rejected", flush=True)
 
 
 if __name__ == "__main__":
