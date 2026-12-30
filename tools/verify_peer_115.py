@@ -365,7 +365,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     c = result['census']
-    print(f"verify_calls={len(c['direct_calls_to_verify'])} gossip_calls={len(c['direct_calls_to_gossip_rpc'])}")
+    print(f"verify_calls={len(c['direct_calls_to_verify'])} gossip_calls={len(c['direct_calls_to_gossip_rpc'])}", flush=True)
     return 0
 
 
