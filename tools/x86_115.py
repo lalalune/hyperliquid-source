@@ -274,6 +274,21 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0xC5 and pos == 1 and not (opsize or rep or repne) and not rex:
+        # VLDDQU (VEX.128.F2.0F F0): load an unaligned 128-bit
+        # vector from memory. VEX.vvvv must be 1111 (unused), L=0
+        # and pp=11 (the F2 mandatory prefix); the inverted VEX.R
+        # bit extends the destination register like REX.R. The
+        # legacy F2 0F F0 LDDQU form stays undecodable here.
+        vex, opcode = window[pos], window[pos + 1]
+        if vex & 0x7C != 0x78 or vex & 3 != 3 or opcode != 0xF0:
+            raise EvidenceError("undecodable vex2 opcode %#x at %#x" % (opcode, va))
+        pos += 2
+        rex = (~vex & 0x80) >> 5
+        reg, rm = modrm(True)
+        if rm[0] != "m":
+            raise EvidenceError("vlddqu register operand at %#x" % va)
+        return finish("vlddqu", ("x", reg), rm, 16)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1788,6 +1803,8 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op == "vlddqu":
+            self.xmm[row.a[1]] = self.vector(row.b)
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
