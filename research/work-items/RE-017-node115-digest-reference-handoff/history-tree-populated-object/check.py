@@ -17,8 +17,8 @@ for a,(name,raw,rels) in built.items():
     else:
         target = d['body'](a)
         print('target',hex(a+len(target)),sha(target))
-        assert raw.hex() in (old/'results.log').read_text()
-        assert target.hex() in (old/'results.log').read_text()
+        assert raw.hex() in (old/'results.log').read_text(encoding="utf-8")
+        assert target.hex() in (old/'results.log').read_text(encoding="utf-8")
     for r in rels:
         print(' '.join(r))
 
