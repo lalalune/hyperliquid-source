@@ -43,15 +43,15 @@ def build_delta(records, bodies_sha, census_sha):
 
 def source():
     # The rest of history.rs depends on the concrete application state.
-    head, _ = HISTORY.read_text().split("impl<V> HistoryRows<V>", 1)
-    wrapper = (OLD/"body.rs").read_text().split("pub mod history;")[1].split("// A second")[0]
+    head, _ = HISTORY.read_text(encoding="utf-8").split("impl<V> HistoryRows<V>", 1)
+    wrapper = (OLD/"body.rs").read_text(encoding="utf-8").split("pub mod history;")[1].split("// A second")[0]
     return head + wrapper.replace("history::", "")
 
 
 def build(src):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         root = Path(tmp)
-        (root/"probe.rs").write_text(src)
+        (root/"probe.rs").write_text(src, encoding="utf-8")
         subprocess.run(FLAGS, cwd=root, check=True)
         funcs = {}
         for file in root.glob("lib.probe.*.rcgu.o"):
@@ -157,7 +157,7 @@ def test_bounds(src):
         root = Path(tmp)
         for exclusive in (False, True):
             text = src.replace("range(..=cutoff)", "range(..cutoff)") if exclusive else src
-            (root/"test.rs").write_text(text + (HERE/"bounds.rs").read_text())
+            (root/"test.rs").write_text(text + (HERE/"bounds.rs").read_text(encoding="utf-8"), encoding="utf-8")
             cmd = ["rustc", "+1.95.0", "--edition=2024", "--test", "-O", "-Coverflow-checks=yes"]
             if exclusive:
                 cmd.extend(["--cfg", "exclusive"])
