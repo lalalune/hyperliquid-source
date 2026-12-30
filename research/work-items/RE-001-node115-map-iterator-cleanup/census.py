@@ -351,11 +351,11 @@ if __name__ == "__main__":
                            negative_root=record if narrow else None))
         for r in [record]+helpers:
             if "comparison_mode" in r:
-                print(hex(r["start"]), "source", r["source_length"], "target", r["end"]-r["start"])
+                print(hex(r["start"]), "source", r["source_length"], "target", r["end"]-r["start"], flush=True)
                 continue
             print("negative" if narrow else "positive", hex(r["start"]), r["raw_equal_bytes"],
                   "/", r["bytes"], "raw equal,", len(r["relocations"]),
-                  "fields, non-relocation differences", len(r["non_relocation_difference_offsets"]))
+                  "fields, non-relocation differences", len(r["non_relocation_difference_offsets"]), flush=True)
     files = [HERE/"probe.rs", HERE/"nested.rs", HARNESS/"Cargo.lock", HARNESS/"Cargo.toml"]
     doc = dict(target_sha256=DIGEST, cargo=CARGO, compiler=version, builds=2,
                inputs={str(f.relative_to(ROOT)):sha(f.read_bytes()) for f in files},
@@ -365,8 +365,8 @@ if __name__ == "__main__":
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
-    print("RE-001 #115", DIGEST, "two identical builds per probe")
-    print("opcode, truncation, CFI, LSDA, twin, pair-size mismatch and all 16 root redirect controls passed")
+    print("RE-001 #115", DIGEST, "two identical builds per probe", flush=True)
+    print("opcode, truncation, CFI, LSDA, twin, pair-size mismatch and all 16 root redirect controls passed", flush=True)
     if args.register:
         from register_census_delta import register
         register(HERE)
