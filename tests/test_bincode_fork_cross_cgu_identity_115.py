@@ -29,6 +29,8 @@ class TestBincodeForkCrossCguIdentity115(unittest.TestCase):
         self.assertIn("4/4 negative controls rejected", proc.stdout)
 
     def test_records_schema_and_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-bincode-fork-cross-cgu-identity/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'records.json', 'verify.py'])
         rec = json.loads(RECORDS_JSON.read_text(encoding="utf-8"))
         self.assertEqual(rec["component"], "serialization")
         self.assertEqual(len(rec["windows"]), 25)
