@@ -38,7 +38,7 @@ def build_delta(records, bodies_sha, census_sha):
 def bounds(up, down):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         source = up + down[down.index("type Key"):down.index("pub fn other")].rsplit("#[unsafe", 1)[0]
-        (Path(tmp)/"bounds.rs").write_text(source + (HERE/"bounds.rs").read_text())
+        (Path(tmp)/"bounds.rs").write_text(source + (HERE/"bounds.rs").read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run(lib.RUST + ["bounds.rs"], cwd=tmp, check=True)
         return subprocess.check_output(["./bounds"], cwd=tmp, text=True).strip()
 
@@ -78,7 +78,7 @@ def main():
         raw = node.read(src, 5)
         check(raw == b"\xe8"+struct.pack("<i", dst-src-5), "node edge")
         edges.append([hex(src), hex(dst), raw.hex()])
-    up, down = [(HERE/k).read_text() for k in ("bridge.rs", "probe.rs")]
+    up, down = [(HERE/k).read_text(encoding="utf-8") for k in ("bridge.rs", "probe.rs")]
     tests = bounds(up, down)
     print(tests)
     check(tests == "756 expiry cases, 63 wrapped iterator cases", "case count")
