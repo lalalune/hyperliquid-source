@@ -50,14 +50,14 @@ def run(deps, extra):
 def main():
     if sys.argv[1] == '--check':
         out, blob = run(sys.argv[2], sys.argv[3:])
-        saved = json.loads((HERE / 'census.json').read_text())
+        saved = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
         if json.loads(json.dumps(out)) != saved or (HERE / 'bodies.bin').read_bytes() != blob:
             raise SystemExit('census differs from a fresh match')
         print('census reproduced')
         return
     out, blob = run(sys.argv[1], sys.argv[2:])
     (HERE / 'bodies.bin').write_bytes(blob)
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(out['summary'], indent=1))
 
 
