@@ -797,4 +797,4 @@ def generate(binary, output):
 
 
 if __name__ == '__main__':
-    print(json.dumps(analyze(TARGET.read_bytes()), indent=2))
+    print(json.dumps(analyze(TARGET.read_bytes()), indent=2), flush=True)
