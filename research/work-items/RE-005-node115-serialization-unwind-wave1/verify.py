@@ -71,6 +71,15 @@ Target = _U1["Target"]
 Object = runpy.run_path(str(WI / "RE-005-node115-bincode-fork-cross-cgu-reloc-placements/rebuild.py"))["Object"]
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, what):
     if not ok:
         raise ValueError(what)
@@ -421,7 +430,7 @@ def main():
         print("WROTE records.json:", json.dumps(stats))
         return
 
-    committed = json.loads((HERE / "records.json").read_text())
+    committed = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_213_2104)
     stats = verify_records(committed, tgt)
     if args.rebuild:
         rebuilt = compile_records()
