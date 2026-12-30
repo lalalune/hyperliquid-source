@@ -376,6 +376,48 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x9F == 0x92 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0xF8 == 0x00 and window[pos + 2] & 7 and window[pos + 3] == 0x26 and window[pos + 4] >> 6 == 3:
+        # AVX512BW/VL vptestmb
+        # (66 0F38 26 W0), pp01,
+        # m-mmmm=02, masked
+        # register-source form,
+        # first source xmm16-31
+        # via EVEX.V'=0, mask
+        # dest k0-k7 (R=R'=1),
+        # writemask aaa=k1-k7
+        # merging only (z=0),
+        # EVEX.128 (L'L=00),
+        # b=0. P0 inverted X/B
+        # extend second src rm,
+        # reserved bits 0; P1
+        # W=0, vvvv inverted
+        # first src low bits,
+        # U=1, pp=01; P2 z=0,
+        # L'L=00, b=0, V'=0,
+        # aaa=k1-k7. Second
+        # source r/m xmm reg
+        # only (mod == 3).
+        # Unmasked, first src
+        # 0-15 (V'=1), memory
+        # source, b=1, L'L!=00,
+        # z=1, W/U/pp/mm or
+        # opcode mismatch,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # first src | aaa << 5;
+        # width 16.
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        first = ((~window[pos + 1] >> 3) & 15) | 16
+        aaa = window[pos + 2] & 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", rm | evex_x | evex_b)
+        cc = first | aaa << 5
+        return finish("vptestmb", ("k", reg), operand, 16, cc=cc)
+
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -793,7 +835,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1433,6 +1476,47 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vptestmb":
+            # AVX512BW/VL packed
+            # byte AND-nonzero test
+            # to k register, masked
+            # register-source form
+            # first source above 15
+            # (row.cc packs first
+            # src reg | aaa << 5,
+            # width 16, b=0, z=0,
+            # EVEX.128). Byte lane
+            # i with writemask bit
+            # set gets 1 iff first
+            # src xmm[cc & 31] byte
+            # i AND second src
+            # row.b byte i nonzero;
+            # masked-off lane keeps
+            # old dest k bit
+            # (merging); bits above
+            # 16 zeroed. Writemask,
+            # sources and old dest
+            # read before dest
+            # write (dest may alias
+            # writemask). Vector
+            # file widened to 32.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            first = self.xmm[row.cc & 31]
+            second = self.xmm[row.b[1]]
+            old = self.k[row.a[1]]
+            mask = self.k[row.cc >> 5 & 7]
+            result = 0
+            for i in range(16):
+                if mask >> i & 1:
+                    bit = 1 if (first >> (8 * i) & 0xFF) & (second >> (8 * i) & 0xFF) else 0
+                else:
+                    bit = old >> i & 1
+                result |= bit << i
+            self.k[row.a[1]] = result
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
