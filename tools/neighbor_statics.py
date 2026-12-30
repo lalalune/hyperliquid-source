@@ -251,12 +251,21 @@ def require(condition, message):
 
 
 def read(data, va, n):
-    for s in sections(data):
-        if (s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
-                and va + n <= s['address'] + s['size']):
-            return data[s['offset'] + va - s['address']:
-                        s['offset'] + va - s['address'] + n]
-    raise ValueError(f'unmapped read at {va:#x}')
+    # A span mapped by two file-backed sections has no unique
+    # bytes: returning the first match attested whichever
+    # section happened to be listed first, where sibling
+    # mapping helpers require exactly one complete mapping.
+    if type(va) is not int or type(n) is not int or n < 0:
+        raise ValueError('read requires exact int va and non-negative n')
+    matches = [s for s in sections(data)
+               if (s['type'] != 8 and (s.get('flags', 2) & 2)
+                   and s['address'] <= va
+                   and va + n <= s['address'] + s['size'])]
+    if len(matches) != 1:
+        raise ValueError(f'unmapped or ambiguous read at {va:#x}')
+    s = matches[0]
+    return data[s['offset'] + va - s['address']:
+                s['offset'] + va - s['address'] + n]
 
 
 def raw_section_headers(data):
