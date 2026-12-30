@@ -387,11 +387,11 @@ def verify(rebuild: bool = False, controls: bool = False, quiet: bool = False):
             f"non_reloc={res['equal_non_relocation_bytes']}/{res['non_relocation_bytes']}, "
             f"relocation_qualified={res['relocation_qualified']}, "
             f"{len(lea_refs)} LEA ref site(s) verified)"
-        )
+        , flush=True)
         if controls:
-            print(f"OK: {len(rejected)}/6 single-byte tamper controls rejected:")
+            print(f"OK: {len(rejected)}/6 single-byte tamper controls rejected:", flush=True)
             for name, msg in rejected:
-                print(f"  - {name}: {msg}")
+                print(f"  - {name}: {msg}", flush=True)
     return res, len(lea_refs), len(rejected)
 
 
