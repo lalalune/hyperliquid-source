@@ -300,6 +300,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f05, 0x0f07, 0x0f34, 0x0f35, 0x0f37):
+        pass
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -809,6 +811,11 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0x0f05, 0x0f07, 0x0f34, 0x0f35, 0x0f37):  # syscall/sysret/sysenter/sysexit/getsec: no kernel state here
+            if op == 0x0f05:  # syscall: rcx = return address, r11 = rflags
+                self.regs[1] = nxt
+            elif op == 0x0f37:  # getsec leaf in eax: no result state modelled
+                self.regs[0] = 0
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
