@@ -912,7 +912,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (out / name).write_text(text)
-    print('cases', cases, 'controls', len(ctl), 'detected', sum(1 for c in ctl if c[3]))
+    print('cases', cases, 'controls', len(ctl), 'detected', sum(1 for c in ctl if c[3]), flush=True)
 
 
 if __name__ == '__main__':
