@@ -21,6 +21,7 @@ def main():
         if result.returncode:
             print("FAILED:", " ".join(args))
             return 1
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'census.json', 'census.py', 'cpu-pair.json', 'cpu_pair.py', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
         if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != digest:
