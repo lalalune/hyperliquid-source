@@ -1150,7 +1150,7 @@ def _objdump_range(lo, hi):
         result = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % hex(lo),
              "--stop-address=%s" % hex(hi), binary],
-            capture_output=True, text=True)
+            capture_output=True, text=True, encoding="utf-8")
     except OSError as exc:
         raise ValueError("objdump failed on %#x..%#x: %s" % (lo, hi, exc))
     if result.returncode != 0:
