@@ -81,6 +81,24 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
 START = 0x604C710
@@ -390,7 +408,7 @@ def verify_cases(path=CASES):
 
 def _bin_path():
     for candidate in (Path(__file__).resolve().parents[1] / 'artifacts' / 'node' / '115' / 'hl-node',):
-        data = open(candidate, "rb").read()
+        data = _strict_read_and_close(open(candidate, "rb"), 'read')
         if hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256:
             return candidate
     raise RuntimeError("node #115 artifact not materialized")
@@ -402,7 +420,7 @@ def _load_text():
     m = re.search(r"\.text\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)\s+"
                   r"([0-9a-f]+)", out)
     va, off, size = (int(m.group(i), 16) for i in (1, 2, 3))
-    data = open(BIN, "rb").read()
+    data = _strict_read_and_close(open(BIN, "rb"), 'read')
     return va, off, data[off:off + size]
 
 
@@ -418,7 +436,7 @@ def live_check():
         return ok
 
     BIN = _bin_path()
-    data = open(BIN, "rb").read()
+    data = _strict_read_and_close(open(BIN, "rb"), 'read')
     leg(hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256,
         "artifact digest")
     text_va, text_off, text = _load_text()
