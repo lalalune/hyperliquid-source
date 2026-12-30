@@ -15,6 +15,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -1533,7 +1555,7 @@ def _tsv_bytes(columns, rows):
     _exact_tsv(columns, rows)
     lines = ['\t'.join(columns)]
     lines += ['\t'.join(str(cell) for cell in row) for row in rows]
-    return ('\n'.join(lines) + '\n').encode('utf-8')
+    return (_join_lines_strict(lines) + '\n').encode('utf-8')
 
 
 def write_json(path, value):
