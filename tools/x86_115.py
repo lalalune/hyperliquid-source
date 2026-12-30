@@ -170,6 +170,21 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def lane_values(value, size):
+    mask = (1 << (8 * size)) - 1
+    return [(value >> (8 * size * i)) & mask for i in range(16 // size)]
+
+
+def pack_lanes(values, size):
+    mask = (1 << (8 * size)) - 1
+    return sum((v & mask) << (8 * size * i) for i, v in enumerate(values))
+
+
+def signed_lane(value, size):
+    bits = 8 * size
+    return value - (1 << bits) if value >> (bits - 1) & 1 else value
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +289,27 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x8F and pos == 1 and window[pos] & 31 in (8, 9, 10):
+        # XOP prefix: 8F is POP r/m64 in legacy mode, but a second
+        # byte whose low five bits name XOP map 8, 9 or 10 makes it
+        # an XOP prefix (the POP forms with those ModRM bytes are
+        # the XOP encodings on XOP hardware). Other 8F bytes fall
+        # through to the legacy POP decode below. The inverted
+        # R/X/B bits and W fold into rex like VEX.
+        first, second = window[pos], window[pos + 1]
+        pos += 2
+        vex_map = first & 31
+        vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+        vex_w = second >> 7
+        vex_v = ~second >> 3 & 15
+        vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 9 and vex_pp == 0 and not vex_l and opcode in (0xE1, 0xE2, 0xE3):
+            reg, rm = modrm(True)
+            return finish("vxopphsub", ("x", reg), rm, 16, target=opcode)
+        raise EvidenceError("undecodable XOP opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1827,15 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vxopphsub":
+            src_size, dst_size = {0xE1: (1, 2), 0xE2: (2, 4), 0xE3: (4, 8)}[row.target]
+            out = []
+            for source in (self.xmm[row.a[1]], self.vector(row.b)):
+                values = [signed_lane(v, src_size)
+                          for v in lane_values(source, src_size)]
+                for i in range(0, len(values) // 2, 2):
+                    out.append(values[i] - values[i + 1])
+            self.xmm[row.a[1]] = pack_lanes(out, dst_size)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
