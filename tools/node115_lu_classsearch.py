@@ -894,7 +894,7 @@ def fail(msg):
     # so the failure record itself was malformed.
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
-    print("FAIL:", msg)
+    print("FAIL:", msg, flush=True)
     sys.exit(1)
 
 
@@ -1241,7 +1241,7 @@ def check_binary():
              "binary sha %s != %s" % (sha, EXPECT_SHA))
     _require(len(data) == EXPECT_SIZE,
              "binary size %d != %d" % (len(data), EXPECT_SIZE))
-    print("binary sha ok (%d bytes)" % EXPECT_SIZE)
+    print("binary sha ok (%d bytes)" % EXPECT_SIZE, flush=True)
     return data
 
 
@@ -1272,7 +1272,7 @@ def check_excerpts(data=None):
         total_bytes += stop - start
         total_strict += strict
     print("exhibits ok: %d excerpts, %d bytes, %d strict"
-          % (len(EXCERPTS), total_bytes, total_strict))
+          % (len(EXCERPTS), total_bytes, total_strict), flush=True)
     return total_bytes, total_strict
 
 
@@ -1295,7 +1295,7 @@ def check_key_bytes(data=None):
                  "%s at %#x: target %#x != %#x"
                  % (label, site, got, target))
     print("key bytes ok: %d key sites, %d rel32 sites"
-          % (len(KEY_BYTES), len(KEY_CALLS)))
+          % (len(KEY_BYTES), len(KEY_CALLS)), flush=True)
 
 
 def scan_targets(text, text_addr, op, target):
@@ -1591,7 +1591,7 @@ def check_census(data):
              % (FDE_START, [hex(x) for x in hits]))
     parse_rela_relative(data)
     print("census ok: E8 [0x63b827f, 0x63b8918], E9 empty, LEA empty, "
-          "GOT empty, %d rela entries" % len(entries))
+          "GOT empty, %d rela entries" % len(entries), flush=True)
 
 
 def _fde_rows(lines, claimed):
@@ -1645,7 +1645,7 @@ def check_fde(data):
              == sorted(TAIL_JUMP),
              "FDE tail jump sites are not exact")
     print("FDE ok: %#x..%#x, %d rets, %d calls, %d internal jumps"
-          % (FDE_START, FDE_END, len(rets), len(calls), len(jumps)))
+          % (FDE_START, FDE_END, len(rets), len(calls), len(jumps)), flush=True)
 
 
 
@@ -1675,7 +1675,7 @@ def check_neighbours(neighbours=None):
             checked += 1
             _require(hi <= FDE_START or lo >= FDE_END,
                      "FDE overlaps %s" % label)
-        print("neighbours ok: %d claimed ranges disjoint" % checked)
+        print("neighbours ok: %d claimed ranges disjoint" % checked, flush=True)
         return checked
     _validate_tables()
     for name, start, stop, _s in EXCERPTS:
@@ -1704,13 +1704,13 @@ def check_manifest():
             _read_file(path, "MANIFEST entry")).hexdigest()
         _require(got == digest, "MANIFEST digest mismatch: %s" % name)
     print("MANIFEST ok: %d/%d entries"
-          % (len(entries), len(MANIFEST_NAMES)))
+          % (len(entries), len(MANIFEST_NAMES)), flush=True)
 
 
 def main(argv=()):
     if (type(argv) is not list and type(argv) is not tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     try:
         _validate_tables()
@@ -1722,12 +1722,12 @@ def main(argv=()):
         check_neighbours()
         check_manifest()
     except ValueError as exc:
-        print("FAIL: %s" % exc)
+        print("FAIL: %s" % exc, flush=True)
         return 1
     print("verifier: all checks passed "
           "(%d excerpts, %d bytes, %d strict, census 2 E8 sites, "
           "MANIFEST %d entries)"
-          % (len(EXCERPTS), nbytes, nstrict, len(MANIFEST_NAMES)))
+          % (len(EXCERPTS), nbytes, nstrict, len(MANIFEST_NAMES)), flush=True)
     return 0
 
 
