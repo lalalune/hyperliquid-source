@@ -166,11 +166,11 @@ def replay(current, baseline, rows, nd, t):
         require(fields == old[a] and sum(v.startswith('not recorded') for v in fields.values()) == missing,
                 'historical offsets')
         totals['missing'] += missing
-    print('node #115', uc.SHA256)
-    print(len(rows), 'callers', len(types), 'families', len(current['functions']), 'object records')
-    print('caller totals', dict(sorted(totals.items())))
-    print('data', len(data)-1, 'locations', dict(sorted(locations.items())))
-    print('code references', len(calls)-1, dict(outcomes), 'unique', dict(sorted(Counter(k for k, _ in destinations).items())))
+    print('node #115', uc.SHA256, flush=True)
+    print(len(rows), 'callers', len(types), 'families', len(current['functions']), 'object records', flush=True)
+    print('caller totals', dict(sorted(totals.items())), flush=True)
+    print('data', len(data)-1, 'locations', dict(sorted(locations.items())), flush=True)
+    print('code references', len(calls)-1, dict(outcomes), 'unique', dict(sorted(Counter(k for k, _ in destinations).items())), flush=True)
     return {'fields.tsv': '\n'.join(data)+'\n', 'calls.tsv': '\n'.join(calls)+'\n'}
 
 
