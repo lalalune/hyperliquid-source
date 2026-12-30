@@ -289,7 +289,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print('fields=%d pinned=%d msc=%s' % (len(result['fields']), len(result['matcher']['pinned_indices']),
-                                         result['msc_span']))
+                                         result['msc_span']), flush=True)
     return 0
 
 
