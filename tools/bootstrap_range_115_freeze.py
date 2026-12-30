@@ -28,4 +28,4 @@ rawin=''.join(inputs).encode();rawout=''.join(outputs).encode();out=Path(sys.arg
 freeze={'base':'8fd8db680ec4bfef40996e5616bce3d5156d0b86','target_sha256':SHA,'input_sha256':hashlib.sha256(rawin).hexdigest(),'expected_sha256':hashlib.sha256(rawout).hexdigest(),'rows':len(rows),'selected_instructions':len(selected),'node115_production_source_exists':(ROOT/'src/node115-bootstrap-range/lib.rs').exists(),'retired94_logic_preexisted':True,'native_process_executed':False,'helper_calls':0}
 (out/'inputs.tsv').write_bytes(rawin);(out/'expected.tsv').write_bytes(rawout)
 for name,value in [('FREEZE.json',freeze),('native-context.json',context),('native-controls.json',controls),('selected-instructions.json',selected)]: (out/name).write_text(json.dumps(value,indent=2)+'\n')
-print(json.dumps(freeze));print(json.dumps(context))
+print(json.dumps(freeze), flush=True);print(json.dumps(context), flush=True)
