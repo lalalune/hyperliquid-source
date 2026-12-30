@@ -111,7 +111,7 @@ def verify(A, rec, doc, blob):
     assert 'ContentDeserializer' in rec['symbol'] and rec['symbol'].endswith('18deserialize_struct')
     print('baseline', doc['control'])
     packet = PACKETS / path
-    parents = R.unpack(json.loads((packet / 'comparison.json').read_text()))
+    parents = R.unpack(json.loads((packet / 'comparison.json').read_text(encoding="utf-8")))
     for a, off in edges:
         parent, = [p for p in parents if p['start'] == a]
         q, = [i for i, f in enumerate(parent['relocations']) if f['offset'] == off and f['kind'] == 4]
@@ -216,7 +216,7 @@ def register(doc):
     R.PREFIX = "node115-aw-create-vault-content-"
     readers = [r for r in R.unpack(doc) if r["start"] in CASES]
     assert R.register(image, readers) == (2, 12127)
-    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
     for name in ("bodies.bin", "comparison.json"):
         pins[R.REL + "/" + name] = R.digest((HERE / name).read_bytes())
     # The incoming payload edges are checked above. R.reached alone cannot
@@ -237,11 +237,11 @@ if __name__ == "__main__":
         doc, blob = collect(*args.build)
         check(doc, blob)
         if args.write:
-            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
             data.write_bytes(blob)
-        assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
+        assert json.loads(meta.read_text(encoding="utf-8")) == doc and data.read_bytes() == blob
     else:
-        doc = json.loads(meta.read_text())
+        doc = json.loads(meta.read_text(encoding="utf-8"))
         check(doc, data.read_bytes())
     if args.register:
         register(doc)
