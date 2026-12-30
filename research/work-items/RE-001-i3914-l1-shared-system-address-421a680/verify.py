@@ -465,7 +465,7 @@ def generate() -> None:
         f"raw={res['raw_equal_bytes']}/{res['bytes']}, "
         f"non_reloc={res['equal_non_relocation_bytes']}/{res['non_relocation_bytes']}, "
         f"relocation_qualified={res['relocation_qualified']}"
-    )
+    , flush=True)
 
 
 def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
@@ -589,11 +589,11 @@ def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
             f"relocation_qualified={res['relocation_qualified']}, "
             f"4/4 external witnesses [.rodata 0x{RODATA_TAIL_VA:x}, 0x{RODATA_HEAD_VA:x}, .got 0x{MEMCMP_GOT_VA:x} x2], "
             f"{len(got_ff15)} GOT callers via 0x{TARGET_GOT_VA:x})"
-        )
+        , flush=True)
         if controls:
-            print(f"OK: {len(rejected)}/7 single-byte tamper controls rejected:")
+            print(f"OK: {len(rejected)}/7 single-byte tamper controls rejected:", flush=True)
             for name, msg in rejected:
-                print(f"  - {name}: {msg}")
+                print(f"  - {name}: {msg}", flush=True)
     return res, len(got_ff15), len(rejected)
 
 
