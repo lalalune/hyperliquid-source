@@ -32,12 +32,12 @@ def build(args):
         path = Path(tmp) / PATH
         path.parent.mkdir(parents=True)
         shutil.copyfile(SOURCE, path.with_name("history.rs"))
-        lines = (HERE / "probe.rs").read_text().splitlines()
+        lines = (HERE / "probe.rs").read_text(encoding="utf-8").splitlines()
         i, = [i for i, line in enumerate(lines) if "Location::caller()" in line]
         check(i < 164, "source coordinate")
         lines[i] = " " * 12 + lines[i].lstrip()
         lines[i:i] = [""] * (163 - i)
-        path.write_text("\n".join(lines) + "\n")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         subprocess.run(args, cwd=tmp, check=True)
         return (Path(tmp) / "provider.o").read_bytes()
 
@@ -127,7 +127,7 @@ def main():
     for name, data in (("records.json", json.dumps(result, indent=2)), ("rebuilt.hex", rebuilt.hex())):
         dest = HERE / name
         if sys.argv[1:] == ["--write"]:
-            dest.write_text(data + "\n")
+            dest.write_text(data + "\n", encoding="utf-8")
         check(dest.read_bytes() == (data + "\n").encode(), name)
     print("PASS #115 validator history, four builds, both slots, warning templates and 22 edges")
 
