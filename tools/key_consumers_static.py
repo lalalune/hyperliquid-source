@@ -606,7 +606,7 @@ def frame_lines(data):
     try:
         text = subprocess.run(['readelf', '-wf', name],
                               check=True, capture_output=True,
-                              text=True).stdout
+                              text=True, encoding="utf-8").stdout
     finally:
         Path(name).unlink()
     wanted = []
@@ -628,7 +628,7 @@ def objdump_text(data, role):
         return subprocess.run(
             ['objdump', '-D', '-b', 'binary', '-m', 'i386:x86-64',
              '-M', 'intel', '--adjust-vma', str(start), name],
-            check=True, capture_output=True, text=True).stdout
+            check=True, capture_output=True, text=True, encoding="utf-8").stdout
     finally:
         Path(name).unlink()
 
@@ -638,7 +638,7 @@ def exports(data, role):
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
          '--start-address', start, '--stop-address', end, str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, encoding="utf-8").stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
 
@@ -649,7 +649,7 @@ def aligned_text(data, role):
     return subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
          '--start-address', start, '--stop-address', end, str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, encoding="utf-8").stdout
 
 
 _LINE = re.compile(r'^\s*([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
