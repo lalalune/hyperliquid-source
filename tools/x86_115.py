@@ -274,6 +274,18 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if rep and not opsize and not repne and not rex and byte == 0x0F \
+            and window[pos] == 0x38 and window[pos + 1] in \
+            (0xD8, 0xDC, 0xDD, 0xDE, 0xDF, 0xFA, 0xFB):
+        pos += 1
+        opcode = window[pos]
+        pos += 1
+        reg, rm = modrm(True)
+        if opcode == 0xD8 and (reg & 7 not in (0, 1) or rm[0] == "x"):
+            raise EvidenceError("unsupported wide key-locker form at %#x" % va)
+        if opcode in (0xDD, 0xDE, 0xDF) and rm[0] == "x":
+            raise EvidenceError("key-locker register operand at %#x" % va)
+        return finish("vkeylocker", ("x", reg), rm, 16, target=opcode)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1803,8 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vkeylocker":
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
