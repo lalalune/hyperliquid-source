@@ -9,7 +9,7 @@ here = Path(__file__).resolve().parent
 prior = here.parent / 'signer-nested-drops'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     w = runpy.run_path(str(prior/'check.py'))
-assert log.getvalue() == (prior/'offline.log').read_text()
+assert log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8")
 v = w['v']
 node = v['node']
 frames = node.fdes()
