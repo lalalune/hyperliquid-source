@@ -124,4 +124,4 @@ text = '\n'.join(out) + '\n'
 sys.stdout.write(text)
 if '--check' in sys.argv:
     need((HERE / 'static.log').read_text() == text, 'static.log reproduces')
-    print('check: static.log reproduces')
+    print('check: static.log reproduces', flush=True)
