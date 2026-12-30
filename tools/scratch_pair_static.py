@@ -291,4 +291,4 @@ if __name__=='__main__':
     p.add_argument('--binary',type=Path,default=TARGET)
     p.add_argument('--output',type=Path,default=ROOT/'work/scratch-pair115')
     args=p.parse_args();report=generate(args.binary,args.output)
-    print(json.dumps({'functions':len(report['owners']),'bytes':sum(x['bytes'] for x in report['owners']),'executed':False}))
+    print(json.dumps({'functions':len(report['owners']),'bytes':sum(x['bytes'] for x in report['owners']),'executed':False}), flush=True)
