@@ -28,7 +28,7 @@ if '--write' in sys.argv:
     fp['windows'].extend(added)
     reg['windows'] = [w for w in reg['windows'] if not ours(w)]
     for path, doc in [(shard, fp), (index, reg)]:
-        path.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+        path.write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
 
 reg = json.loads(index.read_bytes())
 assert str(shard) in reg['shards']
