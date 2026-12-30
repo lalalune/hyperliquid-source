@@ -14,6 +14,30 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -1261,7 +1285,7 @@ def render_template(pieces):
             extra.append('width=arg%d' % wref)
         if pref is not None:
             extra.append('prec=arg%d' % pref)
-        out.append('{%d%s}' % (idx, (':' + ','.join(extra)) if extra else ''))
+        out.append('{%d%s}' % (idx, (':' + _join_fields_strict(extra)) if extra else ''))
     return ''.join(out)
 
 
@@ -1312,7 +1336,7 @@ def build(binary, out):
         else:
             text = render_template(parse_template(binary, va)['pieces'])
         arm_rows.append((hex(tag), idx, hex(table[idx]), kind, hex(va),
-                         ','.join('%s+%s' % (hex(fn), hex(off)) for fn, off in fields) or '-', text))
+                         _join_fields_strict('%s+%s' % (hex(fn), hex(off)) for fn, off in fields) or '-', text))
     records = dict(
         target=dict(binary=BINARY, size=len(binary.data), sha256=SHA256),
         interpreter=dict(start=hex(FMT_VA), end=hex(binary.fmt_end), instructions=len(binary.fmt_code),
