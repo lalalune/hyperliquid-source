@@ -548,7 +548,19 @@ def table_index(tag, values, count):
     """Decode supported input tags; refuse to model a high out-of-range tag."""
     if type(tag) is not int or not 0 <= tag < 2 ** 64:
         raise ValueError('tag must be an unsigned 64-bit integer')
-    index = tag - values['tag_bias'] if tag >= values['tag_bias'] else values['tag_default_index']
+    # The bias is read on every arm and the default index on
+    # the low arm: a values record missing either (or spelling
+    # it as a bool) crashed raw with KeyError / silently
+    # biased by True instead of refusing like a bad tag.
+    bias = values.get('tag_bias')
+    if type(bias) is not int or not 0 <= bias < 2 ** 64:
+        raise ValueError('values tag_bias must be an unsigned 64-bit integer')
+    if tag >= bias:
+        index = tag - bias
+    else:
+        index = values.get('tag_default_index')
+        if type(index) is not int:
+            raise ValueError('values tag_default_index must be an exact integer')
     if not 0 <= index < count:
         raise ValueError('outside the verified switch table')
     return index
