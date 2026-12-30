@@ -64,11 +64,11 @@ def main():
     global_reloc = [line for line in relocations.splitlines()
                     if ("%x" % EXPECTED_GLOBAL) in line
                     and "RELATIVE" in line]
-    print("direct calls: %s" % [hex(c) for c in sorted(found["call"])])
-    print("tail jumps: %s" % [hex(c) for c in sorted(found["jmp"])])
-    print("stored qwords: %s" % [hex(q) for q in qwords])
-    print("RELATIVE addends: %d" % len(relative))
-    print("expected-slot global relocations: %s" % global_reloc)
+    print("direct calls: %s" % [hex(c) for c in sorted(found["call"])], flush=True)
+    print("tail jumps: %s" % [hex(c) for c in sorted(found["jmp"])], flush=True)
+    print("stored qwords: %s" % [hex(q) for q in qwords], flush=True)
+    print("RELATIVE addends: %d" % len(relative), flush=True)
+    print("expected-slot global relocations: %s" % global_reloc, flush=True)
     return 0
 
 
