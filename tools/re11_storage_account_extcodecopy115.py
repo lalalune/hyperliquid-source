@@ -3837,7 +3837,7 @@ def ec_outcome(c, want):
 
 
 def ec_fmt_call(k):
-    return k[0] + "(" + ",".join(f"{x:#x}" if isinstance(x, int) else str(x) for x in k[1:]) + ")"
+    return k[0] + "(" + ",".join(f"{x:#x}" if (isinstance(x, int) and not isinstance(x, bool)) else str(x) for x in k[1:]) + ")"
 
 
 def ec_generate(out, per_copy=EC_PER_COPY):
@@ -3921,7 +3921,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
                    "memory": {"borrow_flag": EC_M_FLAG, "buffer": EC_M_PTR, "len": EC_M_LEN}},
         "results": {"ok": EC_R_OK, "out_of_gas": EC_R_OOG, "invalid_operand": EC_R_INVALID_OPERAND,
                     "underflow": EC_R_UNDERFLOW, "fatal": EC_R_FATAL},
-        "rip_references": {str(k): sorted(f"{x:#x}" for x in v if isinstance(x, int)) for k, v in refs.items()},
+        "rip_references": {str(k): sorted(f"{x:#x}" for x in v if (isinstance(x, int) and not isinstance(x, bool))) for k, v in refs.items()},
     }
     (out / "ec-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
