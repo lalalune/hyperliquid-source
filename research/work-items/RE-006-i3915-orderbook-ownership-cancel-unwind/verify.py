@@ -10,6 +10,15 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 from grow_family_panic_static import _decode_lsda
 PIN='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(x,msg):
     if not x: raise ValueError(msg)
 def load(name,path):
@@ -22,7 +31,7 @@ def covered(entries,site):
     return hits[0][2] if hits else 0
 
 def main():
-    p=json.loads((HERE/'records.json').read_text()); data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
+    p=json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_218_2334); data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     require(hashlib.sha256(data).hexdigest()==PIN,'target digest')
     require(capstone.__version__=='5.0.7','Capstone version')
     image=support.Image(data); _,fs=eh_frame_records(data,image.sections)
