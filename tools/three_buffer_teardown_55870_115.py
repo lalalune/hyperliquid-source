@@ -54,6 +54,12 @@ def teardown(buf_a, buf_b, buf_c, ref48):
         if begin == 0:
             continue
         end = _pointer("buffer %s end" % name, end)
+        # A live buffer is [begin, end): an end below begin is
+        # not a span the holder can spell, yet the unchecked
+        # subtraction wrapped it into a sized delete of nearly
+        # 2**64 bytes. Refuse before any free is recorded.
+        if end < begin:
+            raise ValueError("buffer %s end is below its begin" % name)
         buffers.append((name, begin, end))
     frees = [("sized_delete", name, begin, (end - begin) & MASK64)
              for name, begin, end in buffers]
