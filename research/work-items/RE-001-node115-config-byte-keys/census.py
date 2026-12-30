@@ -129,4 +129,4 @@ if __name__ == "__main__":
             (HERE / name).write_bytes(raw)
         else:
             assert (HERE / name).read_bytes() == raw
-    print(len(doc["records"]), "raw-equal FDEs", len(blob), "bytes", sha(blob))
+    print(len(doc["records"]), "raw-equal FDEs", len(blob), "bytes", sha(blob), flush=True)
