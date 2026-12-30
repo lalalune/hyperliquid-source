@@ -113,7 +113,7 @@ def reader(root, read, frames, decoder, module, image, start, source_offset):
     assert len(body) == len(target) == (2022 if wide else 1810)
     alt = [lookup(build, k)[2].data() for k in ('m_1','m_2')]
     assert [len(b) for b in alt] == ([2014, 1739] if wide else [1735, 1801])
-    print('alternative rows', [(len(b), sha(b)) for b in alt])
+    print('alternative rows', [(len(b), sha(b)) for b in alt], flush=True)
     model, = [m for m in models if m['role'] == module.ROOT and m['body'] == body.hex()]
     edges = module.match(model, target, start, image)
     assert edges and ('MapVisitor::fmt', 0x2772ff0) in edges
@@ -199,23 +199,23 @@ def reader(root, read, frames, decoder, module, image, start, source_offset):
                             assert diff == [0x23, 0x24]
                             assert code[0x20:0x26].hex() == '803c24017507'
                             assert ref_code[0x20:0x26].hex() == '803c24007407'
-                            print('visit_map +0x20 object and target', code[0x20:0x26].hex(), ref_code[0x20:0x26].hex())
+                            print('visit_map +0x20 object and target', code[0x20:0x26].hex(), ref_code[0x20:0x26].hex(), flush=True)
                         else:
                             assert len(diff) == 14
-                    print('helper', hex(address), symbol, 'unmasked differences', diff)
+                    print('helper', hex(address), symbol, 'unmasked differences', diff, flush=True)
                     helpers[field['role']] = dict(model=helper, symbol=symbol, differences=diff, links=links)
                 if address in (0x281a470, 0x27c4c60):
                     assert '7Members' in symbol and '3Key' in symbol
                     assert len(code) == (575 if address == 0x281a470 else 900)
                     helpers[field['role']] = dict(symbol=symbol, body=code.hex())
-        print(hex(off), field['kind'], hex(dest), field.get('role', 'data'))
+        print(hex(off), field['kind'], hex(dest), field.get('role', 'data'), flush=True)
     assert len(helpers) == (4 if wide else 3)
     extra = ('Deserializer::deserialize_enum', 0x2831760) if wide else ('BTreeMap::drop', 0x246e3a0)
     for role, a in [extra, ('drop Error', 0x2df7230)]:
         code = read(a, frames[a]['end'] - a)
         m, = [m for m in models if m['role'] == role and module.match(m, code, a, image)]
         helpers[hex(a)] = (m, module.match(m, code, a, image))
-        print(role, hex(a), len(code), helpers[hex(a)][1])
+        print(role, hex(a), len(code), helpers[hex(a)][1], flush=True)
     assert len(locations) == 5 and len(model['fields'][1]['table']) == 33
     assert prior.equal(start, target, body, fields, bindings)
     for bad in (target[:-1], target+b'\xcc'):
@@ -226,10 +226,10 @@ def reader(root, read, frames, decoder, module, image, start, source_offset):
         assert not prior.equal(start, bad, body, fields, bindings)
     cfi = unwind(obj, sym, frame, read)
     raw = sum(x == y for x, y in zip(body, target))
-    print('locations (file, object line, target line, column)', locations)
-    print('available helper lengths (object, target)', calls)
+    print('locations (file, object line, target line, column)', locations, flush=True)
+    print('available helper lengths (object, target)', calls, flush=True)
     print(hex(start), 'raw', raw, '/', len(body), 'outside equal', len(body)-4*len(fields),
-          'rejected both length changes and all low-bit mutations')
+          'rejected both length changes and all low-bit mutations', flush=True)
     return body, dict(start=start, end=frame['end'], frame=frame, symbol='m_0', unwind=cfi,
                       source_offset=source_offset, raw_equal=raw, source_body_sha256=sha(body),
                       target_body_sha256=sha(target), relocations=fields, destinations=bindings,
@@ -271,7 +271,7 @@ def unwind(obj, sym, frame, read):
     # Only trailing DW_CFA_nop alignment can vary between object and link.
     n = min(len(src), len(dest))
     assert src[pos:n] == dest[pos:n] and not any(src[n:] + dest[n:])
-    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent')
+    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent', flush=True)
     return dict(source_fde=src.hex(), target_fde=dest.hex(), source_cie=cie.hex(),
                 target_cie=tc.hex(), lsda=lsda.hex())
 
@@ -284,7 +284,7 @@ def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
-          'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+          'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     prior.run(['rustc', '+1.95.0', '-Vv'])
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name('.text')
@@ -299,7 +299,7 @@ def main():
     for slot, addr in SLOTS.items():
         r = dyn[slot]
         assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
-        print('RELATIVE', hex(slot), hex(addr))
+        print('RELATIVE', hex(slot), hex(addr), flush=True)
     stub = read(RESUME, 6)
     assert stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178
     r = dyn[0x64ee178]
@@ -318,7 +318,7 @@ def main():
         assert a <= site <= frames[a]['end']-5
         i = list(decoder.disasm(read(a, site+5-a), a))[-1]
         assert i.address == site and i.bytes[0] == 0xe8 and rel(i.bytes, 1, site)+4 == dest
-        print('caller', hex(a), hex(site), i.bytes.hex(), hex(dest))
+        print('caller', hex(a), hex(site), i.bytes.hex(), hex(dest), flush=True)
     spec = importlib.util.spec_from_file_location('small', Path('research/work-items') / 'RE-002-node115-elf-json-small-map/replay.py')
     small = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(small)
@@ -344,7 +344,7 @@ def main():
         if ref in mapped.relative:
             assert struct.unpack('<Q', read(ref+8, 8))[0] == len(string)
         assert mapped.relative.get(ref, ref) == addr and read(addr, len(string)) == string
-        print('context', hex(a), hex(site), i.bytes.hex(), hex(ref), hex(addr), string.decode())
+        print('context', hex(a), hex(site), i.bytes.hex(), hex(ref), hex(addr), string.decode(), flush=True)
 
     a, b, c, x, y, z = [Path(d).resolve() for d in sys.argv[1:7]]
     assert len({a, b, c, x, y, z}) == 6
@@ -352,19 +352,19 @@ def main():
     assert reader(b, read, frames, decoder, small, mapped, READER, 0) == (body, row)
     old = lookup(functions(c), 'm_0')[2].data()
     assert len(old) == 1801
-    print('two fresh builds agree, no consuming iterator control rejected', len(old), sha(old))
+    print('two fresh builds agree, no consuming iterator control rejected', len(old), sha(old), flush=True)
     second, other = reader(x, read, frames, decoder, small, mapped, WIDE, len(body))
     assert reader(y, read, frames, decoder, small, mapped, WIDE, len(body)) == (second, other)
     four = lookup(functions(z), 'm_0')[2].data()
     assert len(four) == 2103
-    print('two wide builds agree, four-unit control rejected', len(four), sha(four))
+    print('two wide builds agree, four-unit control rejected', len(four), sha(four), flush=True)
     body += second
     doc = dict(target_sha256=SHA, records=[row, other], no_iterator=old.hex(), four_units=four.hex())
     for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', body)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
