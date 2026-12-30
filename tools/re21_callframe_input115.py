@@ -811,12 +811,12 @@ def main():
     summary = generate(data, args.out)
     if legacy_result is not None:
         summary['legacy_cross_check'] = legacy_result
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, struct.error) as exc:
-        print('re21_callframe_input115: ' + str(exc), file=sys.stderr)
+        print('re21_callframe_input115: ' + str(exc), file=sys.stderr, flush=True)
         raise SystemExit(1)
