@@ -78,6 +78,22 @@ def _exact_fallbacks(first, second):
     for label, fallback in (("first", first), ("second", second)):
         if not callable(fallback):
             raise ValueError("%s fallback is not callable" % label)
+        # Callable shape alone is not the callee shape: a
+        # fallback taking no argument (or two) crashed raw
+        # with TypeError at its call -- the second one only
+        # after the first call's side effects. Refuse a
+        # signature that cannot bind one argument up front;
+        # uninspectable callables keep the plain call.
+        import inspect
+        try:
+            signature = inspect.signature(fallback)
+        except Exception:
+            continue
+        try:
+            signature.bind(0)
+        except TypeError:
+            raise ValueError(
+                "%s fallback does not take one argument" % label) from None
 
 
 def last_slot_scan(count, entries, first, second):
