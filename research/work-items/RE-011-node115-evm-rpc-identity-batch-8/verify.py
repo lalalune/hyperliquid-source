@@ -76,12 +76,12 @@ def build():
         path = Path(tmp)
         for src in INPUTS[:4]:
             # The harness supplies the number parser as a module of its own crate.
-            text = src.read_text()
+            text = src.read_text(encoding="utf-8")
             if src.name == "block_read.rs":
                 text = text.replace("node115_block_number_text::", "crate::node115_block_number_text::")
-            (path / src.name).write_text(text)
-        (path / "block_number.rs").write_text(NUMBER.read_text())
-        (path / "main.rs").write_text(MAIN)
+            (path / src.name).write_text(text, encoding="utf-8")
+        (path / "block_number.rs").write_text(NUMBER.read_text(encoding="utf-8"), encoding="utf-8")
+        (path / "main.rs").write_text(MAIN, encoding="utf-8")
         for cmd in (["--crate-type=rlib", "--crate-name=rpc", "rpc.rs"],
                     ["--extern", "rpc=librpc.rlib", "--crate-type=rlib", "--crate-name=model", "harness.rs"],
                     ["--extern", f"tikv_jemallocator={alloc}", "--extern", "model=libmodel.rlib",
@@ -123,7 +123,7 @@ def main():
                 for va, words in DATA.items() if words), "vtable layouts")
 
     routes = {r["method"]: int(r["poll"], 16)
-              for r in json.loads((DEPS / "records.json").read_text())["routes"] if r["tag"]}
+              for r in json.loads((DEPS / "records.json").read_text(encoding="utf-8"))["routes"] if r["tag"]}
     for method, labels in CALLERS.items():
         start = routes[method]
         body = read(start, fdes[start]["end"] - start)
