@@ -98,16 +98,16 @@ for name,(start,end),(raw,block) in zip(["ReadyHeader","ReadyBody"], ranges,firs
         assert bad!=target
     equal = sum(x==y for x,y in zip(raw,target))
     print(name,"raw",equal,"placed",len(raw),"one-bit controls",len(raw),placed.hex())
-    (out/(name+".hex")).write_text(placed.hex()+"\n")
+    (out/(name+".hex")).write_text(placed.hex()+"\n", encoding="utf-8")
     results.append(dict(label=name+" drop glue",component="transport",dependency="rust-core",
                         start=hex(start),end=hex(end),size=len(raw),offset=0,file=name+".hex",
                         source_sha256=sha(program),object_section_sha256=sha(raw),raw_equal=equal,
                         relocations=records,placed_equal=len(raw),placed_sha256=sha(placed),
                         target_body_sha256=sha(target),masks=[]))
-(out/"results.json").write_text(json.dumps(dict(target_sha256=digest,bodies=results),indent=2)+"\n")
+(out/"results.json").write_text(json.dumps(dict(target_sha256=digest,bodies=results),indent=2)+"\n", encoding="utf-8")
 baseline = here.parent.parent/"RE-012-node115-frame-read/rebuilt.hex"
 for record,offset in zip(results,[1866,2139],strict=True):
-    old = bytes.fromhex(baseline.read_text())[offset:offset+141]
+    old = bytes.fromhex(baseline.read_text(encoding="utf-8"))[offset:offset+141]
     target = span(int(record["start"],16),int(record["end"],16))
     print("existing transport section",offset,sha(old),sum(a==b for a,b in zip(old,target)))
     assert sha(old)==record["object_section_sha256"]
