@@ -201,11 +201,11 @@ free = 0x64df4a0
 check(relative[free] == 0x635de30, "slots")
 expected = [table, 0x3025e80, 0x458c3c0, free, 0x39077c0, free, 0x39077c0, free, 0x63f0a50]
 check(all(k in ends for k in [0x3025e80, 0x458c3c0, 0x39077c0]), "error helper")
-print(hex(s), hex(table), len(calls), diff)
+print(hex(s), hex(table), len(calls), diff, flush=True)
 register(s, name, "40-byte ring and 24-byte nested elements", expected, dict(calls=calls, cases=cases, control=diff))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
