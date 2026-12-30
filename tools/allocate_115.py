@@ -222,7 +222,10 @@ class Allocator:
         if shards is not None:
             if type(shards) is not list or any(type(s) is not Shard for s in shards):
                 raise ValueError("shards must be an exact list of Shard entries")
-        self.shards = shards if shards is not None else []
+        # Copy the validated list: aliasing it let the caller
+        # swap or clear the shards after construction, so
+        # allocate carved from a shard nobody installed.
+        self.shards = list(shards) if shards is not None else []
         self.cur_end = 0
         self.cur_remaining = 0
         self.snap_remaining = 0
