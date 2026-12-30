@@ -541,13 +541,13 @@ def main(argv=None):
         print(f"verified: body {checked['body_hash'][:16]}...; "
               f"{len(rows)} cases agree with the bitwise reference; "
               f"combine(0xffffffff, 0, 9) = "
-              f"{crc32c_combine(0xFFFFFFFF, 0, 9, table):#010x}")
+              f"{crc32c_combine(0xFFFFFFFF, 0, 9, table):#010x}", flush=True)
         if args.out is None:
             return 0
     result = generate(data, args.out)
     print(f"wrote packet to {args.out}: "
           f"{result['cases']['count']} cases, aggregate "
-          f"{result['cases']['aggregate_sha256'][:16]}...")
+          f"{result['cases']['aggregate_sha256'][:16]}...", flush=True)
     return 0
 
 
