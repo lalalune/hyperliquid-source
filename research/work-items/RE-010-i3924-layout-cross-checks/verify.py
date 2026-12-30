@@ -45,6 +45,15 @@ CHOICES = {
 }
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, why):
     if not ok:
         raise ValueError(why)
@@ -217,5 +226,5 @@ def calculate(image):
 if __name__ == "__main__":
     blob, report = calculate(uc.load_target())
     check(blob == (HERE / "placed.bin").read_bytes(), "placed body")
-    check(report == json.loads((HERE / "records.json").read_bytes()), "report")
+    check(report == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_214_2134), "report")
     print("Eight dispatch handlers: 234 fields, 16512 bytes")
