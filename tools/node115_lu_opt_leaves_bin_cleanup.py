@@ -1426,7 +1426,7 @@ def fail(msg):
     if type(msg) is not str:
         raise TypeError('fail requires exact str message')
     failures.append(msg)
-    print("FAIL:", msg)
+    print("FAIL:", msg, flush=True)
 
 
 def check(cond, msg):
@@ -1855,8 +1855,8 @@ def main():
                     "duplicate relocation offset: %#x" % r_off)
             rela_all[r_off] = (r_info, r_add)
     except ValueError as exc:
-        print("FAIL: " + str(exc))
-        print("VERIFIER FAILED: 1 failure(s)")
+        print("FAIL: " + str(exc), flush=True)
+        print("VERIFIER FAILED: 1 failure(s)", flush=True)
         return 1
     ok = check(len(data) == SIZE, "binary size %d != %d" % (len(data), SIZE)) and ok
     ok = check(hashlib.sha256(data).hexdigest() == SHA,
@@ -2033,7 +2033,7 @@ def main():
             if overlaps(w, (s, e)):
                 ok = check(False, "overlap with %s range %#x..%#x" % (slug, s, e)) and ok
     print("prior claimed ranges collected: %d (from %d packet dirs)"
-          % (len(prior), len(seen_slugs)))
+          % (len(prior), len(seen_slugs)), flush=True)
 
     # MANIFEST check, exact twenty-six entries.
     try:
@@ -2046,11 +2046,11 @@ def main():
     ok = check(man_ok, man_msg) and ok
 
     if failures or not ok:
-        print("VERIFIER FAILED: %d failure(s)" % len(failures))
+        print("VERIFIER FAILED: %d failure(s)" % len(failures), flush=True)
         return 1
     print("VERIFIER OK: %d exhibits, %d bytes, %d strict instructions"
           % (len(rec["exhibits"]), rec["total_claimed_bytes"],
-             rec["total_strict_instructions"]))
+             rec["total_strict_instructions"]), flush=True)
     return 0
 
 
