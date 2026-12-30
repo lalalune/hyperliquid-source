@@ -234,6 +234,13 @@ class Histogram:
         Bucket from 0x606afa0; min/max by comparison; count,
         sum and sum-of-squares by wrapping u64 addition.
         """
+        # Exact Histogram only, as merge already requires for
+        # its target: a subclass can spell count through a
+        # property that swallows the increment store, so add
+        # moved buckets/min/max/sum while is_empty() still
+        # reported the histogram empty.
+        if type(self) is not Histogram:
+            raise ValueError("add target must be an exact Histogram")
         value = _qword(value)
         # Validate every field this call touches before mutating.
         buckets = self._buckets()
