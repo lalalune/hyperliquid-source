@@ -68,7 +68,7 @@ slots = {
 direct = {'dying_next': 0x51e78c0, 'do_reserve_and_handle': 0x5963a10,
           '_Unwind_Resume': 0x63f0a50}
 dynamic = run('readelf', '-Wr', node).splitlines()
-windows = json.loads(Path('research/byte-windows.json').read_text())['windows']
+windows = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))['windows']
 for name, (slot, dest) in slots.items():
     row, = [s for s in dynamic if s.startswith(f'{slot:016x} ')]
     assert 'R_X86_64_RELATIVE' in row and int(row.split()[-1], 16) == dest
