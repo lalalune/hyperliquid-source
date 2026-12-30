@@ -72,9 +72,9 @@ def bindings(image):
             call, = [a for a in calls if lo <= a < lo + c["byte_length"]]
             pads[call] = START + int(c["landing_pad"], 0)
     check(pads == PADS, pads)
-    print("0x2c03e05 -> [0x64e6a58] -> 0x366b0d0, 640 bytes")
+    print("0x2c03e05 -> [0x64e6a58] -> 0x366b0d0, 640 bytes", flush=True)
     for call, dest in calls.items():
-        print(f"{call:#x} -> {dest:#x} pad {pads.get(call, 0):#x}")
+        print(f"{call:#x} -> {dest:#x} pad {pads.get(call, 0):#x}", flush=True)
     return {r.va for r in rows}
 
 
@@ -182,7 +182,7 @@ class Rename(x.Machine):
         if tag == 0xEB:
             check(mem.bytes_at(OUT+2, 40) == OWNER + CHILD, name + " miss payload")
         if inject:
-            print(f"{name} -> resume, input releases {len(expected)}")
+            print(f"{name} -> resume, input releases {len(expected)}", flush=True)
             return
         present = layout not in ("missing", "other")
         children = ",".join(k.hex() for k in keys) if present else "-"
@@ -207,7 +207,7 @@ def derive(image):
         rig.case(f"unwind-{addr:x}-{label!r}", "last", label, addr)
     missed = sorted(body - rig.seen)
     check(len(body) == 157 and len(missed) == 13, "rename coverage drift")
-    print(len(lines), "rows. Unreached rename instructions:", [hex(a) for a in missed])
+    print(len(lines), "rows. Unreached rename instructions:", [hex(a) for a in missed], flush=True)
     return "\n".join(lines) + "\n"
 
 
@@ -232,9 +232,9 @@ def controls(image, table):
             changed = Rename(image, {addr: new}).case(*samples[name]) != baseline[name]
         except ValueError as err:
             changed = True
-            print(f"{name} {addr:#x} rejected: {err}")
+            print(f"{name} {addr:#x} rejected: {err}", flush=True)
         else:
-            print(f"{name} {addr:#x} changed result: {changed}")
+            print(f"{name} {addr:#x} changed result: {changed}", flush=True)
         check(changed, "surviving control " + hex(addr))
 
     # Invert the niche check at the lookup pad and the capacity check shared
@@ -245,16 +245,16 @@ def controls(image, table):
             Rename(image, {addr: opcode ^ 1}).case("cleanup", "last", "new", call)
         except ValueError as err:
             check(err.args == (("cleanup", [], [(INPUT, 14)]),), err)
-            print(f"{addr:#x} rejected missing input release")
+            print(f"{addr:#x} rejected missing input release", flush=True)
         else:
             raise ValueError("surviving cleanup control " + hex(addr))
 
 
 def replay():
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     cmd = ["cargo", "+1.95.0", "test", "--offline", "--locked", "--release",
            "--manifest-path", "src/vaults/Cargo.toml", "--test", "rename_115"]
-    print(" ".join(cmd), "(two fresh target directories)")
+    print(" ".join(cmd), "(two fresh target directories)", flush=True)
     for _ in range(2):
         with tempfile.TemporaryDirectory() as dest:
             subprocess.run(cmd + ["--target-dir", dest], cwd=ROOT, check=True)
@@ -264,7 +264,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="refresh the target vectors")
     opts = parser.parse_args()
-    print(HERE.name, SHA)
+    print(HERE.name, SHA, flush=True)
     node = x.load_image(expected=SHA)
     table = derive(node)
     controls(node, table)
@@ -272,5 +272,5 @@ if __name__ == "__main__":
     if opts.write:
         vectors.write_text(table)
     check(table == vectors.read_text(), "stale vectors")
-    print("vector sha256", hashlib.sha256(table.encode()).hexdigest())
+    print("vector sha256", hashlib.sha256(table.encode()).hexdigest(), flush=True)
     replay()
