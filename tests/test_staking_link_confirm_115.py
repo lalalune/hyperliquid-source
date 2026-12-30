@@ -30,6 +30,8 @@ class StakingLinkConfirm(unittest.TestCase):
             self.assertEqual(sha((PACKET / name).read_bytes()), digest, name)
             names.add(name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-staking-link-confirm/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'harness/driver.rs', 'harness/jemalloc.rs', 'harness/l1.rs', 'harness/l1_map.rs', 'harness/status.rs', 'harness/tracker.rs', 'offline.log', 'verify.py'])
         self.assertEqual(names, files - {'MANIFEST.sha256'})
 
     def test_windows_name_the_records(self):
