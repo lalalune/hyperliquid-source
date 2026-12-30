@@ -159,17 +159,17 @@ def main():
     for t in TARGETS:
         print(hex(t), "direct_calls=%d" % len(calls[t]),
               "tail_jumps=%d" % len(tails[t]),
-              "qword_hits=%d" % len(hits[t]))
+              "qword_hits=%d" % len(hits[t]), flush=True)
         for c in calls[t]:
-            print("  call", hex(c))
+            print("  call", hex(c), flush=True)
         for c in tails[t]:
-            print("  tail", hex(c))
+            print("  tail", hex(c), flush=True)
         for h in hits[t]:
-            print("  qword fileoff", hex(h))
+            print("  qword fileoff", hex(h), flush=True)
     totals, by_func = disp_census()
     for disp in (0x220, 0x1A0):
         print("disp %#x: %d instructions in %d functions"
-              % (disp, totals[disp], len(by_func[disp])))
+              % (disp, totals[disp], len(by_func[disp])), flush=True)
     return 0
 
 
