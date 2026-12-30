@@ -149,12 +149,12 @@ def main():
         shard = ROOT / "research/byte-windows/dep-rust-alloc-02.json"
         reg = json.loads(shard.read_bytes())
         reg["windows"].append(entry)
-        shard.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False)+"\n")
+        shard.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
         index = ROOT / "research/byte-windows.json"
         reg = json.loads(index.read_bytes())
         for file, content in files.items():
             reg["evidence_sha256"][PREFIX+"/"+file] = sha(content)
-        index.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False)+"\n")
+        index.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
     for file, content in files.items():
         check((HERE / file).read_bytes() == content, file)
     overlap(entry, False)
