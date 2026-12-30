@@ -321,7 +321,7 @@ def _exact_equal(recorded, derived):
     if type(derived) is list:
         return (len(recorded) == len(derived)
                 and all(_exact_equal(item, want)
-                        for item, want in zip(recorded, derived)))
+                        for item, want in zip(recorded, derived, strict=True)))
     return recorded == derived
 
 
