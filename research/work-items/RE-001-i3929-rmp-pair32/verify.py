@@ -191,10 +191,10 @@ for s, parent, site, child, text in [
     check(elf[ro:ro+21] == b"expected i8 and bytes", text)
     expected = [0x57ceba0, child, child, 0x5324f50, text, 0x5963650, 0x5963a10]
     register(s, name, hex(child), expected, dict(parent=parent, call=site, stride=32, control=[223]))
-    print(hex(s), hex(child), hex(text))
+    print(hex(s), hex(child), hex(text), flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
