@@ -34,8 +34,8 @@ def trace(start, end, calls):
 
 
 def build(tmp):
-    src = source.read_text().replace("fn main()", "fn retain()") + (here/"driver.rs").read_text()
-    (tmp/"ref.rs").write_text(src)
+    src = source.read_text(encoding="utf-8").replace("fn main()", "fn retain()") + (here/"driver.rs").read_text(encoding="utf-8")
+    (tmp/"ref.rs").write_text(src, encoding="utf-8")
     print(*flags, capstone.__version__, elf.sha(source.read_bytes()), elf.sha(src.encode()))
     builds = []
     for _ in range(2):
