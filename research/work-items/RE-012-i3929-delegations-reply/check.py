@@ -119,8 +119,8 @@ def main():
         lines.append(f"{name}\t{'-' if decimals is None else decimals}\t{text}\t{reply(image, case)}")
     result = "\n".join(lines) + "\n"
     if "--write" in sys.argv:
-        (HERE / "vectors.tsv").write_text(result)
-    assert (HERE / "vectors.tsv").read_text() == result, "vectors.tsv differs"
+        (HERE / "vectors.tsv").write_text(result, encoding="utf-8")
+    assert (HERE / "vectors.tsv").read_text(encoding="utf-8") == result, "vectors.tsv differs"
     print(result, end="")
 
     # A changed instruction has to change the reply: the native token check, the native token
