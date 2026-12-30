@@ -513,6 +513,15 @@ def local_percentile_branch(count, values, max_length, upper):
             return 'invalid'
         if compare_f64(previous, following) == 'greater':
             return 'invalid'
+    # The pair loop only bounds each element that has a
+    # successor: a lone percentile above the limit, or a
+    # sorted list whose last element crosses it, fell through
+    # to 'continue' even though the module's own cases name
+    # those inputs one_above_upper / last_above_upper. Bound
+    # the final element too (unordered stays non-greater, as
+    # the UCOMISD/JA pair leaves it).
+    if values and compare_f64(values[-1], upper) == 'greater':
+        return 'invalid'
     return 'continue'
 
 
