@@ -1136,7 +1136,7 @@ def main():
 
         def is_def(x):
             return (isinstance(x, tuple)
-                    or (isinstance(x, int)
+                    or ((isinstance(x, int) and not isinstance(x, bool))
                         and canon(dst_reg(by_addr[x])) == reg))
 
         changed = True
