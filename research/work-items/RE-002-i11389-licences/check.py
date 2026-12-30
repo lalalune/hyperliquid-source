@@ -49,8 +49,8 @@ def klass(expr):
 
 
 def main():
-    rows = json.loads(TABLE.read_text())["rows"]
-    lic = json.loads(CRATES.read_text())
+    rows = json.loads(TABLE.read_text(encoding="utf-8"))["rows"]
+    lic = json.loads(CRATES.read_text(encoding="utf-8"))
     out = ["directory\tcrate\tstatus\tcandidates\tlicences\tclass\tsame_across_candidates"]
     count = {}
     for r in sorted(rows, key=lambda r: r["directory"]):
@@ -61,7 +61,7 @@ def main():
         count[c] = count.get(c, 0) + 1
         out.append("\t".join([r["directory"], r["crate"], r["status"], " ".join(r["versions"]),
                               " | ".join(names), c, "yes" if len(names) == 1 else "no"]))
-    OUT.write_text("\n".join(out) + "\n")
+    OUT.write_text("\n".join(out) + "\n", encoding="utf-8")
     print("directories", len(rows), "releases", sum(len(r["versions"]) for r in rows))
     for k in sorted(count):
         print("class", k, count[k])
@@ -77,7 +77,7 @@ def main():
             for s in src:
                 toml = pathlib.Path(s) / f"{crate}-{ver}" / "Cargo.toml"
                 if toml.exists():
-                    m = re.search(r"^license\s*=\s*\"([^\"]*)\"", toml.read_text(errors="replace"), re.M)
+                    m = re.search(r"^license\s*=\s*\"([^\"]*)\"", toml.read_text(errors="replace", encoding="utf-8"), re.M)
                     local = m.group(1) if m else None
                     if local == v.get("license"):
                         agree += 1
