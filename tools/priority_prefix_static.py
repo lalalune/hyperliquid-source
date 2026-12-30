@@ -79,11 +79,17 @@ def transfer_certificate(prefix):
     if type(prefix) is not bytes or len(prefix) < PREFIX_SIZE:
         raise ValueError('transfer certificate requires an exact bytes prefix')
     edges = {}
-    for site, (opcode, _) in BRANCHES.items():
+    for site, (opcode, pinned) in BRANCHES.items():
         raw = prefix[site:site+6]
         if raw[:2] != bytes([0x0f, opcode]):
             raise ValueError('prefix conditional opcode changed')
-        edges[site] = site + 6 + struct.unpack_from('<i', raw, 2)[0]
+        # BRANCHES pins each conditional target, but only the
+        # opcode was checked: a rewritten rel32 certified an
+        # edge to any destination as the pinned transfer.
+        target = site + 6 + struct.unpack_from('<i', raw, 2)[0]
+        if target != pinned:
+            raise ValueError('prefix conditional target changed')
+        edges[site] = target
     if prefix[0x164] != 0xe9:
         raise ValueError('prefix epilogue jump opcode changed')
     edges[0x164] = 0x169 + struct.unpack_from('<i', prefix, 0x165)[0]
