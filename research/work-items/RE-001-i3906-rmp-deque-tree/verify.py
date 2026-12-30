@@ -159,12 +159,12 @@ for s,caller,table,sites in [
     check(calls==[(pc,"lea",f"rdi, [rsp + {d:#x}]") for pc,d in zip(sites,[176,176,16])],s)
     a = tables[s]
     check(elf[a:a+19]==bytes.fromhex("ffff0110009201000092010cf601009e017c00"),a)
-    print(hex(s),hex(ring),hex(tree),hex(a),offsets)
+    print(hex(s),hex(ring),hex(tree),hex(a),offsets, flush=True)
     register(s,"first","deque or tree",[table,io,ring,slot,tree,slot,0x63f0a50],
              dict(caller=caller,sites=sites,lsda=a,table_offsets=offsets))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
