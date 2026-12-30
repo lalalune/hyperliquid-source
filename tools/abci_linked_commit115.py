@@ -10,6 +10,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -439,7 +459,7 @@ def read_relocations(data, sec_rows, expected):
             raise ValueError('duplicate selected relocation')
         found[slot] = (info & 0xffffffff, info >> 32, addend, off)
     for slot, want in expected.items():
-        row = found.get(slot)
+        row = _get_strict(found, slot)
         if row is None or row[:3] != want:
             raise ValueError('missing or changed selected relocation')
     return found
@@ -561,7 +581,7 @@ def checked_locations(data, sec_rows, relocations):
         raise ValueError('Location relocations must be exact records')
     rows = []
     for va, expected_line, expected_col in LOCATIONS:
-        row = relocations.get(va)
+        row = _get_strict(relocations, va)
         if type(row) not in (list, tuple) or len(row) < 3 or row[:3] != (8, 0, path_va):
             raise ValueError('invalid Location relocation')
         size, line, col = struct.unpack('<QII', read_va(data, sec_rows, va + 8, 16))
@@ -613,10 +633,10 @@ def checked_fdes(data, sec_rows):
             raise ValueError('duplicate indexed FDE')
         by_fde[row['fde']] = row
     for start, end in CONTEXT_FUNCTIONS:
-        matches = by_start.get(start, [])
+        matches = _get_strict(by_start, start, [])
         if len(matches) != 1 or matches[0]['end'] != end:
             raise ValueError('missing or changed context FDE')
-        indexed = by_fde.get(matches[0]['fde'])
+        indexed = _get_strict(by_fde, matches[0]['fde'])
         if indexed is None or indexed['start'] != start:
             raise ValueError('context FDE/header start mismatch')
         if any(other is not matches[0] and other['start'] < end and start < other['end'] for other in fdes):
@@ -624,11 +644,11 @@ def checked_fdes(data, sec_rows):
         file_mapping(sec_rows, start, end - start, True)
     chosen, rows = {}, []
     for label, start, end in FUNCTIONS:
-        matches = by_start.get(start, [])
+        matches = _get_strict(by_start, start, [])
         if len(matches) != 1 or matches[0]['end'] != end:
             raise ValueError('missing or changed FDE extent: ' + label)
         fde = matches[0]
-        indexed = by_fde.get(fde['fde'])
+        indexed = _get_strict(by_fde, fde['fde'])
         if indexed is None or indexed['start'] != start:
             raise ValueError('FDE/header start mismatch')
         if any(other is not fde and other['start'] < end and start < other['end'] for other in fdes):
@@ -716,7 +736,7 @@ def checked_unwind(data, sec_rows, fdes):
         if fde['lsda'] is not None:
             tables[start] = parse_lsda(data, sec_rows, start, fde['end'], fde['lsda'])
     for label, start, site in UNWIND_WITNESSES:
-        matches = [row for row in tables.get(start, []) if row[1] <= site < row[2]]
+        matches = [row for row in _get_strict(tables, start, []) if row[1] <= site < row[2]]
         if len(matches) > 1:
             raise ValueError('ambiguous LSDA witness')
         if matches:
@@ -797,7 +817,7 @@ def encoding_constants(data, sec_rows):
 def encode_uint(value, c):
     if type(value) is not int or not 0 <= value <= U64_MAX:
         raise ValueError('value outside unsigned 64-bit range')
-    if type(c) is not dict or (any(type(c.get(key)) is not int for key in
+    if type(c) is not dict or (any(type(_get_strict(c, key)) is not int for key in
             ('uint_positive_limit', 'uint_u8_limit', 'uint_u16_limit',
              'uint_u32_limit'))
             or type(c.get('uint_markers')) not in (list, tuple)
@@ -822,7 +842,7 @@ def encode_uint(value, c):
 def map_header(count, c):
     if type(count) is not int or not 0 <= count < (1 << 32):
         raise ValueError('map count outside 32-bit range')
-    if type(c) is not dict or any(type(c.get(key)) is not int for key in
+    if type(c) is not dict or any(type(_get_strict(c, key)) is not int for key in
            ('map_small_limit', 'map_small_base', 'map16_marker',
             'map32_marker')):
         raise ValueError('encoding constants must be exact int')
@@ -899,7 +919,7 @@ def location_and_name_refs(data, sec_rows):
 
 def checked_selector(data, sec_rows, relocations):
     va = 0x64aa220
-    if type(relocations) is not dict or type(relocations.get(va)) not in (list, tuple) \
+    if type(relocations) is not dict or type(_get_strict(relocations, va)) not in (list, tuple) \
             or len(relocations[va]) < 3 or relocations[va][:3] != (8, 0, 0x929ae3):
         raise ValueError('invalid snapshot-key relocation')
     length = struct.unpack('<Q', read_va(data, sec_rows, va + 8, 8))[0]
@@ -931,7 +951,7 @@ def checked_selector(data, sec_rows, relocations):
 def select_suffix(key, selector):
     if type(key) is not bytes:
         raise ValueError('key must be bytes')
-    if type(selector) is not dict or (any(type(selector.get(field)) is not int for field in
+    if type(selector) is not dict or (any(type(_get_strict(selector, field)) is not int for field in
             ('key_length', 'key_first_u64', 'key_last_u16'))
             or type(selector.get('matched_suffix')) is not str
             or type(selector.get('other_suffix')) is not str):
