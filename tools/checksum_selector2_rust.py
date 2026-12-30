@@ -25,7 +25,12 @@ class HashMachine(engine.Machine):
 
 MASK32=(1<<32)-1
 def rol(value,count):
-    count &= 31;value &= MASK32
+    # The pinned rotations are counts 0..31 of a u32 word:
+    # masking the count turned rol(x,-1) into a rotate by 31
+    # and a bool/over-wide value into a word it never was.
+    if type(value) is not int or not 0<=value<=MASK32 or type(count) is not int or not 0<=count<=31:
+        raise ValueError('rol requires a u32 value and a count in 0..31')
+    value &= MASK32
     return ((value<<count)|(value>>((32-count)&31)))&MASK32
 
 class NativeFormula:
