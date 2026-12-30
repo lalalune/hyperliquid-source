@@ -42,8 +42,9 @@ def _require_constants(pair_table=False):
     if type(globals().get("_UINT64_MAX")) is not int or \
             globals().get("_UINT64_MAX") != (1 << 64) - 1:
         raise ValueError("uint64 mask is not the native qword mask")
-    if pair_table and globals().get("_PAIR_TABLE") != \
-            "".join("%02d" % i for i in range(100)):
+    if pair_table and (type(globals().get("_PAIR_TABLE")) is not str or
+            globals().get("_PAIR_TABLE") !=
+            "".join("%02d" % i for i in range(100))):
         raise ValueError("digit-pair table is not the routine's table")
 
 
