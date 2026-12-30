@@ -51,6 +51,7 @@ def main(argv):
     for name, root in (a.split("=", 1) for a in argv):
         need(C.record(root, have) == raw[name], f"{name}: rebuilt record differs")
         print(f"rebuilt {name}: same record")
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'build.sh', 'builds.json', 'code.json', 'code.py', 'compare.py', 'harness-k256-0.13.3/Cargo.lock', 'harness-k256-0.13.3/Cargo.toml', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'offline.log', 'results.json', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split("  ", 1)
         need(hashlib.sha256((HERE / name).read_bytes()).hexdigest() == digest, name)
