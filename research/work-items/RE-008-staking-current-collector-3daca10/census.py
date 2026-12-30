@@ -37,10 +37,10 @@ CONTEXT = {
 
 
 def source():
-    text = PROBE.read_text()
+    text = PROBE.read_text(encoding="utf-8")
     lo = text.index("impl<'a> Iterator for Rows")
     hi = text.index("#[inline(always)]", lo)
-    text = text[:lo] + (HERE / "rows.rs").read_text() + text[hi:]
+    text = text[:lo] + (HERE / "rows.rs").read_text(encoding="utf-8") + text[hi:]
     text = text.replace("mod allocator;", f'#[path="{ALLOC.resolve()}"] mod allocator;')
     return text.replace('"../RE-', f'"{ITEMS.resolve()}/RE-').replace(
         '"../../../src/', f'"{Path.cwd()}/src/')
@@ -173,9 +173,9 @@ def main():
     packet = HERE / "census.json"
     body = HERE / "bodies.bin"
     if sys.argv[1:] == ["--write"]:
-        packet.write_text(json.dumps(out, indent=2) + "\n")
+        packet.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
         body.write_bytes(bytes.fromhex(r["raw"]))
-    check(json.loads(packet.read_text()) == out and body.read_bytes().hex() == r["raw"], "records")
+    check(json.loads(packet.read_text(encoding="utf-8")) == out and body.read_bytes().hex() == r["raw"], "records")
     build_delta([r], sha(body.read_bytes()), sha(packet.read_bytes()))
     print(out["node"])
     print("0x3daca10: two identical builds,", r["raw_equal"], "raw of 1223, all 12 fields placed, CFI and LSDA equal")
@@ -184,7 +184,7 @@ def main():
         print(k, v["equal"], "raw equal of", len(v["raw"]) // 2, "placed equal, fields", len(v["refs"]))
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         p = Path(tmp) / "probe.rs"
-        p.write_text(src)
+        p.write_text(src, encoding="utf-8")
         exe = p.with_suffix("")
         subprocess.run(["rustc", "+1.95.0", "--edition=2024", "--test", p, "-o", exe], check=True)
         subprocess.run([exe, "--test-threads=1"], check=True)
