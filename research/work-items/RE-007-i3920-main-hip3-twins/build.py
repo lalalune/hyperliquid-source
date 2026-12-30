@@ -30,25 +30,25 @@ def build(dest, units, control, forwarded, inline_control):
     # Core and JSON source probes use standard Cargo path overrides.
     for name in ("Cargo.toml", "l/Cargo.toml", "Cargo.lock"):
         path = harness / name
-        text = once(path.read_text(), "1.0.154", "1.0.152")
-        path.write_text(text.replace("../../../../src/", str(ROOT) + "/src/"))
+        text = once(path.read_text(encoding="utf-8"), "1.0.154", "1.0.152")
+        path.write_text(text.replace("../../../../src/", str(ROOT) + "/src/"), encoding="utf-8")
     path = harness / "b/Cargo.toml"
-    path.write_text(once(path.read_text(), 'tikv-jemallocator = "=0.6.0"',
-                         'tikv-jemallocator = { version = "=0.6.0", features = ["stats", "profiling"] }'))
+    path.write_text(once(path.read_text(encoding="utf-8"), 'tikv-jemallocator = "=0.6.0"',
+                         'tikv-jemallocator = { version = "=0.6.0", features = ["stats", "profiling"] }'), encoding="utf-8")
     path = harness / "l/src/dex.rs"
-    path.write_text(once(path.read_text(), "    run_json(b);", """    run_json(b);
+    path.write_text(once(path.read_text(encoding="utf-8"), "    run_json(b);", """    run_json(b);
     std::hint::black_box(core::ptr::drop_in_place::<serde_json::Error> as unsafe fn(*mut serde_json::Error));
     use serde_json::de::{SliceRead, Read};
     let mut raw = Vec::new();
-    drop(std::hint::black_box(SliceRead::new(b).parse_str_raw(&mut raw)));"""))
+    drop(std::hint::black_box(SliceRead::new(b).parse_str_raw(&mut raw)));"""), encoding="utf-8")
     path = core / "src/de/impls.rs"
-    path.write_text(once(path.read_text(), "(T), Box<T>, Box::new", "(T), Box<T>, decode_box")
-                    + "\n" + (SINGLE / "box.rs").read_text())
+    path.write_text(once(path.read_text(encoding="utf-8"), "(T), Box<T>, Box::new", "(T), Box<T>, decode_box")
+                    + "\n" + (SINGLE / "box.rs").read_text(encoding="utf-8"), encoding="utf-8")
     path = search / "src/arch/generic/memchr.rs"
-    path.write_text(once(path.read_text(), """    if idx >= haystack.len() {
+    path.write_text(once(path.read_text(encoding="utf-8"), """    if idx >= haystack.len() {
         core::hint::unreachable_unchecked();
     }
-""", ""))
+""", ""), encoding="utf-8")
     adapt_reader(reader)
     rmp = VENDOR / "rmp-serde-1.3.0"
     if not forwarded:
@@ -56,7 +56,7 @@ def build(dest, units, control, forwarded, inline_control):
         shutil.copytree(rmp, copy)
         rmp = copy
         path = rmp / "src/decode.rs"
-        data = path.read_text()
+        data = path.read_text(encoding="utf-8")
         signature = "    fn deserialize_option<V>(self, visitor: V)"
         if inline_control:
             data = once(data, signature, "    #[inline(always)] " + signature.lstrip())
@@ -74,7 +74,7 @@ def build(dest, units, control, forwarded, inline_control):
             }
         };""")
             data = data[:i] + method + data[j:]
-        path.write_text(data)
+        path.write_text(data, encoding="utf-8")
     wrapper = dest / "compile.sh"
     shutil.copyfile(HERE / "compile.sh", wrapper)
     wrapper.chmod(0o700)
