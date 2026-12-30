@@ -765,7 +765,7 @@ def main(argv=()):
         if m:
             by_addr[int(m.group(1), 16)] = i
     for site, block, je_addr, rejoin in zip(
-            EXPECTED_SITES, EXPECTED_BLOCKS, EXPECTED_JE, EXPECTED_REJOINS):
+            EXPECTED_SITES, EXPECTED_BLOCKS, EXPECTED_JE, EXPECTED_REJOINS, strict=True):
         si = by_addr.get(site)
         bi = by_addr.get(block)
         ji = by_addr.get(je_addr)
@@ -788,7 +788,7 @@ def main(argv=()):
         check("null-context branch at %s" % hex(site), ok)
     # Lu-miss rejoin shape: the instruction after each miss call
     # restores r11d and jumps to the recorded rejoin.
-    for site, rejoin in zip(EXPECTED_MISS, EXPECTED_MISS_REJOINS):
+    for site, rejoin in zip(EXPECTED_MISS, EXPECTED_MISS_REJOINS, strict=True):
         si = by_addr.get(site)
         ok = si is not None and any(
             ("%x" % rejoin) in ln and "\tjmp" in ln
