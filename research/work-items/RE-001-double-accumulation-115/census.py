@@ -70,10 +70,10 @@ def main():
         qw = scan_qwords(data, target)
         rel = scan_rela(data, RELA_OFF, RELA_SIZE, target)
         rel += scan_rela(data, RELAPLT_OFF, RELAPLT_SIZE, target)
-        print(f"{name}: direct_calls={[hex(c) for c in calls]}")
-        print(f"{name}: tail_jumps={[hex(t) for t in tails]}")
-        print(f"{name}: qword_file_offsets={[hex(q) for q in qw]}")
-        print(f"{name}: relative_reloc_offsets={[hex(r) for r in rel]}")
+        print(f"{name}: direct_calls={[hex(c) for c in calls]}", flush=True)
+        print(f"{name}: tail_jumps={[hex(t) for t in tails]}", flush=True)
+        print(f"{name}: qword_file_offsets={[hex(q) for q in qw]}", flush=True)
+        print(f"{name}: relative_reloc_offsets={[hex(r) for r in rel]}", flush=True)
 
 
 if __name__ == "__main__":
