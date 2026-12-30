@@ -24,6 +24,8 @@ class LocalHip3Clone(unittest.TestCase):
         cls.blob = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3912-hip3-local-clone/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'build.sh', 'check.py', 'local.patch', 'offline.log', 'records.json', 'source_controls.sh'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
