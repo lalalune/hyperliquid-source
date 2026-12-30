@@ -158,6 +158,26 @@ def _callee(value, name):
     return value
 
 
+
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: attribute lookup also finds a str-subclass key
+    # hash/eq-matching the field name (and a class attribute
+    # spelling a deleted slot), so the model read a value nobody
+    # stored under the documented name. A respelled or deleted
+    # field refuses like every other malformed spelling; fields
+    # on arms that never read them stay unread.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("missing field %r" % (name,))
+
+
 class Terminate(BaseException):
     """An exception reached a call without a call-site entry."""
 
@@ -172,9 +192,9 @@ class Shard:
 
     def bump(self, size):
         """Bump path; returns the allocated pointer or None."""
-        if type(self.locked) is not bool:
+        if type(_field(self, "locked")) is not bool:
             raise ValueError("shard lock byte must be an exact bool")
-        out = bump_allocate(self.cursor, self.remaining, size)
+        out = bump_allocate(_field(self, "cursor"), _field(self, "remaining"), size)
         if out is None:
             return None
         result, self.cursor, self.remaining = out
@@ -227,9 +247,9 @@ class ShardAllocator:
         # the stored word, and a wide value reads at qword width.
         # Read all three before any assignment, so a bad spelling
         # leaves every snapshot field as it was.
-        return (_exact(self.member_remaining, "member remaining"),
-                _exact(self.member_940, "member field +0x940"),
-                _exact(self.member_counter, "member counter"))
+        return (_exact(_field(self, "member_remaining"), "member remaining"),
+                _exact(_field(self, "member_940"), "member field +0x940"),
+                _exact(_field(self, "member_counter"), "member counter"))
 
     def _refresh_snapshots(self):
         (self.snap_remaining, self.snap_940,
@@ -248,10 +268,10 @@ class ShardAllocator:
             # Same callee, same qword result as the shard refill:
             # exact-read before recording a completed allocation.
             result = _exact(
-                _callee(self.arena_allocate, "arena_allocate")(
+                _callee(_field(self, "arena_allocate"), "arena_allocate")(
                     0x60, rounded, quantum, logger),
                 "allocated block")
-            self.calls.append(("arena", 0x60, rounded, quantum, logger))
+            _field(self, "calls").append(("arena", 0x60, rounded, quantum, logger))
             self._refresh_snapshots()
         except Terminate:
             raise
@@ -278,10 +298,10 @@ class ShardAllocator:
         # The entry is one modelled 64-byte shard entry with its
         # lock byte held: a duck entry or a truthy lock spelling
         # must not run the bump/refill or be cleared as if held.
-        if type(shard) is not Shard or type(shard.locked) is not bool:
+        if type(shard) is not Shard or type(_field(shard, "locked")) is not bool:
             raise ValueError("shard must be an exact Shard with "
                              "an exact bool lock byte")
-        if not shard.locked:
+        if not _field(shard, "locked"):
             raise ValueError("shard lock must be held on entry")
         try:
             return self._allocate_shard_locked(shard, size, logger)
@@ -304,54 +324,54 @@ class ShardAllocator:
         # snap_remaining < size jumps straight to grow without
         # reading either gate pair; gate_a != gate_b falls through
         # to grow without reading gate_c/gate_d.
-        snap_remaining = _exact(self.snap_remaining,
+        snap_remaining = _exact(_field(self, "snap_remaining"),
                                 "snapshot remaining")
         direct = False
         if snap_remaining >= size:
-            gate_a = _exact(self.gate_a, "gate field +0x888")
-            gate_b = _exact(self.gate_b, "gate field +0x8a8")
+            gate_a = _exact(_field(self, "gate_a"), "gate field +0x888")
+            gate_b = _exact(_field(self, "gate_b"), "gate field +0x8a8")
             if gate_a == gate_b:
-                gate_c = _exact(self.gate_c, "gate field +0x8d8")
-                gate_d = _exact(self.gate_d, "gate field +0x8f8")
+                gate_c = _exact(_field(self, "gate_c"), "gate field +0x8d8")
+                gate_d = _exact(_field(self, "gate_d"), "gate field +0x8f8")
                 direct = gate_c == gate_d
         if not direct:
             # Grow arm computes grow_size(field40, snap_remaining)
             # and refreshes snapshots: refuse bad spellings before
             # taking the global lock or calling the allocator.
-            grow = grow_size(self.field40, snap_remaining)
+            grow = grow_size(_field(self, "field40"), snap_remaining)
             self._snapshot_values()
         self.global_locked = True
         try:
             if direct:
                 # Refuse a non-callable post-direct callee before
                 # the allocation is recorded, not after it.
-                _callee(self.post_direct, "post_direct")
+                _callee(_field(self, "post_direct"), "post_direct")
                 result = _exact(
-                    _callee(self.arena_allocate, "arena_allocate")(
+                    _callee(_field(self, "arena_allocate"), "arena_allocate")(
                         0x60, size, 0, logger),
                     "allocated block")
-                self.calls.append(("arena", 0x60, size, 0, logger))
+                _field(self, "calls").append(("arena", 0x60, size, 0, logger))
                 # The window never stores the gate fields; the arena
                 # callee does (+0x8a8 at 0x605d40f), so its values stay.
                 # Nor does this arm store +0x958 (0x5f11b55..0x5f11b81):
                 # only the post-direct callee writes it.
                 try:
-                    self.post_direct(self)
+                    _field(self, "post_direct")(self)
                 except BaseException as error:
                     # No call-site entry at 0x5f11b70: an exception
                     # leaving this callee terminates instead of
                     # unwinding, BaseException included, so the
                     # cleanup pads below never run for it.
                     raise Terminate("0x5f11b70") from error
-                self.calls.append(("post_direct",))
+                _field(self, "calls").append(("post_direct",))
                 self.global_locked = False
                 shard.locked = False
                 return result
             block = _exact(
-                _callee(self.arena_allocate, "arena_allocate")(
+                _callee(_field(self, "arena_allocate"), "arena_allocate")(
                     0x60, grow, 0, 0),
                 "allocated block")
-            self.calls.append(("arena", 0x60, grow, 0, 0))
+            _field(self, "calls").append(("arena", 0x60, grow, 0, 0))
             # Re-read before mutating the shard: a callee that
             # rewrote a member field to a bad spelling refuses
             # with the shard and snapshots untouched.
@@ -365,7 +385,7 @@ class ShardAllocator:
         shard.remaining = grow
         self.global_locked = False
         # Bump from the fresh block, literally (wrap if grow < size).
-        result = shard.cursor
+        result = _field(shard, "cursor")
         shard.cursor = (block + size) & MASK64
         shard.remaining = (grow - size) & MASK64
         shard.locked = False
