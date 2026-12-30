@@ -150,8 +150,17 @@ def format_levels(count, groups, out="", out_len=None):
     """
     if type(out) is not str:
         raise ValueError("out must be an exact str")
+    # *out is a basic_string of bytes: a lone-surrogate str is not
+    # UTF-8 text it can hold. Validating only on the out_len=None
+    # arm let an explicit out_len append the header onto such a
+    # string and attest it as the output (sibling blob reporter
+    # refuses this outright).
+    try:
+        out_bytes = len(out.encode("utf-8"))
+    except UnicodeEncodeError as exc:
+        raise ValueError("out must be valid UTF-8 text") from exc
     if out_len is None:
-        cur_len = len(out.encode("utf-8"))
+        cur_len = out_bytes
     else:
         if type(out_len) is not int or not (0 <= out_len <= MAX_STRING_SIZE):
             raise ValueError("out_len must be an exact int in 0..MAX_STRING_SIZE")
