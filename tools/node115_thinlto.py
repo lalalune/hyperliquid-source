@@ -31,7 +31,7 @@ def build_objects(source, flags):
         args.extend(["-C", f"linker={linker}"])
     with tempfile.TemporaryDirectory(prefix="node115-thinlto-") as temp:
         # Request a real link: --emit=obj alone omits cross-crate ThinLTO imports.
-        subprocess.run([*args, str(source), "-o", crate_name], cwd=temp, check=True)
+        subprocess.run([*args, str(source), "-o", crate_name], cwd=temp, check=True, stdin=subprocess.DEVNULL)
         paths = sorted(Path(temp).glob(f"{crate_name}.{crate_name}.*.rcgu.o"))
         if not paths:
             raise ValueError(f"No primary ThinLTO object produced for {crate_name}")
