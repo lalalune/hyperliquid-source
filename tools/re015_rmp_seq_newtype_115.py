@@ -302,6 +302,11 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f78,):
+        p = modrm(p)
+        form["imm"] = code[p]
+        form["imm2"] = code[p + 1]
+        p += 2
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1085,6 +1090,13 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f78,) and f["p66"] and (f["reg"] & 7) == 0 and f["rm"][0] == "r":
+            # extrq xmm, len, idx: extract low-qword bit field, zero-extend
+            length = f["imm"] & 0x3F or 64
+            index = f["imm2"] & 0x3F
+            src = self.xmm[f["rm"][1]] & M64
+            field = (src >> index) & ((1 << length) - 1) if length < 64 else src >> index
+            self.xmm[f["rm"][1]] = field
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
