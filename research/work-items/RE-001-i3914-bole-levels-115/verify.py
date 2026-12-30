@@ -216,7 +216,7 @@ def verify_routes(image):
     require(not (set(image.relative().values()) & expected.keys()), "relative pointer to route")
     require(all(tuple(found[a]) == sites for a, sites in expected.items()), "direct calls")
     for dest, pcs in found.items():
-        print(hex(dest), "called at", *map(hex, pcs))
+        print(hex(dest), "called at", *map(hex, pcs), flush=True)
     ins = {address: args for fn in decoded.values() for address, args in fn.items()}
     for va in (0x234B0B7, 0x234B4AB, 0x2C62142, 0x242271E, 0x4DA47EE):
         require(ins[va] == ("mov", "ecx, 1"), "true flag")
@@ -239,7 +239,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     image = cpu.load_image(expected=SHA)
-    print("node #115", SHA)
+    print("node #115", SHA, flush=True)
     verify_routes(image)
     for a, n in ((SEPARATE, 9763), (INLINE, 9978)):
         require(image.exact_fde(a) == (a, a+n), "FDE")
@@ -249,7 +249,7 @@ def main():
         rows = result[False, flag, 3]
         for inline, op in itertools.product((False, True), (0, 3)):
             require(rows == result[inline, flag, op], "different settlement policy")
-        print("flag", flag, "selectors and utilization", *rows[0][7:10], "cases", len(rows))
+        print("flag", flag, "selectors and utilization", *rows[0][7:10], "cases", len(rows), flush=True)
         for row in rows:
             lines.append("\t".join("-" if x is None else str(x) for x in row))
     output = "\n".join(lines)+"\n"
@@ -262,7 +262,7 @@ def main():
         if write:
             path.write_text(data)
         require(path.read_text() == data, name)
-    print(gates.strip())
+    print(gates.strip(), flush=True)
     for pc, old, new in ((0x2C625CD, 3, 2), (0x55DF08E, 3, 2),
                          (0x2BB94D3, 0x82, 0x86), (0x55E1062, 0x76, 0x72),
                          (0x2BB955E, 0x83, 0x87), (0x55E1151, 0x83, 0x87),
@@ -274,7 +274,7 @@ def main():
             require(str(err) in ("valuation/updated account disagreement", "updated check disagreement"), err)
         else:
             require(altered != result, f"undetected corruption at {pc:#x}")
-        print("rejected", hex(pc), hex(old), "->", hex(new))
+        print("rejected", hex(pc), hex(old), "->", hex(new), flush=True)
 
 
 if __name__ == "__main__":
