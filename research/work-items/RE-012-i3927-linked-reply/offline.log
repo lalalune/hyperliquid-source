@@ -1,0 +1,74 @@
+Linux x86-64. Offline inspection and interpreter replay.
+Development runs included several failures. Stock builds reached an
+outlined last_key_value and had a 1,541-byte reply. The stock LLVM
+object path used kind 41. GNU as changed the six local calls to PC32.
+Mismatched unit profiles left the clock and locks unresolved. Reusing
+the exported name on the forwarder shortened the poll to 4,418 bytes.
+GNU ld -r retained repeated NONE relocations. LLVM global elimination
+changed frame padding. The final link uses symbol localization instead.
+The rustc diagnostic renderer failed once. Short diagnostics worked.
+One staging draft omitted the line writer users. Both are retained.
+Vendored inputs report cfg and lifetime warnings. The layout probe
+has intentionally unused payload fields.
+
+Selected output from the comparison and final-link interpreter
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rust 1728 bytes 1356 raw 409 instructions unwind False
+rust 928 returns 30 faults
+scheduled 1729 bytes 1665 raw 410 instructions unwind True
+scheduled 928 returns 30 faults
+addresses 1726 bytes 1341 raw 409 instructions unwind False
+borrow 1729 bytes 1575 raw 409 instructions unwind True
+borrow 928 returns 30 faults
+edge 1725 bytes 1407 raw 408 instructions unwind False
+order 1729 bytes 1661 raw 410 instructions unwind True
+span 1729 bytes 1654 raw 410 instructions unwind True
+11 unbound references and switched clock / unlock rejected
+reply references {'snapshot_ext': 1, 'contains_ext': 1, 'unlock_slow': 5, 'now': 1, 'reset name': 1, 'timing constants': 1, 'reset_ext': 1, 'charge_ext': 1, '9lock_slow': 3, 'range_ext': 1, 'collect_ext': 1, 'resume': 1, 'panic_in_cleanup': 1}
+RPC direct 36 -> 37 of 46
+linked reply raw 1668 fixed 1653 unwind equal
+seven switch permutations and 199 corrupted text bytes rejected
+linked image 928 normal 30 faults 410 instructions
+240 additional unsigned boundary cases
+six linked instruction controls rejected
+
+Follow-up on 5f49f9aa8. Original comparison retained. Clean Linux x86-64 rebuild.
+The first retention experiment kept the reply projection fixed and recovered
+the 381-byte cache drop. Retaining signature and timeout uses without the
+certificate vector changed the vector release CFA padding by four bytes.
+Eight anyhow codegen units preserved the full expanded set. Two produced
+a 311-byte formatter. Sixteen left four extra DW_CFA_nop bytes in the
+16-byte formatter reference helper. Raising the node codegen unit count
+to eight or sixteen lost the caller. The standalone writer thresholds
+also changed the caller here, so these configurations were rejected.
+A trial assumed every field had addend -4. Eight were relative to the
+text section. All eight now require the actual destination, section and
+symbol address, and reject a changed addend.
+
+cache only 381 311
+formatter only 299 8
+11 unbound references and switched clock / unlock rejected
+reply references {'snapshot_ext': 1, 'contains_ext': 1, 'unlock_slow': 5, 'now': 1, 'reset name': 1, 'timing constants': 1, 'reset_ext': 1, 'charge_ext': 1, '9lock_slow': 3, 'range_ext': 1, 'collect_ext': 1, 'resume': 1, 'panic_in_cleanup': 1}
+RPC direct 36 -> 38 of 46
+linked reply raw 1668 fixed 1653 unwind equal
+seven switch permutations and 199 corrupted text bytes rejected
+additional fields 8 addend controls 27 slot controls 12 literal controls 19 allocator sites
+release 1782 cases 922 920 912ed0bddd482f0ffdda923bc1ea6dec07d5d93b8e6c2d90b110c4d8bd23a9b1
+7 release controls rejected by counters or release order
+linked image 928 normal 30 faults 410 instructions
+240 additional unsigned boundary cases
+six linked instruction controls rejected
+same 59 48 -> 50 extended 63 of 75
+owner table d6984107e5111b25fbce55b5817d63e67fe0bc1eebb6d8a8f097e4800460b343
+
+Python discovery tests
+test_cache_link_extends_the_original_graph (test_node_runtime_linked_reply_115.LinkedReplyTests.test_cache_link_extends_the_original_graph) ... ok
+test_fields_and_caller_slot (test_node_runtime_linked_reply_115.LinkedReplyTests.test_fields_and_caller_slot) ... ok
+test_linked_caller_and_remaining_gaps (test_node_runtime_linked_reply_115.LinkedReplyTests.test_linked_caller_and_remaining_gaps) ... ok
+test_same_size_control_and_mutations (test_node_runtime_linked_reply_115.LinkedReplyTests.test_same_size_control_and_mutations) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.825s
+
+OK
+same 59 48 -> 50 extended 63 of 75
