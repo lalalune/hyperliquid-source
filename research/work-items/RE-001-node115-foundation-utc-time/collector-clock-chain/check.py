@@ -72,7 +72,7 @@ items = build()
 assert items == build()
 plans = []
 for packet in (p,here.parent/'collector-clock-error'):
-    for record in json.loads((packet/'records.json').read_text())['bodies']:
+    for record in json.loads((packet/'records.json').read_text(encoding="utf-8"))['bodies']:
         plans.append([(r['offset'],r['kind'],r['symbol'].split('17h')[0].split('.llvm')[0]
                        if not r['symbol'].startswith('anon') else 'anon',int(r['va'],16))
                       for r in record['relocations']])
