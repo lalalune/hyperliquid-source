@@ -235,9 +235,9 @@ def main():
     bad = False
     if a.merge:
         parents = subprocess.run(["git", "log", "-1", "--format=%P", a.merge], capture_output=True,
-                                 text=True, check=True).stdout.split()
+                                 text=True, check=True, encoding="utf-8").stdout.split()
         base = subprocess.run(["git", "merge-base", *parents], capture_output=True, text=True,
-                              check=True).stdout.split()[0]
+                              check=True, encoding="utf-8").stdout.split()[0]
         pw, merged = [windows(p) for p in parents], windows(a.merge)
         lost, reverted = merge_loss(windows(base), pw, merged)
         sup, real = superseded(lost, pw, merged)
