@@ -648,6 +648,11 @@ class Machine:
         self.pf = bin(res & 0xff).count('1') % 2 == 0
 
     def cond(self, name):
+        if name in ('o', 'no', 'l', 'ge', 'le', 'g') and self.of is None:
+            # OF is undefined after a shift/rotate with masked count
+            # greater than 1 (Intel SDM); a condition reading it must
+            # halt instead of consuming a stale value.
+            raise Unmodelled('overflow flag read after an instruction that leaves OF undefined')
         t = {'o': self.of, 'b': self.cf, 'e': self.zf, 'be': self.cf or self.zf, 's': self.sf, 'p': self.pf,
              'l': self.sf != self.of, 'le': self.zf or self.sf != self.of}
         if name in t:
@@ -947,6 +952,8 @@ class Machine:
                         self.cf = bool(res & 1)
                         if n == 1:
                             self.of = bool(res >> (ins.width - 1) & 1) != self.cf
+                        else:
+                            self.of = None  # OF undefined for rotate count > 1 (Intel SDM)
                     self.wr(ops[0], res)
                     rip = nxt
                     continue
@@ -969,6 +976,10 @@ class Machine:
                             self.of = bool(a >> (ins.width - 1) & 1)
                         else:
                             self.of = False
+                    else:
+                        # OF is defined only for a masked count of 1;
+                        # poison it instead of leaving a stale value.
+                        self.of = None
                     self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op == 'call':
