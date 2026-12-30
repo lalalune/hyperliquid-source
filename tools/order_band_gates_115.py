@@ -27,6 +27,30 @@ import pathlib
 import re
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2437,11 +2461,11 @@ class Recorder:
 
     def __call__(self, case, got):
         line = "%s\t%s\t%d\t%d\t%r\t%d\t%s\t%s\t%s\t%#x\t%s\t%s" % (self.group, case.kind, case.a, case.b, case.p, case.token, case.tree, case.first, case.second,
-                                                               case.exempt, result_word(got), ",".join(got[3]))
+                                                               case.exempt, result_word(got), _join_fields_strict(got[3]))
         self.digest.update(line.encode("ascii") + b"\n")
         self.counter += 1
         if self.group == "chain":
-            self.rows["chain"].append((case.tree, case.first, case.second, case.a, case.token, case.index, case.count, result_word(got), ",".join(got[3])))
+            self.rows["chain"].append((case.tree, case.first, case.second, case.a, case.token, case.index, case.count, result_word(got), _join_fields_strict(got[3])))
         elif self.group == "grid" and self.counter % 5 == 0:
             self.rows["grid"].append((case.kind, case.a, case.b, repr(case.p), result_word(got)))
         elif self.group == "edge":
@@ -2463,7 +2487,7 @@ def analyse(image, full=True, vectors=3000, grid_step=2):
         if got != want:
             raise EvidenceError("%s: %r != %r" % (name, got, want))
         counts["panic" if got[0] == "panic" else "%#x" % got[1]] += 1
-        outcomes.append((name, case.kind, got[0], "%#x" % got[1], "" if got[2] is None else got[2] if isinstance(got[2], tuple) else "%#x" % got[2], ",".join(got[3])))
+        outcomes.append((name, case.kind, got[0], "%#x" % got[1], "" if got[2] is None else got[2] if isinstance(got[2], tuple) else "%#x" % got[2], _join_fields_strict(got[3])))
     chains = chain_cases()
     grids = grid_cases(GRID_U64[::grid_step], GRID_P)
     randoms = random_cases(vectors)
