@@ -100,8 +100,8 @@ def save(path,pairs):
         record['offset']=len(data)
         data+=body
         records.append(record)
-    (path/'compiler.hex').write_text(data.hex()+'\n')
-    (path/'records.json').write_text(json.dumps(dict(target_sha256=sha,bodies=records),indent=2)+'\n')
+    (path/'compiler.hex').write_text(data.hex()+'\n', encoding="utf-8")
+    (path/'records.json').write_text(json.dumps(dict(target_sha256=sha,bodies=records),indent=2)+'\n', encoding="utf-8")
 
 
 if __name__=='__main__':
