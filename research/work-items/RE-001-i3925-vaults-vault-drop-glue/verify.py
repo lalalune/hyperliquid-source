@@ -61,7 +61,7 @@ def build_functions():
             try:
                 rows = list(V.object_relocated_functions(obj))
             except AssertionError as e:  # TLS relocations (kind 22) occur only in std objects
-                print("  skipped object", Path(p).name.split(".")[-4][-12:], e.args[0][1:])
+                print("  skipped object", Path(p).name.split(".")[-4][-12:], e.args[0][1:], flush=True)
                 continue
             for sym, body, relocs in rows:
                 funcs.setdefault(sym, (body, relocs))
@@ -107,10 +107,10 @@ def main():
         built = pick(funcs, DROP_SYM, SIZE)
         csym, cbody, crel = pick(funcs, CONTROL[2], CONTROL[1])
         cres = V.check(data, CONTROL[0], cbody, crel)[0]
-        print("control Vault::new", hex(CONTROL[0]), CONTROL[1], "B relocation_qualified", cres["relocation_qualified"])
+        print("control Vault::new", hex(CONTROL[0]), CONTROL[1], "B relocation_qualified", cres["relocation_qualified"], flush=True)
         assert cres["relocation_qualified"]
         sym, body, relocs = built
-        print("rebuilt", sym, len(body), "B,", len(relocs), "relocations")
+        print("rebuilt", sym, len(body), "B,", len(relocs), "relocations", flush=True)
         for r in relocs:
             cal = [(s, b, rr) for s, (b, rr) in funcs.items()
                    if s == r["symbol"] and not any(part in s for part, _ in EXPECTED_DESTS)]
@@ -120,7 +120,7 @@ def main():
                 tgt = V.va_bytes(data, d, len(b))
                 same = V.bp.compare(b, tgt, [{k: x[k] for k in ("offset", "kind", "width", "addend")} for x in rr])
                 print("  callee", hex(d), len(b), "B", s[-40:], "masked-equal", same["relocation_qualified"],
-                      "(observation)")
+                      "(observation)", flush=True)
     if args.write:
         sym, body, relocs = built
         hits = V.masked_hits(data, body, relocs)
@@ -147,15 +147,15 @@ def main():
         hits = [hex(h) for h in V.masked_hits(data, body, rec["relocations"])]
         assert hits == rec["masked_occurrences_in_text"]
         print(rec["start_va"], rec["size"], "B", {k: res[k] for k in ("raw_equal_bytes", "relocation_bytes",
-              "raw_equal", "relocation_qualified")}, "relocs", len(rec["relocations"]))
-        print("   negative controls", neg)
-    print("masked occurrences in .text", hits)
+              "raw_equal", "relocation_qualified")}, "relocs", len(rec["relocations"]), flush=True)
+        print("   negative controls", neg, flush=True)
+    print("masked occurrences in .text", hits, flush=True)
     for t in table:
-        print("   +0x%x %s -> %s %s" % (t["offset"], t["symbol"][-48:], t["destination"], t["role"]))
+        print("   +0x%x %s -> %s %s" % (t["offset"], t["symbol"][-48:], t["destination"], t["role"]), flush=True)
     if built:
-        print("rebuild reproduces committed body and relocations")
+        print("rebuild reproduces committed body and relocations", flush=True)
     print("VERIFIED", REL + ":", len(doc["records"]), "FDEs relocation-qualified,", sum(r["size"] for r in doc["records"]),
-          "B, 0 non-relocation differences")
+          "B, 0 non-relocation differences", flush=True)
 
 
 def record(data, start, sym, body, relocs):
