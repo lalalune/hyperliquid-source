@@ -82,7 +82,7 @@ def helpers(at, ends):
     for va, role in roles.items():
         is_rmp = va != 0x43bd910
         packet = ROOT / 'research/work-items' / ('RE-002-node115-rmp-encode-link' if is_rmp else 'RE-002-node115-sort-reverse-link')
-        report = json.loads((packet/'linked-comparison.json').read_text())
+        report = json.loads((packet/'linked-comparison.json').read_text(encoding="utf-8"))
         row, = [r for r in report['records'] if r['id'].endswith(f'-{va:x}')]
         archive = (packet/'linked-code.bin').read_bytes()
         b = archive[row['offset']:row['offset']+row['length']]
@@ -91,7 +91,7 @@ def helpers(at, ends):
         details = dict(start=va,end=ends[va],role=role,sha256=digest(b),evidence=str(packet.relative_to(ROOT)), inherited=True)
         if is_rmp:
             census = ROOT / 'research/work-items/RE-005-node115-wave20-rmp-serde-a-census'
-            cr, = [r for r in json.loads((census/'windows.json').read_text())['records'] if r['start']==va]
+            cr, = [r for r in json.loads((census/'windows.json').read_text(encoding="utf-8"))['records'] if r['start']==va]
             raw = (census/'bodies.bin').read_bytes()[cr['source_offset']:cr['source_offset']+len(b)]
             require(digest(raw)==cr['source_body_sha256']==row['unlinked_sha256'], 'helper compiler body')
             require(len(cr['relocations'])==len(row['fields']), 'helper relocation count')
@@ -110,7 +110,7 @@ def helpers(at, ends):
     return sizes,roles,proof
 
 def replay():
-    pins = json.loads((HERE / 'inputs.json').read_text())
+    pins = json.loads((HERE / 'inputs.json').read_text(encoding="utf-8"))
     for path, sha in pins['sha256'].items():
         require(digest((ROOT / path).read_bytes()) == sha, 'input digest: ' + path)
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
@@ -124,7 +124,7 @@ def replay():
                 return data[offset:offset+n]
         raise ValueError('VA outside file sections')
     helper_sizes, helper_roles, helper_proof = helpers(at, ends)
-    x = json.loads((PRIOR / 'records.json').read_text())
+    x = json.loads((PRIOR / 'records.json').read_text(encoding="utf-8"))
     blob = (PRIOR / 'bodies.bin').read_bytes()
     def source(r):
         s = x['sources'][r['source']]
