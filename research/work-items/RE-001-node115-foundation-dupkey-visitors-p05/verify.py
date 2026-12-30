@@ -124,9 +124,9 @@ def check(c, pool, img):
             byte_progress.require(not ok, "control accepted at %d" % i)
             rejected += 1
         print("%#x %d B raw equal %d relocation fields %d, %d single-byte controls rejected" % (
-            w["start"], w["length"], w["raw_equal_bytes"], len(w["relocations"]), rejected))
+            w["start"], w["length"], w["raw_equal_bytes"], len(w["relocations"]), rejected), flush=True)
         rejected = 0
-    print("windows %d bytes %d raw equal %d" % (c["window_count"], c["total_bytes"], c["total_raw_equal_bytes"]))
+    print("windows %d bytes %d raw equal %d" % (c["window_count"], c["total_bytes"], c["total_raw_equal_bytes"]), flush=True)
 
 
 def main():
@@ -143,9 +143,9 @@ def main():
             (HERE / "bodies.bin").write_bytes(pool)
             SHARD.write_text(json.dumps(shard(c), separators=(",", ":")) + "\n")
         byte_progress.require(json.loads((HERE / "census.json").read_text()) == c, "rebuild drift")
-        print("rebuild equals census")
+        print("rebuild equals census", flush=True)
     check(json.loads((HERE / "census.json").read_text()), (HERE / "bodies.bin").read_bytes(), img)
-    print("OK")
+    print("OK", flush=True)
 
 
 if __name__ == "__main__":
