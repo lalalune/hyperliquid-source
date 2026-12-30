@@ -184,7 +184,7 @@ def generate(target, output):
         for start, end in BOUNDS:
             raw = subprocess.run(['objdump', '-d', '-M', 'intel', f'--start-address={start}',
                                   f'--stop-address={end}', 'node115'], cwd=directory,
-                                 check=True, capture_output=True, text=True).stdout
+                                 check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
             decode_export(raw, start, end, read(start, end - start)[1])
             exports[f'{start:x}.objdump.txt'] = '\n'.join(line.rstrip() for line in raw.splitlines()) + '\n'
     output = Path(output)
