@@ -249,7 +249,15 @@ class Image:
 
     def section(self, name):
         _require_fields(self, "sections")
-        return next(s for s in self.sections if s['name'] == name)
+        # A missing section leaked StopIteration from the
+        # bare next(), which callers reading a section by
+        # name cannot distinguish from iterator exhaustion
+        # in their own code; every other lookup here
+        # refuses with ValueError via require().
+        for s in self.sections:
+            if s['name'] == name:
+                return s
+        raise ValueError('Missing ELF section %r' % (name,))
 
     def offset(self, va, size):
         _require_fields(self, "sections")
