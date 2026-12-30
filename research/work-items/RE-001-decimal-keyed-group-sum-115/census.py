@@ -79,7 +79,7 @@ def main():
             "whole_file_qword_hits": whole_file,
             "rela_addends": rela,
         }
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(json.dumps(result, indent=2, sort_keys=True), flush=True)
     return 0
 
 
