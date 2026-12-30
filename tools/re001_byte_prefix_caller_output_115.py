@@ -168,7 +168,7 @@ def main():
     report = extract(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    print(f"verified calls={len(report['calls'])} non_9_copy_bytes=32")
+    print(f"verified calls={len(report['calls'])} non_9_copy_bytes=32", flush=True)
 
 
 if __name__ == '__main__':
