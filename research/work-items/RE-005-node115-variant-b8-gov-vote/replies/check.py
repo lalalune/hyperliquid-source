@@ -35,7 +35,7 @@ for line in run("readelf", "-rW", binary).splitlines():
 
 bridge, wrap, recover = 0x46e5ab0, 0x442fe20, 0x1536a90
 ops, following = {}, {}
-for row in Path("work/index/node-115-fde.tsv").read_text().splitlines():
+for row in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines():
     if not row.startswith(("0x44f5790\t", "0x46e5ab0\t", "0x442fe20\t", "0x1536a90\t")):
         continue
     print(row)
