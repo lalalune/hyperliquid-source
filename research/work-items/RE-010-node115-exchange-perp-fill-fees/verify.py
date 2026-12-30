@@ -305,9 +305,9 @@ def main():
     path=HERE/"records.json"
     body=json.dumps(result,sort_keys=True,indent=2)+"\n"
     if args.save:
-        path.write_text(body)
+        path.write_text(body, encoding="utf-8")
     else:
-        require(body==path.read_text(),"replay drift")
+        require(body==path.read_text(encoding="utf-8"),"replay drift")
 
 
 if __name__=="__main__":
