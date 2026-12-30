@@ -303,6 +303,29 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xc4, 0xc5):  # VEX prefix: vmulsd-xmm-c5-59
+        if op == 0xc5:
+            v = code[p]; p += 1
+            rex = 4 if not v & 0x80 else 0
+            form["vvvv"] = (~(v >> 3)) & 15
+            form["vl"] = (v >> 2) & 1
+            form["vpp"] = v & 3
+            form["vm"] = 1
+            form["vw"] = 0
+        else:
+            v, w = code[p], code[p + 1]; p += 2
+            rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+                   | (1 if not v & 0x20 else 0))
+            form["vm"] = v & 31
+            form["vw"] = (w >> 7) & 1
+            form["vvvv"] = (~(w >> 3)) & 15
+            form["vl"] = (w >> 2) & 1
+            form["vpp"] = w & 3
+        form["rex"] = rex
+        form["vop"] = code[p]; p += 1
+        if form["vop"] not in (0x59,) or form["vm"] != 1 or form["vpp"] != 3:
+            fail(f"unsupported VEX form {form['vop']:#x} at {va:#x}")
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -925,6 +948,16 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xc4, 0xc5):  # vmulsd-xmm-c5-59
+            if f["vl"]:
+                fail(f"unsupported VEX.L form {f['vop']:#x} at {va:#x}")
+            rm = f["rm"]
+            b = (self.xmm[rm[1]] & 18446744073709551615) if rm[0] == "r" else self.load(self.ea(rm, f, va), 8)
+            a = self.xmm[f["vvvv"]]
+            x = struct.unpack("<d", (a & 18446744073709551615).to_bytes(8, "little"))[0]
+            y = struct.unpack("<d", (b & 18446744073709551615).to_bytes(8, "little"))[0]
+            low = int.from_bytes(struct.pack("<d", x * y), "little")
+            self.xmm[f["reg"]] = (a & ~18446744073709551615) | low
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
