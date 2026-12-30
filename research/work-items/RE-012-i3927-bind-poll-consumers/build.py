@@ -15,15 +15,15 @@ def specialize(root):
     tcp = root / "src/net-utils/src/tcp"
     tokio = root / "src/net-utils/vendor/tokio-1.53.1/src/net/tcp/listener.rs"
     sig = "        fn bind_addr(addr: SocketAddr) -> io::Result<TcpListener> {"
-    tokio.write_text(edit(tokio.read_text(), sig, "        #[inline]\n        #[unsafe(no_mangle)]\n" + sig))
+    tokio.write_text(edit(tokio.read_text(encoding="utf-8"), sig, "        #[inline]\n        #[unsafe(no_mangle)]\n" + sig), encoding="utf-8")
     with (probe / "Cargo.toml").open("a") as f:
         f.write('tokio = {path="../../../src/net-utils/vendor/tokio-1.53.1"}\n')
     main = probe / "src/main.rs"
-    main.write_text(edit(main.read_text(), "Listener::bind(port.listen_address())",
-                         "Listener::bind_wildcard(move |ip| std::net::SocketAddr::from((ip, port.port())))"))
+    main.write_text(edit(main.read_text(encoding="utf-8"), "Listener::bind(port.listen_address())",
+                         "Listener::bind_wildcard(move |ip| std::net::SocketAddr::from((ip, port.port())))"), encoding="utf-8")
     incoming = tcp / "incoming.rs"
     start = "impl Listener {"
-    incoming.write_text(edit(incoming.read_text(), start, start + """
+    incoming.write_text(edit(incoming.read_text(encoding="utf-8"), start, start + """
     pub async fn bind_wildcard(port: impl FnOnce(std::net::Ipv4Addr) -> SocketAddr) -> Self {
         let ip = std::net::Ipv4Addr::UNSPECIFIED;
         let address = port(ip);
@@ -33,9 +33,9 @@ def specialize(root):
         debug_assert_eq!(address.ip(), ip);
         bound
     }
-"""))
+"""), encoding="utf-8")
     retry = tcp / "listener.rs"
-    text = edit(retry.read_text(), "    seconds: f64,", "    _descriptor_word: u64,\n    seconds: f64,")
+    text = edit(retry.read_text(encoding="utf-8"), "    seconds: f64,", "    _descriptor_word: u64,\n    seconds: f64,")
     text = edit(text, "            seconds: 2.0,", "            _descriptor_word: 11,\n            seconds: 2.0,")
     text = edit(text, "        Err(exhausted(&last.unwrap_or_default(), attempts))", """        use node115_base::limited_display::LimitedDisplay;
         let message = format!(
@@ -46,7 +46,7 @@ def specialize(root):
             LimitedDisplay(&attempts)
         );
         Err(Error::msg(message))""")
-    retry.write_text(text)
+    retry.write_text(text, encoding="utf-8")
 
 
 def extract(out, uc):
@@ -70,6 +70,6 @@ def extract(out, uc):
 
 def use_consumers(root, packet):
     main = root / "research/work-items/RE-012-node115-listen-bind/src/main.rs"
-    text = main.read_text()
-    main.write_text(text[:text.index("fn roots")] + (packet / "roots.rs").read_text()
-                    + text[text.index("\nfn bind("):])
+    text = main.read_text(encoding="utf-8")
+    main.write_text(text[:text.index("fn roots")] + (packet / "roots.rs").read_text(encoding="utf-8")
+                    + text[text.index("\nfn bind("):], encoding="utf-8")
