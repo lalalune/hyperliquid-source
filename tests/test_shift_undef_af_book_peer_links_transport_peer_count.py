@@ -27,6 +27,10 @@ class ShiftUndefAf(unittest.TestCase):
         m.add_sub(0x0F, 0x01, 0, 8, False); self.assertIs(m.af, True)
         shift("shl", 0); self.assertIs(m.af, True)   # zero count keeps AF
         shift("shld", 0); self.assertIs(m.af, True)
+        for op in ("and", "or", "xor", "test"):
+            m.add_sub(0x0F, 0x01, 0, 8, False); self.assertIs(m.af, True)
+            m.regs[0] = 0xFF; m.step(book.Insn(0x1000, 4, op, ("r", 0), ("i", 0x0F), width=8))
+            self.assertIsNone(m.af)   # logic ops poison AF
 
     def test_transport_peer_count(self):
         m = tpc.Machine(None, None); m.fresh()
@@ -46,6 +50,9 @@ class ShiftUndefAf(unittest.TestCase):
         shift("ror", 1); self.assertIsNone(m.af)
         m.alu("cmp", 0x10, 0x01, 8); self.assertIs(m.af, True)
         shift("shl", 0); self.assertIs(m.af, True)   # zero count keeps AF
+        for op in ("and", "or", "xor", "test"):
+            m.alu("add", 0x0F, 0x01, 8); self.assertIs(m.af, True)
+            m.alu(op, 0xFF, 0x0F, 8); self.assertIsNone(m.af)   # logic ops poison AF
 
 if __name__ == "__main__":
     unittest.main()

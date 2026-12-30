@@ -528,6 +528,7 @@ class Machine:
         else:
             r = {"and": a & b, "or": a | b, "xor": a ^ b, "test": a & b}[op] & m
             self.f["c"] = self.f["o"] = 0
+            self.af = None  # AF is undefined after AND/OR/XOR/TEST (Intel SDM)
         self.f["z"], self.f["s"] = int(r == 0), int(bool(r & s))
         self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
         return r

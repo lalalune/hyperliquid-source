@@ -821,6 +821,7 @@ class Machine:
 
     def set_logic(self, result, width):
         self.cf = self.of = False
+        self.af = None  # AF is undefined after AND/OR/XOR/TEST (Intel SDM)
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
