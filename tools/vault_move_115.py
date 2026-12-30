@@ -1805,7 +1805,7 @@ def install_stubs(m, lay, c, calls):
         n = reg(2)
         if n != 20:
             fail("memcmp length")
-        d = next((x - y for x, y in zip(a, b) if x != y), 0)
+        d = next((x - y for x, y in zip(a, b, strict=True) if x != y), 0)
         m.regs[0] = (0x7a7a7a7a00000000 | (d & M32))
         clobber()
 
@@ -2082,7 +2082,7 @@ def run_case(m, lay, c):
     bufs = {n: m.add_region(base, len(buf), bytes(buf)) for n, (base, buf) in regions.items()}
     calls = []
     install_stubs(m, lay, c, calls)
-    for r, v in zip(SAVED_REGS, SAVED):
+    for r, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[r] = v
     m.regs[7], m.regs[6], m.regs[2] = OUT_AT, VAULT_AT, KEY_AT
     m.regs[1], m.regs[8], m.regs[9] = c["amount"] & M64, AUX_AT, 0x5555555500000000 | (c["r9"] & M32)
@@ -2102,14 +2102,14 @@ def run_case(m, lay, c):
 
 
 def first_diff(a, b):
-    return next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+    return next((i for i, (x, y) in enumerate(zip(a, b, strict=True)) if x != y), min(len(a), len(b)))
 
 
 def compare(c, lay, want, got, regions, where):
     if want["panic"] != got["panic"]:
         return f"panic {want['panic']} != {got['panic']}"
     if want["calls"] != got["calls"]:
-        i = next((i for i, (x, y) in enumerate(zip(want["calls"], got["calls"])) if x != y),
+        i = next((i for i, (x, y) in enumerate(zip(want["calls"], got["calls"], strict=True)) if x != y),
                  min(len(want["calls"]), len(got["calls"])))
         return f"call {i}: want {want['calls'][i:i + 1]} got {got['calls'][i:i + 1]}"
     exp = expected_regions(c, lay, want, regions, where)
@@ -2309,7 +2309,7 @@ def run_helper(m, lay, c):
     m.reset()
     h = c["helper"]
     m.stubs[lay.targets["memcmp"]] = memcmp_stub(m)
-    for r, v in zip(SAVED_REGS, SAVED):
+    for r, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[r] = v
     sp = m.regs[4]
     if h in ("cond_a", "cond_b"):
@@ -2371,7 +2371,7 @@ def memcmp_stub(m):
         a, b = addr_at(m, m.regs[7]), addr_at(m, m.regs[6])
         if m.regs[2] != 20:
             fail("memcmp length")
-        d = next((x - y for x, y in zip(a, b) if x != y), 0)
+        d = next((x - y for x, y in zip(a, b, strict=True) if x != y), 0)
         m.regs[0] = 0x7a7a7a7a00000000 | (d & M32)
         for r in (1, 6, 7, 8, 9, 10, 11):
             m.regs[r] = 0xdeadbeefdeadbeef
