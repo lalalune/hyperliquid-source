@@ -142,7 +142,7 @@ def trace_paths():
     assert sha(report.read_bytes()) == "dd3fe750a874e909d7d15dd6399db289f122e91bde3194209528f31c13957551"
     assert binding(t,0x64df768) == 0x5d000d0
     paths = defaultdict(dict)
-    lines = report.read_text().split("xref_offsets:bytes\n")[1].split("\nregistration ")[0]
+    lines = report.read_text(encoding="utf-8").split("xref_offsets:bytes\n")[1].split("\nregistration ")[0]
     for row in lines.splitlines():
         start,end,ip,code,m,c,g,path,refs = row.split()
         f,end,ip,m,c,g = (int(x,16) for x in (start,end,ip,m,c,g))
@@ -559,10 +559,10 @@ def register(write):
         for path,data in files.items():
             (root/path).write_bytes(data)
             reg["evidence_sha256"][path] = sha(data)
-        (root/name).write_text(json.dumps(shard,separators=(",",":"))+"\n")
+        (root/name).write_text(json.dumps(shard,separators=(",",":"))+"\n", encoding="utf-8")
         if name not in reg["shards"]:
             reg["shards"].append(name)
-        index.write_text(json.dumps(reg,indent=2)+"\n")
+        index.write_text(json.dumps(reg,indent=2)+"\n", encoding="utf-8")
     for path,data in files.items():
         assert (root/path).read_bytes() == data and reg["evidence_sha256"][path] == sha(data)
         print(path,len(data),sha(data))
