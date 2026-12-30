@@ -167,14 +167,14 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds per layout", digest(body))
+    print(model.SHA, "two builds per layout", digest(body), flush=True)
     r = rows[0]
     helper = r["relocations"][0]["helper"]
     for part in [r, helper, helper["relocations"][0]["formatter"]]:
         print(hex(part["start"]), hex(part["end"]), "raw", part["raw_equal"], "/", part["end"]-part["start"],
-              "equal outside fields", part["outside"])
-    print("PASS extent, all one-byte flips, caller edge, visitor and tuple CFI, vtable, literals, GOT")
-    print("Caller extent mismatch 1960 / 2179")
+              "equal outside fields", part["outside"], flush=True)
+    print("PASS extent, all one-byte flips, caller edge, visitor and tuple CFI, vtable, literals, GOT", flush=True)
+    print("Caller extent mismatch 1960 / 2179", flush=True)
 
 
 if __name__ == "__main__":
