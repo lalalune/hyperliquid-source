@@ -296,6 +296,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0fae,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1036,6 +1038,14 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fae,) and f["rep"] and (f["reg"] & 7) in (0, 1, 2, 3) and f["rm"][0] == "r":
+            # rdfsbase/wrfsbase/rdgsbase/wrgsbase: segment base in a GPR
+            kind = f["reg"] & 7
+            attr = "fs_base" if kind in (0, 1) else "gs_base"
+            if kind in (0, 2):
+                self.put(f["rm"], size, getattr(self, attr, 0), f, va)
+            else:
+                setattr(self, attr, self.get(f["rm"], size, f, va))
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
