@@ -49,6 +49,15 @@ EXPECTED_JUMPTABLE_VA = 0x93E1C0
 EXPECTED_JUMPTABLE_TARGETS = [0x5B5DE24, 0x5B5DECC, 0x5B5DE7C, 0x5B5DEA4, 0x5B5DE54]
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def _sha256(data: bytes) -> str:
     return sha256(data).hexdigest()
 
@@ -271,7 +280,7 @@ def main() -> int:
 
     # Static verification of committed bodies.bin & records.json
     bodies = (HERE / "bodies.bin").read_bytes()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_214_2134)
     if doc["target_sha256"] != NODE115_SHA256:
         raise AssertionError("records.json target_sha256 mismatch")
     if doc["bodies_sha256"] != _sha256(bodies):
