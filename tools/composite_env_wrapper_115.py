@@ -633,7 +633,15 @@ class DefaultHolder:
         CompositeEnv.install(self.env, fs_sp, clock_wrapped)
         self.env.vtable = COMPOSITE_ENV_VTABLE  # 0x5fe2915
         events.append("holder-installed")
-        events.extend(release_with_prior_decrement(fs_sp.control))
+        # install() above already models a null fs_sp as a
+        # null shared_ptr A, and release_with_prior_decrement
+        # skips a null control -- but reading fs_sp.control
+        # here crashed raw on the null (None or the 0 qword)
+        # after the holder env was already installed, leaving
+        # a half-initialized holder. Skip the temp release
+        # for a null fs_sp, as the native null test does.
+        events.extend(release_with_prior_decrement(
+            fs_sp.control if not _is_null_qword(fs_sp) else None))
         self.env.vtable = HOLDER_VTABLE  # 0x5fe2983
         self.records = ["record-%d" % i for i in range(4)]
         events.append("records-built:4")
