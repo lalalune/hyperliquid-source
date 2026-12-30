@@ -90,7 +90,7 @@ def main():
         lines.append(f"0x{va:x}\t{kind}\t0x{s:x}\t0x{e:x}")
     if "--write" in sys.argv:
         (Path(__file__).parent / "callers.tsv").write_text(
-            "\n".join(lines) + "\n")
+            "\n".join(lines) + "\n", encoding="utf-8")
     counts = {"direct_calls": sum(1 for _, k in rows if k == "call"),
               "tail_jumps": sum(1 for _, k in rows if k == "jmp"),
               "total": len(rows)}
