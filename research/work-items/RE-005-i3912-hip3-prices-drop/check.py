@@ -59,7 +59,7 @@ def check(doc, blob):
     assert fr["fde"] == 0x123bf70 and fr["size"] == SIZE and len(doc["lsda"]) == 232
     assert U.compare(fr, frames.read, *(bytes.fromhex(doc[k]) for k in ("cie", "cfi", "lsda"))) == 0
     print('unwind agrees', hex(fr['fde']), 'LSDA', len(doc['lsda']) // 2)
-    callers = json.loads((PACKETS / 'RE-005-i3912-buffered-actions/comparison.json').read_text())
+    callers = json.loads((PACKETS / 'RE-005-i3912-buffered-actions/comparison.json').read_text(encoding="utf-8"))
     hits = Counter()
     for r in R.unpack(callers):
         a = r['start']
@@ -135,7 +135,7 @@ def register(doc):
     R.PREFIX = "node115-aw-hip3-prices-drop-"
     readers = R.unpack(doc)
     assert R.register(image, readers) == (1, SIZE)
-    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
     for name in ("bodies.bin", "comparison.json"):
         pins[R.REL + "/" + name] = R.digest((HERE / name).read_bytes())
     base["replace_windows"](R.ROOT, {}, pins)
@@ -152,11 +152,11 @@ if __name__ == "__main__":
         doc, blob = collect(*args.build)
         check(doc, blob)
         if args.write:
-            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
             data.write_bytes(blob)
-        assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
+        assert json.loads(meta.read_text(encoding="utf-8")) == doc and data.read_bytes() == blob
     else:
-        doc = json.loads(meta.read_text())
+        doc = json.loads(meta.read_text(encoding="utf-8"))
         check(doc, data.read_bytes())
     if args.register:
         register(doc)
