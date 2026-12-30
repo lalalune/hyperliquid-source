@@ -274,6 +274,35 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the 128-bit,
+        # unmasked, non-broadcast forms with registers below xmm16
+        # are decoded; LL != 0, an opmask, broadcast, or a register
+        # at or above xmm16 (the inverted R' and V' bits) stays
+        # undecodable, like VEX.L=1 in the VEX decoder.
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        if p2 >> 5 & 3 or p2 & 7 or p2 >> 4 & 1 or p2 >> 7 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 2 and vex_pp == 1 and not vex_w and opcode == 0xCF:
+            reg, rm = modrm(True)
+            return finish("vgf2p8mulb", ("x", reg), rm, 16, cc=vex_v)
+        if vex_map == 3 and vex_pp == 1 and vex_w and opcode in (0xCE, 0xCF):
+            reg, rm = modrm(True)
+            return finish("vgf2p8affine", ("x", reg), rm, 16, cc=vex_v,
+                          target=opcode | (immediate(1) & 0xFF) << 8)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1820,43 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("vgf2p8mulb", "vgf2p8affine"):
+            def gf_mul(one, two):
+                result = 0
+                while two:
+                    if two & 1:
+                        result ^= one
+                    one = ((one << 1) ^ 0x1B) & 0xFF if one & 0x80 else one << 1
+                    two >>= 1
+                return result
+            first, second = self.xmm[row.cc], self.vector(row.b)
+            if op == "vgf2p8mulb":
+                self.xmm[row.a[1]] = sum(
+                    gf_mul((first >> (8 * i)) & 0xFF, (second >> (8 * i)) & 0xFF) << (8 * i)
+                    for i in range(16))
+            else:
+                opcode, imm = row.target & 0xFF, row.target >> 8
+                result = 0
+                for i in range(2):
+                    matrix = (second >> (64 * i)) & MASK[8]
+                    for byte_index in range(8):
+                        value = (first >> (64 * i + 8 * byte_index)) & 0xFF
+                        if opcode == 0xCF:
+                            # Inverse in GF(2^8) is value**254 (0 -> 0).
+                            inverse, base, exponent = 1, value, 254
+                            while exponent:
+                                if exponent & 1:
+                                    inverse = gf_mul(inverse, base)
+                                base = gf_mul(base, base)
+                                exponent >>= 1
+                            value = 0 if value == 0 else inverse
+                        out = imm
+                        for bit in range(8):
+                            row_bits = (matrix >> (8 * bit)) & 0xFF
+                            parity = bin(row_bits & value).count("1") & 1
+                            out ^= parity << bit
+                        result |= out << (64 * i + 8 * byte_index)
+                self.xmm[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
