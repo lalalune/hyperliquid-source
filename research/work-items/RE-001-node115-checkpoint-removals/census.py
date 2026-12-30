@@ -188,12 +188,12 @@ def main():
             gaps[name]=dict(length=len(bad),body=bad.hex())
     doc = dict(sha256=SHA,lock=lock,records=rows,unbound_error_negative=gaps,
                free_slot_target='0x635de30')
-    print('node #115',SHA)
+    print('node #115',SHA, flush=True)
     for r in rows:
         print(hex(r['start']),r['end']-r['start'],'bytes',r['raw_equal'],'raw equal',
-              r['fixed'],'fixed',len(r['bindings']),'bindings, fixed FDE',r['frame']['equal_fixed'])
-        print('Err(_) control',gaps[r['family']]['length'],'bytes')
-    print('Two builds agree. Rejected one bit flip per byte and both length mutations.')
+              r['fixed'],'fixed',len(r['bindings']),'bindings, fixed FDE',r['frame']['equal_fixed'], flush=True)
+        print('Err(_) control',gaps[r['family']]['length'],'bytes', flush=True)
+    print('Two builds agree. Rejected one bit flip per byte and both length mutations.', flush=True)
     for fn,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2)+'\n').encode())]:
         if sys.argv[1:]==['--write']:
             (HERE/fn).write_bytes(data)
