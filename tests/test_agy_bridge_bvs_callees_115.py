@@ -18,6 +18,8 @@ spec.loader.exec_module(verify)
 
 class AgyBridgeBvsCallees115Tests(unittest.TestCase):
     def test_manifest_and_harness_hygiene(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-node115-agy-bridge-bvs-callees/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/jem/Cargo.toml', 'harness/jem/src/lib.rs', 'harness/mid/Cargo.toml', 'harness/mid/src/lib.rs', 'harness/src/main.rs', 'harness/u2/Cargo.toml', 'harness/u2/src/lib.rs', 'placed.bin', 'rebuilt.bin', 'records.json', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
         rows = [line.strip().split("  ", 1) for line in manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
