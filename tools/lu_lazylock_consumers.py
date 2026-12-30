@@ -543,7 +543,7 @@ def objdump_body(lo, hi):
     out = subprocess.run(
         ['objdump', '-d', f'--start-address={lo:#x}',
          f'--stop-address={hi:#x}', 'artifacts/node/115/hl-node'],
-        cwd=ROOT, capture_output=True, text=True).stdout
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout
     lines = out.splitlines()
     lines[0] = '<authenticated-node115>:     file format ' \
                'elf64-x86-64'
@@ -582,7 +582,7 @@ def frames(payload):
     out = subprocess.run(['objdump', '--dwarf=frames',
                           'artifacts/node/115/hl-node'],
                          cwd=ROOT, capture_output=True,
-                         text=True).stdout
+                         text=True, encoding="utf-8").stdout
     want = {int(c['start'], 16) for c in payload['consumers']}
     want |= {ACCESSOR[0], INIT_FN[0], TRIM_FN[0]}
     import re
