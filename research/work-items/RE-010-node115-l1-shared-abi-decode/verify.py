@@ -53,6 +53,15 @@ CONTROLS = ("flipped byte", "truncated body", "shifted target", "missing relocat
             "wrong helper type")
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -259,7 +268,7 @@ def main():
         bodies = rebuild()
         (PACKET / "body.bin").write_bytes(b"".join(b for b, _, _ in bodies))
         (PACKET / "records.json").write_text(json.dumps(build_records(image, bodies), indent=1) + "\n")
-    recorded = json.loads((PACKET / "records.json").read_text())
+    recorded = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     bodies = load(recorded)
     if args.rebuild:
         require(rebuild() == bodies, "rebuild differs from the committed bodies")
