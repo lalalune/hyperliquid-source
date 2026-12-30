@@ -191,4 +191,4 @@ def generate(binary,output):
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--binary',type=Path,default=TARGET)
     ap.add_argument('--output',type=Path,default=ROOT/'work/latency-projection115');args=ap.parse_args()
-    r=generate(args.binary,args.output);print(json.dumps({'functions':1,'bytes':r['bytes'],'executed':False}))
+    r=generate(args.binary,args.output);print(json.dumps({'functions':1,'bytes':r['bytes'],'executed':False}), flush=True)
