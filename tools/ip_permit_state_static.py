@@ -222,4 +222,4 @@ if __name__=='__main__':
     ap.add_argument('--binary',type=Path,default=TARGET)
     ap.add_argument('--output',type=Path,default=ROOT/'work/ip-permit-state115')
     args=ap.parse_args();r=generate(args.binary,args.output)
-    print(json.dumps({'functions':len(r['owners']),'bytes':sum(x['bytes'] for x in r['owners']),'executed':False}))
+    print(json.dumps({'functions':len(r['owners']),'bytes':sum(x['bytes'] for x in r['owners']),'executed':False}), flush=True)
