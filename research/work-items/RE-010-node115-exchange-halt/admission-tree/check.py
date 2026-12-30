@@ -106,7 +106,7 @@ cases = p["cases"]
 original = list(cases)
 cases[:] = [c[:5]+bytes([mode])+c[6:] for c in original if c[2] == 13 for mode in range(6)]
 replay.__globals__["inputs"] = b"".join(cases)
-source = p["code"].replace("row.field_4c8 = (0..6).chain(10000..10006).collect();", (here/"sets.rs").read_text())
+source = p["code"].replace("row.field_4c8 = (0..6).chain(10000..10006).collect();", (here/"sets.rs").read_text(encoding="utf-8"))
 expected = replay(extend=tree)
 assert set(helpers) <= visited and 0x1d5e572 in visited
 assert stats["name releases"] == 576 and stats["contract"] == 28
