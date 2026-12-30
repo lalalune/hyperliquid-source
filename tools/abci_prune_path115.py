@@ -8,6 +8,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _endswith_strict(value, suffix, *args):
+    """endswith() that refuses an empty computed suffix.
+
+    value.endswith(suffix) with a computed suffix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".endswith("") is True, so a suffix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the suffix was
+    produced. Reject an empty suffix; a non-empty suffix (including
+    a tuple of non-empty suffixes and the optional start/end slice
+    arguments) delegates unchanged to value.endswith.
+    """
+    suffixes = suffix if isinstance(suffix, tuple) else (suffix,)
+    if not suffixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in suffixes):
+        raise ValueError(
+            "endswith suffix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.endswith(suffix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -759,7 +781,7 @@ def parse_numeric_component(name, prefix, suffix, radix=10, checked_cutoff=17):
             and radix == 10 and checked_cutoff == 17, 'unexpected parser constants')
     if len(name) < len(prefix) + len(suffix):
         return None
-    if not name.startswith(prefix) or (suffix and not name.endswith(suffix)):
+    if not name.startswith(prefix) or (suffix and not _endswith_strict(name, suffix)):
         return None
     stop = len(name) - len(suffix)
     digits = name[len(prefix):stop]
