@@ -181,7 +181,7 @@ def controls(body, edges, captured, read):
         try:
             compare(b, e, c, read)
         except ValueError as exc:
-            print("rejected", label, "-", exc)
+            print("rejected", label, "-", exc, flush=True)
         else:
             raise ValueError("control accepted: " + label)
 
@@ -193,15 +193,15 @@ def main():
     check(sha(data) == SHA, "node digest")
     rust = subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip()
     check(rust.startswith("rustc 1.95.0 "), "toolchain")
-    print(HERE.name, SHA, rust, "Python", sys.version.split()[0], "pyelftools", elftools.__version__)
+    print(HERE.name, SHA, rust, "Python", sys.version.split()[0], "pyelftools", elftools.__version__, flush=True)
     captured, facts, read, owners = target(data)
     first = build()
     check(first == build(), "two clean builds differ")
     body, edges = first
     diffs = compare(body, edges, captured, read)
     controls(body, edges, captured, read)
-    print("object", body.hex())
-    print("target", captured.hex())
+    print("object", body.hex(), flush=True)
+    print("target", captured.hex(), flush=True)
     record = dict(component="risk", target_sha256=SHA, start=START, end=END, symbol=SYMBOL,
                   source_sha256=sha(body), target_body_sha256=sha(captured),
                   raw_equal=len(body) - len(diffs), non_relocation_equal=len(body) - 4 * len(edges),
@@ -211,13 +211,13 @@ def main():
                                  target=facts[e[0]]) for e, s in zip(edges, SITES)],
                   data_hex={str(e[0]): e[5].hex() for e, s in zip(edges, SITES) if s[3] is None})
     text = json.dumps(record, indent=2) + "\n"
-    print(text, end="")
+    print(text, end="", flush=True)
     for name, content in [("body.bin", body), ("records.json", text.encode())]:
         if "--write" in sys.argv:
             (HERE / name).write_bytes(content)
         check((HERE / name).read_bytes() == content, "stale " + name)
     print("%d/%d raw equal, %d/%d outside relocation fields" % (record["raw_equal"], len(body),
-          record["non_relocation_equal"], record["non_relocation_equal"]))
+          record["non_relocation_equal"], record["non_relocation_equal"]), flush=True)
 
 
 if __name__ == "__main__":
