@@ -167,11 +167,11 @@ def register(document):
         shards.setdefault('fp-exchange.json' if enum else 'dep-vendored-crates-06.json', []).append(window)
     for name, rows in shards.items():
         path = R.ROOT / 'research/byte-windows' / name
-        shard = json.loads(path.read_text())
+        shard = json.loads(path.read_text(encoding="utf-8"))
         shard['windows'] = [w for w in shard['windows'] if not w['id'].startswith(PREFIX)] + rows
-        path.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+        path.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
         print('registered', name, len(rows), sum(w['end'] - w['start'] for w in rows))
-    pins = json.loads((R.ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
+    pins = json.loads((R.ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['evidence_sha256']
     for name in ('comparison.json', 'bodies.bin'):
         pins[f'{REL}/{name}'] = R.digest((HERE / name).read_bytes())
     M.replace_windows(R.ROOT, {}, pins)
@@ -188,10 +188,10 @@ def main():
         document, blob = collect(args.build.resolve())
         text = json.dumps(document, separators=(',', ':')) + '\n'
         if args.write:
-            js.write_text(text)
+            js.write_text(text, encoding="utf-8")
             binary.write_bytes(blob)
-        assert js.read_text() == text and binary.read_bytes() == blob, 'the build differs from the stored result'
-    document = json.loads(js.read_text())
+        assert js.read_text(encoding="utf-8") == text and binary.read_bytes() == blob, 'the build differs from the stored result'
+    document = json.loads(js.read_text(encoding="utf-8"))
     check(document, binary.read_bytes())
     if args.register:
         register(document)
