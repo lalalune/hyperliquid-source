@@ -99,7 +99,7 @@ def build():
         print("fresh target and Cargo home:", *cmd, flush=True)
         run = subprocess.run(cmd, cwd=HERE, env=env, capture_output=True, text=True)
         if run.returncode:
-            print(run.stderr, file=sys.stderr)
+            print(run.stderr, file=sys.stderr, flush=True)
             run.check_returncode()
         return extract(Path(tmp))
 
@@ -121,7 +121,7 @@ def target_checks(data, built):
         edges = {pc: int(arg, 16) for pc, n, op, arg in insns
                  if op == "call" and n == 5 and int(arg, 16) in PLAN}
         assert edges == calls
-        print(hex(start), "pinned calls", [(hex(k), hex(v)) for k, v in edges.items()])
+        print(hex(start), "pinned calls", [(hex(k), hex(v)) for k, v in edges.items()], flush=True)
 
     elf = ELFFile(io.BytesIO(data))
     got = elf.get_section_by_name(".got")
@@ -139,7 +139,7 @@ def target_checks(data, built):
         if slot in LOC:
             n, line, col = struct.unpack("<QII", read(data, slot + 8, 16))
             assert r["location"] == [read(data, pointers[slot], n).decode(), line, col]
-    print("R_X86_64_RELATIVE", {hex(k): hex(v) for k, v in pointers.items()})
+    print("R_X86_64_RELATIVE", {hex(k): hex(v) for k, v in pointers.items()}, flush=True)
 
 
 def destinations(start, target, rels):
@@ -166,7 +166,7 @@ def packet(data, built):
                 rejected += 1
         assert rejected == size
         print(hex(start), size, "bytes, raw equal", comparison["raw_equal_bytes"],
-              "destinations", list(map(hex, expected)), "mutations rejected", rejected)
+              "destinations", list(map(hex, expected)), "mutations rejected", rejected, flush=True)
         records.append(dict(start=start, end=start+size, symbol=symbol, source_offset=len(blob),
                             source_body_sha256=sha(body), target_body_sha256=sha(target),
                             relocations=rels, destinations=list(map(hex, expected)),
@@ -181,7 +181,7 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     data = V["load_target"]()
-    print(REL, sha(data), "capstone", capstone.__version__)
+    print(REL, sha(data), "capstone", capstone.__version__, flush=True)
     built = build()
     assert built == build(), "clean builds differ"
     blob, doc = packet(data, built)
@@ -191,7 +191,7 @@ def main():
         if args.write:
             path.write_bytes(payload)
         assert path.read_bytes() == payload, name
-    print("Two clean builds agree with packet")
+    print("Two clean builds agree with packet", flush=True)
     if not args.write:
         windows = registry.load()["windows"]
         for rec in doc["records"][:2]:
@@ -201,7 +201,7 @@ def main():
             assert w["source"]["body_sha256"] == rec["source_body_sha256"]
             assert w["component"] == "foundation"
             assert w.get("dependency") == ("rust-core" if rec["start"] == DROP else None)
-        print("Registry has one exact window per new extent")
+        print("Registry has one exact window per new extent", flush=True)
 
 
 if __name__ == "__main__":
