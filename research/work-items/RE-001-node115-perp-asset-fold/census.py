@@ -136,11 +136,11 @@ def main():
         if args.write:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, "replay")
-    print("node115",d.SHA,"two builds",digest(body))
+    print("node115",d.SHA,"two builds",digest(body), flush=True)
     record, = doc["records"]
-    print(hex(START),record["comparison"]["raw_equal_bytes"],"raw, 486 outside, 500 mutations rejected")
+    print(hex(START),record["comparison"]["raw_equal_bytes"],"raw, 486 outside, 500 mutations rejected", flush=True)
     for f,dst in zip(record["relocations"],record["destinations"],strict=True):
-        print(hex(f["offset"]),f["kind"],f["symbol"],hex(dst))
+        print(hex(f["offset"]),f["kind"],f["symbol"],hex(dst), flush=True)
     if args.register:
         register_shard()
 
