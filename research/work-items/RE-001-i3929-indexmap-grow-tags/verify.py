@@ -225,12 +225,12 @@ for s,width,clone,drop in rows:
     check(clone in ends and drop in ends and int.from_bytes(dst[130:138],"little")==limit,"capacity")
     expected = [0x649d620,0x649d610,0x4ecf350,clone,0x5963650,0x5963650,
                 0x649e8e8,0x64df520,0x64df498,drop,0x63f0a50,0x64df4c0]
-    print(hex(s),width,hex(clone),hex(drop))
+    print(hex(s),width,hex(clone),hex(drop), flush=True)
     register(s,name,f"{width}-byte bucket",expected,dict(width=width,limit=limit,
              source_branches=branches(body),unmatched=[275,279,280]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
