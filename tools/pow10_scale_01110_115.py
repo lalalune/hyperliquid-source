@@ -280,7 +280,14 @@ def pow10_scale_select(obj, value, reference):
     table_byte = _field(obj, "table_byte")
     if not callable(table_byte):
         raise ValueError("table byte lookup must be callable")
-    byte = _exact(table_byte(remainder), 8, 'table byte')
+    raw_byte = table_byte(remainder)
+    # The lookup stands in for one table byte: wrapping a
+    # wider value at 8 bits aliased 256 to byte 0, selecting
+    # 10**6 instead of refusing a value no byte can spell
+    # (263 likewise aliased to the panicking byte 7).
+    if type(raw_byte) is not int or not 0 <= raw_byte <= 0xff:
+        raise ValueError('table byte must be an exact byte')
+    byte = raw_byte
     if byte >= 7:
         raise Panic(SUB_MESSAGE, SUB_FILE, SUB_LINE, SUB_COL)
     return min(pow10_scale(reference), 10 ** (6 - byte))
