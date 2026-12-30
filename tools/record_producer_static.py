@@ -115,6 +115,27 @@ from pathlib import Path
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105_896_032
@@ -1191,12 +1212,12 @@ def access_census(data):
         text = objdump_text(data, role)
         zero, exact = {}, {}
         for pattern in ZERO_PATTERNS[role]:
-            count = text.count(pattern)
+            count = _search_strict(text, 'count', pattern)
             check(count == 0,
                   f'census pattern {pattern} hit in {role}: {count}')
             zero[pattern] = 0
         for pattern, want in EXACT_COUNTS.get(role, {}).items():
-            count = text.count(pattern)
+            count = _search_strict(text, 'count', pattern)
             check(count == want,
                   f'census count {pattern} in {role}: {count} != {want}')
             exact[pattern] = count
@@ -1249,7 +1270,7 @@ def caller_census(data):
     # with mod 0 and r/m 5.
     lea_refs = {name: [] for name in CENSUS_SUBJECTS.values()}
     for rex in (b'\x48', b'\x4c', b'\x49', b'\x4d'):
-        j = body.find(rex)
+        j = _search_strict(body, 'find', rex)
         while j != -1:
             if j + 7 <= size and body[j + 1] == 0x8D \
                     and (body[j + 2] & 0xC7) == 0x05:
@@ -1258,7 +1279,7 @@ def caller_census(data):
                 if target in CENSUS_SUBJECTS:
                     lea_refs[CENSUS_SUBJECTS[target]].append(
                         hex(base + j))
-            j = body.find(rex, j + 1)
+            j = _search_strict(body, 'find', rex, j + 1)
     lea_refs = {k: sorted(set(v)) for k, v in lea_refs.items()}
     for name, sites in calls.items():
         check(sites == EXPECTED_CALLERS[name],
@@ -1281,7 +1302,7 @@ def rip_references(data, target):
                       text_sec['offset'] + text_sec['size']])
     hits = []
     for rex in (0x48, 0x4C, 0x49, 0x4D, 0xFF):
-        i = body.find(bytes([rex]))
+        i = _search_strict(body, 'find', bytes([rex]))
         while i != -1:
             if i + 7 <= len(body):
                 if rex != 0xFF and body[i + 1] in RIP_OPS \
@@ -1298,7 +1319,7 @@ def rip_references(data, target):
                     disp = struct.unpack_from('<i', body, i + 3)[0]
                     if base + i + 11 + disp == target:
                         hits.append(base + i)
-            i = body.find(bytes([rex]), i + 1)
+            i = _search_strict(body, 'find', bytes([rex]), i + 1)
     return sorted(hits)
 
 
@@ -1314,10 +1335,10 @@ def slot_census(data):
     for role, (start, slot, want_refs) in SLOT_SUBJECTS.items():
         needle = struct.pack('<q', start)
         occurrences = []
-        pos = data.find(needle)
+        pos = _search_strict(data, 'find', needle)
         while pos != -1:
             occurrences.append(pos)
-            pos = data.find(needle, pos + 1)
+            pos = _search_strict(data, 'find', needle, pos + 1)
         check(len(occurrences) == 1,
               f'{role} address occurrence count changed')
         check(entries.get(slot) == (8, start),
