@@ -20,6 +20,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2004,13 +2026,13 @@ def generate(out, per_body=PER_BODY, per_chain=CHAIN_PER):
         fam, layout = BODIES[va]
         lines.append(f"{va:#x}\t{r['end']:#x}\t{r['insns']}\t{fam}\t{layout}\t{r['hdr']:#x}\t{r['chain']:#x}\t"
                      f"{r['end_fn']:#x}\t{r['msg'][0]:#x}\t{r['msg'][1]}")
-    (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
+    (out / "bodies.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     lines = ["chain_writer\tfde_end\tinstructions\tcopy_family\tlayout\tuint_writer_direct\tuint_writer_buffered\tpanic_location"]
     for va, r in sorted(crows.items()):
         fam, layout = CHAINS[va]
         lines.append(f"{va:#x}\t{r['end']:#x}\t{r['insns']}\t{fam}\t{layout}\t{r['wu_direct']:#x}\t{r['wu_buffered']:#x}\t{r['loc']:#x}")
-    (out / "chains.tsv").write_text("\n".join(lines) + "\n")
+    (out / "chains.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     lines = ["body\tcase\tname_hex\tcap\thead\tlen\tconfig\tfault_event\toom\troom\tprefix\tout_len\tout_sha256\tresult\tevents"]
     clines = ["chain_writer\tcase\tmode\tslice1\tslice2\tcounter\tcap\tlen\tfault_event\tout_len\tout_sha256\tresult\tcursors\tevents"]
@@ -2048,19 +2070,19 @@ def generate(out, per_body=PER_BODY, per_chain=CHAIN_PER):
                                      "-" if c["fault"] is None else str(c["fault"]), str(len(got["out"] or b"")),
                                      hashlib.sha256(got["out"] or b"").hexdigest()[:16], got["result"].hex(),
                                      ",".join(f"{x:#x}" for x in got["slices"]), short or "-"]))
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases-sample.tsv").write_text(_join_lines_strict(lines) + "\n")
     (out / "chain-cases-sample.tsv").write_text("\n".join(clines) + "\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "controls.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     lines = ["function\trole\tinstructions\texecuted"]
     for va, n, hit in cov:
         role = "body" if va in BODIES else ("chain-writer" if va in CHAINS else "real-callee")
         lines.append(f"{va:#x}\t{role}\t{n}\t{hit}")
-    (out / "coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "coverage.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     detected = sum(1 for _, _, h in ctrl if h is not None)
     summary = {
