@@ -12,6 +12,27 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-014-node115-field-adapter-table-shim'
@@ -137,11 +158,11 @@ def argument_rows():
 def direct_refs(data,opcode):
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
-    count=0;index=body.find(bytes([opcode]))
+    count=0;index=_search_strict(body, 'find', bytes([opcode]))
     while index!=-1:
         if base+index+5+struct.unpack_from('<i',body,index+1)[0]==OWNER[0]:
             count+=1
-        index=body.find(bytes([opcode]),index+1)
+        index=_search_strict(body, 'find', bytes([opcode]), index+1)
     return count
 
 
@@ -151,10 +172,10 @@ def raw_va_occurrences(data,expected_field_offset):
         if s['type']==8 or not s['size']:
             continue
         chunk=data[s['offset']:s['offset']+s['size']]
-        index=chunk.find(needle)
+        index=_search_strict(chunk, 'find', needle)
         while index!=-1:
             hits.append(s['offset']+index)
-            index=chunk.find(needle,index+1)
+            index=_search_strict(chunk, 'find', needle, index+1)
     if hits!=[expected_field_offset]:
         raise ValueError('shim raw reference changed')
     return len(hits)
