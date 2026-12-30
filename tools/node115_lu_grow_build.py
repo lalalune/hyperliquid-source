@@ -2310,7 +2310,7 @@ def main():
         # An identity refusal fails the verifier through fail(),
         # exactly as a tampered packet did before.
         fail(str(exc))
-    print("grow-build verifier: all checks passed")
+    print("grow-build verifier: all checks passed", flush=True)
     return 0
 
 
