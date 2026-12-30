@@ -80,7 +80,7 @@ def main():
             rows.append((name, hex(site), "call"))
     (PACKET / "callers.tsv").write_text(
         "window\tsite\tkind\n"
-        + "".join("%s\t%s\t%s\n" % row for row in rows))
+        + "".join("%s\t%s\t%s\n" % row for row in rows), encoding="utf-8")
     summary = {
         name: {
             "direct_calls": [hex(s) for s in sorted(calls[name])],
