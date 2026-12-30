@@ -8,7 +8,7 @@ sys.path.insert(0, "tools")
 import vaults_registry_i3925 as registry
 
 p = Path(__file__).resolve().parent.relative_to(Path.cwd().resolve())
-records = json.loads((p/"records.json").read_text())["records"]
+records = json.loads((p/"records.json").read_text(encoding="utf-8"))["records"]
 bodies = (p/"bodies.bin").read_bytes()
 windows = []
 for index, (r, va) in enumerate(zip(records, (0x18689f0, 0x2ff0360), strict=True)):
@@ -47,10 +47,10 @@ if seen:
     if len(seen) != len(windows) or not pins.items() <= idx["evidence_sha256"].items():
         raise ValueError("inconsistent reader registrations")
     sys.exit(0)
-old = shard.read_text()
+old = shard.read_text(encoding="utf-8")
 pretty = old.startswith("{\n")
 if pretty:
     assert old == json.dumps(json.loads(old), indent=2) + "\n"
 print("replaced, added", registry.upsert_windows(windows, shard=str(shard), evidence=pins))
 if pretty:
-    shard.write_text(json.dumps(json.loads(shard.read_text()), indent=2) + "\n")
+    shard.write_text(json.dumps(json.loads(shard.read_text(encoding="utf-8")), indent=2) + "\n", encoding="utf-8")
