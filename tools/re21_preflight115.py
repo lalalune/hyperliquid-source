@@ -7,6 +7,28 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -395,7 +417,7 @@ def edge_rows(data, secs, edges=EDGES):
 def rip_target(data, secs, site, prefix, length, displacement):
     _require_fields('mapped', 'struct')
     raw, off, section = mapped(data, secs, site, length)
-    if section != '.text' or not raw.startswith(bytes.fromhex(prefix)) or displacement + 4 != length:
+    if section != '.text' or not _startswith_strict(raw, bytes.fromhex(prefix)) or displacement + 4 != length:
         raise ValueError('RIP-relative instruction mismatch')
     return site + length + struct.unpack_from('<i', raw, displacement)[0], raw, off
 
@@ -418,7 +440,7 @@ def immediate_rows(data, secs, specs=IMMEDIATES):
     for name, site, prefix, size, expected in specs:
         pattern = bytes.fromhex(prefix)
         raw, off, section = mapped(data, secs, site, len(pattern) + size)
-        if section != '.text' or not raw.startswith(pattern):
+        if section != '.text' or not _startswith_strict(raw, pattern):
             raise ValueError('immediate instruction mismatch: ' + name)
         value = int.from_bytes(raw[len(pattern):], 'little')
         if value != expected:
@@ -614,7 +636,7 @@ def displacement(data, secs, va, prefix):
     _require_fields('struct', 'take')
     pattern = bytes.fromhex(prefix)
     raw = take(data, secs, va, len(pattern) + 4)
-    if not raw.startswith(pattern):
+    if not _startswith_strict(raw, pattern):
         raise ValueError('unexpected operand shape')
     return struct.unpack_from('<I', raw, len(pattern))[0]
 
