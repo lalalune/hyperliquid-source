@@ -221,10 +221,10 @@ def main():
 
     print("Verified RE-001-iterator-vtable-tail-115: 21 vtables, 231 tail "
           "rows, 78 windows + 2 supporting excerpts, 132 dispatch sites, "
-          "14 model tests passed")
+          "14 model tests passed", flush=True)
     print("Spot-checked instructions: " +
           ", ".join(f"0x{int(l.split(':')[0].strip(), 16):x}"
-                    for _, l in picks))
+                    for _, l in picks), flush=True)
 
 
 if __name__ == "__main__":
