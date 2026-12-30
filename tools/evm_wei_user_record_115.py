@@ -1518,7 +1518,7 @@ def run_json_case(m, c):
     ireg = m.add_region(INDENT_AT, 0x40, c["indent"])
     buf = m.add_region(BUF_AT, BUF_SIZE, c["prefix"])
     st = m.add_region(ST_AT, ST_SIZE, bytes(c["st"]))
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6] = ST_AT + c["base"], SER_AT
     panic = None
@@ -1563,7 +1563,7 @@ def run_case(m, c):
     buf = m.add_region(BUF_AT, BUF_SIZE, c["prefix"])
     st = m.add_region(ST_AT, ST_SIZE, bytes(c["st"]))
     out = m.add_region(OUT_AT, 0x18, b"\x5a" * 0x18)
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6], m.regs[2] = OUT_AT, ST_AT + c["base"], VEC_AT if not ser_side else SER_AT
     m.run(c["body"], limit=200000)
@@ -1600,7 +1600,7 @@ def compare_json(c, want, got):
             else "panic"
     if got["panic"] is not None:
         return "panic"
-    if len(calls) != len(got["calls"]) or not all(match_call(w, g) for w, g in zip(calls, got["calls"])):
+    if len(calls) != len(got["calls"]) or not all(match_call(w, g) for w, g in zip(calls, got["calls"], strict=True)):
         return "calls"
     if got["len"] != ln or got["buf"] != c["prefix"] + data or any(got["tail"]):
         return "bytes"
@@ -1627,7 +1627,7 @@ def compare(c, want, got):
         return "machine"
     if got["st"] != bytes(c["st"]):
         return "inputs"
-    if len(calls) != len(got["calls"]) or not all(match_call(w, g) for w, g in zip(calls, got["calls"])):
+    if len(calls) != len(got["calls"]) or not all(match_call(w, g) for w, g in zip(calls, got["calls"], strict=True)):
         return "calls"
     if got["len"] != ln or got["buf"] != c["prefix"] + data or any(got["tail"]):
         return "bytes"
