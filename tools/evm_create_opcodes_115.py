@@ -250,6 +250,12 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0fa5, 0x0fad):
+        p = modrm(p)
+    elif op in (0x0fa4, 0x0fac):
+        p = modrm(p)
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +781,24 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fa4, 0x0fa5, 0x0fac, 0x0fad):  # shld/shrd: double-precision shifts
+            count = (f["imm"] if op in (0x0FA4, 0x0FAC) else self.regs[1] & 0xFF) & (63 if size == 64 else 31)
+            a, b = self.get(f["rm"], size, f, va), self.reg(f["reg"], size, f)
+            mask = (1 << size) - 1
+            if count:
+                if op in (0x0FA4, 0x0FA5):  # shld
+                    res = ((a << count) | (b >> (size - count))) & mask if count <= size else (b << (count - size)) & mask
+                    self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                    self.flags_logic(res, size)
+                    self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                    self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
+                else:  # shrd
+                    res = ((a >> count) | (b << (size - count))) & mask if count <= size else (b >> (count - size)) & mask
+                    cf = bool(a >> (count - 1) & 1) if count <= size else False
+                    self.flags_logic(res, size)
+                    self.cf = cf
+                    self.of = bool(a >> (size - 1)) != bool(res >> (size - 1)) if count == 1 else None
+                self.put(f["rm"], size, res, f, va)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
