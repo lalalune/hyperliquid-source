@@ -823,7 +823,7 @@ def census_targets():
     """Map start address -> census target_body_sha256."""
     _require_fields('CENSUS_PATH', 'Path', 'json')
     root = Path(__file__).resolve().parents[1]
-    census = json.loads((root / CENSUS_PATH).read_text())
+    census = json.loads((root / CENSUS_PATH).read_text(encoding="utf-8"))
     return {r["start"]: r["target_body_sha256"] for r in census["records"]}
 
 
@@ -1141,7 +1141,7 @@ def main():
             },
         }
         args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "result.json").write_text(json.dumps(result, indent=1) + "\n")
+        (args.out / "result.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
         print("wrote %s (%d cases, %d mismatches)"
               % (args.out / "result.json", len(cases), mismatches))
         raise SystemExit(1 if mismatches else 0)
