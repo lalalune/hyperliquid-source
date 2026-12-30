@@ -652,7 +652,7 @@ def format_cell(value):
         raise ValueError('format_cell requires exact int/str or None value')
     if value is None:
         return ''
-    if isinstance(value, int):
+    if (isinstance(value, int) and not isinstance(value, bool)):
         return hex(value)
     return value
 
