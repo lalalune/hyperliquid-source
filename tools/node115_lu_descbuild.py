@@ -865,7 +865,7 @@ def check(name, ok, detail=""):
     if type(ok) is not bool:
         raise TypeError('check requires exact bool condition')
     print(("ok: " if ok else "FAIL: ") + name
-          + ((" " + str(detail)) if detail else ""))
+          + ((" " + str(detail)) if detail else ""), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -900,7 +900,7 @@ def fail(msg):
     # so the failure record itself was malformed.
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
-    print("FAIL:", msg)
+    print("FAIL:", msg, flush=True)
     sys.exit(1)
 
 
@@ -1283,7 +1283,7 @@ def check_binary():
              "binary sha %s != %s" % (sha, EXPECT_SHA))
     _require(len(data) == EXPECT_SIZE,
              "binary size %d != %d" % (len(data), EXPECT_SIZE))
-    print("binary sha ok (%d bytes)" % EXPECT_SIZE)
+    print("binary sha ok (%d bytes)" % EXPECT_SIZE, flush=True)
     return data
 
 
@@ -1314,7 +1314,7 @@ def check_excerpts(data=None):
         total_bytes += stop - start
         total_strict += strict
     print("exhibits ok: %d excerpts, %d bytes, %d strict"
-          % (len(EXCERPTS), total_bytes, total_strict))
+          % (len(EXCERPTS), total_bytes, total_strict), flush=True)
     return total_bytes, total_strict
 
 
@@ -1367,7 +1367,7 @@ def check_key_bytes(data=None):
         _require(struct.unpack(fmt, raw) == want,
                  "rodata constant at %#x mismatch" % va)
     print("key bytes ok: thunk jmp, body endbr64, constant loads + "
-          "values, loop constants, ret")
+          "values, loop constants, ret", flush=True)
 
 
 
@@ -1568,7 +1568,7 @@ def check_body_objdump(data):
     for site, target in jumps:
         _require(BODY_START <= target < BODY_END,
                  "body jump target %#x outside body" % target)
-    print("FDE bounds ok: body 819B, 0 calls, jumps internal")
+    print("FDE bounds ok: body 819B, 0 calls, jumps internal", flush=True)
     return calls, jumps
 
 
@@ -2016,7 +2016,7 @@ def check_census(data):
     parse_rela_relative(data)
     print("census ok: thunk %d E8, body %d E8 + %d E9, 0 GOT, "
           "60723 rela entries"
-          % (len(THUNK_CALLERS), len(BODY_CALLERS), len(BODY_JUMPERS)))
+          % (len(THUNK_CALLERS), len(BODY_CALLERS), len(BODY_JUMPERS)), flush=True)
 
 
 def pages_of(s):
@@ -2094,7 +2094,7 @@ def check_simulation():
     _require(sim["eligible"] == 172 and sim["flagged_total"] == 198,
              "simulation flag totals mismatch")
     print("simulation ok: header [34, 39, 232, 8], flags 198, "
-          "eligible 172, tail 2^62")
+          "eligible 172, tail 2^62", flush=True)
     return sim
 
 
@@ -2113,7 +2113,7 @@ def check_disjoint():
                  or (BODY_START <= start and end <= BODY_END),
                  "exhibit %s outside thunk/body FDEs" % name)
     print("disjoint ok: exhibits inside thunk/body FDEs, "
-          "no neighbour overlap")
+          "no neighbour overlap", flush=True)
 
 
 def _exhibit_rows():
@@ -2179,7 +2179,7 @@ def check_fde(data):
     print("FDE bounds ok: thunk %#x..%#x (9B), body %#x..%#x "
           "(819B), %d exhibited jumps"
           % (THUNK_START, THUNK_END, BODY_START, BODY_END,
-             len(jumps)))
+             len(jumps)), flush=True)
 
 
 def check_manifest():
@@ -2202,7 +2202,7 @@ def check_manifest():
             _read_file(path, "MANIFEST entry")).hexdigest()
         _require(got == digest, "MANIFEST digest mismatch: %s" % name)
     print("MANIFEST ok: %d/%d entries"
-          % (len(entries), len(MANIFEST_NAMES)))
+          % (len(entries), len(MANIFEST_NAMES)), flush=True)
 
 
 
@@ -2220,10 +2220,10 @@ def main():
         check_disjoint()
         check_manifest()
     except ValueError as exc:
-        print("FAIL: %s" % exc)
+        print("FAIL: %s" % exc, flush=True)
         return 1
     if FAILURES:
-        print("verifier: FAILED (%d checks)" % len(FAILURES))
+        print("verifier: FAILED (%d checks)" % len(FAILURES), flush=True)
         return 1
     print("verifier: all checks passed "
           "(%d excerpts, %d bytes, %d strict, "
@@ -2231,7 +2231,7 @@ def main():
           "MANIFEST %d entries)"
           % (len(EXCERPTS), nbytes, nstrict, len(THUNK_CALLERS),
              len(BODY_CALLERS), len(BODY_JUMPERS),
-             len(MANIFEST_NAMES)))
+             len(MANIFEST_NAMES)), flush=True)
     return 0
 
 
