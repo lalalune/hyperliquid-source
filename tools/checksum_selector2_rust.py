@@ -345,4 +345,4 @@ if __name__=='__main__':
     parser.add_argument('--rustc',type=Path,required=True)
     parser.add_argument('--out-dir',type=Path,required=True)
     args=parser.parse_args();r=verify(args.rustc,args.out_dir)
-    print(json.dumps({n:r[n] for n in ('evaluation_counts','mismatches','own_object_reproducible')}))
+    print(json.dumps({n:r[n] for n in ('evaluation_counts','mismatches','own_object_reproducible')}), flush=True)
