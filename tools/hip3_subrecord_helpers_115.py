@@ -1309,7 +1309,7 @@ def resolve_roles(image, helper, rows, slot_target):
     missing = [r for r in order if r in missing]
     if len(unknown) != len(missing):
         raise Reject('call targets of 0x%x do not match the role table' % helper['entry'])
-    roles.update(zip(missing, unknown))
+    roles.update(zip(missing, unknown, strict=True))
     if set(calls) != set(roles.values()) | ({helper['grow']} if helper['grow'] else set()):
         raise Reject('call targets of 0x%x differ from the role table' % helper['entry'])
     return roles
