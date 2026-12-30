@@ -23,6 +23,8 @@ def have_rustc_195() -> bool:
 
 class TestAgyActionWirePruneFold3914f90115(unittest.TestCase):
     def test_manifest_hygiene_and_self_test(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-agy-action-wire-prune-fold-3914f90/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/base_k/Cargo.toml', 'harness/base_k/src/lib.rs', 'harness/src/main.rs', 'placed.bin', 'rebuilt.bin', 'records.json', 'verify.py'])
         lines = (PKT / "MANIFEST.sha256").read_text().splitlines()
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
