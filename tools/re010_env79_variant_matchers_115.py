@@ -39,6 +39,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -745,7 +767,7 @@ def _positional(names):
 
 MUTANTS = {
     'case_insensitive': lambda s, w: next((('ok', i) for n, i in w if s.lower() == n.lower()), _err(s)),
-    'prefix_match': lambda s, w: next((('ok', i) for n, i in w if s and n.startswith(s)), _err(s)),
+    'prefix_match': lambda s, w: next((('ok', i) for n, i in w if s and _startswith_strict(n, s)), _err(s)),
     'drop_last_variant': lambda s, w: reconstructed_match(s, w[:-1]),
     'drop_first_variant_shift': lambda s, w: reconstructed_match(s, [(n, i - 1) for n, i in w[1:]]),
     'off_by_one_index': lambda s, w: (lambda r: ('ok', r[1] + 1) if r[0] == 'ok' else r)(reconstructed_match(s, w)),
