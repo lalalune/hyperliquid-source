@@ -138,7 +138,7 @@ def bind(data):
     }
 
 
-def _check_json(value, seen):
+def _check_json(value, seen, depth=0):
     # bind() builds the evidence packet from exact dict/str/int/bool
     # only. json.dumps alone silently coerces int/bool keys to
     # strings ("1"/"true"), accepts str/int/dict subclasses and
@@ -147,6 +147,14 @@ def _check_json(value, seen):
     # raw with TypeError on bytes. Refuse anything but the exact
     # JSON shapes (finite exact float and exact list included), and
     # refuse cycles instead of recursing into RecursionError.
+    # The packet bind() builds is only a few levels deep, so
+    # nesting past a generous bound is not evidence: without
+    # it a deeply nested exact list/dict recursed here (and
+    # in _refuse_surrogate_text / json.dumps) until
+    # RecursionError instead of refusing like other
+    # malformed spellings.
+    if depth > 200:
+        raise ValueError("result nesting exceeds evidence depth")
     if type(value) is dict:
         if id(value) in seen:
             raise ValueError("result must not contain a cycle")
@@ -154,14 +162,14 @@ def _check_json(value, seen):
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError("result keys must be exact strings")
-            _check_json(item, seen)
+            _check_json(item, seen, depth + 1)
         seen.discard(id(value))
     elif type(value) is list:
         if id(value) in seen:
             raise ValueError("result must not contain a cycle")
         seen.add(id(value))
         for item in value:
-            _check_json(item, seen)
+            _check_json(item, seen, depth + 1)
         seen.discard(id(value))
     elif type(value) is float:
         if not math.isfinite(value):
@@ -170,10 +178,12 @@ def _check_json(value, seen):
         raise ValueError("result values must be exact JSON values")
 
 
-def _refuse_surrogate_text(value, active=()):
+def _refuse_surrogate_text(value, active=(), depth=0):
     # A lone surrogate is an exact str but not UTF-8 text:
     # json.dumps would emit it as an invalid JSON escape
     # and TSV cells could not be written as UTF-8.
+    if depth > 200:
+        raise ValueError("result nesting exceeds evidence depth")
     if type(value) is str:
         try:
             value.encode('utf-8')
@@ -186,8 +196,8 @@ def _refuse_surrogate_text(value, active=()):
         items = value.items() if type(value) is dict else enumerate(value)
         for key, item in items:
             if type(value) is dict:
-                _refuse_surrogate_text(key, active)
-            _refuse_surrogate_text(item, active)
+                _refuse_surrogate_text(key, active, depth + 1)
+            _refuse_surrogate_text(item, active, depth + 1)
 
 
 def render(result):
