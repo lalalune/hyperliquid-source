@@ -21,6 +21,30 @@ import json
 import os
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -361,7 +385,7 @@ def normalize(img, call):
             len(payloads) > 1 and any(p[0] != 'load' for p in payloads)):
         raise DecodeError('expected one payload pointer, loaded payload words, or one unit name')
     if payloads:
-        payload = ','.join('self+%d' % p[1] if p[0] == 'self' else 'load-%s@self+%d' % (p[1], p[2])
+        payload = _join_fields_strict('self+%d' % p[1] if p[0] == 'self' else 'load-%s@self+%d' % (p[1], p[2])
                            for p in payloads)
         unit = '-'
     else:
@@ -606,7 +630,7 @@ def build(root):
         share = sorted({VARIANTS[j] for c in copies for j, t in enumerate(c['entries'])
                         if j != i and c['arms'][t][0][3] == c['arms'][c['entries'][i]][0][3]})
         tag = '<%#x' % SPEC['niche_base'] if rust == SPEC['dataful'] else '%#x' % (SPEC['niche_base'] + i)
-        rows.append((i, rust, out[4], rule, tag, out[5], out[6], ','.join(forms), ','.join(share) or '-'))
+        rows.append((i, rust, out[4], rule, tag, out[5], out[6], _join_fields_strict(forms), _join_fields_strict(share) or '-'))
     files['variants.tsv'] = tsv(rows)
 
     baseline = compare(img, copies, spec)
@@ -646,7 +670,7 @@ def build(root):
             n, idx = uses[va]
             eff = step(img.read(va, n), va)[1]
             rows.append(('%#x' % c['start'], '%#x' % va, n, img.read(va, n).hex(), effect_text(eff),
-                         ','.join(map(str, idx))))
+                         _join_fields_strict(map(str, idx))))
     files['insns.tsv'] = tsv(rows)
 
     files['action_enum.rs.txt'] = rust_enum(spec, copies)
