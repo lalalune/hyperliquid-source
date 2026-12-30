@@ -108,10 +108,10 @@ def _validate_windows(windows, label):
         raise ValueError(f"{label}: windows must be a list")
     for window in windows:
         if type(window) is not dict:
-            raise ValueError(f"{label}: window record must be an object: {window!r}")
+            raise ValueError(f"{label}: window record must be an object")
         wid = window.get("id")
         if type(wid) is not str or not wid or wid != wid.strip():
-            raise ValueError(f"{label}: window id must be a non-empty string: {wid!r}")
+            raise ValueError(f"{label}: window id must be a non-empty string")
     return windows
 
 
