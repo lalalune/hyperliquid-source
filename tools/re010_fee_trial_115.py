@@ -15,6 +15,28 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / 'artifacts/node/115/hl-node'
@@ -597,7 +619,7 @@ def rip_target(raw, va, prefix):
     va = _int(va, 'RIP-relative address', 0, _U64)
     prefix = _bytes(prefix, 'RIP-relative prefix')
     require(bool(prefix), 'RIP-relative prefix is empty')
-    require(len(raw) == len(prefix) + 4 and raw.startswith(prefix), 'unexpected RIP-relative opcode')
+    require(len(raw) == len(prefix) + 4 and _startswith_strict(raw, prefix), 'unexpected RIP-relative opcode')
     target = va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
     require(0 <= target <= _U64, 'RIP-relative target wraps the address space')
     return target
@@ -625,7 +647,7 @@ def decoded_store(raw):
     forms = ((b'\x0f\x11\x40', 16), (b'\xf2\x0f\x11\x40', 8),
              (b'\x89\x48', 4))
     for prefix, size in forms:
-        if raw.startswith(prefix) and len(raw) >= len(prefix) + 1:
+        if _startswith_strict(raw, prefix) and len(raw) >= len(prefix) + 1:
             disp = struct.unpack_from('<b', raw, len(prefix))[0]
             require(disp >= 0, 'negative record offset')
             return disp, size, len(prefix) + 1, None
@@ -635,12 +657,12 @@ def decoded_store(raw):
 def decoded_stack_load(raw):
     """Decode only stack-load forms used by the two selected write blocks."""
     raw = _bytes(raw, 'stack load bytes')
-    if raw.startswith(bytes.fromhex('0f288424')) and len(raw) >= 8:
+    if _startswith_strict(raw, bytes.fromhex('0f288424')) and len(raw) >= 8:
         return struct.unpack_from('<i', raw, 4)[0], 16, 8
     forms = ((bytes.fromhex('f20f104424'), 8), (bytes.fromhex('0f284424'), 16),
              (bytes.fromhex('8b4c24'), 4))
     for prefix, width in forms:
-        if raw.startswith(prefix) and len(raw) >= len(prefix) + 1:
+        if _startswith_strict(raw, prefix) and len(raw) >= len(prefix) + 1:
             return struct.unpack_from('<b', raw, len(prefix))[0], width, len(prefix) + 1
     raise ValueError('unsupported stack load opcode')
 
@@ -1023,7 +1045,7 @@ def build(image):
                   'length_raw_hex', 'output_store_va', 'output_disp', 'output_raw_hex']]
     for lane, ((site, prefix, disp_i), store) in enumerate(zip(length_sites, output_sites)):
         raw = image.read(site, 5 if site == 0x36a56b3 else 4, True)
-        require(raw.startswith(prefix), 'unexpected length read')
+        require(_startswith_strict(raw, prefix), 'unexpected length read')
         displacement = raw[disp_i]
         require(displacement >= 16 and (displacement - 16) % 24 == 0, 'length is not on field stride')
         field = (displacement - 16) // 24
@@ -1084,7 +1106,7 @@ def build(image):
     immediates = [['name', 'site_va', 'instruction_hex', 'value']]
     def immediate(name, site, prefix, width):
         raw = image.read(site, len(prefix) + width, True)
-        require(raw.startswith(prefix), 'unexpected immediate opcode')
+        require(_startswith_strict(raw, prefix), 'unexpected immediate opcode')
         val = int.from_bytes(raw[len(prefix):], 'little')
         immediates.append([name, hex(site), raw.hex(), val])
         return val
