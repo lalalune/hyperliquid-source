@@ -56,6 +56,8 @@ class HistoryMergeModel(unittest.TestCase):
                     V["nested"](worker, role, 6, 10, 0)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3927-history-merge-model/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'model.rs', 'offline.log', 'records.json', 'verify.py'])
         files = {"README.md", "model.rs", "verify.py", "records.json", "offline.log"}
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
