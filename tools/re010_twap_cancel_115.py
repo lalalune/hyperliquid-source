@@ -605,7 +605,13 @@ def pair_records(image, first, second, instructions):
 def fixed_division_model(value, multiplier, shift):
     if type(value) is not int or type(multiplier) is not int or type(shift) is not int:
         raise ValueError('fixed_division_model requires exact int value/multiplier/shift')
-    demand(isinstance(value, int) and 0 <= value < 1 << 64, 'value outside u64')
+    # The multiplier is read as a u64 immediate and the shift
+    # as one byte: unchecked, a zero/negative/over-u64
+    # multiplier or a negative/over-byte shift silently
+    # returned a quotient no pinned instruction computes.
+    demand(isinstance(value, int) and 0 <= value < 1 << 64
+           and 0 < multiplier < 1 << 64 and 0 <= shift <= 255,
+           'fixed division operands outside u64/byte domain')
     return (value * multiplier) >> (64 + shift)
 
 
