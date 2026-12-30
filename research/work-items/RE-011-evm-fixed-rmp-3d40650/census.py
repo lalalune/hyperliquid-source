@@ -49,7 +49,7 @@ GOT = {"cache5CACHE": 0x64DFA60, "detect_and_initialize": 0x64DFA68,
 def compile_unit(deps, out, name, width, units, threshold, test=False):
     out.mkdir()
     source = out / (name + ".rs")
-    source.write_text((HERE / source.name).read_text().replace("WIDTH", str(width)))
+    source.write_text((HERE / source.name).read_text(encoding="utf-8").replace("WIDTH", str(width)), encoding="utf-8")
     args = ["rustc", "+1.95.0", "--edition=2021", "-L", "dependency=" + str(deps)]
     for lib in ("serde", "rmp_serde", "const_hex" if name == "borrow" else "alloy_primitives"):
         path, = deps.glob("lib" + lib + "-*.rlib")
@@ -238,7 +238,7 @@ def register():
         owner["windows"].append(row)
     for p, data in [(index, doc), (shard, owner)]:
         style = dict(indent=2) if p.read_bytes().startswith(b"{\n") else dict(separators=(",", ":"))
-        p.write_text(json.dumps(data, **style) + "\n")
+        p.write_text(json.dumps(data, **style) + "\n", encoding="utf-8")
 
 
 def check_replay(stored, fresh, *, cross_checkout=False):
