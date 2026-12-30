@@ -46,6 +46,15 @@ BINDINGS = {
 FRAME = (*u.FIELDS, 'sites', 'filters')
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, msg):
     if not ok:
         raise ValueError(msg)
@@ -256,7 +265,7 @@ def main():
         inputs = rebuilt(build(), build(), build(control=True))
         print('two clean offline builds and one negative build completed', file=sys.stderr)
     else:
-        inputs = ((HERE / 'reload.bin').read_bytes(), json.loads((HERE / 'records.json').read_text())['compiled'],
+        inputs = ((HERE / 'reload.bin').read_bytes(), json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_213_2104)['compiled'],
                   (HERE / 'non-strict.bin').read_bytes())
     report(img, inputs, args.write)
 
