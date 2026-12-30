@@ -90,6 +90,7 @@ class Object:
         self.array_deleted = False
         self.freed = False
         self.freed_size = None
+        self._destroyed = False
 
 
 def destroy(obj, events, member_destroy):
@@ -116,6 +117,15 @@ def destroy(obj, events, member_destroy):
         raise ValueError("events is not an exact list")
     if not callable(member_destroy):
         raise ValueError("member_destroy is not callable")
+    # The pair tears the member and array down once: a second
+    # destroy (or a deleting destroy after the base form)
+    # re-ran the member hook and re-deleted the array slot
+    # instead of refusing the already-destroyed object. The
+    # vptr cannot mark this -- a genuine object of the class
+    # already carries it before the base destructor runs.
+    if obj.__dict__.get("_destroyed") is True:
+        raise ValueError("obj is already destroyed")
+    obj._destroyed = True
     obj.vptr = VPTR
     events.append(("member_destroy", MEMBER_DESTROY, MEMBER_OFFSET))
     member_destroy(member, events)
