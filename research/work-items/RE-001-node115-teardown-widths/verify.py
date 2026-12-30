@@ -24,7 +24,7 @@ EXCERPTS = (
 def main():
     node = Path("artifacts/node/115/hl-node").read_bytes()
     assert hashlib.sha256(node).hexdigest() == NODE
-    print("RE-001 foundation", NODE, "capstone", capstone.__version__)
+    print("RE-001 foundation", NODE, "capstone", capstone.__version__, flush=True)
     index = sections(node)
     frames = {r["start"]: r for r in fde_extents(node)[1] if r["section"] == ".text"}
     with open("research/byte-windows.json") as handle:
@@ -54,7 +54,7 @@ def main():
             for lo, hi in EXCERPTS:
                 if lo <= ins.address < hi:
                     seen.add(lo)
-                    print(f"{ins.address:#x} {ins.bytes.hex():<22} {ins.mnemonic} {ins.op_str}".rstrip())
+                    print(f"{ins.address:#x} {ins.bytes.hex():<22} {ins.mnemonic} {ins.op_str}".rstrip(), flush=True)
         assert decoded == len(body)
         total += decoded
         if row["pull_requests"] != "-":
@@ -62,8 +62,8 @@ def main():
             size += decoded
     assert (primary, size, len(rows)) == (46, 20519, 51)
     assert seen == {lo for lo, _ in EXCERPTS}
-    print(primary, "primary FDE ranges,", size, "bytes")
-    print(len(rows), "ranges including helpers and siblings,", total, "bytes, raw equality, no masks")
+    print(primary, "primary FDE ranges,", size, "bytes", flush=True)
+    print(len(rows), "ranges including helpers and siblings,", total, "bytes, raw equality, no masks", flush=True)
 
 
 if __name__ == "__main__":
