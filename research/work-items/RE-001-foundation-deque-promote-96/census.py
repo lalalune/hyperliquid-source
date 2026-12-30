@@ -339,7 +339,7 @@ def main():
         report.write_bytes(data)
     check(blob.read_bytes() == body and report.read_bytes() == data, 'archive')
     if args.delta:
-        args.delta.write_text(json.dumps(build_delta([root], sha(body), sha(data)), indent=2)+'\n')
+        args.delta.write_text(json.dumps(build_delta([root], sha(body), sha(data)), indent=2)+'\n', encoding="utf-8")
     print('RE-001 #3906 node #115', SHA)
     print('collector objects', compiler['objects']['collect'])
     print('caller', root['callers'])
