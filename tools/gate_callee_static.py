@@ -692,7 +692,7 @@ def _verify():
     committed = {p.name: p.read_bytes() for p in PACKET_DIR.iterdir()
                  if p.name != 'README.md' and p.name != 'MANIFEST.sha256'}
     ok = generated == committed
-    print(json.dumps({'matches': ok, 'packet': 'RE-006-node115-gate-callee'}))
+    print(json.dumps({'matches': ok, 'packet': 'RE-006-node115-gate-callee'}), flush=True)
     return 0 if ok else 1
 
 
