@@ -736,9 +736,9 @@ def main():
         require("panic" not in got, "case %d: no panic (%s)" % (i, got.get("panic")))
         if view(got) != view(model(case)):
             gv, mv = view(got), view(model(case))
-            print("case", i, [k for k in gv if gv[k] != mv[k]])
-            print(" got", gv)
-            print(" exp", mv)
+            print("case", i, [k for k in gv if gv[k] != mv[k]], flush=True)
+            print(" got", gv, flush=True)
+            print(" exp", mv, flush=True)
             raise SystemExit("FAIL: case %d: target result equals the model" % i)
         for k, v in stats_of(case, got).items():
             totals[k] = totals.get(k, 0) + v
@@ -780,15 +780,15 @@ def main():
         require(VECTORS.read_text() == tsv, "vector file matches (rerun with --write)")
     total = sum(v["instructions"] for v in executed.values())
     ran = sum(v["executed"] for v in executed.values())
-    print("functions %d, instructions executed %d/%d; not executed: %s" % (len(executed), ran, total, unrun))
+    print("functions %d, instructions executed %d/%d; not executed: %s" % (len(executed), ran, total, unrun), flush=True)
     for f, v in executed.items():
-        print("  %s..%s %5d B %4d/%4d" % (f, v["end"], v["size"], v["executed"], v["instructions"]))
-    print("slots executed: %s" % ", ".join("%#x->%#x" % st for st in sorted(SLOT_REAL.items())))
-    print("cases %d, all equal to the model; coverage %s" % (len(cases), json.dumps(totals, sort_keys=True)))
-    print("alternative readings refuted (cases): %s" % json.dumps(refuted, sort_keys=True))
-    print("mutants killed: %d/%d" % (len(killed), len(MUTANTS)))
-    print("vectors %s sha256 %s" % (VECTORS.relative_to(ROOT), digest(tsv.encode())))
-    print("OK")
+        print("  %s..%s %5d B %4d/%4d" % (f, v["end"], v["size"], v["executed"], v["instructions"]), flush=True)
+    print("slots executed: %s" % ", ".join("%#x->%#x" % st for st in sorted(SLOT_REAL.items())), flush=True)
+    print("cases %d, all equal to the model; coverage %s" % (len(cases), json.dumps(totals, sort_keys=True)), flush=True)
+    print("alternative readings refuted (cases): %s" % json.dumps(refuted, sort_keys=True), flush=True)
+    print("mutants killed: %d/%d" % (len(killed), len(MUTANTS)), flush=True)
+    print("vectors %s sha256 %s" % (VECTORS.relative_to(ROOT), digest(tsv.encode())), flush=True)
+    print("OK", flush=True)
 
 
 if __name__ == "__main__":
