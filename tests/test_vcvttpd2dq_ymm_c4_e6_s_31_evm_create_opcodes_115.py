@@ -1,0 +1,26 @@
+import pathlib, sys, unittest
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import evm_create_opcodes_115 as target  # noqa: E402
+
+class FakeImage:
+    relative = {}
+    def __init__(self, code):
+        self._code = code
+    def code(self, va, n):
+        return (self._code + b"\x90" * n)[:n]
+    def section_of(self, at):
+        return (None, None)
+    def read(self, at, size):
+        return bytes(size)
+
+class ThemeTests(unittest.TestCase):
+    def test_vcvttpd2dq_ymm(self):
+        m = target.Machine(FakeImage(b"\xc4\xe1\x05\xe6\xc1"))
+        m.ymm = [0] * 16
+        m.ymm[1] = 0x401199999999999ac00c0000000000004004cccccccccccd3ffe666666666666
+        m.step(0x1000)
+        self.assertEqual(m.ymm[0], 0x4fffffffd0000000200000001)
+
+if __name__ == "__main__":
+    unittest.main()
