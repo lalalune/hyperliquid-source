@@ -42,8 +42,8 @@ def build(bridge=True):
             subprocess.run(UP.split(), cwd=tmp, check=True)
         else:
             probe = path/"probe.rs"
-            probe.write_text(probe.read_text().replace("use grow::Large;",
-                             (path/"grow.rs").read_text().splitlines()[0]))
+            probe.write_text(probe.read_text(encoding="utf-8").replace("use grow::Large;",
+                             (path/"grow.rs").read_text(encoding="utf-8").splitlines()[0]), encoding="utf-8")
         cmd = BUILD if bridge else BUILD.replace("--extern grow=libgrow.rlib ", "")
         subprocess.run(cmd.split(), cwd=tmp, check=True)
         objects = {}
@@ -274,4 +274,4 @@ if __name__ == "__main__":
         shard["windows"].extend(rows)
         del reg["windows"][-len(CASES):]
         for file, payload in ((root,reg),(path,shard)):
-            file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+            file.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
