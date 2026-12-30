@@ -76,6 +76,13 @@ def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):
     else:
         events.append(("cond_destroy_abort", cond_code))
         return events
+    # One allocation spelled in two array fields would be
+    # delete[]-ed twice; refuse on this arm, before freeing.
+    _live = [a for a in (_ptr(arr38, "array 38"),
+                         _ptr(arr28, "array 28"),
+                         _ptr(arr18, "array 18")) if a is not None]
+    if len(set(map(repr, _live))) != len(_live):
+        raise ValueError("same array in two teardown fields")
     for name, arr in (("38", arr38), ("28", arr28), ("18", arr18)):
         if _ptr(arr, "array " + name) is not None:
             events.append(("delete_array", name))
