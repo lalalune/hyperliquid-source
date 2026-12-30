@@ -296,6 +296,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f52, 0x0f53):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1036,6 +1038,35 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f52, 0x0f53):  # rsqrtps/rsqrtss (0f52), rcpps/rcpss (0f53): reciprocal approximations
+            if f["p66"] or f["f2"]:
+                fail(f"unsupported {op:#x} form at {va:#x}")
+            rm = f["rm"]
+            a = self.xmm[f["reg"]]
+            lanes = 1 if f["rep"] else 4
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            elif lanes > 1:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            else:
+                b = self.load(self.ea(rm, f, va), 4)
+            res = a & ~((1 << (32 * lanes)) - 1) & M128
+            for i in range(lanes):
+                y = struct.unpack("<f", struct.pack("<I", (b >> (32 * i)) & 0xFFFFFFFF))[0]
+                neg = struct.pack("<f", y)[3] >> 7
+                if op == 0x0f52:
+                    v = float("nan") if y < 0 or y != y else float("-inf") if y == 0 and neg else float("inf") if y == 0 else 1.0 / (y ** 0.5)
+                else:
+                    v = float("nan") if y != y else float("-inf") if y == 0 and neg else float("inf") if y == 0 else 1.0 / y
+                try:
+                    bits = struct.unpack("<I", struct.pack("<f", v))[0]
+                except OverflowError:
+                    bits = 0x7F800000 | (0x80000000 if v < 0 else 0)
+                res |= bits << (32 * i)
+            self.xmm[f["reg"]] = res & M128
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
