@@ -203,11 +203,11 @@ expected = [0x7d1144,0x4713ba0,0x3ee7590,0x7d0933,0x4713ba0,0x43cdf40,0x64df508,
             0x43bd910,0x7db8e6,0x6493ad0,0x64df730]+[0x43bd910]*5+[0x648cff8,0x64df520,0x648cfe0,0x64df848]
 diff = compare(body,data(0x3c39420),fields)["non_relocation_difference_offsets"]
 check(diff == [95,230] and body[95] == body[230] == 1, "retired signer control")
-print(hex(s), len(parents), diff)
+print(hex(s), len(parents), diff, flush=True)
 register(s, name, "u at +8 before n", expected, dict(parents=parents, caller_offset=781, control=diff))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
