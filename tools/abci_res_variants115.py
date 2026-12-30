@@ -15,6 +15,27 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -348,8 +369,8 @@ def map_variants(image):
         require(entry == expected_entry, 'unexpected jump-table entry')
         scan = image.read(entry, 40)
         pattern = b'\x41\x80\x7e\x0b\x00'
-        require(scan.count(pattern) == 1, 'missing or ambiguous mode comparison')
-        cmp_site = entry + scan.index(pattern)
+        require(_search_strict(scan, 'count', pattern) == 1, 'missing or ambiguous mode comparison')
+        cmp_site = entry + _search_strict(scan, 'index', pattern)
         zero = branch(image, cmp_site + len(pattern), 'je')
         count = 1 if payload_site is None else 2
         map_start = zero['va'] + zero['size']
@@ -362,8 +383,8 @@ def map_variants(image):
         require(map_ok['target'] == join, 'map and array arms do not join')
         near = image.read(join, 30)
         mode_one = b'\x41\x80\x7e\x0b\x01'
-        require(near.count(mode_one) == 1, 'missing or ambiguous named-mode comparison')
-        named_cmp = join + near.index(mode_one)
+        require(_search_strict(near, 'count', mode_one) == 1, 'missing or ambiguous named-mode comparison')
+        named_cmp = join + _search_strict(near, 'index', mode_one)
         named_skip = branch(image, named_cmp + len(mode_one), 'jne')
         label_site = named_skip['target']
         type_site = named_skip['va'] + named_skip['size']
