@@ -148,11 +148,11 @@ for words, vectors in [(5, 4), (11, 2)]:
     other, fields = result(variant)[1]
     check(other == body and fields[1]["symbol"] != rel[1]["symbol"]
           and fields[2]["symbol"] != rel[2]["symbol"], words)
-    print("key bytes", words*8, "vectors", vectors, "same body", len(other))
+    print("key bytes", words*8, "vectors", vectors, "same body", len(other), flush=True)
 wide = build(source.replace("[u64; 8]", "[u64; 9]"))
 larger, = [len(pair[0]) for key, pair in wide.items() if "5L1Map" in key and "6Result" in key and pair[0]]
 check(larger == 302, larger)
-print("144-byte control", larger)
+print("144-byte control", larger, flush=True)
 deque, tree = 0x24fa0d0, 0x2480ed0
 deq = {i.address: i for i in decoder.disasm(data(deque), 0)}
 for pos in (118, 150, 197, 245):
@@ -168,12 +168,12 @@ for s, parent, pc in [(0x2dedc50, 0x2d73e10, 0x2d744e7), (0x2def020, 0x2d6f880, 
         j = next(j for j, i in enumerate(ops) if i.address == call)
         check(ops[j].mnemonic == "call" and ops[j].op_str == hex(s), hex(call))
         check(ops[j-1].mnemonic == "lea" and ops[j-1].op_str == f"rdi, [rsp + {hex(offset)}]", hex(call))
-    print(hex(s), hex(parent), "calls", len(sites))
+    print(hex(s), hex(parent), "calls", len(sites), flush=True)
     register(s, name, "136-byte row composition", [slot, deque, tree, 0x2df7230, slot, slot, 0x63f0a50],
              dict(parent=parent, sites=sites, tree_next=0x244a820))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
