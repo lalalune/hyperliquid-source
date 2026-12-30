@@ -33,6 +33,8 @@ class ZforksVendorPeerRelocations115Tests(unittest.TestCase):
         cls.frames = {f["start"]: f["end"] for f in fde_extents(cls.node)[1] if f["section"] == ".text"}
 
     def test_manifest_and_digests(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-zforks-vendor-peer-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'comparison.json', 'offline.log', 'placed.bin', 'rebuild.py', 'rejected.bin'])
         self.assertEqual(digest(self.node), TARGET_SHA256)
         self.assertEqual(self.report["target_sha256"], TARGET_SHA256)
         self.assertEqual(digest(self.placed), self.report["placed_sha256"])
