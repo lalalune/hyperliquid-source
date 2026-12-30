@@ -254,6 +254,8 @@ class Evidence(unittest.TestCase):
         self.assertGreaterEqual(tool.TOTAL, 10000)
 
     def test_manifest_hashes_match(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-round-floor-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'callers.tsv', 'cases.tsv', 'controls.tsv', 'coverage.tsv', 'evidence.json', 'flaws.tsv', 'functions.tsv', 'gates.tsv', 'layouts.tsv', 'measure.json', 'mutations.tsv', 'outcomes.tsv', 'stubs.tsv'])
         path = WORK / "MANIFEST.sha256"
         if path.exists():
             for line in path.read_text().splitlines():
