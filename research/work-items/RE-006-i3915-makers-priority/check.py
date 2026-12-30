@@ -113,14 +113,14 @@ class Unit:
         require((pos, kind) == (0, 1), "Location pointer")
         file = self.data(text)[add:add+length].decode()
         require(file == "lib.rs", "independent source path")
-        source = (HERE/file).read_text().splitlines()[line-1]
+        source = (HERE/file).read_text(encoding="utf-8").splitlines()[line-1]
         require(source[col-1:].startswith("unwrap("), "source location")
         if "checked(self)" in source:
             target = 0x6476a48
         elif "tokens.get" in source:
             target = 0x64768d8
         else:
-            require("LookupFailure::UnknownDex" in (HERE/file).read_text().splitlines()[line-2],
+            require("LookupFailure::UnknownDex" in (HERE/file).read_text(encoding="utf-8").splitlines()[line-2],
                     "dex source location")
             target = 0x648b990
         require(image.location(target, image.relative()) == LOCATIONS[target], "target location")
@@ -287,9 +287,9 @@ def negative(image, temp, records, bodies):
     # wrong success tag must fail outside relocation fields in both functions.
     source = temp/"incorrect"
     source.mkdir()
-    text = (HERE/"lib.rs").read_text()
+    text = (HERE/"lib.rs").read_text(encoding="utf-8")
     require(text.count("    General = 0,\n") == 1, "niche control")
-    (source/"lib.rs").write_text(text.replace("    General = 0,\n", ""))
+    (source/"lib.rs").write_text(text.replace("    General = 0,\n", ""), encoding="utf-8")
     mutant, _ = build(temp/"niche", source)
     negatives = {}
     for rec in records["records"]:
@@ -334,7 +334,7 @@ def test_shard(work):
                           artifact: x.BINARY}.items():
             (base/dest).parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(src, base/dest)
-        (base/"sample.json").write_text(json.dumps(fixture))
+        (base/"sample.json").write_text(json.dumps(fixture), encoding="utf-8")
         summary = load_coverage(base, "sample.json", [{"id": "orderbook", "artifact": "node115"}])
         counts = summary["components"]["orderbook"]
         require(counts["bytes"] == 1914 and counts["relocation_qualified_windows"] == 2, "shard counts")
@@ -366,7 +366,7 @@ def run():
     records["files"] = {name: sha((work/name).read_bytes()) for name in
                         ("inputs.txt", "node.txt", "rust.txt", "comparison.txt", "bodies.bin")}
     for name, doc in (("records.json", records), (SHARD.name, shard)):
-        (work/name).write_text(json.dumps(doc, sort_keys=True, indent=2)+"\n")
+        (work/name).write_text(json.dumps(doc, sort_keys=True, indent=2)+"\n", encoding="utf-8")
     test_shard(work)
     for name in (*records["files"], "records.json", SHARD.name):
         print(name, sha((work/name).read_bytes()))
