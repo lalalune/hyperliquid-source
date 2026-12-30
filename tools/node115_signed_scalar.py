@@ -172,4 +172,4 @@ if __name__ == "__main__":
         result = collect(args.binary, args.packet, args.objdump)
     else:
         result = verify(args.binary, args.packet)
-    print(json.dumps(result, sort_keys=True))
+    print(json.dumps(result, sort_keys=True), flush=True)
