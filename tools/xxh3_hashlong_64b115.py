@@ -434,9 +434,9 @@ def verify():
         if got != ref or ("%016x" % got) != case["expected_hex"]:
             mismatches += 1
     checks = check_values()
-    print("%d cases agree (%d mismatches)" % (len(cases), mismatches))
+    print("%d cases agree (%d mismatches)" % (len(cases), mismatches), flush=True)
     for key, value in checks.items():
-        print("  %s = 0x%016x" % (key, value))
+        print("  %s = 0x%016x" % (key, value), flush=True)
     return mismatches
 
 
@@ -478,7 +478,7 @@ def main():
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "result.json").write_text(json.dumps(result, indent=1) + "\n")
         print("wrote %s (%d cases, %d mismatches)"
-              % (args.out / "result.json", len(cases), mismatches))
+              % (args.out / "result.json", len(cases), mismatches), flush=True)
         raise SystemExit(1 if mismatches else 0)
     parser.print_help()
     raise SystemExit(2)
