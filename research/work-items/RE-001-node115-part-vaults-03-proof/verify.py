@@ -96,11 +96,11 @@ def compare(body, reference, k):
                       (0x2bdd85f, 0x3ee6740), (0x2bdd8af, 0x64e7880)]:
         require(dest(body[a+delta]) == target, hex(a))
     print(f'{CALLERS[k]:#x} layout +{shift:#x} derive @{0x2bdd46e+delta:#x} '
-          f'creator {helper:#x} spot @{0x2bdd8af+delta:#x} handoff {continuation:#x}')
+          f'creator {helper:#x} spot @{0x2bdd8af+delta:#x} handoff {continuation:#x}', flush=True)
 
 
 def static():
-    print('RE-001 #3925 part-vaults-03 node #115', SHA, 'capstone', cs.__version__)
+    print('RE-001 #3925 part-vaults-03 node #115', SHA, 'capstone', cs.__version__, flush=True)
     with open('artifacts/node/115/hl-node', 'rb') as f:
         require(hashlib.file_digest(f, 'sha256').hexdigest() == SHA, 'digest')
         elf = ELFFile(f)
@@ -110,7 +110,7 @@ def static():
         slots = {a: x for a, t, x in struct.iter_unpack('<QQq', rela.data())
                  if t == 8 and a in (0x64e7878, 0x64e7880)}
         require(slots == {0x64e7878: 0x46dba10, 0x64e7880: 0x3bfcf60}, slots)
-        print('RELATIVE', [(hex(a), hex(x)) for a, x in slots.items()])
+        print('RELATIVE', [(hex(a), hex(x)) for a, x in slots.items()], flush=True)
         bodies = {}
         for start, size, va in [(BASE,1794,0x118831c), (CALLERS[1],1794,0x13537b8),
                                 (CALLERS[2],1794,0x135380c), (0x3bfcf60,178,0xe4fbf8),
@@ -128,7 +128,7 @@ def static():
             raw = f.read(size)
             bodies[start] = decode(raw, start)
             print(f'FDE {va:x} [{start:x},{start+size:x}) insns={len(bodies[start])}',
-                  hashlib.sha256(raw).hexdigest())
+                  hashlib.sha256(raw).hexdigest(), flush=True)
             if start == BASE:
                 original = raw
     ref = bodies[BASE]
@@ -146,7 +146,7 @@ def static():
                 (0x2bdd7fc,0x2bdd826),(0x2bdd85f,0x2bdd87c),(0x2bdd8af,0x2bdd8c9),
                 (0x3bfcf69,0x3bfcfb3),(0x3bfcffd,0x3bfd008),
                 (0x3ee67cb,0x3ee6809),(0x3ee6a4b,0x3ee6a80)]):
-                print(f'{a:x} {i.bytes.hex()} {instruction(i)}')
+                print(f'{a:x} {i.bytes.hex()} {instruction(i)}', flush=True)
     corrupt = bytearray(original)
     off = 0x2bdd711 - BASE + 2
     require(corrupt[off] == 0x43, 'cmovae opcode')
@@ -156,7 +156,7 @@ def static():
         ring(mutant, 0, 0, 0x24cd450)
     except ValueError as e:
         require(str(e) == 'rank translation', e)
-        print('rejected decoded cmovae -> cmova at 0x2bdd711:', e)
+        print('rejected decoded cmovae -> cmova at 0x2bdd711:', e, flush=True)
     else:
         raise ValueError('mutant survived')
     return ref
@@ -199,7 +199,7 @@ def matrix(ref):
         require(result == expected.pop(tuple(inputs)), line)
     require(not expected, 'missing cases')
     print('Rust decisions', len(rows.splitlines()), 'mismatches 0 sha256',
-          hashlib.sha256(rows).hexdigest())
+          hashlib.sha256(rows).hexdigest(), flush=True)
 
 
 if __name__ == '__main__':
