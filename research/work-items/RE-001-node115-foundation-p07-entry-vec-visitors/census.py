@@ -65,7 +65,7 @@ def names(objdir):
         syms = sorted(found.get(w["body_sha256"], ()))
         rows.append(f"0x{w['start']:x}\t{w['body_sha256']}\t" + " | ".join(base.demangle(syms) if syms else []))
     (HERE / "names.tsv").write_text("\n".join(rows) + "\n")
-    print("named", sum(bool(found.get(w["body_sha256"])) for w in doc["windows"]), "of", len(doc["windows"]))
+    print("named", sum(bool(found.get(w["body_sha256"])) for w in doc["windows"]), "of", len(doc["windows"]), flush=True)
 
 
 def record_of(symbol):
@@ -90,7 +90,7 @@ def attribute():
         if o and bases == {o["type"]}:
             w["component"], w["dependency"] = o["component"], None
         print(hex(w["start"]), sorted(recs), "owner", o and (o["type"], o["component"], o["owner_class"]),
-              "->", w["component"], w["dependency"])
+              "->", w["component"], w["dependency"], flush=True)
     path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
 
 
@@ -137,4 +137,4 @@ if __name__ == "__main__":
         register()
     if a.verify:
         d = base.verify(a.rebuild)
-        print("verified", d["windows_total"], "windows", d["bytes_total"], "bytes", d["raw_equal_bytes"], "raw-equal")
+        print("verified", d["windows_total"], "windows", d["bytes_total"], "bytes", d["raw_equal_bytes"], "raw-equal", flush=True)
