@@ -8,7 +8,7 @@ sys.path.insert(0, "tools")
 import vaults_registry_i3925 as registry
 
 p = Path(__file__).resolve().parent.relative_to(Path.cwd().resolve())
-doc = json.loads((p/"records.json").read_text())
+doc = json.loads((p/"records.json").read_text(encoding="utf-8"))
 r = doc["records"][0]
 window = {
     "id": "node115-risk-spot-debit-5aefb10",
