@@ -361,6 +361,40 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0xDF == 0x93 and window[pos + 1] == 0xFD and window[pos + 2] & 0xF8 == 0x08 and window[pos + 2] & 7 and window[pos + 3] == 0x66 and window[pos + 4] >> 6 == 3:
+        # AVX512DQ vfpclasspd
+        # masked EVEX.128
+        # register-source form,
+        # source xmm16-31, imm8,
+        # mask-register dest
+        # (66 0F3A 66 W1), pp01,
+        # m-mmmm=03, writemask
+        # aaa=k1-k7, z=0, b=0,
+        # L'L=00, vvvv=1111,
+        # V'=1, U=1, R=R'=1 (k
+        # dest is ModRM reg).
+        # Inverted X=0 gives
+        # source bit4 so source
+        # is xmm16-31; inverted
+        # B extends source rm.
+        # Unmasked, source at or
+        # below 15 (X=1), memory
+        # source, z=1, b=1,
+        # L'L!=00, W/U/pp/mm or
+        # opcode mismatch,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # imm8 | aaa << 8;
+        # width 16, size 7.
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        imm8 = window[pos]
+        pos += 1
+        return finish("vfpclasspd", ("k", reg), ("x", rm | evex_b | 16), 16, cc=imm8 | aaa << 8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -796,7 +830,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1446,6 +1481,57 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfpclasspd":
+            # AVX512DQ classify two
+            # packed doubles of the
+            # source xmm16-31
+            # (row.b) against imm8
+            # class mask in row.cc
+            # low byte, writemask
+            # aaa=row.cc>>8, result
+            # AND writemask written
+            # to k dest row.a, upper
+            # bits zeroed, old dest
+            # ignored. imm8 bits:
+            # 0 QNaN, 1 +0, 2 -0,
+            # 3 +inf, 4 -inf, 5
+            # denormal either sign,
+            # 6 negative finite incl
+            # negative denormal,
+            # 7 SNaN; positive
+            # finite matches none.
+            # Writemask and source
+            # read before dest
+            # write (alias allowed).
+            # Vector file widened
+            # to 32.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src = self.xmm[row.b[1]]
+            mask = self.k[row.cc >> 8 & 7]
+            imm8 = row.cc & 0xFF
+            result = 0
+            for i in range(2):
+                bits = (src >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                sign = bits >> 63
+                exp = (bits >> 52) & 0x7FF
+                frac = bits & 0xFFFFFFFFFFFFF
+                cls = 0
+                if exp == 0x7FF and frac:
+                    cls = 1 if frac >> 51 & 1 else 128
+                elif exp == 0 and frac == 0:
+                    cls = 4 if sign else 2
+                elif exp == 0x7FF:
+                    cls = 16 if sign else 8
+                elif exp == 0:
+                    cls = 32 | (64 if sign else 0)
+                elif sign:
+                    cls = 64
+                if imm8 & cls:
+                    result |= 1 << i
+            self.k[row.a[1]] = result & mask & 3
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
