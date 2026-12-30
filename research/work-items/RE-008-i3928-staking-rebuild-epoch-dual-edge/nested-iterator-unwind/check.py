@@ -10,7 +10,7 @@ from elftools.elf.elffile import ELFFile
 prior = Path(__file__).resolve().parent.parent/'writer-history-unwind'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     w = runpy.run_path(str(prior/'check.py'))
-assert log.getvalue()==(prior/'offline.log').read_text()
+assert log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8")
 r,node,out,md = (w[k] for k in ('r','node','out','md'))
 record,target,word,relocs,compare,uleb = (w[k] for k in ('record','target','word','relocs','compare','uleb'))
 print('RE-008 #3928 #115',r['DIGEST'],'writer replay',r['sha'](log.getvalue().encode()))
