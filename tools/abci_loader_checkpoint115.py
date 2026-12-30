@@ -12,6 +12,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -711,8 +731,8 @@ def collect(data):
         raise ValueError('duplicate unwind starts')
     selected = {}
     for role, start, expected_end in FUNCTIONS:
-        entry = idx_by_start.get(start)
-        f = by_fde.get(entry['fde']) if entry else None
+        entry = _get_strict(idx_by_start, start)
+        f = _get_strict(by_fde, entry['fde']) if entry else None
         if f is None or f['start'] != start or f['end'] != expected_end:
             raise ValueError('selected FDE and unwind header disagree')
         if f['end'] > entry['next_index_upper_bound']:
