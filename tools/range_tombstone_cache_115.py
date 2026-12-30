@@ -187,6 +187,8 @@ class ThreadSeed:
         return cached
 
     def store(self, value):
+        if type(value) is not int:
+            raise ValueError("cached seed must be an exact integer")
         self._cached = value & 0xFFFFFFFF
 
 
@@ -200,6 +202,11 @@ def mersenne_step(seed):
     result is kept as 0x7fffffff by the fold (bit 31 of 0x7fffffff is 0,
     so no subtract fires for it).
     """
+    # The seed is a native dword: True aliased seed 1 and a
+    # float/str crashed raw in the mask instead of refusing
+    # like the picker's exact-int operands above.
+    if type(seed) is not int:
+        raise ValueError("seed must be an exact integer")
     x = ((seed & 0xFFFFFFFF) * 0x41A7) & 0xFFFFFFFFFFFFFFFF
     folded = ((x & 0x7FFFFFFF) + (x >> 31)) & 0xFFFFFFFF
     if folded & 0x80000000:
@@ -220,6 +227,8 @@ def atomic_rmw(global_flag):
     """True iff the global flag byte selects the locked RMW (flag == 0)."""
     # The selector at 0x64ed290 is a flag byte: only its low
     # 8 bits decide, so 0x100/-0x100 read as the clear byte 0.
+    if type(global_flag) is not int:
+        raise ValueError("global flag must be an exact integer")
     return global_flag & 0xFF == 0
 
 
