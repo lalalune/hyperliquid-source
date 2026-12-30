@@ -452,9 +452,9 @@ def windows(doc, prior):
 def register(doc):
     """Write the shard, move replaced copy windows into prior_candidate and pin the evidence."""
     path = ROOT / "research/byte-windows.json"
-    index = json.loads(path.read_text())
+    index = json.loads(path.read_text(encoding="utf-8"))
     gone = {r["replaces"] for r in doc["records"] if r["replaces"]}
-    dc = json.loads((ROOT / DCOPY).read_text())
+    dc = json.loads((ROOT / DCOPY).read_text(encoding="utf-8"))
     prior = {w["id"]: w for w in dc["windows"] if w["id"] in gone}
     require(set(prior) == gone, "replaced windows live in " + DCOPY)
     dc["windows"] = [w for w in dc["windows"] if w["id"] not in gone]
@@ -464,13 +464,13 @@ def register(doc):
     for w in rows:
         require(all(e <= w["start"] or s >= w["end"] for s, e in others), "overlap " + w["id"])
     if gone:
-        (ROOT / DCOPY).write_text(json.dumps(dc, separators=(",", ":"), ensure_ascii=False) + "\n")
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n")
+        (ROOT / DCOPY).write_text(json.dumps(dc, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n", encoding="utf-8")
     if SHARD not in index["shards"]:
         index["shards"] = sorted(index["shards"] + [SHARD])
     for name in ("bodies.bin", "census.json"):
         index["evidence_sha256"][REL + "/" + name] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     print("registered", len(rows), "windows in", SHARD, "replacing", sorted(gone))
 
 
@@ -481,9 +481,9 @@ def main(argv):
         require(all(r == results[0] for r in results), "builds differ")
         blob, doc = results[0]
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
         print(len(results), "agreeing builds")
-    doc = json.loads((HERE / "census.json").read_text())
+    doc = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     print("verified", json.dumps(verify(doc, (HERE / "bodies.bin").read_bytes())))
     if argv[:1] == ["--register"]:
         register(doc)
