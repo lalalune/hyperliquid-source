@@ -54,6 +54,15 @@ SUPPORTED_KINDS = (R_PC32, R_PLT32, 9, 41, 42)
 LFS_PREFIX = b"version https://git-lfs.github.com/spec/v1"
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -810,7 +819,7 @@ def main():
                 f"(sha256={sha(blob1)}, unwind_compare_115=equal, object .eh_frame/LSDA controls rejected)"
             )
 
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_213_2104)
     blob = (PACKET / "bodies.bin").read_bytes()
     flips = verify(target, doc, blob, check_all_flips=True)
     if args.controls:
