@@ -165,11 +165,11 @@ def main():
     text = json.dumps(doc, indent=1) + '\n'
     hexed = blob.hex() + '\n'
     if '--write' in sys.argv:
-        (HERE / 'records.json').write_text(text)
-        (HERE / 'rebuilt.hex').write_text(hexed)
+        (HERE / 'records.json').write_text(text, encoding="utf-8")
+        (HERE / 'rebuilt.hex').write_text(hexed, encoding="utf-8")
     else:
-        assert (HERE / 'records.json').read_text() == text, 'records.json differs'
-        assert (HERE / 'rebuilt.hex').read_text() == hexed, 'rebuilt.hex differs'
+        assert (HERE / 'records.json').read_text(encoding="utf-8") == text, 'records.json differs'
+        assert (HERE / 'rebuilt.hex').read_text(encoding="utf-8") == hexed, 'rebuilt.hex differs'
     for r in records:
         c = r['comparison']
         print(json.dumps(dict(start=hex(r['start']), bytes=c['bytes'], raw_equal_bytes=c['raw_equal_bytes'],
