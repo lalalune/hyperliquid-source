@@ -242,6 +242,7 @@ def check_digest(data):
 
 
 def check_manifest():
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'accessor-5fcf430.objdump.txt', 'append-6099ce0.objdump.txt', 'callers.tsv', 'census.py', 'default-init-5fd20d0.objdump.txt', 'emu-ctor-6029390.objdump.txt', 'entry_install_1.txt', 'entry_install_2.txt', 'entry_install_3.txt', 'export_excerpts.py', 'factory-60297a0.objdump.txt', 'frames.txt', 'gen_records.py', 'grow-6099790.objdump.txt', 'insert-5fd24c0.objdump.txt', 'invoker-composite-5fcf450.objdump.txt', 'invoker-mockenv-5fcd5b0.objdump.txt', 'invoker-timeemu-5fcd550.objdump.txt', 'landing-602934c.objdump.txt', 'lastuse-5d35070.objdump.txt', 'node-dtor-5fcc700.objdump.txt', 'records.json', 'reg-sysclocks-5fd27c0.objdump.txt', 'relocations.txt', 'verify.py', 'vtable_install_1.txt', 'vtable_install_2.txt', 'vtable_install_3.txt', 'vtable_install_4.txt', 'vtable_install_5.txt']
     lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
     seen = set()
     for line in lines:
