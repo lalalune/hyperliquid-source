@@ -16,7 +16,7 @@ require(relative(im, 0x446968e, b'\x48\x8d\x05') == a, "callback")
 require(im.exact_fde(a) == (a, a + 181) and
         im.exact_fde(helper) == (helper, helper + 585), "FDEs")
 t = at(im, a, 181)
-old, = [r for r in json.loads((q.parent/'records.json').read_text())['records']
+old, = [r for r in json.loads((q.parent/'records.json').read_text(encoding="utf-8"))['records']
         if r['start'] == a]
 require(old['source_size'] == 866 and old['target_hex'] == t.hex(), "baseline")
 print(SHA256, sys.version.split()[0], capstone.__version__, "old", old['source_size'])
@@ -83,5 +83,5 @@ record = dict(target_sha256=SHA256, address=hex(a), size=len(t), target_body_sha
               dependency="rust-alloc", label=label, raw_match=body == t, fields=fields, comparison=result)
 for file, text in [('compiler.hex', body.hex()), ('records.json', json.dumps([record], indent=2))]:
     if '--record' in sys.argv:
-        (q/file).write_text(text+'\n')
-    require((q/file).read_text() == text+'\n', "drift")
+        (q/file).write_text(text+'\n', encoding="utf-8")
+    require((q/file).read_text(encoding="utf-8") == text+'\n', "drift")
