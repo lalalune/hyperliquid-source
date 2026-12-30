@@ -349,7 +349,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     g = result['global_byte']
-    print(f"loads={g['slot_loads']} reads={g['reads_movzx_byte']} writes={len(g['writes'])}")
+    print(f"loads={g['slot_loads']} reads={g['reads_movzx_byte']} writes={len(g['writes'])}", flush=True)
     return 0
 
 
