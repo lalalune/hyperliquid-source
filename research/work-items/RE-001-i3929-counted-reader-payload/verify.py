@@ -149,11 +149,11 @@ for s,expected,callers in rows:
     check([dec[i].operands[0].mem.disp for i in (49,53,56)]==[8,16,0],"short writes")
     check(dec[65].operands[0].mem.disp==16 and dec[65].operands[1].imm==3 and dec[69].operands[1].imm==9,"empty result")
     check([dec[i].operands[0].mem.disp for i in (86,89,107,116,120,122,126)]==[4,1,24,17,0,8,16],"full record")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
