@@ -918,7 +918,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     stats = build(args.out)
     for group in GROUPS:
-        print(group, *stats[group])
+        print(group, *stats[group], flush=True)
 
 
 if __name__ == "__main__":
