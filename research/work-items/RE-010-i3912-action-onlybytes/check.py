@@ -168,7 +168,7 @@ def main():
             compare(blob, sg, objs, syms, tmp, pat, s_, e_, frames)
     if "--write" in sys.argv:
         (HERE / "bodies.bin").write_bytes(bytes(BODIES))
-        (HERE / "records.json").write_text(json.dumps(dict(target=str(ELF.relative_to(ROOT)), sha256=SHA, source="bodies.bin", records=RECORDS), indent=1) + chr(10))
+        (HERE / "records.json").write_text(json.dumps(dict(target=str(ELF.relative_to(ROOT)), sha256=SHA, source="bodies.bin", records=RECORDS), indent=1) + chr(10), encoding="utf-8")
     print(chr(10) + "OK: both functions equal outside relocation fields")
 
 
