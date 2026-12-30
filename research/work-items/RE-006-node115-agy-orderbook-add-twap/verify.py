@@ -64,6 +64,15 @@ ALLOWED_RELOC_SECTIONS = {
 }
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -309,7 +318,7 @@ def assemble_from_compiled(img: NodeImage, compiled: dict[str, tuple[bytes, list
 def check_committed(img: NodeImage) -> tuple[bytes, bytes, dict]:
     rebuilt_blob = (HERE / "rebuilt.bin").read_bytes()
     placed_blob = (HERE / "placed.bin").read_bytes()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304)
 
     check(doc["target_sha256"] == TARGET_SHA256, "records target_sha256 mismatch")
     check(doc["summary"]["rebuilt_bin_sha256"] == sha(rebuilt_blob), "rebuilt.bin sha mismatch")
