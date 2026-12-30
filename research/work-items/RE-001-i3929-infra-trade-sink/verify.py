@@ -150,11 +150,11 @@ for s,expected,callers in rows:
     check(dec[7].op_str.startswith("rdx,") and dec[14].op_str.startswith("rsi,"),"literal registers")
     check(dec[21].op_str=="byte ptr [rdi], 0" and dec[24].mnemonic=="cmovne" and dec[24].op_str=="rsi, rdx","nonzero selects trade")
     check(dec[28].disp==24 and dec[32].op_str=="edx, 5" and dec[37].op_str=="rdi, rax" and dec[40].op_str=="rcx","sink call")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(dynamic_slot=slot))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
