@@ -372,7 +372,7 @@ def main() -> None:
             f"{s['bytes_total']} B ({s['raw_equal_bytes_total']} B raw-equal, "
             f"{s['relocation_count_total']} ELF relocs, 0 non-reloc diffs), "
             f"bodies.bin={s['bodies_sha256'][:16]}..."
-        )
+        , flush=True)
     else:
         bp = None
         try:
@@ -385,7 +385,7 @@ def main() -> None:
             f"STATIC_OK {doc['packet_id']}: {s['window_count']} windows, "
             f"{s['bytes_total']} B ({s['raw_equal_bytes_total']} B raw-equal, "
             f"binary_checked={bp is not None})"
-        )
+        , flush=True)
 
 
 if __name__ == "__main__":
