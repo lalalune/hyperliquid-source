@@ -57,7 +57,7 @@ def check_solver():
 
 
 def ids(label):
-    return set((HERE / (label + "-ids.txt")).read_text().splitlines())
+    return set((HERE / (label + "-ids.txt")).read_text(encoding="utf-8").splitlines())
 
 
 def compiler_input(root, mono, evidence, resolver, overlay):
