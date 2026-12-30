@@ -224,7 +224,7 @@ def generate(target, out):
             if hashlib.sha256(data).hexdigest() != SHA:
                 raise ValueError('node #115 digest mismatch')
             records = analyze(data)
-    raw = (json.dumps(records, indent=2) + '\n').encode()
+    raw = (json.dumps(records, indent=2, sort_keys=True) + '\n').encode()
     out.mkdir(parents=True, exist_ok=True)
     (out/'records.json').write_bytes(raw)
     (out/'MANIFEST.sha256').write_text(manifest(raw))
