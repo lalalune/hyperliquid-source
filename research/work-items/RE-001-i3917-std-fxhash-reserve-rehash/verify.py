@@ -178,7 +178,7 @@ def main(argv=None):
         bodies = [(b, [clean(r) for r in rows]) for b, rows in build()]
         again = [(b, [clean(r) for r in rows]) for b, rows in build()]
         require(again == bodies, "two builds differ")
-        print("two clean builds agree,", sum(len(b) for b, _ in bodies), "compiled bytes")
+        print("two clean builds agree,", sum(len(b) for b, _ in bodies), "compiled bytes", flush=True)
     else:
         blob = (HERE / "bodies.bin").read_bytes()
         stored = json.loads((HERE / "records.json").read_text())["records"]
@@ -193,9 +193,9 @@ def main(argv=None):
     require((HERE / "records.json").read_text() == text, "records.json differs")
     for r in document["records"]:
         start, size, equal, count = r["start"], r["bytes"], r["equal_outside_operands"], len(r["relocations"])
-        print(f"{start:#x} {size} bytes, {equal} equal outside {count} operands")
+        print(f"{start:#x} {size} bytes, {equal} equal outside {count} operands", flush=True)
     print(len(document["records"]), "functions,", sum(r["bytes"] for r in document["records"]), "bytes;",
-          document["controls"])
+          document["controls"], flush=True)
 
 
 if __name__ == "__main__":
