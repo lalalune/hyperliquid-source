@@ -945,10 +945,10 @@ def main(argv):
     records = analyze(data)
     if '--generate' in argv:
         generate(records)
-        print(json.dumps({'generated': True}))
+        print(json.dumps({'generated': True}), flush=True)
         return 0
     expected = json.loads((OUT / 'records.json').read_text())
-    print(json.dumps({'matches': records == expected}))
+    print(json.dumps({'matches': records == expected}), flush=True)
     return 0 if records == expected else 1
 
 
