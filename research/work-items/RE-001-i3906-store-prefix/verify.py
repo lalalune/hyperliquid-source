@@ -148,11 +148,11 @@ for s, sibling, target, sites in [
           and slots(data(sibling), sibling, fields) == edges, hex(sibling))
     check(compare(cleanup, data(target), extra)["relocation_qualified"]
           and slots(data(target), target, extra) == [slot, 0x39094e0], hex(target))
-    print(hex(s), "sites", len(sites), "stride 160", "cleanup", hex(target), "control", hex(sibling))
+    print(hex(s), "sites", len(sites), "stride 160", "cleanup", hex(target), "control", hex(sibling), flush=True)
     register(s, "first", "two stores after 64 bytes", edges, dict(sites=sites, sibling=sibling))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
