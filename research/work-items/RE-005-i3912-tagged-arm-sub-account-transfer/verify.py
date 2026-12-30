@@ -26,6 +26,15 @@ ARM = 0x36B1600
 LITERALS = [b'subAccountUser', b'isDeposit', b'usd']
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def find(build: Path) -> dict:
     hits = [f for p in sorted(glob.glob(str(build / "*.o"))) for f in B.parse_obj_funcs(Path(p))
             if "arms..SubAccountTransferAction$GT$" in f["symbol"] and "9serialize" in f["symbol"]]
@@ -111,7 +120,7 @@ def generate(build: Path, delta: Path) -> None:
 
 def self_test() -> None:
     node, sec, frames, _ = B.load_node()
-    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_217_2304)
     sb = (PACKET / "rebuilt.bin").read_bytes()
     assert doc["target_sha256"] == B.TARGET_SHA256 and B.sha(sb) == doc["rebuilt_sha256"]
     (r,) = doc["records"]
