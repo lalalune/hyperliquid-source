@@ -824,9 +824,9 @@ def main(argv=None):
     try:
         check(root, evidence_path)
     except CheckError as exc:
-        print("FAIL: %s" % exc, file=sys.stderr)
+        print("FAIL: %s" % exc, file=sys.stderr, flush=True)
         return 1
-    print("PASS: small-input ordering packet re-derived from the pinned target")
+    print("PASS: small-input ordering packet re-derived from the pinned target", flush=True)
     return 0
 
 
