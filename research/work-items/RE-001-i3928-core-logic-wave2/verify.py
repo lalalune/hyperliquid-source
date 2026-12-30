@@ -412,7 +412,7 @@ def write_packet(cargo_target_dir: Path) -> None:
         "records": records,
     }
     (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote bodies.bin ({len(bodies_bytes)} B) and records.json ({len(records)} FDEs)")
+    print(f"Wrote bodies.bin ({len(bodies_bytes)} B) and records.json ({len(records)} FDEs)", flush=True)
 
 
 def self_test(rebuild: bool, cargo_target_dir: Path | None) -> None:
@@ -475,7 +475,7 @@ def self_test(rebuild: bool, cargo_target_dir: Path | None) -> None:
         f"PASS: {len(records)}/{len(TARGETS)} staking Wave 2 FDEs verified ({mode}), "
         f"{total_bytes} B total, raw_equal={total_raw} B, non_reloc_diffs={total_nr}, "
         f"negative_controls={neg_ok}/6"
-    )
+    , flush=True)
 
 
 def main() -> None:
