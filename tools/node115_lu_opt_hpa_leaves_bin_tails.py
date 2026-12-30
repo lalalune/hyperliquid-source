@@ -302,7 +302,7 @@ def main():
         (0x6365212, 0x6365660, 0x6365150, 0x6365660, 0),
     ]
     allowed_outside = {0x63bd2c0, 0x63bcd20, 0x6364880}
-    for e, (ws, we, fs, fe, want_rets) in zip(exhibits, fde_of_window):
+    for e, (ws, we, fs, fe, want_rets) in zip(exhibits, fde_of_window, strict=True):
         lines = open(os.path.join(packet_dir, e["objdump"])).read() \
             .splitlines()
         rets = 0
