@@ -181,7 +181,7 @@ def generate(deps):
     data, secs = load_target()
     starts, taken = registry()
     tstarts = [a for a, _ in taken]
-    fm = json.loads((W3 / "family_meta.json").read_text())
+    fm = json.loads((W3 / "family_meta.json").read_text(encoding="utf-8"))
     meta = dict((("enum", r["idx"]), r) for r in fm["enums"])
     meta.update((("struct", r["idx"]), r) for r in fm["structs"])
     cands = candidates(deps, data, secs[".text"])
@@ -229,13 +229,13 @@ def generate(deps):
                             raw_equal=sum(r["raw_equal"] for r in records), by_component=by),
                rejected=rejected, records=records)
     (HERE / "bodies.bin").write_bytes(bytes(blob))
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
 
 
 def verify():
     data, secs = load_target()
     starts, _ = registry()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     blob = (HERE / "bodies.bin").read_bytes()
     for rec in doc["records"]:
         err = check(rec, blob[rec["source_offset"]:rec["source_offset"] + rec["bytes"]], data, secs, starts)
