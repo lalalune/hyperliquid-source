@@ -20,7 +20,7 @@ BASIS = ('Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function of the 
 
 
 def windows(root=Path('.')):
-    report = json.loads((root/ITEM/'records.json').read_text())
+    report = json.loads((root/ITEM/'records.json').read_text(encoding="utf-8"))
     blob = (root/ITEM/'bodies.bin').read_bytes()
     out = []
     for i, r in enumerate(report['records']):
@@ -40,7 +40,7 @@ def windows(root=Path('.')):
 
 def main():
     # Later packets keep rows for neighbouring functions in this shard; only this packet's rows are checked or rewritten.
-    stored = json.loads(Path(SHARD).read_text())['windows'] if Path(SHARD).exists() else []
+    stored = json.loads(Path(SHARD).read_text(encoding="utf-8"))['windows'] if Path(SHARD).exists() else []
     others = [w for w in stored if w['evidence'] != ITEM+'/records.json']
     ids = {w['id'] for w in windows()}
     # A later packet may have replaced a row; it keeps this packet's row as prior_candidate.
@@ -50,15 +50,15 @@ def main():
     if '--write' in sys.argv:
         mine = windows()
         Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': mine+others}, separators=(',', ':'),
-                                          ensure_ascii=False)+'\n')
-        text = Path('research/byte-windows.json').read_text()
+                                          ensure_ascii=False)+'\n', encoding="utf-8")
+        text = Path('research/byte-windows.json').read_text(encoding="utf-8")
         reg = json.loads(text)
         if SHARD not in reg['shards']:
             reg['shards'].append(SHARD)
         reg['evidence_sha256'].update(digests)
         style = {'indent': 2} if text.startswith('{\n') else {'separators': (',', ':')}
-        Path('research/byte-windows.json').write_text(json.dumps(reg, ensure_ascii=False, **style)+'\n')
-    reg = json.loads(Path('research/byte-windows.json').read_text())
+        Path('research/byte-windows.json').write_text(json.dumps(reg, ensure_ascii=False, **style)+'\n', encoding="utf-8")
+    reg = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
     assert mine == windows(), 'shard is stale'
     assert SHARD in reg['shards'] and all(reg['evidence_sha256'].get(k) == v for k, v in digests.items())
     print('windows', len(mine), 'shard ok')
