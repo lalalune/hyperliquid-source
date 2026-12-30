@@ -69,6 +69,8 @@ class SuspendedStartup(unittest.TestCase):
                 V["place"](self.image, 0, "suspended", bad)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3927-suspended-startup/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'build.sh', 'compiler.json', 'offline.log', 'owners.rs', 'placed.bin', 'records.json', 'shift.json', 'suspended.rs', 'verify.py'])
         names = {"README.md", "build.sh", "owners.rs", "suspended.rs", "verify.py", "records.json",
                  "placed.bin", "compiler.json", "shift.json", "offline.log"}
         for line in (P/"MANIFEST.sha256").read_text().splitlines():
