@@ -290,10 +290,10 @@ def main():
         doc['relocations'] = [{k: f[k] for k in ('offset', 'kind', 'addend')} for f in doc['fields']]
         text = json.dumps(doc, separators=(',', ':')) + '\n'
         if args.write:
-            js.write_text(text)
+            js.write_text(text, encoding="utf-8")
             binary.write_bytes(body)
-        require(js.read_text() == text and binary.read_bytes() == body, 'the build differs from the stored result')
-    doc, body, node = json.loads(js.read_text()), binary.read_bytes(), Node()
+        require(js.read_text(encoding="utf-8") == text and binary.read_bytes() == body, 'the build differs from the stored result')
+    doc, body, node = json.loads(js.read_text(encoding="utf-8")), binary.read_bytes(), Node()
     check(doc, body, node)
     print('controls rejected', controls(doc, body, node))
     if args.register:
