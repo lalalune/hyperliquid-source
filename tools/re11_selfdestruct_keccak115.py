@@ -27,6 +27,30 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re11_transient_storage115 as base  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 Image, TraceMachine, Boundary, ToolError, fail = base.Image, base.TraceMachine, base.Boundary, base.ToolError, base.fail
 Stream, addr_hash, M64, M256 = base.Stream, base.addr_hash, base.M64, base.M256
 BINARY, SHA256 = base.BINARY, base.SHA256
@@ -1188,7 +1212,7 @@ def final_digest(sim):
 def generate(out):
     global KC_TWIN
     image = Image(BINARY.read_bytes())
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     twins = find_twin(image, KECCAK, KECCAK_SIZE)
     KC_TWIN = twins[0] if twins else None
     starts = [SD_A, SD_B, KECCAK] + ([KC_TWIN] if KC_TWIN else [])
