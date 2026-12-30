@@ -1389,8 +1389,11 @@ def _census_body(data, secs, start, end):
     data-dependent on an `imul $0xb0` or `imul $0xb8` result in this
     body (the element/record address arithmetic).  Propagation
     mirrors the series convention: mov/movabs copy, lea unions,
-    add/sub union into the destination, any other register write
-    clears, and a call clears the caller-saved registers.  A store is
+    add/sub and and/or/xor union into the destination (except
+    xor/sub of a register with itself, which is exactly 0), shifts and
+    unary neg/not/inc/dec keep the destination's taint, any other
+    register write clears, and a call clears the caller-saved
+    registers.  A store is
     element-derived when its base or index register is tainted.
     """
     rows = _decode(data, secs, start, end)
@@ -1497,7 +1500,9 @@ def _census_body(data, secs, start, end):
             continue
         if bm in ('mov', 'movabs', 'lea', 'add', 'sub', 'xor', 'or',
                   'and', 'shl', 'shr', 'sar', 'neg', 'not', 'inc', 'dec'):
-            if bm == 'xor' and len(ops) == 2 and ops[0] == ops[1]:
+            if bm in ('xor', 'sub') and len(ops) == 2 and ops[0] == ops[1]:
+                # xor/sub of a register with itself is exactly 0,
+                # not element-derived.
                 dst = _reg_of(ops[1])
                 if dst:
                     taint[dst] = set()
@@ -1521,6 +1526,19 @@ def _census_body(data, secs, start, end):
                         newt = set(taint.get(dst, set()))
                         if src:
                             newt |= taint.get(src, set())
+                    elif bm in ('and', 'or', 'xor') and len(ops) == 2:
+                        # Bitwise ops still derive from the destination
+                        # (and $0x0 is the one spelling that severs it).
+                        if not (bm == 'and' and ops[0] == '$0x0'):
+                            src = _reg_of(ops[0])
+                            newt = set(taint.get(dst, set()))
+                            if src:
+                                newt |= taint.get(src, set())
+                    elif bm in ('shl', 'shr', 'sar', 'neg', 'not',
+                                'inc', 'dec'):
+                        # A shifted/negated element address is still
+                        # element-derived; only the value changes.
+                        newt = set(taint.get(dst, set()))
                     taint[dst] = newt
             continue
         if ops and bm not in ('cmp', 'test', 'jmp', 'je', 'jne', 'ja',
