@@ -176,8 +176,8 @@ def rebuild(t, windows, write):
     text = json.dumps({"target_sha256": SHA, "build": BUILD, "records": records}, indent=1) + "\n"
     if write:
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "records.json").write_text(text)
-    require((HERE / "bodies.bin").read_bytes() == blob and (HERE / "records.json").read_text() == text, "build differs from committed files")
+        (HERE / "records.json").write_text(text, encoding="utf-8")
+    require((HERE / "bodies.bin").read_bytes() == blob and (HERE / "records.json").read_text(encoding="utf-8") == text, "build differs from committed files")
     print("two clean builds agree with bodies.bin and records.json:", " ".join(BUILD))
 
 
@@ -186,11 +186,11 @@ def main():
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
-    t, windows = Target(), json.loads((HERE / "windows.json").read_text())
+    t, windows = Target(), json.loads((HERE / "windows.json").read_text(encoding="utf-8"))
     if args.rebuild or args.write:
         rebuild(t, windows, args.write)
     blob = (HERE / "bodies.bin").read_bytes()
-    records = json.loads((HERE / "records.json").read_text())["records"]
+    records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]
     require([(r["start"], r["end"]) for r in records] == [(w["start"], w["end"]) for w in windows], "window list")
     rejected, per, kinds = 0, {}, {}
     for w, r in zip(windows, records):
