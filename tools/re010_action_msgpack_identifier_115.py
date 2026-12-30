@@ -1227,7 +1227,7 @@ def main():
     args = ap.parse_args()
     s = generate(args.out)
     print(json.dumps({k: s[k] for k in ('cases', 'mismatches', 'covered_instructions',
-                                        'model_mutants_killed', 'image_mutants_killed')}, sort_keys=True))
+                                        'model_mutants_killed', 'image_mutants_killed')}, sort_keys=True), flush=True)
     return 0 if s['mismatches'] == 0 else 1
 
 
