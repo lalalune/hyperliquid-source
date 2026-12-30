@@ -301,8 +301,7 @@ class ConfigOptions:
         elif offset == "+0x30":
             self.scalar30 = _exact(value, "scalar +0x30")
         else:
-            raise ValueError("unknown ConfigOptions offset %r"
-                             % (offset,))
+            raise ValueError("unknown ConfigOptions offset")
 
     def destroy(self, trace=None):
         """ConfigOptions::~ConfigOptions() 0x5e33fb0: release the registry
