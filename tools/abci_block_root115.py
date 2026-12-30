@@ -12,6 +12,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -826,7 +848,7 @@ def upper_projection(image):
     for label, va, prefix_hex, length in specs:
         prefix = bytes.fromhex(prefix_hex)
         raw = image.read(va, len(prefix) + length, executable=True)
-        need(raw.startswith(prefix), 'projection instruction changed: ' + label)
+        need(_startswith_strict(raw, prefix), 'projection instruction changed: ' + label)
         value = int.from_bytes(raw[len(prefix):], 'little') if length else 0
         values[label] = value
         rows.append({'label': label, 'instruction_va': hex(va),
