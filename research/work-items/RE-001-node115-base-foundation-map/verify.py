@@ -117,7 +117,7 @@ def main():
     if len(elf) != item['size'] or hashlib.sha256(elf).hexdigest() != item['sha256']:
         raise SystemExit(f'Artifact size/SHA-256 mismatch: {rel}')
     summary = verify_records(rec, elf, sections(elf))
-    print(f"Verified RE-001-node115-base-foundation-map: {summary}")
+    print(f"Verified RE-001-node115-base-foundation-map: {summary}", flush=True)
 
 
 if __name__ == '__main__':
