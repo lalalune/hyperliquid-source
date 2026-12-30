@@ -834,7 +834,7 @@ def check(name, cond, detail=""):
         raise TypeError('check requires exact str name and detail')
     if type(cond) is not bool:
         raise TypeError('check requires exact bool condition')
-    print(("ok: " if cond else "FAIL: ") + name + ((" " + detail) if detail else ""))
+    print(("ok: " if cond else "FAIL: ") + name + ((" " + detail) if detail else ""), flush=True)
     if not cond:
         FAILURES.append(name)
 
@@ -1208,7 +1208,7 @@ def check_binary():
              "binary sha %s != %s" % (sha, EXPECT_SHA))
     _require(len(data) == EXPECT_SIZE,
              "binary size %d != %d" % (len(data), EXPECT_SIZE))
-    print("binary sha ok (%d bytes)" % EXPECT_SIZE)
+    print("binary sha ok (%d bytes)" % EXPECT_SIZE, flush=True)
     return data
 
 
@@ -1249,7 +1249,7 @@ def check_excerpts(data=None):
     _require((total_bytes, total_strict) == (300, 87),
              "exhibit totals are not exact")
     print("exhibits ok: %d excerpts, %d bytes, %d strict"
-          % (len(EXCERPTS), total_bytes, total_strict))
+          % (len(EXCERPTS), total_bytes, total_strict), flush=True)
     return total_bytes, total_strict
 
 
@@ -1274,7 +1274,7 @@ def check_key_bytes(data=None):
                  "ret site %#x is not exact" % site)
     print("key bytes ok: push entry (no endbr64), flag clear, "
           "anchor cmp, 0x200 cmp, overflow stub, anchor-update "
-          "block, int3 padding before, 3 calls, 3 rets")
+          "block, int3 padding before, 3 calls, 3 rets", flush=True)
 
 
 def scan_targets(text, text_addr, op, target):
@@ -1491,7 +1491,7 @@ def check_body_objdump(data):
     _require(rets == list(RET_SITES),
              "FDE ret sites: %s" % [hex(x) for x in rets])
     print("FDE shape ok: 352B, 3 calls, %d internal jumps, 3 rets"
-          % len(jumps))
+          % len(jumps), flush=True)
     return calls, jumps
 
 
@@ -1681,7 +1681,7 @@ def check_census(data):
              % [hex(x) for x in hits])
     parse_rela_relative(data)
     print("census ok: %d E8, 0 E9, 0 LEA, 0 GOT, 60723 rela entries"
-          % len(CALLERS))
+          % len(CALLERS), flush=True)
 
 
 def _exhibit_rows():
@@ -1748,7 +1748,7 @@ def check_fde(data):
                  "exhibited jump target %#x outside FDE" % target)
     print("FDE bounds ok: %#x..%#x (352B), %d exhibited calls, "
           "%d exhibited jumps, 3 exhibited rets"
-          % (FDE_START, FDE_END, len(calls), len(jumps)))
+          % (FDE_START, FDE_END, len(calls), len(jumps)), flush=True)
 
 
 def check_manifest():
@@ -1771,7 +1771,7 @@ def check_manifest():
             _read_file(path, "MANIFEST entry")).hexdigest()
         _require(got == digest, "MANIFEST digest mismatch: %s" % name)
     print("MANIFEST ok: %d/%d entries"
-          % (len(entries), len(MANIFEST_NAMES)))
+          % (len(entries), len(MANIFEST_NAMES)), flush=True)
 
 
 
@@ -1795,14 +1795,14 @@ def main():
         check_census(data)
         check_manifest()
     except ValueError as exc:
-        print("FAIL: %s" % exc)
+        print("FAIL: %s" % exc, flush=True)
         sys.exit(1)
     if FAILURES:
-        print("verifier: FAILED (%d)" % len(FAILURES))
+        print("verifier: FAILED (%d)" % len(FAILURES), flush=True)
         sys.exit(1)
     print("verifier: all checks passed (6 excerpts, %d bytes, "
           "%d strict, census %d E8 site, MANIFEST %d entries)"
-          % (nbytes, nstrict, len(CALLERS), len(MANIFEST_NAMES)))
+          % (nbytes, nstrict, len(CALLERS), len(MANIFEST_NAMES)), flush=True)
 
 
 if __name__ == "__main__":
