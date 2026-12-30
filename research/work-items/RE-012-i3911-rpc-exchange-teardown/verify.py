@@ -43,6 +43,15 @@ FAKE_VTABLE = X.HEAP_BASE + 0x3F00
 FAKE_ERROR_DROP = 0x7F000010   # scripted drop entry of the displayed client error
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class TeardownRun(E.ExchangeRun):
     def setup(self):
         super().setup()
@@ -175,7 +184,7 @@ def main():
     else:
         if (HERE / "vectors.tsv").read_text() != tsv:
             raise SystemExit("vectors.tsv differs from the replay")
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
         if retained["cases"] != json.loads(json.dumps(rows)):
             raise SystemExit("records.json cases differ from the replay")
         if controls and retained["controls"] != controls:
