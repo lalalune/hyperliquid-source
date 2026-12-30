@@ -47,17 +47,17 @@ def prepare(work):
     shutil.copytree(HARNESS, copy)
     for name, up in (("Cargo.toml", 4), ("l/Cargo.toml", 5)):
         path = copy / name
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         text = text.replace('"' + "../" * up, '"' + str(ROOT) + "/")
         if up == 4:
             text = text.replace('"../../RE-', '"' + str(ROOT / "research/work-items") + "/RE-")
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
     book = copy / "l/src/book.rs"
-    text = book.read_text()
+    text = book.read_text(encoding="utf-8")
     for line in REMOVED:
         harness.require(text.count(line) == 1, "entry point not found: " + line.strip())
         text = text.replace(line, "")
-    book.write_text(text)
+    book.write_text(text, encoding="utf-8")
     return copy
 
 
@@ -91,16 +91,16 @@ def windows(records):
 
 
 def register(records):
-    shard = json.loads(SHARD.read_text()) if SHARD.exists() else dict(schema_version=1, windows=[])
+    shard = json.loads(SHARD.read_text(encoding="utf-8")) if SHARD.exists() else dict(schema_version=1, windows=[])
     shard["windows"] = [w for w in shard["windows"] if not w["id"].startswith(PREFIX)]
     shard["windows"] += windows(records)
-    SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False) + "\n")
-    index = json.loads(INDEX.read_text())
+    SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    index = json.loads(INDEX.read_text(encoding="utf-8"))
     if SHARD.relative_to(ROOT).as_posix() not in index["shards"]:
         index["shards"].append(SHARD.relative_to(ROOT).as_posix())
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][REL + "/" + name] = harness.sha((HERE / name).read_bytes())
-    INDEX.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+    INDEX.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     print("registered", len(records), "windows,", sum(r["end"] - r["start"] for r in records), "bytes")
 
 
