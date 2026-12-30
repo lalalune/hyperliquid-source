@@ -556,7 +556,7 @@ def main():
         "tools": {"python": sys.version.split()[0], "capstone": capstone.__version__, "numpy": np.__version__},
     }
     records.update(collect(image))
-    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n", encoding="utf-8")
     bad = problems(records)
     print(json.dumps({"anchors": len(records["anchors"]), "problems": bad}, indent=1))
     return 1 if bad else 0
