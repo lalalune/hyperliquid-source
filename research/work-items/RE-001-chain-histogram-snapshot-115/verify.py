@@ -105,6 +105,7 @@ def main():
         fail("records digest mismatch")
     # MANIFEST
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in __import__("pathlib").Path(os.path.join(HERE, "MANIFEST.sha256")).read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'arena-ctor-605dd90.objdump.txt', 'bucket_count_init.txt', 'callers.tsv', 'census.py', 'counter-add-605e830.objdump.txt', 'export_excerpts.py', 'frames.txt', 'gen_records.py', 'host-605feb0.objdump.txt', 'index-builder-605f290.objdump.txt', 'index-insert-605f340.objdump.txt', 'locked_init.txt', 'log-gate-5fcef60.objdump.txt', 'record.txt', 'record_thunk.txt', 'records.json', 'relocations.txt', 'size-normalizer-605cfa0.objdump.txt', 'thread-seed-61c4080.objdump.txt', 'tostring_entry.txt', 'verify.py', 'vtables.tsv']
     for line in open(os.path.join(HERE, "MANIFEST.sha256")):
         parts = line.split()
         if len(parts) == 2:
