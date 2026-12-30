@@ -1204,7 +1204,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name, content in files.items():
         (args.out / name).write_bytes(content)
-    print('generated', len(files), 'static evidence files')
+    print('generated', len(files), 'static evidence files', flush=True)
     return 0
 
 
@@ -1212,5 +1212,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (OSError, ValueError, struct.error) as error:
-        print('evm_fee_history115:', error, file=sys.stderr)
+        print('evm_fee_history115:', error, file=sys.stderr, flush=True)
         raise SystemExit(1)
