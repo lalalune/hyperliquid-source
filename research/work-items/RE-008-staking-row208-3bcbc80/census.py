@@ -61,7 +61,7 @@ def build_delta(records, bodies_sha, census_sha):
 def build(src, flags=RLIB):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         root = Path(tmp)
-        (root / "probe.rs").write_text(src)
+        (root / "probe.rs").write_text(src, encoding="utf-8")
         subprocess.run(FLAGS + flags, cwd=root, check=True)
         if flags == RLIB:
             subprocess.run(["ar", "x", "libp.rlib"], cwd=root, check=True)
@@ -221,8 +221,8 @@ def run(node, frames, funcs):
 def tests(src):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         s = src[:src.index("use std::alloc")] + "use std::collections::{BTreeMap, VecDeque};\n"
-        s += src[src.index("pub enum L1Map"):] + (HERE/"bounds.rs").read_text()
-        (Path(tmp)/"test.rs").write_text(s)
+        s += src[src.index("pub enum L1Map"):] + (HERE/"bounds.rs").read_text(encoding="utf-8")
+        (Path(tmp)/"test.rs").write_text(s, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--edition=2024", "--test", "-O", "-Coverflow-checks=yes",
                         "test.rs", "-o", "bounds"], cwd=tmp, check=True)
         check("2 passed; 0 failed" in subprocess.check_output(["./bounds"], cwd=tmp, text=True),
@@ -243,7 +243,7 @@ def main():
     for parent, site, dst in [(0x38774d0, 0x38775b2, MAP), (0x3877640, 0x3877722, TWIN)]:
         check(parent < site < frames[parent]["end"]-4 and
               node.read(site, 5) == b"\xe8"+struct.pack("<i", dst-site-5), "caller")
-    src = (HERE/"probe.rs").read_text()
+    src = (HERE/"probe.rs").read_text(encoding="utf-8")
     tests(src)
     result = run(node, frames, build(src))
     check(result == run(node, frames, build(src)), "two builds")
