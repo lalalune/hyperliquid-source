@@ -16,4 +16,4 @@ for line in lines:
     seen.add(name)
 if seen != names or {x.name for x in p.iterdir()} != names | {"MANIFEST.sha256"}:
     raise SystemExit("packet file set changed")
-print("Packet manifest and whitelist OK")
+print("Packet manifest and whitelist OK", flush=True)
