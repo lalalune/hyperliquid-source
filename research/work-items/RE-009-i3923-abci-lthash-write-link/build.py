@@ -21,7 +21,7 @@ def build(p):
     for name in ("Cargo.lock", "Cargo.toml"):
         shutil.copy(c.HERE/name, p/name)
     shutil.copy(HERE/"linked.rs", p)
-    (p/"allocator.rs").write_text(u.lt.PROBE.read_text().split("use std::io::")[0])
+    (p/"allocator.rs").write_text(u.lt.PROBE.read_text(encoding="utf-8").split("use std::io::")[0], encoding="utf-8")
     subprocess.run(c.CARGO.split(), cwd=p, check=True)
 
     def lib(folder, name):
@@ -39,17 +39,17 @@ def build(p):
     scan.ITERATOR = False
     builds = scan.configure(p, commands)
     rows = p/"rows.rs"
-    rows.write_text(rows.read_text().replace("derive(Clone)", "derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd)"))
+    rows.write_text(rows.read_text(encoding="utf-8").replace("derive(Clone)", "derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd)"), encoding="utf-8")
 
     # Use the same serde as the writer for Bytecode and its bit vector.
-    lock = tomllib.loads((p/"w2/Cargo.lock").read_text())
+    lock = tomllib.loads((p/"w2/Cargo.lock").read_text(encoding="utf-8"))
     item, = [v for v in lock["package"] if v["name"] == "bitvec"]
     name = "bitvec-"+item["version"]
     path, = Path.home().glob(f".cargo/registry/cache/index.crates.io-*/{name}.crate")
     require(sha(path.read_bytes()) == item["checksum"], name)
     with tarfile.open(path) as f:
         f.extractall(p, filter="data")
-    edition = tomllib.loads((p/name/"Cargo.toml").read_text())["package"]["edition"]
+    edition = tomllib.loads((p/name/"Cargo.toml").read_text(encoding="utf-8"))["package"]["edition"]
     flags = ["-O", "-Coverflow-checks=yes", "-Clinker-plugin-lto", "--crate-type=lib"]
     bit = ["rustc", "+1.95.0", "--edition="+edition, *flags, "--crate-name", "bitvec", "--cap-lints=allow"]
     for feature in ("alloc", "serde", "std"):
@@ -72,7 +72,7 @@ def build(p):
     inputs = {f: sha((p/f).read_bytes()) for f in ("allocator.rs", "linked.rs", "rows.rs", "rowerror.rs",
                                                   "Cargo.lock", "probe/Cargo.lock", "w2/Cargo.lock")}
     (p/"build.json").write_text(json.dumps(dict(commands=[revm.BUILD.split(), c.CARGO.split(), *builds,
-                                                         *commands], inputs=inputs), indent=2)+"\n")
+                                                         *commands], inputs=inputs), indent=2)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
