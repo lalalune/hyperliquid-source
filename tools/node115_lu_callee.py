@@ -937,6 +937,11 @@ def va_to_off(va):
         raise TypeError("va_to_off requires exact int va")
     if va < 0x1000:
         raise ValueError('va_to_off va below 0x1000')
+    # A VA is a qword: an address past 2**64-1 has no file
+    # offset, yet va - 0x1000 handed back a plausible-looking
+    # offset wider than any address the exhibits can name.
+    if va > _U64:
+        raise ValueError('va_to_off va wider than a qword')
     return va - 0x1000
 
 
