@@ -163,8 +163,8 @@ def main():
  excerpts=[f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in ins if i.address>=0x5824a18 or i.group(cs.CS_GRP_CALL)]
  excerpts += [f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in ai]
  for name,content in [('observations.json',json.dumps(report,indent=2,sort_keys=True)+'\n'),('selected-instructions.tsv','\n'.join(excerpts)+'\n')]:
-  if args.write:(P/name).write_text(content)
-  else:assert (P/name).read_text()==content,name
+  if args.write:(P/name).write_text(content, encoding="utf-8")
+  else:assert (P/name).read_text(encoding="utf-8")==content,name
  print(f'PASS: 795-byte FDE; {len(rows)} LSDA rows, {len(calls)} exceptional call edges; r12 cleanup binding; {len(controls)} controls rejected')
 
 def assert_r12(b):
