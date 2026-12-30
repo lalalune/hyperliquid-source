@@ -68,7 +68,11 @@ def anchor(image, role):
     shard, prefix = SINGLE[role]
     rows = json.loads((ROOT / "research/byte-windows" / (shard + ".json")).read_bytes())["windows"]
     choices = [w for w in rows if w["target"] == "node115" and w["label"].startswith(prefix)]
-    selected = min(choices, key=lambda w: abs(w["start"]-START))
+    check(choices, "registered helper choices")
+    ranked = sorted(choices, key=lambda w: abs(w["start"]-START))
+    check(len(ranked) == 1 or abs(ranked[0]["start"]-START) < abs(ranked[1]["start"]-START),
+          "ambiguous registered helper")
+    selected = ranked[0]
     addr = selected["start"]
     check(image.fdes[addr]["end"] == selected["end"] and digest(read_other(image, addr)) ==
           selected["target_body_sha256"] == selected["source"]["body_sha256"], "registered helper")
