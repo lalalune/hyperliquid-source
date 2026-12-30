@@ -37,6 +37,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1438,7 +1460,7 @@ def generate(out_dir, data=None):
                                 hx(caller + KEY_CALL), str(len(f.insns)), str(len(f.role))]
                                + [hx(f.consts[k]) for k in sorted(anchor.consts)]
                                + [hx(f.tables['marker'][0]), hx(f.tables['ext'][0])]))
-    (out_dir / 'functions.tsv').write_text('\n'.join(lines) + '\n')
+    (out_dir / 'functions.tsv').write_text(_join_lines_strict(lines) + '\n')
     # call_sites.tsv
     lines = ['offset\trole\t' + '\t'.join('target_%d' % k for k in range(len(fns))) + '\tlanding_pad\taction']
     for va in sorted(anchor.role):
@@ -1447,7 +1469,7 @@ def generate(out_dir, data=None):
         ts = [hx(f.targets[anchor.role[va]]) for f in fns]
         lines.append('\t'.join([hx(o), anchor.role[va]] + ts +
                                [hx(site[0] - anchor.start) if site and site[0] else '-', str(site[1]) if site else '-']))
-    (out_dir / 'call_sites.tsv').write_text('\n'.join(lines) + '\n')
+    (out_dir / 'call_sites.tsv').write_text(_join_lines_strict(lines) + '\n')
     # dispatch.tsv: every jump-table entry, its arm and the class the reconstruction gives it
     lines = ['table\tindex\tmarker\tarm_offset\tarm_covered']
     ins_a = cover[anchor.start][0]
@@ -1457,12 +1479,12 @@ def generate(out_dir, data=None):
             raise Fault(f'{t} table entry {k} leaves the function')
         lines.append('\t'.join([t, str(k), '%02x' % mk, hx(o),
                                 'yes' if anchor.start + o in ins_a else 'no']))
-    (out_dir / 'dispatch.tsv').write_text('\n'.join(lines) + '\n')
+    (out_dir / 'dispatch.tsv').write_text(_join_lines_strict(lines) + '\n')
     # lsda.tsv
     lines = ['start\tend\tlanding_pad\taction']
     for s, e, lp, a in anchor.sites:
         lines.append('\t'.join([hx(s - anchor.start), hx(e - anchor.start), hx(lp - anchor.start) if lp else '-', str(a)]))
-    (out_dir / 'lsda.tsv').write_text('\n'.join(lines) + '\n')
+    (out_dir / 'lsda.tsv').write_text(_join_lines_strict(lines) + '\n')
     # coverage.tsv (anchor copy; the other copies' totals are in summary.json)
     insns, edges = cover[anchor.start]
     lines = ['offset\tbytes\top\tcovered\tjcc_taken\tjcc_not_taken']
@@ -1471,14 +1493,14 @@ def generate(out_dir, data=None):
         lines.append('\t'.join([hx(i.va - anchor.start), i.raw.hex(), i.op, 'yes' if i.va in insns else 'no',
                                 ('yes' if (i.va, True) in edges else 'no') if j else '-',
                                 ('yes' if (i.va, False) in edges else 'no') if j else '-']))
-    (out_dir / 'coverage.tsv').write_text('\n'.join(lines) + '\n')
+    (out_dir / 'coverage.tsv').write_text(_join_lines_strict(lines) + '\n')
     # cases.tsv: base cases with the agreed outcome (anchor constants)
     m = Machine(img, anchor)
     lines = ['id\tinput\tpeek\tname\tflag\tdepth\tvisit\talloc\tthrows\toutcome\tresult\tcalls\tdes_after']
     for n, c in enumerate(base):
         r = m.run(c)
         lines.append('\t'.join([str(n)] + case_row(c) + [r[0], r[1], calls_text(r[2]), r[3]]))
-    (out_dir / 'cases.tsv').write_text('\n'.join(lines) + '\n')
+    (out_dir / 'cases.tsv').write_text(_join_lines_strict(lines) + '\n')
     # outcomes by class, all cases
     counts = {}
     for c in cases:
@@ -1498,7 +1520,7 @@ def generate(out_dir, data=None):
         n = run_mutant(img, anchor, mt, mbase)
         killed += bool(n)
         lines.append('\t'.join(['image', '%s %s' % (hx(mt[0]) if isinstance(mt[0], int) else mt[0], mt[3]), str(n)]))
-    (out_dir / 'mutants.tsv').write_text('\n'.join(lines) + '\n')
+    (out_dir / 'mutants.tsv').write_text(_join_lines_strict(lines) + '\n')
     summary['mutants'] = {'model': len(MODEL_VARIANTS), 'image': len(IMAGE_MUTANTS), 'killed': killed}
     (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
     return summary
