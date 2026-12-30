@@ -36,6 +36,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1585,7 +1607,7 @@ def sl_generate(out):
             res = f"ret={got['ret'][1]:#x},gas={s['gas']:#x},top={sl_wtag(s['top'])}"
         classes[oc] = classes.get(oc, 0) + 1
         lines.append(f"{i}\t{inp}\t{oc}\t{call}\t{res}\t{'yes' if ok else 'NO'}")
-    (out / "sl-cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "sl-cases.tsv").write_text(_join_lines_strict(lines) + "\n")
     (out / "sl-outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     lines = ["function\taddress\tlength\tbytes\topcode\texecuted"]
     covered = {}
@@ -1600,7 +1622,7 @@ def sl_generate(out):
             total += 1
             lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
         covered[f"{start:#x}"] = [hit, total]
-    (out / "sl-decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "sl-decoded-instructions.tsv").write_text(_join_lines_strict(lines) + "\n")
     ctl = sl_controls(image, cases)
     (out / "sl-negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
@@ -2302,9 +2324,9 @@ def ar_generate(out):
             ";".join(f"{k[0]}@{k[1]:#x}({','.join(str(x) for x in k[2:])})" if k[0] != "code"
                      else f"code@{k[1]:#x}({k[2]:#x},{k[3]:#x})" for k in want["calls"]) or "-",
             "yes" if ok else "no"]))
-    (out / "ar-cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "ar-cases.tsv").write_text(_join_lines_strict(lines) + "\n")
     oc_lines = ["body\tcopy\toutcome\tcases"] + [f"{a}\t{b}\t{o}\t{n}" for (a, b, o), n in sorted(classes.items())]
-    (out / "ar-outcome-classes.tsv").write_text("\n".join(oc_lines) + "\n")
+    (out / "ar-outcome-classes.tsv").write_text(_join_lines_strict(oc_lines) + "\n")
     ins_lines = ["body\tcopy\tva\tbytes\texecuted"]
     total = hit = 0
     unreached = {}
@@ -2315,7 +2337,7 @@ def ar_generate(out):
             r = ar_reach(key, va, seen, sites)
             unreached[r] = unreached.get(r, 0) + 1
             ins_lines.append(f"{ar_name(key[0])}\t{key[1]}\t{va:#x}\t{ar_hexs(f['bytes'])}\t{r}")
-    (out / "ar-decoded-instructions.tsv").write_text("\n".join(ins_lines) + "\n")
+    (out / "ar-decoded-instructions.tsv").write_text(_join_lines_strict(ins_lines) + "\n")
     fn = ["role\tname\tcopy\tstart\tend\tsize\tsha256"]
     for key in sorted(insns):
         start = AR_BODIES[key] if key[0] != AR_LOADER_OP else AR_LOADERS[key[1]]
@@ -2356,7 +2378,7 @@ def ar_generate(out):
     }
     (out / "ar-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
-    (out / "ar-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
+    (out / "ar-negative-controls.tsv").write_text(_join_lines_strict(ctl_lines) + "\n")
     summary = {
         "binary_sha256": SHA256,
         "cases": len(rows), "matches": sum(1 for r in rows if r[3]),
@@ -3057,7 +3079,7 @@ def tw_generate(out):
         calls = ",".join(x[0] for x in got.get("calls", [])) or "-"
         classes[oc] = classes.get(oc, 0) + 1
         lines.append(f"{i}\t{c['mode']}\t{inp}\t{oc}\t{calls}\t{'yes' if ok else 'NO'}")
-    (out / "tw-cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "tw-cases.tsv").write_text(_join_lines_strict(lines) + "\n")
     (out / "tw-outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     lines = ["function\tfirst\tlast\tinstructions\texecuted"]
     covered = {}
@@ -3082,7 +3104,7 @@ def tw_generate(out):
         for lo, hi, n, r in segs:
             lines.append(f"{start:#x}\t{lo:#x}\t{hi:#x}\t{n}\t{r}")
         covered[f"{start:#x}"] = [hit, total]
-    (out / "tw-coverage-runs.tsv").write_text("\n".join(lines) + "\n")
+    (out / "tw-coverage-runs.tsv").write_text(_join_lines_strict(lines) + "\n")
     ctl = tw_controls(image, cases)
     (out / "tw-negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
@@ -3875,10 +3897,10 @@ def ec_generate(out, per_copy=EC_PER_COPY):
             ";".join(ec_fmt_call(k) for k in want["calls"]) or "-",
             "yes" if ok else "no"]))
     # Every row is hashed; one row in CASE_SAMPLE is committed (the tool regenerates all of them).
-    all_rows = "\n".join(lines) + "\n"
+    all_rows = _join_lines_strict(lines) + "\n"
     (out / "ec-cases.tsv").write_text(all_rows)
     oc_lines = ["copy\toutcome\tcases"] + [f"{a}\t{o}\t{k}" for (a, o), k in sorted(classes.items())]
-    (out / "ec-outcome-classes.tsv").write_text("\n".join(oc_lines) + "\n")
+    (out / "ec-outcome-classes.tsv").write_text(_join_lines_strict(oc_lines) + "\n")
     ins_lines = ["copy\tva\tbytes\texecuted"]
     total = hit = 0
     unreached = {}
@@ -3891,7 +3913,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
             ins_lines.append(f"{copy}\t{va:#x}\t{ec_hexs(f['bytes'])}\t{r}")
     if unreached.get("no:unreached"):
         fail(f"{unreached['no:unreached']} reachable instructions were not executed")
-    (out / "ec-decoded-instructions.tsv").write_text("\n".join(ins_lines) + "\n")
+    (out / "ec-decoded-instructions.tsv").write_text(_join_lines_strict(ins_lines) + "\n")
     fn = ["role\tcopy\tstart\tend\tsize\tsha256"]
     for copy in (0, 1):
         s, e = fdes[EC_BODIES[copy]]
@@ -3925,7 +3947,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
     }
     (out / "ec-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
-    (out / "ec-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
+    (out / "ec-negative-controls.tsv").write_text(_join_lines_strict(ctl_lines) + "\n")
     summary = {
         "binary_sha256": SHA256,
         "cases": len(rows), "matches": sum(1 for r in rows if r[3]),
