@@ -142,11 +142,11 @@ for ops,at in ((owner,125),(nested,87)):
     check(ops[at].op_str=="rax, 5" and ops[at+4].op_str=="rsi, [rax + rax*2]","96")
 check(owner[198].op_str==dec[262].op_str==nested[150].op_str==hex(step),"tree")
 check(dec[367].op_str==hex(item),"landing")
-print(hex(s),hex(parent),hex(step),hex(item))
+print(hex(s),hex(parent),hex(step),hex(item), flush=True)
 register(s,name,"saved row then cursor",[free,step,free,item,free,0x63f0a50,panic],dict(caller=parent,offset=17))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
