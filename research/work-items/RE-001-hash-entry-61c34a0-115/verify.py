@@ -63,6 +63,7 @@ def main():
         fail("records digest mismatch")
     # MANIFEST
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(os.path.join(HERE, "MANIFEST.sha256"), encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'differential.py', 'export_excerpts.py', 'frames.txt', 'main.txt', 'records.json', 'relocations.txt', 'verify.py']
     for line in open(os.path.join(HERE, "MANIFEST.sha256")):
         parts = line.split()
         if len(parts) == 2:
