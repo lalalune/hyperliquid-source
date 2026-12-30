@@ -676,6 +676,14 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0x0f00,):  # group 6: sldt/str store 0, lldt/ltr no-op, verr/verw ZF=0
+            kind = f["reg"] & 7
+            if kind in (0, 1):
+                self.put(f["rm"], 16, 0, f, va)
+            elif kind in (4, 5):
+                self.zf = False
+            elif kind not in (2, 3):
+                fail(f"unsupported 0f00 form at {va:#x}")
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
