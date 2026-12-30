@@ -183,9 +183,17 @@ def _partition(pairs, lo, hi):
     i = lo + 1
     j = hi
     while True:
-        while a[i] < pivot:
+        # The validated wrapper admits any non-empty range, not
+        # only median-prepared ones: without the median step's
+        # companion candidates the scans ran off the range (a
+        # range whose elements are all below the pivot scanned
+        # past hi and raised IndexError, or read the element
+        # after the range). Bound both scans to [lo, hi); the
+        # pivot at lo still stops the right scan, and guarded
+        # median-prepared ranges partition exactly as before.
+        while i < hi and a[i] < pivot:
             i += 1
-        while True:
+        while j > lo:
             j -= 1
             if a[j] <= pivot:
                 break
