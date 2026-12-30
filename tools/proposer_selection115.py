@@ -14,6 +14,27 @@ from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-008-proposer-selection-115'
@@ -79,7 +100,7 @@ class Elf:
         for sec in self.sections:
             if sec['type'] != 4:
                 continue
-            h = headers[self.sections.index(sec)]
+            h = headers[_search_strict(self.sections, 'index', sec)]
             symbols = headers[h[6]]
             names = headers[symbols[6]]
             for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
@@ -187,21 +208,21 @@ def incoming(elf):
             continue
         data = elf.read(sec['address'], sec['size'])
         for opcode in (b'\xe8', b'\xe9'):
-            pos = data.find(opcode)
+            pos = _search_strict(data, 'find', opcode)
             while pos >= 0:
                 if pos + 5 <= len(data):
                     target = sec['address'] + pos + 5 + struct.unpack_from('<i', data, pos + 1)[0]
                     if target == MAIN:
                         candidates.add(sec['address'] + pos)
-                pos = data.find(opcode, pos + 1)
+                pos = _search_strict(data, 'find', opcode, pos + 1)
         for opcode in (b'\xff\x15', b'\xff\x25'):
-            pos = data.find(opcode)
+            pos = _search_strict(data, 'find', opcode)
             while pos >= 0:
                 if pos + 6 <= len(data):
                     slot = sec['address'] + pos + 6 + struct.unpack_from('<i', data, pos + 2)[0]
                     if slot in slots:
                         candidates.add(sec['address'] + pos)
-                pos = data.find(opcode, pos + 1)
+                pos = _search_strict(data, 'find', opcode, pos + 1)
     fdes = [f for f in _field(elf, "fdes") if any(f['start'] <= a < f['end'] for a in candidates)]
     rows = []
     for f in fdes:
