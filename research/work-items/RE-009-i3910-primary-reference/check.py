@@ -15,14 +15,14 @@ PIN = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 def prior(label):
     if label == 'snapshot':
-        data = json.loads((WI / 'RE-009-i3910-archive-decoders/objects.json').read_text())['misc']
+        data = json.loads((WI / 'RE-009-i3910-archive-decoders/objects.json').read_text(encoding="utf-8"))['misc']
         section = data['sections'][data['symbol']]
         return section['sha256'], [tuple(row[:3]) for row in section['refs']]
     if label == 'entry8':
-        data = json.loads((WI / 'RE-009-i3910-entry8/records.json').read_text())
+        data = json.loads((WI / 'RE-009-i3910-entry8/records.json').read_text(encoding="utf-8"))
         sha, fields = data['object_sha256'], data['fields']
     else:
-        data = json.loads((WI / 'RE-009-i3910-archive-private-placement/records.json').read_text())['subject']
+        data = json.loads((WI / 'RE-009-i3910-archive-private-placement/records.json').read_text(encoding="utf-8"))['subject']
         sha, fields = data['body_sha256'], data['relocations']
     return sha, [(f['offset'], f['kind'], f['addend']) for f in fields]
 
@@ -142,7 +142,7 @@ def negatives(target, attempts, records):
 
 def diagnostics(target, store):
     # Earlier rejected archive contexts. Never merge these fields into the primary record.
-    rows = json.loads((HERE / 'variants.json').read_text())
+    rows = json.loads((HERE / 'variants.json').read_text(encoding="utf-8"))
     need(len(rows) == 8 and len({r['harness'] for r in rows}) == 8, 'writer diagnostic count')
     for r in rows:
         verify.check(target, r)
@@ -210,11 +210,11 @@ def main():
     args = parser.parse_args()
     target = refs.Target()
     need(digest(target.elf.data) == PIN, 'node #115 digest')
-    records = json.loads((args.folder / 'records.json').read_text())
-    traces = json.loads((args.folder / 'candidates.json').read_text())
+    records = json.loads((args.folder / 'records.json').read_text(encoding="utf-8"))
+    traces = json.loads((args.folder / 'candidates.json').read_text(encoding="utf-8"))
     need(len(records) == len(traces) == len(JOBS), 'record count')
     if args.folder.resolve() != HERE and (HERE / 'records.json').is_file():
-        expected = json.loads((HERE / 'records.json').read_text())
+        expected = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
         need(len(expected) == len(records), 'baseline row count')
         for actual, saved in zip(records, expected):
             def signatures(record):
@@ -234,9 +234,9 @@ def main():
             if not c['found']:
                 alternatives['no compatible value'] += 1
         print(row['start'], verify.summary([row]), dict(alternatives))
-    children = json.loads((args.folder / 'children.json').read_text())
+    children = json.loads((args.folder / 'children.json').read_text(encoding="utf-8"))
     helpers(target, records, children)
-    attempts = json.loads((args.folder / 'trials.json').read_text())
+    attempts = json.loads((args.folder / 'trials.json').read_text(encoding="utf-8"))
     inventory(args.folder, records, traces, attempts)
     negatives(target, attempts, records)
     diagnostics(target, records[-1])
