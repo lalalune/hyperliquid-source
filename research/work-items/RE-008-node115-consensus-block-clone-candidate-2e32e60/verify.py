@@ -30,6 +30,15 @@ ROLES = [
 """Symbol fragment of each relocation in the rebuilt body, and the #115 address it must reach (GOT slots by slot)."""
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def rustc():
     sysroot = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
     commit = re.search(r"commit-hash: (\S+)", subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True))[1]
@@ -126,7 +135,7 @@ def controls(target, body, rows):
 
 def main(argv):
     target = Target()
-    doc = json.loads((HERE / "records.json").read_text()) if (HERE / "records.json").exists() else None
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_215_2204) if (HERE / "records.json").exists() else None
     if "--rebuild" in argv or "--write" in argv:
         symbol, body, rows = build(1)
         again = build(1)
