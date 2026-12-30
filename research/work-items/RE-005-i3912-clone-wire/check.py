@@ -292,7 +292,7 @@ def peer_checks(t):
     ]
     for dest, directory, filename in sources:
         folder = HERE.parent / directory
-        packet = json.loads((folder / filename).read_text())
+        packet = json.loads((folder / filename).read_text(encoding="utf-8"))
         data = text(t, dest)
         if dest == 0x5842570:
             row, = [r for r in packet["records"] if r["census_id"] == "node115-rsc-5842570"]
@@ -451,18 +451,18 @@ def main():
         evidence, blob = prove(t, args.objects)
         verify(t, evidence, blob, args.controls)
         if args.write:
-            records_path.write_text(json.dumps(evidence, indent=2) + "\n")
+            records_path.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
             bodies_path.write_bytes(blob)
         else:
             require(blob == bodies_path.read_bytes(), "different compiler output")
-            require(normalized(evidence) == normalized(json.loads(records_path.read_text())), "different evidence")
+            require(normalized(evidence) == normalized(json.loads(records_path.read_text(encoding="utf-8"))), "different evidence")
             print("Fresh source bodies and evidence reproduced.")
     else:
         require(not args.write, "objects required for --write")
-        evidence, blob = json.loads(records_path.read_text()), bodies_path.read_bytes()
+        evidence, blob = json.loads(records_path.read_text(encoding="utf-8")), bodies_path.read_bytes()
         verify(t, evidence, blob, args.controls)
     if args.candidate:
-        args.candidate.write_text(json.dumps(candidate(evidence), indent=2) + "\n")
+        args.candidate.write_text(json.dumps(candidate(evidence), indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
