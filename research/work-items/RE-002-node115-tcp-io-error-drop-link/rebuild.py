@@ -73,7 +73,7 @@ def rebuild(directory):
     assert failed["start"] == VA and failed["id"] == prior["id"]
     for path, digest in old["pins"].items():
         assert sha((ROOT / path).read_bytes()) == digest
-    archive = bytes.fromhex((ROOT / prior["source"]["path"]).read_text())
+    archive = bytes.fromhex((ROOT / prior["source"]["path"]).read_text(encoding="utf-8"))
     records = json.loads((ROOT / prior["evidence"]).read_bytes())["records"]
     for source, index, size in [(prior["source"], 41, 95), (failed["source"], 27, 101)]:
         pos = source["offset"]
