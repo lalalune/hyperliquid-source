@@ -42,7 +42,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 def bounds(src):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
-        (Path(tmp)/"bounds.rs").write_text(src + (HERE/"bounds.rs").read_text())
+        (Path(tmp)/"bounds.rs").write_text(src + (HERE/"bounds.rs").read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run(lib.RUST+["--test", "bounds.rs"], cwd=tmp, check=True)
         output = subprocess.check_output(["./bounds", "tests::", "--test-threads=1"], cwd=tmp, text=True)
         names = [line for line in output.splitlines() if line.startswith("test tests::")]
@@ -128,11 +128,11 @@ def main():
     for a, dest in [(0x3c3b87f, PARENT), (0x3c3b8c2, 0x3d5dfb0), (0x3d7047f, STEP), (0x3d70606, STEP)]:
         check(node.read(a, 5) == b"\xe8"+struct.pack("<i", dest-a-5), "call")
         edges.append([hex(a), hex(dest), node.read(a, 5).hex()])
-    base = "#[allow(dead_code)] mod l1_map {\n"+BASE.read_text()+"\n}\nuse l1_map::L1Map;\n"
-    probe = (HERE/"probe.rs").read_text()
+    base = "#[allow(dead_code)] mod l1_map {\n"+BASE.read_text(encoding="utf-8")+"\n}\nuse l1_map::L1Map;\n"
+    probe = (HERE/"probe.rs").read_text(encoding="utf-8")
     tests = bounds(base+probe)
     print(*tests, sep="\n")
-    src = base + (HERE/"allocator.rs").read_text() + probe
+    src = base + (HERE/"allocator.rs").read_text(encoding="utf-8") + probe
     row, peers, gaps = run(node, frames, src)
     check((row, peers, gaps) == run(node, frames, src), "two builds")
     for r in [row]+peers:
@@ -145,7 +145,7 @@ def main():
         return len(b) == len(raw) and all(x == y or i in mask for i, (x, y) in enumerate(zip(raw, b)))
     hits = [hex(a) for a, f in frames.items() if f["end"]-a == len(raw) and same(node.read(a, len(raw)))]
     check(hits == [hex(STEP)] and not same(node.read(STEP+1, len(raw))), "boundary")
-    variant = base + (HERE/"allocator.rs").read_text() + probe.replace("    fn next(&mut self) -> Option<Self::Item>", "    #[inline] fn next(&mut self) -> Option<Self::Item>")
+    variant = base + (HERE/"allocator.rs").read_text(encoding="utf-8") + probe.replace("    fn next(&mut self) -> Option<Self::Item>", "    #[inline] fn next(&mut self) -> Option<Self::Item>")
     _, inline, _ = build(variant)
     other = inline[3].data()
     check(len(other) == 987 and not same(other), "inline")
