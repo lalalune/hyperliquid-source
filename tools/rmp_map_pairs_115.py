@@ -332,6 +332,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.zf = self.sf = self.cf = self.pf = False
+        self.af = False  # tri-state: False/True defined, None undefined (poisoned)
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -429,6 +430,7 @@ class Machine:
         return res
 
     def flags_add(self, a, b, size):
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
         res = a + b
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -439,6 +441,7 @@ class Machine:
         return res
 
     def flags_adc(self, a, b, size):
+        self.af = (a & 0xF) + (b & 0xF) + (1 if self.cf else 0) > 0xF
         res = a + b + (1 if self.cf else 0)
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -450,6 +453,7 @@ class Machine:
 
     def flags_sbb(self, a, b, size):
         cin = 1 if self.cf else 0
+        self.af = (a & 0xF) < (b & 0xF) + cin
         self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
         hb = size - 1
@@ -459,6 +463,7 @@ class Machine:
         return res
 
     def flags_sub(self, a, b, size):
+        self.af = (a & 0xF) < (b & 0xF)
         self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
         hb = size - 1
@@ -701,6 +706,7 @@ class Machine:
             res = a  # a masked count of 0 keeps the flags; a 32-bit write still clears the upper half
             if count:
                 if kind in (0, 1):  # rol/ror: rotate modulo the width, CF/OF only
+                    self.af = None  # AF undefined after ROL (Intel SDM)
                     rot = count % size
                     if kind == 0:
                         res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
@@ -734,6 +740,7 @@ class Machine:
                         res = (signed >> count) & mask
                         carry = bool(signed >> (count - 1) & 1)
                     self.flags_logic(res, size)
+                    self.af = None  # AF undefined after SHL/SHR/SAR (Intel SDM)
                     self.cf = carry
                     self.of = ((bool(res >> (size - 1)) != self.cf if kind in (4, 6)
                                 else bool(a >> (size - 1)) if kind == 5 else False)
@@ -1001,6 +1008,7 @@ class Machine:
             res = ((a << count) | (b >> (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.af = None  # AF undefined after SHLD/SHRD (Intel SDM)
                 self.cf = bool((a >> (64 - count)) & 1)
                 self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
@@ -1015,6 +1023,7 @@ class Machine:
                 res = ((a >> count) | (b << (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.af = None  # AF undefined after SHLD/SHRD (Intel SDM)
                 self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
                 self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
