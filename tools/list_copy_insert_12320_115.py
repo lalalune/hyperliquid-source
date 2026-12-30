@@ -126,7 +126,7 @@ def _field(obj, name):
 
 
 def _check_span(value, low, high, label):
-    if not isinstance(value, int) or isinstance(value, bool) \
+    if not (isinstance(value, int) and not isinstance(value, bool)) or isinstance(value, bool) \
             or not low <= value < high:
         raise ListCopyInsertError(
             "%s must be an integer address in [%#x, %#x)"
