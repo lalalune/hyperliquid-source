@@ -264,8 +264,8 @@ def main():
     text = table(image)
     path = HERE / "vectors.tsv"
     if sys.argv[1:] == ["--write"]:
-        path.write_text(text)
-    require(path.read_text() == text, "vectors.tsv")
+        path.write_text(text, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == text, "vectors.tsv")
     print("%d creations, %d transfers, %d changes" % (len(CREATIONS), len(TRANSFERS), len(CHANGES)))
     controls(image, CREATE_CONTROLS, create, CREATIONS)
     controls(image, TRANSFER_CONTROLS, transfer, TRANSFERS)
