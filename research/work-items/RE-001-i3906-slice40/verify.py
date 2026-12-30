@@ -156,12 +156,12 @@ for parent, sites, s, row, step in [
     _, short, other = extract_pair(control, s, row, step)
     check(short["non_relocation_difference_offsets"] == [185]
           and other["non_relocation_difference_offsets"] == [90], "16-byte control")
-    print(hex(parent), sites, hex(s), hex(row), hex(step))
+    print(hex(parent), sites, hex(s), hex(row), hex(step), flush=True)
     register(s, name, "map slice cleanup", [slot, step, row, 0x63f0a50, 0x64df4c0],
              dict(parent=parent, offsets=sites, row_edges=[slot, step]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
