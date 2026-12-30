@@ -296,6 +296,29 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xc4, 0xc5):  # VEX prefix: vucomiss-xmm-c5-2e
+        if op == 0xc5:
+            v = code[p]; p += 1
+            rex = 4 if not v & 0x80 else 0
+            form["vvvv"] = (~(v >> 3)) & 15
+            form["vl"] = (v >> 2) & 1
+            form["vpp"] = v & 3
+            form["vm"] = 1
+            form["vw"] = 0
+        else:
+            v, w = code[p], code[p + 1]; p += 2
+            rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+                   | (1 if not v & 0x20 else 0))
+            form["vm"] = v & 31
+            form["vw"] = (w >> 7) & 1
+            form["vvvv"] = (~(w >> 3)) & 15
+            form["vl"] = (w >> 2) & 1
+            form["vpp"] = w & 3
+        form["rex"] = rex
+        form["vop"] = code[p]; p += 1
+        if form["vop"] not in (0x2e,) or form["vm"] != 1 or form["vpp"] != 0:
+            fail(f"unsupported VEX form {form['vop']:#x} at {va:#x}")
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1039,6 +1062,25 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xc4, 0xc5):  # vucomiss-xmm-c5-2e
+            if f["vl"]:
+                fail(f"unsupported VEX.L form {f['vop']:#x} at {va:#x}")
+            rm = f["rm"]
+            b = (self.xmm[rm[1]] & 4294967295) if rm[0] == "r" else self.load(self.ea(rm, f, va), 4)
+            a = self.xmm[f["vvvv"]]
+            if f["vvvv"] != 0:
+                fail(f"reserved VEX.vvvv form {f['vop']:#x} at {va:#x}")
+            x = struct.unpack("<f", (self.xmm[f["reg"]] & 4294967295).to_bytes(4, "little"))[0]
+            y = struct.unpack("<f", (b & 4294967295).to_bytes(4, "little"))[0]
+            if x != x or y != y:
+                self.zf = self.pf = self.cf = True
+            elif x > y:
+                self.zf = self.pf = self.cf = False
+            elif x < y:
+                self.zf = self.pf = False; self.cf = True
+            else:
+                self.zf = True; self.pf = self.cf = False
+            self.sf = self.of = False
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
