@@ -117,17 +117,17 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, 'drift ' + name)
-    print('node #115', trees.SHA, 'two builds .text', trees.IMPLICIT)
-    print('explicit', record['explicit']['text'], '1358 / 1684 raw')
-    print('implicit alone', record['implicit']['text'], record['implicit']['size'], 'bytes, extent mismatch')
+    print('node #115', trees.SHA, 'two builds .text', trees.IMPLICIT, flush=True)
+    print('explicit', record['explicit']['text'], '1358 / 1684 raw', flush=True)
+    print('implicit alone', record['implicit']['text'], record['implicit']['size'], 'bytes, extent mismatch', flush=True)
     print(hex(START), hex(record['source_fde']['start']), record['comparison']['raw_equal_bytes'],
-          '/', SIZE, 'raw, 1560 / 1560 outside', dict(Counter(r['type'] for r in record['relocations'])))
-    print('CIE, CFA, LSDA and', len(record['routes']), 'routes agree')
+          '/', SIZE, 'raw, 1560 / 1560 outside', dict(Counter(r['type'] for r in record['relocations'])), flush=True)
+    print('CIE, CFA, LSDA and', len(record['routes']), 'routes agree', flush=True)
     print('rejected', record['rejected_mutations'], 'body, reference and extent mutations,',
-          record['rejected_missing_fields'], 'missing fields and', record['rejected'], 'edge controls')
-    print('39 distinct helpers and loops', record['insertions']['union'])
+          record['rejected_missing_fields'], 'missing fields and', record['rejected'], 'edge controls', flush=True)
+    print('39 distinct helpers and loops', record['insertions']['union'], flush=True)
     for row in record['iterator_mismatches']:
-        print(hex(row['start']), row['raw_equal_bytes'], '/ 938 raw, unmatched')
+        print(hex(row['start']), row['raw_equal_bytes'], '/ 938 raw, unmatched', flush=True)
 
 
 if __name__ == '__main__':
