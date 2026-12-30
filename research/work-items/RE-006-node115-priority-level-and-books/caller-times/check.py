@@ -26,7 +26,7 @@ samples = {
                "23feb70-23feb96 23fec3b-23fec49 23fec71-23fec84 23fecb8-23fed46 "
                "23ff08c-23ff093 23ff0e5-23ff101 23ff1a0-23ff1cd 23ff20f-23ff227",
 }
-index = Path("work/index/node-115-fde.tsv").read_text().splitlines()
+index = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()
 ops = {}
 for start, ranges in samples.items():
     row, = (line for line in index if line.startswith("0x" + start + "\t"))
