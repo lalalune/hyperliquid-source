@@ -289,6 +289,29 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xc4, 0xc5):  # VEX prefix: vaesenclast-ymm-c4-dd
+        if op == 0xc5:
+            v = code[p]; p += 1
+            rex = 4 if not v & 0x80 else 0
+            form["vvvv"] = (~(v >> 3)) & 15
+            form["vl"] = (v >> 2) & 1
+            form["vpp"] = v & 3
+            form["vm"] = 1
+            form["vw"] = 0
+        else:
+            v, w = code[p], code[p + 1]; p += 2
+            rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+                   | (1 if not v & 0x20 else 0))
+            form["vm"] = v & 31
+            form["vw"] = (w >> 7) & 1
+            form["vvvv"] = (~(w >> 3)) & 15
+            form["vl"] = (w >> 2) & 1
+            form["vpp"] = w & 3
+        form["rex"] = rex
+        form["vop"] = code[p]; p += 1
+        if form["vop"] not in (0xdd,) or form["vm"] != 2 or form["vpp"] != 1:
+            fail(f"unsupported VEX form {form['vop']:#x} at {va:#x}")
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -999,6 +1022,36 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xc4, 0xc5):  # vaesenclast-ymm-c4-dd
+            if not f["vl"]:
+                fail(f"unsupported VEX.L form {f['vop']:#x} at {va:#x}")
+            if not hasattr(self, "ymm"):
+                self.ymm = [v & M128 for v in self.xmm]
+            rm = f["rm"]
+            b = self.ymm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 32)
+            a = self.ymm[f["vvvv"]]
+            sb = bytes.fromhex("637c777bf26b6fc53001672bfed7ab76ca82c97dfa5947f0add4a2af9ca472c0b7fd9326363ff7cc34a5e5f171d8311504c723c31896059a071280e2eb27b27509832c1a1b6e5aa0523bd6b329e32f8453d100ed20fcb15b6acbbe394a4c58cfd0efaafb434d338545f9027f503c9fa851a3408f929d38f5bcb6da2110fff3d2cd0c13ec5f974417c4a77e3d645d197360814fdc222a908846eeb814de5e0bdbe0323a0a4906245cc2d3ac629195e479e7c8376d8dd54ea96c56f4ea657aae08ba78252e1ca6b4c6e8dd741f4bbd8b8a703eb5664803f60e613557b986c11d9ee1f8981169d98e949b1e87e9ce5528df8ca1890dbfe6426841992d0fb054bb16")
+            def gm(x, y):
+                r = 0
+                while y:
+                    if y & 1:
+                        r ^= x
+                    x = ((x << 1) ^ (0x1b if x & 0x80 else 0)) & 0xff
+                    y >>= 1
+                return r
+            st = a.to_bytes(32, "little")
+            ky = b.to_bytes(32, "little")
+            out = bytearray(32)
+            for half in range(2):
+                s = list(st[half * 16:(half + 1) * 16])
+                k = ky[half * 16:(half + 1) * 16]
+                s = [sb[x] for x in s]
+                s = [s[r + 4 * ((c + r) % 4)] for c in range(4) for r in range(4)]
+                s = [x ^ kk for x, kk in zip(s, k)]
+                out[half * 16:(half + 1) * 16] = bytes(s)
+            r = int.from_bytes(bytes(out), "little")
+            self.ymm[f["reg"]] = r
+            self.xmm[f["reg"]] = r & M128
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
