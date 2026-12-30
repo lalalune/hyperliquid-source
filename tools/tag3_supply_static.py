@@ -831,19 +831,111 @@ def tag3_store_census(data):
     return [h for h in hits if int(h, 16) in rows]
 
 
+_REG_FAMILY = {}
+for _family, _aliases in {
+        'rax': ('rax', 'eax', 'ax', 'al', 'ah'),
+        'rbx': ('rbx', 'ebx', 'bx', 'bl', 'bh'),
+        'rcx': ('rcx', 'ecx', 'cx', 'cl', 'ch'),
+        'rdx': ('rdx', 'edx', 'dx', 'dl', 'dh'),
+        'rsi': ('rsi', 'esi', 'si', 'sil'),
+        'rdi': ('rdi', 'edi', 'di', 'dil'),
+        'rsp': ('rsp', 'esp', 'sp', 'spl'),
+        'rbp': ('rbp', 'ebp', 'bp', 'bpl')}.items():
+    for _alias in _aliases:
+        _REG_FAMILY[_alias] = _family
+for _n in range(8, 16):
+    for _suffix in ('', 'd', 'w', 'b'):
+        _REG_FAMILY[f'r{_n}{_suffix}'] = f'r{_n}'
+
+
+def _reg_family(operand):
+    operand = operand.strip()
+    if operand.startswith('%'):
+        return _REG_FAMILY.get(operand[1:])
+    return None
+
+
 def _writes_reg(text, regs):
-    t = text.strip()
+    """True iff the AT&T instruction writes any register family
+    named in regs (aliases name the whole family, so %cx counts
+    for a %rcx scan).  Implicit writes count too: mul/div and
+    cdq/cqo write rdx, xchg/xadd write both operands, cmpxchg
+    writes rax, loop and rep string ops write rcx, and a
+    rip-relative destination keeps its register despite the
+    trailing objdump comment."""
+    t = text.split('#')[0].strip()
+    repeated = False
     for prefix in ('lock ', 'rep ', 'repz ', 'repnz '):
         if t.startswith(prefix):
+            repeated = repeated or prefix.startswith('rep')
             t = t[len(prefix):]
-    mnemonic = t.split(' ', 1)[0]
-    if mnemonic in ('cmp', 'test', 'push', 'call', 'jmp',
-                    'ret') or mnemonic.startswith('j'):
+    parts = t.split(None, 1)
+    if not parts:
         return False
-    if ',' in t:
-        return t.rsplit(',', 1)[1].strip() in regs
-    parts = t.split(' ', 1)
-    return len(parts) == 2 and parts[1].strip() in regs
+    mnemonic = parts[0]
+    rest = parts[1] if len(parts) > 1 else ''
+    # Split on top-level commas only: a scaled-index operand
+    # such as 0x10(%rbx,%rcx,4) stays one operand.
+    operands, depth, cur = [], 0, ''
+    for ch in rest:
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            depth -= 1
+        if ch == ',' and depth == 0:
+            operands.append(cur.strip())
+            cur = ''
+        else:
+            cur += ch
+    if cur.strip():
+        operands.append(cur.strip())
+    written = set()
+    base = mnemonic[:-1] if mnemonic[-1:] in 'bwlq' else mnemonic
+    if mnemonic in ('loop', 'loope', 'loopne', 'loopz',
+                    'loopnz'):
+        written.add('rcx')
+    elif base in ('movs', 'stos', 'lods', 'cmps', 'scas'):
+        written.update(('rsi', 'rdi'))
+        if base == 'lods':
+            written.add('rax')
+        if repeated:
+            written.add('rcx')
+    elif mnemonic in ('mul', 'div', 'idiv') or (
+            mnemonic == 'imul' and len(operands) == 1):
+        written.update(('rax', 'rdx'))
+    elif mnemonic in ('cbw', 'cwde', 'cdqe', 'lahf'):
+        written.add('rax')
+    elif mnemonic in ('cwd', 'cdq', 'cqo'):
+        written.add('rdx')
+    elif mnemonic == 'cpuid':
+        written.update(('rax', 'rbx', 'rcx', 'rdx'))
+    elif mnemonic in ('rdtsc', 'rdtscp'):
+        written.update(('rax', 'rdx'))
+        if mnemonic == 'rdtscp':
+            written.add('rcx')
+    elif mnemonic in ('syscall', 'sysenter'):
+        written.update(('rcx', 'r11'))
+    elif mnemonic in ('cmp', 'test', 'push', 'call', 'jmp',
+                      'ret', 'bt', 'btq', 'btl', 'btw') or \
+            mnemonic.startswith('j'):
+        return False
+    elif mnemonic.startswith(('xchg', 'xadd')):
+        written.update(f for f in map(_reg_family, operands)
+                       if f)
+    elif mnemonic.startswith('cmpxchg'):
+        written.add('rax')
+        if mnemonic in ('cmpxchg8b', 'cmpxchg16b'):
+            written.add('rdx')
+        elif operands:
+            family = _reg_family(operands[-1])
+            if family:
+                written.add(family)
+    elif operands:
+        family = _reg_family(operands[-1])
+        if family:
+            written.add(family)
+    wanted = {f for f in map(_reg_family, regs) if f}
+    return bool(written & wanted)
 
 
 def reg_write_scan(data, lo, hi, regs):
