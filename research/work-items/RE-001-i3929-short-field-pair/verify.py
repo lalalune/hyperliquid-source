@@ -154,11 +154,11 @@ for s, parent, site, key, child, reserve in [
     check(data(s)[49] == ord(key) and ends[reserve] - reserve == 142, s)
     other, fields = funcs["c" if key == "t" else "t"]
     check(compare(other, data(s), fields)["non_relocation_difference_offsets"] == [49], key)
-    print(hex(s), key, hex(child))
+    print(hex(s), key, hex(child), flush=True)
     register(s, key, key, [child, reserve, reserve], dict(parent=parent, call=site, control=[49], wrapper=method))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
