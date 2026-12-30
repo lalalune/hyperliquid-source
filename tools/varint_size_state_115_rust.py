@@ -5,6 +5,25 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-005-varint-size-state-rust-115'
@@ -89,7 +108,7 @@ def build(rustc, output):
         ('threshold', 'value < 251', 'value < 250')]:
         need(source.count(before) == 1, 'compiled mutation binding')
         folder = output / ('mutant-' + name); folder.mkdir()
-        changed = folder / 'lib.rs'; changed.write_text(source.replace(before, after))
+        changed = folder / 'lib.rs'; changed.write_text(_replace_strict(source, before, after))
         (folder / 'target-smoke.tsv').write_bytes((COMPONENT / 'target-smoke.tsv').read_bytes())
         _, answer = compile_library(changed, folder / 'build', 3)
         actual = answer.splitlines(); wanted = expected.splitlines()
