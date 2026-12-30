@@ -262,7 +262,7 @@ def main():
         record = generate(data, args.out)
     print('Bound %#x: %d bytes, %d instructions, %d callees, %d direct rel32 candidates' %
           (START, record['window']['size'], len(record['instructions']), len(record['callees']),
-           len(record['direct_rel32_candidates'])))
+           len(record['direct_rel32_candidates'])), flush=True)
 
 
 if __name__ == '__main__':
