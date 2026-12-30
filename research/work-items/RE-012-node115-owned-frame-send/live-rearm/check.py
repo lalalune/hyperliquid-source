@@ -13,7 +13,7 @@ ops={**remove,**arm}
 for a,i in ops.items():
     if a<=0x5cea881 or 0x5cea998<=a<=0x5cea99f:
         print(hex(a),i.bytes.hex(),i.mnemonic,i.op_str or '-')
-rows=[list(map(int,l.split('moverow ')[1].split())) for l in (here/'tests.log').read_text().splitlines() if 'moverow ' in l]
+rows=[list(map(int,l.split('moverow ')[1].split())) for l in (here/'tests.log').read_text(encoding="utf-8").splitlines() if 'moverow ' in l]
 assert len(rows)==64 and len(set(map(tuple,rows)))==32
 def score(code):
     def imm(a):
