@@ -69,7 +69,7 @@ def fail(msg):
 
 
 def run(cmd):
-    return subprocess.run(cmd, capture_output=True, text=True)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
 
 
 def objdump_lines(start, end):
