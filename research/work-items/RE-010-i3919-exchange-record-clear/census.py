@@ -52,17 +52,17 @@ def main():
     pos = im.offset(site)
     require(im.fde(site) == parent and im.blob[pos-8:pos+1].hex() == "488dbc24b8040000e8"
             and site+5+struct.unpack_from("<i",im.blob,pos+1)[0] == START, "call and argument")
-    record = json.loads((RECORDS/"census.json").read_text())
+    record = json.loads((RECORDS/"census.json").read_text(encoding="utf-8"))
     require(record["target_sha256"] == c.TARGET, "record digest")
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         d = Path(tmp)
         probe = dispatch.prepare(d, 0)
         path = probe/"exch/src/lib.rs"
-        source = path.read_text().replace("#[cfg(extra_case)]", "") + (HERE/"clear.rs").read_text()
-        path.write_text(source)
+        source = path.read_text(encoding="utf-8").replace("#[cfg(extra_case)]", "") + (HERE/"clear.rs").read_text(encoding="utf-8")
+        path.write_text(source, encoding="utf-8")
         funcs, frames = build(d/"first", probe)
         require((funcs,frames) == build(d/"second",probe), "two builds")
-        path.write_text(source.replace("DELTA: usize = 0", "DELTA: usize = 8"))
+        path.write_text(source.replace("DELTA: usize = 0", "DELTA: usize = 8"), encoding="utf-8")
         bad, _ = build(d/"wrong",probe)
     rows = c.eh_frame_records(im.blob)[1]
     fields = {START:[(49,4,"exch..Record",DROP), (96,4,"exch..Record",DROP), (109,*event.RESUME),
