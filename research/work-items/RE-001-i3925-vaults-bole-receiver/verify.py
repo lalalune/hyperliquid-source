@@ -117,9 +117,9 @@ if __name__ == "__main__":
             require(str(exc).startswith(reason), str(exc))
         else:
             raise ValueError(f"undetected mutation at {at:#x}")
-    print("4 selector and displacement mutations rejected")
-    print(SHA)
-    print(len(rows), "callback runs,", 2*len(rows), "share reads and", 2*len(rows), "conversions")
-    print("sha256", hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest())
+    print("4 selector and displacement mutations rejected", flush=True)
+    print(SHA, flush=True)
+    print(len(rows), "callback runs,", 2*len(rows), "share reads and", 2*len(rows), "conversions", flush=True)
+    print("sha256", hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest(), flush=True)
     for row in rows[:len(CASES)]:
-        print(*row)
+        print(*row, flush=True)
