@@ -103,7 +103,7 @@ def rejected(call, what):
 
 
 def check(t):
-    old, blob = json.loads((HERE / "records.json").read_text()), (HERE / "bodies.bin").read_bytes()
+    old, blob = json.loads((HERE / "records.json").read_text(encoding="utf-8")), (HERE / "bodies.bin").read_bytes()
     recs, out = fp.records(t, WINDOWS, committed(blob, old["records"]))
     fp.check(fp.stable(document(recs, out)) == fp.stable(old) and out == blob, "records differ")
     for r in recs:
@@ -151,9 +151,9 @@ def rebuild(t, write=False):
     fp.check(outs[0][1] == outs[1][1], "two builds differ")
     doc = document(*outs[0])
     if write:
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
         (HERE / "bodies.bin").write_bytes(outs[0][1])
-    old = json.loads((HERE / "records.json").read_text())
+    old = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     for recs, blob in outs:
         fp.check(fp.stable(document(recs, blob)) == fp.stable(old), "rebuild differs from the committed records")
         fp.check(blob == (HERE / "bodies.bin").read_bytes(), "rebuild differs from bodies.bin")
