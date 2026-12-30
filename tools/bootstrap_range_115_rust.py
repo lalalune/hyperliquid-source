@@ -5,6 +5,27 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-014-bootstrap-range-rust-115'
@@ -46,7 +67,7 @@ def build(rustc, output):
     # partial output and every retry failed with 'output must be new'.
     source = (COMPONENT / 'lib.rs').read_text()
     for name, before, after in MUTATIONS:
-        need(source.count(before) == 1, 'compiled mutation binding')
+        need(_search_strict(source, 'count', before) == 1, 'compiled mutation binding')
     need(not output.exists(), 'output must be new')
     output.mkdir(parents=True)
     replay = output / 'native-replay'
