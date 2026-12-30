@@ -23,10 +23,10 @@ def verify(packet,unit,deps,inputs,answers,changes):
             for name,path in dict(l1_map=base,**deps).items():
                 flags+=build(name,path)
             for old,new in [('', '')]+(changes if opt else []):
-                code=unit.read_text()
+                code=unit.read_text(encoding="utf-8")
                 assert not old or code.count(old)==1,old
                 f=out/unit.name
-                f.write_text(code.replace(old,new))
+                f.write_text(code.replace(old,new), encoding="utf-8")
                 run(flags+build(unit.stem,f)+['--edition=2021',packet/'driver.rs','-o',out/'driver'])
                 actual=run([out/'driver'],input=data).decode().splitlines()
                 diff=[i for i,(x,y) in enumerate(zip(actual,answers,strict=True)) if x!=y]
