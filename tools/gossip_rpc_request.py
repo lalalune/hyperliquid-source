@@ -252,7 +252,7 @@ def corpus(data):
 def validate(binary):
     data=Path(binary).read_bytes()
     record=analyze(data)
-    need(record==json.loads((PACKET/'records.json').read_text()),'frozen native records differ')
+    need(record==json.loads((PACKET/'records.json').read_text(encoding="utf-8")),'frozen native records differ')
     expected=corpus(data)
     need(expected==(COMPONENT/'cases.tsv').read_bytes(),'frozen corpus differs')
     return {'status':'PASS','targetSHA256':SHA,'cases':len(expected.splitlines()),
