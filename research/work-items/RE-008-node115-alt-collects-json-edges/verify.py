@@ -84,9 +84,9 @@ def build(job):
         shutil.copytree(HERE, crate, ignore=shutil.ignore_patterns("target", "__pycache__"))
         if edit:
             path = crate / edit[0]
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             check(text.count(edit[1]) == 1, "control edit")
-            path.write_text(text.replace(edit[1], edit[2]))
+            path.write_text(text.replace(edit[1], edit[2]), encoding="utf-8")
         (tmp / "home").mkdir()
         env = dict(os.environ, CARGO_HOME=str(tmp / "home"), CARGO_TARGET_DIR=str(tmp / "target"), CARGO_INCREMENTAL="0",
                    CARGO_BUILD_JOBS="4", CARGO_PROFILE_RELEASE_CODEGEN_UNITS=str(units),
@@ -162,11 +162,11 @@ def main():
                    controls=[dict(codegen_units=u, file=f, edit=edit, result="rejected") for u, f, *edit in CONTROLS], records=records)
         for name, text in (("records.json", json.dumps(doc, indent=1)), ("rebuilt.hex", code.hex())):
             if sys.argv[1:] == ["--write"]:
-                (HERE / name).write_text(text + "\n")
-            check((HERE / name).read_text() == text + "\n", name)
+                (HERE / name).write_text(text + "\n", encoding="utf-8")
+            check((HERE / name).read_text(encoding="utf-8") == text + "\n", name)
         print("two fresh offline builds agree; both source controls are rejected")
-    doc = json.loads((HERE / "records.json").read_text())
-    flips = self_test(target, doc, bytes.fromhex((HERE / "rebuilt.hex").read_text()))
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    flips = self_test(target, doc, bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding="utf-8")))
     for r in doc["records"]:
         c = r["comparison"]
         print(hex(r["start"]), c["bytes"], "bytes,", c["raw_equal_bytes"], "raw-equal,", len(r["relocations"]), "fields:", r["role"])
