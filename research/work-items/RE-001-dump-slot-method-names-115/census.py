@@ -233,7 +233,7 @@ def fde_ranges():
 def main():
     data = BIN.read_bytes()
     rela = parse_rela_dyn(data)
-    print(f".rela.dyn entries: {len(rela)}")
+    print(f".rela.dyn entries: {len(rela)}", flush=True)
 
     # vtables.tsv
     rows = ["class\tvtable\tslot\tslot_offset\tfunction"]
@@ -243,7 +243,7 @@ def main():
             assert val is not None, f"no reloc at {cls} slot {i}"
             rows.append(f"{cls}\t{vt:#x}\t{i}\t{i * 8:#x}\t{val}")
     (HERE / "vtables.tsv").write_text("\n".join(rows) + "\n")
-    print(f"wrote vtables.tsv ({len(rows) - 1} rows)")
+    print(f"wrote vtables.tsv ({len(rows) - 1} rows)", flush=True)
 
     # Logger tail qwords (slots 11-16): recorded raw, no identity
     # asserted -- see the VTABLES comment above.
@@ -252,7 +252,7 @@ def main():
         for i in range(11, 17):
             val = slot_value(rela, vt + i * 8)
             tail.append(f"slot {i}: {val if val is not None else 'none'}")
-        print(f"{cls} tail: " + ", ".join(tail))
+        print(f"{cls} tail: " + ", ".join(tail), flush=True)
 
     # callers.tsv
     rows = ["target\tsite\tnote"]
@@ -260,7 +260,7 @@ def main():
         for site in direct_callers(data, target):
             rows.append(f"{target:#x}\t{site:#x}\t{note}")
     (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
-    print(f"wrote callers.tsv ({len(rows) - 1} rows)")
+    print(f"wrote callers.tsv ({len(rows) - 1} rows)", flush=True)
 
     # guards.tsv
     rows = ["guard\tdump_cmp_addr\tgot_slot\tgot_addend\texpected"]
@@ -271,11 +271,11 @@ def main():
         assert r_type == 8, f"GOT {got:#x} is not RELATIVE"
         rows.append(f"{name}\t{cmp_addr:#x}\t{got:#x}\t{addend:#x}\t{expected:#x}")
     (HERE / "guards.tsv").write_text("\n".join(rows) + "\n")
-    print(f"wrote guards.tsv ({len(rows) - 1} rows)")
+    print(f"wrote guards.tsv ({len(rows) - 1} rows)", flush=True)
 
     # literals (printed; records.json pins them via gen_records.py)
     for label, vaddr in LITERALS:
-        print(f"literal {label} @ {vaddr:#x}: {read_rodata_str(data, vaddr)!r}")
+        print(f"literal {label} @ {vaddr:#x}: {read_rodata_str(data, vaddr)!r}", flush=True)
 
     # frames.txt
     ranges = fde_ranges()
@@ -286,7 +286,7 @@ def main():
         assert hit, f"no FDE {start:#x}..{stop:#x} for {name}"
         lines.append(f"FDE pc={start:#x}..{stop:#x}")
     (HERE / "frames.txt").write_text("\n".join(lines) + "\n")
-    print(f"wrote frames.txt ({len(EXCERPTS)} FDEs)")
+    print(f"wrote frames.txt ({len(EXCERPTS)} FDEs)", flush=True)
     return 0
 
 
