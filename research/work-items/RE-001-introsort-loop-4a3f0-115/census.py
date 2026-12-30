@@ -91,7 +91,7 @@ def main():
         if "--sites" in sys.argv:
             counts["sites"] = [[hex(va), kind] for va, kind in rows]
         payload[name] = counts
-    print(json.dumps(payload))
+    print(json.dumps(payload), flush=True)
 
 
 if __name__ == "__main__":
