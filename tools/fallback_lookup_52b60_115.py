@@ -56,7 +56,7 @@ def _ptr(value, name):
     # Decimal/Fraction spellings alias the same way as float/complex.
     if isinstance(value, numbers.Number) and type(value) is not int:
         raise ValueError("%s is not a pointer value" % name)
-    if isinstance(value, int) and type(value) is not int:
+    if (isinstance(value, int) and not isinstance(value, bool)) and type(value) is not int:
         # An int subclass is a qword spelling, not an opaque
         # token: a subclass 0 must not pass as a non-null slot.
         raise ValueError("%s is not a pointer value" % name)
