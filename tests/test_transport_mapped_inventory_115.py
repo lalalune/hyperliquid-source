@@ -24,6 +24,8 @@ class TransportMappedInventory115Tests(unittest.TestCase):
         self.assertIn("6/6 negative controls rejected", proc.stdout)
 
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-transport-mapped-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'dependency_windows.tsv', 'excluded_caller_inliners.tsv', 'inventory.tsv', 'offline.log', 'records.json', 'verify.py', 'vtables.tsv'])
         self.assertTrue(MANIFEST.is_file(), "Missing MANIFEST.sha256")
         entries = []
         for raw_line in MANIFEST.read_text(encoding="utf-8").splitlines():
