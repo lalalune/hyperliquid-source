@@ -17,6 +17,8 @@ class StorageI3910UnwindWave2(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-dec24-unwind-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'harness/blake3/Cargo.toml', 'harness/blake3/build.rs', 'harness/deps/Cargo.lock', 'harness/deps/Cargo.toml', 'harness/deps/src/main.rs', 'harness/snapshot/Cargo.lock', 'harness/snapshot/Cargo.toml', 'harness/snapshot/db-router/Cargo.toml', 'harness/snapshot/dir-lifetime/Cargo.toml', 'offline.log', 'records.json', 'results.tsv', 'sources.py', 'verify.py'])
 
     def test_lock_files_name_no_registry(self):
         for name in ('deps', 'snapshot'):
