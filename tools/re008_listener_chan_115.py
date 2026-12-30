@@ -1479,8 +1479,8 @@ class Machine:
                 self.xmm[row.a[1]] = lanes
         elif op == "vptestnmd":
             # AVX512DQ/VL packed
-            # dword NOT-AND-nonzero
-            # test to mask, masked
+            # dword AND-zero test
+            # to mask, masked
             # register-source form
             # first source above
             # 15 (row.cc packs
@@ -1489,9 +1489,9 @@ class Machine:
             # EVEX.256, z=0, V'=0).
             # Dest k bit i set iff
             # writemask bit i set
-            # and ((NOT src1 dword
-            # i) AND src2 dword i)
-            # != 0, i in 0..7;
+            # and (src1 dword i
+            # AND src2 dword i)
+            # == 0, i in 0..7;
             # masked-off and upper
             # bits zeroed, old dest
             # ignored (k dest has
@@ -1510,7 +1510,7 @@ class Machine:
             for i in range(8):
                 a = (src1 >> (32 * i)) & 0xFFFFFFFF
                 b = (src2 >> (32 * i)) & 0xFFFFFFFF
-                if (~a & 0xFFFFFFFF) & b != 0:
+                if a & b == 0:
                     result |= 1 << i
             self.k[row.a[1]] = result & self.k[row.cc >> 5 & 7] & 0xFF
         elif op == "andpd":
