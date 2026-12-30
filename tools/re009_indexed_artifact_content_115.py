@@ -2058,16 +2058,16 @@ def main(argv=None):
     result = build(data)
     if result['mismatches']:
         for m in result['mismatches'][:20]:
-            print('MISMATCH', m, file=sys.stderr)
+            print('MISMATCH', m, file=sys.stderr, flush=True)
         return 1
     if any(r[-1] != 'caught' for r in result['negatives']):
-        print('negative control missed', file=sys.stderr)
+        print('negative control missed', file=sys.stderr, flush=True)
         return 1
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for name, text in sorted(render(result).items()):
         (out / name).write_text(text, encoding='utf-8', newline='\n')
-    print(json.dumps(result['summary'], sort_keys=True))
+    print(json.dumps(result['summary'], sort_keys=True), flush=True)
     return 0
 
 
