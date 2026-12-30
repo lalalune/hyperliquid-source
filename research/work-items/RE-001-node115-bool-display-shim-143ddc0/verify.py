@@ -497,7 +497,7 @@ def main():
           % (model_assertions,
              true_arm["str_bytes"], true_arm["length"],
              false_arm["str_bytes"], false_arm["length"],
-             true_arm["tail_target"]))
+             true_arm["tail_target"]), flush=True)
 
 
 if __name__ == "__main__":
