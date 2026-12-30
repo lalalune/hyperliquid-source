@@ -300,7 +300,7 @@ class StubMachine(base.Machine):
     def two_byte(self, insn, key, bits, rexr, here):
         # PCMPEQB xmm, xmm/m128 (66 0F 74): sixteen byte lanes, 0xff where
         # equal else 0x00; legacy SSE memory source must be 16-byte aligned.
-        if key == (0x0f, 0x74) and insn.wide16 and not insn.rep:
+        if key == (0x0f, 0x74) and insn.wide16 and not insn.rep and insn.size <= 15 and not any(b in (0xF0, 0x67) for b in self.image.data[insn.off:insn.modrm - 2]):
             reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
             operand = self.operand(insn)
             if operand[0] == "r":
