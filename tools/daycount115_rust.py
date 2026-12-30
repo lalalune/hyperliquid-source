@@ -4,6 +4,25 @@ import sys
 
 import evm_amount_scale as engine
 import daycount115_static as target
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 class NoExternalMemory:
     def in_rodata(self,*args): return False
@@ -185,7 +204,7 @@ def verify(rustc,output):
         if ordinal%32768==0:print(f'Own Rust date: {ordinal}/{len(vectors)} cases pass',flush=True)
     controls=[]
     for name,old,new,day in mutation_controls:
-        obj=build(name,source.replace(old,new,1));model,mutant,_=own_machine(obj)
+        obj=build(name,_replace_strict(source, old, new, 1));model,mutant,_=own_machine(obj)
         expected=oracle.date(day);actual=evaluate_day(model,day)
         if actual==expected:raise ValueError('Source corruption was not detected')
         controls.append(dict(control=name,day=day,target_expected=hex(expected),mutant_actual=hex(actual),
