@@ -137,7 +137,7 @@ def unhex(s):
 def fixtures():
     # Use exactly the data block bytes specified by the prior table handles.
     for name in ("fixtures", "special", "negative"):
-        for line in (sst/(name+".txt")).read_text().splitlines():
+        for line in (sst/(name+".txt")).read_text(encoding="utf-8").splitlines():
             mode, version, tag, offset, size, file, plain, dictionary = line.split()
             if tag not in ("7", "64"):
                 continue
@@ -172,7 +172,7 @@ def fixtures():
                 dual("table-missing", frame, b"", len(plain), None, label)
                 wrong = dual("table-wrong", frame, b"!"*len(history), len(plain), label=label)
                 assert isinstance(wrong, bytes) and wrong != plain
-    for line in (zstd/"cases.txt").read_text().splitlines():
+    for line in (zstd/"cases.txt").read_text(encoding="utf-8").splitlines():
         fields = line.split()
         if fields[0] == "dictionary":
             _, version, tag, stored, _, dictionary, status, _, _ = fields
@@ -320,7 +320,7 @@ def long_offsets():
 def encoded_history():
     # Version 5, tag 7 synthetic table. The dictionary region (80,128)
     # and the independent inner frame are pinned by dicttable44.
-    row = (sst/"encoded.txt").read_text().split()
+    row = (sst/"encoded.txt").read_text(encoding="utf-8").split()
     assert row[:5] == ["encoded", "5", "7", "0", "52"]
     file, plain, history = map(unhex,row[5:])
     payload = file[80:208]
