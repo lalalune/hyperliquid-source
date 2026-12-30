@@ -15,7 +15,7 @@ def main():
     recorded = json.loads((HERE / 'records.json').read_text())
     if actual != recorded:
         raise SystemExit('records differ from regenerated target evidence')
-    print(f"verified calls={len(actual['calls'])} visitors={len({row['visitor_entry'] for row in actual['calls']})}")
+    print(f"verified calls={len(actual['calls'])} visitors={len({row['visitor_entry'] for row in actual['calls']})}", flush=True)
 
 
 if __name__ == '__main__':
