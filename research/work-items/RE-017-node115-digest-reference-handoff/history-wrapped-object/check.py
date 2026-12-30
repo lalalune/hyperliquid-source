@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parent.parent
 w = runpy.run_path(str(root/'history-wrapped/check.py'))
 obj = runpy.run_path(str(root/'demotion-deque/compare.py'))
 sha,body,decode,Q,N = (w[k] for k in ('sha','body','decode','Q','N'))
-src = (root/'history-iterators/layout.rs').read_text()
+src = (root/'history-iterators/layout.rs').read_text(encoding="utf-8")
 built = obj['build'](src)
 assert built==obj['build'](src)
 print('RE-009 #115',sha(obj['base']['data']))
