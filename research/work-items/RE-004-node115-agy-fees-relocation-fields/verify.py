@@ -37,6 +37,15 @@ R_X86_64_RELATIVE = 8
 PT_TLS = 7
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok: bool, msg: str) -> None:
     if not ok:
         raise SystemExit(f"FAIL: {msg}")
@@ -391,7 +400,7 @@ def main() -> int:
 
     if args.check or args.self_test:
         comm_blob = (HERE / "placed.bin").read_bytes()
-        comm_doc = json.loads((HERE / "records.json").read_text())
+        comm_doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304)
         check(blob == comm_blob, "recomputed placed.bin differs from committed placed.bin")
         check(doc == comm_doc, "recomputed records.json differs from committed records.json")
         s = doc["summary"]
