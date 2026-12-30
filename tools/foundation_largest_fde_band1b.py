@@ -618,7 +618,7 @@ def _strict_equal(actual, expected, path='facts'):
             _strict_equal(actual[key], expected[key], '{}.{}'.format(path, key))
     elif isinstance(expected, list):
         assert len(actual) == len(expected), path + ' length mismatch'
-        for index, (saved, derived) in enumerate(zip(actual, expected)):
+        for index, (saved, derived) in enumerate(zip(actual, expected, strict=True)):
             _strict_equal(saved, derived, '{}[{}]'.format(path, index))
     else:
         assert actual == expected, \
