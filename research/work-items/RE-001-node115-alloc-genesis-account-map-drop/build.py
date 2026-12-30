@@ -74,9 +74,9 @@ def main(register):
     (HERE / "bodies.bin").write_bytes(body)
     doc = {"schema_version": 1, "work_item": "RE-001", "target": base.ELF, "target_sha256": base.SHA,
            "recipe": "compile_objects of " + GEN, "records": [rec], "captured_binary_executed": False}
-    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
     if register:
-        reg = json.loads(Path("research/byte-windows.json").read_text())
+        reg = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))
         ev = str(HERE / "windows.json")
         w = {"id": ID, "label": LABEL, "component": "foundation", "dependency": "rust-alloc", "target": "node115",
              "start": START, "end": END, "target_body_sha256": rec["target_body_sha256"],
@@ -85,12 +85,12 @@ def main(register):
              "source_kind": "rustc 1.95.0 compiler object (layout-equivalent stand-in, rlib, 16 codegen units)",
              "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body",
              "evidence": ev, "relocations": {"path": ev, "pointer": ["records", 0, "relocations"]}}
-        Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": [w]}, separators=(",", ":"), ensure_ascii=False) + chr(10))
+        Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": [w]}, separators=(",", ":"), ensure_ascii=False) + chr(10), encoding="utf-8")
         if SHARD not in reg["shards"]:
             reg["shards"].append(SHARD)
         reg["evidence_sha256"][ev] = hashlib.sha256((HERE / "windows.json").read_bytes()).hexdigest()
         reg["evidence_sha256"][str(HERE / "bodies.bin")] = hashlib.sha256(body).hexdigest()
-        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + chr(10))
+        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + chr(10), encoding="utf-8")
         print("registered", ID)
 
 
