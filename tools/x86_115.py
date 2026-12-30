@@ -459,6 +459,12 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0xD9 and not opsize and not rep and not repne and not rex
+            and window[pos] in (0xF4, 0xF5, 0xF8, 0xFD)):
+        x87_name = {0xF4: "fxtract", 0xF5: "fprem1",
+                    0xF8: "fprem", 0xFD: "fscale"}[window[pos]]
+        pos += 1
+        return finish(x87_name)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1528,30 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("fprem", "fprem1", "fscale", "fxtract"):
+            stack = getattr(self, "st", [])
+            if len(stack) < (1 if op == "fxtract" else 2):
+                raise Halt("%s with short x87 stack at %#x" % (op, row.va))
+            if op == "fxtract":
+                if stack[0] == 0 or not math.isfinite(stack[0]):
+                    stack = [stack[0], math.copysign(math.inf, stack[0])
+                             if stack[0] else -math.inf] + stack[1:]
+                else:
+                    mantissa, exponent = math.frexp(stack[0])
+                    stack = [mantissa * 2.0, float(exponent - 1)] + stack[1:]
+            elif op == "fscale":
+                try:
+                    stack[0] = math.ldexp(stack[0], int(math.trunc(stack[1])))
+                except OverflowError:
+                    stack[0] = math.copysign(math.inf, stack[0])
+            elif not stack[1] or not math.isfinite(stack[0]):
+                stack[0] = float("nan")
+            else:
+                quotient = stack[0] / stack[1]
+                rounded = (round(quotient) if op == "fprem1"
+                           else math.trunc(quotient))
+                stack[0] = stack[0] - rounded * stack[1]
+            self.st = stack
         else:
             self.step_vector(row, op)
         return row.next
