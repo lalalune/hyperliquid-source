@@ -68,7 +68,7 @@ def table_entry(owner, index):
     # are the null owner the binary would dereference.
     if isinstance(owner, bool):
         raise ValueError("owner pointer must not be a bool")
-    if owner is None or (isinstance(owner, int)
+    if owner is None or ((isinstance(owner, int) and not isinstance(owner, bool))
                          and int.__and__(owner, (1 << 64) - 1) == 0):
         raise ValueError("null owner pointer")
     # The owner slots are plain dict fields. A dict subclass whose
