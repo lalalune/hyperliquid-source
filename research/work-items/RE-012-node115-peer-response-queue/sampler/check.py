@@ -94,7 +94,7 @@ for width in sorted({2**k + d for k in range(65) for d in (-1, 0, 1) if 1 <= 2**
             refill = int(consumed > 64)
             inputs.append(f"{lo} {lo+width-1} {start} {pair} {base-1} 0\n")
             expected.append(f"{lo+high} {consumed-64*refill} {refill}")
-source = Path("src/node115-peer-queue/sampler.rs").read_text()
+source = Path("src/node115-peer-queue/sampler.rs").read_text(encoding="utf-8")
 print("sampler.rs", sha256(source.encode()).hexdigest(), "cases", len(inputs))
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     rs = Path(tmp)/"probe.rs"
@@ -102,7 +102,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     for label, code in [("original", source), ("strict", source.replace("product as u64 <= limit", "(product as u64) < limit")),
                         ("reversed", source.replace("low | ((self.word() as u64) << 32)",
                                                     "(low << 32) | self.word() as u64"))]:
-        rs.write_text(code+"\n"+(packet/"probe.rs").read_text())
+        rs.write_text(code+"\n"+(packet/"probe.rs").read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run(["rustc", "--edition=2021", "-O", rs, "-o", binary], check=True)
         actual = subprocess.check_output([binary], text=True, input="".join(inputs)).splitlines()
         assert len(actual) == len(expected)
