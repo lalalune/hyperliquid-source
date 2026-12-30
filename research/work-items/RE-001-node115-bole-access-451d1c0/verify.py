@@ -161,11 +161,11 @@ def fields(rel):
 
 def main():
     node = Node()
-    print('tests l1', tests())
+    print('tests l1', tests(), flush=True)
     one, two = build(), build()
     digest = lambda o: {k: sha(v) for k, v in o.items()}
     need(digest(one) == digest(two), 'two builds differ')
-    print(f'1 build made twice: {len(one)} identical objects')
+    print(f'1 build made twice: {len(one)} identical objects', flush=True)
     obj = Objects(one)
     records, bodies = [], bytearray()
     for role, va, needle in WINDOWS:
@@ -232,9 +232,9 @@ def main():
             f"{got['equal_non_relocation_bytes']}/{got['non_relocation_bytes']}, {len(rel)} operands, "
             f"exception table {'none in both' if not lsda else f'{len(lsda)} bytes equal'}, "
             f"{len(obj.unwind(name))} bytes of unwind instructions equal, {rejected} bit flips rejected"
-        )
+        , flush=True)
         for r in rows:
-            print(f"  +{r['offset']:#05x} -> {r['target_destination']:#x} {r['check']}")
+            print(f"  +{r['offset']:#05x} -> {r['target_destination']:#x} {r['check']}", flush=True)
     inputs = sorted(p for p in (HERE / 'harness').rglob('*') if p.is_file())
     doc = json.dumps(
         dict(
@@ -249,7 +249,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         need((HERE / name).read_bytes() == data, name + ' not reproduced')
-    print('packet reproduced')
+    print('packet reproduced', flush=True)
 
 
 if __name__ == '__main__':
