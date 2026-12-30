@@ -28,7 +28,10 @@ def _exact_qword(value, name):
     # Entry fields are qwords read exactly: bool and non-integer
     # spellings refuse instead of aliasing a qword value.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        # No repr of the refused value: a value whose __repr__
+        # raises replaced this ValueError with its own exception
+        # (or ran caller code) on the refusal path itself.
+        raise ValueError("%s is not an exact integer" % name)
     return value & MASK
 
 
