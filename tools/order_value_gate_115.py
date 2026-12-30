@@ -305,6 +305,7 @@ class Machine:
         self.regions = []
         self.xmm = {}
         self.flags = None
+        self.af = False
         self.stubs = {}
         self.stop_at = set()
         self.pc = 0
@@ -503,11 +504,14 @@ class Machine:
         else:
             over = bool(~(left ^ right) & (left ^ res) & sign)
         self.flags = [carry, res == 0, bool(res & sign), over, bin(res & 0xFF).count('1') % 2 == 0]  # PF: even parity of low byte
+        # AF: add defines the bit-3 carry, sub/cmp the bit-3 borrow.
+        self.af = (left & 0xF) < (right & 0xF) if subtract else (left & 0xF) + (right & 0xF) > 0xF
 
     def compare(self, left, right, bits):
         """Flags of left-right, with cuts at every value that can change them."""
         if left is None or right is None:
             self.flags = None
+            self.af = None
             return
         sign = 1 << (bits - 1)
         if left.a and right.a:
@@ -522,6 +526,7 @@ class Machine:
     def add(self, left, right, bits):
         if left is None or right is None:
             self.flags = None
+            self.af = None
             return None
         left, right = self.plain(left), self.plain(right)
         mask = (1 << bits) - 1
@@ -547,16 +552,19 @@ class Machine:
     def logic(self, kind, left, right, bits):
         if left is None or right is None:
             self.flags = None
+            self.af = None
             return None
         if left.a or right.a:
             fail(f"logic on an input form at {self.pc:#x}")
         value = {"and": left.v & right.v, "or": left.v | right.v, "xor": left.v ^ right.v}[kind]
         self.flags = [False, value == 0, bool(value >> (bits - 1)), False, bin(value & 0xFF).count('1') % 2 == 0]
+        self.af = None  # AND/OR/XOR/TEST leave AF undefined (Intel SDM)
         return const(value)
 
     def test(self, left, right, bits):
         if left is None or right is None:
             self.flags = None
+            self.af = None
             return
         if left.a or right.a:
             if left.a != right.a or left.c != right.c or left.k != right.k:
@@ -564,10 +572,12 @@ class Machine:
             self.cross(left, [1, 1 << (bits - 1)])
         value = left.v & right.v
         self.flags = [False, value == 0, bool(value >> (bits - 1)), False, bin(value & 0xFF).count('1') % 2 == 0]
+        self.af = None  # AND/OR/XOR/TEST leave AF undefined (Intel SDM)
 
     def shift(self, value, kind, count, bits):
         if value is None:
             self.flags = None
+            self.af = None
             return None
         count &= 63 if bits == 64 else 31
         if count == 0:
@@ -583,6 +593,7 @@ class Machine:
             value = self.plain(value)
             if value.a:
                 self.flags = None
+                self.af = None
                 return self.trunc(self.form(value.a << count, value.c << count), bits)
             result = (value.v << count) & ((1 << bits) - 1)
         else:
@@ -653,6 +664,7 @@ class Machine:
         for reg in CALLER_SAVED:
             self.put(reg, 64, returned.get(reg))
         self.flags = None
+        self.af = None
 
     def run(self, start):
         self.pc = start
@@ -784,6 +796,7 @@ class Machine:
             if key >> 3 == 6 and first == second:
                 self.write(first, width, const(0))
                 self.flags = [False, True, False, False, True]  # xor r,r: result 0, PF=1
+                self.af = None  # xor leaves AF undefined (Intel SDM)
                 return
             self.group(first, width, key >> 3, self.read(second, width), here)
             return
@@ -810,6 +823,7 @@ class Machine:
             imm = const(self.immediate(insn, (2 if bits == 16 else 4) if key == 0x69 else 1))
             self.put(((data[insn.modrm] >> 3) & 7) | rexr, bits, self.multiply(self.read(operand, bits), imm, bits))
             self.flags = None
+            self.af = None
             return
         if key == 0xf7 or key == 0xf6:
             self.unary(insn, key, bits, here)
@@ -957,6 +971,7 @@ class Machine:
             reg = ((data[insn.modrm] >> 3) & 7) | rexr
             self.put(reg, bits, self.multiply(self.get(reg, bits), self.read(self.operand(insn), bits), bits))
             self.flags = None
+            self.af = None
             return
         if two in (0x10, 0x28, 0x6f, 0x11, 0x29, 0x7f):
             reg = ((data[insn.modrm] >> 3) & 7) | rexr
