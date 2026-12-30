@@ -105,6 +105,6 @@ def run():
 if __name__ == "__main__":
     for name, text in run().items():
         if sys.argv[1:] == ["--write"]:
-            (HERE / name).write_text(text)
-        require((HERE / name).read_text() == text, "stale " + name)
+            (HERE / name).write_text(text, encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == text, "stale " + name)
         print(name, sha(text.encode()))
