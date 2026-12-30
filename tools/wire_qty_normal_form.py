@@ -184,7 +184,7 @@ def _validated_params(params,certificates=False):
     _require(type(high) is list and len(high)==len(HIGH),
              'parameters must carry the eight high-limb rows')
     rows=[]
-    for row,(_,_,_,divisor,preshift) in zip(high,HIGH):
+    for row,(_,_,_,divisor,preshift) in zip(high,HIGH, strict=True):
         _require(type(row) is dict and set(row)=={
             'multiplier','shift','divisor','preshift'},
             'high-limb row must be the exact parameter record')
