@@ -98,8 +98,8 @@ def verify(im, directory):
     row = dict(start=ENTRY, end=ENTRY+len(raw), method='lock pair observation', dependency=None,
                symbol=name, source_offset=0, source_body_sha256=digest(raw),
                target_body_sha256=digest(linked), relocations=fields, bindings=links, comparison=metrics)
-    print(f'{ENTRY:#x} observe {metrics["raw_equal_bytes"]}/{len(raw)} raw, {len(links)} bindings')
-    print('Eight incoming calls, three hashes, two Once methods and initial table verified.')
+    print(f'{ENTRY:#x} observe {metrics["raw_equal_bytes"]}/{len(raw)} raw, {len(links)} bindings', flush=True)
+    print('Eight incoming calls, three hashes, two Once methods and initial table verified.', flush=True)
     return dict(target_sha256=SHA256, records=[row], context=sites, supporting=checked, callees=callees), raw
 
 
@@ -147,7 +147,7 @@ def controls(im, records, source):
                 raise ValueError('accepted redirect')
             target[pos] ^= 1
             count += 1
-    print(f'Checked {len(SITES)} context changes, one opcode, {count} redirects.')
+    print(f'Checked {len(SITES)} context changes, one opcode, {count} redirects.', flush=True)
 
 
 if __name__ == '__main__':
