@@ -24,9 +24,9 @@ def main():
         shard = json.loads(file.read_bytes())
         shard["windows"].append(w)
         options = dict(indent=2) if pretty[a] else dict(separators=(",", ":"))
-        file.write_text(json.dumps(shard, **options) + "\n")
+        file.write_text(json.dumps(shard, **options) + "\n", encoding="utf-8")
     doc["windows"] = [w for w in doc["windows"] if w not in rows]
-    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n")
+    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
