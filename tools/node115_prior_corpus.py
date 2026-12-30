@@ -81,7 +81,7 @@ def _reference(root):
     if cached is None or cached[0] != fingerprint:
         found = verify_files(root, entries)
         _cache[root] = (fingerprint, found)
-        print(MARKER)
+        print(MARKER, flush=True)
     return root, _cache[root][1]
 
 
