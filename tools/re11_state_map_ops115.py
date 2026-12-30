@@ -1015,7 +1015,7 @@ def generate(out_dir):
     if (out / "README.md").exists():
         names.append("README.md")
     (out / "MANIFEST.sha256").write_text("".join(f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in names))
-    print(f"cases {n_cases} mismatches {n_bad} controls {n_det}/{n_ctl} survivors {len(survivors)}")
+    print(f"cases {n_cases} mismatches {n_bad} controls {n_det}/{n_ctl} survivors {len(survivors)}", flush=True)
     if n_bad or n_det != n_ctl:
         raise SystemExit(1)
 
