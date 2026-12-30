@@ -101,5 +101,5 @@ if __name__=='__main__':
     expected=HERE/'checks.json'
     if expected.exists(): assert json.loads(expected.read_text())==result
     else: expected.write_text(text)
-    print(json.dumps(result['controls'],sort_keys=True))
-    print('PASS: complete parent + actual iterator; baseline still rejected')
+    print(json.dumps(result['controls'],sort_keys=True), flush=True)
+    print('PASS: complete parent + actual iterator; baseline still rejected', flush=True)
