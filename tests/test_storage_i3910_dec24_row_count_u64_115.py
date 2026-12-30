@@ -28,6 +28,7 @@ class StorageRowCountU64Tests(unittest.TestCase):
             files = {str(p.relative_to(packet)) for p in packet.rglob("*")
                      if p.is_file() and "__pycache__" not in p.parts}
             self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
+            self.assertEqual(sorted(name for _, name in rows), sorted(files - {"MANIFEST.sha256"}))
 
     def test_window(self):
         rec = json.loads((PACKET / "records.json").read_text())
