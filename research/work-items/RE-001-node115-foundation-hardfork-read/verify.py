@@ -77,14 +77,14 @@ def main():
         raise SystemExit('checks require assertions')
     image = readers.Image()
     require(bp.digest(image.data) == readers.SHA, 'node #115')
-    print(readers.SHA)
+    print(readers.SHA, flush=True)
     cies, frames = eh_frame_records(image.data)
     report, binary = HERE / 'records.json', HERE / 'body.bin'
     if args.builds:
         a, b = args.builds
         models = extract(a)
         require(a.resolve() != b.resolve() and models == extract(b), 'build drift')
-        print('Two builds agree')
+        print('Two builds agree', flush=True)
         source = models[HASHES]
     else:
         require(not args.write, 'supply two builds')
@@ -102,7 +102,7 @@ def main():
     swap = {0x4e45700: DISPATCH, census.DROP: PAYLOAD_DROP}
     require(dests == [swap.get(d, d) for d in sibling], 'sibling destinations')
     print(len(dests), 'destinations equal 0x5647da0 with', {hex(k): hex(v) for k, v in swap.items()},
-          'and one landing pad fewer')
+          'and one landing pad fewer', flush=True)
     frame, = [f for f in frames if f['start'] == HASHES]
     n = len(bytes.fromhex(source['lsda']))
     census.CASES[HASHES] = (SIZE, CALLER, n, dests)
@@ -114,14 +114,14 @@ def main():
         code = image.read(PAYLOAD_DROP, 48, '.text')
         require(len(drop['body']) == 96 and readers.maps.same(drop, code)
                 and destinations(image, PAYLOAD_DROP, drop) == [0x64df4a0, 0x64df4a0], 'payload drop')
-        print('payload drop 0x5637a00 equals drop_in_place::<Hashes> outside 2 GOT fields')
+        print('payload drop 0x5637a00 equals drop_in_place::<Hashes> outside 2 GOT fields', flush=True)
     if args.nosink:
         other = extract(args.nosink)
         require(other[PAYLOAD_DROP] is None, 'control keeps payload drop')
         body = bytes.fromhex(other[HASHES]['model']['body'])
         require(len(body) != SIZE and not readers.maps.same(other[HASHES]['model'], image.read(HASHES, SIZE)),
                 'control')
-        print('Rejected control without a second payload owner:', len(body), 'vs', SIZE, bp.digest(body))
+        print('Rejected control without a second payload owner:', len(body), 'vs', SIZE, bp.digest(body), flush=True)
     payload = json.dumps(dict(target_sha256=readers.SHA, record=row), indent=2) + '\n'
     body = bytes.fromhex(m['body'])
     window = dict(
@@ -146,7 +146,7 @@ def main():
     require([packet_files.packet_row(w, HERE.name) for w in rows] == [window], 'registered window')
     require(registry['evidence_sha256'][window['evidence']] == bp.digest(payload.encode()) and
             registry['evidence_sha256'][window['source']['path']] == bp.digest(body), 'evidence pins')
-    print('registered', WINDOW, 'in', SHARD)
+    print('registered', WINDOW, 'in', SHARD, flush=True)
 
 
 def register(window, pins):
