@@ -2751,7 +2751,7 @@ def write(path, text):
         text.encode("utf-8")
     except UnicodeEncodeError:
         raise EvidenceError("write requires exact str text")
-    with open(path, "w", newline="\n") as handle:
+    with open(path, "w", newline="\n", encoding="utf-8") as handle:
         handle.write(text)
 
 
