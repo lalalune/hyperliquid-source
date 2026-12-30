@@ -42,7 +42,7 @@ def build(deps, source, test=False):
         cmd.extend(["--extern",f"{name}={lib}"])
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         d = Path(tmp)
-        (d/"fixed.rs").write_text(source)
+        (d/"fixed.rs").write_text(source, encoding="utf-8")
         if test:
             for level in ("0","3"):
                 subprocess.run(cmd+["--test", "-Copt-level="+level], cwd=d, check=True)
@@ -166,7 +166,7 @@ def main():
     require(sha(t.data)==SHA,"target")
     print("node #115",SHA,*FLAGS,flush=True)
     helpers = evidence(t)
-    src = (HERE/"fixed.rs").read_text()
+    src = (HERE/"fixed.rs").read_text(encoding="utf-8")
     build(args.deps,src,True)
     first = build(args.deps,src)
     record = analyze(t,first)
