@@ -11,6 +11,8 @@ iterator at +0x50, ready flag at +0x58. The target is a slice pointer
 (ptr at +0x0, len at +0x8) whose last 8 bytes are the trailer.
 """
 
+import numbers
+
 KNOWN_FN = 0x5F06550
 HASH_SEED = 0xBC9F1D34
 MASK_CONST = 0x9E3779B97F4A7C13
@@ -178,6 +180,13 @@ def seek_gate(table, holder28, target_len, levels, words, count,
             raise ValueError("inner_valid must be a bool")
         return ("inner", inner_valid, counters, timer_add)
 
+    if isinstance(table, numbers.Number) and type(table) is not int:
+        # A float/bool/Fraction spelling hashes and compares
+        # equal to the null qword (0.0 and False both spell
+        # it) yet is not the null pointer, so it slipped
+        # past the null test below and ran the chain/probe
+        # arms for a table nobody supplied.
+        raise ValueError("table must be a pointer value")
     # 0x5f08d01: cmpq $0x0,0x28(%rbx) tests the table pointer at 64-bit width.
     if table is None or (type(table) is int and (table & MASK64) == 0):
         return inner()
