@@ -132,7 +132,7 @@ for label, flags in [("O3", []), ("placement", passes)]:
         check(diff, label)
     controls.append(dict(label=label, length=len(candidate), sha256=sha(candidate),
                          different_offsets=diff, branches=branches(candidate)))
-    print(label, len(candidate), diff)
+    print(label, len(candidate), diff, flush=True)
 check(controls[1]["length"] == 50, "placement control")
 
 sites = []
@@ -166,13 +166,13 @@ for caller, site in [
     check(call.mnemonic == "call" and call.operands[0].imm == s, site)
     prep = [ins.op_str for ins in ops[idx-4:idx] if ins.mnemonic == "mov"
             and ins.op_str.startswith(("rdi,", "rsi,"))]
-    print(hex(caller), hex(site), prep)
+    print(hex(caller), hex(site), prep, flush=True)
     check({op[:3] for op in prep} == {"rdi", "rsi"}, site)
     sites.append(dict(caller=caller, site=site, inputs=prep))
 register(s, "release", "guarded size", [slot], dict(sites=sites, controls=controls))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
