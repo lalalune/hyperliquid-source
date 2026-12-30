@@ -10,6 +10,26 @@ import subprocess
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 def _require_fields(*names):
@@ -101,7 +121,7 @@ def check_body(body):
     if set(decoded) != set(anchors):
         raise ValueError('Gate instruction set changed')
     for pc, expected in anchors.items():
-        if decoded.get(pc) != expected:
+        if _get_strict(decoded, pc) != expected:
             raise ValueError(f'Gate instruction changed at {pc:#x}')
     return instructions
 
@@ -121,7 +141,7 @@ def check_window(body, start, site, register):
     # rdi before the call, and bytes after the call are not
     # part of the caller excerpt the record certifies.
     if not instructions or instructions[-1].address != site \
-            or decoded.get(site) != ('call', '0x5a52790'):
+            or _get_strict(decoded, site) != ('call', '0x5a52790'):
         raise ValueError(f'Caller window does not call the gate at {site:#x}')
     if len(instructions) < 2 or (instructions[-2].mnemonic,
                                   instructions[-2].op_str) != ('mov', f'rdi, {register}'):
@@ -190,7 +210,7 @@ def produce(data=None):
     shim_body, shim_offset = read(CLEANUP_SHIM, 0x14)
     shim = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(shim_body, CLEANUP_SHIM))
     shim_decoded = {i.address: (i.mnemonic, i.op_str) for i in shim}
-    if shim_decoded.get(0x1680caf) != ('lea', 'rdi, [rip - 0x12122f9]'):
+    if _get_strict(shim_decoded, 0x1680caf) != ('lea', 'rdi, [rip - 0x12122f9]'):
         raise ValueError('Cleanup shim string LEA changed')
     lea = shim[2]
     disp = struct.unpack_from('<i', lea.bytes, len(lea.bytes) - 4)[0]
