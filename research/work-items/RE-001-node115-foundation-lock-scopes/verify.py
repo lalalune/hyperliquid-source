@@ -175,7 +175,7 @@ def incoming(im, decoder, records):
         results.append(dict(caller=hex(a), call=hex(pc), scope=hex(dest), flag=flag,
                             setup=read(im,seq[0][0],pc+5-seq[0][0]).hex(),
                             location_ptr=hex(location_ptr),location=location))
-    print(f"{len(results)} direct call sites clear the allow flag and supply a source location.")
+    print(f"{len(results)} direct call sites clear the allow flag and supply a source location.", flush=True)
     return results
 
 
@@ -293,11 +293,11 @@ def verify(im, directory):
     counts = Counter(r['end']-r['start'] for r in records)
     require(counts == {2341:2,2359:6,2361:3,2401:1,2408:29,2418:3,2509:14},'scope matches')
     require(len(negative) == 12 and all(r['offsets'] == [31,32] for r in negative.values()),'owned probe')
-    print(f'{len(records)}/{len(large)} inlined scopes, {len(support)-1} matching support bodies.')
-    print(summarize([r['comparison'] for r in records]))
-    print(f"{len(set(r['payload']['address'] for r in records))} distinct payload destinations.")
-    print('Collector 509/525 bytes, separate 525-byte acquisition rebuild matches.')
-    print('12 owned probes rejected. At 0x29b1360 the test and branch differ at 31 and 32.')
+    print(f'{len(records)}/{len(large)} inlined scopes, {len(support)-1} matching support bodies.', flush=True)
+    print(summarize([r['comparison'] for r in records]), flush=True)
+    print(f"{len(set(r['payload']['address'] for r in records))} distinct payload destinations.", flush=True)
+    print('Collector 509/525 bytes, separate 525-byte acquisition rebuild matches.', flush=True)
+    print('12 owned probes rejected. At 0x29b1360 the test and branch differ at 31 and 32.', flush=True)
     controls(im,records,code,decoder)
     return dict(target_sha256=SHA256, records=records, supporting=support,
                 forwarding=forwarding(im,index,records), incoming=incoming(im,decoder,records),
@@ -330,7 +330,7 @@ def controls(im,records,code,decoder):
         else:
             raise ValueError('accepted payload redirect')
     print(f'Rejected {len(records)} opcode changes and detected {redirects} redirects, '
-          f'including {len(records)} broken payload pairs.')
+          f'including {len(records)} broken payload pairs.', flush=True)
 
 
 if __name__ == '__main__':
