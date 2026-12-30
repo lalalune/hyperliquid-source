@@ -146,11 +146,11 @@ for s,expected,callers in rows:
     check([480+dec[i].disp for i in (160,192,202,240,265,279)]==[184,48,88,472,336,376],"nested release order")
     check(dec[113].op_str==hex(s+320) and dec[324].disp==8 and dec[337].disp==16,"empty nested vector")
     check(dec[39].op_str==hex(s+357) and dec[362].disp==16 and dec[374].operands[1].imm==5,"outer release")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
