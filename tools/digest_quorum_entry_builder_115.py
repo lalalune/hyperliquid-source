@@ -113,7 +113,8 @@ def bind(data, fdes):
         raise ValueError('bind requires an exact fdes list')
     for fde in fdes:
         if type(fde) is not dict or type(fde.get('start')) is not int \
-                or type(fde.get('end')) is not int:
+                or type(fde.get('end')) is not int \
+                or fde['start'] < 0 or fde['end'] <= fde['start']:
             raise ValueError('fde record is not an exact start/end record')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
