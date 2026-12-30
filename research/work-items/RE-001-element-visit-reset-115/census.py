@@ -58,12 +58,12 @@ def main():
     relative = [line for line in relocations.splitlines()
                 if ("%x" % TARGET) in line and "RELATIVE" in line]
     print("routine %#x: direct calls: %s"
-          % (TARGET, [hex(c) for c in sorted(found["call"])]))
+          % (TARGET, [hex(c) for c in sorted(found["call"])]), flush=True)
     print("routine %#x: tail jumps: %s"
-          % (TARGET, [hex(c) for c in sorted(found["jmp"])]))
+          % (TARGET, [hex(c) for c in sorted(found["jmp"])]), flush=True)
     print("routine %#x: stored qwords: %s"
-          % (TARGET, [hex(q) for q in qwords]))
-    print("routine %#x: RELATIVE addends: %d" % (TARGET, len(relative)))
+          % (TARGET, [hex(q) for q in qwords]), flush=True)
+    print("routine %#x: RELATIVE addends: %d" % (TARGET, len(relative)), flush=True)
     return 0
 
 
