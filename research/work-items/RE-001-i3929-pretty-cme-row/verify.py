@@ -226,11 +226,11 @@ wrong = bytearray(body)
 wrong[196] = 2
 diff=compare(wrong,data(s),fields)["non_relocation_difference_offsets"]
 check(diff==[196],diff)
-print(hex(s),hex(parent),"c m e",hex(expected[6]))
+print(hex(s),hex(parent),"c m e",hex(expected[6]), flush=True)
 register(s,name,"c m e",expected,dict(parent=parent,call=1005,control=diff))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
