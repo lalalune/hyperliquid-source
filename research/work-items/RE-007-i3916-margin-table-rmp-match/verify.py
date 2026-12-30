@@ -417,6 +417,7 @@ def verify_target_copy(node: Node115, spec: dict, body: bytes, rels: list, symbo
         "length": SIZE,
         "instruction_count": len(insns),
         "target_body_sha256": sha256_bytes(tbytes),
+        "source_offset": 0,
         "source_body_sha256": sha256_bytes(body),
         "caller": {"function": hex(caller_va), "call_site": hex(site_va)},
         "relocations": reloc_fields,
