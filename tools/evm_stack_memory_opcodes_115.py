@@ -130,6 +130,42 @@ base.decode = decode
 
 
 class Machine(base.Machine):
+    # AF: add/adc define the bit-3 carry, sub/cmp/sbb the bit-3
+    # borrow (including carry-in); AND/OR/XOR/TEST leave AF
+    # undefined (Intel SDM: OF/CF cleared, SF/ZF/PF from the
+    # result), so poison it instead of keeping a stale/uninitialised
+    # value.  The base evaluator tracks no AF, so Machine carries it.
+    def reset(self):
+        super().reset()
+        self.af = False
+
+    def flags_logic(self, res, size):
+        res = super().flags_logic(res, size)
+        self.af = None
+        return res
+
+    def flags_add(self, a, b, size):
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
+        return super().flags_add(a, b, size)
+
+    def flags_sub(self, a, b, size):
+        self.af = (a & 0xF) < (b & 0xF)
+        return super().flags_sub(a, b, size)
+
+    def flags_adc(self, a, b, size):
+        if self.cf is None:
+            self.af = None
+            fail('adc with undefined carry flag')
+        self.af = (a & 0xF) + (b & 0xF) + (1 if self.cf else 0) > 0xF
+        return super().flags_adc(a, b, size)
+
+    def flags_sbb(self, a, b, size):
+        if self.cf is None:
+            self.af = None
+            fail('sbb with undefined carry flag')
+        self.af = (a & 0xF) < (b & 0xF) + (1 if self.cf else 0)
+        return super().flags_sbb(a, b, size)
+
     def step(self, va):
         f = self.fetch(va)
         op, size = f["op"], f["size"]
