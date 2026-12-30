@@ -12,13 +12,13 @@ from byte_progress import require
 from default_name_115 import matcher_wrapper_decision
 
 image = load_image()
-print("Linux x86-64 #115", SHA256)
+print("Linux x86-64 #115", SHA256, flush=True)
 decoder = Cs(CS_ARCH_X86, CS_MODE_64)
 ins = {}
 for va in [0x60bf5f0, 0x5e4bcf0, 0x6086b70, 0x60a7420, 0x607e710, 0x5d66e30]:
     a, b = image.exact_fde(va)
     code = bytes(image.blob[image.offset(a):image.offset(b-1)+1])
-    print(f"{a:#x}..{b:#x}", hashlib.sha256(code).hexdigest())
+    print(f"{a:#x}..{b:#x}", hashlib.sha256(code).hexdigest(), flush=True)
     decoded = list(decoder.disasm(code, a))
     require(sum(i.size for i in decoded) == len(code), "decode gap")
     ins.update((i.address, i) for i in decoded)
@@ -35,7 +35,7 @@ for offset in [0, 0x60a7420 - 0x6086b70]:
     ]:
         i = ins[addr + offset]
         require(f"{i.mnemonic} {i.op_str}" == expected, f"twin at {i.address:#x}")
-        print(f"{i.address:#x} {i.bytes.hex()} {expected}")
+        print(f"{i.address:#x} {i.bytes.hex()} {expected}", flush=True)
 
 def check(decoded, show=False):
     for va, expected in [
@@ -61,7 +61,7 @@ def check(decoded, show=False):
         i = decoded[va]
         require(f"{i.mnemonic} {i.op_str}" == expected, f"{va:#x} {i.mnemonic} {i.op_str}")
         if show:
-            print(f"{va:#x} {i.bytes.hex()} {expected}")
+            print(f"{va:#x} {i.bytes.hex()} {expected}", flush=True)
 
 check(ins, True)
 for va in (0x60bf639, 0x60bf6a9, 0x60bf724, 0x60bf6ca, 0x5e4bd10):
@@ -71,11 +71,11 @@ for va in (0x60bf639, 0x60bf6a9, 0x60bf724, 0x60bf6ca, 0x5e4bd10):
     try:
         check(ins | {va: changed})
     except ValueError as err:
-        print("rejected", err)
+        print("rejected", err, flush=True)
     else:
         raise ValueError(f"branch inversion survived at {va:#x}")
 
 for k in (0, 1, 2, 3, 4):
     name = (b"custom", 6)
-    print(k, "custom vs custom", matcher_wrapper_decision(0, k, name, name))
-print("PASS 6 FDEs, 2 direct callers, 5/5 branch inversions rejected")
+    print(k, "custom vs custom", matcher_wrapper_decision(0, k, name, name), flush=True)
+print("PASS 6 FDEs, 2 direct callers, 5/5 branch inversions rejected", flush=True)
