@@ -33,6 +33,11 @@ MUTATIONS = [
 
 
 def build(rustc, output):
+    # The five named mutants are the compiled controls: an
+    # emptied or renamed MUTATIONS list compiled no mutant
+    # yet still reported a passing build with zero controls.
+    if type(MUTATIONS) is not list or [row[0] for row in MUTATIONS if type(row) is tuple and len(row) == 3] != ['first-gate-order', 'outer-tag', 'fixed-period', 'second-target', 'secondary-period'] or any(type(before) is not str or type(after) is not str or before == after for _n, before, after in MUTATIONS):
+        raise ValueError('mutation census changed')
     # Check the pinned compiler before creating output or replaying the
     # freeze: a wrong/missing rustc otherwise leaves a partial output
     # directory that then blocks every retry as 'output must be new'.
