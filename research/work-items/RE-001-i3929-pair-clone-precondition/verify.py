@@ -150,11 +150,11 @@ for s,expected,callers in rows:
     pos=r["offset"]+expected[4]-r["address"]
     check(dec[184].operands[-1].imm==41 and elf[pos:pos+41]==b"assertion failed: iter.size_hint().0 >= N","bound assertion")
     check(dec[231].op_str==hex(s+247) and dec[233].op_str=="rdi, r15" and dec[236].op_str=="rsi, rbx","release first clone")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
