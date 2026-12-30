@@ -16,10 +16,10 @@ def build(out):
     shutil.copytree(BASE / "model", model, ignore=shutil.ignore_patterns("target"))
     for name, prefix in [("Cargo.toml", "../../../../"), ("node/Cargo.toml", "../../../../../")]:
         path = model / name
-        path.write_text(path.read_text().replace(prefix, str(ROOT) + "/"))
+        path.write_text(path.read_text(encoding="utf-8").replace(prefix, str(ROOT) + "/"), encoding="utf-8")
     src = model / "node/src"
     main = src / "main.rs"
-    main.write_text(main.read_text().replace("use node::node;", "mod node;"))
+    main.write_text(main.read_text(encoding="utf-8").replace("use node::node;", "mod node;"), encoding="utf-8")
     shutil.copyfile(PACKET / "node.rs", src / "node.rs")
     env = dict(os.environ, CARGO_TARGET_DIR=str(out / "target"), RUSTC_BOOTSTRAP="1",
                RUSTFLAGS="-Zshare-generics=no -Csave-temps")
