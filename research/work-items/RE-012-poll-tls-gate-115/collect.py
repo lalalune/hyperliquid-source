@@ -258,14 +258,14 @@ def main():
     p.add_argument('--check',action='store_true');a=p.parse_args();packet=Path(__file__).resolve().parent
     actual=collect(a.root,packet);result=packet/'records.json'
     if a.check:
-        expected=json.loads(result.read_text())
+        expected=json.loads(result.read_text(encoding="utf-8"))
         # Decoder patch versions are recorded as provenance, not proof of
         # instruction equality. Each execution still checks every boundary.
         expected['tools']['capstone']=actual['tools']['capstone']
         if actual!=expected: raise ValueError('Evidence record drift')
         print('Verified four complete FDEs, native partitions, routes and LSDA call-site table')
     else:
-        result.write_text(json.dumps(actual,indent=2,sort_keys=True)+'\n')
+        result.write_text(json.dumps(actual,indent=2,sort_keys=True)+'\n', encoding="utf-8")
 
 if __name__=='__main__':
     main()
