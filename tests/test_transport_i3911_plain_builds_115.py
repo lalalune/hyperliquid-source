@@ -19,6 +19,8 @@ class TransportPlainBuilds(unittest.TestCase):
             self.assertEqual(sha((PACKET / name).read_bytes()), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3911-transport-plain-builds/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['Cargo.lock', 'Cargo.toml', 'README.md', 'build.sh', 'cap/Cargo.toml', 'cap/src/lib.rs', 'cap/src/links_up.rs', 'cap/src/messages.rs', 'cases.json', 'compiled/plain.json', 'get/Cargo.toml', 'get/src/lib.rs', 'get/src/lz4.rs', 'get/src/traffic.rs', 'offline.log', 'placed.bin', 'records.json', 'register.py', 'rows.json', 'src/main.rs', 'verify.py'])
 
     def test_the_build_is_plain(self):
         self.assertNotIn('registry+', (PACKET / 'Cargo.lock').read_text())
