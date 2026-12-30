@@ -32,7 +32,7 @@ failures = []
 
 
 def check(cond, text):
-    print(('ok   ' if cond else 'FAIL ') + text)
+    print(('ok   ' if cond else 'FAIL ') + text, flush=True)
     if not cond:
         failures.append(text)
 
@@ -87,11 +87,11 @@ def main():
                     sorted(f[0] for f in fields)
         rows.append(row)
 
-    print('pair                                         bytes  check.py   equiv     differing  registered now')
+    print('pair                                         bytes  check.py   equiv     differing  registered now', flush=True)
     for r in rows:
         reg_id = r['registered_now']['id'] if r['registered_now'] else '-'
         print(f"{r['id']:<44} {r['bytes']:>5}  {'different' if r['check_py_different'] else 'copy':<9}  "
-              f"{'copy' if r['equiv_copy'] else 'different':<9} {len(r['differing_fields']):>4}       {reg_id}")
+              f"{'copy' if r['equiv_copy'] else 'different':<9} {len(r['differing_fields']):>4}       {reg_id}", flush=True)
 
     known = 'node115-re004-qtyagg-assets-5afb3b0'
     others = [r for r in rows if r['id'] != known]
@@ -146,7 +146,7 @@ def main():
               f'methods {m:#x} and {rm:#x} load the same pieces object 0x43df38 ("u64", " for WeiPriv")')
         nxt, rnxt = word(vt + 56), word(ref_vt + 56)
         print(f'     words 4-7 belong to the next vtable: method {nxt:#x} loads {method_string(nxt)}, '
-              f'reference side {rnxt:#x} loads {method_string(rnxt)}')
+              f'reference side {rnxt:#x} loads {method_string(rnxt)}', flush=True)
         check(method_string(rnxt) == [b'\x03i64\xc0\x0c for SziPriv\x00'],
               'the "i64 for Szi" that RE-004 attributes to the reference sits in the neighbouring vtable')
 
@@ -177,7 +177,7 @@ def main():
                'confirmed_bytes': sum(r['bytes'] for r in conf), 'false_negative': [hex(r['twin']) for r in false],
                'false_negative_bytes': sum(r['bytes'] for r in false), 'depth': equiv.DEPTH,
                'target_sha256': equiv.SHA}
-    print(json.dumps(summary))
+    print(json.dumps(summary), flush=True)
     if '--json' in sys.argv:
         out = Path(sys.argv[sys.argv.index('--json') + 1])
         for r in rows:
@@ -185,7 +185,7 @@ def main():
             r['reference_start'] = hex(r['reference_start'])
             r['differing_fields'] = [[o, hex(x), hex(y), why] for o, x, y, why in r['differing_fields']]
         out.write_text(json.dumps({'summary': summary, 'pairs': rows}, indent=1) + '\n')
-    print('FAILURES', len(failures))
+    print('FAILURES', len(failures), flush=True)
     return 1 if failures else 0
 
 
