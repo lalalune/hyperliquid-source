@@ -232,8 +232,17 @@ def render(result):
             return
         raise ValueError('render requires exact evidence values')
 
-    check(result)
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    # The cycle guard above refuses cyclic evidence with
+    # ValueError, but a merely deep acyclic result recursed
+    # through check()/json.dumps until RecursionError escaped
+    # raw instead of the same refusal.
+    try:
+        check(result)
+        return (json.dumps(result, indent=2, sort_keys=True)
+                + '\n').encode()
+    except RecursionError:
+        raise ValueError(
+            'render requires exact evidence values') from None
 
 
 def generate(binary=TARGET, output=PACKET):
