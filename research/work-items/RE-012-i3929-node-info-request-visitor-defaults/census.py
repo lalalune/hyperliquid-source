@@ -143,12 +143,12 @@ def repeats_wave1_input(row, owner, original, relocations):
 
 def load_occupied_intervals(prior=None):
     intervals = []
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     repeats = owned_repeat_extents(ROOT, bw, WINDOW_PREFIX)
     shard_windows = []
     for shard in bw.get("shards", []):
-        shard_windows.extend(json.loads((ROOT / shard).read_text())["windows"])
+        shard_windows.extend(json.loads((ROOT / shard).read_text(encoding="utf-8"))["windows"])
     windows = list(bw["windows"]) + shard_windows
     owners = {w["id"]: w for w in windows if w["id"].startswith(WINDOW_PREFIX)}
     for w in windows:
@@ -160,7 +160,7 @@ def load_occupied_intervals(prior=None):
         if p.parent.name == HERE.name or p.name == "licenses.json":
             continue
         try:
-            d = json.loads(p.read_text())
+            d = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
         rows = None
@@ -405,7 +405,7 @@ def generate(deps_dir: Path, delta_path):
           doc["variants"], "variants, by_method", doc["by_method"], "stats", dict(stats))
     if delta_path:
         delta = build_delta(records, sha(bb), sha(cb))
-        Path(delta_path).write_text(json.dumps(delta, indent=2) + "\n")
+        Path(delta_path).write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
         print("Wrote delta:", delta_path, len(delta["windows"]))
 
 
@@ -434,7 +434,7 @@ def build_delta(records, bodies_sha: str, census_sha: str):
 def verify():
     data = (ROOT / TARGET).read_bytes()
     assert sha(data) == TARGET_SHA256
-    doc = json.loads((HERE / "census.json").read_text())
+    doc = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     bodies = (HERE / "bodies.bin").read_bytes()
     assert sha(bodies) == doc["bodies_sha256"]
     text, _loc, _f, fde_by_start = load_node115_elf(data)
