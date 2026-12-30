@@ -1489,7 +1489,7 @@ def sa_run_case(m, c, start=None):
     st = m.add_region(sa_ST_AT, sa_ST_SIZE, c["st"])
     out = m.add_region(OUT_AT, 0x18, b"\x5a" * 0x18)
     strs = m.add_region(STR_AT, STR_SIZE, c["strs"])
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6], m.regs[2] = OUT_AT, sa_ST_AT, sa_CTX_AT
     try:
@@ -1985,7 +1985,7 @@ def fh_run_case(m, c):
     buf = m.add_region(BUF_AT, BUF_SIZE, c["prefix"] + bytes(BUF_SIZE - len(c["prefix"])))
     out = m.add_region(OUT_AT, 0x18, b"\x5a" * 0x18)
     strs = m.add_region(STR_AT, STR_SIZE, c["strs"])
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6] = OUT_AT, SER_AT
     m.regs[2], m.regs[1], m.regs[8] = c["args"]
@@ -2496,7 +2496,7 @@ def nt_run_case(m, c):
     val = m.add_region(nt_VAL_AT, 0x40, c["val_bytes"])
     name = m.add_region(nt_NAME_AT, 0x40, c["name"] + bytes(0x40 - len(c["name"])))
     strs = m.add_region(STR_AT, STR_SIZE, c["strs"])
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6], m.regs[2], m.regs[1], m.regs[8] = OUT_AT, SER_AT, nt_NAME_AT, len(c["name"]), nt_VAL_AT
     try:
