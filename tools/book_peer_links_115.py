@@ -769,6 +769,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -820,6 +821,7 @@ class Machine:
 
     def set_logic(self, result, width):
         self.cf = self.of = False
+        self.af = None  # AF is undefined after AND/OR/XOR/TEST (Intel SDM)
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
@@ -828,11 +830,13 @@ class Machine:
         mask = MASK[width]
         if subtract:
             result = (left - right - carry) & mask
+            self.af = (left & 0xF) < (right & 0xF) + carry  # borrow into bit 4
             self.cf = left < right + carry
             self.of = bool((left ^ right) & (left ^ result) & SIGN[width])
         else:
             total = left + right + carry
             result = total & mask
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF  # carry out of bit 3
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
@@ -1046,6 +1050,8 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
+                # AF is undefined after SHL/SHR/SAR (Intel SDM).
+                self.af = None
                 bits = 8 * width
                 self.set_logic(result, width)
                 if op == "shl":
@@ -1105,6 +1111,8 @@ class Machine:
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             if count:
+                # AF is undefined after SHLD/SHRD (Intel SDM).
+                self.af = None
                 high, low = self.get(row.a, width), self.get(row.b, width)
                 if op == "shld":
                     pair = high << bits | low

@@ -470,6 +470,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.f = dict(c=0, z=0, s=0, o=0, p=0)
+        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
         self.mem = Memory()
         self.mem.map(STACK_TOP - STACK_SIZE, STACK_SIZE)
         self.regs[4] = STACK_TOP - 64
@@ -514,17 +515,20 @@ class Machine:
         carry = self.f["c"]
         if op in ("add", "adc"):
             c = carry if op == "adc" else 0
+            self.af = (a & 0xF) + (b & 0xF) + c > 0xF  # carry out of bit 3
             r = (a + b + c) & m
             self.f["c"] = int(a + b + c > m)
             self.f["o"] = int(bool(~(a ^ b) & (a ^ r) & s))
         elif op in ("sub", "cmp", "sbb"):
             c = carry if op == "sbb" else 0
+            self.af = (a & 0xF) < (b & 0xF) + c  # borrow into bit 4
             r = (a - b - c) & m
             self.f["c"] = int(a < b + c)
             self.f["o"] = int(bool((a ^ b) & (a ^ r) & s))
         else:
             r = {"and": a & b, "or": a | b, "xor": a ^ b, "test": a & b}[op] & m
             self.f["c"] = self.f["o"] = 0
+            self.af = None  # AF is undefined after AND/OR/XOR/TEST (Intel SDM)
         self.f["z"], self.f["s"] = int(r == 0), int(bool(r & s))
         self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
         return r
@@ -648,6 +652,8 @@ class Machine:
             if not n:  # flags stay; a 32-bit register's upper half clears
                 self.put(i.a, v, w, i)
             if n:
+                # AF is undefined after SHL/SHR/SAR/ROL/ROR/RCL/RCR (Intel SDM).
+                self.af = None
                 if name in ("rol", "ror"):
                     m = n % bits
                     r = ((v << m) | (v >> (bits - m))) & mask if name == "rol" and m else ((v >> m) | (v << (bits - m))) & mask if m else v
