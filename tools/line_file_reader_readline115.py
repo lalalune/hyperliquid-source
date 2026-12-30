@@ -186,6 +186,15 @@ CODE_INVALID_ARGUMENT = 4
 CODE_IO_ERROR = 5
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def _field(obj, name):
     # A deleted modelled field crashed raw with AttributeError
     # (for reader fields, after out/trace had already moved)
@@ -594,8 +603,8 @@ def verify_cases():
             rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
     mismatches = 0
     for row in rows:
-        inputs = json.loads(row["inputs_json"])
-        expected = json.loads(row["expected_json"])
+        inputs = json.loads(row["inputs_json"], object_pairs_hook=_strict_object_pairs_216_2234)
+        expected = json.loads(row["expected_json"], object_pairs_hook=_strict_object_pairs_216_2234)
         got = run_case(inputs)
         if got != expected:
             mismatches += 1
