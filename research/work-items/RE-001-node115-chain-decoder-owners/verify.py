@@ -239,7 +239,7 @@ def main() -> None:
         "moves": sum(case["verdict"] == "moved" for case in observed["cases"]),
         "kept": sum(case["verdict"] == "kept" for case in observed["cases"]),
         "static_only": True,
-    }, sort_keys=True))
+    }, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
