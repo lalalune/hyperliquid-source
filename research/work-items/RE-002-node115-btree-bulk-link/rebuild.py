@@ -271,7 +271,7 @@ def proposals(tmp, node, callers, helpers, addresses, fixed):
 def generate(directory, root, deps, overlay, cc):
     node = S["NODE"].read_bytes()
     require(digest(node) == S["TARGET"], "wrong node #115")
-    selected = set((directory / "input-ids.txt").read_text().splitlines())
+    selected = set((directory / "input-ids.txt").read_text(encoding="utf-8").splitlines())
     by_file, archived, sources = inputs(root, deps, overlay, selected)
     wrapper = A["rallocx_wrapper"](deps, cc)
     read, fixed, allocators = A["index_node"](node, wrapper)
