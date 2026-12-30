@@ -48,7 +48,7 @@ FAILURES = []
 
 
 def check(name, ok, detail=""):
-    print(("PASS " if ok else "FAIL ") + name + (" " + detail if detail else ""))
+    print(("PASS " if ok else "FAIL ") + name + (" " + detail if detail else ""), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -290,7 +290,7 @@ def main():
             if off is None or data[off:off + len(raw)] != raw:
                 n_bad += 1
                 if n_bad <= 5:
-                    print("  byte mismatch %s:%#x" % (path.name, addr))
+                    print("  byte mismatch %s:%#x" % (path.name, addr), flush=True)
     check("excerpt bytes vs binary", n_bad == 0,
           "%d lines, %d bad" % (n_lines, n_bad))
 
@@ -379,7 +379,7 @@ def main():
             (0x43E67F, b"Priority\x00")):
         if read_vaddr(addr, len(want_bytes)) != want_bytes:
             lit_ok = False
-            print("  literal mismatch at %#x" % addr)
+            print("  literal mismatch at %#x" % addr, flush=True)
     check("literals", lit_ok)
 
     # 10. column order re-derived from main.txt
@@ -388,7 +388,7 @@ def main():
           "%s order=%s" % (detail, order))
 
     print("ALL CHECKS PASSED" if not FAILURES
-          else "FAILURES: %s" % ", ".join(FAILURES))
+          else "FAILURES: %s" % ", ".join(FAILURES), flush=True)
     sys.exit(1 if FAILURES else 0)
 
 
