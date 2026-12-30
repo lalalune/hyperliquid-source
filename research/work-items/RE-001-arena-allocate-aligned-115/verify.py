@@ -74,6 +74,7 @@ def main():
         fail("records digest mismatch")
     # MANIFEST
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(os.path.join(HERE, "MANIFEST.sha256"), encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'census.py', 'export_excerpts.py', 'frames.txt', 'main-605d7b0.objdump.txt', 'records.json', 'relocations.txt', 'slow-605d6c0.objdump.txt', 'stub-605d786.objdump.txt', 'verify.py']
     for line in open(os.path.join(HERE, "MANIFEST.sha256")):
         parts = line.split()
         if len(parts) == 2:
