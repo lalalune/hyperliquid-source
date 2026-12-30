@@ -19,6 +19,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -178,7 +198,7 @@ class Harness:
 
     def on_panic(self, machine):
         where = machine.regs[RDI]
-        raise Rule({LOC_LADDER: "ladder", LOC_INDEX: "index"}.get(where, "other %#x" % where))
+        raise Rule(_get_strict({LOC_LADDER: "ladder", LOC_INDEX: "index"}, where, "other %#x" % where))
 
     def on_panic3(self, machine):
         where = machine.regs[RCX]
@@ -677,7 +697,7 @@ def corrupted_inputs(harness):
 
 
 def run_mutants(image, tables, seen, cases):
-    if type(tables) is not dict or any(type(tables.get(target)) not in (list, tuple) for target in TARGETS) or type(seen) not in (set, frozenset) or type(cases) not in (list, tuple) or not cases or any(type(case) is not dict for case in cases):
+    if type(tables) is not dict or any(type(_get_strict(tables, target)) not in (list, tuple) for target in TARGETS) or type(seen) not in (set, frozenset) or type(cases) not in (list, tuple) or not cases or any(type(case) is not dict for case in cases):
         raise ValueError('run_mutants requires exact target tables, seen set and non-empty case dicts')
     results = []
     survivors = []
@@ -710,7 +730,7 @@ EQUIVALENT = {
 
 
 def constant_rows(image, tables):
-    if type(tables) is not dict or any(type(tables.get(target)) not in (list, tuple) for target in TARGETS):
+    if type(tables) is not dict or any(type(_get_strict(tables, target)) not in (list, tuple) for target in TARGETS):
         raise ValueError('constant_rows requires exact target tables')
     rows = []
     for target in TARGETS:
