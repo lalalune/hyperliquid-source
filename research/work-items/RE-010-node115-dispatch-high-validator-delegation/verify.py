@@ -26,6 +26,15 @@ BIN = FLAGS + ["-Clto=thin", "--extern", "ext=libext.rlib", "-Clink-arg=-Wl,--em
                "-Clink-arg=-Wl,--no-relax", "main.rs", "-o", "trial"]
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def target():
     check(sha(NODE.read_bytes()) == SHA, "node 115 hash")
     frames = subprocess.check_output(["readelf", "-wf", NODE], text=True)
@@ -133,7 +142,7 @@ def measure():
 if __name__ == "__main__":
     print(HERE.name, SHA)
     record = measure()
-    check(json.loads((HERE / "records.json").read_text()) == record, "record drift")
+    check(json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_219_0004) == record, "record drift")
     check((HERE / "rebuilt.hex").read_text().strip() == record["linked"]["body"], "body drift")
     print("two identical links", record["linked"]["elf_sha256"])
     print(hex(START), hex(END), "raw equal", record["raw_equal"], "of 285, non-relocation 277 of 277")
