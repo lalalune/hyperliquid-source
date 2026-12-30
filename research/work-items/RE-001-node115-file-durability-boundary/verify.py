@@ -127,4 +127,4 @@ def verify(data, expected):
 
 if __name__ == '__main__':
     actual = verify((ROOT / TARGET).read_bytes(), json.loads((HERE / 'boundary.json').read_text()))
-    print(json.dumps(actual, indent=2, sort_keys=True))
+    print(json.dumps(actual, indent=2, sort_keys=True), flush=True)
