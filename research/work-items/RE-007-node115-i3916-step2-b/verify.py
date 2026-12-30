@@ -32,6 +32,15 @@ FLAGS = ["--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes",
 check = bp.require
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def stable(value):
     if isinstance(value, dict):
         return {k: stable(v) for k, v in value.items() if k not in ("symbol", "object_sha256")}
@@ -543,7 +552,7 @@ def main():
     if sys.argv[1:] != ["--emit"]:
         # Hashed symbol names and object digests depend on the checkout path (Cargo
         # path-dependency metadata); every other field, including source bytes, must reproduce.
-        check(stable(json.loads((P/"records.json").read_bytes())) == stable(json.loads(payload)),
+        check(stable(json.loads((P/"records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_216_2234)) == stable(json.loads(payload)),
               "records.json drift")
     print("PASS 0x24e5e57 -> 0x44d9060 return ABI, prior fold retained, zero new windows")
 
