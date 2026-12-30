@@ -61,18 +61,18 @@ def inspect(image, lo, hi, site):
     a, b = v.fde(site)
     call = next(i for i in dis.disasm(v.read(a, b-a), a) if i.address == site)
     assert call.mnemonic == "call" and call.bytes[0] == 0xe8 and call.operands[0].imm == lo
-    print(f"caller {a:#x}..{b:#x} {site:#x} {call.bytes.hex()} call {lo:#x}")
+    print(f"caller {a:#x}..{b:#x} {site:#x} {call.bytes.hex()} call {lo:#x}", flush=True)
     body = v.read(lo, hi-lo)
     ins = list(dis.disasm(body, lo))
     starts = {i.address for i in ins}
     assert sum(i.size for i in ins) == len(body)
-    print(f"FDE {lo:#x}..{hi:#x}", len(body), len(ins), hashlib.sha256(body).hexdigest())
+    print(f"FDE {lo:#x}..{hi:#x}", len(body), len(ins), hashlib.sha256(body).hexdigest(), flush=True)
     for i in ins:
         assert not i.group(cs.CS_GRP_CALL)
         if i.group(cs.CS_GRP_JUMP):
             assert i.operands[0].type == cs.CS_OP_IMM and i.operands[0].imm in starts
         if i.mnemonic in ("cmp", "mov") and "ptr [" in i.op_str or i.mnemonic in ("cmova", "je"):
-            print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str)
+            print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
     return starts
 
 
@@ -107,13 +107,13 @@ def check(image, tmp):
             seen.update(visited)
             if (cap, head, len(keys), q) in [(33, 65, 2, n.MASK), (5, 0, 5, 0),
                                             (65, 32, 65, n.MASK)]:
-                print("cap head len query =>", cap, head, len(keys), q, "=>", row)
+                print("cap head len query =>", cap, head, len(keys), q, "=>", row, flush=True)
         assert seen == starts, (starts-seen, seen-starts)
         output = subprocess.check_output([exe], input="\n".join(inputs)+"\n", text=True)
         for k, (actual, want) in enumerate(zip(output.splitlines(), expected, strict=True)):
             assert actual == want, (inputs[k], actual, want)
         print("matched", len(inputs), "visited", len(seen), "output sha256",
-              hashlib.sha256(output.encode()).hexdigest())
+              hashlib.sha256(output.encode()).hexdigest(), flush=True)
         # Change only the actual shift/scale in the contiguous span loop.
         original = image.data
         image.data = mmap.mmap(image.view.file.fileno(), 0, access=mmap.ACCESS_COPY)
@@ -132,15 +132,15 @@ def check(image, tmp):
         clean, _ = reference(image, *args)
         assert clean == output.splitlines()[0]
         assert clean.split()[:2] == changed.split()[:2] and clean != changed
-        print("COW", hex(addr), old, "->", new, "trace mismatch", clean, "vs", changed)
+        print("COW", hex(addr), old, "->", new, "trace mismatch", clean, "vs", changed, flush=True)
 
 
 if __name__ == "__main__":
     im = n.Image()
     try:
         assert hashlib.sha256(im.data).hexdigest() == SHA
-        print("RE-001 #115", SHA, "Capstone", cs.__version__, sys.version.split()[0])
-        print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+        print("RE-001 #115", SHA, "Capstone", cs.__version__, sys.version.split()[0], flush=True)
+        print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
         with tempfile.TemporaryDirectory(dir=ROOT/"work") as folder:
             check(im, Path(folder))
     finally:
