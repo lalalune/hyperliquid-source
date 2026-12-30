@@ -1,0 +1,26 @@
+import pathlib, sys, unittest
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import re11_transient_storage115 as target  # noqa: E402
+
+class FakeImage:
+    relative = {}
+    def __init__(self, code):
+        self._code = code
+    def code(self, va, n):
+        return (self._code + b"\x90" * n)[:n]
+    def section_of(self, at):
+        return (None, None)
+    def read(self, at, size):
+        return bytes(size)
+
+class ThemeTests(unittest.TestCase):
+    def test_vpcmpgtb_xmm(self):
+        m = target.Machine(FakeImage(b"\xc4\xe1\x69\x64\xc1"))
+        m.xmm[2] = 0x2c040df2100f7092aff019c6400f905
+        m.xmm[1] = 0xff01ff01ffff0100fe02fd000501ff
+        m.step(0x1000)
+        self.assertEqual(m.xmm[0], 0xff00ff00ffff00ffffff0000ff0000ff)
+
+if __name__ == "__main__":
+    unittest.main()
