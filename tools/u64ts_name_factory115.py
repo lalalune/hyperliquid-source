@@ -583,7 +583,7 @@ def verify_vtable_slots(binary_path):
     """Check the recorded vtable slots via readelf -r: each slot
     holds a RELATIVE relocation whose addend is the function."""
     out = subprocess.run(["readelf", "-r", str(binary_path)],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, encoding="utf-8").stdout
     slots = {}
     for line in out.splitlines():
         parts = line.split()
