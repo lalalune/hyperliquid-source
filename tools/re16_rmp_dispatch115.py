@@ -26,6 +26,30 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import re16_state_materialize115 as base  # noqa: E402  (the merged emulator and ELF image reader)
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 START, END = 0x3266520, 0x3267997
 TABLE = 0x70087C           # 256 x int32, relative to TABLE
 UD2_VA = 0x326787C
@@ -501,7 +525,7 @@ def generate(out):
     if base.fde_rows(img, [START]) != {START: (START, END)}:
         fail("the unwind record does not give the expected function extent")
     rows = decoded_function(img)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     files = {}
 
     def w(name):
