@@ -58,7 +58,7 @@ for off in r['placed']+[x['offset'] for x in r['relocations']]+[0x2299814-start]
     assert bad!=dst
 print('raw linked',sum(x==y for x,y in zip(src,dst)),'placed',len(dst),'mutants',len(r['placed'])+5)
 keys = {}
-for line in (parent/'sub-deployer-keys/offline.log').read_text().splitlines():
+for line in (parent/'sub-deployer-keys/offline.log').read_text(encoding="utf-8").splitlines():
     if line.startswith('tag '):
         _, tag, value = line.split()
         keys[int(tag)] = bytes.fromhex(value)
