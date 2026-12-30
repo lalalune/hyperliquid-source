@@ -149,7 +149,7 @@ def analyze(data, obj, name, sources):
               and data[off:off+m].endswith(suffix) and labels[i] == labels[i+3], "hashbrown Location")
         locations.append(dict(address=addr, line=line, column=col, suffix=suffix.decode(),
                               compiled_path_length=n, target_path_length=m))
-    ref = json.loads((PAIRED/"census.json").read_text())
+    ref = json.loads((PAIRED/"census.json").read_text(encoding="utf-8"))
     check(ref["target_sha256"] == DIGEST, "paired provenance")
     records = []
     for va, sides, tree, ring, first, buckets, second, slab, last in [
@@ -293,4 +293,4 @@ if __name__ == "__main__":
         shard["windows"].extend(rows)
         del reg["windows"][-len(REGISTER):]
         for file, payload in ((root,reg),(path,shard)):
-            file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+            file.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
