@@ -42,6 +42,15 @@ from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
 
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -272,7 +281,7 @@ def do_generate():
 
 
 def do_verify(rebuild: bool = False):
-    rec = json.loads((HERE / "records.json").read_text())
+    rec = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_212_2034)
     blob = (HERE / "bodies.bin").read_bytes()
     assert sha(blob) == rec["bodies_sha256"], "bodies.bin sha256 mismatch"
     lock_txt = (HERE / "harness/Cargo.lock").read_text()
