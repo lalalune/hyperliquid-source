@@ -216,7 +216,7 @@ def main():
     for row in result["records"]:
         m = row["comparison"]
         print(f"{row['start']:#x}: " + (f"{m['raw_equal_bytes']}/{m['bytes']} raw, qualified={m['relocation_qualified']}"
-              if m else f"rebuilt {row['source_size']} bytes, target {row['end']-row['start']} bytes"))
+              if m else f"rebuilt {row['source_size']} bytes, target {row['end']-row['start']} bytes"), flush=True)
     for name, content in {"records.json":json.dumps(result,indent=2)+"\n","rebuilt.hex":body.hex()+"\n"}.items():
         if args.save:
             (HERE/name).write_text(content)
@@ -232,7 +232,7 @@ def main():
                 verify(image, funcs)
             except ValueError as err:
                 require(message in str(err), "wrong control failure")
-                print(f"Rejected mutation at {va:#x}: {err}")
+                print(f"Rejected mutation at {va:#x}: {err}", flush=True)
             else:
                 raise ValueError(f"accepted mutation at {va:#x}")
             finally:
