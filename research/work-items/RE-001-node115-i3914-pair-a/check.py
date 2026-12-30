@@ -235,7 +235,7 @@ def main():
         probe = object_record(args.objects.glob("vault_pair_115-*.vault_pair_115.*.rcgu.o"))
     else:
         require(not args.write, "regeneration requires objects")
-        probe = json.loads(path.read_text())["object"]
+        probe = json.loads(path.read_text(encoding="utf-8"))["object"]
     raw = bytes.fromhex(probe["source_hex"])
     require(digest(raw) == probe["source_sha256"] and len(raw) == probe["length"], "object digest")
     rels = probe["relocations"]
@@ -280,11 +280,11 @@ def main():
     for out, content in [(path, json.dumps(doc, indent=2) + "\n"),
                          (P / "target.asm", "\n".join(asm) + "\n")]:
         if args.write:
-            out.write_text(content)
+            out.write_text(content, encoding="utf-8")
         elif args.objects and out == path:
-            require(symbol_classes(out.read_text()) == symbol_classes(content), "records.json drift")
+            require(symbol_classes(out.read_text(encoding="utf-8")) == symbol_classes(content), "records.json drift")
         else:
-            require(out.read_text() == content, out.name + " drift")
+            require(out.read_text(encoding="utf-8") == content, out.name + " drift")
     print("Unique writer in .text, two caller xrefs, LSDA + alignment byte match, dynamic slots verified")
     for addr, rec in [(writer, result), (CALLER, parent)]:
         m = rec["comparison"]
