@@ -177,12 +177,12 @@ def verify(im,directory):
     rows.insert(0,dict(start=OPEN,end=end,method='prepare stream',dependency=None,symbol=name,
                        source_offset=0,source_body_sha256=digest(raw),target_body_sha256=digest(linked),
                        comparison=metrics,relocations=masks,bindings=links))
-    print('104 calls in 92 FDEs. Six cleanup regions, 48 identical LSDA bytes.')
-    print('Rejected seven code changes and 16 redirects.')
-    print('Constructor',summarize([metrics]))
-    print('Error drop',summarize([rows[1]['comparison']]))
-    print('Rechecked',summarize([x['comparison'] for x in helpers.values()]))
-    print('Local directory, initializer and buffer lengths 209/210, 44/349 and 494/133.')
+    print('104 calls in 92 FDEs. Six cleanup regions, 48 identical LSDA bytes.', flush=True)
+    print('Rejected seven code changes and 16 redirects.', flush=True)
+    print('Constructor',summarize([metrics]), flush=True)
+    print('Error drop',summarize([rows[1]['comparison']]), flush=True)
+    print('Rechecked',summarize([x['comparison'] for x in helpers.values()]), flush=True)
+    print('Local directory, initializer and buffer lengths 209/210, 44/349 and 494/133.', flush=True)
     return dict(target_sha256=SHA256,records=rows,rechecked=helpers,negative=negative,
                 callers=incoming,exception_table=lsda),code
 
