@@ -72,7 +72,7 @@ def build(tmp,version):
     ir = out/"names.ll"
     subprocess.run(base+[str(PACKET/"direct.rs"),"--emit=llvm-ir","-Cno-prepopulate-passes","-o",str(ir)],check=True)
     names = sorted(re.findall(r'^define internal .*?@"(_ZN5ruint3add[^"]*15overflowing_add17h[0-9a-f]+E)"',
-                              ir.read_text(),re.MULTILINE))
+                              ir.read_text(encoding="utf-8"),re.MULTILINE))
     require(len(names)==2,"both compiler-generated method names")
     variants = {}
     for probe,file in (("normal","direct"),("outlined","direct"),("adapter","local"),("address","add")):
