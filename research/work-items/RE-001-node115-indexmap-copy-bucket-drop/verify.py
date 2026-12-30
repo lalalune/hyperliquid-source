@@ -198,7 +198,7 @@ def main():
             old = json.loads((HERE / 'records.json').read_text())['records']
             strip = lambda rs: [{k: v for k, v in r.items() if k not in ('symbol', 'operands')} for r in rs]
             assert blob == (HERE / 'bodies.bin').read_bytes() and strip(old) == strip(rows), 'rebuild differs'
-            print('rebuild reproduces bodies.bin and the relocation lists')
+            print('rebuild reproduces bodies.bin and the relocation lists', flush=True)
         for neg in specs.get('negatives', []):
             probe, flags = neg[0], neg[1]
             expect = set(neg[2]) if len(neg) > 2 else None
@@ -212,11 +212,11 @@ def main():
                         for n, b, r in found if s['symbol'] in n]
                 if expect is not None and s['id'] not in expect:
                     assert same, f'{flags}: no body for {s["id"]}'
-                    print(f'control {flags}: {s["start"]:#x} does not depend on this control (qualified: {any(q for _l, q in same)})')
+                    print(f'control {flags}: {s["start"]:#x} does not depend on this control (qualified: {any(q for _l, q in same)})', flush=True)
                     continue
                 assert same and not any(q for _l, q in same), f'{flags} still qualifies'
                 print(f'control {flags}: {s["start"]:#x} lengths {sorted({l for l, _q in same})}'
-                      f' against {len(target)}, not qualified')
+                      f' against {len(target)}, not qualified', flush=True)
     doc = json.loads((HERE / 'records.json').read_text())
     blob = (HERE / 'bodies.bin').read_bytes()
     total = raw = fields = 0
@@ -242,11 +242,11 @@ def main():
             bad[i] ^= 1
             assert not bp.compare(bytes(bad), target, r['relocations'])['relocation_qualified']
         print(f'{r["start"]:#x}..{r["end"]:#x} {n} B: {c["raw_equal_bytes"]} raw equal,'
-              f' {c["relocation_bytes"]} relocation, {n - len(masked)} single-byte changes rejected')
+              f' {c["relocation_bytes"]} relocation, {n - len(masked)} single-byte changes rejected', flush=True)
         total += n
         raw += c['raw_equal_bytes']
         fields += c['relocation_bytes']
-    print(f'PASS {len(doc["records"])} windows, {total} B, {raw} raw equal, {fields} relocation')
+    print(f'PASS {len(doc["records"])} windows, {total} B, {raw} raw equal, {fields} relocation', flush=True)
 
 
 if __name__ == '__main__':
