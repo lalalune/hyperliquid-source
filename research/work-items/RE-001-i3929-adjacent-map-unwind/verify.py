@@ -171,12 +171,12 @@ for s,first,step,item,marker,field,width,callers in rows:
     for k,(b,r) in funcs.items():
         if k!=name and len(b)==len(data(s)):
             check(not compare(b,data(s),r)["relocation_qualified"],"other layout")
-    print(hex(s),hex(first),hex(step),hex(item),marker,len(callers))
+    print(hex(s),hex(first),hex(step),hex(item),marker,len(callers), flush=True)
     register(s,name,f"{marker} at {field} and {field+32}",[free,first,free,step,item,0x63f0a50,panic],
              dict(callers=callers,first_offset=field,second_stride=width))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
