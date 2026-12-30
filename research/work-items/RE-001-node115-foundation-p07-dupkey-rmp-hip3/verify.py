@@ -122,9 +122,9 @@ def main():
     a = ap.parse_args()
     if a.write:
         census, blob = census_from(a.rebuild)
-        (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n")
+        (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n", encoding="utf-8")
         (HERE / "bodies.bin").write_bytes(blob)
-        SHARD.write_text(json.dumps(shard(census), separators=(",", ":")) + "\n")
+        SHARD.write_text(json.dumps(shard(census), separators=(",", ":")) + "\n", encoding="utf-8")
     if a.register:
         index_path = ROOT / "research/byte-windows.json"
         index = json.loads(index_path.read_bytes())
