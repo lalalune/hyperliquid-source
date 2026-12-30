@@ -195,6 +195,14 @@ def drain(obj, collection, subtract_target, predicate_arg, predicate,
         # decremented behind it.
         count, target, dest, amount = _transfer_arm_reads(
             subtract_target, collection, payload, aggregate)
+        # The destination buffer is a different list from the
+        # source second list: when they are the same object the
+        # popped payload is appended straight back onto the list
+        # being drained (size already decremented), so it is
+        # popped and transferred again on every predicate pass
+        # instead of leaving the object. Refuse before the pop.
+        if dest is list2:
+            raise ValueError("transfer destination is the drained list")
         # The aggregate may have respelled a store key while it
         # ran; refuse before the pop so nothing is half-drained.
         _check_store_key(obj, "size")
