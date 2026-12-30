@@ -55,7 +55,7 @@ def main():
         with tarfile.open(fileobj=io.BytesIO(host.pinned(args.archive, host.SHA)), mode="r:gz") as archive:
             archive.extractall(work, filter="data")
         src = work/"revm-context-41.0.0"
-        features = tomllib.loads((src/"Cargo.toml").read_text())["features"]
+        features = tomllib.loads((src/"Cargo.toml").read_text(encoding="utf-8"))["features"]
         (work/"table.rs").write_bytes(probe)
         (work/"provider.rs").write_bytes(provider)
         (work/"driver.rs").write_bytes(driver)
@@ -95,7 +95,7 @@ def main():
             inputs[key] = dict(variant=CASES[key], table_sha256=digest(work/"libtable.rlib"),
                                objects={p.name:digest(p) for p in objs}, linked_sha256=digest(work/"run"))
             print(key, len(objs), "objects", digest(work/"libtable.rlib"))
-    (out/"inputs.json").write_text(json.dumps(inputs, sort_keys=True, indent=2)+"\n")
+    (out/"inputs.json").write_text(json.dumps(inputs, sort_keys=True, indent=2)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
