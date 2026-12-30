@@ -40,7 +40,32 @@ SCALE_MAX = 28
 class Machine(cpu.Machine):
     """Shared evaluator plus ror by an immediate and andps/orps."""
 
+    def __init__(self, image):
+        super().__init__(image)
+        self.af = None  # tri-state: AF starts undefined; only add/sub-family defines it
+
+    def alu(self, kind, left, right, bits):
+        # AF is defined by add/adc/sub/sbb/cmp (carry/borrow out of bit 3,
+        # including carry-in); the shared evaluator models only CF/ZF/SF/OF/PF.
+        if left is None or right is None:
+            self.af = None
+        elif kind in (1, 4, 6):  # or/and/xor: AF undefined (Intel SDM)
+            self.af = None
+        elif kind in (0, 2, 3, 5, 7):
+            if kind in (2, 3) and self.flags[0] is None:
+                self.af = None
+            else:
+                carry = int(self.flags[0]) if kind in (2, 3) else 0
+                if kind in (0, 2):
+                    self.af = ((left & 0xF) + (right & 0xF) + carry) > 0xF
+                else:
+                    self.af = (left & 0xF) < (right & 0xF) + carry
+        return super().alu(kind, left, right, bits)
     def shift(self, kind, value, count, bits):
+        # AF is undefined after SHL/SHR/SAR/ROL/ROR/RCL/RCR (Intel SDM);
+        # a masked count of 0 leaves every flag unchanged.
+        if value is None or count is None or count & (63 if bits == 64 else 31):
+            self.af = None
         if kind != 1:
             return super().shift(kind, value, count, bits)
         if bits != 64 or value is None or count is None or not 1 <= count <= 63:
@@ -52,6 +77,10 @@ class Machine(cpu.Machine):
 
 
     def two_byte(self, insn, key, bits, rexr, here):
+        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0xa4, 0xa5, 0xac, 0xad):
+            count = self.image.data[insn.off + insn.size - 1] if key[1] in (0xa4, 0xac) else self.get(cpu.RCX, 8)
+            if count is None or count & (63 if bits == 64 else 31):
+                self.af = None  # AF is undefined after SHLD/SHRD (Intel SDM)
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         if len(key) == 2 and key[1] in (0x54, 0x56):
             # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
@@ -282,6 +311,7 @@ class Caller(Machine):
             self.put(reg, 64, None)
         self.xmm = [None] * 16
         self.flags = [None, None, None, None, None]
+        self.af = None
 
 
 def run_caller(image, case):
