@@ -24,14 +24,14 @@ def build(control=False):
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         here = Path(tmp)
-        source = (HERE / "probe.rs").read_text()
+        source = (HERE / "probe.rs").read_text(encoding="utf-8")
         if control:
             if source.count("stamp > self.modified") != 1:
                 raise ValueError("timestamp control has lost its anchor")
             source = source.replace("stamp > self.modified", "stamp >= self.modified")
         app = here / "probe/harness/app"
         shutil.copytree(HARNESS, app.parent)
-        (app / "src/main.rs").write_text(source)
+        (app / "src/main.rs").write_text(source, encoding="utf-8")
         env = dict(os.environ, CARGO_HOME=str(here / "home"),
                    CARGO_TARGET_DIR=str(here / "target"), CARGO_INCREMENTAL="0",
                    CARGO_ENCODED_RUSTFLAGS="\x1f".join(FLAGS))
