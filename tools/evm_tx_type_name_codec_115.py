@@ -1409,11 +1409,11 @@ def main(argv=None):
     try:
         result = build(data)
     except Reject as exc:
-        print('rejected: %s' % exc, file=sys.stderr)
+        print('rejected: %s' % exc, file=sys.stderr, flush=True)
         return 1
     if not result['summary']['reconstruction_matches_all'] or not result['summary']['all_negative_controls_caught']:
-        print('reconstruction or negative controls failed', file=sys.stderr)
-        print(json.dumps(result['summary'], indent=1, sort_keys=True), file=sys.stderr)
+        print('reconstruction or negative controls failed', file=sys.stderr, flush=True)
+        print(json.dumps(result['summary'], indent=1, sort_keys=True), file=sys.stderr, flush=True)
         return 1
     out = Path(args.out)
     if not out.is_absolute():
@@ -1424,7 +1424,7 @@ def main(argv=None):
     s = result['summary']
     print('envelope %d/%d, visitor %d/%d, negatives caught: %s' % (
         s['envelope_matches'], s['envelope_cases'], s['visitor_matches'], s['visitor_cases'],
-        s['all_negative_controls_caught']))
+        s['all_negative_controls_caught']), flush=True)
     return 0
 
 
