@@ -43,6 +43,52 @@ JS_AT, JS_SIZE = 0x7d10_0000_0000, 0x200
 LOG_AT, JN_AT, CK_AT, VT_AT = 0x7d10_0100_0000, 0x7d10_0200_0000, 0x7d10_0300_0000, 0x7d10_0400_0000
 KEY_AT, VAL_AT, TAB_AT, SEED_AT = 0x7d10_0500_0000, 0x7d10_0600_0000, 0x7d10_0700_0000, 0x7d10_0800_0000
 FAKE = 0x7c10_0000_0000  # synthetic stub targets, one per boundary
+
+class JournalTrace(TraceMachine):
+    """TraceMachine carrying AF: undefined after AND/OR/XOR/TEST (Intel
+    SDM), so logic/test poison it to None instead of keeping a
+    stale/uninitialised value; add/sub/cmp/adc/sbb define it from the
+    bit-3 carry/borrow (including carry-in), and adc/sbb on an
+    undefined carry poison AF and fail."""
+
+    def reset(self):
+        super().reset()
+        self.af = False
+
+    def flags_logic(self, res, size):
+        res = super().flags_logic(res, size)
+        self.af = None
+        return res
+
+    def flags_add(self, a, b, size):
+        res = super().flags_add(a, b, size)
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
+        return res
+
+    def flags_sub(self, a, b, size):
+        res = super().flags_sub(a, b, size)
+        self.af = (a & 0xF) < (b & 0xF)
+        return res
+
+    def flags_adc(self, a, b, size):
+        if self.cf is None:
+            self.af = None
+            fail("adc with undefined carry flag")
+        cin = 1 if self.cf else 0
+        res = super().flags_adc(a, b, size)
+        self.af = (a & 0xF) + (b & 0xF) + cin > 0xF
+        return res
+
+    def flags_sbb(self, a, b, size):
+        if self.cf is None:
+            self.af = None
+            fail("sbb with undefined carry flag")
+        cin = 1 if self.cf else 0
+        res = super().flags_sbb(a, b, size)
+        self.af = (a & 0xF) < (b & 0xF) + cin
+        return res
+
+
 STUB_APPLY, STUB_DEALLOC, STUB_DROP, STUB_GROW, STUB_SLOW, STUB_PANIC = (FAKE + 16 * i for i in range(1, 7))
 J_LOGS, J_NLOGS, J_JCAP, J_JPTR, J_JLEN, J_WATER, J_DEPTH, J_SPEC = 0x08, 0x10, 0x18, 0x20, 0x28, 0x40, 0x118, 0x126
 J_MAP, J_MASK, J_ITEMS, J_SECRET = 0xc8, 0xd0, 0xe0, 0xe8
@@ -284,7 +330,7 @@ REV_CASES = 3600
 
 
 def eval_revert(image, base, cases, override=None, mut=frozenset(), machine=None, stop=False):
-    m = machine or TraceMachine(image, override)
+    m = machine or JournalTrace(image, override)
     slots = revert_slots(image, base)
     bad = 0
     out = []
@@ -547,7 +593,7 @@ def run_write(m, c, base, slots, mem, coff):
 def eval_write(image, base, cases, override=None, mut=frozenset(), machine=None, stop=False):
     ov = {base + LOCK_AT: 0x90}
     ov.update(override or {})
-    m = machine or TraceMachine(image, ov)
+    m = machine or JournalTrace(image, ov)
     slots = write_slots(image, base)
     bad = 0
     out = []
@@ -797,7 +843,7 @@ def generate(out):
     wr_lines = ["case\tmode\tbuckets\titems\tjournal\tjournal_cap\toutcome\tevents\tfinal\tmatch"]
     seen = {}
     for copy in REVERT:
-        m = TraceMachine(image)
+        m = JournalTrace(image)
         n = 0
         for first in range(0, REV_CASES, 200):
             chunk = cases_for("rev", copy, min(200, REV_CASES - first), first)
@@ -817,7 +863,7 @@ def generate(out):
                         f"{c['spec']:#x}", oc, ",".join(f"{k}={v}" for k, v in sorted(kinds.items())) or "-",
                         f"logs={wjs['nlogs']},jlen={wjs['jlen']},depth={wtag(wjs['depth'])}", "yes" if ok else "NO"])))
         seen[copy] = m.seen
-    wmach = TraceMachine(image, {WRITE[0] + LOCK_AT: 0x90})
+    wmach = JournalTrace(image, {WRITE[0] + LOCK_AT: 0x90})
     for first in range(0, WRITE_CASES, 200):
         chunk = cases_for("wr", WRITE[0], min(200, WRITE_CASES - first), first)
         res, b, _ = eval_write(image, WRITE[0], chunk, machine=wmach)
