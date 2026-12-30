@@ -16,6 +16,25 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from fde_extents import eh_frame_records
 from elf_index import sections
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -328,13 +347,13 @@ def export(args):
             argv += ['-M', 'intel', '--insn-width=16'] if name == 'gnu' else ['--x86-asm-syntax=intel']
             argv.append(str(args.target))
             p = subprocess.run(argv, capture_output=True)
-            p.stdout = p.stdout.replace(str(args.target).encode(), b'<authenticated-node115>')
-            p.stderr = p.stderr.replace(str(args.target).encode(), b'<authenticated-node115>')
+            p.stdout = _replace_strict(p.stdout, str(args.target).encode(), b'<authenticated-node115>')
+            p.stderr = _replace_strict(p.stderr, str(args.target).encode(), b'<authenticated-node115>')
             need(p.returncode == 0, name + ' disassembler failed')
             prefix = f'{start:x}.{name}'
             (args.out / (prefix + '.stdout')).write_bytes(p.stdout)
             (args.out / (prefix + '.stderr')).write_bytes(p.stderr)
-            commands.append({'argv': [s.replace(str(args.target), '<authenticated-node115>') for s in argv], 'exit': p.returncode,
+            commands.append({'argv': [_replace_strict(s, str(args.target), '<authenticated-node115>') for s in argv], 'exit': p.returncode,
                              'stdout_sha256': sha(p.stdout), 'stderr_sha256': sha(p.stderr)})
     (args.out / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
     print(json.dumps({'bodies': len(result['bodies']), 'bytes': sum(x['bytes'] for x in result['bodies']),
