@@ -113,10 +113,10 @@ def check_body(a, b, z, rels):
 
 def measure(t, a, packet, offset, out):
     slug, filename, _, size, caller, sites, label = PACKETS[a]
-    prior = json.loads((packet/filename).read_text())
+    prior = json.loads((packet/filename).read_text(encoding="utf-8"))
     objs, o, idx, name = build(a, packet, out)
     b = o.section(idx)
-    previous = prior['unplaced_hex'] if a == CLIENT else (packet/'compiled.hex').read_text()
+    previous = prior['unplaced_hex'] if a == CLIENT else (packet/'compiled.hex').read_text(encoding="utf-8")
     check(b == bytes.fromhex(previous), 'compiler body drift')
     f = t.fdes[a]
     check(t.table[a] == f['fde'] and len(b) == f['range'] == size, 'extent')
