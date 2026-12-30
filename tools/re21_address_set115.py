@@ -751,14 +751,14 @@ def main():
     args = parser.parse_args()
     target_data = TARGET.read_bytes()
     if args.legacy is not None:
-        print(json.dumps({"optional_cross_release": compare_legacy(args.legacy.read_bytes(), target_data)}, sort_keys=True))
+        print(json.dumps({"optional_cross_release": compare_legacy(args.legacy.read_bytes(), target_data)}, sort_keys=True), flush=True)
     summary = generate(target_data, args.out)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, struct.error) as error:
-        print(f"re21_address_set115: {error}", file=sys.stderr)
+        print(f"re21_address_set115: {error}", file=sys.stderr, flush=True)
         raise SystemExit(1)
