@@ -1097,10 +1097,10 @@ def main():
                           'worker_get_or_insert_sites':
                           records['worker_census']['get_or_insert_slot_sites'],
                           'builder_insert_sites':
-                          records['builder_census']['insert_call_sites']}))
+                          records['builder_census']['insert_call_sites']}), flush=True)
     else:
         generate(args.binary, Path(args.output))
-        print(f'wrote {args.output}')
+        print(f'wrote {args.output}', flush=True)
 
 
 if __name__ == '__main__':
