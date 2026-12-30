@@ -228,7 +228,7 @@ def run_revert(m, c, base, slots):
 
     m.words[slots[0]], m.words[slots[1]] = STUB_APPLY, STUB_DEALLOC
     m.stubs = {STUB_APPLY: apply, STUB_DEALLOC: dealloc, STUB_DROP: drop}
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6] = JS_AT, CK_AT
     return ev, jsb
@@ -538,7 +538,7 @@ def run_write(m, c, base, slots, mem, coff):
     m.words[slots["slow"]] = STUB_SLOW
     m.words[slots["panic"]] = STUB_PANIC
     m.stubs = {STUB_GROW: grow, STUB_SLOW: slow, STUB_PANIC: "panic"}
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6], m.regs[2], m.regs[1] = JS_AT, KEY_AT, c["newref"], VAL_AT
     return ev
