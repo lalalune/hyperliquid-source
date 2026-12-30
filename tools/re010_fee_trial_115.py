@@ -1021,7 +1021,7 @@ def build(image):
     output_sites = (0x36a56e4, 0x36a56f2, 0x36a5700, 0x36a5705)
     lane_rows = [['lane', 'field_index', 'field_name', 'length_read_va', 'length_disp',
                   'length_raw_hex', 'output_store_va', 'output_disp', 'output_raw_hex']]
-    for lane, ((site, prefix, disp_i), store) in enumerate(zip(length_sites, output_sites)):
+    for lane, ((site, prefix, disp_i), store) in enumerate(zip(length_sites, output_sites, strict=True)):
         raw = image.read(site, 5 if site == 0x36a56b3 else 4, True)
         require(raw.startswith(prefix), 'unexpected length read')
         displacement = raw[disp_i]
@@ -1054,7 +1054,7 @@ def build(image):
     flow = [['path', 'load_va', 'load_file_offset', 'load_hex', 'stack_offset',
              'load_width', 'store_va', 'record_offset', 'store_width']]
     for source_pair, store_pair in zip(SOURCE_SITES, STORE_SITES[1:]):
-        for which, (load_site, store_site) in enumerate(zip(source_pair, store_pair)):
+        for which, (load_site, store_site) in enumerate(zip(source_pair, store_pair, strict=True)):
             source = image.read(load_site, 8, True)
             stack_off, load_width, n = decoded_stack_load(source)
             store_off, store_width, _, _ = decoded_store(image.read(store_site, 7, True))
