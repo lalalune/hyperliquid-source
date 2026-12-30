@@ -86,6 +86,27 @@ import subprocess
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
@@ -1041,7 +1062,7 @@ def caller_census(data):
         i = body.find(b'\xe9', i + 1)
     lea_refs = {name: [] for name in CENSUS_SUBJECTS.values()}
     for rex in (b'\x48', b'\x4c', b'\x49', b'\x4d'):
-        j = body.find(rex)
+        j = _search_strict(body, 'find', rex)
         while j != -1:
             if j + 7 <= size and body[j + 1] == 0x8D \
                     and (body[j + 2] & 0xC7) == 0x05:
@@ -1050,7 +1071,7 @@ def caller_census(data):
                 if target in CENSUS_SUBJECTS:
                     lea_refs[CENSUS_SUBJECTS[target]].append(
                         hex(base + j))
-            j = body.find(rex, j + 1)
+            j = _search_strict(body, 'find', rex, j + 1)
     lea_refs = {k: sorted(set(v)) for k, v in lea_refs.items()}
     for name, sites in calls.items():
         check(sites == EXPECTED_CALLERS[name],
