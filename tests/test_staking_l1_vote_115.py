@@ -31,6 +31,8 @@ class StakingL1Vote(unittest.TestCase):
             names.add(name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(names, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-staking-l1-vote/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/action.rs', 'harness/src/jem.rs', 'harness/src/l1_entry.rs', 'harness/src/l1_map.rs', 'harness/src/main.rs', 'harness/src/signatures.rs', 'harness/src/staking.rs', 'harness/src/tracker.rs', 'offline.log', 'verify.py'])
 
     def test_windows_name_the_records(self):
         windows = {w['start']: w for w in map(unfilled, json.loads(SHARD.read_text())['windows']) if str(PACKET.relative_to(ROOT)) in w['evidence']}
