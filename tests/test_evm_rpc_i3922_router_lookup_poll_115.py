@@ -18,6 +18,8 @@ class RouterLookupPoll115(unittest.TestCase):
         cls.doc = json.loads((PACKET / "records.json").read_text())
 
     def test_manifest_and_windows(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-router-lookup-poll-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'build.sh', 'compare.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'offline.log', 'records.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, path = line.split()
             self.assertEqual(hashlib.sha256((PACKET / path).read_bytes()).hexdigest(), digest, path)
