@@ -137,7 +137,7 @@ def main():
     if '--register' in sys.argv:
         registry.upsert_windows(rows, shard=SHARD, evidence={str(p): digest(d) for p, d in files.items()})
     if '--record' not in sys.argv:
-        found = json.loads((ROOT / SHARD).read_text())['windows']
+        found = json.loads((ROOT / SHARD).read_text(encoding="utf-8"))['windows']
         require(all(row in found for row in rows), 'registered windows')
 
 
