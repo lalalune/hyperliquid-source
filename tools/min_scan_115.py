@@ -131,8 +131,16 @@ def match_linear(node, query):
     + 0x08 field equals the node's key record."""
     _need(query, LinearQuery, "linear query")
     entry = _attr(query, "head", "linear query")
+    seen = set()
     while not _is_null_qword(entry):
         _need(entry, ChainEntry, "chain entry")
+        # A cyclic chain never reaches a null next or the
+        # node's key, so the scan spun forever on a malformed
+        # query instead of refusing it like the sibling chain
+        # walks (distinct-key, key-value) already do.
+        if id(entry) in seen:
+            raise ValueError("cyclic query chain")
+        seen.add(id(entry))
         if _attr(entry, "key", "chain entry") is node:
             return True
         entry = _attr(entry, "nxt", "chain entry")
@@ -173,7 +181,14 @@ def match_hash(node, query):
     _need(cur, ChainEntry, "chain entry")
     if _attr(cur, "key", "chain entry") is node:
         return not _is_null_qword(_attr(slot, "head", "bucket"))
+    seen = set()
     while True:
+        # Same cycle guard as the linear walk: a bucket chain
+        # that loops back on itself (every later key hashing
+        # to this bucket) never terminates the search.
+        if id(cur) in seen:
+            raise ValueError("cyclic query chain")
+        seen.add(id(cur))
         nxt = _attr(cur, "nxt", "chain entry")
         if _is_null_qword(nxt):
             return False
