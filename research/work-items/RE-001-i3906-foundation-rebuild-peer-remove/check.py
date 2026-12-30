@@ -12,7 +12,7 @@ STARTS={'parent':0x4ddda90,'tree':0x51d6f00,'search':0x57f47c0,'collect':0x5ba66
 TREE_DEST={176:0x4d35630,246:0x64df4a0,273:0x64a36d0,279:0x64df830,286:0x913418,293:0x649a528,304:0x64df730}
 
 def check(directory):
-    for path,digest in json.loads((HERE/'provenance.json').read_text())['inputs'].items():
+    for path,digest in json.loads((HERE/'provenance.json').read_text(encoding="utf-8"))['inputs'].items():
         assert sha((ROOT/path).read_bytes())==digest,path
     im=C['load_image'](); rows=C['extract'](directory); objects={}
     for path in sorted(directory.glob('rmprobe.rmprobe.*rcgu.o')):
@@ -129,8 +129,8 @@ def check(directory):
 if __name__=='__main__':
     result=check(Path(sys.argv[1]));data=json.dumps(result,indent=2,sort_keys=True)+'\n'
     if len(sys.argv)>2:
-        dest=Path(sys.argv[2]);assert dest.resolve().is_relative_to(ROOT/'work');dest.write_text(data)
-    else:assert result==json.loads((HERE/'observations.json').read_text())
+        dest=Path(sys.argv[2]);assert dest.resolve().is_relative_to(ROOT/'work');dest.write_text(data, encoding="utf-8")
+    else:assert result==json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
     print('PASS: parent/tree/search/wrap placed bytes',sum(r['placed_equal'] for r in result['rows'].values()))
     print(json.dumps(result['controls'],sort_keys=True))
     print('PASS: same-build direct children, parent FDE/CIE/LSDA and prior callers')
