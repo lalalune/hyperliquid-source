@@ -53,13 +53,13 @@ def main():
         + [str(WORK / "revm-primitives-41.0.0/src/lib.rs")])
 
     api = WORK / "bitvec-1.1.1/src/vec/ops.rs"
-    source = api.read_text()
+    source = api.read_text(encoding="utf-8")
     guard = "if self.bitspan != BitSpan::<Mut, T, O>::EMPTY {"
     if source.count(guard) != 1:
         raise ValueError("bitvec Drop implementation changed")
     for adapted in (False, True):
         if adapted:
-            api.write_text(source.replace(guard, "if self.capacity != 0 && " + guard[3:]))
+            api.write_text(source.replace(guard, "if self.capacity != 0 && " + guard[3:]), encoding="utf-8")
         run(LIB + ["--crate-name", "bitvec", "--cfg", 'feature="alloc"', "-A", "warnings"]
             + external("serde", "tap", "funty", "radium", "wyz")
             + [str(WORK / "bitvec-1.1.1/src/lib.rs")], CARGO_PKG_VERSION="1.1.1")
