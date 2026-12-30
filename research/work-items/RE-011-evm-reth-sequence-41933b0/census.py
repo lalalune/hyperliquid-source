@@ -37,7 +37,7 @@ def dependencies(out):
     plain = out.parent / "rmp"
     subprocess.run(args + [plain], check=True)
     dep, = (plain / "release/deps").glob("rmp_serde-*.d")
-    path = Path(dep.read_text().splitlines()[0].split()[1]).parents[1]
+    path = Path(dep.read_text(encoding="utf-8").splitlines()[0].split()[1]).parents[1]
     check(path.name == "rmp-serde-1.3.0", "locked crate path")
     mapped = out.parent / "seq-mapped"
     env = dict(os.environ, RUSTFLAGS=f"--remap-path-prefix={path}={PREFIX}")
@@ -55,7 +55,7 @@ def compile_seq(out, mapped, source):
             lib, = deps.glob("lib" + name + "-*.rlib")
             args += ["--extern", name + "=" + str(lib)]
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
-        Path(tmp, "wire.rs").write_text(source)
+        Path(tmp, "wire.rs").write_text(source, encoding="utf-8")
         subprocess.run(args + ["wire.rs", "--out-dir", "."], cwd=tmp, check=True)
         objects = [f.read_bytes() for f in Path(tmp).glob("wire.wire.*.o")]
     (blob, obj), = [(b, o) for b in objects if (o := tx.q.object_function(b, "11collect_seq"))]
@@ -138,7 +138,7 @@ def register():
 
 def save(path, data):
     style = dict(indent=2) if path.read_bytes().startswith(b"{\n") else dict(separators=(",", ":"))
-    path.write_text(json.dumps(data, **style) + "\n")
+    path.write_text(json.dumps(data, **style) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -150,7 +150,7 @@ if __name__ == "__main__":
     print("RE-011 #3918 node #115", tx.v.TARGET_SHA)
     out = tx.build()
     mapped = dependencies(out)
-    source = (HERE / "wire.rs").read_text()
+    source = (HERE / "wire.rs").read_text(encoding="utf-8")
     result, body = measure(image, *compile_seq(out, mapped, source))
     check(measure(image, *compile_seq(out, mapped, source)) == (result, body), "two builds")
     r, = result["records"]
