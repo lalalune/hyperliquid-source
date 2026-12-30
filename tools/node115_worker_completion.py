@@ -94,6 +94,11 @@ class Image:
 
     def owner(self, va):
         _require_fields(self, "starts", "fdes")
+        # A float spelling of an FDE start hash-compared equal
+        # in bisect and resolved as that owner, and a str VA
+        # crashed raw in the comparison instead of refusing.
+        require(type(va) is int and 0 <= va < 1 << 64,
+                'owner requires an exact u64 VA')
         index = bisect.bisect_right(self.starts, va) - 1
         if index >= 0 and va < self.fdes[index]['end']:
             return self.fdes[index]
