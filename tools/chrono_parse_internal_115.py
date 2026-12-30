@@ -141,9 +141,18 @@ class Case:
 
 
 def initial_state(case):
-    _require_fields('INITIAL')
+    _require_fields('INITIAL', 'PARSED_SIZE')
     st = bytearray(INITIAL)
     for offset, raw in case.pre:
+        # A pre-write is a write into the fixed-size parsed
+        # record: an offset past the end extended the record
+        # through slice assignment, a negative offset inserted
+        # bytes and shifted every later field, and a list/str
+        # spelling spelled record bytes nobody stored. Refuse
+        # anything that is not an exact in-record byte write.
+        if type(offset) is not int or type(raw) not in (bytes, bytearray) \
+                or offset < 0 or offset + len(raw) > PARSED_SIZE:
+            raise ValueError("pre-write outside the parsed record")
         st[offset:offset + len(raw)] = raw
     return st
 
