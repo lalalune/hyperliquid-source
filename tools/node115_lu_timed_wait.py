@@ -1694,7 +1694,7 @@ def fail(msg):
     if type(msg) is not str or any(
             0xD800 <= ord(c) <= 0xDFFF for c in msg):
         raise ValueError('fail requires exact str message')
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -1793,7 +1793,7 @@ def main():
         fail("identity reader: %s" % exc)
     print(f"Verified node #115 lu timed-wait packet: body 0x5bb2440..0x5bb35ed "
           f"(4525B, single ret), 5 futex sites, xorshift 13/17/5 mod 10^6, "
-          f"0 direct callers, 40 GOT caller sites")
+          f"0 direct callers, 40 GOT caller sites", flush=True)
     return 0
 
 
