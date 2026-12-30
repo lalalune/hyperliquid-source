@@ -1109,7 +1109,7 @@ def main():
                           'registration_count':
                           records['registration_census']['count'],
                           'getter_census_sites':
-                          len(records['direct_call_census']['field_getter'])}))
+                          len(records['direct_call_census']['field_getter'])}, sort_keys=True))
     else:
         generate(args.binary, Path(args.output))
         print(f'wrote {args.output}')
