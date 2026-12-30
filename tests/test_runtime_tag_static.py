@@ -172,3 +172,33 @@ class StableTagWidthTests(_ut.TestCase):
                 ('fallback_shift', 256, 1 << 10)]:
             with self.assertRaisesRegex(ValueError, "exact integers"):
                 ns["stable_tag"](dict(base, **{name: bad}), mask)
+
+
+class StableTagFallbackArmTests(unittest.TestCase):
+    """shr eax,imm8 / and eax,imm8 / inc al at 0x160bf20, modelled in AL."""
+
+    BASE = {'first_mask': 1 << 19, 'second_mask': 1 << 25,
+            'word_sign_condition': 0x78, 'fallback_shift': 10,
+            'fallback_mask': 1, 'high_tag': 4, 'word_sign_tag': 3}
+
+    def test_shift_count_is_masked_to_five_bits(self):
+        # A shift byte of 42 is shr eax,10 natively (count & 31),
+        # not a shift past the dword that zeroes the tag input.
+        p = dict(self.BASE, fallback_shift=42, fallback_mask=0xff)
+        self.assertEqual(subject.stable_tag(p, 1 << 12), 5)
+        p = dict(self.BASE, fallback_shift=32, fallback_mask=0xff)
+        self.assertEqual(subject.stable_tag(p, 0x1234), 0x35)
+
+    def test_inc_al_wraps_the_tag_byte(self):
+        # inc al wraps: a masked 0xff returns AL 0, never 256, and
+        # bits above AL in the AND result do not reach the tag.
+        p = dict(self.BASE, fallback_shift=0, fallback_mask=0xff)
+        self.assertEqual(subject.stable_tag(p, 0xff), 0)
+        self.assertEqual(subject.stable_tag(p, 0x1ff), 0)
+
+    def test_measured_parameters_unchanged(self):
+        self.assertEqual(subject.stable_tag(self.BASE, 1), 1)
+        self.assertEqual(subject.stable_tag(self.BASE, 1 << 10), 2)
+        self.assertEqual(subject.stable_tag(self.BASE, 1 << 15), 3)
+        self.assertEqual(
+            subject.stable_tag(self.BASE, (1 << 19) | (1 << 25)), 4)

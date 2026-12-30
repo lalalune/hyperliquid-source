@@ -82,7 +82,14 @@ def stable_tag(p,mask):
     if p['word_sign_condition']==0x79:sign=not sign
     elif p['word_sign_condition']!=0x78:raise ValueError('unsupported word sign condition')
     if sign:return p['word_sign_tag']
-    return (((mask&0xffffffff)>>p['fallback_shift'])&p['fallback_mask'])+1
+    # The fallback arm is shr eax,imm8 / and eax,imm8 / inc al
+    # (c1e8 / 83e0 / fec0 at 0x160bf20): the shift count is masked
+    # to five bits, so a shift byte of 42 shifts by 10, not past
+    # the dword; and inc al wraps the tag byte, so a masked 0xff
+    # returns AL 0, not 256. The caller stores AL, as the other
+    # arms' mov al,imm8 tags confirm.
+    shifted=((mask&0xffffffff)>>(p['fallback_shift']&31))&p['fallback_mask']
+    return (shifted+1)&0xff
 
 
 def analyze(data):
