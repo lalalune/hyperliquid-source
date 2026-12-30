@@ -11,6 +11,30 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -821,7 +845,7 @@ def build(data):
     for label,needle in (('legacy_no_db_hub_suffix',b'/no_db_hub'),
                          ('db_hub_format_entry',b'\xc0\x18/hyperliquid_data/db_hub\x00')):
         matches = find_offsets(data,needle)
-        searches.append((label,needle.hex(),len(matches),','.join(hx(x) for x in matches)))
+        searches.append((label,needle.hex(),len(matches),_join_fields_strict(hx(x) for x in matches)))
     need(searches[0][2] == 0 and searches[1][2] == 1, 'target byte-search differs')
     summary = {
         'target':'Linux x86-64 node #115', 'sha256':digest(data),
