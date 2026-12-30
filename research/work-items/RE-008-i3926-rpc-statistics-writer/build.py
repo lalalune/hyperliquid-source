@@ -28,21 +28,21 @@ def prepare(out):
     # Only change attributes in a temporary copy. Keep panic location coordinates.
     rs = p / "vendor/serde_json-1.0.154/src/ser.rs"
     collect = "fn collect_str<T>(self, value: &T) -> Result<()>"
-    lines = rs.read_text().splitlines(keepends=True)
+    lines = rs.read_text(encoding="utf-8").splitlines(keepends=True)
     lines[409] = replace_once(lines[409], collect, "#[inline(never)] " + collect)
     text = "".join(lines)
     head, rest = text.split("pub struct CompactFormatter", 1)
     a = "#[inline]\n    fn begin_array_value<W>"
     head = replace_once(head, a, a.replace("#[inline]", "#[inline(always)]"))
-    rs.write_text(head + "pub struct CompactFormatter" + rest)
+    rs.write_text(head + "pub struct CompactFormatter" + rest, encoding="utf-8")
     source = p / "node/src"
     for name in ("rpc_prefix.rs", "rpc_updates.rs"):
         shutil.copyfile(CONS / name, source / name)
     shutil.copyfile(HERE / "diag.rs", source / "diag.rs")
     lib = source / "lib.rs"
-    lib.write_text(lib.read_text() + "\npub mod rpc_prefix;\npub mod rpc_updates;\npub mod diag;\n")
+    lib.write_text(lib.read_text(encoding="utf-8") + "\npub mod rpc_prefix;\npub mod rpc_updates;\npub mod diag;\n", encoding="utf-8")
     main = p / "hl/src/main.rs"
-    main.write_text(replace_once(main.read_text(), "fn main() {", "fn main() {\n    node::diag::retain();"))
+    main.write_text(replace_once(main.read_text(encoding="utf-8"), "fn main() {", "fn main() {\n    node::diag::retain();"), encoding="utf-8")
     return p
 
 
@@ -85,7 +85,7 @@ def clock(p, folder, out):
     shutil.copyfile(HERE / "clock.rs", out / "clock.rs")
     # Adapt the generic flush model in RE-008-node115-event-writer/join.py.
     records = out / "base/records.rs"
-    text = records.read_text()
+    text = records.read_text(encoding="utf-8")
     for before, after in (
         ("pub fn put<T", "#[inline(never)]\npub fn put<T"),
         ("    pub fn write<T", "    #[inline(always)]\n    pub fn write<T"),
@@ -97,7 +97,7 @@ def clock(p, folder, out):
     ):
         text = replace_once(text, before, after)
     text = text.replace("    pub fn flush(", "    #[inline(always)]\n    pub fn flush<T>(")
-    records.write_text(text.replace("self.flush();", "self.flush::<File>();"))
+    records.write_text(text.replace("self.flush();", "self.flush::<File>();"), encoding="utf-8")
     args = rustc(folder)
     i = next(i for i, s in enumerate(args) if s.startswith("base="))
     itoa, = folder.glob("libitoa-*.rlib")
@@ -113,17 +113,17 @@ def clock(p, folder, out):
 def alternatives(p, folder, out):
     """Compile both negative variants. Neither of their executables is run."""
     import proof
-    baseline = [bytes.fromhex(s[9:]) for s in (proof.prior.HERE / "offline.log").read_text().splitlines()
+    baseline = [bytes.fromhex(s[9:]) for s in (proof.prior.HERE / "offline.log").read_text(encoding="utf-8").splitlines()
                 if s.startswith("compiler ")]
     src = p / "node/src/diag.rs"
-    old = src.read_text()
+    old = src.read_text(encoding="utf-8")
     flat = replace_once(old, "(Title, (Pair, Pair))", "(Title, Pair, Pair)")
     flat = replace_once(flat, "(Title(name), (tx, block))", "(Title(name), tx, block)")
     fixed = replace_once(old, "Vec::with_capacity(n)", "Vec::with_capacity(128)")
     fixed = replace_once(fixed, "fn buffer(n:", "fn buffer(_n:")
     try:
         for label, text in (("flat", flat), ("fixed", fixed)):
-            src.write_text(text)
+            src.write_text(text, encoding="utf-8")
             d = out / label
             link(p, folder, d)
             obj, funcs = proof.prior.functions(d)
@@ -136,15 +136,15 @@ def alternatives(p, folder, out):
             if label == "fixed":
                 proof.require(b == baseline[0], "old row did not return")
     finally:
-        src.write_text(old)
+        src.write_text(old, encoding="utf-8")
 
     # Restore the default array-value inlining policy, keeping all other
     # inputs including collect_str and the stock itoa source identical.
     rs = p / "vendor/serde_json-1.0.154/src/ser.rs"
-    old = rs.read_text()
+    old = rs.read_text(encoding="utf-8")
     attr = "#[inline(always)]\n    fn begin_array_value<W>"
     try:
-        rs.write_text(replace_once(old, attr, attr.replace("#[inline(always)]", "#[inline]")))
+        rs.write_text(replace_once(old, attr, attr.replace("#[inline(always)]", "#[inline]")), encoding="utf-8")
         folder = deps(out, p)
         d = out / "default-array"
         link(p, folder, d)
@@ -159,7 +159,7 @@ def alternatives(p, folder, out):
         proof.require(bad == [*range(31, 35), *range(64, 71)], "load-order control")
         print("control default array", len(b), proof.digest(b), bad)
     finally:
-        rs.write_text(old)
+        rs.write_text(old, encoding="utf-8")
 
 
 def main():
