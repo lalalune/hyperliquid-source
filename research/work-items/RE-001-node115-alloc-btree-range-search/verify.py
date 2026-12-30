@@ -178,7 +178,7 @@ def replay(img, blob, recs):
         ok = ok and not diff and raw == r['raw_equal_bytes']
         ok = ok and node_targets(img, r['start'], r['relocations']) == [x['node_target'] for x in r['relocations']]
         bad += not ok
-        print('0x%x %s raw-equal %d/%d' % (r['start'], 'ok' if ok else 'FAIL', raw, len(body)))
+        print('0x%x %s raw-equal %d/%d' % (r['start'], 'ok' if ok else 'FAIL', raw, len(body)), flush=True)
     return bad
 
 
@@ -200,12 +200,12 @@ def main():
             log.append('functions %d, bytes %d, raw-equal %d, non-relocation diffs 0' % (
                 len(nr), sum(r['source_length'] for r in nr), sum(r['raw_equal_bytes'] for r in nr)))
             (HERE / 'offline.log').write_text('\n'.join(log) + '\n')
-            print('\n'.join(log))
+            print('\n'.join(log), flush=True)
             return 0
         if nb != blob or [r['source_body_sha256'] for r in nr] != [r['source_body_sha256'] for r in recs]:
-            print('rebuild differs from rebuilt.hex')
+            print('rebuild differs from rebuilt.hex', flush=True)
             return 1
-        print('rebuild equals rebuilt.hex (%d functions)' % len(nr))
+        print('rebuild equals rebuilt.hex (%d functions)' % len(nr), flush=True)
     return 1 if replay(img, blob, recs) else 0
 
 
