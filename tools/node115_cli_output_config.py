@@ -236,7 +236,7 @@ def observe(image):
     offsets = [packed_base + n for n in range(8)] + [
         byva[va].operands[0].mem.disp for va in scalar_sites]
     destinations = [{'name': name, 'offset': offset}
-                    for name, offset in zip(names, offsets)]
+                    for name, offset in zip(names, offsets, strict=True)]
     writes = [row(i) for i in primary if 0x564d5ad <= i.address <= 0x564d625]
     edges = []
     for i in primary:
