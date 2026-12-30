@@ -97,6 +97,8 @@ class TestRelease(unittest.TestCase):
             entries[path] = digest
         self.assertEqual(len(entries), 16)
         self.assertEqual(sorted(entries), sorted(TOOL_MOD.MANIFEST_NAMES))
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-release/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['../../../tests/test_node115_lu_release.py', '../../../tests/test_node115_lu_release_identity.py', '../../../tools/node115_lu_release.py', 'EVIDENCE.md', 'README.md', 'records.json', 'rel_flag.hex', 'rel_flag.objdump.txt', 'rel_head.hex', 'rel_head.objdump.txt', 'rel_retry.hex', 'rel_retry.objdump.txt', 'rel_tail.hex', 'rel_tail.objdump.txt', 'rel_vcall.hex', 'rel_vcall.objdump.txt'])
         for path, digest in entries.items():
             target = (PACKET / path).resolve()
             self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(),
