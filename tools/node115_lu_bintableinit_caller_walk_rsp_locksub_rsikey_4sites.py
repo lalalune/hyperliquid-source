@@ -14,6 +14,28 @@ import re
 import struct
 import sys
 from collections import Counter
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -717,7 +739,7 @@ def main(argv=()):
             check(f"block {block} test {reg}",
                   k >= 0 and re.search(rf"test\s+%{reg},%{reg}", obj_lines[k]) is not None)
         idx = next(i for i, l in enumerate(obj_lines)
-                   if l.strip().startswith(block + ":"))
+                   if _startswith_strict(l.strip(), block + ":"))
         block_lines = obj_lines[idx:idx + 3]
         check(f"block {block} rdi plain rsp",
               any("mov    %rsp," in l for l in block_lines) and
