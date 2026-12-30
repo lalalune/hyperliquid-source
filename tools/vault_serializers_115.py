@@ -248,6 +248,15 @@ def pattern(size, seed):
 
 
 def get64(blob, at):
+    # struct.unpack_from counts a negative offset from the
+    # end of the blob, so get64(obj, -8) silently read the
+    # tail qword as if it were a field at a negative offset,
+    # a bool offset read at 1, and a span past the end
+    # crashed raw with struct.error. A field offset is an
+    # exact int naming a whole qword inside the blob.
+    if type(blob) not in (bytes, bytearray) or type(at) is not int \
+            or not 0 <= at <= len(blob) - 8:
+        raise ValueError("get64 requires a qword inside the blob")
     return struct.unpack_from("<Q", blob, at)[0]
 
 
