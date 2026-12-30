@@ -52,6 +52,21 @@ FAKE_MEMCMP = 0x7E000000
 
 
 
+
+def _relative_map_218_2334(rows):
+    # One slot, one target: building this map by dict comprehension
+    # silently kept the last addend when .rela.dyn carried two
+    # R_X86_64_RELATIVE entries for the same slot, so conflicting
+    # relocation evidence passed as a single binding.
+    out = {}
+    for slot, kind, addend, _ in rows:
+        if kind != 8:
+            continue
+        if slot in out:
+            raise ValueError('duplicate relative relocation slot: %#x' % slot)
+        out[slot] = addend
+    return out
+
 class EvidenceError(Exception):
     pass
 
@@ -1617,7 +1632,7 @@ FILE_ID = 0x1234
 def relative_map(image):
     cached = getattr(image, "relative_cache", None)
     if cached is None:
-        cached = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        cached = _relative_map_218_2334(image.relocations())
         image.relative_cache = cached
     return cached
 
