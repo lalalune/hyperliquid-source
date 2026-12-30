@@ -2605,7 +2605,7 @@ def generate(out_dir):
     kept = {name: [] for name, _ in CASE_PLAN}
     totals = {}
     panics = {}
-    with open(out / "cases.tsv", "w", newline="\n") as cases_file:
+    with open(out / "cases.tsv", "w", newline="\n", encoding="utf-8") as cases_file:
         cases_file.write("family\tindex\tinput_digest\tresult_digest\tstatus\n")
         for family, count in CASE_PLAN:
             totals[family], panics[family] = run_family(binary, machine, family, count, rc, kept, cases_file)
@@ -2617,23 +2617,23 @@ def generate(out_dir):
     if unexplained:
         raise Mismatch("undetected controls without an equivalence argument: %s" % ", ".join(unexplained))
     cases = sum(totals.values())
-    with open(out / "negative-controls.tsv", "w", newline="\n") as handle:
+    with open(out / "negative-controls.tsv", "w", newline="\n", encoding="utf-8") as handle:
         handle.write("control\tkind\tdetected\tevidence\n")
         for c in controls:
             handle.write(tsv_row(c.name, c.kind, "yes" if c.detected else "no", c.evidence))
-    with open(out / "equivalent-mutants.tsv", "w", newline="\n") as handle:
+    with open(out / "equivalent-mutants.tsv", "w", newline="\n", encoding="utf-8") as handle:
         handle.write("mutant\taddress\treason\n")
         for c in missed:
             handle.write(tsv_row(c.name, c.evidence, EQUIVALENT_REASONS[c.name]))
-    with open(out / "functions.tsv", "w", newline="\n") as handle:
+    with open(out / "functions.tsv", "w", newline="\n", encoding="utf-8") as handle:
         handle.write("name\tstart\tend\tbytes\tinstructions\tsha256\trole\n")
         for name, start, role in FUNCTIONS:
             _, end = binary.extent(name)
             body = binary.function_bytes(name)
             handle.write(tsv_row(name, "%#x" % start, "%#x" % end, len(body), len(binary.rows[name]), hashlib.sha256(body).hexdigest(), role))
-    with open(out / "decoded-instructions.tsv", "w", newline="\n") as handle:
+    with open(out / "decoded-instructions.tsv", "w", newline="\n", encoding="utf-8") as handle:
         rows = instruction_table(binary, handle)
-    (out / "constants.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     slots = {}
     for name in ("absorb", "squeeze"):
         slots[name] = ["%#x" % s for s in sorted(set(slot_targets(binary.rows[name])))]
@@ -2650,15 +2650,15 @@ def generate(out_dir):
         "negative_detected": len(detected),
         "equivalent": len(missed),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     (out / "measure.json").write_text(json.dumps({"cases": cases, "negative_controls": len(controls), "negative_detected": len(detected),
-                                                   "equivalent": len(missed)}, indent=1, sort_keys=True) + "\n")
+                                                   "equivalent": len(missed)}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     manifest = []
     for path in sorted(out.iterdir()):
         if path.name in ("MANIFEST.sha256", "README.md"):
             continue
         manifest.append("%s  %s\n" % (hashlib.sha256(path.read_bytes()).hexdigest(), path.name))
-    (out / "MANIFEST.sha256").write_text("".join(manifest))
+    (out / "MANIFEST.sha256").write_text("".join(manifest), encoding="utf-8")
     return summary
 
 
