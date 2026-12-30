@@ -146,11 +146,11 @@ for s,expected,callers in rows:
     check(dec[0].op_str=="dword ptr [rdi + 8], 4" and dec[4].mnemonic=="jne","tag width")
     check(dec[10].op_str=="rdi, 0x10" and dec[14].mnemonic=="jmp","subobject")
     check([dec[i].operands[0].imm for i in (4,14)]==expected and all(a in ends for a in expected),"two external tails")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
