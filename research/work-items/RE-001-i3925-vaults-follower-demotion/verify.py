@@ -49,7 +49,7 @@ def build():
             print('fresh home and target' if not features else 'control', *cmd, flush=True)
             run = subprocess.run(cmd, cwd=HERE, env=env, capture_output=True, text=True)
             if run.returncode:
-                print(run.stderr, file=sys.stderr)
+                print(run.stderr, file=sys.stderr, flush=True)
                 run.check_returncode()
             deps = Path(tmp) / 'x86_64-unknown-linux-gnu/release/deps'
             # Select the linked crate's CGUs, excluding the previous feature build.
@@ -76,7 +76,7 @@ def bindings(data):
         ins = list(cs.disasm_lite(read(data, a, size), a))
         assert ins[-1][0] + ins[-1][1] == a + size
         assert (pc, 5, 'call', hex(dest)) in ins
-        print(hex(a), hex(pc), read(data, pc, 5).hex(), '->', hex(dest))
+        print(hex(a), hex(pc), read(data, pc, 5).hex(), '->', hex(dest), flush=True)
     elf = ELFFile(io.BytesIO(data))
     got = elf.get_section_by_name('.got')
     for slot in GOT:
@@ -84,7 +84,7 @@ def bindings(data):
     dyn = elf.get_section_by_name('.rela.dyn').data()
     assert sorted((a, k, v) for a, k, v in struct.iter_unpack('<QQq', dyn) if a in GOT) == sorted(
         (a, 8, v) for a, v in GOT.items())
-    print('GOT RELATIVE', {hex(a): hex(v) for a, v in GOT.items()})
+    print('GOT RELATIVE', {hex(a): hex(v) for a, v in GOT.items()}, flush=True)
     branch = read(data, RESUME, 6)
     assert branch[:2] == b'\xff\x25'
     slot = RESUME + 6 + struct.unpack_from('<i', branch, 2)[0]
@@ -101,7 +101,7 @@ def destinations(target):
 def report(data, compiled):
     bindings(data)
     (symbol, body, rels), (bad_symbol, plain, _) = compiled
-    print('nonzero and plain sizes', len(body), len(plain))
+    print('nonzero and plain sizes', len(body), len(plain), flush=True)
     assert len(body) == SIZE and len(plain) != SIZE
     assert [r['offset'] for r in rels] == list(PLAN)
     names = {}
@@ -114,15 +114,15 @@ def report(data, compiled):
     target = read(data, START, SIZE)
     comparison = compare(body, target, rels)
     print('raw equal', comparison['raw_equal_bytes'], 'unmasked differences',
-          comparison['non_relocation_difference_offsets'])
+          comparison['non_relocation_difference_offsets'], flush=True)
     assert comparison['relocation_qualified'] and destinations(target) == list(PLAN.values())
     for i in range(SIZE):
         corrupt = bytearray(target)
         corrupt[i] ^= 1
         assert not compare(body, corrupt, rels)['relocation_qualified'] or destinations(corrupt) != list(PLAN.values())
     hits = V['masked_hits'](data, body, rels)
-    print('rejected', SIZE, 'mutations, masked .text occurrences', list(map(hex, hits)))
-    print('destinations', list(map(hex, destinations(target))))
+    print('rejected', SIZE, 'mutations, masked .text occurrences', list(map(hex, hits)), flush=True)
+    print('destinations', list(map(hex, destinations(target))), flush=True)
     return body, dict(target_sha256=sha(data), start=START, end=START+SIZE, symbol=symbol,
                       source_body_sha256=sha(body), target_body_sha256=sha(target), relocations=rels,
                       destinations=list(map(hex, destinations(target))), comparison=comparison,
@@ -140,7 +140,7 @@ if __name__ == '__main__':
     parser.add_argument('--write', action='store_true')
     write = parser.parse_args().write
     data = V['load_target']()
-    print(HERE.name, sha(data), 'capstone', capstone.__version__)
+    print(HERE.name, sha(data), 'capstone', capstone.__version__, flush=True)
     built = build()
     assert built == build(), 'clean builds differ'
     blob, record = report(data, built)
@@ -153,4 +153,4 @@ if __name__ == '__main__':
               and w['start'] < START + SIZE and START < w['end']]
         assert (w['start'], w['end'], w.get('dependency')) == (START, START + SIZE, 'rust-alloc')
         assert w['source']['body_sha256'] == sha(blob)
-    print('two clean builds and plain controls agree')
+    print('two clean builds and plain controls agree', flush=True)
