@@ -114,8 +114,17 @@ class Trace:
     def __init__(self, timestamp=0, type_=0, payload=b""):
         if type(timestamp) is not int or type(type_) is not int:
             raise ValueError("timestamp and type_ must be exact ints")
+        # The layout is a u64 timestamp and a u8 type byte:
+        # unchecked, a type of 256 silently masked to 0 (and -1
+        # to 255) while a negative or above-u64 timestamp was
+        # stored as-is and only masked later by encode_trace, so
+        # distinct traces compared and encoded as the same record.
+        if not 0 <= timestamp <= 0xFFFFFFFFFFFFFFFF:
+            raise ValueError("timestamp must be a u64 value")
+        if not 0 <= type_ <= 0xFF:
+            raise ValueError("type_ must be a u8 value")
         self.timestamp = timestamp
-        self.type = type_ & 0xFF
+        self.type = type_
         self.payload = _checked_bytes(payload, "payload")
 
     def __eq__(self, other):
