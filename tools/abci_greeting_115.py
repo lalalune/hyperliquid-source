@@ -952,6 +952,12 @@ def unsigned_model(n, small, wide, shift, tags):
         raise ValueError('encoding tags must be exact bytes')
     if len(set(tags)) != 3:
         raise ValueError('encoding tags are not distinct exact bytes')
+    # A tag below small is itself a one-byte encoding of
+    # that value, so a tagged form starting with it is
+    # ambiguous in a stream: the reader cannot tell a
+    # complete small value from a prefix byte.
+    if any(tag_value < small for tag_value in tags):
+        raise ValueError('encoding tags collide with one-byte values')
 
     def tag(index):
         return tags[index]
