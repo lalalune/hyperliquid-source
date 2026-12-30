@@ -310,8 +310,17 @@ def set_payload_map(payload_map, payload_type):
     kMultiGetKeys (10), discarding every return value.  Returns
     (new_payload_map, changed).
     """
-    new = (payload_map & 0xFFFFFFFFFFFFFFFF) | (1 << (payload_type & 63))
-    return new & 0xFFFFFFFFFFFFFFFF, new != payload_map
+    # The map is one qword and the changed flag is bts's
+    # setne on that word, but the comparison was against the
+    # unmasked input: a map spelled with bits above bit 63
+    # (or as -1) whose bit was already set still reported
+    # changed=True. Bool/float spellings likewise steered
+    # the bit index. Exact ints only, compare masked words.
+    if type(payload_map) is not int or type(payload_type) is not int:
+        raise ValueError("payload_map and payload_type must be exact ints")
+    old = payload_map & 0xFFFFFFFFFFFFFFFF
+    new = old | (1 << (payload_type & 63))
+    return new, new != old
 
 
 def encode_varint32(value):
