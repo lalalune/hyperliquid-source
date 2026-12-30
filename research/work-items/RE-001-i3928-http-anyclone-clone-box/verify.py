@@ -80,10 +80,10 @@ def main():
     require(bodies.read_bytes() == base.image_of(proof["models"]), "bodies drift")
     n, hits = recheck(proof)
     r = proof["records"][0]
-    print(f"{START:#x}: {n} #115 FDEs of this length, matching: {' '.join(hex(h) for h in hits)}")
+    print(f"{START:#x}: {n} #115 FDEs of this length, matching: {' '.join(hex(h) for h in hits)}", flush=True)
     print(f"{r['start']:#x}..{r['end']:#x} {r['end'] - r['start']} bytes, raw equal {r['raw_equal']}, "
           f"outside {len(r['relocations'])} relocation fields {r['outside']} all equal, callees and vtable slots "
-          + ", ".join(f"{c['role']}={c['target']:#x}" for c in r["callees"]))
+          + ", ".join(f"{c['role']}={c['target']:#x}" for c in r["callees"]), flush=True)
 
 
 if __name__ == "__main__":
