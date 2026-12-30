@@ -431,7 +431,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     c = result['census']
-    print(f"spawner_callers={len(c['spawner_callers'])} poll_writer_reads={len(c['poll_writer_reads'])}")
+    print(f"spawner_callers={len(c['spawner_callers'])} poll_writer_reads={len(c['poll_writer_reads'])}", flush=True)
     return 0
 
 
