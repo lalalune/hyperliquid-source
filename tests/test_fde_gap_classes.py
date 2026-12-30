@@ -122,6 +122,18 @@ class ReferenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Duplicate relocation slot'):
             g.relocation_references(second_outside, secs, self.ISLANDS)
 
+    def test_relocations_refuse_relative_or_irelative_with_a_symbol(self):
+        # R_X86_64_RELATIVE and R_X86_64_IRELATIVE are defined with
+        # symbol index STN_UNDEF: the loader computes B + A (or calls
+        # the ifunc resolver at B + A) and never resolves a symbol.
+        # A nonzero symbol index is a malformed entry, not a loader
+        # relocation into the island, so it must not credit an entry.
+        secs = [{'name': '.rela.dyn', 'type': g.SHT_RELA, 'flags': 2, 'address': 0, 'offset': 0, 'size': 24}]
+        for info in ((5 << 32) | 8, (7 << 32) | 37):
+            table = struct.pack('<QQq', 0x5000, info, 0x2000)
+            with self.assertRaisesRegex(ValueError, 'symbol'):
+                g.relocation_references(table, secs, self.ISLANDS)
+
     def test_container_skips_nobits_tls(self):
         secs = [{'name': '.tbss', 'type': g.SHT_NOBITS, 'flags': 0x403, 'address': 0x5000, 'size': 0x100},
                 {'name': '.init_array', 'type': 14, 'flags': 3, 'address': 0x5000, 'size': 0x10}]
