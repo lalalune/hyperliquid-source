@@ -22,6 +22,8 @@ import verify as b4_verify
 
 class TestBridge2RmpStateSerialize115(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3917-bridge2-rmp-state-serialize/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin_rmp/Cargo.toml', 'harness/bin_rmp/src/main.rs', 'harness/hybrid_lib/Cargo.toml', 'harness/hybrid_lib/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         manifest = PACKET_DIR / "MANIFEST.sha256"
         entries = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(entries), 8)
