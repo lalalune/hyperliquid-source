@@ -32,6 +32,30 @@ import re11_transient_storage115 as T  # noqa: E402
 from re11_transient_storage115 import (Boundary, Image, Stream, ToolError, TraceMachine, addr_hash, decode, fail,  # noqa: E402
                                        fde_rows, put, sweep_padded, u)
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 BINARY, SHA256, M64 = T.BINARY, T.SHA256, T.M64
 
 REVERT = (0x29710e0, 0x4322f30, 0x5463410)
@@ -789,7 +813,7 @@ def wtag(x):
 def generate(out):
     _require_fields('BINARY', 'REVERT', 'WRITE', 'REV_CASES', 'WRITE_CASES', 'SHA256', 'LOCK_AT')
     image = Image(BINARY.read_bytes())
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     consts, decoded = static_evidence(image)
     total = bad = 0
     classes = {}
