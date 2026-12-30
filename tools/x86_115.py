@@ -261,7 +261,7 @@ def decode(read, va):
     def finish(op, a=None, b=None, w=None, cc=None, target=None):
         size = pos
         if (width if w is None else w) == 1 and not rex:
-            if op != "mov" and any(operand and operand[0] == "r" and 4 <= operand[1] <= 7 for operand in (a, b)):
+            if op not in ("mov", "movrs") and any(operand and operand[0] == "r" and 4 <= operand[1] <= 7 for operand in (a, b)):
                 raise EvidenceError("high byte register at %#x" % va)
             if a and a[0] == "r" and 4 <= a[1] <= 7:
                 a = ("h", a[1] - 4)
@@ -559,6 +559,16 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three in (0x8A, 0x8B) and not rep and not repne:
+                # MOVRS (0F38 8A byte, 8B word/dword/qword): a load
+                # with a read-shared cache hint; architecturally a
+                # plain MOV from memory, so the source is memory-only
+                # and flags are untouched.
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("movrs register operand at %#x" % va)
+                return finish("movrs", ("r", reg), rm,
+                              1 if three == 0x8A else width)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -995,7 +1005,7 @@ class Machine:
     def step(self, row):
         op = row.op
         width = row.width
-        if op in ("mov", "movnti"):
+        if op in ("mov", "movnti", "movrs"):
             self.put(row.a, width, self.get(row.b, width))
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
