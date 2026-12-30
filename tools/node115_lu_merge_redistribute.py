@@ -2332,7 +2332,7 @@ def verify(root, packet_dir, binary_path):
                    "got_sites": 0},
         "borrow": "caller-supplied only; helpers validate, never choose",
         "merge_survivor": "left node kept, right node freed",
-    }))
+    }), flush=True)
 
 
 def main():
@@ -2347,10 +2347,10 @@ def main():
         if count != 12:
             fail("MANIFEST count %d != 12" % count)
     except AssertionError as exc:
-        print("FAIL: %s" % exc, file=sys.stderr)
+        print("FAIL: %s" % exc, file=sys.stderr, flush=True)
         return 1
     except ValueError as exc:
-        print("FAIL: identity reader %s" % exc, file=sys.stderr)
+        print("FAIL: identity reader %s" % exc, file=sys.stderr, flush=True)
         return 1
 
 
