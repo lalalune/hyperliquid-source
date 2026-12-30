@@ -10,7 +10,7 @@ import subprocess
 p = Path(__file__).parent.parent / 'quorum-drift-cycle'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     old = runpy.run_path(str(p / 'check.py'))
-assert log.getvalue() == (p / 'trace.log').read_text()
+assert log.getvalue() == (p / 'trace.log').read_text(encoding="utf-8")
 wide, g, read, refs = (old[k] for k in ('wide', 'g', 'read', 'refs'))
 ctx = wide['ctx']
 print('RE-008 #3926 Linux x86-64', ctx['digest'])
