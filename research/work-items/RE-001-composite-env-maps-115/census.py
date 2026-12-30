@@ -119,7 +119,7 @@ def main() -> None:
     ]
     (HERE / "literals.tsv").write_text("\n".join(lit_rows) + "\n")
     print("wrote maps.tsv, literals.tsv, frames.txt "
-          f"({sum(len(v) for v in refs.values())} lea refs checked)")
+          f"({sum(len(v) for v in refs.values())} lea refs checked)", flush=True)
 
 
 if __name__ == "__main__":
