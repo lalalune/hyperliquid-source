@@ -36,7 +36,7 @@ checks = [0]
 
 def check(cond, label, detail=""):
     checks[0] += 1
-    print(("PASS " if cond else "FAIL ") + label + ((" -- " + str(detail)) if detail and not cond else ""))
+    print(("PASS " if cond else "FAIL ") + label + ((" -- " + str(detail)) if detail and not cond else ""), flush=True)
     if not cond:
         failures.append(label)
 
@@ -155,9 +155,9 @@ def main():
           "model custom-parse set == records.json")
 
     if failures:
-        print("verify: %d checks, %d failures" % (checks[0], len(failures)))
+        print("verify: %d checks, %d failures" % (checks[0], len(failures)), flush=True)
         return 1
-    print("verify: ALL CHECKS PASSED (%d checks)" % checks[0])
+    print("verify: ALL CHECKS PASSED (%d checks)" % checks[0], flush=True)
     return 0
 
 
