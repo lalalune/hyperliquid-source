@@ -18,8 +18,8 @@ target = Path("artifacts/node/115/hl-node")
 sha = lambda b: hashlib.sha256(b).hexdigest()
 raw = target.read_bytes()
 assert sha(raw) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("RE-001 #3906 node #115", sha(raw), "capstone", cs.__version__)
-print("character.rs", sha(src.read_bytes()))
+print("RE-001 #3906 node #115", sha(raw), "capstone", cs.__version__, flush=True)
+print("character.rs", sha(src.read_bytes()), flush=True)
 with target.open("rb") as f:
     elf = ELFFile(f)
     sections = [elf.get_section_by_name(n) for n in (".text", ".rodata", ".eh_frame")]
@@ -41,7 +41,7 @@ edges = [(hex(a), t, hex(v)) for a, t, v in struct.iter_unpack("<QQq", rela)
          if table + 24 <= a < table + 40 or v in (char, bulk)]
 assert sorted(edges) == [('0x6407910', 8, hex(bulk)), ('0x6407918', 8, hex(char)),
                          ('0x64e00a0', 8, hex(bulk))]
-print("RELA", edges)
+print("RELA", edges, flush=True)
 cie = 0xca6ed8
 assert read(cie, 17).hex() == "1400000000000000017a5200017810011b"  # zR pcrel sdata4
 
@@ -55,7 +55,7 @@ def body(fde, start, length, count, digest):
     assert sha(code) == digest
     rows = list(md.disasm(code, start))
     assert len(rows) == count and rows[-1].address + rows[-1].size == start + length
-    print("FDE", hex(fde), header.hex(), hex(start), length, count, digest)
+    print("FDE", hex(fde), header.hex(), hex(start), length, count, digest, flush=True)
     return {i.address: i for i in rows}
 
 
@@ -64,7 +64,7 @@ def rip(i):
 
 
 def show(i):
-    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 
 
 b = body(0xcc36a4, bulk, 630, 173, "fc968173616031f08d0a0e77dedca4e6cc4b81ddd1f7cb57e74b10cfae20cb2d")
@@ -80,7 +80,7 @@ assert a[0x1686bbe].operands[1].mem.disp == 32
 assert rip(a[0x1686b8c]) == rip(b[0x1686e0b]) == 0x45a128
 spaces = read(0x45a128, a[0x1686b93].operands[1].imm)
 assert spaces == b"    "
-print("shared literal", spaces.hex())
+print("shared literal", spaces.hex(), flush=True)
 
 # Project the three normal paths from the pinned disassembly. Script pairs
 # are consumed in call order. 256 means preserve the flag.
@@ -110,7 +110,7 @@ rows = [(c, f, *first, *second) for c, f, first in
 inputs = "".join(" ".join(map(str, row)) + "\n" for row in rows)
 expected = [trace(row, a[0x1686bb7]) for row in rows]
 rust = ["rustc", "+1.95.0"]
-print(subprocess.check_output(rust + ["-V"], text=True).strip())
+print(subprocess.check_output(rust + ["-V"], text=True).strip(), flush=True)
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     lib = Path(tmp) / "libnode115_character.rlib"
     exe = Path(tmp) / "probe"
@@ -129,10 +129,10 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
 actual = output.splitlines()
 for row, want, got in zip(rows, expected, actual, strict=True):
     assert want == got, (row, want, got)
-print("inputs", sha(inputs.encode()), "output", sha(output.encode()))
-print("traces", len(rows), "mismatches 0")
+print("inputs", sha(inputs.encode()), "output", sha(output.encode()), flush=True)
+print("traces", len(rows), "mismatches 0", flush=True)
 for row in [(10, 0, 128, 256, 0, 256), (266, 1, 0, 7, 255, 256), (10, 255, 128, 7, 0, 256)]:
-    print(row, actual[rows.index(row)])
+    print(row, actual[rows.index(row)], flush=True)
 
 # Alter the real CMP immediate in a private copy, re-decode without the
 # digest guard, and count observable disagreements against the same Rust run.
@@ -143,8 +143,8 @@ mutant = {i.address: i for i in md.disasm(bad, char)}[pc]
 show(mutant)
 changed = [row for row, got in zip(rows, actual) if trace(row, mutant) != got]
 assert changed and {r[0] for r in changed} == {10, 11}
-print("corrupt LF rejected", len(changed), "first", changed[0])
+print("corrupt LF rejected", len(changed), "first", changed[0], flush=True)
 
 missed = [row for row, want, got in zip(rows, expected, wrong, strict=True) if want != got]
 assert {r[0] for r in missed} == {0x10a, 0x1000a, 0x10ff0a}
-print("compiled u8 narrowing rejected", len(missed), "first", missed[0])
+print("compiled u8 narrowing rejected", len(missed), "first", missed[0], flush=True)
