@@ -14,8 +14,8 @@ frames = {r['start']: r for r in base['eh_frame_records'](
 print('RE-012 #3911', base['SHA256'])
 for site in base['incoming'](im, frames):
     print('xref', hex(site['call']), site['raw'], hex(site['dest']), site['source'])
-old = json.loads((prior / 'records.json').read_text())['records'][:2]
-old += json.loads((prior / 'stored/records.json').read_text())['rows'][:1]
+old = json.loads((prior / 'records.json').read_text(encoding="utf-8"))['records'][:2]
+old += json.loads((prior / 'stored/records.json').read_text(encoding="utf-8"))['rows'][:1]
 assert im.imports[base['copy']] == 'memcpy'
 for slot in (base['abort'], base['panic']):
     assert im.relative()[slot] == base['got'][slot][1]
