@@ -101,8 +101,14 @@ def read_va(data, va, size):
         raise TypeError('read_va requires exact int va and size')
     if size <= 0:
         raise ValueError('read_va requires positive size')
+    # Only an SHF_ALLOC section is mapped at the va the pins
+    # name: a non-alloc section (debug/comment-style) carrying
+    # the same address range certified instruction/name bytes
+    # that exist nowhere in the loaded image, as the sibling
+    # readers already refuse via the flags check.
     matches = [s for s in sections(data)
-               if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
+               if s['type'] != 8 and (s.get('flags', 2) & 2)
+               and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
