@@ -186,7 +186,7 @@ def register(doc):
     R.PREFIX = "node115-aw-action-u8-"
     readers = [r for r in R.unpack(doc) if r["start"] in CASES]
     assert R.register(image, readers) == (1, 9011)
-    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
     for name in ("bodies.bin", "comparison.json"):
         pins[R.REL + "/" + name] = R.digest((HERE / name).read_bytes())
     base["replace_windows"](R.ROOT, {}, pins)
@@ -203,11 +203,11 @@ if __name__ == "__main__":
         doc, blob = collect(args.build)
         check(doc, blob)
         if args.write:
-            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
             data.write_bytes(blob)
-        assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
+        assert json.loads(meta.read_text(encoding="utf-8")) == doc and data.read_bytes() == blob
     else:
-        doc = json.loads(meta.read_text())
+        doc = json.loads(meta.read_text(encoding="utf-8"))
         check(doc, data.read_bytes())
     if args.register:
         register(doc)
