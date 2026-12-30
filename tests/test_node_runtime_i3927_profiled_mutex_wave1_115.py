@@ -21,6 +21,7 @@ class TestNodeRuntimeProfiledMutexWave1115(unittest.TestCase):
         manifest = PACKET / "MANIFEST.sha256"
         lines = [line.strip() for line in manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
         self.assertEqual(len(lines), 10)
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in lines), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/sampler/Cargo.toml', 'harness/sampler/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in lines:
             want, rel = line.split("  ", 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
