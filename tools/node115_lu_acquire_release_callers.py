@@ -36,6 +36,14 @@ Usage: python3 tools/node115_lu_acquire_release_callers.py
 (exit 0 = all pass)
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import hashlib
 import json
 import os
@@ -941,7 +949,7 @@ def _validate_tables():
         if name not in ("acquire", "release") or slot != (
                 ACQ_SLOT if name == "acquire" else REL_SLOT):
             raise ValueError("GOT_SPOTS table is not exact")
-        disp = struct.unpack("<i", bytes.fromhex(hx)[2:6])[0]
+        disp = struct.unpack("<i", strict_fromhex(hx)[2:6])[0]
         if va + 6 + disp != slot:
             raise ValueError("GOT_SPOTS site resolves wrong")
         known[va] = hx
@@ -958,7 +966,7 @@ def _validate_tables():
         if hx is None or len(hx) != 2 * length \
                 or hx[:4] not in ("ff15", "ff25"):
             raise ValueError("RIP_TARGETS/KEY_BYTES disagree")
-        disp = struct.unpack("<i", bytes.fromhex(hx)[2:6])[0]
+        disp = struct.unpack("<i", strict_fromhex(hx)[2:6])[0]
         if site + length + disp != target:
             raise ValueError("RIP_TARGETS site resolves wrong")
     if len({row[0] for row in RIP_TARGETS}) != len(RIP_TARGETS):
@@ -1188,7 +1196,7 @@ def _hex_bytes(raw, what="hex exhibit"):
     text = _decode_text(raw, what)
     if not re.fullmatch(r"[0-9a-f]+\n", text) or len(text) % 2 == 0:
         raise ValueError("%s is not exact lowercase hex" % what)
-    return bytes.fromhex(text[:-1])
+    return strict_fromhex(text[:-1])
 
 
 def _excerpt(name):
@@ -1258,7 +1266,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
                 raise ValueError("instruction overlong at %s" % p_addr)
             rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
                         p_mn, p_op)
-        shown = bytes.fromhex(byte_text.replace(" ", ""))
+        shown = strict_fromhex(byte_text.replace(" ", ""))
         if addr + len(shown) > stop:
             raise ValueError("instruction range escapes the excerpt")
         if claimed[addr - start:addr - start + len(shown)] != shown:
@@ -1403,7 +1411,7 @@ def check_key_bytes(data=None):
         data = _read_file(BIN, "binary")
     data = _data(data, "ELF image")
     for va, hx in KEY_BYTES:
-        check(va, bytes.fromhex(hx), "key bytes", data)
+        check(va, strict_fromhex(hx), "key bytes", data)
     for site, opcode, target, label in KEY_CALLS:
         b = _read_va_from(data, site, 5)
         _require(b[0] == opcode,
