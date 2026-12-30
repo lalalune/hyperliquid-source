@@ -117,7 +117,19 @@ def checked_window(data, text, extent, address, expected):
     start, end = extent
     if not start <= address < address + len(raw) <= end:
         raise ValueError('Window outside caller FDE')
+    # An address below the text base produced a negative
+    # offset whose slice wrapped to the buffer tail, so
+    # tail bytes certified a window at a forged offset;
+    # bool/missing geometry crashed or aliased likewise.
+    if type(data) not in (bytes, bytearray) \
+            or type(text) is not dict \
+            or type(address) is not int \
+            or any(type(text.get(k)) is not int or text[k] < 0
+                   for k in ('offset', 'address')):
+        raise ValueError('checked_window requires exact geometry')
     offset = text['offset'] + address - text['address']
+    if offset < 0 or offset + len(raw) > len(data):
+        raise ValueError('Window outside image')
     if data[offset:offset + len(raw)] != raw:
         raise ValueError(f'Instruction mismatch at {address:#x}')
     return {'va': address, 'file_offset': offset, 'bytes': raw.hex()}
