@@ -50,6 +50,8 @@ class TestFoundationI3906L1MapFilterCollectPair(unittest.TestCase):
         cls.bodies = BODIES_PATH.read_bytes()
 
     def test_manifest_and_hygiene(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3906-foundation-l1map-filter-collect-pair/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/base/Cargo.toml', 'probe/base/src/lib.rs', 'probe/hl/Cargo.toml', 'probe/hl/src/main.rs', 'probe/node/Cargo.toml', 'probe/node/src/lib.rs', 'records.json', 'verify.py'])
         entries = verify_packets.parse_manifest(MANIFEST_PATH)
         self.assertGreaterEqual(len(entries), 12)
         listed = set()
