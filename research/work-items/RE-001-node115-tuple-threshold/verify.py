@@ -57,7 +57,7 @@ def verify(folder=HERE, root=ROOT):
 if __name__ == '__main__':
     try:
         result = verify()
-        print('Verified node #115 tuple-threshold evidence, exact whitelist and regeneration.')
+        print('Verified node #115 tuple-threshold evidence, exact whitelist and regeneration.', flush=True)
     except (ValueError, OSError) as error:
-        print(f'tuple-threshold verifier: {error}', file=sys.stderr)
+        print(f'tuple-threshold verifier: {error}', file=sys.stderr, flush=True)
         sys.exit(1)
