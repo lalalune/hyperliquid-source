@@ -490,7 +490,7 @@ def generate() -> None:
         f"raw={res['raw_equal_bytes']}/{res['bytes']}, "
         f"non_reloc={res['equal_non_relocation_bytes']}/{res['non_relocation_bytes']}, "
         f"relocation_qualified={res['relocation_qualified']}"
-    )
+    , flush=True)
 
 
 def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
@@ -618,11 +618,11 @@ def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
             f"4/4 external witnesses [.rodata 0x{RODATA_NAME_VA:x}, 0x{RODATA_PRIMARY_VA:x}, "
             f".got 0x{OBSERVER_CTOR_GOT_VA:x}, 0x{MEMCPY_GOT_VA:x}], "
             f"{len(got_refs)} LazyLock refs in FDE {CALLER_FDE_IDX})"
-        )
+        , flush=True)
         if controls:
-            print(f"OK: {len(rejected)}/7 single-byte tamper controls rejected:")
+            print(f"OK: {len(rejected)}/7 single-byte tamper controls rejected:", flush=True)
             for name, msg in rejected:
-                print(f"  - {name}: {msg}")
+                print(f"  - {name}: {msg}", flush=True)
     return res, len(got_refs), len(rejected)
 
 
