@@ -63,7 +63,7 @@ def rip(i):
 
 def static(f):
     check(hashlib.file_digest(f, "sha256").hexdigest() == SHA, "node digest")
-    print("RE-001 #3906 node #115", SHA, platform.machine(), "Capstone", cs.__version__)
+    print("RE-001 #3906 node #115", SHA, platform.machine(), "Capstone", cs.__version__, flush=True)
     elf = ELFFile(f)
 
     def read(va, size):
@@ -82,13 +82,13 @@ def static(f):
               (cie, start, end - start), "FDE")
         data = read(start, length)
         bodies[start] = numeric(data) if start == PARAM else decode(start, data)
-        print(f"FDE {fde:x} [{start:x},{end:x}) instructions={len(bodies[start])}")
+        print(f"FDE {fde:x} [{start:x},{end:x}) instructions={len(bodies[start])}", flush=True)
     caller = bodies[INIT]
     for lea, call, label in [(0x5ba9185, 0x5ba9197, b"cpu.cfs_quota_us"),
                              (0x5ba91ac, 0x5ba91be, b"cpu.cfs_period_us")]:
         check(read(rip(caller[lea]), caller[lea + 7].operands[1].imm) == label, label)
         check(caller[call].mnemonic == "call" and caller[call].op_str == hex(PARAM), call)
-        print(label.decode(), hex(rip(caller[lea])), "call", hex(call), "->", hex(PARAM))
+        print(label.decode(), hex(rip(caller[lea])), "call", hex(call), "->", hex(PARAM), flush=True)
     trim = bodies[TRIM]
     slot = rip(trim[0x5baa701])
     check(slot == rip(trim[0x5baa859]) == 0x64dfc30, "trim references")
@@ -111,21 +111,21 @@ def static(f):
     page = both(0x5baa812, 0x5baa94a) << 8
     spaces.update(i for i in range(128, 256) if table[i] & 1)
     spaces.update(page + i for i in range(256) if table[i] & 2)
-    print("RELATIVE 64dfc30 -> 479266 whitespace", " ".join(f"{i:04x}" for i in sorted(spaces)))
+    print("RELATIVE 64dfc30 -> 479266 whitespace", " ".join(f"{i:04x}" for i in sorted(spaces)), flush=True)
     for body, lo, hi in [(caller, 0x5ba919c, 0x5ba91d2),
                          (bodies[PARAM], 0x5ba9f3d, 0x5baa05f),
                          (trim, 0x5baa7c9, 0x5baa83c), (trim, 0x5baa901, 0x5baa984)]:
         for a, i in body.items():
             if lo <= a < hi and i.mnemonic in ("cmp", "test", "call", "mul", "jo", "ja",
                                                 "jae", "jb", "je", "jne", "setb", "shr"):
-                print(f"{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+                print(f"{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
     bad = bytearray(read(PARAM, 381))
     bad[0x5ba9fda - PARAM] ^= 1  # ja -> jbe, still a valid branch to a boundary
     try:
         numeric(bad)
     except ValueError as e:
         check(str(e) == "0x5ba9fda", e)
-        print("rejected inverted short digit branch at", e)
+        print("rejected inverted short digit branch at", e, flush=True)
     else:
         raise ValueError("corruption accepted")
     return spaces
@@ -133,7 +133,7 @@ def static(f):
 
 def compare(spaces, tmp):
     compiler = ["rustc", "+1.95.0", "--edition=2024", "-O"]
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     lib = tmp / "libnode115_cpu_quota.rlib"
     subprocess.run(compiler + ["--crate-type=rlib", "--crate-name=node115_cpu_quota",
                                "src/node115-cpu-quota/src/lib.rs", "-o", lib], check=True)
@@ -178,9 +178,9 @@ def compare(spaces, tmp):
         expected = " ".join(map(show, (x, y, rounded)))
         check(result == expected, (q, p, result, expected))
         if p == "3" and q in ("-1", str(maximum), str(maximum + 1), str(maximum + 5)):
-            print(repr(q), "/", p, result)
-    print(f"1112064 Unicode scalars both ends, {len(spaces)} spaces")
-    print(f"{len(pairs)} distinct pairs, {accepted} admitted, {len(pairs)-accepted} rejected, 0 mismatches")
+            print(repr(q), "/", p, result, flush=True)
+    print(f"1112064 Unicode scalars both ends, {len(spaces)} spaces", flush=True)
+    print(f"{len(pairs)} distinct pairs, {accepted} admitted, {len(pairs)-accepted} rejected, 0 mismatches", flush=True)
 
 
 if __name__ == "__main__":
