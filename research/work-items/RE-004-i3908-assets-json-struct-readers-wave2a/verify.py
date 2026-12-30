@@ -122,6 +122,15 @@ SPECS = [
 ]
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
@@ -401,7 +410,7 @@ def write_artifacts() -> None:
 def run_self_test() -> None:
     summary = verify_committed(HERE / "records.json", HERE / "bodies.bin")
     data, fdes, text_va, text_off, text_sz, rela, read_va = load_elf_helpers()
-    meta = json.loads((HERE / "records.json").read_text())
+    meta = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_214_2134)
     bodies = (HERE / "bodies.bin").read_bytes()
     rec0 = dict(meta["records"][0])
     body0 = bodies[rec0["offset"] : rec0["offset"] + rec0["length"]]
