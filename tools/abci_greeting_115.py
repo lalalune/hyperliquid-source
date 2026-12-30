@@ -677,7 +677,15 @@ def callsite_witness(entries, site, length):
     if type(entries) not in (list, tuple):
         raise ValueError('call-site entries must be an exact sequence')
     for entry in entries:
-        if type(entry) is not dict or 'start' not in entry or 'end' not in entry \
+        # Only the exact fields parse_lsda emits are a call-site record:
+        # an unknown field, or a str-subclass key hash-equal to a real
+        # one, was accepted and the record returned verbatim as the
+        # witness, and file_offset/raw were never checked at all.
+        if type(entry) is not dict \
+                or any(type(key) is not str for key in entry) \
+                or not {'start', 'end'} <= set(entry) <= {
+                    'lsda', 'file_offset', 'start', 'end',
+                    'landing', 'action', 'raw'} \
                 or type(entry['start']) is not int or type(entry['end']) is not int \
                 or not 0 <= entry['start'] < entry['end'] <= (1 << 64):
             raise ValueError('call-site entries must hold exact non-empty u64 ranges')
@@ -687,6 +695,11 @@ def callsite_witness(entries, site, length):
             _int(entry['action'], 'call-site action', 0, _U64)
         if 'lsda' in entry:
             _int(entry['lsda'], 'call-site LSDA', 0, _U64)
+        if 'file_offset' in entry:
+            _int(entry['file_offset'], 'call-site file offset', 0, _U64)
+        if 'raw' in entry:
+            require(type(entry['raw']) is bytes and bool(entry['raw']),
+                    'call-site raw is not exact non-empty bytes')
     partial = [e for e in entries if site < e['end'] and e['start'] < site + length
                and not (e['start'] <= site and site + length <= e['end'])]
     if partial:
