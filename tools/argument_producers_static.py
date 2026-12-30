@@ -3432,7 +3432,8 @@ for _n8 in ('al', 'ah', 'bl', 'bh', 'cl', 'ch', 'dl', 'dh',
 _MEMFULL_RE = re.compile(
     r'^(-?0x[0-9a-f]+)?\(%([a-z0-9]+)(?:,%([a-z0-9]+)(?:,([0-9]+))?)?\)$')
 _STORE_BASES = {'mov', 'movabs', 'movups', 'movaps', 'movdqa', 'movdqu',
-                'movupd', 'movapd', 'movsd', 'movss', 'movd'}
+                'movupd', 'movapd', 'movsd', 'movss', 'movd',
+                'movlps', 'movhps', 'movlpd', 'movhpd'}
 _XMM_STORES = {'movups', 'movaps', 'movdqa', 'movdqu', 'movupd', 'movapd'}
 
 
@@ -3467,7 +3468,8 @@ def _base_mnem(mnem):
 def _store_width(mnem, base_mnem, src_tok):
     if base_mnem in _XMM_STORES:
         return 16
-    if base_mnem == 'movsd':
+    if base_mnem in ('movsd', 'movlps', 'movhps', 'movlpd', 'movhpd'):
+        # Scalar double and the half-xmm moves write 8 bytes.
         return 8
     if base_mnem in ('movss', 'movd'):
         return 4
