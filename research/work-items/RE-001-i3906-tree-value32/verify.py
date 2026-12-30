@@ -157,13 +157,13 @@ for words, sibling in [(0, 0x1d66a60), (1, 0x1d65bc0), (4, s), (5, 0x1d665c0), (
         controls[hex(sibling)] = diff
     else:
         primary, alternate = names
-    print(words, hex(sibling), key_base, length, length+6)
-print("local jumps", len(branches(data(s))))
+    print(words, hex(sibling), key_base, length, length+6, flush=True)
+print("local jumps", len(branches(data(s))), flush=True)
 register(s, primary, "four-word values", [],
          dict(calls=calls, alternate=alternate, controls=controls))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
