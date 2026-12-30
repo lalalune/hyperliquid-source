@@ -68,6 +68,7 @@ def main(argv):
         if subprocess.run([sys.executable, "-B", str(HERE / "order_relink.py"), root]).returncode:
             print("FAILED: order_relink.py", root)
             return 1
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'input-order.json', 'order_build.sh', 'order_relink.py', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
         require(hashlib.sha256((HERE / name).read_bytes()).hexdigest() == digest, "MANIFEST " + name)
