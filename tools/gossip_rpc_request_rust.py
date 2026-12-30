@@ -2,6 +2,25 @@
 """Build real Rust composition and compare frozen Node115 prefix-state cases."""
 import argparse, hashlib, importlib.util, json, os, subprocess, sys
 from pathlib import Path
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 C=ROOT/'src/node115-gossip-rpc-request'
 D=ROOT/'research/imported/node115-reader-45e91f8499f1a78460407d235f580c1625f44d1a'
@@ -81,7 +100,7 @@ def main():
  dep=folder/'libnode115_u64_reader_state.rlib'
  ext=['--extern','node115_u64_reader_state='+str(dep),'-L','dependency='+str(folder)]
  for label,(old,new) in mutations.items():
-  f=a.output/(label+'.rs');f.write_bytes(raw.replace(old,new,1).encode());lib=a.output/('lib'+label.replace('-','_')+'.rlib')
+  f=a.output/(label+'.rs');f.write_bytes(_replace_strict(raw, old, new, 1).encode());lib=a.output/('lib'+label.replace('-','_')+'.rlib')
   run([a.rustc,f,'--crate-name','node115_gossip_rpc_request','--crate-type=rlib',*common,*ext,'-o',lib],'mutant-lib-'+label)
   exe=a.output/(label+'.exe')
   run([a.rustc,C/'probe.rs',*common,*link,*ext,'--extern','node115_gossip_rpc_request='+str(lib),'-o',exe],'mutant-probe-'+label)
