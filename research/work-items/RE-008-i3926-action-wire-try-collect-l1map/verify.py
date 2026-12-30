@@ -220,15 +220,15 @@ def rebuild(packet, image, spec, source):
 
 def main(packet, source="probe.rs"):
     image = Image()
-    spec = json.loads((packet / "spec.json").read_text())
+    spec = json.loads((packet / "spec.json").read_text(encoding="utf-8"))
     if "--static" not in sys.argv:
         bodies, text = rebuild(packet, image, spec, source)
         if "--write" in sys.argv:
             (packet / "bodies.bin").write_bytes(bodies)
-            (packet / "records.json").write_text(text)
+            (packet / "records.json").write_text(text, encoding="utf-8")
         require((packet / "bodies.bin").read_bytes() == bodies, "committed bodies differ")
-        require((packet / "records.json").read_text() == text, "committed records differ")
-    records = json.loads((packet / "records.json").read_text())["records"]
+        require((packet / "records.json").read_text(encoding="utf-8") == text, "committed records differ")
+    records = json.loads((packet / "records.json").read_text(encoding="utf-8"))["records"]
     require([(s["start"], s["symbol"]) for s in spec] == [(hex(r["start"]), r["symbol"]) for r in records], "spec")
     for key, value in check(packet, image, records, (packet / "bodies.bin").read_bytes()).items():
         print(key + ":", value)
