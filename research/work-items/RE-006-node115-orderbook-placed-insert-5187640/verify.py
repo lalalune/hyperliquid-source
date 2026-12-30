@@ -33,6 +33,15 @@ R_64, R_PLT32, R_GOTPCREL = 1, 4, 9
 GOT_KINDS = (9, 41, 42)
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -395,7 +404,7 @@ def main():
                 raise SystemExit("rebuild records.json differs from committed records.json")
             print(f"rebuild: 2 independent builds identical ({len(doc1['records'])} windows, sha256={sha(blob1)})")
 
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     blob = (PACKET / "bodies.bin").read_bytes()
     flips = verify(target, doc, blob, check_all_flips=True)
     if args.self_test:
