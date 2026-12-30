@@ -92,7 +92,7 @@ for label in ("shared", "repeat", "inline"):
     size = int(re.search(r'^0+ ([0-9a-f]+) T lookup$', run('nm','-S',obj), re.M)[1],16)
     data = subprocess.check_output(["objcopy", "-O", "binary", "-j", ".text.lookup", obj, "/dev/stdout"])
     assert size == len(data) != len(target)
-    (out/(label+".hex")).write_text(data.hex()+"\n")
+    (out/(label+".hex")).write_text(data.hex()+"\n", encoding="utf-8")
     records.append(dict(label="lookup", file=label+".hex", offset=0, size=size,
                         source_sha256=sha(data), dependency=None, address="0x3be6f50",
                         target_size=len(target), target_body_sha256=sha(target), artifact_sha256=digest,
@@ -100,5 +100,5 @@ for label in ("shared", "repeat", "inline"):
 assert records[0]["source_sha256"] == records[1]["source_sha256"]
 report = dict(bodies=records, lookups=2*len(lines), wrapped=wrapped, pin_controls=len(pins),
               output_sha256=sha(got.encode()))
-(out/"comparison.json").write_text(json.dumps(report, indent=2)+"\n")
+(out/"comparison.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")
 print(report)
