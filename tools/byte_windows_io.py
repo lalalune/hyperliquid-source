@@ -130,11 +130,23 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
             raise ValueError(
                 "replacement for %r must be an entry with that id" % (window_id,)
             )
+    # The evidence map is written into the index as the
+    # recorded SHA-256 of repo-relative evidence files, so a
+    # digest that is not 64 lowercase hex digits or a path
+    # that is absolute / escapes the repository records an
+    # attestation no reader can ever verify -- yet any pair
+    # of strings was accepted and persisted.
     if evidence_sha256 is not None and (
             type(evidence_sha256) is not dict
-            or not all(type(path) is str and type(digest) is str
+            or not all(type(path) is str and path
+                       and not Path(path).is_absolute()
+                       and ".." not in Path(path).parts
+                       and type(digest) is str and len(digest) == 64
+                       and all(c in "0123456789abcdef" for c in digest)
                        for path, digest in evidence_sha256.items())):
-        raise ValueError("evidence_sha256 must map paths to digests")
+        raise ValueError(
+            "evidence_sha256 must map repo-relative paths to "
+            "SHA-256 digests")
     root = Path(root).resolve()
     index_path, index, index_rows = _load_registry_file(
         root, registry_rel, "byte registry index", windows_required=False,
