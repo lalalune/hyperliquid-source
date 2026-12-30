@@ -179,13 +179,13 @@ def main(write):
     (ROOT / "work").mkdir(exist_ok=True)
     im = unwind.load_target()
     require(digest(im.data) == SHA, "node identity")
-    print(HERE.name, SHA)
+    print(HERE.name, SHA, flush=True)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(),
-          "capstone", capstone.__version__, "pyelftools", elftools.__version__)
+          "capstone", capstone.__version__, "pyelftools", elftools.__version__, flush=True)
     callers = anchors(im)
-    print("RUSTFLAGS", LINK, "command", *CARGO)
+    print("RUSTFLAGS", LINK, "command", *CARGO, flush=True)
     for source in [HERE / "upper.rs", *sorted(p for p in BASE.rglob("*") if p.is_file() and "target" not in p.parts)]:
-        print(digest(source.read_bytes()), source.relative_to(ROOT))
+        print(digest(source.read_bytes()), source.relative_to(ROOT), flush=True)
     built = build(9)
     require(built == build(9), "repeat build")
     negative = build(8)
@@ -193,7 +193,7 @@ def main(write):
     for start, (role, specs) in FIELDS.items():
         body, fields, frame, symbol = built[role]
         other = negative[role][0]
-        print("64-byte control", role, len(other), digest(other))
+        print("64-byte control", role, len(other), digest(other), flush=True)
         require((body == other) == (role == "upper"), "wrong stride control")
         data = extent(im, start, len(body))
         target_frame = im.frame(start)
@@ -201,7 +201,7 @@ def main(write):
         metrics = check(start, body, fields, data)
         print(hex(start), role, len(body), "raw", metrics["raw_equal_bytes"], "outside",
               metrics["equal_non_relocation_bytes"], "/", metrics["non_relocation_bytes"],
-              "frame", cause, "differences", metrics["non_relocation_difference_offsets"])
+              "frame", cause, "differences", metrics["non_relocation_difference_offsets"], flush=True)
         for _, name, addr in specs:
             if name not in (FREE, DRIFT, RESUME):
                 require(addr in im.fdes, "direct target")
@@ -209,7 +209,7 @@ def main(write):
                    target_hex=data.hex(), target_body_sha256=digest(data), source_body_sha256=digest(body),
                    expected=specs, comparison=metrics, frame=summarize(frame), target_frame=summarize(target_frame))
         for field, (_, _, address) in zip(fields, specs, strict=True):
-            print(" ", field["offset"], field["kind"], field["symbol"], hex(address))
+            print(" ", field["offset"], field["kind"], field["symbol"], hex(address), flush=True)
         if role == "upper":
             for i, helper in [(0, "dedup"), (5, "ring")]:
                 require(fields[i]["symbol"].removeprefix(".text.") == built[helper][3], "helper identity")
@@ -220,7 +220,7 @@ def main(write):
             bodies += body
         records.append(dict(row, source_offset=offsets[body]))
     print("Rejected", sum(r["end"]-r["start"] for r in records), "byte flips and",
-          sum(len(r["relocations"]) for r in records), "symbol substitutions")
+          sum(len(r["relocations"]) for r in records), "symbol substitutions", flush=True)
     doc = dict(node_sha256=SHA, callers=callers, records=records)
     for path, data in [(HERE / "bodies.bin", bodies),
                        (HERE / "census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
