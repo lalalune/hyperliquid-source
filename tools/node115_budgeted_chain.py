@@ -207,7 +207,17 @@ def model(nodes, start, budget):
         raise ValueError('nodes must be an exact dict')
     current = _exact_pointer(start, 'start')
     while True:
-        record = nodes[current]
+        # Node keys are qword pointers: a bool/float key hashes
+        # equal to a small pointer (True == 1, 1.0 == 1) and was
+        # resolved as that node, two wide spellings of one
+        # pointer named two records, and a missing node crashed
+        # with a raw KeyError instead of the model refusal.
+        matches = [record for key, record in nodes.items()
+                   if type(key) is int
+                   and key & ((1 << 64) - 1) == current]
+        if len(matches) != 1:
+            raise ValueError('node is missing or keyed ambiguously')
+        record = matches[0]
         if type(record) is not tuple or len(record) != 2:
             raise ValueError('node record must be an exact (u16, next) tuple')
         flag, successor = record
