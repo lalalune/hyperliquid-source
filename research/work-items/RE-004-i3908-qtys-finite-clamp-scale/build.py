@@ -13,7 +13,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections
 
-CFG = json.loads((HERE / "packet.json").read_text())
+CFG = json.loads((HERE / "packet.json").read_text(encoding="utf-8"))
 TARGET = ROOT / "artifacts/node/115/hl-node"
 
 
@@ -145,13 +145,13 @@ def compile_(src, tmp):
     sysroot = subprocess.run(["rustc", "+1.95.0", "--print", "sysroot"], capture_output=True, text=True, check=True).stdout.strip()
     remap = ["--remap-path-prefix", f"{sysroot}/lib/rustlib/src/rust=/rustc/{commit}"]
     for c in CFG["crates"]:
-        text = (src / c["source"]).read_text()
+        text = (src / c["source"]).read_text(encoding="utf-8")
         for mark, line in c.get("place_at_line", {}).items():
             head, tail = text.split(mark)
             text = head + "\n" * (line - 1 - head.count("\n")) + tail
         f = Path(tmp) / c["path"]
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(text)
+        f.write_text(text, encoding="utf-8")
         cmd = ["rustc", "+1.95.0", "--edition=2021", "--crate-name", c["name"], *CFG["flags"], *remap, *c["flags"], "-L", ".", c["path"]]
         p = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True)
         if p.returncode:
@@ -191,7 +191,7 @@ def document(T, bodies, rels, ops):
 
 
 def verify(T):
-    doc = json.loads((HERE / "windows.json").read_text())
+    doc = json.loads((HERE / "windows.json").read_text(encoding="utf-8"))
     blob = (HERE / "bodies.bin").read_bytes()
     n = raw = 0
     for w, rel in zip(doc["windows"], doc["relocations"]):
@@ -223,9 +223,9 @@ def main(argv):
         assert one == build(T, HERE / "harness"), "two builds differ"
         text = json.dumps(document(T, *one), indent=1) + "\n"
         if "--write" in argv:
-            (HERE / "windows.json").write_text(text)
+            (HERE / "windows.json").write_text(text, encoding="utf-8")
             (HERE / "bodies.bin").write_bytes(b"".join(one[0]))
-        assert (HERE / "windows.json").read_text() == text, "windows.json differs from the rebuild"
+        assert (HERE / "windows.json").read_text(encoding="utf-8") == text, "windows.json differs from the rebuild"
         assert (HERE / "bodies.bin").read_bytes() == b"".join(one[0]), "bodies.bin differs from the rebuild"
         print("two clean builds agree with the committed files; every data operand has equal content in #115")
         for w, ops in zip(CFG["windows"], one[2]):
@@ -236,7 +236,7 @@ def main(argv):
         for neg in CFG["negative"]:
             with tempfile.TemporaryDirectory() as tmp:
                 for f in (HERE / "harness").iterdir():
-                    (Path(tmp) / f.name).write_text(f.read_text().replace(neg["replace"], neg["with"]))
+                    (Path(tmp) / f.name).write_text(f.read_text(encoding="utf-8").replace(neg["replace"], neg["with"]), encoding="utf-8")
                 try:
                     build(T, Path(tmp))
                 except AssertionError as e:
