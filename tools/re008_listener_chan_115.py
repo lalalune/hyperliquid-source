@@ -17,6 +17,28 @@ import math
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2112,11 +2134,11 @@ def build(out):
         classes[key] = classes.get(key, 0) + 1
         if index % ROW_SAMPLE == 0:
             lines.append("\t".join(str(item) for item in (row[0], row[1], int(row[2]), row[3], row[4], row[5], row[6])))
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases.tsv").write_text(_join_lines_strict(lines) + "\n")
     lines = ["kind\top\tstatus\tvalue\tcases"]
     for key in sorted(classes):
         lines.append("\t".join(str(item) for item in key) + "\t%d" % classes[key])
-    (out / "outcomes.tsv").write_text("\n".join(lines) + "\n")
+    (out / "outcomes.tsv").write_text(_join_lines_strict(lines) + "\n")
     lines = ["function\tstart\tend\tinstructions\texecuted\tunexecuted"]
     for name, start in FUNCTIONS:
         begin, end = image.fde(start)
@@ -2124,7 +2146,7 @@ def build(out):
         missed = [row.va for row in body if row.va not in seen]
         lines.append("\t".join((name, hex(begin), hex(end), str(len(body)), str(len(body) - len(missed)),
                                 ",".join(hex(va) for va in missed) or "-")))
-    (out / "functions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "functions.tsv").write_text(_join_lines_strict(lines) + "\n")
     lines = ["function\tinstruction\tkind\tpatched_byte\tnew_value\tdetected"]
     equivalent = ["function\tinstruction\tkind\tpatched_byte\tnew_value\treason"]
     detected = 0
@@ -2140,7 +2162,7 @@ def build(out):
             if reason is None:
                 raise EvidenceError("undetected mutant without a reason: %s %#x" % (name, va))
             equivalent.append("\t".join((name, hex(va), kind, hex(at), hex(value), reason)))
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "controls.tsv").write_text(_join_lines_strict(lines) + "\n")
     (out / "equivalent-mutants.tsv").write_text("\n".join(equivalent) + "\n")
     measure = {
         "cases": ran_random + total_seq,
