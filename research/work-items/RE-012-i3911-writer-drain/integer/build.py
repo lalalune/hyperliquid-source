@@ -16,7 +16,7 @@ def build(label, units=7, variant=None, net_target=None):
     base = work/'split-file-a'
     out = work/label
     out.mkdir(exist_ok=True)
-    report = (base/'report_rows.rs').read_text()
+    report = (base/'report_rows.rs').read_text(encoding="utf-8")
     assert report.count('pub fn retain() {') == report.count('mod cleanup {') == 1
     report = report.replace('pub fn retain() {', 'pub fn retain() { cleanup::numbers::<Delay>();')
     report = report.replace('mod cleanup {', '''mod cleanup {
@@ -25,7 +25,7 @@ def build(label, units=7, variant=None, net_target=None):
         std::hint::black_box(itoa::Buffer::format::<u64> as *const ());
     }
 ''')
-    (out/'report_rows.rs').write_text(variant(report) if variant else report)
+    (out/'report_rows.rs').write_text(variant(report) if variant else report, encoding="utf-8")
     net, alloc = (join['SEQ']['WORK']/n/'release/deps' for n in ('net', 'alloc'))
 
     if net_target:
