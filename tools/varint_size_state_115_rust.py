@@ -93,7 +93,7 @@ def build(rustc, output):
         (folder / 'target-smoke.tsv').write_bytes((COMPONENT / 'target-smoke.tsv').read_bytes())
         _, answer = compile_library(changed, folder / 'build', 3)
         actual = answer.splitlines(); wanted = expected.splitlines()
-        mismatch = sum(a != b for a, b in zip(actual, wanted))
+        mismatch = sum(a != b for a, b in zip(actual, wanted, strict=True))
         need(len(actual) == len(wanted) and mismatch > 0, 'compiled mutant escaped')
         code = smoke(changed, folder); need(code != 0, 'compiled mutant passed frozen smoke')
         controls.append({'name': name, 'mismatches': mismatch, 'smoke_exit': code})
