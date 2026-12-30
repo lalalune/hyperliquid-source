@@ -14,12 +14,12 @@ def main():
     shards = {
         0x4716520: ("research/byte-windows/dep-vendored-crates-06.json", "vendored-crates"),
     }
-    original = index.read_text()
+    original = index.read_text(encoding="utf-8")
     before = json.loads(original)
     if not all(path in before["shards"] for path, _ in shards.values()):
         raise ValueError("missing shard")
     register(HERE)
-    after = json.loads(index.read_text())
+    after = json.loads(index.read_text(encoding="utf-8"))
     added = after["windows"][-1:]
     del after["windows"][-1:]
     if before["windows"] != after["windows"] or [r["start"] for r in added] != list(shards):
@@ -30,11 +30,11 @@ def main():
             raise ValueError("unexpected owner")
         if row["evidence"] != str((HERE / "census.json").relative_to(ROOT)):
             raise ValueError("unexpected evidence")
-        doc = json.loads((ROOT / path).read_text())
+        doc = json.loads((ROOT / path).read_text(encoding="utf-8"))
         doc["windows"].append(row)
-        (ROOT / path).write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        (ROOT / path).write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
     style = {"indent": 2} if original.startswith("{\n") else {"separators": (",", ":")}
-    index.write_text(json.dumps(after, **style) + "\n")
+    index.write_text(json.dumps(after, **style) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
