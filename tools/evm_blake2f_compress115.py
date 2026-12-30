@@ -782,6 +782,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = None  # tri-state: AF is undefined (None) after shifts/rotates/logic/mul/div
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -839,6 +840,7 @@ class Machine:
 
     def set_logic(self, result, width):
         self.cf = self.of = False
+        self.af = None  # AF is undefined after AND/OR/XOR/TEST and nonzero-count shifts (Intel SDM)
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
@@ -847,11 +849,13 @@ class Machine:
         mask = MASK[width]
         if subtract:
             result = (left - right - carry) & mask
+            self.af = (left & 0xF) < (right & 0xF) + carry  # borrow out of bit 3, incl. carry-in
             self.cf = left < right + carry
             self.of = bool((left ^ right) & (left ^ result) & SIGN[width])
         else:
             total = left + right + carry
             result = total & mask
+            self.af = ((left & 0xF) + (right & 0xF) + carry) > 0xF  # carry out of bit 3, incl. carry-in
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
@@ -916,6 +920,8 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
+            self.af = None  # AF is undefined after mul/imul/div/idiv (Intel SDM)
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
@@ -947,16 +953,17 @@ class Machine:
             else:
                 self.put(("r", RAX), width, current)
         elif op == "lahf":
-            # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
-            # copy and reads as 0, like the other unmodelled flag bits.
+            # AH = SF:ZF:0:AF:0:PF:1:CF; an undefined AF reads as 0.
             ah = (int(self.sf) << 7 | int(self.zf) << 6
+                  | (1 << 4 if self.af else 0)
                   | int(self.pf) << 2 | 1 << 1 | int(self.cf))
             self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
         elif op == "sahf":
-            # SF/ZF/PF/CF load from AH; OF is not affected.
+            # SF/ZF/AF/PF/CF load from AH; OF is not affected.
             ah = self.regs[RAX] >> 8 & 0xFF
             self.sf = bool(ah & 0x80)
             self.zf = bool(ah & 0x40)
+            self.af = bool(ah & 0x10)
             self.pf = bool(ah & 0x04)
             self.cf = bool(ah & 0x01)
         elif op == "xchg":
@@ -1019,6 +1026,7 @@ class Machine:
             result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
             self.put(row.a, width, result)
             if count:
+                self.af = None  # AF is undefined after ROL/ROR (Intel SDM); count 0 keeps flags
                 # CF is the last bit rotated, also for a full turn; OF is defined for count 1.
                 self.cf = bool(result & (1 if op == "rol" else SIGN[width]))
                 if count == 1:
@@ -1180,6 +1188,7 @@ class Machine:
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             if count:
+                self.af = None  # AF is undefined after SHLD/SHRD (Intel SDM); count 0 keeps flags
                 high, low = self.get(row.a, width), self.get(row.b, width)
                 if op == "shld":
                     pair = high << bits | low
