@@ -13,7 +13,7 @@ import vaults_registry_i3925 as registry
 
 
 def main():
-    records = json.loads((HERE / "records.json").read_text())["records"]
+    records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["records"]
     registered = registry.load()["windows"]
     windows = []
     for idx, rec in enumerate(records):
@@ -48,18 +48,18 @@ def main():
     evidence = {PACKET + "/" + name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
                 for name in ("records.json", "bodies.bin")}
     path = ROOT / SHARD
-    formatted = path.read_text().startswith("{\n")
+    formatted = path.read_text(encoding="utf-8").startswith("{\n")
     print("replaced, added", registry.upsert_windows(windows, shard=SHARD, evidence=evidence))
     if formatted:
-        path.write_text(json.dumps(json.loads(path.read_text()), indent=2) + "\n")
+        path.write_text(json.dumps(json.loads(path.read_text(encoding="utf-8")), indent=2) + "\n", encoding="utf-8")
 
     components = ROOT / "research/components.json"
-    doc = json.loads(components.read_text())
+    doc = json.loads(components.read_text(encoding="utf-8"))
     paths = next(c for c in doc["components"] if c["id"] == "risk")["implementation_paths"]
     crate = "src/node115-risk-settled-rmp"
     if crate not in paths:
         paths.append(crate)
-        components.write_text(json.dumps(doc, indent=2) + "\n")
+        components.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
