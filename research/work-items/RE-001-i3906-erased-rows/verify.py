@@ -138,7 +138,7 @@ for key,target in [("first",small),("second",large)]:
     test,cr = control[control[key][1][0]["symbol"]]
     diff = compare(test,data(target),cr)["non_relocation_difference_offsets"]
     check(diff==[101,105,162,164],diff)
-    print(key,hex(target),len(loop),hex(row),len(shared),diff)
+    print(key,hex(target),len(loop),hex(row),len(shared),diff, flush=True)
 check(outer[2]["symbol"]==outer[4]["symbol"],outer)
 local = funcs[outer[2]["symbol"]][0]
 check(len(local)==845 and len(data(tree))==849,tree)
@@ -158,14 +158,14 @@ tables = {int(r["start_va"],16):int(r["lsda_va"],16)
 a,b = tables[first],tables[second]
 check(elf[a:a+12]==bytes.fromhex("ffff010811084000194e0000"),a)
 check(elf[b:b+22]==bytes.fromhex("ff9b15011007053b000c5200005e086e01660e00007f"),b)
-print(prior,hex(a),hex(b))
+print(prior,hex(a),hex(b), flush=True)
 register(first,"first","optional 48-byte rows",[small,slot,slot,resume],dict(caller=caller,lsda=a))
 register(second,"second","72-byte rows then tree",[large,slot,tree,slot,tree,resume,panic],
          dict(caller=caller,lsda=b,local_tree=len(local)))
 register(large,name,"72-byte row loop",edges,dict(control_diff=diff,prior=prior))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
