@@ -248,7 +248,7 @@ def main():
             '--stop-address=0x2e1c768', str(TARGET.relative_to(ROOT))], cwd=ROOT)))
     elif (PACKET / 'records.json').read_text() != expected:
         raise ValueError('Retained records differ from authenticated input')
-    print(json.dumps({k: result[k] for k in ('start', 'end', 'native_instructions', 'body_sha256')}))
+    print(json.dumps({k: result[k] for k in ('start', 'end', 'native_instructions', 'body_sha256')}), flush=True)
 
 
 if __name__ == '__main__':
