@@ -548,7 +548,7 @@ class Fn:
                 raise Fault(f'{start:#x}+{off:#x} is not the table lea')
             self.tables[name] = (lea_target(ins), n)
         if anchor is not None:
-            same = [a.raw == b.raw for a, b in zip(anchor.insns, self.insns) if a.op not in ('call', 'lea', 'callr')]
+            same = [a.raw == b.raw for a, b in zip(anchor.insns, self.insns, strict=True) if a.op not in ('call', 'lea', 'callr')]
             if len(anchor.insns) != len(self.insns) or not all(same):
                 raise Fault(f'{start:#x}: not a layout copy of {anchor.start:#x}')
             if {self.start + va - anchor.start: r for va, r in anchor.role.items()} != self.role:
@@ -837,7 +837,7 @@ class Machine:
             if ins.b[0] == 'm' and self.addr(ins.b, nxt) % 16:
                 raise Fault('misaligned paddb operand at %#x' % self.addr(ins.b, nxt))
             src = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
-            self.x[ins.a] = bytes((x + y) & 0xff for x, y in zip(self.x[ins.a], src))
+            self.x[ins.a] = bytes((x + y) & 0xff for x, y in zip(self.x[ins.a], src, strict=True))
         elif op == 'ud2':
             raise Stop('ud2')
         elif op == 'nop':
