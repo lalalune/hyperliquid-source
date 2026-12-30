@@ -931,7 +931,7 @@ def main(argv=None):
     ap.add_argument('--out', required=True)
     args = ap.parse_args(argv)
     total, bad, controls, detected = generate(args.out)
-    print('cases %d mismatches %d controls %d detected %d' % (total, bad, controls, detected))
+    print('cases %d mismatches %d controls %d detected %d' % (total, bad, controls, detected), flush=True)
     return 0 if bad == 0 and controls == detected else 1
 
 
