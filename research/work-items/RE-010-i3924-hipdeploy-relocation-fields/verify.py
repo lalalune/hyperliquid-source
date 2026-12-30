@@ -16,6 +16,15 @@ import unwind_compare_115 as uc
 START, END = 0x29467e0, 0x2947ff0
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, why):
     if not ok:
         raise ValueError(why)
@@ -226,5 +235,5 @@ def calculate(image):
 if __name__ == "__main__":
     data, report = calculate(uc.load_target())
     require(data == (HERE / "placed.bin").read_bytes(), "stored body")
-    require(report == json.loads((HERE / "records.json").read_bytes()), "report")
+    require(report == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_216_2234), "report")
     print("HIP deployment: 104 operands, 5746 -> 6160/6160 raw equal")
