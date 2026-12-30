@@ -139,18 +139,18 @@ def verify(image, objects, roots):
     body, fields = source(objects,row['symbol'])
     require(compare(body,target,fields)['relocation_qualified'], 'redirect control')
     require(not pick(image,objects,roots,start,target,[row['layout']]), 'wrong sort')
-    print('Rejected two unsigned layouts and a real, same-width sort substitution.')
+    print('Rejected two unsigned layouts and a real, same-width sort substitution.', flush=True)
     parents = list(rows.values())
-    print(f"{len(parents)} bulk constructors, {len(code)} bytes, {sum(r['comparison']['raw_equal_bytes'] for r in parents)} raw")
+    print(f"{len(parents)} bulk constructors, {len(code)} bytes, {sum(r['comparison']['raw_equal_bytes'] for r in parents)} raw", flush=True)
     for a, refs in sorted(helpers.items()):
         name = refs[0]['symbol']
         require(all(source(objects,name) == source(objects,r['symbol']) for r in refs), 'shared helper')
         require('alloc' in name or 'core' in name, 'unexpected helper')
         dep = 'rust-core' if name.startswith('_ZN4core') else 'rust-alloc'
         add(a,name,dep,parents=refs)
-    print('Helpers:', dict(Counter(r['method'] for r in rows.values() if r['dependency'])))
+    print('Helpers:', dict(Counter(r['method'] for r in rows.values() if r['dependency'])), flush=True)
     print('Open:', dict(Counter(e['operation'] for p in parents for e in p['bindings']
-                               if 'operation' in e and not matches(e))))
+                               if 'operation' in e and not matches(e))), flush=True)
     image.blob = bytearray(image.blob)
     for pc in SITES:
         offset = image.offset(pc)
@@ -163,7 +163,7 @@ def verify(image, objects, roots):
             raise ValueError('accepted context mutation')
         finally:
             image.blob[offset] ^= 1
-    print(f"{len(SITES)} sites, {len(parents)} opcodes, {sum(len(p['bindings']) for p in parents)} redirects checked.")
+    print(f"{len(SITES)} sites, {len(parents)} opcodes, {sum(len(p['bindings']) for p in parents)} redirects checked.", flush=True)
     registry = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
     old = {w["start"]: w for w in registry["windows"] if w["target"] == "node115"
            and w["evidence"] != str((HERE / "records.json").relative_to(HERE.parents[2]))}
@@ -175,7 +175,7 @@ def verify(image, objects, roots):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.", flush=True)
     return dict(target_sha256=SHA256, records=records, rechecked=rechecked), code
 
 
