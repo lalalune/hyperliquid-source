@@ -459,6 +459,8 @@ def basis(node, built, symbol, t):
 
 def load():
     rec, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    need([m['source_offset'] for m in rec['models']] ==
+         [sum(x['bytes'] for x in rec['models'][:i]) for i in range(len(rec['models']))], 'record offsets')
     out = []
     for m in rec['models']:
         body = blob[m['source_offset']:m['source_offset'] + m['bytes']]
@@ -470,12 +472,18 @@ def load():
 
 
 def replay(node, rec, fs):
+    need(rec.get('target_sha256') == SHA and set(rec) == {'target_sha256', 'models', 'referents'}, 'records header')
     need(len(DOC['cases']) == len(rec['models']), 'case count')
     where = {}
     for c, m, f in zip(DOC['cases'], rec['models'], fs):
         r = compare(node, c, f)
-        need(all(m[k] == v for k, v in r.items()), c['address'], 'record')
+        need(set(m) == set(r) | {'source_offset'} and all(m[k] == v for k, v in r.items()), c['address'], 'record')
         need(where.setdefault(c['address'], c) is c, c['address'], 'listed twice')
+    want = {(e['symbol'], e['target']) for m in rec['models'] for e in m['fields']
+            if e['kind'] in (2, 4, 9, 41, 42) and not {'data', 'table', 'object'} & set(e) and e['target'] != 'relaxed'}
+    got = [(r['symbol'], r['target']) for r in rec['referents']]
+    need(len(got) == len(set(got)) and set(got) == want and
+         all(set(r) == {'symbol', 'target', 'basis'} and r['basis'] for r in rec['referents']), 'referents census')
 
 
 def controls(node):
