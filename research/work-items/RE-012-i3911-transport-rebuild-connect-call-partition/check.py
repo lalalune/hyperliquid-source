@@ -80,7 +80,7 @@ def run():
     fdes = [(f['start'],f['end']-f['start']) for f in frames]
     assert (START,SIZE) in fdes
     native = read(START,SIZE)
-    source = bytes.fromhex(RAW.read_text())
+    source = bytes.fromhex(RAW.read_text(encoding="utf-8"))
     assert len(source)==2066 and sha(source)==SOURCE
     a,b = decode(native,START),decode(source,0)
     assert len(a)==len(b)==53
@@ -97,7 +97,7 @@ def run():
         for i in Cs(CS_ARCH_X86,CS_MODE_64).disasm(code,base):
             if lo <= i.address-base < hi:
                 lines.append(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
-    assert (HERE/'cleanup.txt').read_text()=='\n'.join(lines)+'\n'
+    assert (HERE/'cleanup.txt').read_text(encoding="utf-8")=='\n'.join(lines)+'\n'
 
     # Capture actual dynamic relocation records; do not infer callee identity
     # from a pointer-shaped word or normalize a non-RIP indirect operand.
@@ -156,7 +156,7 @@ def run():
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--write',action='store_true');args=p.parse_args()
     report=run();text=json.dumps(report,indent=2)+'\n'
-    if args.write: (HERE/'calls.json').write_text(text)
-    else: assert (HERE/'calls.json').read_text()==text, 'record drift'
+    if args.write: (HERE/'calls.json').write_text(text, encoding="utf-8")
+    else: assert (HERE/'calls.json').read_text(encoding="utf-8")==text, 'record drift'
     print(json.dumps({k:report[k] for k in ('static_calls_per_body','opaque_calls_per_body','destination_classes','displacement_mutations','alias_negative_controls','full_body_identity','new_build')}))
     print('Python',platform.python_version(),'Capstone',capstone.__version__)
