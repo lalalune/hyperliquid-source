@@ -86,7 +86,13 @@ def next_token(text, start):
         end += 1
     if end < size and text[end] != ";":
         return AFTER_NESTED, "", None
-    return None, trim(text[start + 1:close]), _byte_offset(text, end)
+    # Docstring: end is None when the value ran to the end of the
+    # text. A nested value at the end (only whitespace after the
+    # closing brace) returned len(text) instead, so a caller
+    # resuming at end + 1 stepped past the text it was given,
+    # unlike the plain-value arm which returns None there.
+    return (None, trim(text[start + 1:close]),
+            _byte_offset(text, end) if end < size else None)
 
 
 def parse(text):
