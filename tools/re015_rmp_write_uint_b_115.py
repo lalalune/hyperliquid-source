@@ -767,6 +767,31 @@ class Machine:
                 self.set_reg(0, size, q, f)
                 self.set_reg(2, size, r, f)
                 self.cf = self.of = None
+            elif kind == 5:  # imul r/m: rdx:rax = rax * r/m, signed
+                mask = (1 << size) - 1
+                x, y = self.regs[0] & mask, a
+                x -= (x >> (size - 1)) << size
+                y -= (y >> (size - 1)) << size
+                prod = x * y
+                self.set_reg(0, size, prod, f)
+                self.set_reg(2, size, prod >> size, f)
+                low = prod & mask
+                self.cf = self.of = prod != low - ((low >> (size - 1)) << size)
+            elif kind == 7:  # idiv r/m: signed rdx:rax / r/m, truncating toward zero
+                if a == 0:
+                    fail(f"divide by zero at {va:#x}")
+                mask = (1 << size) - 1
+                num = ((self.regs[2] & mask) << size) | (self.regs[0] & mask)
+                num -= (num >> (2 * size - 1)) << (2 * size)
+                den = a - ((a >> (size - 1)) << size)
+                q = abs(num) // abs(den)
+                if (num < 0) != (den < 0):
+                    q = -q
+                if not (-(1 << (size - 1)) <= q < (1 << (size - 1))):
+                    fail(f"divide overflow at {va:#x}")
+                self.set_reg(0, size, q, f)
+                self.set_reg(2, size, num - q * den, f)
+                self.cf = self.of = None
             else:
                 fail(f"unsupported f7 form at {va:#x}")
         elif op == 0xff:
