@@ -209,13 +209,13 @@ def generate(binary, output):
     with tempfile.TemporaryDirectory() as directory:
         snapshot = Path(directory) / 'node115.elf'
         snapshot.write_bytes(data)
-        frames = subprocess.check_output(['readelf', '-wf', str(snapshot)], text=True)
+        frames = subprocess.check_output(['readelf', '-wf', str(snapshot)], text=True, encoding="utf-8")
         rows = [l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
         if len(rows) != 1:
             raise ValueError('native error-str-select FDE disagreement')
         asm = subprocess.check_output(
             ['objdump', '-d', '-M', 'intel', '--insn-width=16',
-             f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snapshot)], text=True)
+             f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snapshot)], text=True, encoding="utf-8")
         ins = decode_export(asm, a, b, read(data, a, b - a)[1])
         required = {int(v) for v in owner['rip_bindings']} | {int(v) for v in spec['opcodes']}
         if len(ins) != owner['instructions'] or not required <= set(ins):
