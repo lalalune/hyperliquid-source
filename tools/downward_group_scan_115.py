@@ -148,6 +148,12 @@ def downward_scan(n, groups, index_array):
     _exact_list(groups, "groups")
     i = _signed32(n - 1)
     while True:
+        # The level array must cover index i (starting at n-1):
+        # a shorter groups list crashed with a raw list-index
+        # IndexError instead of the 'group entry missing'
+        # refusal group_sum raises for the same short array.
+        if i >= len(groups):
+            raise IndexError("group entry missing")
         group = _exact_dict(groups[i], "group", {"pointers"})
         # Native: sar $0x3 then `test %eax,%eax; jle` — the fall-through
         # (count > 0) goes straight to the epilogue returning i + 1.
