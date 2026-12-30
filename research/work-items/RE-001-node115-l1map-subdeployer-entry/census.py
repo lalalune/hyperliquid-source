@@ -108,7 +108,7 @@ def frame(im, row, cie, fde, table):
     struct.pack_into("<i", fd, 17, row["lsda"]-row["fde"]-17)
     require(c.frame(im.blob, im.offset(row["cie"])) == ci, "entry CIE")
     require(c.frame(im.blob, im.offset(row["fde"])) == fd, "entry FDE placement")
-    print("CIE FDE LSDA", len(ci), len(fd), len(table), sites)
+    print("CIE FDE LSDA", len(ci), len(fd), len(table), sites, flush=True)
     return dict(row=row, cie=cie.hex(), fde=fde.hex(), placed_cie=ci.hex(), placed_fde=fd.hex(),
                 lsda=table.hex(), sites=sites)
 
@@ -127,7 +127,7 @@ def callers(im, rows):
         op = ins[site]
         require(op.mnemonic == "call" and op.op_str == hex(ENTRY), "call binding")
         edges[hex(site)] = dict(start=start, end=end, call=op.bytes.hex(), target=ENTRY)
-    print("selected callers", edges)
+    print("selected callers", edges, flush=True)
     with (ROOT/"artifacts/node/115/hl-node").open("rb") as f:
         elf = c.ELFFile(f)
         rels = {r["r_offset"]: r["r_addend"] for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
@@ -162,7 +162,7 @@ def helper_check(im, rows, direct):
         target = im.blob[p:p+rows[addr]["end"]-addr]
         skip = {i for j, *_ in ops for i in range(j, j+4)}
         diff = sum(i not in skip and x != y for i, (x, y) in enumerate(zip(body, target)))
-        print("helper", hex(addr), len(body), len(target), "common-prefix differences outside fields", diff)
+        print("helper", hex(addr), len(body), len(target), "common-prefix differences outside fields", diff, flush=True)
         if addr in (0x4552d70, 0x35bf6c0):
             require(not ops and body == target, "raw search")
         results[hex(addr)] = dict(symbol=name, row=rows[addr], source=body.hex(), target=target.hex(),
@@ -196,10 +196,10 @@ def build_delta(records, bodies_sha, census_sha):
 
 def main():
     im = c.load_image(expected=c.TARGET)
-    print("RE-001 #3906 node115", c.TARGET, "capstone", capstone.__version__)
+    print("RE-001 #3906 node115", c.TARGET, "capstone", capstone.__version__, flush=True)
     subprocess.run(["rustc", "+1.95.0", "-Vv"], check=True)
     for path in [HERE/"entry.rs", BASE, KEYS, CLEAN/"cleanup.rs", PRIOR, v.ring.COMMON]:
-        print(path.relative_to(ROOT), c.digest(path.read_bytes()))
+        print(path.relative_to(ROOT), c.digest(path.read_bytes()), flush=True)
     rows = {r["start"]: r for r in c.eh_frame_records(im.blob)[1]}
     edges = callers(im, rows)
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
@@ -215,7 +215,7 @@ def main():
         record["source_offset"] = 0
         helpers = helper_check(im, rows, direct)
         ctrl, _ = build(d/"control", control=True)
-        print("without address iterator", len(ctrl[1]), "vs", len(bodies))
+        print("without address iterator", len(ctrl[1]), "vs", len(bodies), flush=True)
         require(len(ctrl[1]) == 645, "iterator control")
         control = dict(symbol=ctrl[0], source=ctrl[1].hex(), ops=ctrl[2])
     doc = dict(target_sha256=c.TARGET, records=[record], callers=edges, helpers=helpers, control=control)
