@@ -73,12 +73,12 @@ def enum_build(work):
     shutil.copytree(original, vendor)
     de = vendor/"src/de.rs"
     pattern = "#[inline]\n    fn deserialize_enum<V>"
-    text = de.read_text()
+    text = de.read_text(encoding="utf-8")
     check(text.count(pattern) == 2, "enum declarations")
-    de.write_text(text.replace(pattern, pattern.replace("inline", "inline(never)"), 1))
+    de.write_text(text.replace(pattern, pattern.replace("inline", "inline(never)"), 1), encoding="utf-8")
     manifest = work/"h/Cargo.toml"
-    check(manifest.read_text().count(str(original)) == 1, "vendor patch")
-    manifest.write_text(manifest.read_text().replace(str(original), str(vendor)))
+    check(manifest.read_text(encoding="utf-8").count(str(original)) == 1, "vendor patch")
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace(str(original), str(vendor)), encoding="utf-8")
     flags = f'-Csave-temps -Csymbol-mangling-version=v0 --remap-path-prefix={vendor}={packet["LOCATION"]}'
     sp.run(["cargo", "+1.95.0", "build", "--offline", "--release", "--locked", "-j5",
             "--target-dir", work/"enum", "--manifest-path", manifest],
@@ -212,7 +212,7 @@ def register():
         outputs[shard]["windows"].append(row)
     for p, data in outputs.items():
         style = dict(indent=2) if p.name in pretty else dict(separators=(",", ":"))
-        p.write_text(json.dumps(data, **style) + "\n")
+        p.write_text(json.dumps(data, **style) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
