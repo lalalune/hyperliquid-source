@@ -18,6 +18,26 @@ import math
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -428,7 +448,7 @@ class ReplyMachine(Machine):
     def step_vector(self, row, op):
         if op == "cvtsi2sd" and not self.encoding_rex(row) & 8:
             # 32 bit signed source (0x38e687b)
-            self.set_low(row.a[1], to_bits(float(i32(self.get(row.b, 4)))))
+            self.set_low(row.a[1], to_bits(float(i32(_get_strict(self, row.b, 4)))))
             return
         super().step_vector(row, op)
 
@@ -613,7 +633,7 @@ class Harness:
             slot = case.store[2] + answers[1][1]
             self.subject_at = STORE + (slot - case.store[1] if slot >= case.store[1] else slot) * ENTRY_SIZE + 8
         elif token is not None:
-            self.subject_at = layout.where.get(token)
+            self.subject_at = _get_strict(layout.where, token)
         before = bytes(layout.data)
         panicked = False
         try:
@@ -903,7 +923,7 @@ def run_mutants(image, rows, seen, cases):
         elif first_failure(harnesses, forced) is not None:
             results.append((va, kind, "killed", "injected callee answers only"))
         else:
-            results.append((va, kind, "survived", EQUIVALENT.get((va, kind), "UNEXPLAINED")))
+            results.append((va, kind, "survived", _get_strict(EQUIVALENT, (va, kind), "UNEXPLAINED")))
     return results
 
 
@@ -920,8 +940,8 @@ def structural_controls(image, harnesses, cases):
         except EvidenceError:
             rows.append((label + " is refused as a function start", "detected"))
     relative = image.relative()
-    rows.append(("table slot of the neighbour entry does not hold the body", "detected" if relative.get(TABLE_SLOT - 0x20) != ENTRY else "MISSED"))
-    rows.append(("f64 utilization slot is not the word utilization", "detected" if relative.get(SLOT_UTIL_F64) != UTIL_WORD else "MISSED"))
+    rows.append(("table slot of the neighbour entry does not hold the body", "detected" if _get_strict(relative, TABLE_SLOT - 0x20) != ENTRY else "MISSED"))
+    rows.append(("f64 utilization slot is not the word utilization", "detected" if _get_strict(relative, SLOT_UTIL_F64) != UTIL_WORD else "MISSED"))
     probe = next(case for case, stubbed in cases if case.name == "record: half used")
     layout, before, after, events, divides, panicked = harnesses[False].run(probe)
     other = Case("other reserve", rec=probe.rec, reserve=probe.reserve + E14 // 2)
@@ -939,7 +959,7 @@ def structural_controls(image, harnesses, cases):
 
 def table_rows(image):
     relative = image.relative()
-    if relative.get(TABLE_SLOT) != ENTRY:
+    if _get_strict(relative, TABLE_SLOT) != ENTRY:
         raise EvidenceError("table slot does not hold the body")
     rows = []
     for slot in (TABLE_SLOT - 0x20, TABLE_SLOT, TABLE_SLOT + 0x20):
@@ -954,7 +974,7 @@ def slot_rows(image):
     relative = image.relative()
     rows = []
     for slot, target in sorted(SLOT_TARGETS.items()):
-        if relative.get(slot) != target:
+        if _get_strict(relative, slot) != target:
             raise EvidenceError("slot does not hold the target: %#x" % slot)
         rows.append(("%#x" % slot, "%#x" % target))
     return rows
