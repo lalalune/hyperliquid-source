@@ -183,7 +183,7 @@ def verify(rustc,output):
         cp,ct,_=native_record(bytes(changed),strict=False);a=expected(b,cp,ct);e=expected(b,p,table)
         require(a!=e,'Native counterexample inactive');native_controls.append(dict(name=name,addresses=[hex(a) for a,_ in patches],input_hex=b.hex(),expected=e,changed=a,rejected=True))
     result=dict(target_sha256=SHA256,native=original,source_sha256={n:hashlib.sha256((CRATE/n).read_bytes()).hexdigest() for n in ('Cargo.toml','Cargo.lock','src/lib.rs')},checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),native_model_sha256=hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest(),shared_engine_sha256=hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest(),compiler_version=version,compiler_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),compiler_flags=flags,raw_corpus_cases=len(cases),alignments=8,evaluations=evaluations,mismatches=0,frozen_expected_sha256=FROZEN_EXPECTED_SHA256,own_code_bytes=len(body),own_code_instructions=len(instructions),own_code_sha256=hashlib.sha256(body).hexdigest(),own_objects_reproducible=True,compiled_source_controls=source_controls,native_operand_controls=native_controls,captured_executed=False,target_code_identity_measured=False,limits='New enum and synthetic probe ABI only. CopySource borrows the input bytes; it does not reproduce native allocation/ownership. Native numeric/copied-byte policy assumes normal opaque helpers. Callers, namespace lookup, full ABI and component gates remain open.')
-    (output/'rust-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8',newline='\n')
+    (output/'rust-validation.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n',encoding='utf8',newline='\n')
     (output/'original.capstone.txt').write_text('\n'.join(original['original_export'])+'\n',encoding='utf8',newline='\n')
     (output/'own-rust.capstone.txt').write_text('\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)+'\n',encoding='utf8',newline='\n')
     return result
@@ -191,4 +191,4 @@ def verify(rustc,output):
 if __name__=='__main__':
     import argparse
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--rustc',required=True);p.add_argument('--out',required=True);a=p.parse_args();r=verify(a.rustc,a.out)
-    print(json.dumps(dict(raw_cases=r['raw_corpus_cases'],evaluations=r['evaluations'],mismatches=r['mismatches'],source_controls=len(r['compiled_source_controls']),native_controls=len(r['native_operand_controls']))))
+    print(json.dumps(dict(raw_cases=r['raw_corpus_cases'],evaluations=r['evaluations'],mismatches=r['mismatches'],source_controls=len(r['compiled_source_controls']),native_controls=len(r['native_operand_controls'])), sort_keys=True))
