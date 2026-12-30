@@ -18,9 +18,9 @@ mine = [w for w in doc['windows'] if w['id'].startswith(WINDOW_PREFIX)]
 doc['windows'] = [w for w in doc['windows'] if not w['id'].startswith(WINDOW_PREFIX)]
 for dependency, name in SHARDS.items():
     shard = ROOT / name
-    text = shard.read_text()
+    text = shard.read_text(encoding="utf-8")
     fp = json.loads(text)
     style = dict(indent=2) if text.startswith('{\n') else dict(separators=(',', ':'))
     fp['windows'] += [w for w in mine if w.get('dependency') == dependency]
-    shard.write_text(json.dumps(fp, **style) + '\n')
-index.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    shard.write_text(json.dumps(fp, **style) + '\n', encoding="utf-8")
+index.write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
