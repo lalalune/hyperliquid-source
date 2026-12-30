@@ -376,6 +376,54 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x70 == 0 and window[pos + 2] & 7 and window[pos + 3] == 0x64 and window[pos + 4] >> 6 == 3:
+        # AVX512F/VL vpblendmd
+        # (66 0F38 64 W0), pp01,
+        # m-mmmm=02, masked
+        # register-source form,
+        # dest above 15 slice:
+        # R'=0 adds 16 to ModRM
+        # reg dest (inverted R
+        # adds 8), writemask
+        # aaa=k1-k7, z merging/
+        # zeroing, EVEX.128
+        # (L'L=00), b=0. P0 low
+        # bits 00010 fix R'=0,
+        # reserved 0, m-mmmm
+        # 0F38; inverted X/B
+        # extend src2 rm. P1
+        # W=0, vvvv inverted
+        # src1 low bits, U=1,
+        # pp=01; P2 z free,
+        # L'L=00, b=0, V' free
+        # (src1 xmm0-31),
+        # aaa=k1-k7. Source2 is
+        # r/m xmm reg only
+        # (mod == 3, EVEX.X/B
+        # extend rm xmm0-31).
+        # Dest 0-15 (R'=1),
+        # unmasked, memory src,
+        # b=1, L'L!=00, W/U/pp/
+        # m-mmmm/opcode mismatch
+        # (W=1 is vpblendmq),
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # src1 | aaa << 5 |
+        # z << 8; width 16.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7 & 1
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | 16
+        operand = ("x", rm | evex_x | evex_b)
+        cc = src1 | aaa << 5 | z << 8
+        return finish("vpblendmd", ("x", dest), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -781,7 +829,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1445,6 +1494,51 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpblendmd":
+            # AVX512F/VL packed
+            # dword blend, masked
+            # register-source form
+            # dest above 15
+            # (row.cc packs src1 |
+            # aaa << 5 | z << 8,
+            # width 16, b=0,
+            # EVEX.128). Selector
+            # k bit i set picks
+            # src2 dword i, clear
+            # picks src1 dword i
+            # (merging, z=0) or 0
+            # (zeroing, z=1); old
+            # dest is not an input,
+            # upper bits zeroed.
+            # Sources and selector
+            # read before dest
+            # write (aliasing src1/
+            # src2 allowed),
+            # native-verified.
+            # Vector file widened
+            # to 32, zmm synced
+            # when present.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            if hasattr(self, "zmm") and len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            src2 = self.xmm[row.b[1]] & ((1 << 128) - 1)
+            src1 = self.xmm[row.cc & 31] & ((1 << 128) - 1)
+            selector = self.k[row.cc >> 5 & 7] & 0xF
+            result = 0
+            for i in range(4):
+                if selector >> i & 1:
+                    lane = (src2 >> (32 * i)) & 0xFFFFFFFF
+                elif row.cc >> 8 & 1:
+                    lane = 0
+                else:
+                    lane = (src1 >> (32 * i)) & 0xFFFFFFFF
+                result |= lane << (32 * i)
+            self.xmm[row.a[1]] = result
+            if hasattr(self, "zmm"):
+                self.zmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
