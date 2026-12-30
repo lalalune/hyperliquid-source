@@ -27,6 +27,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -670,7 +692,7 @@ def _lossy_err(s):
 
 MUTANTS = {
     'case_insensitive': lambda s, w: next((('ok', i) for i, n in enumerate(w) if s.lower() == n.lower()), _lossy_err(s)),
-    'prefix_match': lambda s, w: next((('ok', i) for i, n in enumerate(w) if s and n.startswith(s)), _lossy_err(s)),
+    'prefix_match': lambda s, w: next((('ok', i) for i, n in enumerate(w) if s and _startswith_strict(n, s)), _lossy_err(s)),
     'drop_last_variant': lambda s, w: reconstructed_visit_bytes(s, w[:-1]),
     'off_by_one_index': lambda s, w: (lambda r: ('ok', r[1] + 1) if r[0] == 'ok' else r)(reconstructed_visit_bytes(s, w)),
     'swap_order_cancel': lambda s, w: reconstructed_visit_bytes(s, [w[i] for i in (lambda l: l[:3] + [l[4], l[3]] + l[5:])(list(range(len(w))))]),
@@ -893,7 +915,7 @@ def generate(out_dir):
     summary['image_mutants'] = image_mutants(data, img, names_ref)
     shapes = {}
     for c in summary['copies']:
-        shapes.setdefault(c['form'], set()).add(next(r.split('\t')[6] for r in copy_rows[1:] if r.startswith(c['label'] + '\t')))
+        shapes.setdefault(c['form'], set()).add(next(r.split('\t')[6] for r in copy_rows[1:] if _startswith_strict(r, c['label'] + '\t')))
     summary['same_shape_within_form'] = {f: len(v) == 1 for f, v in sorted(shapes.items())}
     rs = ['// Reconstructed from node #115 bytes by tools/re010_action_variant_bytes_115.py.',
           '// serde variant identifier visitor for the internally tagged `Action` enum,',
