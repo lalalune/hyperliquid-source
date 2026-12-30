@@ -3,6 +3,25 @@ from pathlib import Path
 import hashlib,itertools,json,random,subprocess,time
 import evm_amount_scale as engine
 import nonce_ordering_static as native
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 CRATE=ROOT/'src/node115-nonce-ring'
 PACKET=ROOT/'research/work-items/RE-001-node115-nonce-ring-rust'
@@ -185,7 +204,7 @@ def verify(rustc,output,*,live_195=False):
         ('wrap','previous >= current','index != 0 && previous >= current',[0,1],1,2),
         ('first_pair','count - 1','count - 2',[2,1],0,2)):
         if source.count(old)!=1:raise ValueError('Review changed source and controls')
-        changed=source.replace(old,new);obj=build(name,changed);mutant,mutant_body,_=own_machine(obj)
+        changed=_replace_strict(source, old, new);obj=build(name,changed);mutant,mutant_body,_=own_machine(obj)
         full_mutant=build(name+'-live',changed,full=True).read_bytes()
         check_live_section(full_mutant,mutant_body)
         expected=native.ordered(params,values,head,count);actual=evaluate(mutant,values,head,count)
