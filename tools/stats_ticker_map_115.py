@@ -160,6 +160,15 @@ def ticker_sum(shards, shard_bits, ticker):
     if shard_bits > len(shards).bit_length() or \
             (1 << shard_bits) > len(shards):
         raise ValueError("shard_bits exceeds the shard list")
+    # The converse mismatch was silent: a shard list longer
+    # than 2**shard_bits summed only its prefix, dropping the
+    # counts stored in the extra shards, so a caller whose
+    # shard_bits disagreed with its store got a plausible
+    # undercount instead of a refusal. The list is the whole
+    # per-shard store; require it to hold exactly the shards
+    # shard_bits names.
+    if len(shards) != 1 << shard_bits:
+        raise ValueError("shard list does not match shard_bits")
     ticker = _exact_u32(ticker, "ticker")
     total = 0
     for shard in range(1 << shard_bits):
