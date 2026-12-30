@@ -92,5 +92,5 @@ for a,key,size in [(pivot,'median3_rec',197),(small,'small_sort_general',1364)]:
     blob += body
 for file,text in [("compiler.hex",blob.hex()),("records.json",json.dumps(records,indent=2))]:
     if "--record" in sys.argv:
-        (q/file).write_text(text+"\n")
-    require((q/file).read_text()==text+"\n", "record drift")
+        (q/file).write_text(text+"\n", encoding="utf-8")
+    require((q/file).read_text(encoding="utf-8")==text+"\n", "record drift")
