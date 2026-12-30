@@ -144,12 +144,12 @@ other = 0x2ec8740
 check(compare(body, data(other), rel)["relocation_qualified"], "same shape")
 different = [r["offset"] for r, a, b in zip(rel, expected, slots(data(other), other, rel)) if a != b]
 check(len(different) == 9, "cross-binding")
-print("fields", [(x["tag"], x["value"]) for x in observed])
-print("mismatched edges", different)
+print("fields", [(x["tag"], x["value"]) for x in observed], flush=True)
+print("mismatched edges", different, flush=True)
 register(s, name, "optional bucket counts", expected, dict(fields=observed, different=different))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
