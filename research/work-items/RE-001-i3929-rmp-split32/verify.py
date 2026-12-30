@@ -151,7 +151,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
             if [r["offset"] for r in fields[:6]] != [160, 211, 537, 737, 762, 784]:
                 continue
             models.append((stable(k), body, [dict(r, symbol=stable(r["symbol"])) for r in fields]))
-    print("variants",len(models))
+    print("variants",len(models), flush=True)
     check(len(models) >= 1 and all(m == models[0] for m in models), "ambiguous compiler bodies")
     name, body, fields = models[0]
 funcs = {name: (body, fields)}
@@ -171,10 +171,10 @@ check(elf[start:start+length].endswith(b"rmp-serde/src/encode.rs") and (line, co
 diff = compare(body, data(0x52d1910), fields)["non_relocation_difference_offsets"]
 check(diff == [488, 504], diff)
 register(s, name, "48-byte rows, second field +32", expected, dict(parent=0x5b684f0, control=diff))
-print(hex(s), diff)
+print(hex(s), diff, flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
