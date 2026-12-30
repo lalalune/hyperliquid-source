@@ -16,7 +16,7 @@ if actual_names != sorted(names):
 for name in names:
     if (fresh / name).read_bytes() != (packet / name).read_bytes():
         raise SystemExit('Regeneration differs: ' + name)
-summary = json.loads((packet / 'summary.json').read_text())
+summary = json.loads((packet / 'summary.json').read_text(encoding="utf-8"))
 assert summary['projection_matches'] == 135313
 assert len(summary['corruption_controls']) == 9
 print(f'Frozen native packet reproduces byte-for-byte: {len(names)} files, '
