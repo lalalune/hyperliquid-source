@@ -177,7 +177,7 @@ def collect_peer_intervals(*, generating=False):
             if rec_file.parent.resolve() == HERE.resolve():
                 continue
             try:
-                d = json.loads(rec_file.read_text())
+                d = json.loads(rec_file.read_text(encoding="utf-8"))
             except Exception:
                 continue
             rows = d if isinstance(d, list) else d.get('windows', d.get('records', []))
@@ -220,7 +220,7 @@ def _overlaps(merged, starts, s, e):
 
 
 def lock_package_entry(lock_path: Path, pkg_name: str):
-    text = lock_path.read_text()
+    text = lock_path.read_text(encoding="utf-8")
     for block in text.split('[[package]]')[1:]:
         m = re.search(r'^name = "([^"]+)"', block, re.M)
         if m and m.group(1) == pkg_name:
@@ -253,7 +253,7 @@ def generate(deps: Path = DEFAULT_DEPS):
             off = text['offset'] + f['start'] - text['address']
             by_len.setdefault(n, []).append((f['start'], data[off:off + n]))
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     taken = [
         (w['start'], w['end'])
         for w in registry['windows']
@@ -263,7 +263,7 @@ def generate(deps: Path = DEFAULT_DEPS):
     merged, m_starts = _build_merged(taken)
 
     # Pre-collect all verified slice tables matching our 93 Hyperliquid families in family_meta.json
-    meta = json.loads((HERE / 'family_meta.json').read_text())
+    meta = json.loads((HERE / 'family_meta.json').read_text(encoding="utf-8"))
     fam_strs = []
     for k in ('compact', 'w3_enums', 'w3_alias_enums'):
         for r in meta.get(k, []):
@@ -425,12 +425,12 @@ def generate(deps: Path = DEFAULT_DEPS):
         },
         'records': records,
     }
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(out['summary'], indent=1))
 
 
 def verify():
-    census = json.loads((HERE / 'census.json').read_text())
+    census = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     data = (ROOT / TARGET).read_bytes()
     if sha(data) != census['target']['sha256']:
@@ -438,7 +438,7 @@ def verify():
     if sha(bodies) != census['bodies']['sha256'] or len(bodies) != census['bodies']['bytes']:
         raise AssertionError('bodies.bin digest/size mismatch')
 
-    licenses = json.loads((HERE / 'licenses.json').read_text())
+    licenses = json.loads((HERE / 'licenses.json').read_text(encoding="utf-8"))
     missing_lic = set(census['lock_packages']) - set(licenses)
     if missing_lic:
         raise AssertionError(f'missing license entries: {sorted(missing_lic)}')
