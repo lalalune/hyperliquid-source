@@ -555,7 +555,7 @@ def main() -> None:
             assert cmp["relocation_qualified"]
             assert cmp["non_relocation_difference_offsets"] == []
         neg = run_negative_controls(blob, doc["records"], img, text)
-        print(json.dumps({"summary": summarize(doc["records"]), "negative_controls": neg}, indent=2))
+        print(json.dumps({"summary": summarize(doc["records"]), "negative_controls": neg}, indent=2), flush=True)
         return
 
     with tempfile.TemporaryDirectory(prefix="l1map_w1_b1_") as d1:
@@ -599,7 +599,7 @@ def main() -> None:
         (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
         write_manifest()
 
-    print(json.dumps({"summary": summary, "negative_controls": neg, "double_build": args.double_build}, indent=2))
+    print(json.dumps({"summary": summary, "negative_controls": neg, "double_build": args.double_build}, indent=2), flush=True)
 
 
 if __name__ == "__main__":
