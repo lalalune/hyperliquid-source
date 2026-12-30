@@ -47,9 +47,9 @@ def offsets():
     assert ins[0x5D5E582].op_str == "rsi, qword ptr [r13 + 0x10]"
     assert ins[0x5D5E589].mnemonic == "sub" and ins[0x5D5E589].op_str == "rsi, rbx"
     assert ins[0x5D5E594].mnemonic == "jmp" and ins[0x5D5E594].operands[0].imm == 0x63F0D80
-    print("Linux x86-64 node 115", TARGET, "Capstone", capstone.__version__)
-    print(hex(ADDRESS), hex(END), len(code), sha256(code).hexdigest())
-    print("String and tree offsets", " ".join(hex(off) for tree, off in fields))
+    print("Linux x86-64 node 115", TARGET, "Capstone", capstone.__version__, flush=True)
+    print(hex(ADDRESS), hex(END), len(code), sha256(code).hexdigest(), flush=True)
+    print("String and tree offsets", " ".join(hex(off) for tree, off in fields), flush=True)
     return fields
 
 
@@ -76,7 +76,7 @@ def main():
             else:
                 raise AssertionError("accepted aliased key " + name)
             record[name] = record.pop(name)
-    print("Rejected five aliased record keys")
+    print("Rejected five aliased record keys", flush=True)
     short = model.StringField("inline")
     heap = [model.StringField("heap", (1 << 64) + i - 1) for i in range(18)]
     for mask in range(1 << 18):
@@ -87,7 +87,7 @@ def main():
             if is_heap:
                 expected.append(("delete-string", hex(off), i))
         assert model.destroy_vector(vector) == expected + end
-    print(1 << 18, "storage combinations passed")
+    print(1 << 18, "storage combinations passed", flush=True)
     for off in trees:
         item["trees"][off] = model.Node(hex(off))
     mixed = [("delete-node", hex(off), 0x60) if tree else
@@ -95,7 +95,7 @@ def main():
     for n in (0, 1, 2, 3):
         vector["elements"] = [dict(item, trees={off: model.Node(hex(off)) for off in trees}) for _ in range(n)]
         assert model.destroy_vector(vector) == n * mixed + end
-    print("Zero through three elements retain the full allocation size")
+    print("Zero through three elements retain the full allocation size", flush=True)
 
 
 if __name__ == "__main__":
