@@ -230,10 +230,10 @@ def verify(im, directory):
             else:
                 raise ValueError('accepted cleanup mutation')
             raw[pos] ^= 1
-    print('Rejected changed sentinel adjustment, pointer offset and both stride changes.')
-    print(summarize([r['comparison'] for r in records]))
-    print('Vector row cleanup',len(negative['source_hex'])//2,'versus 308 target bytes.')
-    print(len(support)-1,'matching support bodies. Separate collector rebuild verified.')
+    print('Rejected changed sentinel adjustment, pointer offset and both stride changes.', flush=True)
+    print(summarize([r['comparison'] for r in records]), flush=True)
+    print('Vector row cleanup',len(negative['source_hex'])//2,'versus 308 target bytes.', flush=True)
+    print(len(support)-1,'matching support bodies. Separate collector rebuild verified.', flush=True)
     return dict(target_sha256=SHA256,records=records,supporting=support,incoming=incoming(im,decoder),
                 negative=negative,remaining=[hex(a) for a in sorted(pending-set(SITES))]),code
 
