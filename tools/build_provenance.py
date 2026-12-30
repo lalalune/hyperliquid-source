@@ -299,7 +299,15 @@ def derive(data):
         f.exact('dynamic.pie_flag', bool(flags1 and flags1[0] & 0x08000000), by_name['.dynamic']['offset'])
         f.exact('dynamic.runpath', [name(v, 'DT_RPATH' if t == 15 else 'DT_RUNPATH') for t, v in tags if t in (15, 29)],
                 by_name['.dynamic']['offset'])
-        names = section_bytes(data, by_name['.dynstr']).decode('ascii', 'replace').split('\0')
+        # The scan below attests every table string as an exact fact,
+        # so the table itself must be one: offset 0 is the empty
+        # string and the last string is NUL-terminated. An
+        # unterminated tail (a truncated __stack_chk_fail or
+        # GLIBC_9.99) is not an import or symbol version.
+        dynstr = section_bytes(data, by_name['.dynstr'])
+        if not dynstr.startswith(b'\0') or not dynstr.endswith(b'\0'):
+            raise ValueError('.dynstr is not a NUL-bounded string table')
+        names = dynstr.decode('ascii', 'replace').split('\0')
         # Fortify imports carry underscores/digits inside the stem
         # (__fgets_unlocked_chk, __getlogin_r_chk) and the failure
         # handler is __chk_fail; a [a-z]+ stem silently dropped them.
