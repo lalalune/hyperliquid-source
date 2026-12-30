@@ -60,6 +60,7 @@ def check_digest():
 
 
 def check_manifest():
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(os.path.join(HERE, "MANIFEST.sha256"), encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'census.py', 'excerpts/caller.txt', 'excerpts/grow.txt', 'export_excerpts.py', 'frames.txt', 'records.json', 'relocations.txt', 'verify.py']
     manifest = os.path.join(HERE, "MANIFEST.sha256")
     for line in open(manifest):
         want, name = line.split(None, 1)
