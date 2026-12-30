@@ -202,7 +202,7 @@ with open("artifacts/node/115/hl-node", "rb") as f:
     index = {base + pc: base + off for pc, off in iter_unpack("<ii", data[12:])}
     if sys.argv[1:] == ["--baseline"]:
         print(*(root / "RE-005-node115-serialization-unit-partitions/README.md")
-              .read_text().splitlines()[74:76], sep="\n")
+              .read_text(encoding="utf-8").splitlines()[74:76], sep="\n")
         for row in rows.values():
             if row["symbol"].endswith("::next_element::<alt_state_decode::exch::BucketCounter>"):
                 start = row["start"]
