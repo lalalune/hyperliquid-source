@@ -40,7 +40,7 @@ def main(first, second):
     c = l.c
     t = c.Target()
     assert __debug__ and l.sha(t.raw) == c.SHA
-    print("RE-001 #3906 #115", c.SHA)
+    print("RE-001 #3906 #115", c.SHA, flush=True)
     l.anchors(t)
     frames = {f["start"]: f for f in l.fde_extents.eh_frame_records(t.raw)[1]}
     deps, other = [Path(p) / "x86_64-unknown-linux-gnu/release/deps" for p in (first, second)]
@@ -49,7 +49,7 @@ def main(first, second):
     for p in paths:
         q = other/p.name
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-        print("identical", p.name, l.sha(p.read_bytes()))
+        print("identical", p.name, l.sha(p.read_bytes()), flush=True)
     obj, = [c.Obj(p) for p in paths if "-cgu.05." in p.name]
     symbols = {}
     for a, site, twin, control_site, size in [
@@ -79,10 +79,10 @@ def main(first, second):
         stats = c.byte_progress.compare(body, target, fields)
         assert stats["relocation_qualified"]
         unwind = l.unwind(t, obj, fn, frames[a])
-        print(hex(a), name, l.sha(body), hex(site), t.read(site, 5).hex(), counts)
-        print(stats, unwind)
+        print(hex(a), name, l.sha(body), hex(site), t.read(site, 5).hex(), counts, flush=True)
+        print(stats, unwind, flush=True)
         for f in fields:
-            print(f)
+            print(f, flush=True)
         alt = edges(is_json, 0)
         diff = [i for i in range(len(want)) if want[i] != alt[i]]
         assert [alt[i] for i in diff] == [0x1dbc350 if is_json else 0x1b31cf0, *l.LINKS[0]]
@@ -106,10 +106,10 @@ def main(first, second):
             wrong = bytearray(target)
             wrong[i//8] ^= 1 << (i%8)
             assert not matches(wrong)
-        print("rejected", hex(twin), [(hex(want[i]), hex(alt[i])) for i in diff], "bit flips", size*8)
+        print("rejected", hex(twin), [(hex(want[i]), hex(alt[i])) for i in diff], "bit flips", size*8, flush=True)
         if not is_json:
             assert l.sha(body) == "e5fdee131ff5b7678ee571e4ce61a863e53c614e8f691a50a6bef924263b5919"
-            print("same body as spot MessagePack map, no registration")
+            print("same body as spot MessagePack map, no registration", flush=True)
             continue
         record = dict(start=a, end=a+size, caller=caller, call_site=site, symbol=name,
                       source_offset=0, source_body_sha256=l.sha(body), target_body_sha256=l.sha(target),
@@ -120,7 +120,7 @@ def main(first, second):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
-        print(name, l.sha(data))
+        print(name, l.sha(data), flush=True)
 
 
 if __name__ == "__main__":
