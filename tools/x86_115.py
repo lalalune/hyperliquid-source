@@ -459,6 +459,29 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_map == 1 and not evex_ll and not evex_v
+                and (evex_pp, evex_w, evex_op) in (
+                    (0, 1, 0x79), (0, 1, 0x78), (2, 0, 0x7A),
+                    (0, 0, 0x79), (0, 0, 0x78), (3, 0, 0x7A))):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            name = {(0, 1, 0x79): "vcvtpd2udq", (0, 1, 0x78): "vcvttpd2udq",
+                    (2, 0, 0x7A): "vcvtudq2pd", (0, 0, 0x79): "vcvtps2udq",
+                    (0, 0, 0x78): "vcvttps2udq",
+                    (3, 0, 0x7A): "vcvtudq2ps"}[(evex_pp, evex_w, evex_op)]
+            return finish(name, ("x", reg), rm, 16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1545,37 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("vcvtpd2udq", "vcvttpd2udq", "vcvtudq2pd",
+                    "vcvtps2udq", "vcvttps2udq", "vcvtudq2ps"):
+            source = self.vector(row.b)
+            if op in ("vcvtudq2pd", "vcvtudq2ps"):
+                count = 2 if op == "vcvtudq2pd" else 4
+                result = 0
+                for lane in range(count):
+                    value = float((source >> (32 * lane)) & MASK[4])
+                    if op == "vcvtudq2pd":
+                        result |= struct.unpack("<Q", struct.pack("<d", value))[0] << (64 * lane)
+                    else:
+                        result |= struct.unpack("<I", struct.pack("<f", value))[0] << (32 * lane)
+                self.xmm[row.a[1]] = result
+            else:
+                double = op in ("vcvtpd2udq", "vcvttpd2udq")
+                count = 2 if double else 4
+                result = 0
+                for lane in range(count):
+                    if double:
+                        raw = (source >> (64 * lane)) & MASK[8]
+                        value = struct.unpack("<d", struct.pack("<Q", raw))[0]
+                    else:
+                        raw = (source >> (32 * lane)) & MASK[4]
+                        value = struct.unpack("<f", struct.pack("<I", raw))[0]
+                    if math.isnan(value) or math.isinf(value):
+                        converted = 0x80000000
+                    else:
+                        number = int(value) if "tt" in op else round(value)
+                        converted = number if 0 <= number <= MASK[4] else 0x80000000
+                    result |= converted << (32 * lane)
+                self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
