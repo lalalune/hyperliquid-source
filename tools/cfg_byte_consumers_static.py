@@ -65,6 +65,25 @@ import subprocess
 import sys
 import tempfile
 from types import MappingProxyType
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -178,10 +197,10 @@ def segments(data):
     segs = []
     for i in range(phnum):
         off = phoff + i * phentsize
-        p_type = struct.unpack_from('<I', data, off)[0]
+        p_type = _unpack_from_strict('<I', data, off)[0]
         if p_type != 1:
             continue
-        p_offset, p_vaddr, _p, p_filesz = struct.unpack_from(
+        p_offset, p_vaddr, _p, p_filesz = _unpack_from_strict(
             '<QQQQ', data, off + 8)
         require(p_vaddr + p_filesz <= (1 << 64)
                 and p_offset + p_filesz <= len(data),
