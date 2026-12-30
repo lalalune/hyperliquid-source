@@ -16,6 +16,27 @@ import math
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -114,7 +135,7 @@ class Image:
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/"):
             if marker in path:
-                path = path[path.rindex(marker) + 1:]
+                path = path[_search_strict(path, 'rindex', marker) + 1:]
                 break
         return path, line, column
 
@@ -2007,7 +2028,7 @@ def lookup_model(state, key, o=LK_DEFAULT):
     hash_ = siphash13(state['k0'], state['k1'], key, o)
     table = Table(state['buckets'], o)
     table.ctrl, table.bucket, table.growth, table.items = list(state['ctrl']), list(state['bucket']), state['growth'], state['items']
-    hit = table.find(hash_, lambda i: state['entries'][i][2] == key, state['entries'])
+    hit = _search_strict(table, 'find', hash_, lambda i: state['entries'][i][2] == key, state['entries'])
     if hit is not None:
         return table.bucket[hit] + o['hit_off'], new
     slot = table.insert_slot(hash_)
