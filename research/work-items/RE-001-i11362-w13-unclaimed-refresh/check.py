@@ -6,7 +6,7 @@ P=Path(__file__).resolve().parent
 ROOT=P.parents[2]
 B=ROOT/'artifacts/node/115/hl-node'
 rows=[json.loads(s) for s in gzip.decompress((P/'unclaimed.jsonl.gz').read_bytes()).splitlines()]
-m=json.loads((P/'measurements.json').read_text())
+m=json.loads((P/'measurements.json').read_text(encoding="utf-8"))
 assert len(rows)==m['unclaimed_count']
 assert sum(r['size'] for r in rows)==m['unclaimed_bytes']
 assert len({r['start'] for r in rows})==len(rows)
