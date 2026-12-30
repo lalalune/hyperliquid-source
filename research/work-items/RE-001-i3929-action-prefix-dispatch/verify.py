@@ -153,7 +153,7 @@ for s,expected,callers in rows:
     check(dec[20].op_str == "rdi, 0x18" and dec[29].op_str == "rdi, rax", "arguments")
     check(all(dec[i].mnemonic == "jmp" and dec[i].operands[0].imm == t and t in ends
               for i,t in zip((24,32),expected)), "destination boundaries")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 plain_rows = [
     (0x2c92f40, [0x2c89630, 0x2c94f00], [(0x2c31c70, 2441), (0x2c74c60, 457)]),
@@ -174,12 +174,12 @@ for s, expected, callers in plain_rows:
           and dec[17].op_str == "rdi, 8", "418 adjustment")
     check(all(dec[i].mnemonic == "jmp" and dec[i].operands[0].imm == t and t in ends
               for i, t in zip((21, 27), expected)), "plain target boundaries")
-    print(hex(s), len(callers), *[hex(t) for t in expected])
+    print(hex(s), len(callers), *[hex(t) for t in expected], flush=True)
     register(s, plain, f"plain entry {s:#x}", expected, dict(callers=callers))
 
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
