@@ -230,7 +230,7 @@ def _overlaps(merged, starts, s, e):
 
 
 def generate(deps: Path = DEFAULT_DEPS):
-    valid_components = {c['id'] for c in json.loads((ROOT / 'research/components.json').read_text())['components']}
+    valid_components = {c['id'] for c in json.loads((ROOT / 'research/components.json').read_text(encoding="utf-8"))['components']}
     data = (ROOT / TARGET).read_bytes()
     text, rodata, datarelro, rel_map = load_node115_sections_and_rela(data)
     _, fdes, _ = fde_extents(data)
@@ -249,7 +249,7 @@ def generate(deps: Path = DEFAULT_DEPS):
     taken = collect_peer_intervals(generating=True)
     merged, m_starts = _build_merged(taken)
 
-    meta = json.loads((HERE / 'family_meta.json').read_text())
+    meta = json.loads((HERE / 'family_meta.json').read_text(encoding="utf-8"))
     comp_meta = {r['idx']: r for r in meta['compact']}
     w3e_meta = {r['idx']: r for r in meta['w3_enums']}
     w3a_meta = {r['idx']: r for r in meta['w3_alias_enums']}
@@ -380,13 +380,13 @@ def generate(deps: Path = DEFAULT_DEPS):
         },
         'records': records,
     }
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(out['summary'], indent=1))
 
 
 def verify():
-    valid_components = {c['id'] for c in json.loads((ROOT / 'research/components.json').read_text())['components']}
-    census = json.loads((HERE / 'census.json').read_text())
+    valid_components = {c['id'] for c in json.loads((ROOT / 'research/components.json').read_text(encoding="utf-8"))['components']}
+    census = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     data = (ROOT / TARGET).read_bytes()
     if sha(data) != census['target']['sha256']:
