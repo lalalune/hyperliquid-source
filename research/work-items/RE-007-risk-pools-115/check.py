@@ -147,10 +147,10 @@ def binding(node, obj, idx, kind, dst):
             size, row, column = struct.unpack_from("<QII", ref, 8)
             _, filename = absolute(obj, sec, begin)
             require(filename[:size] == str(P/"spot.rs").encode(), "model path")
-            stmt = (P/"spot.rs").read_text().splitlines()[row-1]
+            stmt = (P/"spot.rs").read_text(encoding="utf-8").splitlines()[row-1]
             require(source in stmt and stmt[column-1:].startswith(("unwrap()", "add(")), "model Location")
             if source == "add(p.field(":
-                adds = [i for i, s in enumerate((P/"spot.rs").read_text().splitlines(), 1) if source in s]
+                adds = [i for i, s in enumerate((P/"spot.rs").read_text(encoding="utf-8").splitlines(), 1) if source in s]
                 require(row == adds[(dst - 0x6479C50)//24], "addition ordering")
             rec["location"] = [f"{path}.rs:{line}:{col}", f"spot.rs:{row}:{column}"]
     return rec
