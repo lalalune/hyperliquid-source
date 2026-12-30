@@ -296,7 +296,7 @@ def main() -> None:
     ]
     (HERE / "vtables.tsv").write_text("\n".join(vt_rows) + "\n")
 
-    print("wrote callers.tsv, literals.tsv, maps.tsv, vtables.tsv, frames.txt")
+    print("wrote callers.tsv, literals.tsv, maps.tsv, vtables.tsv, frames.txt", flush=True)
 
 
 if __name__ == "__main__":
