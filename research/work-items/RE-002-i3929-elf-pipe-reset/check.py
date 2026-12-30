@@ -12,14 +12,14 @@ import capstone
 base = Path("research/work-items/RE-002-i3929-elf-header-tables")
 with contextlib.redirect_stdout(io.StringIO()) as log:
     prior = runpy.run_path(str(base/"check.py"))
-assert log.getvalue() == (base/"offline.log").read_text()
+assert log.getvalue() == (base/"offline.log").read_text(encoding="utf-8")
 u, t, read, disp, slot, ref, fork, compare, bodies = (
     prior[k] for k in "u t read disp slot ref fork compare bodies".split())
 bodies.clear()
 print("node #115", u.SHA256)
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 md.detail = True
-old = (base.parent/"RE-002-i3929-elf-tracing-events/offline.log").read_text()
+old = (base.parent/"RE-002-i3929-elf-tracing-events/offline.log").read_text(encoding="utf-8")
 (o, s), = [(a, b) for a, b, name in fork if "PipeToSendStream" in name and len(a.section(b)) == 2310]
 r = o.relocations(s)
 print("caller", o.name, s, o.section_name(s), len(o.section(s)), sha256(o.section(s)).hexdigest())
