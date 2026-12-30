@@ -544,7 +544,7 @@ def generate_cases():
 
 def write_cases(path):
     rows = generate_cases()
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write("kind\tinput\twant\n")
         for kind, inp, want in rows:
             fh.write(f"{kind}\t{inp}\t{want}\n")
