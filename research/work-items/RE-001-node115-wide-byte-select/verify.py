@@ -9,4 +9,4 @@ sys.path.insert(0, str(packet.parents[2] / 'tools'))
 from node115_wide_byte_select import verify_packet
 
 verify_packet(packet)
-print('Packet whitelist, source hashes and authenticated regeneration OK')
+print('Packet whitelist, source hashes and authenticated regeneration OK', flush=True)
