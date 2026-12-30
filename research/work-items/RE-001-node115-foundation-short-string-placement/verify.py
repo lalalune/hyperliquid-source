@@ -123,5 +123,5 @@ if __name__ == "__main__":
             (HERE / name).write_text(value + "\n")
         else:
             require((HERE / name).read_text() == value + "\n", name)
-    print(HERE.name, result["target_sha256"])
-    print("0x15472b0: object 69/89, placed 89/89, two Locations, CIE and placed FDE equal")
+    print(HERE.name, result["target_sha256"], flush=True)
+    print("0x15472b0: object 69/89, placed 89/89, two Locations, CIE and placed FDE equal", flush=True)
