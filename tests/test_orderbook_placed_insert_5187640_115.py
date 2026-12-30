@@ -20,6 +20,8 @@ from replaced_rows import ReplacedRows  # noqa: E402
 
 class PlacedInsertMatched115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-orderbook-placed-insert-5187640/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'build.sh', 'harness/main.rs', 'offline.log', 'records.json', 'specs.json', 'verify.py'])
         lines = [ln for ln in (PACKET / "MANIFEST.sha256").read_text().splitlines() if ln.strip()]
         self.assertGreaterEqual(len(lines), 8)
         for line in lines:
