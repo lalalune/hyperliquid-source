@@ -116,9 +116,9 @@ def main():
     from verify import rel32_callers
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
-    print(HERE, 'Linux x86-64 node #115', SHA)
-    print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
+    print(HERE, 'Linux x86-64 node #115', SHA, flush=True)
+    print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip(), flush=True)
     elf = ELFFile(io.BytesIO(image))
 
     def read(addr, n):
@@ -136,9 +136,9 @@ def main():
     first = extract(paths[0])
     assert first == extract(paths[1])
     code, fields, names, location, filename, fde, cie, sizes, priority, address = first
-    print('Two builds agree', sha(code))
+    print('Two builds agree', sha(code), flush=True)
     for va, candidate in [(0x2dbd590, priority), (0x2dbd7c0, address)]:
-        print('Unregistered', hex(va), 'target', len(target(va)), 'compiled', len(candidate), sha(candidate))
+        print('Unregistered', hex(va), 'target', len(target(va)), 'compiled', len(candidate), sha(candidate), flush=True)
     frame = by_start[START]
     assert frame['end'] == 0x2dbdb1d and frame['lsda'] is None
     t = target(START)
@@ -151,9 +151,9 @@ def main():
         assert not compare(START, bad, code, fields, DESTS)
     raw = sum(x == y for x,y in zip(t,code))
     print(hex(START), len(t), 'raw', raw, 'equal outside fields', len(t)-16,
-          'rejected short, extended and all single-byte low-bit flips')
+          'rejected short, extended and all single-byte low-bit flips', flush=True)
     tf = record(image, next(elf.address_offsets(frame['fde'])))
-    print('target/source FDE', tf.hex(), fde.hex(), 'CIE', cie.hex())
+    print('target/source FDE', tf.hex(), fde.hex(), 'CIE', cie.hex(), flush=True)
     assert read(frame['cie'],len(cie)) == cie
     assert tf[:4] == fde[:4] and tf[12:] == fde[12:]
     assert rel32_callers(image, START) == [CALL]
@@ -163,7 +163,7 @@ def main():
     for site, va in [(0x2be83c8,0x2dbd7c0),(CALL,START)]:
         ins = list(cs.disasm(read(start,site+5-start),start))[-1]
         assert ins.address == site and ins.bytes[0] == 0xe8 and destination(ins.bytes,site,1)==va
-        print('caller',hex(start),hex(site),ins.bytes.hex(),hex(va))
+        print('caller',hex(start),hex(site),ins.bytes.hex(),hex(va), flush=True)
     # The boundary predicate lives in the reached helper, outside prefix.
     call, zero, test, flag, add_base, add_flag = cs.disasm(read(0x24c45ee,19),0x24c45ee)
     assert call.bytes[:2] == b'\xff\x15' and destination(call.bytes, call.address, 2) == 0x64dfb50
@@ -173,16 +173,16 @@ def main():
     assert sym == 'memcmp' and test.op_str == 'eax, eax' and test.mnemonic == 'test'
     assert flag.mnemonic == 'setle' and flag.op_str == 'cl'
     assert add_flag.mnemonic == 'add' and add_flag.op_str == 'r14, rcx'
-    print('partition tail',hex(call.address),sym,read(0x24c45ee,19).hex(),flag.mnemonic)
+    print('partition tail',hex(call.address),sym,read(0x24c45ee,19).hex(),flag.mnemonic, flush=True)
     for f,n,v in zip(fields,names,DESTS):
-        print(hex(f['offset']),n,'->',hex(v))
-    print('helper sizes source',sizes,'target',list(map(lambda a:len(target(a)), DESTS[:2])))
+        print(hex(f['offset']),n,'->',hex(v), flush=True)
+    print('helper sizes source',sizes,'target',list(map(lambda a:len(target(a)), DESTS[:2])), flush=True)
     rel = {r['r_offset']:r['r_addend'] for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
            if r['r_info_type']==8 and r['r_info_sym']==0}
     assert rel[DESTS[2]] == 0x44d3f6 and read(0x44d3f6,79) == filename
     assert read(DESTS[2]+8,16)==location[8:] and rel[DESTS[3]]==0x16817e0
     assert 0x16817e0 in by_start
-    print(filename.decode(), '1020:51',location.hex(),'GOT -> 0x16817e0')
+    print(filename.decode(), '1020:51',location.hex(),'GOT -> 0x16817e0', flush=True)
     rec = dict(start=START,end=frame['end'],method='range through inclusive 20-byte key',symbol='prefix',
                raw_equal=raw,source_offset=0,source_body_sha256=sha(code),target_body_sha256=sha(t),
                relocations=fields,destinations=DESTS,source_references=names,caller=CALL,fde=frame)
@@ -191,7 +191,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes()==data
-        print(name,sha(data))
+        print(name,sha(data), flush=True)
 
 
 if __name__ == '__main__':
