@@ -165,7 +165,7 @@ def main():
                'verified_windows': len(verified), 'verified_bytes': sum(w['end'] - w['start'] for _, w, _, _ in verified),
                'verified_per_owner': {k: {'windows': v[0], 'bytes': v[1]} for k, v in sorted(per.items())}}
     (out / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
-    print(json.dumps(summary))
+    print(json.dumps(summary), flush=True)
     if apply:
         touched, moved = set(), []
         for (p, i), w, t, owner in verified:
@@ -182,7 +182,7 @@ def main():
             (ROOT / p).write_text(json.dumps(shards[p], separators=(',', ':')) + '\n')
         if moved:
             (PACKET / 'moved.tsv').write_text('window_id\tstart_va\ttype\tcomponent\n' + ''.join(moved))
-        print('rewrote', len(touched), 'shards; moved', len(moved))
+        print('rewrote', len(touched), 'shards; moved', len(moved), flush=True)
 
 
 if __name__ == '__main__':
