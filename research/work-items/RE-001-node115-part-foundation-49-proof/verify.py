@@ -65,7 +65,7 @@ def compare(messages):
                         cases.append((prefix + lead + char + "0" * (40 - width + offset), split))
                 cases.append((prefix + char + "0" * 40, pad))
     source = ROOT / "src/node115-base/src/address_text.rs"
-    print("address_text.rs", hashlib.sha256(source.read_bytes()).hexdigest())
+    print("address_text.rs", hashlib.sha256(source.read_bytes()).hexdigest(), flush=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         exe = Path(tmp) / "probe"
         probe = """
@@ -83,13 +83,13 @@ fn main() {
                                          encoding="utf-8").splitlines()
     for (s, expected), actual in zip(cases, result, strict=True):
         require(actual == expected, f"{s!r} got {actual!r}, expected {expected!r}")
-    print("Rust comparisons", len(cases), "mismatches 0")
+    print("Rust comparisons", len(cases), "mismatches 0", flush=True)
 
 
 def main():
     image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     require(hashlib.sha256(image).hexdigest() == DIGEST, "digest")
-    print("RE-001 #115", DIGEST, "capstone", cs.__version__)
+    print("RE-001 #115", DIGEST, "capstone", cs.__version__, flush=True)
     sections, index = unwind_index(image)
     _, frames = eh_frame_records(image, sections)
     links = relative_relocations(image)
@@ -99,7 +99,7 @@ def main():
         frame, = (r for r in frames if r["fde"] == entry["fde"])
         require((frame["start"], frame["end"]) == (start, end), "FDE")
         raw = read_va(image, start, end - start)
-        print(f"FDE {frame['fde']:#x} [{start:#x},{end:#x})", hashlib.sha256(raw).hexdigest())
+        print(f"FDE {frame['fde']:#x} [{start:#x},{end:#x})", hashlib.sha256(raw).hexdigest(), flush=True)
         code.update(decode(raw, start))
     boundary(code)
     for va, expected in {
@@ -117,7 +117,7 @@ def main():
     for va, dest in [(0x155CDC2, START), (0x150D8D7, 0x141E3A0)]:
         slot = rip(code[va])
         require(code[va].mnemonic == "call" and links[slot] == dest, "xref")
-        print(f"{va:#x} -> {slot:#x} -> {dest:#x}")
+        print(f"{va:#x} -> {slot:#x} -> {dest:#x}", flush=True)
     for va in (0x150D87B, 0x150D8B4):
         require(rip(code[va]) == 0x14CE760, "formatter")
     for va in (0x150D887, 0x150D8C0):
@@ -132,12 +132,12 @@ def main():
             require(size & 1, "literal tag")
             size >>= 1
         messages.append(read_va(image, addr, size).decode("ascii"))
-        print(f"{site:#x} -> {addr:#x} len={size}", repr(messages[-1]))
+        print(f"{site:#x} -> {addr:#x} len={size}", repr(messages[-1]), flush=True)
     for va, i in code.items():
         if (0x150D654 <= va <= 0x150D6AF or 0x150D727 <= va <= 0x150D72F
                 or 0x150D846 <= va <= 0x150D8E5 or 0x150D925 <= va <= 0x150D929
                 or 0x155CDB7 <= va <= 0x155CDCD):
-            print(f"{va:x} {i.bytes.hex():20} {i.mnemonic} {i.op_str}")
+            print(f"{va:x} {i.bytes.hex():20} {i.mnemonic} {i.op_str}", flush=True)
     damaged = bytearray(read_va(image, START, 769))
     damaged[0x150D691 - START] ^= 1  # near JLE -> JG, same target
     mutated = decode(bytes(damaged), START)
@@ -145,7 +145,7 @@ def main():
     try:
         boundary(mutated)
     except ValueError as exc:
-        print("rejected JLE -> JG:", exc)
+        print("rejected JLE -> JG:", exc, flush=True)
     else:
         raise ValueError("mutation escaped")
     compare(messages)
