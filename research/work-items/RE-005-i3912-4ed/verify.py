@@ -47,6 +47,15 @@ GOT = {
 }
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -425,7 +434,7 @@ def render(data):
 
 def archive(image):
     """Replay all byte, referent and unwind checks without pyelftools, Rust or Capstone."""
-    data = json.loads((HERE / 'records.json').read_bytes())
+    data = json.loads((HERE / 'records.json').read_bytes(), object_pairs_hook=_strict_object_pairs_218_2334)
     assert data['node_sha256'] == DIGEST
     src = (HERE / 'bodies.bin').read_bytes()
     pos = 0
