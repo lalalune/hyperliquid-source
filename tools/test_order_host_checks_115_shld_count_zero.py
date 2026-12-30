@@ -19,6 +19,13 @@ class FakeImage:
         self.slots, self.note_target, self.panic_targets = {}, None, set()
 
     def fetch(self, va):
+        # Guard the offset: va < BASE would make va - BASE negative
+        # and decode bytes from the end of the blob instead of
+        # failing, silently feeding the decoder wrong bytes.
+        if not BASE <= va < BASE + len(self.data):
+            raise AssertionError(
+                f"fetch outside image: va={va:#x} "
+                f"image=[{BASE:#x}, {BASE + len(self.data):#x})")
         return mod.cpu.decode(self.data, va - BASE, va)
 
     def fde_of(self, va):
