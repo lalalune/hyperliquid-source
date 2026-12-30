@@ -48,6 +48,8 @@ class StakingBinaryInventory115Test(unittest.TestCase):
         self.assertFalse(bodykeys.covered("ab", {(2, "b"), (0, "a")}))
 
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-staking-binary-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'anchors.tsv', 'bodykeys.py', 'calls.tsv', 'checks.py', 'conflicts.json', 'conflicts.py', 'conflicts.tsv', 'data.tsv', 'decisions.tsv', 'differences.tsv', 'features.py', 'inventory.py', 'inventory.tsv', 'keys.tsv', 'measure.json', 'measure.py', 'moved.tsv', 'moves.tsv', 'offline.log', 'open.tsv', 'operands.json', 'operands.py', 'operands.tsv', 'rules.py', 'scan.py', 'short-keys.tsv', 'short_keys.py', 'spec.py', 'staking_moves.py', 'summary.json', 'unwind.tsv', 'weak-state.tsv', 'weak.tsv'])
         listed = set()
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
