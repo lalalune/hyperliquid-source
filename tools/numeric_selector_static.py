@@ -12,6 +12,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-numeric-selector'
@@ -198,7 +217,7 @@ def extract(data):
             for kind in ['fde','cie']:
                 va=f[kind];n=int.from_bytes(read(va,4),'little')+4;meta[kind+'_bytes_hex']=read(va,n).hex()
             native_frames.append(matched[0])
-            facts.append(meta);exports[f'{a:x}.objdump.txt']=asm.replace(str(path),'<authenticated-node115>')
+            facts.append(meta);exports[f'{a:x}.objdump.txt']=_replace_strict(asm, str(path), '<authenticated-node115>')
     exports['frames.txt']='\n'.join(native_frames)+'\n'
     return {'target_sha256':SHA,'functions':facts,'relocations':bindings,'decimal_pair_table':{'address':0x46ea12,'bytes_hex':read(0x46ea12,200).hex()}},exports
 
