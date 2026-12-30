@@ -15,6 +15,28 @@ import re
 import struct
 import subprocess
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 SLUG = "RE-001-node115-lu-opt-groups16-20-leaves"
 BASE = "05bc2de303c05525b71e7e257426e741bc66a390"
@@ -333,7 +355,7 @@ def main():
 
         # value-load triple.
         lines = objdump_lines(s, e)
-        text = "\n".join(l for _, _, l in lines)
+        text = _join_lines_strict(l for _, _, l in lines)
         for (mn, sub) in LOAD_CHECKS[name]:
             found = any((mn in l.split("\t")[-1].split()[0] if "\t" in l else False) and sub in l
                         for _, _, l in lines)
