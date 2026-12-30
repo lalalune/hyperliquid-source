@@ -149,7 +149,7 @@ def unwind(obj, sym, frame, read):
     # Only trailing DW_CFA_nop alignment can vary between object and link.
     n = min(len(src), len(dest))
     assert src[pos:n] == dest[pos:n] and not any(src[n:] + dest[n:])
-    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent')
+    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent', flush=True)
     return dict(source_fde=src.hex(), target_fde=dest.hex(), source_cie=cie.hex(),
                 target_cie=tc.hex(), lsda=lsda.hex())
 
@@ -176,9 +176,9 @@ def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
-          'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+          'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     for path in [HERE / f for f in ('sampler.rs', 'observer.rs', 'jem.rs')] + [Path('src/node115-base/src/l1_map.rs')]:
-        print(path, sha(path.read_bytes()))
+        print(path, sha(path.read_bytes()), flush=True)
     run(['rustc', '+1.95.0', '-Vv'])
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name('.text')
@@ -194,25 +194,25 @@ def main():
                        (0x64df4a0, 0x635de30), (0x64efa28, 0x5cad7b0), (0x649cc08, 0x4402cd)]:
         r = dyn[slot]
         assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
-        print('RELATIVE', hex(slot), hex(addr))
+        print('RELATIVE', hex(slot), hex(addr), flush=True)
     for slot, kind, name in [(0x64df508, 6, 'memcpy'), (0x64ee178, 7, '_Unwind_Resume')]:
         r = dyn[slot]
         assert r['r_info_type'] == kind and r['r_addend'] == 0
         assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name
-        print(hex(slot), name)
+        print(hex(slot), name, flush=True)
     stub = read(0x63f0a50, 6)
     assert stub[:2] == b'\xff\x25' and rel(stub, 2, 0x63f0a50)+4 == 0x64ee178
     assert read(0x4592b0, 8) == struct.pack('<d', 1.0)
     assert read(0x9171a2, 20) == b'Out of bounds access'
     assert read(0x4402cd, 24) == b'base/src/l1_map/entry.rs'
     assert struct.unpack('<QII', read(0x649cc10, 16)) == (24, 64, 17)
-    print('factor 1.0, bounds message, entry.rs 64:17 and unwind PLT verified')
+    print('factor 1.0, bounds message, entry.rs 64:17 and unwind PLT verified', flush=True)
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         root = Path(tmp).resolve().relative_to(Path.cwd())
         flat = build(root / 'flat', True)
         size = find(flat, '11search_tree')[2].data_size
-        print('negative flat key search_tree', size, 'vs', 599)
+        print('negative flat key search_tree', size, 'vs', 599, flush=True)
         assert size != 599
         builds = []
         for sub in ('first', 'second'):
@@ -229,7 +229,7 @@ def main():
         assert start <= caller < parent['end']-4
         call = list(decoder.disasm(read(start, caller+5-start), start))[-1]
         assert call.address == caller and call.bytes[0] == 0xe8 and rel(call.bytes, 1, caller)+4 == a
-        print('caller', hex(start), hex(caller), call.bytes.hex(), '->', hex(a), hex(end), 'FDE', hex(frame['fde']))
+        print('caller', hex(start), hex(caller), call.bytes.hex(), '->', hex(a), hex(end), 'FDE', hex(frame['fde']), flush=True)
         target = read(a, end-a)
         samples = []
         for build_result in builds:
@@ -246,11 +246,11 @@ def main():
                 helper = find(objs, name)[2]
                 d = roles[i][2]
                 print('lookup helper', hex(d), 'object size', helper.data_size,
-                      'target size', frames[d]['end']-d)
+                      'target size', frames[d]['end']-d, flush=True)
         elif a == LAZY:
             for i in (3, 4):
                 sec = builds[0][a][0].get_section_by_name(samples[0][3][i])
-                print('insertion helper', hex(roles[i][2]), 'object size', sec.data_size)
+                print('insertion helper', hex(roles[i][2]), 'object size', sec.data_size, flush=True)
         symbol, code, fields, names, cfi = samples[0]
         dests = [d for _, _, d in roles]
         assert equal(a, target, code, fields, dests)
@@ -264,10 +264,10 @@ def main():
             detail = ''
             if f['kind'] == 4 and d != 0x63f0a50:
                 detail = 'target size ' + str(frames[d]['end']-d)
-            print(hex(f['offset']), name, '->', hex(d), detail or 'slot/data/PLT')
+            print(hex(f['offset']), name, '->', hex(d), detail or 'slot/data/PLT', flush=True)
         raw = sum(x == y for x, y in zip(target, code))
         print('two builds agree', sha(code), 'raw', raw, '/', len(code), 'outside fields equal',
-              len(code)-4*len(fields), 'rejected short, long and', len(code), 'bit flips')
+              len(code)-4*len(fields), 'rejected short, long and', len(code), 'bit flips', flush=True)
         method = {LAZY: 'Entry::or_insert_with', ENTRY: 'L1Map::entry', SEARCH: 'BTreeMap search_tree'}[a]
         rows.append(dict(start=a, end=end, method=method, symbol=symbol, caller=caller, raw_equal=raw,
                          source_offset=len(blob), source_body_sha256=sha(code), target_body_sha256=sha(target),
@@ -278,7 +278,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert data == (HERE / name).read_bytes()
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
