@@ -66,6 +66,9 @@ def drive(m,stops,allowed):
  raise ValueError('selected instruction bound')
 
 def worker(image,which,word,count):
+ # A negative which indexed the last main, so the route
+ # certified was the other selector's, not the named one.
+ need(type(which) is int and 0<=which<len(native.MAINS),'worker selector index out of range')
  a=native.MAINS[which];m=Machine(image);m.set_reg(cpu.RSI,cpu.INPUT)
  put(m,cpu.INPUT,8,word);put(m,cpu.INPUT+16,8,count)
  m.pc=a+0x19
@@ -73,6 +76,7 @@ def worker(image,which,word,count):
               [(a+0x19,a+0x28),(a+0x474,a+0x482)])
 
 def wrapper(image,which,word,byte,mode):
+ need(type(which) is int and 0<=which<len(native.WRAPPERS),'wrapper selector index out of range')
  a=native.WRAPPERS[which];m=Machine(image)
  m.set_reg(cpu.RDI,cpu.INPUT);m.set_reg(cpu.RSI,CTX);m.set_reg(cpu.RSP,cpu.STACK);m.set_reg(cpu.R8,mode)
  for i in range(32):m.mem[cpu.INPUT+i]=0
@@ -85,6 +89,7 @@ def wrapper(image,which,word,byte,mode):
  return f'{path}\t{normalized}',seen
 
 def mode_gate(image,which,mode):
+ need(type(which) is int and 0<=which<len(native.MAINS),'mode selector index out of range')
  a=native.MAINS[which];m=Machine(image);m.set_reg(cpu.RSP,cpu.STACK)
  put(m,cpu.STACK+0x38,8,0x115);put(m,cpu.STACK+0x40,8,mode)
  m.pc=a+0x43b
