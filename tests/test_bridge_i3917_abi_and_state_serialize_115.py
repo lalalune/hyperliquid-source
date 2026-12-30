@@ -16,6 +16,8 @@ from verify_packets import parse_manifest, resolved
 
 class TestBridgeI3917AbiAndStateSerialize115(unittest.TestCase):
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'harness_abi/Cargo.lock', 'harness_abi/Cargo.toml', 'harness_abi/src/main.rs', 'harness_state/Cargo.lock', 'harness_state/Cargo.toml', 'harness_state/src/main.rs', 'records.json', 'verify.py'])
         manifest = PACKET / 'MANIFEST.sha256'
         rows = parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 10)
