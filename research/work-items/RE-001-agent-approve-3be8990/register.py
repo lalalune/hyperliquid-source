@@ -17,9 +17,9 @@ SHARD = "research/byte-windows/fp-l1-shared.json"
 
 def main():
     index = ROOT / INDEX
-    before = json.loads(index.read_text())
+    before = json.loads(index.read_text(encoding="utf-8"))
     register(HERE)
-    after = json.loads(index.read_text())
+    after = json.loads(index.read_text(encoding="utf-8"))
     delta = after["windows"][-1:]
     del after["windows"][-1:]
     if any(w["component"] != "l1-shared" for w in delta) or after["windows"] != before["windows"]:
@@ -29,12 +29,12 @@ def main():
         tmp = Path(folder)
         (tmp / SHARD).parent.mkdir(parents=True)
         shutil.copyfile(ROOT / SHARD, tmp / SHARD)
-        (tmp / INDEX).write_text(json.dumps(dict(schema_version=1, shards=[SHARD], windows=delta)))
+        (tmp / INDEX).write_text(json.dumps(dict(schema_version=1, shards=[SHARD], windows=delta)), encoding="utf-8")
         result = shard_registry(tmp)
         if result["shards"] != [SHARD]:
             raise ValueError("unexpected shard split")
         shutil.copyfile(tmp / SHARD, ROOT / SHARD)
-    index.write_text(json.dumps(after, separators=(",", ":"), ensure_ascii=False)+"\n")
+    index.write_text(json.dumps(after, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
