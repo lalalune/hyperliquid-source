@@ -397,7 +397,7 @@ def verify(self_test: bool = False) -> None:
         f"PASS: {len(windows)}/{len(windows)} relocation-qualified base/src/l1_map/entry.rs FDEs, "
         f"{total_b} B ({raw_b}/{total_b} = {100.0 * raw_b / total_b:.2f}% raw-equal), "
         f"0 overlaps, {nc_passed}/4 negative controls rejected"
-    )
+    , flush=True)
 
 
 def main() -> None:
@@ -411,7 +411,7 @@ def main() -> None:
         print(
             f"Generated {rec['summary']['window_count']} windows "
             f"({rec['summary']['total_bytes']} B, {rec['summary']['raw_equal_bytes']} raw-equal)"
-        )
+        , flush=True)
     else:
         verify(self_test=args.self_test)
 
