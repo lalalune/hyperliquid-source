@@ -159,13 +159,13 @@ def generate(binary, output):
     with tempfile.TemporaryDirectory() as directory:
         snap = Path(directory) / 'node115.elf'
         snap.write_bytes(data)
-        frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
+        frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True, encoding="utf-8")
         for start, end, slot in OWNERS:
             matched = [l for l in frames.splitlines() if f'pc={start:016x}..{end:016x}' in l]
             if len(matched) != 1:
                 raise ValueError('native priority FDE disagreement')
             lines.extend(matched)
-            asm = subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16', f'--start-address={start:#x}',f'--stop-address={end:#x}',str(snap)],text=True)
+            asm = subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16', f'--start-address={start:#x}',f'--stop-address={end:#x}',str(snap)],text=True, encoding="utf-8")
             ins = decode_export(asm, start, end, read(data,start,end-start)[1])
             observed = {}
             for line in asm.splitlines():
