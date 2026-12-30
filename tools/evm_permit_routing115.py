@@ -592,7 +592,10 @@ def decode_relative(raw, site):
     else:
         raise ValueError('unsupported or truncated relative call')
     target = site + size + struct.unpack_from('<i', bytes(raw), size - 4)[0]
-    if not 0 <= target < (1 << 64):
+    # A negative displacement can pull the target back into
+    # range while the instruction itself crosses 2**64, so
+    # the fallthrough must be checked, not only the target.
+    if site + size > (1 << 64) or not 0 <= target < (1 << 64):
         raise ValueError('relative transfer target outside address space')
     return {'kind': kind, 'target': target, 'bytes': bytes(raw[:size])}
 
@@ -604,7 +607,7 @@ def lea_target(raw, site):
             or raw[2] not in (5, 13, 21, 29, 37, 45, 53, 61)):
         raise ValueError('unsupported or truncated RIP-relative LEA')
     target = site + 7 + struct.unpack_from('<i', bytes(raw), 3)[0]
-    if not 0 <= target < (1 << 64):
+    if site + 7 > (1 << 64) or not 0 <= target < (1 << 64):
         raise ValueError('LEA target outside address space')
     return target
 
