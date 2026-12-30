@@ -637,7 +637,10 @@ def _decode_psadbw(read, va):
 
 def decode_with_psadbw(read, va):
     row = _decode_psadbw(read, va)
-    return row if row is not None else _DECODE(read, va)
+    row = row if row is not None else _DECODE(read, va)
+    if row.op == "psadbw" and row.next - va > 15:
+        raise Halt("instruction over the 15-byte length limit at %#x" % va)
+    return row
 
 
 cpu.decode = decode_with_psadbw
