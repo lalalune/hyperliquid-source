@@ -165,6 +165,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -287,6 +290,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f38f0, 0x0f38f1):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1077,6 +1082,17 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f38f0, 0x0f38f1):  # crc32 (Castagnoli, reflected poly 0x82f63b78)
+            if not f["f2"]:
+                fail(f"unsupported {op:#x} form at {va:#x}")
+            src_w = 8 if op == 0x0f38f0 else size
+            data = self.get(f["rm"], src_w, f, va)
+            crc = self.reg(f["reg"], 32, f)
+            for i in range(src_w // 8):
+                crc ^= (data >> (8 * i)) & 0xFF
+                for _ in range(8):
+                    crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
+            self.set_reg(f["reg"], 64 if size == 64 else 32, crc & 0xFFFFFFFF, f)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
