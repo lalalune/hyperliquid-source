@@ -83,17 +83,17 @@ def key_path(t):
         (0x190b2c0, 0x190b68a, 0x1b5f110),
     ]:
         edge(t, a, site, dst)
-        print(hex(a), hex(site), 'calls', hex(dst))
+        print(hex(a), hex(site), 'calls', hex(dst), flush=True)
     for a, site, desc, label in [
         (0x1a62250, 0x1a638cd, 0x641d080, b'struct UserAndNonce with 2 elements'),
         (0x1b5f110, 0x1b602ba, 0x641f8b0, b'struct UniqueKeyState with 2 elements'),
     ]:
         assert a <= site < t.fde[a] and lea(t, site) == desc
         assert t.read(t.rel[desc], len(label)) == label
-        print(hex(a), hex(site), hex(desc), hex(t.rel[desc]), label)
+        print(hex(a), hex(site), hex(desc), hex(t.rel[desc]), label, flush=True)
     for site, tag in [(0x1a63c5f, b'u'), (0x1a63c68, b'n'), (0x1b6068c, b'vts'), (0x1b60755, b'qst')]:
         assert t.read(lea(t, site), len(tag)) == tag
-        print(hex(site), hex(lea(t, site)), tag)
+        print(hex(site), hex(lea(t, site)), tag, flush=True)
 
 
 def value_path(t):
@@ -121,20 +121,20 @@ def value_path(t):
         (0x17bf4a0, 0x17bf7bf, 0x17f9100),
     ]:
         edge(t, a, site, dst)
-        print(hex(a), hex(site), 'calls', hex(dst))
+        print(hex(a), hex(site), 'calls', hex(dst), flush=True)
     for site, desc, label in [
         (0x1c2af04, 0x641f830, b'struct ValueState with 2 elements'),
         (0x17db5f0, 0x641cec0, b'tuple struct Time with 1 element'),
     ]:
         assert lea(t, site) == desc and t.read(t.rel[desc], len(label)) == label
-        print(hex(site), hex(desc), hex(t.rel[desc]), label)
+        print(hex(site), hex(desc), hex(t.rel[desc]), label, flush=True)
     assert t.read(lea(t, 0x27c8ae9), 7) == b'NoVoter'
     for site in (0x17bf4f5, 0x17bf7a4):
         assert t.read(site, 9) == bytes.fromhex('48c744245014000000')
-        print(hex(site), 'mov [rsp+0x50], 20')
+        print(hex(site), 'mov [rsp+0x50], 20', flush=True)
     assert lea(t, 0x17f9224) == 0x64366f0 and t.rel[0x64366f0+24] == 0x26a1990
     assert lea(t, 0x26a19ac) == 0x43e1d1 and b'hex string or byte' in t.read(0x43e1d1, 48)
-    print('NoVoter at', hex(lea(t, 0x27c8ae9)), 'hex/bytes method', hex(t.rel[0x64366f0+24]))
+    print('NoVoter at', hex(lea(t, 0x27c8ae9)), 'hex/bytes method', hex(t.rel[0x64366f0+24]), flush=True)
 
 
 def resolve(o, sym, public):
@@ -218,7 +218,7 @@ def compare(t, a, o, f, public, helpers, data):
 
 def run(deps):
     t = c.Target()
-    print('node115', c.SHA, 'Capstone', capstone.__version__)
+    print('node115', c.SHA, 'Capstone', capstone.__version__, flush=True)
     imports(t)
     key_path(t)
     value_path(t)
@@ -286,7 +286,7 @@ def run(deps):
         records[hex(a)] = dict(end=hex(end), target=sha(code), source=sha(f[1]), callers=refs[a],
                                unwind=eh, variants=variants)
         print(hex(a), hex(end), 'calls', *refs[a], 'LSDA', len(table), 'equal helper sites',
-              *(str(len(v['equal_sites'])) + ('*' if v['prior'] else '') for v in variants))
+              *(str(len(v['equal_sites'])) + ('*' if v['prior'] else '') for v in variants), flush=True)
     for start, expected in [('0x27d25c0', {0x190b2c0, 0x2325700, 0x277c050}),
                             ('0x27de2f0', {0x2325700, 0x277c050})]:
         vs = records[start]['variants']
@@ -299,17 +299,17 @@ def run(deps):
         for variant in (prior, nonce):
             [builder] = [helpers[r['helper']] for r in variant['fields'] if r['destination'] == '0x2da0390']
             assert builder['status'] == 'length'
-        print(start, 'UserNonce gains', *map(hex, sorted(expected)), 'builder still open')
+        print(start, 'UserNonce gains', *map(hex, sorted(expected)), 'builder still open', flush=True)
     for start in ('0x27dc4a0', '0x2803180'):
         vs = records[start]['variants']
         [timed] = [v for v in vs if 'NoVoter, alt_state_decode::Time>' in v['symbol']]
         for v in vs:
             [cleanup] = [helpers[r['helper']] for r in v['fields'] if r['destination'] == '0x277a9b0']
             assert (cleanup['status'] == 'qualified') == (v == timed)
-        print(start, 'only Time model matches pair cleanup 0x277a9b0')
-    print('totals', dict(totals), 'distinct sources', len({r['source'] for r in records.values()}))
-    print('unique helper address/symbol pairs', dict(Counter(h['status'] for h in helpers.values())))
-    print('rejected both text shifts, one code flip and LSDA shift per FDE, every field redirect')
+        print(start, 'only Time model matches pair cleanup 0x277a9b0', flush=True)
+    print('totals', dict(totals), 'distinct sources', len({r['source'] for r in records.values()}), flush=True)
+    print('unique helper address/symbol pairs', dict(Counter(h['status'] for h in helpers.values())), flush=True)
+    print('rejected both text shifts, one code flip and LSDA shift per FDE, every field redirect', flush=True)
     return dict(target=c.SHA, visitors=records, helpers=helpers)
 
 
@@ -320,7 +320,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert __debug__
     data = (json.dumps(run(args.deps), sort_keys=True, separators=(',', ':'))+'\n').encode()
-    print('comparison.json', sha(data))
+    print('comparison.json', sha(data), flush=True)
     output = HERE / 'comparison.json'
     if args.write:
         output.write_bytes(data)
