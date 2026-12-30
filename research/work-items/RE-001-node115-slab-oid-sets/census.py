@@ -165,18 +165,18 @@ def register_shard():
     sys.path.insert(0,str(ROOT/"tools"))
     from register_census_delta import register
     index = ROOT/"research/byte-windows.json"
-    old = json.loads(index.read_text())
+    old = json.loads(index.read_text(encoding="utf-8"))
     require(SHARD in old["shards"], "owner shard")
     register(HERE)
-    registry = json.loads(index.read_text())
+    registry = json.loads(index.read_text(encoding="utf-8"))
     rows = registry["windows"][len(old["windows"]):]
     require([w["start"] for w in rows] == list(CASES), "registered addresses")
     registry["windows"] = old["windows"]
     shard = ROOT/SHARD
-    doc = json.loads(shard.read_text())
+    doc = json.loads(shard.read_text(encoding="utf-8"))
     doc["windows"].extend(rows)
-    shard.write_text(json.dumps(doc,separators=(",",":"))+"\n")
-    index.write_text(json.dumps(registry,separators=(",",":"),ensure_ascii=False)+"\n")
+    shard.write_text(json.dumps(doc,separators=(",",":"))+"\n", encoding="utf-8")
+    index.write_text(json.dumps(registry,separators=(",",":"),ensure_ascii=False)+"\n", encoding="utf-8")
 
 
 def main():
@@ -190,12 +190,12 @@ def main():
     spans = {r["start"]:r["end"] for r in node.fdes}
     ledger = HERE.parent/"RE-001-node115-fde-residual-ledger-s3/residual.tsv"
     empty = {int(a,16):int(b,16) for a,b,*_,owner in
-             (s.split("\t") for s in ledger.read_text().splitlines()[1:]) if not owner}
+             (s.split("\t") for s in ledger.read_text(encoding="utf-8").splitlines()[1:]) if not owner}
     data = b""
     doc = dict(target_sha256=trees.SHA,records=[],links={})
     for x,(stem,size,*_) in CASES.items():
         require(empty[x] == spans[x] == x+size, "S3")
-        folder = Path((args.build/"root").read_text().strip())
+        folder = Path((args.build/"root").read_text(encoding="utf-8").strip())
         body, link = run(node,spans,folder/"first",x)
         require((body,link) == run(node,spans,folder/"second",x), "repeat")
         r, = link.pop("records")
