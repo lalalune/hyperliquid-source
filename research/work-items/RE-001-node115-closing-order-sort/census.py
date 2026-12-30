@@ -320,7 +320,7 @@ def register(delta, shard):
     reg = json.loads(index.read_bytes())
     held = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115" and not w["id"].startswith(prefix())]
     rows = [w for w in delta["windows"] if not any(w["start"] < h["end"] and h["start"] < w["end"] for h in held)]
-    print("registering", len(rows), "of", len(delta["windows"]), file=sys.stderr)
+    print("registering", len(rows), "of", len(delta["windows"]), file=sys.stderr, flush=True)
     if shard not in reg["shards"]:
         reg["shards"] = sorted(reg["shards"] + [shard]) if reg["shards"] == sorted(reg["shards"]) else reg["shards"] + [shard]
     owner = json.loads((ROOT/"research/byte-windows/harness-rematch-04.json").read_bytes())
@@ -354,23 +354,23 @@ def main(packet=HERE):
     rows, body = results[0]
     doc = dict(target_sha256=SHA, records=rows)
     text = (json.dumps(doc, indent=1) + "\n").encode()
-    print("node115", SHA, "two builds identical")
+    print("node115", SHA, "two builds identical", flush=True)
     for r in rows:
         m = r["comparison"]
         kinds = Counter(x["kind"] for x in r["references"])
         print(hex(r["start"]), m["bytes"], "raw", m["raw_equal_bytes"], "outside fields", m["equal_non_relocation_bytes"],
-              "/", m["non_relocation_bytes"], "fields", len(r["relocations"]), "unwind", r["unwind"], dict(sorted(kinds.items())))
+              "/", m["non_relocation_bytes"], "fields", len(r["relocations"]), "unwind", r["unwind"], dict(sorted(kinds.items())), flush=True)
     print("total", len(rows), "FDEs", len(body), "bytes", sum(r["comparison"]["raw_equal_bytes"] for r in rows), "raw equal",
-          sum(r["comparison"]["non_relocation_bytes"] for r in rows), "outside fields")
+          sum(r["comparison"]["non_relocation_bytes"] for r in rows), "outside fields", flush=True)
     for name, data in (("bodies.bin", body), ("census.json", text)):
         if args.write:
             (packet/name).write_bytes(data)
         require((packet/name).read_bytes() == data, name)
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
     delta = build_delta(rows, sha(body), sha(text))
     if args.register:
         register(delta, plan["shard"])
-    print("windows", len(delta["windows"]), file=sys.stderr)
+    print("windows", len(delta["windows"]), file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":
