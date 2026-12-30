@@ -232,8 +232,13 @@ def set_payload_map(payload_map, payload_type):
     with kWriteBatchData (1) and discards the return value.
     Returns (new_payload_map, changed).
     """
-    new = (payload_map & 0xFFFFFFFFFFFFFFFF) | (1 << (payload_type & 63))
-    return new & 0xFFFFFFFFFFFFFFFF, new != payload_map
+    # Compare at u64 width: the unmasked comparison called
+    # an already-set bit changed whenever the caller's map
+    # carried bits past bit 63 (or was negative), even
+    # though the returned map is the masked word.
+    old = payload_map & 0xFFFFFFFFFFFFFFFF
+    new = old | (1 << (payload_type & 63))
+    return new, new != old
 
 
 def encode_varint32(value):
