@@ -36,7 +36,7 @@ for line in check_output(["readelf", "-rW", node], text=True).splitlines():
         slot, info, kind, dest = line.split()
         relative[int(slot, 16)] = int(dest, 16)
 frames = check_output(["readelf", "-wf", node], text=True)
-catalogue = Path("research/catalogue/byte-coverage.json").read_text()
+catalogue = Path("research/catalogue/byte-coverage.json").read_text(encoding="utf-8")
 records = {}
 for m in re.finditer(r'\{"id":"[^"]*-(?:161[bc][0-9a-f]{3}|16ef310)"[^{}]*\}', catalogue):
     row = json.loads(m.group())
