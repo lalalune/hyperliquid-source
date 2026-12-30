@@ -170,6 +170,221 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+
+def lane_values(value, size, total=64):
+    mask = (1 << (8 * size)) - 1
+    return [(value >> (8 * size * i)) & mask for i in range(total // size)]
+
+
+def pack_lanes(values, size):
+    mask = (1 << (8 * size)) - 1
+    return sum((v & mask) << (8 * size * i) for i, v in enumerate(values))
+
+
+def signed_lane(value, size):
+    bits = 8 * size
+    return value - (1 << bits) if value >> (bits - 1) & 1 else value
+
+
+def vec_read(machine, reg, total):
+    if total <= 16:
+        return machine.xmm[reg] & ((1 << (8 * total)) - 1)
+    ymm = getattr(machine, "ymm", {})
+    if total == 32:
+        return ymm.get(reg, machine.xmm[reg]) & ((1 << 256) - 1)
+    zmm = getattr(machine, "zmm", {})
+    return zmm.get(reg, ymm.get(reg, machine.xmm[reg]))
+
+
+def vec_write(machine, reg, total, value):
+    """Write a vector register; narrower EVEX writes zero the upper
+    bits, and lazy ymm/zmm state stays in sync with the xmm low half."""
+    value &= (1 << (8 * total)) - 1
+    if not hasattr(machine, "ymm"):
+        machine.ymm = {}
+    if not hasattr(machine, "zmm"):
+        machine.zmm = {}
+    machine.xmm[reg] = value & ((1 << 128) - 1)
+    machine.ymm[reg] = value & ((1 << 256) - 1)
+    machine.zmm[reg] = value
+    return value
+
+
+def src_read(machine, operand, total):
+    if operand[0] == "x":
+        return vec_read(machine, operand[1], total)
+    return machine.memory.read(machine.address(operand), total)
+
+
+def masked_merge(machine, reg, total, value, mask, lane_size, zeroing):
+    if not hasattr(machine, "kregs"):
+        machine.kregs = [0] * 8
+    old = vec_read(machine, reg, total)
+    lanes = lane_values(value, lane_size, total)
+    old_lanes = lane_values(old, lane_size, total)
+    bits = machine.kregs[mask] if mask else (1 << len(lanes)) - 1
+    out = [lanes[i] if bits >> i & 1 else (0 if zeroing else old_lanes[i])
+           for i in range(len(lanes))]
+    return vec_write(machine, reg, total, pack_lanes(out, lane_size))
+
+
+def fp_lane_value(bits, size):
+    if size == 4:
+        return struct.unpack("<f", struct.pack("<I", bits & 0xFFFFFFFF))[0]
+    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+
+
+def fp_lane_bits(value, size):
+    if size == 4:
+        return struct.unpack("<I", struct.pack("<f", value))[0]
+    return struct.unpack("<Q", struct.pack("<d", value))[0]
+
+
+def f16_value(bits):
+    sign = -1.0 if bits >> 15 & 1 else 1.0
+    exp = bits >> 10 & 31
+    frac = bits & 1023
+    if exp == 31:
+        return math.copysign(math.inf, sign) if not frac else math.nan
+    if exp == 0:
+        return sign * frac / 1024.0 * 2 ** -14
+    return sign * (1 + frac / 1024.0) * 2 ** (exp - 15)
+
+
+def f16_bits(value):
+    if value != value:
+        return 0x7E00
+    sign = 0x8000 if math.copysign(1.0, value) < 0 else 0
+    if math.isinf(value):
+        return sign | 0x7C00
+    if value == 0:
+        return sign
+    mant, exp = math.frexp(abs(value))
+    # value = mant * 2**exp with mant in [0.5, 1); normal form is
+    # (1 + frac/1024) * 2**(e - 15).
+    e = exp + 14
+    if e >= 31:
+        return sign | 0x7C00
+    if e <= 0:
+        frac = round(abs(value) / 2 ** -24)
+        return sign | min(frac, 1023) if frac < 1024 else sign | 0x0400
+    frac = round((mant * 2 - 1) * 1024)
+    if frac == 1024:
+        frac, e = 0, e + 1
+        if e >= 31:
+            return sign | 0x7C00
+    return sign | e << 10 | frac
+
+
+def bf16_value(bits):
+    return struct.unpack("<f", struct.pack("<I", (bits & 0xFFFF) << 16))[0]
+
+
+def bf16_bits(value):
+    bits = struct.unpack("<I", struct.pack("<f", value))[0]
+    if value != value:
+        return 0x7FC0
+    # Round to nearest even on the dropped low 16 bits.
+    rounded = bits + 0x7FFF + (bits >> 16 & 1)
+    return rounded >> 16 & 0xFFFF
+
+
+def saturate(value, size, signed_out, signed_in=True):
+    bits = 8 * size
+    if signed_out:
+        return max(-(1 << (bits - 1)), min((1 << (bits - 1)) - 1, value))
+    return max(0, min((1 << bits) - 1, value))
+
+
+def float_to_int(value, size, signed, truncate):
+    bits = 8 * size
+    lo = -(1 << (bits - 1)) if signed else 0
+    hi = (1 << (bits - 1)) - 1 if signed else (1 << bits) - 1
+    if value != value:
+        return lo if signed else hi
+    rounded = math.trunc(value) if truncate else round(value)
+    if rounded < lo or rounded > hi:
+        return lo if signed else hi
+    return rounded
+
+
+def fp_round_bits(exact, size, mode, sign=0):
+    """Round an exact Fraction to float32/64 bits. mode: 0 rn, 1 rd,
+    2 ru, 3 rz (the EVEX SAE rounding selector)."""
+    from fractions import Fraction
+    if exact == 0:
+        return sign << (31 if size == 4 else 63)
+    p = 24 if size == 4 else 53
+    emin = -126 if size == 4 else -1022
+    emax = 127 if size == 4 else 1023
+    bias = 127 if size == 4 else 1023
+    neg = exact < 0
+    sign = 1 if neg else 0
+    mag = -exact if neg else exact
+    # exponent e with 1 <= mag / 2**e < 2
+    e = mag.numerator.bit_length() - mag.denominator.bit_length()
+    while Fraction(2) ** e > mag:
+        e -= 1
+    while Fraction(2) ** (e + 1) <= mag:
+        e += 1
+    qexp = max(e, emin) - p + 1
+    scaled = mag / Fraction(2) ** qexp
+    floor = scaled.numerator // scaled.denominator
+    rem = scaled - floor
+    if mode == 0:
+        up = rem > Fraction(1, 2) or (rem == Fraction(1, 2) and floor & 1)
+    elif mode == 3:
+        up = False
+    elif mode == 1:
+        up = bool(rem) and neg
+    else:
+        up = bool(rem) and not neg
+    mant = floor + (1 if up else 0)
+    if e >= emin and mant == 1 << p:
+        mant >>= 1
+        e += 1
+    if e > emax:
+        inf = (0xFF << 23) if size == 4 else (0x7FF << 52)
+        maxfin = inf - 1
+        # Directed rounding away from infinity keeps max finite.
+        if mode == 3 or (mode == 1 and not neg) or (mode == 2 and neg):
+            return sign << (31 if size == 4 else 63) | maxfin
+        return sign << (31 if size == 4 else 63) | inf
+    if e < emin:
+        if mant == 1 << (p - 1):
+            exp_field, frac = 1, 0
+        else:
+            exp_field, frac = 0, mant
+    else:
+        exp_field, frac = e + bias, mant - (1 << (p - 1))
+    if size == 4:
+        return sign << 31 | exp_field << 23 | frac
+    return sign << 63 | exp_field << 52 | frac
+
+
+def fp_exact_bits(a, b, opcode, size, mode):
+    """Exact packed FP arithmetic (58/59/5C/5D/5E/5F) rounded per SAE
+    mode; a and b are Python floats holding exact lane values."""
+    from fractions import Fraction
+    if opcode in (0x5D, 0x5F):
+        return fp_lane_bits(min(a, b) if opcode == 0x5D else max(a, b), size)
+    if a != a or b != b:
+        return fp_lane_bits(math.nan, size)
+    if opcode == 0x5E and b == 0:
+        if a == 0:
+            return fp_lane_bits(math.nan, size)
+        return fp_lane_bits(math.copysign(math.inf, a * b), size)
+    if math.isinf(a) or math.isinf(b):
+        fn = {0x58: lambda x, y: x + y, 0x59: lambda x, y: x * y,
+              0x5C: lambda x, y: x - y, 0x5E: lambda x, y: x / y}[opcode]
+        return fp_lane_bits(fn(a, b), size)
+    fa, fb = Fraction(a), Fraction(b)
+    exact = {0x58: fa + fb, 0x59: fa * fb, 0x5C: fa - fb,
+             0x5E: fa / fb}[opcode]
+    sign = 1 if math.copysign(1.0, a) * math.copysign(1.0, b) < 0 else 0
+    return fp_round_bits(exact, size, mode, sign)
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +489,38 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the
+        # 128-bit (LL=00b) forms below with
+        # registers below xmm16 are decoded; broadcast/SAE or a
+        # register at or above xmm16 (the inverted R' and V' bits)
+        # stays undecodable. Bits 3:2 of the first payload byte are
+        # the extension selector (00b here).
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        evex_ext = p0 >> 2 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        evex_mask = p2 & 7
+        if evex_ext != 0 or p2 >> 5 & 3 != 0 or p2 & 7 or p2 >> 7 or not p2 >> 4 & 1 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 2 and vex_pp == 1 and opcode in (0x71, 0x73):
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("broadcast form needs memory source at %#x" % va)
+            value = 0
+            return finish("vevexpshldvbcast", ("x", reg), rm, 16, cc=vex_v,
+                          target=opcode | vex_pp << 8 | vex_w << 10 | value << 16 | evex_mask << 24 | p2 >> 7 << 27)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +2038,23 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vevexpshldvbcast":
+            src1 = vec_read(self, row.cc, 16)
+            src2 = src_read(self, row.b, 16)
+            size = 8 if row.target >> 10 & 1 else 4
+            lane = src2 & ((1 << (8 * size)) - 1)
+            src2 = pack_lanes([lane] * (16 // size), size)
+            opcode = row.target & 0xFF
+            bits = 8 * size
+            counts = lane_values(vec_read(self, row.a[1], 16), size, 16)
+            out = []
+            for a, c in zip(lane_values(src1, size, 16), counts):
+                count = c & (bits - 1)
+                if opcode == 0x71:
+                    out.append((a << count) | (lane >> (bits - count) if count else 0))
+                else:
+                    out.append((a >> count) | (lane << (bits - count) if count else 0))
+            vec_write(self, row.a[1], 16, pack_lanes(out, size))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
