@@ -103,6 +103,12 @@ class AllocFailure(GrowthFailure):
     (rdi, rsi) = the allocator result's +0x08 / +0x10 words."""
 
     def __init__(self, word1, word2):
+        # The pair is the allocator result's +0x08/+0x10
+        # qwords: a str/float/bool spelling crashed raw in
+        # the hex format (or stored True as a word) instead
+        # of refusing like grow()'s result-word gate.
+        word1 = _exact(word1, "result word +0x08")
+        word2 = _exact(word2, "result word +0x10")
         super().__init__(f"allocator error pair ({word1:#x}, {word2:#x})")
         self.word1 = word1
         self.word2 = word2
