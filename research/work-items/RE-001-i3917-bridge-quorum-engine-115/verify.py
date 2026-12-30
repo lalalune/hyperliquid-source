@@ -337,14 +337,14 @@ def verify_or_build(mode: str) -> None:
                 },
                 indent=2,
             )
-        )
+        , flush=True)
         return
 
     PACKET_DIR.mkdir(parents=True, exist_ok=True)
     (PACKET_DIR / "unlinked.bin").write_bytes(bytes(unlinked_buf))
     (PACKET_DIR / "placed.bin").write_bytes(bytes(placed_buf))
     (PACKET_DIR / "comparison.json").write_text(comp_text)
-    print(json.dumps({"status": "BUILT", "summary": summary}, indent=2))
+    print(json.dumps({"status": "BUILT", "summary": summary}, indent=2), flush=True)
 
 
 if __name__ == "__main__":
