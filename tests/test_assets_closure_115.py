@@ -28,6 +28,8 @@ class AssetsClosure115Test(unittest.TestCase):
         self.assertIn("4/4 negative controls rejected", proc.stdout)
 
     def test_records_summary_and_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-assets-closure/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'records.json', 'verify.py'])
         records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
         self.assertEqual(
             records["observed_source_files"],
