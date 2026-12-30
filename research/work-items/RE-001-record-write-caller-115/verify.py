@@ -233,7 +233,7 @@ def check_digest(data):
     got = hashlib.sha256(data).hexdigest()
     if got != DIGEST:
         fail("binary digest mismatch: %s != %s" % (got, DIGEST))
-    print("digest ok")
+    print("digest ok", flush=True)
 
 
 def check_manifest():
@@ -253,7 +253,7 @@ def check_manifest():
     if seen != files:
         fail("manifest file set mismatch: extra=%s missing=%s"
              % (sorted(seen - files), sorted(files - seen)))
-    print("manifest ok (%d files)" % len(seen))
+    print("manifest ok (%d files)" % len(seen), flush=True)
 
 
 def check_excerpts(segments, data):
@@ -272,7 +272,7 @@ def check_excerpts(segments, data):
                 fail("excerpt %s: no file offset for %#x" % (name, addr))
             if data[off:off + len(raw)] != raw:
                 fail("excerpt %s: bytes mismatch at %#x" % (name, addr))
-    print("excerpts ok (%d windows)" % len(WINDOWS))
+    print("excerpts ok (%d windows)" % len(WINDOWS), flush=True)
 
 
 def check_spots(segments, data):
@@ -292,7 +292,7 @@ def check_spots(segments, data):
         off = va_to_off(segments, addr)
         if data[off:off + len(raw)] != raw:
             fail("spot %#x: raw binary mismatch" % addr)
-    print("spots ok (%d)" % len(SPOT_BYTES))
+    print("spots ok (%d)" % len(SPOT_BYTES), flush=True)
 
 
 def check_frames():
@@ -309,7 +309,7 @@ def check_frames():
         pair = (int(m.group(1), 16), int(m.group(2), 16))
         if pair not in fresh:
             fail("FDE %#x..%#x not in a fresh frame dump" % pair)
-    print("frames ok")
+    print("frames ok", flush=True)
 
 
 def check_relocations():
@@ -345,7 +345,7 @@ def check_relocations():
         got = [o for o, a in relocs.items() if a == target]
         if got:
             fail("unexpected RELATIVE records for %#x: %s" % (target, got))
-    print("relocations ok (%d records)" % len(stored))
+    print("relocations ok (%d records)" % len(stored), flush=True)
 
 
 def check_literals(segments, data, records):
@@ -369,7 +369,7 @@ def check_literals(segments, data, records):
         if value not in data:
             fail("fallback seed %s not in the binary" % seed)
     print("literals ok (%d strings, %d seeds)"
-          % (len(records["strings"]), 1 + len(consts["fallback_hash_seeds"])))
+          % (len(records["strings"]), 1 + len(consts["fallback_hash_seeds"])), flush=True)
 
 
 def _fast_sites(census_mod):
@@ -453,7 +453,7 @@ def check_census():
     got_rows = sorted((s, t, k) for s, t, _c, k in rows)
     if got_rows != expect_rows:
         fail("callers.tsv rows do not match a fresh census scan")
-    print("census ok (%d rows)" % len(rows))
+    print("census ok (%d rows)" % len(rows), flush=True)
 
 
 def check_records(segments, data, records):
@@ -589,7 +589,7 @@ def check_records(segments, data, records):
     if model.varint_decode(bytes([5, 9]), 0) != (5, 1):
         fail("model varint decode mismatch")
     print("records ok (census, callers, family, main, sibling, "
-          "fallback, validator, model)")
+          "fallback, validator, model)", flush=True)
 
 
 def check_model_tests():
@@ -598,7 +598,7 @@ def check_model_tests():
         capture_output=True, text=True, cwd=ROOT)
     if out.returncode != 0 or "35 tests, 0 failed" not in out.stdout:
         fail("model tests failed:\n%s\n%s" % (out.stdout, out.stderr))
-    print("model tests ok (35 tests)")
+    print("model tests ok (35 tests)", flush=True)
 
 
 def main():
@@ -615,7 +615,7 @@ def main():
     check_census()
     check_records(segments, data, records)
     check_model_tests()
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
