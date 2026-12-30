@@ -179,7 +179,7 @@ def main():
     doc = dict(target_sha256=R.SHA, records=rec, control=neg.hex(), units14=first, units24=second)
     meta, blob = HERE/"comparison.json", HERE/"bodies.bin"
     if args.write:
-        meta.write_text(json.dumps(doc, separators=(",", ":"))+"\n")
+        meta.write_text(json.dumps(doc, separators=(",", ":"))+"\n", encoding="utf-8")
         blob.write_bytes(body)
     assert json.loads(meta.read_bytes()) == doc and blob.read_bytes() == body
     if args.register:
