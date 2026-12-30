@@ -796,6 +796,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -860,11 +861,13 @@ class Machine:
         mask = MASK[width]
         if subtract:
             result = (left - right - carry) & mask
+            self.af = (left & 0xF) < (right & 0xF) + carry  # borrow into bit 4
             self.cf = left < right + carry
             self.of = bool((left ^ right) & (left ^ result) & SIGN[width])
         else:
             total = left + right + carry
             result = total & mask
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF  # carry out of bit 3
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
@@ -1001,6 +1004,8 @@ class Machine:
                 result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
             self.put(row.a, width, result)
             if count:
+                # AF is undefined after ROL/ROR (Intel SDM).
+                self.af = None
                 # CF is the last bit rotated; OF is defined for count 1.
                 # SF/ZF/PF are not affected by rotates.
                 self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
@@ -1107,6 +1112,8 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
+                # AF is undefined after SHL/SHR/SAR (Intel SDM).
+                self.af = None
                 self.set_logic(result, width)
                 # CF is the last bit shifted out; OF is defined for a count of 1.
                 if op == "shl":
@@ -1192,6 +1199,8 @@ class Machine:
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             if count:
+                # AF is undefined after SHLD/SHRD (Intel SDM).
+                self.af = None
                 high, low = self.get(row.a, width), self.get(row.b, width)
                 if op == "shld":
                     pair = high << bits | low
