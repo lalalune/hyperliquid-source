@@ -629,7 +629,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     record = generate(args.binary, args.out)
-    print(json.dumps({'target_sha256': SHA, **record['metrics']}, sort_keys=True))
+    print(json.dumps({'target_sha256': SHA, **record['metrics']}, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
