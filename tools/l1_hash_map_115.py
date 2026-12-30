@@ -123,7 +123,13 @@ def location(data, va):
         raise ValueError('location requires exact bytes data')
     _qword(va, 'location va')
     rel = relative_relocations(data)
-    ptr = rel[va]
+    # A missing or malformed relocation is a changed binding,
+    # not a crash: rel[va] raised raw KeyError (and a bool or
+    # negative ptr was read as the string address) instead of
+    # the ValueError every other changed pin raises.
+    ptr = rel.get(va)
+    if type(ptr) is not int or not 0 <= ptr < 1 << 64:
+        raise ValueError(f'no relocation for Location {va:#x}')
     length, line, col = struct.unpack('<QII', read_va(data, va + 8, 16))
     return read_va(data, ptr, length).decode(), line, col
 
