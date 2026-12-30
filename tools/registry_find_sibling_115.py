@@ -165,6 +165,28 @@ base; the serializer's per-kind rules; the value struct's
 +0x48 control vtable base; which construction paths
 install a non-null +0x28 delegate.
 """
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 # --- Pinned addresses (node #115) -------------------------------------
 
@@ -866,7 +888,7 @@ def str_compare(a, b):
     a mismatch returns the zeroed eax (0x61d140e); al is then set
     when min(len a, len b) - len b is zero (0x61d1414,
     0x61d142d), so a longer ``a`` still returns 1."""
-    return 1 if a.startswith(b) else 0
+    return 1 if _startswith_strict(a, b) else 0
 
 
 def move_assign(dst_holder, src):
