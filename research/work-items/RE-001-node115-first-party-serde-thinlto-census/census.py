@@ -306,7 +306,7 @@ def generate(deps: Path, lock: Path, meta_path: Path):
         'records': records,
     }
     (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
-    print(json.dumps(out['summary'], indent=1))
+    print(json.dumps(out['summary'], indent=1), flush=True)
 
 
 def verify():
@@ -366,7 +366,7 @@ def verify():
         f"VERIFIED RE-001-node115-first-party-serde-thinlto-census: "
         f"{len(seen)} windows, {total_bytes:,} bytes across {census['summary']['components']} components "
         f"(100% .rela.dyn .data.rel.ro &[&str] slice-table anchored)"
-    )
+    , flush=True)
 
 
 def main():
