@@ -31,6 +31,30 @@ import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER, FAIL, RANGE_FAIL
 from fee_schedule_sources_static import match, disp
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-post'
 CHAIN = (0x36e1b90, 0x36e1bff)
 CC = {0x76: 'jbe', 0x77: 'ja', 0x86: 'jbe', 0x87: 'ja', 0x84: 'je', 0x85: 'jne'}
@@ -306,7 +330,7 @@ def generate(binary, output):
     data = binary.read_bytes()
     require(len(data) == SIZE and hashlib.sha256(data).hexdigest() == SHA, 'expected pinned node115')
     report = analyze(data)
-    output.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(output, parents=True)
     with tempfile.TemporaryDirectory() as directory:
         snap = Path(directory)/'node115.elf'
         snap.write_bytes(data)
