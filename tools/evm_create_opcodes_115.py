@@ -250,6 +250,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0fae,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +777,19 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fae,) and not f["rep"]:
+            # group 15: mxcsr load/store, fences, clflush; no cache state here
+            kind, rm = f["reg"] & 7, f["rm"]
+            if kind == 2 and rm[0] == "m":  # ldmxcsr
+                self.mxcsr = self.load(self.ea(rm, f, va), 4) & 0xFFFF
+            elif kind == 3 and rm[0] == "m":  # stmxcsr
+                self.store(self.ea(rm, f, va), 4, getattr(self, "mxcsr", 0x1F80))
+            elif kind in (5, 6, 7) and rm[0] == "r":  # lfence/mfence/sfence
+                pass
+            elif kind == 7 and rm[0] == "m":  # clflush
+                self.ea(rm, f, va)
+            else:
+                fail(f"unsupported 0fae form at {va:#x}")
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
