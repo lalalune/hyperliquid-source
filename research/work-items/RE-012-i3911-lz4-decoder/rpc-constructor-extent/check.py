@@ -13,7 +13,7 @@ with redirect_stdout(StringIO()) as buf:
 g = uw['g']
 node = g['node']
 print('node115',node.sha)
-rec, = json.loads((root/'records.json').read_text())['records']
+rec, = json.loads((root/'records.json').read_text(encoding="utf-8"))['records']
 bindings = {v['offset']:v['target_operand'] for v in rec['bindings']}
 assert len(bindings) == 46
 decode, convert, ctor = 0x477f8c0,0x4775f10,0x4775d40
