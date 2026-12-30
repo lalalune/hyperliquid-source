@@ -209,9 +209,9 @@ def main():
         bad = Path(tmp) / "probe"
         shutil.copytree(probe, bad)
         shared = bad / "base/src/lib.rs"
-        shared.write_text(shared.read_text().replace("../../../../", str(HERE.parent) + "/"))
+        shared.write_text(shared.read_text(encoding="utf-8").replace("../../../../", str(HERE.parent) + "/"), encoding="utf-8")
         src = bad / "exch/src/lib.rs"
-        src.write_text(src.read_text().replace("<= 100", "<= 99"))
+        src.write_text(src.read_text(encoding="utf-8").replace("<= 100", "<= 99"), encoding="utf-8")
         (_, negative, bad_ops, _, _, _), _ = build("negative", bad)
         require(negative != body, "accepted 99 byte limit")
         diff = [i for i, (a, b) in enumerate(zip(body, negative)) if a != b]
