@@ -144,7 +144,7 @@ def body_constants(image, start):
 def jcc_sites(image, start):
     rows = []
     for insn in body_insns(image, start)[2]:
-        if isinstance(insn.key, int) and 0x70 <= insn.key <= 0x7F:
+        if (isinstance(insn.key, int) and not isinstance(insn.key, bool)) and 0x70 <= insn.key <= 0x7F:
             rows.append((insn.va, insn.off + insn.size - 2))
         elif isinstance(insn.key, tuple) and len(insn.key) == 2 and insn.key[0] == 0x0F and 0x80 <= insn.key[1] <= 0x8F:
             rows.append((insn.va, insn.off + insn.size - 5))
