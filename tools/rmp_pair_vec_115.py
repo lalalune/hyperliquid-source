@@ -302,6 +302,13 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35):
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1040,6 +1047,21 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0d, 0x15, 0x1d, 0x25, 0x2d, 0x35):  # or/adc/sbb/and/sub/xor rAX, imm
+            kind = {0x0D: 1, 0x15: 2, 0x1D: 3, 0x25: 4, 0x2D: 5, 0x35: 6}[op]
+            a, b, dst = self.regs[0] & ((1 << size) - 1), f["imm"] & ((1 << size) - 1), ("r", 0)
+            if kind == 0:
+                res = self.flags_add(a, b, size)
+            elif kind == 2:
+                res = self.flags_adc(a, b, size)
+            elif kind == 3:
+                res = self.flags_sbb(a, b, size)
+            elif kind in (5, 7):
+                res = self.flags_sub(a, b, size)
+            else:
+                res = self.flags_logic({1: a | b, 4: a & b, 6: a ^ b}[kind], size)
+            if kind != 7:
+                self.put(dst, size, res, f, va)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
