@@ -58,7 +58,7 @@ def data(t, obj, sym, dest):
     if dest in DATA:
         literal = DATA[dest]
         assert obj.bytes(j)[off:off+len(literal)] == literal == t.read(dest, len(literal))
-        print("literal", hex(dest), literal)
+        print("literal", hex(dest), literal, flush=True)
         return
     assert dest == 0x642ef40 and off == 0 and size == 32
     assert obj.bytes(j) == t.read(dest, 32)
@@ -68,7 +68,7 @@ def data(t, obj, sym, dest):
         key, pos, _ = obj.referent(link, add)
         assert kind == 1 and t.read(dest+p+8, 8) == struct.pack("<Q", 1)
         assert obj.bytes(key)[pos:pos+1] == name == t.read(t.rel[dest+p], 1)
-        print("variant", hex(dest+p), hex(t.rel[dest+p]), name)
+        print("variant", hex(dest+p), hex(t.rel[dest+p]), name, flush=True)
 
 
 def units(path, n):
@@ -87,7 +87,7 @@ def main(first, second, control):
     assert __debug__
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0])
+    print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0], flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     spot = load("markets", "RE-001-node115-spot-orders-27f5810/compare.py")
     spot.imports(t)
@@ -103,11 +103,11 @@ def main(first, second, control):
         (0x2822400, 0x28225f5, ALTERNATE[9]),
     ]:
         spot.edge(t, a, at, dest)
-        print("call", hex(a), hex(at), t.read(at, 5).hex(), hex(dest))
+        print("call", hex(a), hex(at), t.read(at, 5).hex(), hex(dest), flush=True)
     files = units(first, 6)
     for p, q in zip(files, units(second, 6), strict=True):
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-        print("identical", p.name, v.sha(p.read_bytes()))
+        print("identical", p.name, v.sha(p.read_bytes()), flush=True)
     objects = list(map(v.state.Obj, files))
     order_core(t, frames, objects, spot)
     controls = list(map(v.state.Obj, units(control, 8)))
@@ -119,7 +119,7 @@ def main(first, second, control):
         obj, fn = select(objects, codec)
         _, neg = select(controls, codec)
         assert len(neg[1]) == miss and len(fn[1]) == size
-        print("eight units rejected", codec, miss, v.sha(neg[1]))
+        print("eight units rejected", codec, miss, v.sha(neg[1]), flush=True)
         assert frames[a]["end"] == t.fde[a] == a+size and frames[peer]["end"] == peer+size
         target = t.read(a, size)
         rel = s.fields(fn)
@@ -127,7 +127,7 @@ def main(first, second, control):
         assert stats["relocation_qualified"] and s.destinations(target, a, fn) == edges
         counts, errors, _ = v.state.operand_check(t, obj, fn, a)
         assert not errors
-        print(hex(a), fn[0], counts, stats)
+        print(hex(a), fn[0], counts, stats, flush=True)
         cfi, lsda = v.unwind(obj, fn, t, frames[a])
         refs, helpers = dependencies(t, frames, objects, obj, fn, edges)
         controls_for(t, a, peer, fn, edges, changes)
@@ -141,7 +141,7 @@ def main(first, second, control):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 def dependencies(t, frames, objects, obj, fn, edges):
@@ -175,8 +175,8 @@ def dependencies(t, frames, objects, obj, fn, edges):
             ok = n == len(f[1]) and v.compare(f[1], t.read(dest, n), s.fields(f))["relocation_qualified"]
             assert ok == (n == len(f[1]))
             helpers[name] = [j, len(f[1]), n, ok]
-            print("child", hex(dest), helpers[name], v.sha(f[1]))
-        print(hex(x), k, add, hex(dest), resolved if isinstance(resolved, str) else hex(resolved), name)
+            print("child", hex(dest), helpers[name], v.sha(f[1]), flush=True)
+        print(hex(x), k, add, hex(dest), resolved if isinstance(resolved, str) else hex(resolved), name, flush=True)
         refs.append(dict(symbol=name, destination=dest, resolved=resolved))
     return refs, helpers
 
@@ -203,13 +203,13 @@ def controls_for(t, a, peer, fn, edges, changes):
         bad = bytearray(target)
         struct.pack_into("<i", bad, x, dest-a-x-4)
         assert layout(bad) and not matches(bad)
-        print("spot substitution rejected", hex(x), hex(edges[i]), hex(dest))
+        print("spot substitution rejected", hex(x), hex(edges[i]), hex(dest), flush=True)
     assert matches(target) and not any(matches(b) for b in (target[:-1], target+b"\0", t.read(a+1, size)))
     for i in range(size*8):
         bad = bytearray(target)
         bad[i//8] ^= 1 << (i%8)
         assert not matches(bad)
-    print("rejected", size*8, "bit flips, shift and length +/-1")
+    print("rejected", size*8, "bit flips, shift and length +/-1", flush=True)
 
 
 def order_core(t, frames, objects, spot):
@@ -223,7 +223,7 @@ def order_core(t, frames, objects, spot):
         (0x1f76370, 0x1f76637, other), (0x1ed9550, 0x1ed9906, other),
     ]:
         spot.edge(t, caller, site, dest)
-        print("OrderCore path", hex(caller), hex(site), hex(dest))
+        print("OrderCore path", hex(caller), hex(site), hex(dest), flush=True)
     (obj, fn), = [(o, f) for o in objects for f in o.funcs if all(
         key in f[0] for key in ("OrderCore", "PerpMarket", "StrRead", "deserialize_struct"))]
     body, rel = fn[1], s.fields(fn)
@@ -234,7 +234,7 @@ def order_core(t, frames, objects, spot):
     assert stats["relocation_qualified"] and v.compare(body, twin, rel)["relocation_qualified"]
     assert not v.state.operand_check(t, obj, fn, a)[1]
     cfi, lsda = v.unwind(obj, fn, t, frames[a])
-    print("OrderCore", hex(a), fn[0], v.sha(body), v.sha(target), stats)
+    print("OrderCore", hex(a), fn[0], v.sha(body), v.sha(target), stats, flush=True)
     changes = {0x1d6: (0x5d0974, 0x5d171c), 0x774: (0x22aba40, 0x22a6f60),
                0x8f2: (0x269c7a0, 0x269c160), 0xa06: (0x22aba40, 0x22a6f60),
                0x158c: (0x1d71700, 0x1d6e080), 0x15ce: (0x6425270, 0x6425ff0)}
@@ -245,7 +245,7 @@ def order_core(t, frames, objects, spot):
     for (x, k, sym, add), dest in zip(fn[2], refs, strict=True):
         assert k in (2, 4, 9) and add == -4
         name = s.label(obj, sym)
-        print("core operand", hex(x), k, hex(dest), name)
+        print("core operand", hex(x), k, hex(dest), name, flush=True)
         if dest == 0x64df508:
             assert k == 9 and name == "memcpy"
         elif k == 9:
@@ -268,7 +268,7 @@ def order_core(t, frames, objects, spot):
                     assert 0 <= branch < size
                     for base, table in [(a, dest), (other, 0x5d171c)]:
                         assert table+v.i32(t.read(table, 40), at) == base+branch
-                    print("jump", at//4, hex(a+branch), hex(other+branch))
+                    print("jump", at//4, hex(a+branch), hex(other+branch), flush=True)
             elif dest == 0x6421e58:
                 assert raw == t.read(dest, 16) == struct.pack("<QQ", 0, 32)
                 kind, link, delta = unit.relocs[j][0]
@@ -284,7 +284,7 @@ def order_core(t, frames, objects, spot):
             else:
                 text = raw[pos:pos+(n or len(raw))]
                 assert text == t.read(dest, len(text)) and len(text) in (1, 20, 22)
-                print("field or format", hex(dest), text)
+                print("field or format", hex(dest), text, flush=True)
     spans = list(zip([0]+[r["offset"]+4 for r in rel], [r["offset"] for r in rel]+[size]))
 
     def valid(b):
@@ -296,7 +296,7 @@ def order_core(t, frames, objects, spot):
         bad = bytearray(target)
         struct.pack_into("<i", bad, x, change-a-x-4)
         assert v.compare(body, bad, rel)["relocation_qualified"] and not valid(bad)
-    print("OrderCore rejected shift, length +/-1 and six spot redirects")
+    print("OrderCore rejected shift, length +/-1 and six spot redirects", flush=True)
 
 
 if __name__ == "__main__":
