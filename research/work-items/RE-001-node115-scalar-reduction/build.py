@@ -48,7 +48,7 @@ def main():
         artifacts.append({'path':str(artifact.relative_to(ROOT)),'sha256':sha(artifact),'size':artifact.stat().st_size})
     if artifacts[0]['sha256']!=artifacts[1]['sha256']:
         raise ValueError('independent Rust release archives differ')
-    original = (ROOT/SOURCE/'lib.rs').read_text()
+    original = (ROOT/SOURCE/'lib.rs').read_text(encoding="utf-8")
     mutations = []
     for name,old,new in [('order-low-limb-plus-one','0xbfd2_5e8c_d036_4141','0xbfd2_5e8c_d036_4142'),
                           ('inverted-overflow-flag','overflow: !borrow','overflow: borrow')]:
@@ -60,7 +60,7 @@ def main():
         changed = original.replace(old,new)
         if changed==original:
             raise ValueError('mutation did not change source')
-        (source/'lib.rs').write_text(changed)
+        (source/'lib.rs').write_text(changed, encoding="utf-8")
         corpus = base/'research/work-items'/ITEM.name/'observed/boundaries.tsv'
         corpus.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(ITEM/'observed/boundaries.tsv',corpus)
@@ -77,7 +77,7 @@ def main():
               'source_sha256':{f:sha(ROOT/SOURCE/f) for f in ('lib.rs','Cargo.toml','Cargo.lock')},
               'runs':observations,'release_archives':artifacts,'release_archives_equal':True,'mutation_controls':mutations,
               'limits':'release archive equality compares two local source builds, not the captured target; no ABI or target byte-equivalence claim'}
-    (ITEM/'observed/build.json').write_text(json.dumps(result,indent=2)+'\n')
+    (ITEM/'observed/build.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     print('Debug/release corpus tests, fmt, clippy, two equal release archives and two rejected Rust mutations passed.')
 
 
