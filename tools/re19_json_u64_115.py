@@ -400,7 +400,7 @@ def setup(m, case):
     m.add_region(DE_AT, 0x60, bytes(de))
     m.add_region(ARENA_AT, 0x40 * 64)
     m.add_region(DATA_AT, len(data) + 16, data + bytes([GUARD]) * 16)
-    for r, v in zip(SAVED_REGS, SAVED):
+    for r, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[r] = v
     return env
 
