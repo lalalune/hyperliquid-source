@@ -13,6 +13,8 @@ SHARD = "research/byte-windows/agy-abci-b1.json"
 
 class AgyAbciBatch1Test(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-node115-agy-abci-b1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/base/Cargo.toml', 'crate/base/src/lib.rs', 'crate/src/lib.rs', 'crate/src/main.rs', 'crate/src/tracker.rs', 'crate/src/users.rs', 'records.json', 'verify.py'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
