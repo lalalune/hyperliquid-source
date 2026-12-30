@@ -275,11 +275,11 @@ if __name__ == "__main__":
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
-    print("RE-001 #115", DIGEST, "two identical builds")
+    print("RE-001 #115", DIGEST, "two identical builds", flush=True)
     for r in results:
         print(hex(r["start"]), r["raw_equal_bytes"], "/ 837 raw,", len(r["callers"]),
-              "direct references, 713/713 outside 31 fields")
-    print("20 peer checks, three opcode and truncation checks, 93 redirected fields passed")
+              "direct references, 713/713 outside 31 fields", flush=True)
+    print("20 peer checks, three opcode and truncation checks, 93 redirected fields passed", flush=True)
     if args.register:
         from register_census_delta import register
         register(HERE)
