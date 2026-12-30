@@ -25,6 +25,15 @@ FUNCS = {"action": (0x3DA03C0, 0x3DA0655, 0x3D8B7D0, 0x3D8B87F, {0x3D1E300: 0x3D
 NAMES = {"handle_error": ERR, "_rjem_malloc": MALLOC, "memcpy": MEMCPY, "_rjem_sdallocx": FREE, "_Unwind_Resume": RESUME}
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build(which, form, tmp):
     """Objects of one build. which: 'action' is the payload-clones probe, 'alone' the probe of this packet."""
     src, out, home = tmp / which, tmp / "target", tmp / "home"
@@ -105,7 +114,7 @@ def rebuild(node, write):
         (HERE / "bodies.bin").write_bytes(bodies)
         (HERE / "records.json").write_text(json.dumps(dict(target="node115", target_sha256=lib.SHA, records=records), indent=1) + "\n")
     assert (HERE / "bodies.bin").read_bytes() == bodies
-    assert json.loads((HERE / "records.json").read_text())["records"] == records
+    assert json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_213_2104)["records"] == records
 
 
 def check(node):
