@@ -24,7 +24,7 @@ def ours(row):
 
 
 def save(path, doc):
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 if "--write" in sys.argv:
