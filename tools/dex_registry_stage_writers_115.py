@@ -2185,7 +2185,7 @@ def build(data, out):
         if r:
             mism += 1
             if mism <= 5:
-                print('MISMATCH', n, fam, ci + 1, case.get('mode'), case.get('plan'), r, file=sys.stderr)
+                print('MISMATCH', n, fam, ci + 1, case.get('mode'), case.get('plan'), r, file=sys.stderr, flush=True)
         counts[fam] = counts.get(fam, 0) + 1
         digest.update(('%d|%s|%d|%d|%x|%d|%d|%d|%s' % (n, fam, ci + 1, steps, got['out'][0], got['cap'], len(got['data']),
                                                        len(got['log']), got['panic'] is not None)).encode())
@@ -2254,7 +2254,7 @@ def main(argv=None):
     ap.add_argument('--out', required=True, help='work-item folder that receives the generated evidence')
     args = ap.parse_args(argv)
     summary = build(TARGET.read_bytes(), args.out)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
     return 0
 
 
