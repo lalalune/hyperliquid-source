@@ -464,6 +464,14 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x01 and window[pos] in (0xDA, 0xDB):
+            # VMLOAD/VMSAVE (0F 01 DA/DB, AMD SVM): load or
+            # save guest state from/to the VMCB whose physical
+            # address is in RAX. Legacy prefixes are ignored
+            # by the encoding. SVM guest state is not modeled.
+            name = {0xDA: "vmload", 0xDB: "vmsave"}[window[pos]]
+            pos += 1
+            return finish(name, w=8)
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
@@ -1260,6 +1268,10 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op in ("vmload", "vmsave"):
+            # SVM guest state is not modeled, so refuse
+            # instead of inventing a VMCB state transfer.
+            raise Halt("unmodeled %s at %#x" % (op, row.va))
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
         elif op == "cbw":
