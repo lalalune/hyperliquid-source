@@ -86,7 +86,7 @@ def run(target):
     binary = Path(target) / "release/connect-poll"
     va, size = symbol(binary, "Client7connect")
     code = read_va(binary.read_bytes(), va, size)
-    prior = bytes.fromhex("".join((ROOT / PRIOR[0]).read_text().split()))[PRIOR[1]: PRIOR[1] + PRIOR[2]]
+    prior = bytes.fromhex("".join((ROOT / PRIOR[0]).read_text(encoding="utf-8").split()))[PRIOR[1]: PRIOR[1] + PRIOR[2]]
     if hashlib.sha256(prior).hexdigest() != PRIOR[3]:
         raise ValueError("prior registered extent digest")
     na = disasm(native)
@@ -107,7 +107,7 @@ if __name__ == "__main__":
     out = [("records.json", json.dumps(report, indent=2) + "\n"), ("rebuilt.hex", raw)]
     for name, text in out:
         if "--write" in sys.argv:
-            (HERE / name).write_text(text)
-        elif (HERE / name).read_text() != text:
+            (HERE / name).write_text(text, encoding="utf-8")
+        elif (HERE / name).read_text(encoding="utf-8") != text:
             raise SystemExit(name + " differs")
     print(json.dumps({k: report[k] for k in ("native", "rebuilt", "prior_registered")}, indent=1))
