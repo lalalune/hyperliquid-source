@@ -2157,9 +2157,9 @@ class Rig:
         names_report = {"insert": ("total-add", "level-add"), "unlink": ("total-sub",)}[self.kind]
         names_loc = {"insert": ("prev-slot-missing", "next-slot-missing"), "unlink": ("unlink-ends",)}[self.kind]
         self.label = {}
-        for v, n in zip(reports, names_report):
+        for v, n in zip(reports, names_report, strict=True):
             self.label[v] = "report:" + n
-        for v, n in zip(locs, names_loc):
+        for v, n in zip(locs, names_loc, strict=True):
             self.label[v] = "loc:" + n
         self.label.update({fmts[0]: "fmt:slab-next-beyond-len"} if self.kind == "insert" else {})
         if self.kind == "unlink":
