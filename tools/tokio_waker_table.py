@@ -540,16 +540,16 @@ def generate() -> dict:
 def main() -> int:
     if sys.argv[1:] == ["generate"]:
         generate()
-        print(f"wrote {PACKET}")
+        print(f"wrote {PACKET}", flush=True)
         return 0
     if sys.argv[1:] == ["check"]:
         records = analyze(TARGET.read_bytes())
         retained = json.loads((PACKET / "records.json").read_text())
         require(records == retained, "records drifted")
         print("tokio waker table records match the materialized "
-              "artifact")
+              "artifact", flush=True)
         return 0
-    print(__doc__)
+    print(__doc__, flush=True)
     return 2
 
 
