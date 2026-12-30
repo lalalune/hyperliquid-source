@@ -1353,10 +1353,10 @@ def check_resolver_bytes(data=None, packet=PACKET):
                  if re.search(r"\bnop\b", row[2] + " " + row[3]))
              == NOPS,
              "nop count is not exact")
-    _require([a for a, row in zip(addrs, rows)
+    _require([a for a, row in zip(addrs, rows, strict=True)
               if row[2] == "ret"] == RETS,
              "ret sites are not exact")
-    by_addr = {a: row[2] for a, row in zip(addrs, rows)}
+    by_addr = {a: row[2] for a, row in zip(addrs, rows, strict=True)}
     for addr, mnemonic in KEY_SITES:
         _require(by_addr.get(addr) == mnemonic,
                  "key site %#x mnemonic is not exact" % addr)
