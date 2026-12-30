@@ -139,7 +139,7 @@ def promote(data,parents,register):
         prev = Path(s['path']).read_bytes()[off:off+n]
         code = bytearray(prev)
         ptr = old['relocations']
-        slots = json.loads(Path(ptr['path']).read_text())
+        slots = json.loads(Path(ptr['path']).read_text(encoding="utf-8"))
         for key in ptr['pointer']:
             slots = slots[key]
         destinations = {x['offset']:d for x,d in zip(r['slots'],r['predicted'],strict=True)}
@@ -181,8 +181,8 @@ def main():
         print(hex(r['start']),r['end']-r['start'],len(r['slots']),len(r['fde'])//2,r['placed_sha256'])
     doc = dict(target_sha256=v.TARGET_SHA256,parent_packet=str(DEBUG),edges=edges,records=rows)
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(doc,indent=1)+'\n')
-    assert json.loads((HERE/'records.json').read_text())==doc
+        (HERE/'records.json').write_text(json.dumps(doc,indent=1)+'\n', encoding="utf-8")
+    assert json.loads((HERE/'records.json').read_text(encoding="utf-8"))==doc
     promote(data,parents,args.register)
 
 
