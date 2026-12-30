@@ -85,6 +85,15 @@ MARKS = {
 }
 
 
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Machine(R.Machine):
     """Reader-packet machine plus `lock cmpxchg r/m8, r8` (0f b0), decoded as the 0f b1 form at width 1."""
 
@@ -555,7 +564,7 @@ def main():
     else:
         if (HERE / "vectors.tsv").read_text() != tsv:
             raise SystemExit("vectors.tsv differs from the replay")
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_212_2034)
         if retained["cases"] != json.loads(json.dumps(records)):
             raise SystemExit("records.json cases differ from the replay")
         if controls and retained["controls"] != controls:
