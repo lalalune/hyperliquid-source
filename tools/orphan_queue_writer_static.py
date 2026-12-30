@@ -204,7 +204,7 @@ def va_byte(data, secs, va):
 def fde_table():
     text = subprocess.run(
         ['readelf', '--debug-dump=frames', str(TARGET)],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     table = []
     for line in text.splitlines():
         m = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
@@ -306,7 +306,7 @@ def rel32_census(data, secs, table, targets):
 
 def rela_map():
     text = subprocess.run(['readelf', '-rW', str(TARGET)],
-                          capture_output=True, text=True).stdout
+                          capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     out = {}
     for line in text.splitlines():
         m = re.match(r'\s*([0-9a-f]+)\s+([0-9a-f]+)\s+(\S+)'
@@ -508,7 +508,7 @@ def generate(records):
         text = subprocess.run(
             ['objdump', '-d', '--start-address=%#x' % fde[0],
              '--stop-address=%#x' % fde[1], str(TARGET)],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
         (OUT / ('%s.objdump.txt' % name)).write_text(text)
 
 
