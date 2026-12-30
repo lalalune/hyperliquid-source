@@ -9,6 +9,26 @@ import sys
 
 import capstone
 from capstone import x86_const as xc
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -119,7 +139,7 @@ def analyze(data):
     fde_rows = []
     for label, (start, end) in (('parent', PARENT), ('task_constructor', CONSTRUCTOR),
                                 ('small_allocator', ALLOCATOR)):
-        frame = by_start.get(start)
+        frame = _get_strict(by_start, start)
         require(frame is not None and frame['end'] == end,
                 f'{label}: FDE extent changed')
         off, body = file_bytes(secs, data, start, end - start)
@@ -177,7 +197,7 @@ def analyze(data):
         raw = bytes.fromhex(encoded)
         file_offset, actual = file_bytes(secs, data, va, len(raw))
         require(actual == raw, f'anchor bytes changed at {va:#x}')
-        insn = decoded.get(va)
+        insn = _get_strict(decoded, va)
         require(insn is not None and insn.bytes == raw,
                 f'anchor is not an instruction at {va:#x}')
         anchors.append({'va': hex(va), 'file_offset': hex(file_offset), 'bytes': raw.hex()})
