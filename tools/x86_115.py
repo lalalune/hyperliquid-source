@@ -817,11 +817,16 @@ class Memory:
             return bytes(buffer[at:at + count])
         if addr in self.statics:
             return self.statics[addr].to_bytes(count, "little")
-        try:
-            offset = self.image.offset(addr)
-        except EvidenceError:
-            raise Halt("read outside every mapping: %#x" % addr)
-        return bytes(self.image.blob[offset:offset + count])
+        # An image read must lie inside one mapped section: a read
+        # straddling a section end would otherwise be filled with
+        # the following file bytes (or come back short at EOF).
+        for section in getattr(self.image, "mapped", ()):
+            if section["address"] <= addr < section["address"] + section["size"]:
+                if addr + count > section["address"] + section["size"]:
+                    raise Halt("read straddling section end: %#x" % addr)
+                offset = addr - section["address"] + section["offset"]
+                return bytes(self.image.blob[offset:offset + count])
+        raise Halt("read outside every mapping: %#x" % addr)
 
     def copy(self, dst, src, count):
         self.put_bytes(dst, self.bytes_at(src, count))
