@@ -276,9 +276,27 @@ class Elf:
         return None
 
     def read(self, va, n):
+        # va2off only proves the first byte is mapped: the slice
+        # then ran past the segment end into whatever file bytes
+        # follow the segment, a negative n returned most of the
+        # image, and True spelled a one-byte read. Require the
+        # whole span to lie inside one mapped segment and to be
+        # present in the image.
+        if type(va) is not int or type(n) is not int or n < 0:
+            raise ValueError('read requires exact int va and '
+                             'non-negative exact int length')
         off = self.va2off(va)
         check(off is not None, f'unmapped va {va:#x}')
-        return self.data[off:off + n]
+        for p_va, _p_off, p_filesz in self.loads:
+            if p_va <= va < p_va + p_filesz:
+                if va + n > p_va + p_filesz:
+                    raise ValueError(
+                        f'read at {va:#x} escapes its segment')
+                break
+        raw = self.data[off:off + n]
+        if len(raw) != n:
+            raise ValueError(f'read at {va:#x} is truncated')
+        return raw
 
     def u64(self, va):
         return struct.unpack('<Q', self.read(va, 8))[0]
