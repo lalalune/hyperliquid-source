@@ -29,7 +29,7 @@ def frame(blob, p):
 
 def build(path, src, place=True):
     path.mkdir()
-    (path / "probe.rs").write_text(src)
+    (path / "probe.rs").write_text(src, encoding="utf-8")
     opts = ["-Cllvm-args=-disable-block-placement"] if place else []
     subprocess.run(["rustc", "+1.95.0", "--crate-type=cdylib", "--edition=2024", "-Copt-level=3",
                     "-Coverflow-checks=yes", *opts, "--emit=obj", "probe.rs", "-o", "probe.o"],
@@ -93,7 +93,7 @@ def callers(im):
 def owned_build(path, source):
     path.mkdir()
     base = HERE.parent / "RE-010-i3919-exchange-l1map-try-collect-outlined/probe/base/src/lib.rs"
-    (path / "owned.rs").write_text(source.replace("../RE-010-", str(base.parents[4]) + "/RE-010-"))
+    (path / "owned.rs").write_text(source.replace("../RE-010-", str(base.parents[4]) + "/RE-010-"), encoding="utf-8")
     subprocess.run(["rustc", "+1.95.0", "--crate-type=cdylib", "--edition=2024", "-Copt-level=3",
                     "-Coverflow-checks=yes", "--emit=obj", "owned.rs", "-o", "owned.o"],
                    cwd=path, check=True)
@@ -124,7 +124,7 @@ def owned_build(path, source):
 def owned(im, rows, offset):
     start, end = 0x3675dd0, 0x3675e89
     require(im.exact_fde(start) == (start, end), "owned pair FDE")
-    src = (HERE / "owned.rs").read_text()
+    src = (HERE / "owned.rs").read_text(encoding="utf-8")
     controls = {}
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         d = Path(tmp)
@@ -194,7 +194,7 @@ def main():
     im = load_image(expected=TARGET)
     print("node115", TARGET)
     require(im.exact_fde(START) == (START, END), "target extent")
-    src = (HERE / "probe.rs").read_text()
+    src = (HERE / "probe.rs").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         d = Path(tmp)
         a = build(d / "one", src)
