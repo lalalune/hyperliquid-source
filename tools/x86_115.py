@@ -170,6 +170,33 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def lane_values(value, size, total=32):
+    mask = (1 << (8 * size)) - 1
+    return [(value >> (8 * size * i)) & mask for i in range(total // size)]
+
+
+def pack_lanes(values, size):
+    mask = (1 << (8 * size)) - 1
+    return sum((v & mask) << (8 * size * i) for i, v in enumerate(values))
+
+
+def signed_lane(value, size):
+    bits = 8 * size
+    return value - (1 << bits) if value >> (bits - 1) & 1 else value
+
+
+def fp_lane_value(bits, size):
+    if size == 4:
+        return struct.unpack("<f", struct.pack("<I", bits & 0xFFFFFFFF))[0]
+    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+
+
+def fp_lane_bits(value, size):
+    if size == 4:
+        return struct.unpack("<I", struct.pack("<f", value))[0]
+    return struct.unpack("<Q", struct.pack("<d", value))[0]
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +301,33 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the 256-bit,
+        # unmasked, non-broadcast forms with registers below xmm16
+        # are decoded; other LL values, an opmask, broadcast, or a
+        # register at or above xmm16 stays undecodable.
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        evex_ext = p0 >> 2 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        if p2 >> 5 & 3 != 1 or p2 & 7 or p2 >> 4 & 1 or p2 >> 7 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if evex_ext == 0 and vex_map == 1 and vex_pp == 1 and opcode in (0xF1, 0xF2, 0xF3, 0xD1, 0xD2, 0xD3, 0xE1, 0xE2):
+            reg, rm = modrm(True)
+            value = 0
+            return finish("vevex256pshift", ("x", reg), rm, 32, cc=vex_v,
+                          target=opcode | vex_pp << 8 | vex_w << 10 | value << 16)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1845,30 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vevex256pshift":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = {}
+            src1 = ymm.get(row.cc, self.xmm[row.cc])
+            src2 = (ymm.get(row.b[1], self.xmm[row.b[1]]) if row.b[0] == "x"
+                    else self.memory.read(self.address(row.b), 32))
+            op = row.target & 0xFF
+            wide = row.target >> 10 & 1
+            size = {0xF1: 2, 0xF2: 4, 0xF3: 8, 0xD1: 2, 0xD2: 4, 0xD3: 8,
+                    0xE1: 2, 0xE2: 8 if wide else 4}[op]
+            count = src2 & MASK[8]
+            bits = 8 * size
+            out = []
+            for a in lane_values(src1, size):
+                if op in (0xF1, 0xF2, 0xF3):
+                    out.append(a << count if count < bits else 0)
+                elif op in (0xD1, 0xD2, 0xD3):
+                    out.append(a >> count if count < bits else 0)
+                else:
+                    out.append(signed_lane(a, size) >> min(count, bits - 1))
+            result = pack_lanes(out, size)
+            ymm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
