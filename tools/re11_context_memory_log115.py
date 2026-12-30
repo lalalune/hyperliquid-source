@@ -1300,7 +1300,7 @@ def rd_run_case(m, c):
     lo, slots = rd_window(c)
     stk = m.add_region(RD_STK_AT + 32 * lo, 32 * slots, rd_stack_image(c))
     side = bytes(x) + bytes(code) + bytes(obj) + bytes(cd) + bytes(blobs)
-    for k, v in zip(RD_SAVED_REGS, RD_SAVED):
+    for k, v in zip(RD_SAVED_REGS, RD_SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6] = RD_INTERP_AT, RD_CTX_AT
     m.run(c["body"], limit=20000)
@@ -2120,7 +2120,7 @@ def mr_run_case(m, c):
     lo, hi = mr_window(c)
     stk = m.add_region(MR_STK_AT + 32 * lo, 32 * (hi - lo), mr_stack_image(c["stack"], lo, hi))
     fixed = [bytes(r) for r in (host, par, cob, code)]
-    for k, v in zip(MR_SAVED_REGS, MR_SAVED):
+    for k, v in zip(MR_SAVED_REGS, MR_SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6] = MR_INTERP_AT, MR_HOST_AT
     try:
@@ -2789,7 +2789,7 @@ def lg_run_case(m, c):
     logs = m.add_region(LG_LOGS_AT, max(c["log_cap"], 1) * LG_LOG_SIZE, c["logs"])
     lo, slots = lg_window(c)
     stk = m.add_region(LG_STK_AT + 32 * lo, 32 * slots, lg_stack_image(c))
-    for k, v in zip(LG_SAVED_REGS, LG_SAVED):
+    for k, v in zip(LG_SAVED_REGS, LG_SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6] = LG_INTERP_AT, LG_HOST_AT
     got = {"rec": rec}
@@ -3338,7 +3338,7 @@ def generate(out, full=False):
     for slug, gen in PARTS:
         part = gen(out)
         row = part_totals(part)
-        totals = [a + b for a, b in zip(totals, row)]
+        totals = [a + b for a, b in zip(totals, row, strict=True)]
         summary["parts"][slug] = {"cases": row[0], "mismatches": row[1],
                                   "negative_controls": {"total": row[2], "detected": row[3]}}
         for name_ in LISTINGS:
