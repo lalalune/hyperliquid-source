@@ -198,8 +198,8 @@ def main():
         assert (HERE / name).read_bytes() == value, name + ' drift'
     if args.register:
         register(report['builds']['harness'])
-    print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk != 'relocations'} for k, v in report['builds'].items()}, indent=1))
-    print('VERIFY_PASS')
+    print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk != 'relocations'} for k, v in report['builds'].items()}, indent=1), flush=True)
+    print('VERIFY_PASS', flush=True)
 
 
 if __name__ == '__main__':
