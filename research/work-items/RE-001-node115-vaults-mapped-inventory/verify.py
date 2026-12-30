@@ -425,7 +425,7 @@ def main() -> int:
             f"src_cited={sc['src_cited_vaults_fdes']}, bracketed={sc['vaults_bracketed_residual_fdes']}, "
             f"outside_vault_ranges={sc['outside_vault_ranges_fdes']}, "
             f"controls={len(controls)}/5 rejected"
-        )
+        , flush=True)
     return 0
 
 
