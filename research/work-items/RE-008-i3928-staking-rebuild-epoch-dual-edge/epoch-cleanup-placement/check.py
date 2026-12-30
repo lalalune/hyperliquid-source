@@ -10,7 +10,7 @@ import capstone
 prior = Path(__file__).resolve().parent.parent/'validator-row-cleanup'
 with contextlib.redirect_stdout(io.StringIO()) as report:
     row = runpy.run_path(str(prior/'check.py'))
-assert report.getvalue()==(prior/'offline.log').read_text()
+assert report.getvalue()==(prior/'offline.log').read_text(encoding="utf-8")
 node,ds,sha = row['node'],row['ds'],row['f']['sha']
 src = prior.parents[1]/'RE-008-alt-bridge-records'
 data = (src/'bodies.bin').read_bytes()
