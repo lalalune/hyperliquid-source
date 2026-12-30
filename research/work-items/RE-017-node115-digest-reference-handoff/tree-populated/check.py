@@ -11,7 +11,7 @@ here = Path(__file__).resolve().parent
 previous = here.parent/'tree-exhaustion'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     d = runpy.run_path(str(previous/'check.py'))
-assert log.getvalue()==(previous/'results.log').read_text()
+assert log.getvalue()==(previous/'results.log').read_text(encoding="utf-8")
 a,code,raw,prepare,trace,decode,sha,ROW,TAG = (
     d[k] for k in 'a code raw prepare trace decode sha ROW TAG'.split())
 print('tree-exhaustion replay',sha(log.getvalue().encode()))
