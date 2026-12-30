@@ -36,6 +36,30 @@ import json
 import pathlib
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2299,7 +2323,7 @@ def ar_generate(out):
             f"panic@{sites[c['copy']]:#x}" if want["panic"] else ("-" if want["ret"] is None else f"{want['ret']:#04x}"),
             str(want["len"]), f"{want['gas']:#x}", res,
             "-" if want["out"] is None else want["out"][:0x10].hex() + ":" + want["out"][AR_O_COLD:AR_O_EMPTY + 1].hex(),
-            ";".join(f"{k[0]}@{k[1]:#x}({','.join(str(x) for x in k[2:])})" if k[0] != "code"
+            ";".join(f"{k[0]}@{k[1]:#x}({_join_fields_strict(str(x) for x in k[2:])})" if k[0] != "code"
                      else f"code@{k[1]:#x}({k[2]:#x},{k[3]:#x})" for k in want["calls"]) or "-",
             "yes" if ok else "no"]))
     (out / "ar-cases.tsv").write_text("\n".join(lines) + "\n")
@@ -3054,7 +3078,7 @@ def tw_generate(out):
                f"inner_items={inner['items'] if inner else '-'},inner_growth={inner['growth'] if inner else '-'},"
                f"tombs={len(c['tombs'])}/{len(inner['tombs']) if inner else '-'},jcap={c['jcap']},jlen={c['jlen']},"
                f"addr={c['addr'].hex()},key={tw_wtag(c['key'])},value={tw_wtag(c['value'])}")
-        calls = ",".join(x[0] for x in got.get("calls", [])) or "-"
+        calls = _join_fields_strict(x[0] for x in got.get("calls", [])) or "-"
         classes[oc] = classes.get(oc, 0) + 1
         lines.append(f"{i}\t{c['mode']}\t{inp}\t{oc}\t{calls}\t{'yes' if ok else 'NO'}")
     (out / "tw-cases.tsv").write_text("\n".join(lines) + "\n")
@@ -3837,7 +3861,7 @@ def ec_outcome(c, want):
 
 
 def ec_fmt_call(k):
-    return k[0] + "(" + ",".join(f"{x:#x}" if isinstance(x, int) else str(x) for x in k[1:]) + ")"
+    return k[0] + "(" + _join_fields_strict(f"{x:#x}" if isinstance(x, int) else str(x) for x in k[1:]) + ")"
 
 
 def ec_generate(out, per_copy=EC_PER_COPY):
