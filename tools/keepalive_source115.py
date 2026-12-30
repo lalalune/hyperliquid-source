@@ -54,6 +54,13 @@ def need(ok, message):
 
 
 def sha(raw):
+    # The digest pins exact image/body bytes. Unchecked, a str
+    # or None crashed raw with TypeError from hashlib instead
+    # of refusing here, and a bytearray was digested through
+    # its mutable alias, so the recorded digest could describe
+    # bytes that later changed under the caller.
+    if type(raw) is not bytes:
+        raise EvidenceError('sha requires exact bytes')
     return hashlib.sha256(raw).hexdigest()
 
 
