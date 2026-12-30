@@ -195,7 +195,7 @@ def collect(data, output):
                 addr = frame[name]
                 length = struct.unpack('<I', read(data, addr, 4)[1])[0] + 4
                 unwind[name] = {'va': hex(addr), 'raw': read(data, addr, length)[1].hex()}
-            (output / f'{start:x}.objdump.txt').write_text(raw)
+            (output / f'{start:x}.objdump.txt').write_text(raw, encoding="utf-8")
             rows.append({'start': hex(start), 'end': hex(end), 'file_offset': offset,
                          'bytes': len(body), 'instructions': len(ins),
                          'sha256': hashlib.sha256(body).hexdigest(),
@@ -253,8 +253,8 @@ def collect(data, output):
             bindings.append({'slot': hex(slot), 'info': info, 'addend': hex(addend), 'symbol': symbol})
         for pc in CONFIG['anchors']:
             require(int(pc, 16) in decoded, 'anchor not an exported instruction boundary')
-        (output / 'frames.txt').write_text('\n\n'.join(blocks) + '\n')
-        (output / 'relocations.txt').write_text('\n'.join(native_lines) + '\n')
+        (output / 'frames.txt').write_text('\n\n'.join(blocks) + '\n', encoding="utf-8")
+        (output / 'relocations.txt').write_text('\n'.join(native_lines) + '\n', encoding="utf-8")
     record = {'target': 'node115', 'target_sha256': SHA,
               'base': '05bc2de303c05525b71e7e257426e741bc66a390',
               'method': 'GNU static exports plus independent ELF/FDE/relocation parsing; no target execution or emulation',
@@ -262,8 +262,8 @@ def collect(data, output):
               'bindings': bindings, 'exported_bytes': sum(row['bytes'] for row in rows),
               'exported_instructions': sum(row['instructions'] for row in rows),
               'implementation_bytes': 0, 'requested_gates': []}
-    (output / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
-    (output / 'tool-versions.json').write_text(json.dumps(versions, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(record, indent=2) + '\n', encoding="utf-8")
+    (output / 'tool-versions.json').write_text(json.dumps(versions, indent=2) + '\n', encoding="utf-8")
     return record
 
 
@@ -274,7 +274,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     record = collect((ROOT / 'artifacts/node/115/hl-node').read_bytes(), args.output)
     if args.check:
-        require(record == json.loads((PACKET / 'records.json').read_text()), 'retained record changed')
+        require(record == json.loads((PACKET / 'records.json').read_text(encoding="utf-8")), 'retained record changed')
     print(json.dumps({'exported_bytes': record['exported_bytes'],
                       'exported_instructions': record['exported_instructions'],
                       'captured_target_executed': False, 'record_check': args.check}))
