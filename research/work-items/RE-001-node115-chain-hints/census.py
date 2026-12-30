@@ -40,7 +40,7 @@ def sha(b):
 
 def rebuild(src):
     with TemporaryDirectory(dir="work") as tmp:
-        (Path(tmp) / "probe.rs").write_text(src)
+        (Path(tmp) / "probe.rs").write_text(src, encoding="utf-8")
         subprocess.run([*RUST.split(), "probe.rs", "--out-dir", "."], cwd=tmp, check=True)
         result = {}
         for path in sorted(Path(tmp).glob("probe.probe.*.rcgu.o")):
@@ -82,7 +82,7 @@ def compare():
         return items
 
 
-    source = (HERE / "probe.rs").read_text()
+    source = (HERE / "probe.rs").read_text(encoding="utf-8")
     compiled = rebuild(source)
     require(compiled == rebuild(source), "build drift")
     control = rebuild(source.replace("<11>", "<10>").replace("[u64; 18]", "[u64; 17]"))
@@ -185,17 +185,17 @@ def register():
     from register_census_delta import register as add
     add(HERE.resolve())
     path = Path("research/byte-windows.json")
-    reg = json.loads(path.read_text())
+    reg = json.loads(path.read_text(encoding="utf-8"))
     shard = Path("research/byte-windows/dep-rust-core-02.json")
     require(str(shard) in reg["shards"], "missing shard")
-    doc = json.loads(shard.read_text())
+    doc = json.loads(shard.read_text(encoding="utf-8"))
     rows = reg["windows"][-len(CASES):]
     require([w["id"] for w in rows] == [WINDOW_PREFIX + format(a, "x") for a, *_ in CASES],
             "unexpected delta")
     doc["windows"].extend(rows)
     del reg["windows"][-len(CASES):]
     for file, payload in [(shard, doc), (path, reg)]:
-        file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+        file.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
