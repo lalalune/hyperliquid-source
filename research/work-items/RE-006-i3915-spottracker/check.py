@@ -127,20 +127,20 @@ def build(d, boundary):
     d.mkdir()
     for name in ("Cargo.lock","tracker.rs"):
         shutil.copy(HERE/name,d)
-    spec=(HERE/"Cargo.toml").read_text()
+    spec=(HERE/"Cargo.toml").read_text(encoding="utf-8")
     lib=ROOT/"src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1"
     rel="../../../"+lib.relative_to(ROOT).as_posix()
     check(spec.count(rel)==1,"vendor patch path")
     (d/"Cargo.toml").write_text(spec.replace(rel,"indexmap-2.7.1")
-                               .replace("../../../src/",str(ROOT/"src")+"/"))
+                               .replace("../../../src/",str(ROOT/"src")+"/"), encoding="utf-8")
     temp=d/"indexmap-2.7.1"
     shutil.copytree(lib,temp)
     edits=[]
     def edit(filename, before, after):
         path=temp/"src"/filename
-        data=path.read_text()
+        data=path.read_text(encoding="utf-8")
         check(data.count(before)==1,filename+" source drift")
-        path.write_text(data.replace(before,after))
+        path.write_text(data.replace(before,after), encoding="utf-8")
         edits.append(dict(path=filename,before=before,after=after))
     # Preserve the calls at +0xad and the one-row swap_remove fast paths.
     edit("map/core/entry.rs","    pub fn or_default(self)",
@@ -297,7 +297,7 @@ def native(scratch, cases):
         rows="|".join("".join(f"{x}-{y}," for x,y in half) for half in state[user])
         return f"{raw} {oid} {c} {rows}\n"
     data=scratch/"cases.txt"
-    data.write_text("".join(format_row(*v) for v in cases))
+    data.write_text("".join(format_row(*v) for v in cases), encoding="utf-8")
     subprocess.run(["cargo","+1.95.0","test","--quiet","--offline","--locked",
                     "-j2","--target-dir",scratch/"native","--","--include-ignored","--test-threads=1"],
                    env=dict(os.environ,TRACKER_TRACE=str(data)),cwd=HERE,
