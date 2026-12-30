@@ -209,8 +209,14 @@ def render(result):
             return
         raise ValueError('render requires exact evidence values')
 
-    check(result)
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    try:
+        check(result)
+        return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    except RecursionError:
+        # Acyclic but nested past the recursion limit: refuse
+        # as malformed evidence, not a raw crash (the sibling
+        # l1_hash_input_115 render already refuses this way).
+        raise ValueError('render requires evidence nested within limits')
 
 
 def generate(binary=TARGET, output=PACKET):
