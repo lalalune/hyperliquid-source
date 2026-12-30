@@ -147,11 +147,11 @@ check(dec[87].op_str=="rcx, r13, 0xf8" and dec[98].disp==24,"field")
 check(dec[109].mnemonic=="jno" and dec[182].op_str=="rcx, 5","order")
 check(nested[87].op_str=="rax, 5" and nested[91].op_str=="rsi, [rax + rax*2]","stride")
 check(dec[230].op_str==nested[150].op_str==hex(step) and dec[287].op_str==hex(item),"tree")
-print(hex(s),hex(step),hex(item),len(callers))
+print(hex(s),hex(step),hex(item),len(callers), flush=True)
 register(s,name,"vector elements at offset 24",[free,step,item,0x63f0a50,panic],dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
