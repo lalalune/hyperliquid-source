@@ -121,12 +121,12 @@ def main():
     t = report["twin"]
     print("twin instructions", t["instructions"], "differing bytes", t["differing_bytes"],
           "position-only", t["position_only_insns"], "ctx-field", len(t["ctx_field_offsets"]),
-          "unexplained", len(t["unexplained"]))
+          "unexplained", len(t["unexplained"]), flush=True)
     for k, v in report["locations"].items():
-        print(k, v["file"], v["line"], v["col"])
-    print("hash fn", report["hash_fn"])
+        print(k, v["file"], v["line"], v["col"], flush=True)
+    print("hash fn", report["hash_fn"], flush=True)
     pairs = list(zip(report["direct_callees_a"], report["direct_callees_b"]))
-    print("direct calls", len(pairs), "differing pairs", [p for p in pairs if p[0] != p[1]])
+    print("direct calls", len(pairs), "differing pairs", [p for p in pairs if p[0] != p[1]], flush=True)
 
 
 if __name__ == "__main__":
