@@ -9,6 +9,28 @@ import sys
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-012-node115-cli-common-settings'
@@ -81,7 +103,7 @@ class Image:
     def relative(self, va, opcode):
         _require_fields(self, "data", "sections")
         raw = self.read(va, len(opcode) + 4)
-        require(raw.startswith(opcode), 'relative instruction opcode')
+        require(_startswith_strict(raw, opcode), 'relative instruction opcode')
         return va + len(raw) + struct.unpack_from('<i', raw, len(opcode))[0]
 
     def writer(self, slot, target):
