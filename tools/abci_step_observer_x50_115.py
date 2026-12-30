@@ -148,6 +148,21 @@ READ_REFERENCES = (
 R15_LIVE = (0x15486ee, 0x1548873)
 
 
+
+def _relative_map_218_2334(rows):
+    # One slot, one target: building this map by dict comprehension
+    # silently kept the last addend when .rela.dyn carried two
+    # R_X86_64_RELATIVE entries for the same slot, so conflicting
+    # relocation evidence passed as a single binding.
+    out = {}
+    for slot, info, addend in rows:
+        if info & 0xffffffff != 8:
+            continue
+        if slot in out:
+            raise ValueError('duplicate relative relocation slot: %#x' % slot)
+        out[slot] = addend
+    return out
+
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
@@ -303,7 +318,7 @@ def bind(data, fdes):
     if type(data) is not bytes or type(fdes) not in (list, tuple):
         raise ValueError('bind requires exact bytes data and list/tuple fdes')
     relocs = relocations(data)
-    reloc_at = {va: addend for va, info, addend in relocs if info & 0xffffffff == 8}
+    reloc_at = _relative_map_218_2334(relocs)
 
     # Part 1: vtable layout and the closure methods.
     _, raw_vtable = read_va(data, VTABLE, 48)
