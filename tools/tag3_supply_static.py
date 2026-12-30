@@ -121,6 +121,28 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -834,7 +856,7 @@ def tag3_store_census(data):
 def _writes_reg(text, regs):
     t = text.strip()
     for prefix in ('lock ', 'rep ', 'repz ', 'repnz '):
-        if t.startswith(prefix):
+        if _startswith_strict(t, prefix):
             t = t[len(prefix):]
     mnemonic = t.split(' ', 1)[0]
     if mnemonic in ('cmp', 'test', 'push', 'call', 'jmp',
