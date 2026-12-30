@@ -97,7 +97,7 @@ LINE_RE = re.compile(r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )*[0-9a-f]{2})(?:\s*\t|
 
 
 def fail(message):
-    print("FAIL: " + message)
+    print("FAIL: " + message, flush=True)
     sys.exit(1)
 
 
@@ -137,7 +137,7 @@ def main():
         fail("provenance digest mismatch: %r" % digest)
     if hashlib.sha256(data).hexdigest() != TARGET_SHA256:
         fail("binary digest mismatch")
-    print("digest OK")
+    print("digest OK", flush=True)
 
     # 2. Manifest.
     manifest = {}
@@ -155,7 +155,7 @@ def main():
         actual = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
         if actual != digest_hex:
             fail("manifest hash mismatch for %s" % name)
-    print("manifest OK (%d files)" % len(manifest))
+    print("manifest OK (%d files)" % len(manifest), flush=True)
 
     # 3 + 4. Excerpt regeneration and raw bytes.
     all_lines = []  # (address, bytes, text) for the random gate spots
@@ -178,7 +178,7 @@ def main():
                 fail("excerpt %s line %#x bytes mismatch" % (name, addr))
             all_lines.append((addr, raw, line))
     print("excerpts OK (%d windows, %d instruction lines byte-checked)"
-          % (len(WINDOWS), len(all_lines)))
+          % (len(WINDOWS), len(all_lines)), flush=True)
 
     # 5. Fixed spots + three seeded random gate spots.
     by_addr = {addr: line for addr, _raw, line in all_lines}
@@ -193,7 +193,7 @@ def main():
             fail("random gate spot %#x bytes mismatch" % addr)
     print("spots OK (%d fixed + 3 random: %s)"
           % (len(SPOTS),
-             ", ".join("%#x" % addr for addr, _r, _l in chosen)))
+             ", ".join("%#x" % addr for addr, _r, _l in chosen)), flush=True)
 
     # 6. Frames.
     frames_text = subprocess.run(
@@ -202,7 +202,7 @@ def main():
     for line in (PACKET / "frames.txt").read_text().splitlines():
         if line.strip() and line.strip() not in frames_text:
             fail("frames.txt line missing from fresh readelf: %s" % line)
-    print("frames OK")
+    print("frames OK", flush=True)
 
     # 7. Relocations.
     reloc_text = subprocess.run(
@@ -211,7 +211,7 @@ def main():
     for line in (PACKET / "relocations.txt").read_text().splitlines():
         if line.strip() and line.strip() not in reloc_text:
             fail("relocations.txt line missing from fresh readelf: %s" % line)
-    print("relocations OK")
+    print("relocations OK", flush=True)
 
     # 8. Literals.
     literals = records["literals"]
@@ -227,7 +227,7 @@ def main():
             if got != want:
                 fail("%s at %s: got %r, want %r"
                      % (section, addr_hex, got, want))
-    print("literals OK")
+    print("literals OK", flush=True)
 
     # 9. Census reproduction.
     before_callers = (PACKET / "callers.tsv").read_bytes()
@@ -275,7 +275,7 @@ def main():
         if got != entry["count"]:
             fail("dispatch slot %s: got %d, want %d"
                  % (slot_hex, got, entry["count"]))
-    print("census OK")
+    print("census OK", flush=True)
 
     # 10. Vtable slots re-derived.
     reloc_map = {}
@@ -331,7 +331,7 @@ def main():
         if got is None or got[0] != entry["typeinfo_name"] \
                 or got[1] != int(entry["typeinfo"], 16):
             fail("model following-vtable mismatch for %s" % base_hex)
-    print("records re-derived OK")
+    print("records re-derived OK", flush=True)
 
     # 11. Model tests.
     result = subprocess.run(
@@ -339,9 +339,9 @@ def main():
         capture_output=True, text=True, cwd=ROOT)
     if result.returncode != 0:
         fail("model tests failed:\n" + result.stdout + result.stderr)
-    print("model tests OK: " + result.stdout.strip().splitlines()[0])
+    print("model tests OK: " + result.stdout.strip().splitlines()[0], flush=True)
 
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
