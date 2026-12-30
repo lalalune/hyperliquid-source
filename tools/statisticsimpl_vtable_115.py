@@ -419,6 +419,17 @@ class HistogramRecord:
         (both "HistogramImpl"); min/max by unsigned 64-bit comparison,
         count/sum/sum-of-squares/buckets by wrapping u64 addition.
         """
+        # The scalar fields below were merged before the
+        # bucket loop indexed other.buckets, so a record
+        # whose bucket array was truncated (or a non-record)
+        # crashed raw mid-merge with min/max/count/sum
+        # already folded in -- a half-merged record no caller
+        # can retry. Validate both bucket arrays first.
+        if type(other) is not HistogramRecord or \
+                len(self.buckets) != BUCKET_COUNT or \
+                len(other.buckets) != BUCKET_COUNT:
+            raise ValueError(
+                "merge requires two full histogram records")
         self_min = self.minimum & MASK64
         other_min = other.minimum & MASK64
         self_max = self.maximum & MASK64
