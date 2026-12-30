@@ -58,7 +58,7 @@ def main():
             (output / (label + '.diagnostic')).write_bytes(diagnostic)
             record['diagnostic_sha256'] = verify.sha(diagnostic)
         commands.append(record)
-        (output / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+        (output / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n', encoding="utf-8")
         verify.need(status == 0, 'static tool failure; all actual streams retained')
         return stdout
 
@@ -77,7 +77,7 @@ def main():
     verify.authenticate((args.root / scope['target']['path']).read_bytes(), scope)
     verify.need(verify.sha(tool.read_bytes()) == scope['GNU']['sha256'], 'final GNU pin')
     snapshot.unlink()
-    (output / 'result.json').write_text(json.dumps({'bodies': bodies, 'commands': commands, 'limits': 'Static GNU reads of authenticated data, no target execution.'}, indent=2) + '\n')
+    (output / 'result.json').write_text(json.dumps({'bodies': bodies, 'commands': commands, 'limits': 'Static GNU reads of authenticated data, no target execution.'}, indent=2) + '\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
