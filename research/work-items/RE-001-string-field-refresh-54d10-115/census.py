@@ -93,7 +93,7 @@ def main():
             assert s <= va < e, hex(va)
             lines.append(f"0x{va:x}\t{kind}\t0x{s:x}\t0x{e:x}")
         (Path(__file__).parent / "callers.tsv").write_text(
-            "\n".join(lines) + "\n")
+            "\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps(result))
 
 
