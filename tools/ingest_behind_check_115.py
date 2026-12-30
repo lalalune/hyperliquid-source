@@ -87,6 +87,10 @@ def wrap32(value):
     """Wrap an integer to the signed 32-bit range."""
     if type(value) is not int:
         raise ValueError("value must be an exact integer")
+    # MASK32 is the int32 width: rebound, counts wrapped
+    # at a foreign width.
+    if globals().get("MASK32") != (1 << 32) - 1:
+        raise ValueError("MASK32 constant is not pinned")
     value &= MASK32
     return value - (1 << 32) if value >= (1 << 31) else value
 
@@ -96,6 +100,10 @@ def _qword(value, name):
     # invents the qword the gate then branches on.
     if type(value) is not int:
         raise ValueError("%s must be an exact integer qword" % name)
+    # MASK64 is the qword width: rebound, fields read
+    # foreign.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("MASK64 constant is not pinned")
     return value & MASK64
 
 
@@ -213,6 +221,11 @@ def check_ingest_behind(source, third, selector, status):
     "f390": int or None}; the f390 field is set only on the clean
     path. ``selector`` is the oracle callable from wrapper_value.
     """
+    # Gate messages are pinned: rebound, the status
+    # carried foreign text.
+    if globals().get("BOTTOM_MSG") != "Can"+chr(39)+"t ingest_behind file as it doesn"+chr(39)+"t fit at the bottommost level!" or \
+            globals().get("UPPER_MSG") != "Can"+chr(39)+"t ingest_behind file as despite allow_ingest_behind=true there are files with 0 seqno in database at upper levels!":
+        raise ValueError("ingest messages are not pinned")
     _exact_dict(source, "source")
     _exact_dict(third, "third")
     _exact_dict(status, "status")
