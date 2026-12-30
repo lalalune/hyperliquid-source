@@ -64,6 +64,28 @@ import sys
 import numpy as np
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_RIP
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -795,7 +817,7 @@ def readme_text(records):
                        e['slot'], form, e['method_run'],
                        r['body']['start'], r['lea_site'],
                        r['classification']))
-    rows_text = '\n'.join(rows)
+    rows_text = _join_lines_strict(rows)
     return f"""# RE-005 node 115: who reads the X5 callers' stored pointers
 
 ## Question
@@ -914,7 +936,7 @@ def render_files(records, data):
     files = {}
     files['records.json'] = json.dumps(records, indent=2,
                                        sort_keys=True) + '\n'
-    files['frames.txt'] = '\n'.join(frames_lines(data, records)) + '\n'
+    files['frames.txt'] = _join_lines_strict(frames_lines(data, records)) + '\n'
     files['README.md'] = readme_text(records)
     files['reader_sites.objdump.txt'] = objdump_text()
     manifest = ''.join(
