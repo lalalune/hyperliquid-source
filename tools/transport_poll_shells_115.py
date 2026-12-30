@@ -1313,7 +1313,7 @@ def emit(out, result):
     name = {WRITE_ALL: 'write-all', GATE: 'gate'}
 
     def write(filename, header, rows):
-        with open(out / filename, 'w', newline='\n') as f:
+        with open(out / filename, 'w', newline='\n', encoding="utf-8") as f:
             f.write(header + '\n')
             for row in rows:
                 f.write('\t'.join(str(c) for c in row) + '\n')
@@ -1360,10 +1360,10 @@ def emit(out, result):
         mismatches=result['mismatches'], instructions_executed=covered,
         callee_models=dict(cursor_write=hexa(CALLEE_WRITE), convert_error=hexa(CALLEE_ERR),
                            inner_poll=hexa(CALLEE_GATE), inner_drop=hexa(CALLEE_DROP)))
-    with open(out / 'summary.json', 'w', newline='\n') as f:
+    with open(out / 'summary.json', 'w', newline='\n', encoding="utf-8") as f:
         json.dump(summary, f, indent=1, sort_keys=True)
         f.write('\n')
-    with open(out / 'measure.json', 'w', newline='\n') as f:
+    with open(out / 'measure.json', 'w', newline='\n', encoding="utf-8") as f:
         json.dump(dict(cases=result['total'], negative_controls=len(controls),
                        negative_detected=sum(1 for c in controls if c[2])),
                   f, indent=1, sort_keys=True)
