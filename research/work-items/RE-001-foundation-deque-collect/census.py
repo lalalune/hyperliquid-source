@@ -88,10 +88,10 @@ def main(root):
     assert __debug__ and not (root/'a').samefile(root/'b')
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA == guard['DIGEST']
-    print('RE-001 #3906 node #115', v.SHA)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip())
+    print('RE-001 #3906 node #115', v.SHA, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip(), flush=True)
     print('Python', sys.version.split()[0], 'pyelftools', v.elftools.__version__,
-          'capstone', guard['capstone'].__version__)
+          'capstone', guard['capstone'].__version__, flush=True)
     hashes, offsets = {}, {}
     frames = v.eh_frame_records(t.raw)[1]
     index = {f['start']: f for f in frames}
@@ -103,17 +103,17 @@ def main(root):
         r, = [r for r in elf.get_section_by_name('.rela.plt').iter_relocations() if r['r_offset'] == slot]
         assert r['r_info_type'] == 7 and r['r_addend'] == 0
         assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
-        print('unwind import', hex(slot))
+        print('unwind import', hex(slot), flush=True)
         r, = [r for r in elf.get_section_by_name('.rela.dyn').iter_relocations() if r['r_offset'] == COPY]
         assert r['r_info_type'] == 6 and r['r_addend'] == 0
         assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == 'memcpy'
-        print('memcpy import', hex(COPY))
+        print('memcpy import', hex(COPY), flush=True)
     records, blob = [], b''
     for a, (size, stride, drop, vec, caller, elem) in CASES.items():
         tag = format(a, 'x')
         objects, hashes[tag] = load(root/'a'/tag)
         assert len(objects) == 3 and load(root/'b'/tag)[1] == hashes[tag]
-        print('equal objects', tag, hashes[tag])
+        print('equal objects', tag, hashes[tag], flush=True)
         bindings = {}
         callers = [(caller, caller+44)]
         obj, fn = select(objects)
@@ -126,10 +126,10 @@ def main(root):
         sites = guard['incoming'](text, base, a, frames)
         assert [(s['caller'], s['site']) for s in sites] == callers
         assert all(s['opcode'] == 'call' for s in sites)
-        print(hex(a), size, 'stride', stride, 'raw', stats['raw_equal_bytes'], 'calls', sites)
+        print(hex(a), size, 'stride', stride, 'raw', stats['raw_equal_bytes'], 'calls', sites, flush=True)
         tables = unwind(obj, fn, t, frame)
         assert tables['object_lsda'] == tables['target_lsda'] and len(tables['object_lsda']) == ({248: 136, 168: 88, 208: 88}.get(stride, 80))
-        print('unwind', tables)
+        print('unwind', tables, flush=True)
         copies = 3 if stride > 128 else 0
         edges = [0x64df498, 0x64df480] + [COPY]*copies + [
             drop, FREE, FREE, vec, PANIC, drop, RESUME, FREE, RESUME, PANIC, FREE, PANIC]
@@ -150,11 +150,11 @@ def main(root):
         site = drop + {96: 0x7f, 104: 0x6d, 112: 0x6d, 168: 0x70, 208: 0x70, 248: 0xe6}[stride]
         assert site+5 <= t.fde[drop] and t.read(site, 1) == bytes([0xe8])
         assert site+5+v.i32(t.read(site, 5), 1) == elem and elem in index
-        print('nested cleanup', hex(site), hex(elem))
+        print('nested cleanup', hex(site), hex(elem), flush=True)
         twins = guard['twins'](text, base, code, rels, frames)
         assert [twin['start'] for twin in twins if twin['slots'] == edges] == [a]
         assert len(twins) == {96: 5, 112: 3}.get(stride, 1)
-        print('layout peers', [hex(twin['start']) for twin in twins])
+        print('layout peers', [hex(twin['start']) for twin in twins], flush=True)
         refs = []
         for (x, k, s, add), dest, role in zip(reloc, edges, roles, strict=True):
             label = s.name or obj.sections[s['st_shndx']].name
@@ -176,7 +176,7 @@ def main(root):
                 assert len(helpers) == 1
                 assert helpers[0][-1] == (dest not in (0x2300520, 0x24acd80))
             refs.append(dict(destination=dest, resolved=resolved, symbol=label, helpers=helpers))
-            print(hex(x), k, hex(dest), hex(resolved) if isinstance(resolved, int) else resolved, role, helpers)
+            print(hex(x), k, hex(dest), hex(resolved) if isinstance(resolved, int) else resolved, role, helpers, flush=True)
         spans = list(zip([0]+[x+4 for x, *_ in reloc], [x for x, *_ in reloc]+[size]))
 
         def accepts(b):
@@ -201,8 +201,8 @@ def main(root):
                     bad = bytearray(raw)
                     struct.pack_into('<i', bad, x, other - a - x - 4)
                     assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
-                    print('rejected peer', hex(x), hex(other))
-        print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels))
+                    print('rejected peer', hex(x), hex(other), flush=True)
+        print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels), flush=True)
         records.append(dict(start=a, end=a+size, frame=frame, symbol=name, callers=sites,
             source_body_sha256=v.sha(code), target_body_sha256=v.sha(raw), source_offset=offsets.setdefault(code, len(blob)),
             nested_cleanup_call=dict(site=site, destination=elem),
@@ -224,13 +224,13 @@ def main(root):
         alternate = maps['child'](t, control, label, dest)
         assert alternate and not any(h[-1] for h in alternate)
         negative[hex(dest)] = alternate
-    print('rejected split tuple despite matching text and LSDA', v.sha(fn[1]), negative)
+    print('rejected split tuple despite matching text and LSDA', v.sha(fn[1]), negative, flush=True)
     report = dict(target_sha256=v.SHA, objects=hashes, records=records, control=negative)
     for name, b in [('census.json', (json.dumps(report, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == '__main__':
