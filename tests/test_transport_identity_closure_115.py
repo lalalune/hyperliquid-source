@@ -69,6 +69,8 @@ class TransportIdentityClosure(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {p.name for p in PACKET.iterdir() if p.is_file()}
         self.assertEqual({name for _, name in listed}, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3911-transport-identity-closure/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'builds.tsv', 'closure.py', 'controls.py', 'destinations.tsv', 'functions.tsv', 'locations.tsv', 'measure.json', 'offline.log', 'placements.tsv', 'predictions.tsv', 'rows.json', 'sources.py', 'statics.tsv'])
 
     def test_tables_agree(self):
         self.assertEqual(problems(self.functions, self.destinations, self.measure), [])
