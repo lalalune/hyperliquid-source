@@ -202,7 +202,7 @@ def controls(f, body, edges, captured, target):
         try:
             compare(f, b, e, c, target)
         except ValueError as exc:
-            print("rejected", f["key"], label, "-", exc)
+            print("rejected", f["key"], label, "-", exc, flush=True)
         else:
             raise ValueError("control accepted: %s %s" % (f["key"], label))
 
@@ -214,7 +214,7 @@ def main():
     check(sha(data) == SHA, "node digest")
     rust = subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip()
     check(rust.startswith("rustc 1.95.0 "), "toolchain")
-    print(HERE.name, SHA, rust, "Python", sys.version.split()[0], "pyelftools", elftools.__version__)
+    print(HERE.name, SHA, rust, "Python", sys.version.split()[0], "pyelftools", elftools.__version__, flush=True)
     target = Target(data)
     first = build()
     check(first == build(), "two clean builds differ")
@@ -224,8 +224,8 @@ def main():
         body, edges = first[f["key"]]
         diffs = compare(f, body, edges, captured, target)
         controls(f, body, edges, captured, target)
-        print(f["key"], "object", body.hex())
-        print(f["key"], "target", captured.hex())
+        print(f["key"], "object", body.hex(), flush=True)
+        print(f["key"], "target", captured.hex(), flush=True)
         bodies += body
         records.append(dict(key=f["key"], component="dex-registry", start=f["start"], end=f["end"], symbol=f["symbol"],
                             source_sha256=sha(body), target_body_sha256=sha(captured),
@@ -237,14 +237,14 @@ def main():
                                            target=facts[e[0]]) for e, s in zip(edges, f["sites"])],
                             data_hex={str(e[0]): e[5].hex() for e, s in zip(edges, f["sites"]) if s[3] is None}))
     text = json.dumps(dict(target_sha256=SHA, functions=records), indent=2) + "\n"
-    print(text, end="")
+    print(text, end="", flush=True)
     for name, content in [("body.bin", bodies), ("records.json", text.encode())]:
         if "--write" in sys.argv:
             (HERE / name).write_bytes(content)
         check((HERE / name).read_bytes() == content, "stale " + name)
     for r in records:
         print("%s: %d/%d raw equal, %d/%d outside relocation fields" % (
-            r["key"], r["raw_equal"], r["end"] - r["start"], r["non_relocation_equal"], r["non_relocation_equal"]))
+            r["key"], r["raw_equal"], r["end"] - r["start"], r["non_relocation_equal"], r["non_relocation_equal"]), flush=True)
 
 
 if __name__ == "__main__":
