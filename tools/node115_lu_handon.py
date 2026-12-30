@@ -1386,7 +1386,7 @@ def _validate_records(rec):
                                    "size_bytes": 545},
              "records FDE is not exact")
     for entry, (name, lo, hi, nbytes, nstrict) in zip(
-            rec["exhibits"], EXHIBITS):
+            rec["exhibits"], EXHIBITS, strict=True):
         _require(entry == {"name": name, "start": hex(lo),
                            "end": hex(hi), "bytes": nbytes,
                            "strict_instrs": nstrict},
