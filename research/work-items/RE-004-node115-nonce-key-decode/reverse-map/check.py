@@ -15,7 +15,7 @@ edges={0x1ed176a:0x1e30f40,0x1ed236a:0x1e30f40,0x1e31002:0x2b5c3e0,
 ranges=[(0x1e30fb5,0x1e31029),(0x1dd9ada,0x1dd9cfb),(0x2b5c457,0x2b5c570),
         (0x2b6bafb,0x2b6bb07),(0x2b6bc47,0x2b6bc6a),(0x26f53e5,0x26f5424),
         (0x26f55da,0x26f565c)]
-for line in Path('work/reverse-fdes').read_text().splitlines():
+for line in Path('work/reverse-fdes').read_text(encoding="utf-8").splitlines():
     a,b=[int(x,16) for x in line.split('pc=')[1].split('..')]
     raw=elf[a-4096:b-4096]
     print(line,b-a,sha(raw))
