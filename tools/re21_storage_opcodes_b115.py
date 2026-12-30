@@ -19,6 +19,30 @@ import json
 import pathlib
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1667,7 +1691,7 @@ def case_line(i, c, got, ok):
            f"tag={c['tag']},orig={wtag(c['rec'][0])},cur={wtag(c['rec'][1])},new={wtag(c['value'])},"
            f"aflags={c['aflags']:#x},jcap={c['jcap']},jlen={c['jlen']},host={c['host_flag']:#x},cold={c['cold_arg']:#x},"
            f"p98={p[0x98]:#x},pc8={p[0xc8]:#x},pd0={p[0xd0]:#x},p150={p[0x150]:#x}")
-    ev = ",".join(f"{e[0]}{':' + str(e[1]) if e[0] in ('load', 'grow') else ''}" for e in got.get("events", [])) or "-"
+    ev = _join_fields_strict(f"{e[0]}{':' + str(e[1]) if e[0] in ('load', 'grow') else ''}" for e in got.get("events", [])) or "-"
     if "error" in got:
         res = got["error"]
     elif got["ret"][0] == "panic":
