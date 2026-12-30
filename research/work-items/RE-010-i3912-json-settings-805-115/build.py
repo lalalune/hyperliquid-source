@@ -15,13 +15,13 @@ def dependencies(root):
     stage = root/'trading-state'
     base['H']['stage']('trading-state', stage)
     for file in stage.rglob('Cargo.toml'):
-        text = file.read_text().replace(str(base['VENDOR']/'serde_json-1.0.154'), str(base['JSON']))
-        file.write_text(text.replace('"=1.0.154"', '"=1.0.152"'))
+        text = file.read_text(encoding="utf-8").replace(str(base['VENDOR']/'serde_json-1.0.154'), str(base['JSON']))
+        file.write_text(text.replace('"=1.0.154"', '"=1.0.152"'), encoding="utf-8")
     lock = stage/'Cargo.lock'
     old = 'name = "serde_json"\nversion = "1.0.154"'
-    if lock.read_text().count(old) != 1:
+    if lock.read_text(encoding="utf-8").count(old) != 1:
         raise ValueError('serde_json lock entry')
-    lock.write_text(lock.read_text().replace(old, old.replace('154', '152')))
+    lock.write_text(lock.read_text(encoding="utf-8").replace(old, old.replace('154', '152')), encoding="utf-8")
     keep = root/'trading-state.objects'
     keep.mkdir()
     flags = ['-C', 'linker='+str(base['NAMES']/'keep.sh'), '--cap-lints', 'allow',
