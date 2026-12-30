@@ -172,9 +172,9 @@ def main() -> int:
     controls = run_controls(target_bytes, compiled_bytes, doc)
     print(f"VERIFIED .tdata: {summary['symbols']} symbols, {summary['symbol_bytes']} symbol B + "
           f"{summary['alignment_padding_bytes']} align-pad B = {summary['tdata_total_bytes']} B "
-          f"(100.00% of .tdata), {summary['nonzero_qwords']}/34 nonzero qwords")
+          f"(100.00% of .tdata), {summary['nonzero_qwords']}/34 nonzero qwords", flush=True)
     for c in controls:
-        print(" ", c)
+        print(" ", c, flush=True)
     return 0
 
 
