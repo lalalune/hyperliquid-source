@@ -24,7 +24,7 @@ lo, hi, base = sec['offset'], sec['offset'] + sec['size'], sec['address'] - sec[
 
 
 def check(what, ok):
-    print(('ok   ' if ok else 'FAIL ') + what)
+    print(('ok   ' if ok else 'FAIL ') + what, flush=True)
     if not ok:
         failures.append(what)
 
