@@ -78,7 +78,7 @@ def main():
             "whole_file_qword_offsets": whole_file,
             "rela_addends": rela_hits,
         }
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2), flush=True)
     return 0
 
 
