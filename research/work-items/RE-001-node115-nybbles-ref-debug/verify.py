@@ -87,7 +87,7 @@ def run(out):
     assert len(h) == fdes[0x5bd39f0]-0x5bd39f0
     hcheck = compare(h, read(0x5bd39f0, len(h)), hfields)
     assert hcheck["relocation_qualified"]
-    print(SHA, "uncredited LowerHex", sha(h), hcheck)
+    print(SHA, "uncredited LowerHex", sha(h), hcheck, flush=True)
     blob, rows = b"", []
     for depth, (a, end, table) in enumerate(CASES, 1):
         assert empty[a] == fdes[a] == end
@@ -107,8 +107,8 @@ def run(out):
             assert b"Nibbles(0x" in literal and read(r["destination"], len(literal)) == literal
         native = read(a, end-a)
         metrics = qualify(a, raw, native, fields)
-        print(hex(a), hex(end), hex(table+24), sha(raw), sym.name)
-        print(metrics)
+        print(hex(a), hex(end), hex(table+24), sha(raw), sym.name, flush=True)
+        print(metrics, flush=True)
         for off, why in [(0, "opcode"), (None, "length")]+[(r["offset"], "destination") for r in fields]:
             bad = bytearray(native)
             if off is None:
@@ -119,7 +119,7 @@ def run(out):
                 qualify(a, raw, bad, fields)
             except AssertionError as e:
                 assert str(e) == why
-                print("rejected", off, why)
+                print("rejected", off, why, flush=True)
             else:
                 raise AssertionError("corruption accepted")
         rows.append(dict(start=a, end=end, table=table, depth=depth, target_body_sha256=sha(native),
