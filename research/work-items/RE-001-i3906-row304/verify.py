@@ -158,12 +158,12 @@ for s, parent, pc, deque, tree in [
     check(calls[0] == "0x24448a0", hex(tree))
     diff = compare(control, data(s), fields)["non_relocation_difference_offsets"]
     check(diff == [173, 280], diff)
-    print(hex(s), "sites", len(sites), "deque", hex(deque), "tree", hex(tree), "312-byte control", diff)
+    print(hex(s), "sites", len(sites), "deque", hex(deque), "tree", hex(tree), "312-byte control", diff, flush=True)
     register(s, name, "304-byte rows and inline IO error", [slot, deque, tree, 0x2df7230, slot, slot, 0x63f0a50],
              dict(parent=parent, sites=sites, tree_next=0x24448a0))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
