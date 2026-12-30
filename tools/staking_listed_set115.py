@@ -386,6 +386,18 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x62 and not opsize and not rep and not repne and not rex
+            and window[pos] & 0xCF == 0xC4 and window[pos + 1] & 7 == 4
+            and window[pos + 2] == 0x18
+            and window[pos + 3] in (0xFF, 0x8F)
+            and window[pos + 4] >> 6 == 3
+            and (window[pos + 4] >> 3) & 7 == (6 if window[pos + 3] == 0xFF
+                                                else 0)):
+        first = (~(window[pos + 1] >> 3)) & 15
+        second = (window[pos + 4] & 7) | ((~(window[pos] >> 5)) & 1) << 3
+        name = "push2" if window[pos + 3] == 0xFF else "pop2"
+        pos += 5
+        return finish(name, ("r", first), ("r", second), w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1184,6 +1196,17 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("push2", "pop2"):
+            if op == "push2":
+                first = self.regs[row.a[1]]
+                second = self.regs[row.b[1]]
+                self.push(first)
+                self.push(second)
+            else:
+                second = self.pop()
+                first = self.pop()
+                self.regs[row.a[1]] = first
+                self.regs[row.b[1]] = second
         else:
             self.step_vector(row, op)
         return row.next
