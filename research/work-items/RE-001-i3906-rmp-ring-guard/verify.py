@@ -162,12 +162,12 @@ for s,caller,pc,width,table,tree,ring in [
     check(elf[a:a+17]==bytes.fromhex("ffff010d0066000066058e01006b460000"),a)
     ins = list(decoder.disasm(data(s),s))
     check(sum(i.mnemonic=="imul" and i.op_str==f"rsi, r15, {width:#x}" for i in ins)==2,s)
-    print(hex(s),width,hex(ring),hex(tree),hex(a),offsets)
+    print(hex(s),width,hex(ring),hex(tree),hex(a),offsets, flush=True)
     register(s,"first",f"ring stride {width}",[table,0x3025e80,tree,ring,slot,slot,0x63f0a50],
              dict(caller=caller,sites=[pc,pc+49,pc+62],width=width,lsda=a,table_offsets=offsets))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
