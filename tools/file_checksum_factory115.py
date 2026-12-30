@@ -145,15 +145,26 @@ def unique_sections(data):
 
 
 def file_offset(secs, va, size):
+    # Collect every allocated section covering the range
+    # instead of returning the first: two overlapping
+    # sections resolved the same VA to different file
+    # offsets depending on dict order, so window/body
+    # hashes silently read whichever section came first.
+    hits = []
     for sec in secs.values():
         if not (sec.get('flags', 2) & 2):
             continue
         start, end = sec['address'], sec['address'] + sec['size']
         if start <= va and va + size <= end:
-            if sec['type'] == 8:  # SHT_NOBITS has no bytes to read.
-                raise ValueError(f'NOBITS section at {va:#x}')
-            return sec['offset'] + (va - start)
-    raise ValueError(f'address {va:#x} outside mapped sections')
+            hits.append(sec)
+    if len(hits) != 1:
+        raise ValueError(
+            f'address {va:#x} is not uniquely mapped '
+            f'({len(hits)} sections cover it)')
+    sec = hits[0]
+    if sec['type'] == 8:  # SHT_NOBITS has no bytes to read.
+        raise ValueError(f'NOBITS section at {va:#x}')
+    return sec['offset'] + (va - sec['address'])
 
 
 # --- Name gate: model (transliteration) vs reference (plain) ---
