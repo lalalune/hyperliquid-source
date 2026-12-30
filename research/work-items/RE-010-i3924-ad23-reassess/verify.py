@@ -320,7 +320,7 @@ def place(code, rels, start, fields):
 
 def compare_locations(row):
     result = []
-    source = (HERE/'probe.rs').read_text().splitlines()
+    source = (HERE/'probe.rs').read_text(encoding="utf-8").splitlines()
     for rel, (_, kind, _, va) in zip(row['relocations'], plan(row['copy']), strict=True):
         if kind != 2:
             continue
@@ -444,7 +444,7 @@ def window(idx, row):
 
 def recorded():
     inputs = loads_evidence((HERE/'records.json').read_bytes())['records']
-    source = bytes.fromhex((HERE/'rebuilt.hex').read_text())
+    source = bytes.fromhex((HERE/'rebuilt.hex').read_text(encoding="utf-8"))
     rows = []
     for r in inputs:
         row = {k: r[k] for k in ('copy', 'symbol', 'relocations', 'compiled_frame', 'compiled_locations', 'negative')}
@@ -465,7 +465,7 @@ def verify(image, rows, write):
     for path, text in [(HERE/'rebuilt.hex', data.hex()+'\n'), (HERE/'records.json', json.dumps(proof, indent=1)+'\n'),
                        (SHARD, json.dumps(shard, separators=(',', ':'))+'\n')]:
         if write:
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
         require(text.encode() == path.read_bytes(), 'changed proof ' + path.name)
         print(path.name, digest(text.encode()))
 
