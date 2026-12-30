@@ -18,6 +18,8 @@ NODE = ROOT / 'artifacts/node/115/hl-node'
 
 class Archives(unittest.TestCase):
     def test_archive_layout_and_hashes(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3912-outcome-json-visit/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'build.sh', 'check.py', 'drop.json', 'drop.rs', 'offline.log', 'outcome.rs', 'placed.bin', 'visit-placed.bin', 'visit.bin', 'visit.json', 'visit.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             expected, file = line.split()
             self.assertEqual(hashlib.sha256((PACKET / file).read_bytes()).hexdigest(), expected)
