@@ -296,6 +296,12 @@ def relative_relocations(data):
             for cursor in range(0, len(blob), 24):
                 offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
                 if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
+                    # One slot, one entry: a duplicated relocation
+                    # slot silently overwrote the first entry here,
+                    # so conflicting .rela.dyn evidence passed as
+                    # a single binding. Refuse duplicates.
+                    if offset in result:
+                        raise ValueError('duplicate relocation slot: %#x' % offset)
                     result[offset] = addend
     return result
 
