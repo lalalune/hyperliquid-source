@@ -316,6 +316,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f61, 0x0f62, 0x0f68, 0x0f69, 0x0f6a, 0x0f6c, 0x0f6d):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1077,6 +1079,29 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f61, 0x0f62, 0x0f68, 0x0f69, 0x0f6a, 0x0f6c, 0x0f6d):  # punpcklwd/punpckldq/punpckhbw/punpckhwd/punpckhdq/punpcklqdq/punpckhqdq
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            width = {0x0f61: 16, 0x0f62: 32, 0x0f68: 8, 0x0f69: 16,
+                     0x0f6a: 32, 0x0f6c: 64, 0x0f6d: 64}[op]
+            high = op in (0x0f68, 0x0f69, 0x0f6a, 0x0f6d)
+            mask = (1 << width) - 1
+            half = 64 // width
+            base = half if high else 0
+            res = 0
+            for i in range(half):
+                res |= (((a >> (width * (base + i))) & mask) << (2 * width * i))
+                res |= (((b >> (width * (base + i))) & mask) << (2 * width * i + width))
+            self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
