@@ -48,7 +48,7 @@ def wave6(deps):
     for _, alias, _, expected in meta["deps"]:
         crate = "revm_"+alias if alias in ("context_interface", "database_interface", "primitives", "bytecode", "state") else alias
         fp, = [p for p in prefix.glob(f"*/lib-{crate}")
-               if int.from_bytes(bytes.fromhex(p.read_text().strip()), "little") == expected]
+               if int.from_bytes(bytes.fromhex(p.read_text(encoding="utf-8").strip()), "little") == expected]
         suffix = "so" if alias == "derive_where" else "rlib"
         tag = fp.parent.name.split("-")[-1]
         dep = deps/f"lib{crate}-{tag}.{suffix}"
@@ -87,7 +87,7 @@ def main():
         with tarfile.open(fileobj=io.BytesIO(pinned(args.archive, SHA)), mode="r:gz") as src:
             src.extractall(temp, filter="data")
         root = Path(temp)/"revm-context-41.0.0"
-        features = tomllib.loads((root/"Cargo.toml").read_text())["features"]
+        features = tomllib.loads((root/"Cargo.toml").read_text(encoding="utf-8"))["features"]
         assert features["memory_limit"] == []
         for key, extra in (("limit", ["memory_limit"]), ("dev", ["dev", *features["dev"]])):
             args = []
@@ -105,7 +105,7 @@ def main():
                         "--extern", f"revm_interpreter={libs['revm_interpreter']}",
                         "--extern", f"revm_database={libs['revm_database']}", probe, "-o", obj], check=True)
         print(tag, ctx, db, host, sha256(obj.read_bytes()).hexdigest())
-    (out/"inputs.json").write_text(json.dumps(inputs, sort_keys=True, indent=2)+"\n")
+    (out/"inputs.json").write_text(json.dumps(inputs, sort_keys=True, indent=2)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
