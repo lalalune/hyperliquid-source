@@ -490,6 +490,11 @@ def verify(data):
 
 def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     """Deterministic (data, last_byte) cases: boundary lengths, then random."""
+    # A negative count sliced the boundary cases from the end and
+    # silently returned most of them instead of refusing, so a
+    # --cases -1 run reported verifying cases nobody asked for.
+    if type(count) is not int or count < 0:
+        raise ValueError('case count must be an exact non-negative int')
     rng = random.Random(seed)
     cases = []
     for length in BOUNDARY_LENGTHS:
