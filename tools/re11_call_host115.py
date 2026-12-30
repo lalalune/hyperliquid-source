@@ -659,7 +659,7 @@ def generate(out_dir, n_cases=6400, pool=300):
             pool_cases = [c for _, c in stream_cases(pool, "call-host-ctl-" + which, keccak)]
             obs_pool = [run.observe(c) for c in pool_cases]
             for mu in MUTANTS:
-                caught = sum(1 for c, o in zip(pool_cases, obs_pool) if compare(c, o, model(c, keccak, frozenset([mu]))))
+                caught = sum(1 for c, o in zip(pool_cases, obs_pool, strict=True) if compare(c, o, model(c, keccak, frozenset([mu]))))
                 ctl_rows.append((which, "model-" + mu, caught))
                 if not caught:
                     undetected.append((which, "model-" + mu))
@@ -668,7 +668,7 @@ def generate(out_dir, n_cases=6400, pool=300):
                 ov = {va: op ^ 1} if op < 0x100 else {va + 1: (op ^ 1) & 0xff}
                 bad_run = Run(image, which, override=ov)
                 caught = 0
-                for c, o in zip(pool_cases, obs_pool):
+                for c, o in zip(pool_cases, obs_pool, strict=True):
                     try:
                         obs2 = bad_run.observe(c)
                         if compare(c, obs2, model(c, keccak)):
