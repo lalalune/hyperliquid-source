@@ -185,11 +185,17 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     events: ("build", tag, field), ("assign",) and ("delete", pointer)
         in binary order.
     """
+    # Both holder flags are dwords read by the routine's phases:
+    # validate flag1 up front too, or a malformed flag1 is only
+    # refused after the phase-A builder (and its temp delete)
+    # have already run for a lookup that never completes.
+    flag0 = _exact(flag0, "flag0") & 0xFFFFFFFF
+    flag1 = _exact(flag1, "flag1") & 0xFFFFFFFF
     events = []
     out = Out()
     head_now = head
     # Phase A: +0x10 chain to the last non-null node, kind must be 0.
-    if _exact(flag0, "flag0") & 0xFFFFFFFF != 0:
+    if flag0 != 0:
         if _is_null_qword(head_now):
             raise OutOfRangeError("map::at")
         cur = _node(head_now)
@@ -214,7 +220,7 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         head_now = head
     # Phase 1: kind-0 nodes step via alt, kind-nonzero nodes are
     # candidates descending via next; candidate kind must be <= 1.
-    if _exact(flag1, "flag1") & 0xFFFFFFFF != 0:
+    if flag1 != 0:
         if _is_null_qword(head_now):
             raise OutOfRangeError("map::at")
         cand = SENTINEL
