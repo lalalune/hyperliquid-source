@@ -160,8 +160,8 @@ def main():
     print('comparison: %s' % ('extent mismatch' if c is None else json.dumps(
         dict((k, v) for k, v in c.items() if not isinstance(v, list)), sort_keys=True)))
     if args.write:
-        (HERE / 'rebuilt.hex').write_text(body.hex() + '\n')
-        (HERE / 'records.json').write_text(json.dumps(report, indent=1) + '\n')
+        (HERE / 'rebuilt.hex').write_text(body.hex() + '\n', encoding="utf-8")
+        (HERE / 'records.json').write_text(json.dumps(report, indent=1) + '\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
