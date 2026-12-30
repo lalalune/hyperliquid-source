@@ -41,4 +41,4 @@ if __name__ == "__main__":
         C.register()
     if a.verify:
         d = C.verify(a.rebuild)
-        print("verified", d["windows_total"], "windows", d["bytes_total"], "bytes", d["raw_equal_bytes"], "raw-equal")
+        print("verified", d["windows_total"], "windows", d["bytes_total"], "bytes", d["raw_equal_bytes"], "raw-equal", flush=True)
