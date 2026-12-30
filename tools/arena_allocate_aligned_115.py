@@ -200,6 +200,14 @@ class Arena115:
         # lea 0x0(%rbp,%rcx,1),%rsi: size+pad wraps mod 2**64
         # before the unsigned remaining compare.
         needed = _u64(size + pad)
+        # The bump span [ptr, ptr+needed) must stay inside the
+        # address space: with the cursor near 2**64 the aligned
+        # result and the advanced cursor wrapped to small
+        # addresses, handing out a near-null pointer the arena
+        # never owned (the install path already refuses a
+        # wrapping block span for the same reason).
+        if needed < size or ptr > MASK64 - needed:
+            raise ValueError("bump allocation wraps the address space")
         remaining = _u64(_slot(self, "remaining"), "remaining")
         if remaining < needed:
             return self.slow_allocate(size, consume=1)
