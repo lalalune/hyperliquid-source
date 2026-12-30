@@ -122,6 +122,6 @@ record = dict(target_sha256=sha256(image).hexdigest(),address=hex(start),size=le
 assert len(body)!=len(target) and len(rel)==3
 for name,value in [("compiler.hex",body.hex()),("body.json",json.dumps(record,indent=2))]:
     if "--save" in sys.argv:
-        (here/name).write_text(value+"\n")
-    assert (here/name).read_text()==value+"\n"
+        (here/name).write_text(value+"\n", encoding="utf-8")
+    assert (here/name).read_text(encoding="utf-8")==value+"\n"
 print(json.dumps(record,sort_keys=True))
