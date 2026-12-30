@@ -250,7 +250,7 @@ def main(argv=None):
     r = generate(output=None if a.check else a.out)
     if a.check and render(r) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print(' '.join(f"{k}={len(v['A']['sites'])}+{len(v['B']['sites'])}" for k, v in r['census'].items()))
+    print(' '.join(f"{k}={len(v['A']['sites'])}+{len(v['B']['sites'])}" for k, v in r['census'].items()), flush=True)
     return 0
 
 
