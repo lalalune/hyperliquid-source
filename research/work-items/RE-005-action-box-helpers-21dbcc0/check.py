@@ -55,7 +55,7 @@ def collect(folder):
 
 def readers(symbols):
     folder = PACKETS / "RE-010-alt-action-deserializers"
-    doc = json.loads((folder / "comparison.json").read_text())
+    doc = json.loads((folder / "comparison.json").read_text(encoding="utf-8"))
     assert doc["target_sha256"] == R.SHA
     pool = (folder / "bodies.bin").read_bytes()
     hits = {a: [] for a in symbols.values()}
@@ -217,6 +217,6 @@ if __name__ == "__main__":
         text = json.dumps(collect(a), indent=1) + "\n"
         assert text == json.dumps(collect(b), indent=1) + "\n"
         if args.write:
-            path.write_text(text)
-        assert text == path.read_text()
-    verify(json.loads(path.read_text()))
+            path.write_text(text, encoding="utf-8")
+        assert text == path.read_text(encoding="utf-8")
+    verify(json.loads(path.read_text(encoding="utf-8")))
