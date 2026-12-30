@@ -259,7 +259,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     t = result['twin_update']
-    print(f"callee_pairs={len(t['callee_pairs'])} other={len(t['other_differing_bytes'])}")
+    print(f"callee_pairs={len(t['callee_pairs'])} other={len(t['other_differing_bytes'])}", flush=True)
     return 0
 
 
