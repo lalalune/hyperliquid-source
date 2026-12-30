@@ -58,7 +58,14 @@ def list_teardown(holder):
     # before materialising the per-node ops: a malformed count with
     # a huge chain length used to hang/OOM building the op list
     # instead of refusing.
-    size = (_qword("count", holder["count"]) * 8) & MASK64
+    # count is an element count like nodes above it, which is
+    # domain-checked: masking let count=-1 spell a memset/free
+    # span of 2**64-8 bytes and count=2**64 spell an empty
+    # buffer, neither of which the holder field holds.
+    count = holder["count"]
+    if type(count) is not int or not 0 <= count <= MASK64:
+        raise ValueError("count must be an unsigned 64-bit integer")
+    size = (count * 8) & MASK64
     ops = []
     for _ in range(nodes):
         ops.append(("free_node", NODE_SIZE))
