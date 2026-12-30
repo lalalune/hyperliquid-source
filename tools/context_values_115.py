@@ -40,6 +40,25 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -132,7 +151,7 @@ def relocation(data, slot):
         raise ValueError('invalid relocation table')
     hits = []
     for off in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
-        where, info, addend = struct.unpack_from('<QQq', data, off)
+        where, info, addend = _unpack_from_strict('<QQq', data, off)
         if where == slot:
             hits.append((info, addend))
     if len(hits) != 1 or hits[0][0] != 8:
@@ -176,7 +195,7 @@ def slot_calls_in(data, start, size, slot):
     code = read_va(data, start, size)
     return [start + i for i in range(len(code) - 5)
             if code[i:i + 2] == b'\xff\x15'
-            and start + i + 6 + struct.unpack_from('<i', code, i + 2)[0] == slot]
+            and start + i + 6 + _unpack_from_strict('<i', code, i + 2)[0] == slot]
 
 
 def lea(data, site, target):
@@ -301,7 +320,7 @@ def lea_names(data, start, size):
     names = {v[0] for v in STUBS.values()}
     return [start + i for i in range(len(code) - 6)
             if code[i] in (0x48, 0x4c) and code[i + 1] == 0x8d and code[i + 2] & 0xc7 == 0x05
-            and start + i + 7 + struct.unpack_from('<i', code, i + 3)[0] in names]
+            and start + i + 7 + _unpack_from_strict('<i', code, i + 3)[0] in names]
 
 
 def bind(data):
