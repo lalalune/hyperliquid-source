@@ -37,11 +37,11 @@ def score(row):
 
 
 def load(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def write(path, obj):
-    path.write_text(json.dumps(obj, indent=2) + "\n")
+    path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 
 
 def previous_records():
@@ -349,7 +349,7 @@ def dump(folder, primary, wide, tables):
     write(folder / "linked.json", [{k: v for k, v in z.items() if k != "record"} for z in primary])
     write(folder / "wide.json", wide)
     for name, text in tables.items():
-        (folder / name).write_text(text)
+        (folder / name).write_text(text, encoding="utf-8")
 
 
 def replicas():
@@ -489,7 +489,7 @@ def main():
     frozen = recorded()
     tables = check_all(target, old, decoded, *frozen)
     for name, value in tables.items():
-        require((HERE/name).read_text() == value, name)
+        require((HERE/name).read_text(encoding="utf-8") == value, name)
     if opts.built:
         for a, b in zip(current, frozen, strict=True):
             for r, s in zip(a, b, strict=True):
