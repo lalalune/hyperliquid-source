@@ -9,7 +9,7 @@ SHARD = "research/byte-windows/foundation-elapsed-seconds.json"
 
 
 def window(rel):
-    r = json.loads((HERE / "records.json").read_text())["record"]
+    r = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["record"]
     return dict(
         id=f"node115-foundation-elapsed-seconds-{r['start']:x}",
         label=f"base seconds since an Instant, non-finite read as 0: elapsed().as_secs_f64() + is_finite ({r['start']:#x})",
@@ -26,13 +26,13 @@ def window(rel):
 def main():
     rel = HERE.relative_to(ROOT).as_posix()
     window_ = window(rel)
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[window_]), separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[window_]), separators=(",", ":")) + "\n", encoding="utf-8")
     path = ROOT / "research/byte-windows.json"
-    index = json.loads(path.read_text())
+    index = json.loads(path.read_text(encoding="utf-8"))
     index["shards"] = sorted({*index["shards"], SHARD})
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][f"{rel}/{name}"] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     print("registered 1 in", SHARD)
 
 
