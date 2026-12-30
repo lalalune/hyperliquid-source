@@ -83,6 +83,7 @@ def main():
     if SHA256 not in json.dumps(provenance):
         return fail("provenance entry missing")
 
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'census.py', 'export_excerpts.py', 'frames.txt', 'function_0x5f53f50.txt', 'records.json', 'relocations.txt', 'verify.py']
     manifest = PACKET_DIR / "MANIFEST.sha256"
     for line in manifest.read_text().splitlines():
         digest, name = line.split("  ", 1)
