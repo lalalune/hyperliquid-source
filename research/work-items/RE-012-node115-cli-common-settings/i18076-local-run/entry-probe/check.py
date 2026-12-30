@@ -10,12 +10,12 @@ from pathlib import Path
 parent = Path(__file__).resolve().parents[1]
 with contextlib.redirect_stdout(io.StringIO()) as prev:
     prior = runpy.run_path(str(parent/'after-value/check.py'))
-assert prev.getvalue() == (parent/'after-value/after.log').read_text()
+assert prev.getvalue() == (parent/'after-value/after.log').read_text(encoding="utf-8")
 from settings import code, digest, img, span, imm, edge, slot
 from lookup import groups, rels
 
 print(digest, 'after-value replay equal')
-catalogue = Path('research/catalogue/byte-coverage.json').read_text()
+catalogue = Path('research/catalogue/byte-coverage.json').read_text(encoding="utf-8")
 
 def checked_body(lo, hi):
     prior['layout']['body'](lo, hi)
