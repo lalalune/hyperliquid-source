@@ -78,12 +78,12 @@ def inspect_calls():
         instructions = list(md.disasm(raw, a))
         assert sum(x.size for x in instructions) == len(raw)
         code.update((x.address, x.mnemonic + " " + x.op_str) for x in instructions)
-        print(hex(a), hex(end), sha256(raw).hexdigest(), symbol)
-    print(len(result), "existing FDEs", sum(len(raw) for _, raw in result.values()), "bytes")
+        print(hex(a), hex(end), sha256(raw).hexdigest(), symbol, flush=True)
+    print(len(result), "existing FDEs", sum(len(raw) for _, raw in result.values()), "bytes", flush=True)
     for addr, (caller, dst) in sites.items():
         op = "jmp" if addr == 0x5F6C316 else "call"
         assert code[addr] == f"{op} {dst:#x}"
-        print(hex(caller), hex(addr), code[addr])
+        print(hex(caller), hex(addr), code[addr], flush=True)
     assert sites[0x5DED3C7] == (REFIT, SCAN)
     assert sites[0x5D52C06] == (SCAN, LIMIT) and sites[0x5D52C15] == (SCAN, GROUP)
     assert sites[0x5F6C316] == (GROUP, TOTAL)
@@ -117,12 +117,12 @@ def inspect_calls():
     }
     for site, instruction in expected.items():
         assert code[site] == instruction, (hex(site), code[site])
-        print(hex(site), instruction)
+        print(hex(site), instruction, flush=True)
     assert code[0x5DECCCF].endswith("]") and code[0x5DECCCF].startswith("lea rax, [rip ")
     literal = 0x5DECCD6 + struct.unpack_from("<i", text, 0x5DECCD2-base)[0]
     offset = im.offset(literal)
     assert im.blob[offset:offset+37] == b"Target level exceeds number of levels"
-    print("target-level diagnostic", hex(literal))
+    print("target-level diagnostic", hex(literal), flush=True)
 
 
 def check_access(prior):
@@ -153,10 +153,10 @@ def check_access(prior):
                 if prior:
                     old_wrong += observed(original[f.__name__], data, arg) != expected
                 checked += 1
-        print(f.__name__, checked, "bounded accesses verified")
+        print(f.__name__, checked, "bounded accesses verified", flush=True)
         if prior:
             assert old_wrong == 108
-            print("prior disagreements", old_wrong)
+            print("prior disagreements", old_wrong, flush=True)
 
     # Find the highest blocker, independently of the model's descending loop.
     # A null file pointer still occupies a nonempty slot in a candidate.
@@ -174,7 +174,7 @@ def check_access(prior):
                            default=0)
                 assert model.downward_scan(n, groups, limits) == stop+1
                 trials += 1
-    print("scans verified", trials)
+    print("scans verified", trials, flush=True)
 
 
 if __name__ == "__main__":
