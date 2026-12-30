@@ -308,6 +308,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0fb8,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1060,6 +1062,13 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fb8,):  # popcnt (f3 0f b8): count set bits, ZF if source is zero
+            if not f["rep"]:
+                fail(f"unsupported 0fb8 form at {va:#x}")
+            a = self.get(f["rm"], size, f, va)
+            self.set_reg(f["reg"], size, bin(a).count("1"), f)
+            self.zf = a == 0
+            self.cf = self.of = self.sf = self.af = self.pf = False
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
