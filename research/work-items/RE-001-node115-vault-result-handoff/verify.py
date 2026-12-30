@@ -70,4 +70,4 @@ def verify(path=coordinates.TARGET):
 
 
 if __name__ == "__main__":
-    print(json.dumps(verify(), indent=2))
+    print(json.dumps(verify(), indent=2), flush=True)
