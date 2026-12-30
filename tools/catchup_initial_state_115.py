@@ -340,7 +340,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print('shim twin diff', result['shim']['differing_bytes'], 'task', result['future_builder']['task_name'])
+    print('shim twin diff', result['shim']['differing_bytes'], 'task', result['future_builder']['task_name'], flush=True)
     return 0
 
 
