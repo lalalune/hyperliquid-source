@@ -158,7 +158,20 @@ def read_index(path):
     shards = idx.get("shards", [])
     if type(shards) is not list:
         raise ValueError(f"{label}: shards must be a list")
-    seen = set()
+    # The index itself is already one registry file: a shard naming
+    # it again (respelled, symlinked or hardlinked) is the duplicate
+    # load_registry refuses by seeding its seen-file set with the
+    # index inode. Without the same seed here the write paths
+    # rewrote that one file as both shard and index and reported
+    # success on a registry load() still refuses.
+    index_resolved = Path(path).resolve()
+    seen = {("path", str(index_resolved))}
+    try:
+        index_stat = index_resolved.stat()
+    except OSError:
+        pass
+    else:
+        seen.add(("inode", index_stat.st_dev, index_stat.st_ino))
     for shard in shards:
         resolved = _contained(shard, label)
         # A respelled (``research/../research/x``), symlinked or
