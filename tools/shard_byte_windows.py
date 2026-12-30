@@ -30,6 +30,30 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import byte_progress
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 MAX_SHARD_BYTES = 9 * 1024 * 1024  # 9 MiB target cap (<10% of GitHub's 100 MiB GH001 limit)
 SMALL_DEP_THRESHOLD = 100 * 1024   # Group tiny dependencies into dep-other.json
 
@@ -197,7 +221,7 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
     index['windows'] = []
     index_payload = json.dumps(index, separators=(',', ':')) + '\n'
 
-    shard_dir.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(shard_dir, parents=True)
     for filename, payload in planned:
         (shard_dir / filename).write_text(payload, encoding='utf-8')
     (root / registry_rel).write_text(index_payload, encoding='utf-8')
