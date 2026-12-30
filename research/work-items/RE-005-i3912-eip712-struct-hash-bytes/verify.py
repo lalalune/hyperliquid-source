@@ -24,6 +24,15 @@ FIELDS = ROOT / "research/work-items/RE-005-i3912-eip712-struct-hash-fields"
 NEW = ["0x4428520", "0x44396b0"]
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def prior_unmatched() -> list[str]:
     doc = json.loads((FIELDS / "records.json").read_text(encoding="utf-8"))
     return sorted(x[1] for x in doc["summary"]["unmatched_struct_hashes"])
@@ -100,7 +109,7 @@ def generate(build: Path, delta: Path) -> None:
 def self_test() -> None:
     node, sec, frames, rel = B.load_node()
     smap = F.struct_hash_map(node, sec)
-    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_217_2304)
     rebuilt = (PACKET / "rebuilt.bin").read_bytes()
     assert doc["target_sha256"] == B.TARGET_SHA256 and B.sha(rebuilt) == doc["rebuilt_sha256"]
     assert sorted(hex(r["start"]) for r in doc["records"]) == NEW == prior_unmatched()
