@@ -47,6 +47,8 @@ class DexRegistryBinaryInventory115Test(unittest.TestCase):
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
         self.assertEqual(listed, {p.name for p in PKT.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-dex-registry-binary-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'anchors.tsv', 'bodykeys.py', 'callees.tsv', 'calls.tsv', 'checks.py', 'counted-twice.tsv', 'data.tsv', 'decisions.tsv', 'features.py', 'fields.tsv', 'gate.json', 'gate.py', 'inventory.py', 'inventory.tsv', 'keys.tsv', 'leads.tsv', 'library.tsv', 'measure.json', 'measure.py', 'moves.tsv', 'notable.tsv', 'offline.log', 'open.tsv', 'operands.tsv', 'reuse.tsv', 'rules.py', 'scan.py', 'spec.py', 'summary.json', 'types_keys.py', 'undecided.tsv', 'unrecorded.tsv', 'unwind-open.tsv', 'unwind.tsv', 'weak.tsv'])
 
     def test_totals_follow_from_the_table(self) -> None:
         self.assertEqual(len({r["start"] for r in self.rows}), len(self.rows))
