@@ -19,7 +19,7 @@ def read_leaf():
     with (ROOT / 'artifacts/node/115/hl-node').open('rb') as f:
         digest = hashlib.file_digest(f, 'sha256').hexdigest()
         assert digest == SHA
-        print('node115', digest)
+        print('node115', digest, flush=True)
         elf = ELFFile(f)
         assert elf['e_machine'] == 'EM_X86_64' and elf.little_endian
         frame = elf.get_section_by_name('.eh_frame')
@@ -31,19 +31,19 @@ def read_leaf():
         # zR, DW_EH_PE_pcrel | DW_EH_PE_sdata4
         assert data[8:17] == b'\x01zR\0\x01\x78\x10\x01\x1b'
         assert (size, pos + 8 + rel, span, aug) == (16, ENTRY, 98, 0)
-        print(f'FDE {pos:#x} CIE {cie:#x} [{ENTRY:#x},{ENTRY+span:#x})')
+        print(f'FDE {pos:#x} CIE {cie:#x} [{ENTRY:#x},{ENTRY+span:#x})', flush=True)
         rela = elf.get_section_by_name('.rela.dyn')
         assert rela['sh_entsize'] == 24
         refs = [addr for addr, info, add in struct.iter_unpack('<QQq', rela.data())
                 if info == 8 and add == ENTRY]
         assert sorted(refs) == [0x64862f0, 0x6487058]
-        print('R_X86_64_RELATIVE', *map(hex, refs))
+        print('R_X86_64_RELATIVE', *map(hex, refs), flush=True)
         text = elf.get_section_by_name('.text')
         offset = ENTRY - text['sh_addr']
         assert 0 <= offset <= text['sh_size'] - span
         f.seek(text['sh_offset'] + offset)
         body = f.read(span)
-        print('body sha256', hashlib.sha256(body).hexdigest())
+        print('body sha256', hashlib.sha256(body).hexdigest(), flush=True)
         return body
 
 
@@ -62,7 +62,7 @@ def decode(body):
 
 
 def probe():
-    print('lib.rs sha256', hashlib.sha256(SRC.read_bytes()).hexdigest())
+    print('lib.rs sha256', hashlib.sha256(SRC.read_bytes()).hexdigest(), flush=True)
     with tempfile.TemporaryDirectory(dir=ROOT / 'work') as tmp:
         lib = Path(tmp) / 'libnode115_reverse_word256.rlib'
         exe = Path(tmp) / 'probe'
@@ -99,7 +99,7 @@ def compare(ins, raw):
         if actual != expected:
             raise ValueError(f'count={n} Rust={actual} decoded={expected}')
         assert raw[k*record+32:(k+1)*record] == slots, n
-    print(len(counts), 'matches: RAX count cursor_delta remaining_length all_32768_slot_bytes')
+    print(len(counts), 'matches: RAX count cursor_delta remaining_length all_32768_slot_bytes', flush=True)
 
 
 def main():
@@ -108,16 +108,16 @@ def main():
     body = read_leaf()
     ins = decode(body)
     for i in ins:
-        print(f'{i.address:x} {i.bytes.hex():14} {i.mnemonic} {i.op_str}'.rstrip())
+        print(f'{i.address:x} {i.bytes.hex():14} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
     raw = probe()
-    print('probe stdout sha256', hashlib.sha256(raw).hexdigest())
+    print('probe stdout sha256', hashlib.sha256(raw).hexdigest(), flush=True)
     compare(ins, raw)
     corrupt = bytearray(body)
     corrupt[0x4332fc4 - ENTRY] = 31
     try:
         compare(decode(corrupt), raw)
     except ValueError as e:
-        print('rejected add rcx,31:', e)
+        print('rejected add rcx,31:', e, flush=True)
     else:
         raise AssertionError('corrupt cursor stride accepted')
 
