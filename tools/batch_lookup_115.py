@@ -183,8 +183,14 @@ def sweep_aftermath(f10, options78, clear):
     # The fill is an exact list/tuple of exact indices: list()
     # alone would fill a str's characters or a dict's keys as
     # entry records, and a bool element aliases index 1.
+    # The clear list is the set of not-yet-swept range indices,
+    # each filled once: a duplicate index was returned twice
+    # (double-filling one entry record) and a negative index
+    # named no range entry at all, yet both were handed back
+    # as the epilogue fill list.
     if type(clear) not in (list, tuple) or any(
-            type(i) is not int for i in clear):
+            type(i) is not int or i < 0 for i in clear) \
+            or len(set(clear)) != len(clear):
         raise ValueError(
             "clear must be a list/tuple of exact indices")
     return ("epilogue", list(clear))
