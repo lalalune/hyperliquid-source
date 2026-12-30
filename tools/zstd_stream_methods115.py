@@ -337,6 +337,15 @@ def _engine_inbuffer(holder):
     """Build the real ZSTD_inBuffer from the holder's stored triple."""
     src_token, size, pos = holder.read_inbuffer()
     data = holder.inputs.get(src_token) if src_token else None
+    # The stored triple is trusted blindly: a size past the
+    # registered bytes (or a pos past the size, or a nonzero
+    # triple for an unknown token) made the engine read
+    # beyond the input buffer the model registered.
+    if data is None:
+        if size or pos:
+            raise ValueError('stored inBuffer for unknown input token')
+    elif size > len(data) or pos > size:
+        raise ValueError('stored inBuffer overruns registered input')
     inbuf = ZSTD_inBuffer()
     if data is None:
         inbuf.src = None
