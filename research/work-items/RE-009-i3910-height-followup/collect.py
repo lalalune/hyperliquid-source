@@ -47,17 +47,17 @@ def main():
             for f in r["fields"]:
                 if f["class"] not in refs.SAME:
                     print("unresolved", r["start"], hex(f["offset"]), f["to"], f["compiled"].get("size"))
-        (dst/(sys.argv[3]+".json")).write_text(json.dumps(rows, separators=(",", ":"))+"\n")
+        (dst/(sys.argv[3]+".json")).write_text(json.dumps(rows, separators=(",", ":"))+"\n", encoding="utf-8")
         return
     print("before", verify.summary(previous()))
     print("after", verify.summary(rows[:2]))
     dst.mkdir()
     for file, data in (("records", rows[:2]), ("children", rows[2:]), ("links", links)):
-        (dst/(file+".json")).write_text(json.dumps(data, separators=(",", ":"))+"\n")
+        (dst/(file+".json")).write_text(json.dumps(data, separators=(",", ":"))+"\n", encoding="utf-8")
     (dst/"object.bin").write_bytes(raw)
     (dst/"linked.bin").write_bytes(linked)
     hypotheses, result = place(target, stripped(rows[:2]), links["matches"][:2], raw)
-    (dst/"predictions.json").write_text(json.dumps(hypotheses, indent=1)+"\n")
+    (dst/"predictions.json").write_text(json.dumps(hypotheses, indent=1)+"\n", encoding="utf-8")
     (dst/"placed.bin").write_bytes(result)
     print("withheld", len(result), digest(result))
 
