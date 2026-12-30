@@ -151,7 +151,7 @@ def check(left, right, root):
         helpers.append(place(t, image, r, bytes.fromhex(r['source_hex']), BIND[original]))
     ledger = ITEMS/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     for r in records:
-        line, = [s.split('\t') for s in ledger.read_text().splitlines() if s.startswith(hex(r['start'])+'\t')]
+        line, = [s.split('\t') for s in ledger.read_text(encoding="utf-8").splitlines() if s.startswith(hex(r['start'])+'\t')]
         assert not line[-1] and int(line[1], 16) == r['end']
     return dict(target_sha256=doc['target_sha256'], callers=CALLS, records=records,
                 uncredited_variants=helpers), blob+src
