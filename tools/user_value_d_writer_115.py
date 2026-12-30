@@ -324,7 +324,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print(f"pins={result['pins']} calls={len(result['calls'])} jumps={len(result['jumps'])} "
-          f"order={result['value_writer']['order']}")
+          f"order={result['value_writer']['order']}", flush=True)
     return 0
 
 
