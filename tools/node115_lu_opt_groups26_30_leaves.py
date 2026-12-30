@@ -39,7 +39,7 @@ def ok(cond, msg):
         PASS += 1
     else:
         FAIL += 1
-        print("FAIL:", msg)
+        print("FAIL:", msg, flush=True)
 
 
 def parse_records():
@@ -365,7 +365,7 @@ def main():
                "MANIFEST hash mismatch %s" % path)
 
     print("VERIFIER %s: %d PASS, %d FAIL (%d prior dirs scanned)"
-          % ("OK" if FAIL == 0 else "FAILED", PASS, FAIL, ndirs))
+          % ("OK" if FAIL == 0 else "FAILED", PASS, FAIL, ndirs), flush=True)
     return 0 if FAIL == 0 else 1
 
 
