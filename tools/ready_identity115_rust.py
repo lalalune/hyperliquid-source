@@ -86,7 +86,7 @@ def project(code,rows,key,counter,enabled):
  kp=raw_record(*key,0xa5)
  for row in rows:
   rp=raw_record(*row,0x5a)
-  if all(rp[f['record_offset']:f['record_offset']+f['width']]==kp[i:i+f['width']] for f,i in zip(p['fields'],input_offsets)) and row[0]==key[0]:return dict(selected_path=True,value=True,counter=counter)
+  if all(rp[f['record_offset']:f['record_offset']+f['width']]==kp[i:i+f['width']] for f,i in zip(p['fields'],input_offsets, strict=True)) and row[0]==key[0]:return dict(selected_path=True,value=True,counter=counter)
  return dict(selected_path=True,value=False,counter=counter)
 
 def native_record(data):
