@@ -239,8 +239,15 @@ def list_copy_range(mem, dest_base, dest_header, src_first, src_header,
     for node in src_nodes:
         fresh = _addr(mem, alloc.alloc(NODE_SIZE), NODE_SIZE,
                       "allocated node")
-        _wr64(mem, fresh + 0x10, _rd64(mem, node + 0x10))
+        # One allocation per copied node: an allocator handing
+        # back the same block twice linked that block into the
+        # destination list at two positions (a self-cycle) and
+        # overwrote the first payload with the second.
+        if fresh in fresh_nodes:
+            raise ValueError("allocator returned a duplicate node")
         fresh_nodes.append(fresh)
+    for node, fresh in zip(src_nodes, fresh_nodes):
+        _wr64(mem, fresh + 0x10, _rd64(mem, node + 0x10))
     for i in range(len(fresh_nodes) - 1):
         _wr64(mem, fresh_nodes[i], fresh_nodes[i + 1])
         _wr64(mem, fresh_nodes[i + 1] + 8, fresh_nodes[i])
