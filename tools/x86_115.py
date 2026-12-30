@@ -274,6 +274,52 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the 128-bit,
+        # unmasked, non-broadcast forms with registers below xmm16
+        # are decoded; LL != 0, an opmask, broadcast, or a register
+        # at or above xmm16 (the inverted R' and V' bits) stays
+        # undecodable, like VEX.L=1 in the VEX decoder.
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        if p2 >> 5 & 3 or p2 & 7 or p2 >> 4 & 1 or p2 >> 7 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 3 and vex_pp == 1 and opcode in (0x20, 0x22, 0x14, 0x16, 0x17, 0x21):
+            if opcode in (0x20, 0x22):
+                reg, rm = modrm()
+                return finish("vpinsr", ("x", reg), rm, 16, cc=vex_v,
+                              target=opcode | vex_w << 8 | (immediate(1) & 0xFF) << 16)
+            if opcode == 0x21:
+                reg, rm = modrm(True)
+                return finish("vinsertps", ("x", reg), rm, 16, cc=vex_v,
+                              target=(immediate(1) & 0xFF))
+            if vex_v:
+                raise EvidenceError("unsupported EVEX extract form at %#x" % va)
+            reg, rm = modrm()
+            return finish("vpextr", rm, ("x", reg), 16,
+                          target=opcode | vex_w << 8 | (immediate(1) & 0xFF) << 16)
+        if vex_map == 1 and vex_pp == 1 and not vex_w and opcode in (0xC4, 0xC5):
+            if opcode == 0xC4:
+                reg, rm = modrm()
+                return finish("vpinsr", ("x", reg), rm, 16, cc=vex_v,
+                              target=opcode | (immediate(1) & 0xFF) << 16)
+            if vex_v:
+                raise EvidenceError("unsupported EVEX extract form at %#x" % va)
+            reg, rm = modrm()
+            return finish("vpextr", rm, ("x", reg), 16,
+                          target=opcode | (immediate(1) & 0xFF) << 16)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1837,36 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("vpinsr", "vpextr", "vinsertps"):
+            if op == "vinsertps":
+                imm = row.target
+                result = self.xmm[row.cc]
+                value = (self.vector(row.b) >> (32 * (imm >> 6 & 3))) & MASK[4]
+                at = 32 * (imm >> 4 & 3)
+                result = result & ~(MASK[4] << at) | value << at
+                for i in range(4):
+                    if imm >> i & 1:
+                        result &= ~(MASK[4] << (32 * i))
+                self.xmm[row.a[1]] = result
+            elif op == "vpinsr":
+                opcode, wide, imm = row.target & 0xFF, row.target >> 8 & 1, row.target >> 16
+                size = {0x20: 1, 0xC4: 2, 0x22: 8 if wide else 4}[opcode]
+                if row.b[0] == "r":
+                    value = self.regs[row.b[1]] & MASK[size]
+                elif row.b[0] == "x":
+                    value = self.xmm[row.b[1]] & MASK[size]
+                else:
+                    value = self.memory.read(self.address(row.b), size)
+                at = 8 * size * (imm & (16 // size - 1))
+                self.xmm[row.a[1]] = (self.xmm[row.cc] & ~(MASK[size] << at)) | value << at
+            else:
+                opcode, wide, imm = row.target & 0xFF, row.target >> 8 & 1, row.target >> 16
+                size = {0x14: 1, 0xC5: 2, 0x17: 4, 0x16: 8 if wide else 4}[opcode]
+                value = (self.xmm[row.b[1]] >> (8 * size * (imm & (16 // size - 1)))) & MASK[size]
+                if row.a[0] == "r":
+                    self.put(row.a, 8 if size == 8 else 4, value)
+                else:
+                    self.memory.write(self.address(row.a), size, value)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
