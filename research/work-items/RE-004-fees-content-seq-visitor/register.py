@@ -20,5 +20,5 @@ for dependency, name in SHARDS.items():
     shard = ROOT / name
     fp = json.loads(shard.read_bytes())
     fp['windows'] += [w for w in mine if w.get('dependency') == dependency]
-    shard.write_text(json.dumps(fp, separators=(',', ':')) + '\n')
-index.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    shard.write_text(json.dumps(fp, separators=(',', ':')) + '\n', encoding="utf-8")
+index.write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
