@@ -114,12 +114,22 @@ class ControlBlock:
         # validate before bumping.
         use = _exact(_field(self, "use_count"), "use count", 0xFFFFFFFF)
         weak = _exact(_field(self, "weak_count"), "weak count", 0xFFFFFFFF)
+        # A zero use count is a dead control block (the last
+        # release zeroed both counts and destroyed it): bumping
+        # it resurrects the block at use_count 1 with no owner.
+        if use == 0:
+            raise ValueError("cannot bump a destroyed control block")
         self.weak_count = weak
         self.use_count = (use + 1) & 0xFFFFFFFF
 
     def release(self):
         use = _exact(_field(self, "use_count"), "use count", 0xFFFFFFFF)
         weak = _exact(_field(self, "weak_count"), "weak count", 0xFFFFFFFF)
+        # Releasing a dead block fell through to the decrement
+        # arm and wrapped use_count 0 -> 0xffffffff, handing a
+        # destroyed control block a near-infinite refcount.
+        if use == 0:
+            raise ValueError("cannot release a destroyed control block")
         dispose = getattr(self, "dispose", None)
         if use == 1 and weak == 1:
             # 0x5d350c0 (1,1) fast path: movq $0x0, 0x8(%rdi) zeroes both
