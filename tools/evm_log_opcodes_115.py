@@ -311,6 +311,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f2a,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -980,6 +982,17 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f2a,):  # cvtsi2ss (f3) / cvtsi2sd (f2), r/m32 or r/m64 with REX.W
+            if f["p66"] or f["rep"] == f["f2"]:
+                fail(f"unsupported 0f2a form at {va:#x}")
+            src_size = 64 if f["rex"] & 8 else 32
+            raw = self.get(f["rm"], src_size, f, va)
+            sv = raw - (1 << src_size) if raw >> (src_size - 1) else raw
+            a = self.xmm[f["reg"]]
+            if f["rep"]:
+                self.xmm[f["reg"]] = (a & ~0xFFFFFFFF) | struct.unpack("<I", struct.pack("<f", float(sv)))[0]
+            else:
+                self.xmm[f["reg"]] = (a & (M128 << 64)) | struct.unpack("<Q", struct.pack("<d", float(sv)))[0]
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
