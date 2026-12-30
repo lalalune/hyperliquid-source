@@ -264,6 +264,13 @@ def _check_words(words, extended):
     needed = 3 if extended else 2
     if len(words) < needed:
         raise ValueError("words must hold %d qwords" % needed)
+    # A UniqueId is two qwords, three when extended: a fourth
+    # word is a record nobody stored, and it was silently
+    # dropped, formatting a longer fabricated id as the
+    # shorter one it prefixes. (Three words with extended
+    # clear stays legal: the third word is simply unread.)
+    if len(words) > 3:
+        raise ValueError("words must hold at most 3 qwords")
     for word in words[:needed]:
         if type(word) is not int:
             raise TypeError("word must be an int")
