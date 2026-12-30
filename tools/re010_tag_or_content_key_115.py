@@ -577,7 +577,7 @@ class Machine:
         self.r[8] = 0x4000_0000_0000_0000 | case['flag']   # only r8b is an argument
         self.r[9] = 0x5000_0000_0000_0000
         self.r[4] = STACK_TOP - 8
-        self.flags = dict(z=0, c=0, s=0, o=0, p=0)
+        self.flags = dict(z=0, c=0, s=0, o=0, p=0, a=0)
         self.frame_lo = None
         pc = self.f.start
         try:
@@ -662,13 +662,19 @@ class Machine:
         self.flags['s'] = r >> (w - 1) & 1
         self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
+            # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+            # cleared, SF/ZF/PF from the result); poison it instead of
+            # keeping a stale/uninitialised value.
             self.flags['c'] = self.flags['o'] = 0
+            self.flags['a'] = None
         elif kind == 'sub':
             self.flags['c'] = int(a < b)
             self.flags['o'] = int(sx(a, w) - sx(b, w) != sx(r, w))
+            self.flags['a'] = int((a & 0xF) < (b & 0xF))
         elif kind == 'add':
             self.flags['c'] = int(a + b > m)
             self.flags['o'] = int(sx(a, w) + sx(b, w) != sx(r, w))
+            self.flags['a'] = int((a & 0xF) + (b & 0xF) > 0xF)
         return r
 
     def cond(self, cc):
