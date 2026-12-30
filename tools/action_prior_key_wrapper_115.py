@@ -1121,7 +1121,7 @@ def main(argv=None):
     data, text = load_binary(args.binary)
     stats, ctl = write_outputs(args.out, data, text)
     print('cases=%d mismatches=%d controls=%d detected=%d' % (
-        stats['cases'], stats['mismatches'], len(ctl), sum(r[2] for r in ctl)))
+        stats['cases'], stats['mismatches'], len(ctl), sum(r[2] for r in ctl)), flush=True)
     return 0 if not stats['mismatches'] and all(r[2] for r in ctl) else 1
 
 
