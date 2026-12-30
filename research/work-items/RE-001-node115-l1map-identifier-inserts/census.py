@@ -239,7 +239,7 @@ def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
-          'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+          'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     run(['rustc', '+1.95.0', '-Vv'])
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name('.text')
@@ -254,7 +254,7 @@ def main():
     for slot, addr in SLOTS.items():
         r = dyn[slot]
         assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
-        print('RELATIVE', hex(slot), hex(addr))
+        print('RELATIVE', hex(slot), hex(addr), flush=True)
     for slot, name in [(MEMCMP, 'memcmp'), (0x64df508, 'memcpy'), (0x64df568, 'memmove')]:
         r = dyn[slot]
         assert r['r_info_type'] == 6 and r['r_addend'] == 0
@@ -267,7 +267,7 @@ def main():
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
     for path in [HERE / 'rows.rs', BASE / 'entry.rs', BASE / 'driver.rs', BASE / 'census.py', c.PRIOR, c.nested.PRIOR]:
-        print(path, sha(path.read_bytes()))
+        print(path, sha(path.read_bytes()), flush=True)
     blob, rows = b'', []
     for a, (cfg, _, rejected, _) in TARGETS.items():
         with tempfile.TemporaryDirectory(dir='work') as tmp:
@@ -276,7 +276,7 @@ def main():
             assert first == second
             control = build(Path(tmp) / 'control', cfg, True)
             bad, = [v[0][2].data() for k, v in control.items() if c.is_root(k, a)]
-            print('alternate vacant path', cfg, len(bad), sha(bad))
+            print('alternate vacant path', cfg, len(bad), sha(bad), flush=True)
             assert len(bad) == rejected
             assert not c.prior.equal(a, read(a, len(first[0])), bad, first[1]['relocations'], first[1]['destinations'])
             assert bad != first[0]
@@ -284,7 +284,7 @@ def main():
         row['source_offset'] = len(blob)
         blob += code
         rows.append(row)
-        print('two builds agree', cfg, row['raw_equal'], '/', len(code), 'raw')
+        print('two builds agree', cfg, row['raw_equal'], '/', len(code), 'raw', flush=True)
     assert set(MATCHES) == {r['start'] for row in rows for r in [row, *row['helpers']]
                             if r['status'] == 'relocation-qualified'}
     assert set(GAPS) == {r["start"] for row in rows for r in row["helpers"] if r["status"] == "unmatched"}
@@ -293,13 +293,13 @@ def main():
     assert left['destinations'] != right['destinations']
     assert not c.prior.equal(right['start'], read(right['start'], 996), code,
                              left['relocations'], left['destinations'])
-    print('crossed destination control rejected')
+    print('crossed destination control rejected', flush=True)
     doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert data == (HERE / name).read_bytes()
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
