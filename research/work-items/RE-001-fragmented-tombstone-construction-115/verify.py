@@ -137,6 +137,7 @@ def check_digest():
 
 def check_manifest():
     import hashlib as hl
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in __import__("pathlib").Path(os.path.join(HERE, "MANIFEST.sha256")).read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'block-table-new-60fcee0.objdump.txt', 'callers.tsv', 'census.py', 'ctor-list-5f31470.objdump.txt', 'export_excerpts.py', 'frames.txt', 'gen_records.py', 'map-emplace-5f33670.objdump.txt', 'newiterator-5f29140.objdump.txt', 'once-init-5f2eb90.objdump.txt', 'probe-5f31250.objdump.txt', 'records.json', 'relocations.txt', 'split-by-snapshot-5f33950.objdump.txt', 'truncated-split-5f269e0.objdump.txt', 'verify.py']
     man_path = os.path.join(HERE, "MANIFEST.sha256")
     if not os.path.exists(man_path):
         check("manifest", False, "MANIFEST.sha256 missing")
