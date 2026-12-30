@@ -91,17 +91,17 @@ def validate_config(config):
             raise ValueError(f'Invalid {label}: profiles must be an object')
         for name, profile in profiles.items():
             if not isinstance(profile, dict):
-                raise ValueError(f'Invalid {label}: profile {name!r} must be an object')
+                raise ValueError(f'Invalid {label}: profile must be an object')
             analyzers = profile.get('disabled_analyzers')
             if analyzers is not None and (
                     not isinstance(analyzers, list)
                     or any(not isinstance(item, str) for item in analyzers)):
                 raise ValueError(
-                    f'Invalid {label}: profile {name!r} disabled_analyzers '
+                    f'Invalid {label}: profile disabled_analyzers '
                     'must be a list of strings')
             if 'coverage' in profile and not isinstance(profile['coverage'], str):
                 raise ValueError(
-                    f'Invalid {label}: profile {name!r} coverage must be a string')
+                    f'Invalid {label}: profile coverage must be a string')
     return config
 
 
