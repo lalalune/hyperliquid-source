@@ -227,15 +227,15 @@ def main():
     require(not args.out.exists(), 'output must be fresh')
     record, exports = collect(TARGET.read_bytes(), native=True)
     args.out.mkdir(parents=True)
-    (args.out / 'records.json').write_text(dump(record))
+    (args.out / 'records.json').write_text(dump(record), encoding="utf-8")
     for name, text in exports.items():
-        (args.out / name).write_text(text)
+        (args.out / name).write_text(text, encoding="utf-8")
     versions = {'python': sys.version.split()[0], 'capstone': capstone_version}
     for tool in ['objdump', 'readelf', 'llvm-objdump']:
         lines = subprocess.check_output([tool, '--version'], text=True).splitlines()
         versions[tool] = (next(line.strip() for line in lines if 'LLVM version' in line)
                           if tool == 'llvm-objdump' else lines[0])
-    (args.out / 'tools.json').write_text(dump(versions))
+    (args.out / 'tools.json').write_text(dump(versions), encoding="utf-8")
     print(dump({'owners': len(record['owners']), 'anchors': len(record['anchors']),
                 'branches': len(record['branches']), 'calls': len(record['calls'])}))
 
