@@ -1156,6 +1156,40 @@ def prov_transfer(st, va, mn, ops):
             write_reg(st, opsl[0], V, C, v)
         return
     if mn == "sub":
+        # Frame allocation (sub rsp, imm) is not a value computation in
+        # this model, matching push; every other sub writes its
+        # destination and the ZF/CF pair later cmov/setcc arms read.
+        # Treating it as a no-op dropped the subtrahend's provenance
+        # from the result and left stale flag provenance behind.
+        if opsl[0] in REGINFO and REGINFO[opsl[0]][0] == "rsp":
+            return
+        if opsl[0] in REGINFO and opsl[1] == opsl[0]:
+            write_reg(st, opsl[0], [EMPTY] * 64, [EMPTY] * 64, 0)
+            st.zf = EMPTY
+            st.cf = EMPTY
+            return
+        Va, Ca, va = read_op(st, opsl[0])
+        Vb, Cb, vb = read_op(st, opsl[1])
+        # Result bit i depends on both operand bits i and on the borrow
+        # into i, which any lower operand bit can drive.
+        V, C = [], []
+        borrow_v, borrow_c = EMPTY, EMPTY
+        for i in range(64):
+            V.append(Va[i] | Vb[i] | borrow_v)
+            C.append(Ca[i] | Cb[i] | borrow_c)
+            borrow_v = borrow_v | Va[i] | Vb[i]
+            borrow_c = borrow_c | Ca[i] | Cb[i]
+        v = (va - vb) & 0xFFFFFFFFFFFFFFFF \
+            if va is not None and vb is not None else None
+        if opsl[0] in REGINFO:
+            base, w, o = REGINFO[opsl[0]]
+            if w == 32 and v is not None:
+                v &= 0xFFFFFFFF
+            write_reg(st, opsl[0], V, C, v)
+        else:
+            write_op(st, opsl[0], V, C, v)
+        st.zf = borrow_v | borrow_c
+        st.cf = borrow_v | borrow_c
         return
     if mn == "lea":
         V, C, val = lea_prov(st, opsl[1])
