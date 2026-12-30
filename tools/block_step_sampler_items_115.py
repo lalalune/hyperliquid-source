@@ -356,7 +356,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     c = result['census']
-    print(' '.join(f"{k}={v['direct_calls']}" for k, v in sorted(c.items())))
+    print(' '.join(f"{k}={v['direct_calls']}" for k, v in sorted(c.items())), flush=True)
     return 0
 
 
