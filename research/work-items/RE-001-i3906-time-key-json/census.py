@@ -296,9 +296,9 @@ def main():
     if a.recorded:
         for start, end, result, n, flips, needed in recorded(node, fde):
             print('recorded: %#x..%#x %d bytes, %d raw-equal, 0 differences outside %d relocation bytes (%d fields)'
-                  % (start, end, end - start, result['raw_equal_bytes'], result['relocation_bytes'], n))
+                  % (start, end, end - start, result['raw_equal_bytes'], result['relocation_bytes'], n), flush=True)
             print('  negative controls: %d single-bit flips outside relocations rejected, %d differing fields each needed'
-                  % (flips, needed))
+                  % (flips, needed), flush=True)
         return
     bodies, doc = from_build(a.build or a.write, node, fde)
     text = (json.dumps(doc, indent=2) + '\n').encode()
@@ -308,12 +308,12 @@ def main():
         need((HERE / name).read_bytes() == data, 'drift in ' + name)
     for r in doc['records']:
         size = r['end'] - r['start']
-        print('%#x: %s' % (r['start'], r['function']))
-        print('  build: %s at %s, %d bytes' % (r['symbol'][:60], r['source_va'], size))
+        print('%#x: %s' % (r['start'], r['function']), flush=True)
+        print('  build: %s at %s, %d bytes' % (r['symbol'][:60], r['source_va'], size), flush=True)
         print('  compare: %d / %d raw-equal, 0 differences outside %d relocation bytes'
-              % (r['raw_equal_bytes'], size, r['relocation_bytes']))
+              % (r['raw_equal_bytes'], size, r['relocation_bytes']), flush=True)
         for x in r['relocations']:
-            print('    +%d kind %d %s -> %s: %s' % (x['offset'], x['kind'], x['symbol'][:50], x['target'], x['check']))
+            print('    +%d kind %d %s -> %s: %s' % (x['offset'], x['kind'], x['symbol'][:50], x['target'], x['check']), flush=True)
 
 
 if __name__ == '__main__':
