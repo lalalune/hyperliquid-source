@@ -182,7 +182,7 @@ assert (0x2e7d610,0x2e7d927,"lea",0x645a210) in hits
 assert (0x2e8c660,0x2e8c660+259,"lea",0x645bb78) in hits
 
 report = Path("research/work-items/RE-002-i3929-elf-tracing-paths/offline.log")
-rows = report.read_text().split("xref_offsets:bytes\n")[1].split("registration ")[0]
+rows = report.read_text(encoding="utf-8").split("xref_offsets:bytes\n")[1].split("registration ")[0]
 expected = Counter()
 messages = set()
 for row in rows.strip().splitlines():
