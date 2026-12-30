@@ -167,6 +167,17 @@ def extents(fdes):
                 or type(_exact_field(fde, 'end')) is not int:
             raise ValueError('fde record is not an exact start/end record')
     ordered = sorted(fdes, key=lambda f: f['start'])
+    # The bisect lookup below assumes disjoint, ordered extents:
+    # an inverted record, or one nested inside another, made a VA
+    # inside the outer FDE raise as unframed (the inner record is
+    # the last start at or below it) instead of refusing the torn
+    # table the lookup cannot bind unambiguously.
+    for record in ordered:
+        if record['start'] >= record['end']:
+            raise ValueError('fde record extent is inverted or empty')
+    for first, second in zip(ordered, ordered[1:]):
+        if second['start'] < first['end']:
+            raise ValueError('fde record extents overlap')
     starts = [f['start'] for f in ordered]
 
     def find(va):
