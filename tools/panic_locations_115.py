@@ -23,7 +23,7 @@ def locs(s, n):
         if not m: continue
         dst = i.address + i.size + (int(m.group(2), 16) * (1 if m.group(1) == '+' else -1))
         p = T.rel.get(dst)
-        if isinstance(p, int) and PATH.match(T.at(p, 200)):
+        if (isinstance(p, int) and not isinstance(p, bool)) and PATH.match(T.at(p, 200)):
             ln, l, c = struct.unpack('<QII', T.at(dst + 8, 16))
             out.append((T.at(p, ln).decode(errors='replace'), l, c))
     return out
