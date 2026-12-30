@@ -28,8 +28,8 @@ def run(b, review):
     binary = lambda rows: [{k: r[k] for k in decide.COLUMNS[:-2]} for r in rows]  # noqa: E731
     fresh = decisions(b, owners, review)
     need(binary(fresh) == binary(saved), '%d decisions are reproduced from the binary, review.tsv and the recorded owners' % len(saved))
-    need(decide.to_match(saved) == (HERE / 'to_match.tsv').read_text(), 'to_match.tsv follows from the table')
-    need(decide.dump(decide.summary(saved, decide.open_callees(b, saved))) == (HERE / 'summary.json').read_text(), 'summary.json follows from the table')
+    need(decide.to_match(saved) == (HERE / 'to_match.tsv').read_text(encoding="utf-8"), 'to_match.tsv follows from the table')
+    need(decide.dump(decide.summary(saved, decide.open_callees(b, saved))) == (HERE / 'summary.json').read_text(encoding="utf-8"), 'summary.json follows from the table')
     counted = {int(r['start'], 16) for r in saved if r['counted'] == 'yes'}
     listed = {int(r['start'], 16) for r in saved}
     # What the texts say about the binary
