@@ -30,10 +30,10 @@ TREE = 0x238f9a0
 def build(fused=True):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         path = Path(tmp)
-        source = (HERE/"probe.rs").read_text()
+        source = (HERE/"probe.rs").read_text(encoding="utf-8")
         if not fused:
             source = source.split("impl<K, V> std::iter::FusedIterator")[0]
-        (path/"probe.rs").write_text(source)
+        (path/"probe.rs").write_text(source, encoding="utf-8")
         subprocess.run(BUILD.split(), cwd=tmp, check=True)
         found = {}
         for obj in path.glob("probe.probe.*.rcgu.o"):
@@ -261,4 +261,4 @@ if __name__ == "__main__":
         shard["windows"].extend(rows)
         del reg["windows"][-len(CASES):]
         for file, payload in ((root,reg),(path,shard)):
-            file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+            file.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
