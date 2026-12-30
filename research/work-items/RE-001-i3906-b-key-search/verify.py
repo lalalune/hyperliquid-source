@@ -99,10 +99,10 @@ if __name__ == "__main__":
     saved = bytes.fromhex((HERE / "rebuilt.hex").read_text())
     if args.rebuild:
         ring.require(rebuild(args.target_dir) == saved, "compiled symbols changed")
-        print(ring.COMPILER, "release ThinLTO overflow checks, tikv-jemallocator 0.6.0")
+        print(ring.COMPILER, "release ThinLTO overflow checks, tikv-jemallocator 0.6.0", flush=True)
     result = replay(saved)
     ring.require(result == json.loads((HERE / "records.json").read_text()), "record drift")
     for row in result["records"]:
-        print(row["start"], row["size"], "raw-equal bytes,", row["layout"])
+        print(row["start"], row["size"], "raw-equal bytes,", row["layout"], flush=True)
     for edge in result["incoming_calls"]:
-        print(edge["pc"], "calls", edge["destination"])
+        print(edge["pc"], "calls", edge["destination"], flush=True)
