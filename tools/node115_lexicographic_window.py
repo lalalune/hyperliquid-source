@@ -6,6 +6,27 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -101,14 +122,14 @@ def caller_scan(data):
     end = start + TEXT_END-TEXT_START
     result = []
     for opcode in (0xe8, 0xe9):
-        p = data.find(bytes([opcode]),start,end-4)
+        p = _search_strict(data, 'find', bytes([opcode]), start, end-4)
         while p != -1:
             va = TEXT_START+p-start
             target = va+5+struct.unpack_from('<i',data,p+1)[0]
             if target == START:
                 result.append({'site':hex(va), 'kind':'call' if opcode == 0xe8 else 'jmp',
                                'bytes':data[p:p+5].hex()})
-            p = data.find(bytes([opcode]),p+1,end-4)
+            p = _search_strict(data, 'find', bytes([opcode]), p+1, end-4)
     return sorted(result,key=lambda x:int(x['site'],16))
 
 
