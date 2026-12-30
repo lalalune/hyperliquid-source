@@ -3,6 +3,25 @@ from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -292,7 +311,7 @@ def verify(rustc,output):
         counts[group]+=1;max_steps=max(max_steps,model.steps)
     controls=[]
     for name,old,new,payload,seed in mutation_controls:
-        changed=source.replace(old,new,1);obj=build(name,changed);mutant,_,_=own_machine(obj)
+        changed=_replace_strict(source, old, new, 1);obj=build(name,changed);mutant,_,_=own_machine(obj)
         expected=native.hash(payload,seed);actual=evaluate(mutant,payload,seed)
         if actual==expected:raise ValueError('Compiled source mutation was not detected')
         controls.append(dict(control=name,source_sha256=hashlib.sha256(changed.encode()).hexdigest(),
