@@ -89,7 +89,7 @@ def main():
     data = V.load_target()
     built = rebuilt() if (args.rebuild or args.write) else None
     if built:
-        print("rebuilt", built[0], len(built[1]), "B,", len(built[2]), "relocations")
+        print("rebuilt", built[0], len(built[1]), "B,", len(built[2]), "relocations", flush=True)
     if args.write:
         sym, body, relocs = built
         hits = V.masked_hits(data, body, relocs)
@@ -120,16 +120,16 @@ def main():
         hits = [hex(h) for h in V.masked_hits(data, body, rec["relocations"])]
         assert hits == rec["masked_occurrences_in_text"] == [hex(START)]
         print(rec["start_va"], rec["size"], "B", {k: res[k] for k in ("raw_equal_bytes", "relocation_bytes",
-              "raw_equal", "relocation_qualified")}, "relocs", len(rec["relocations"]))
-        print("   negative controls", neg)
-        print("   masked occurrences in .text", hits)
+              "raw_equal", "relocation_qualified")}, "relocs", len(rec["relocations"]), flush=True)
+        print("   negative controls", neg, flush=True)
+        print("   masked occurrences in .text", hits, flush=True)
         for t in table:
             print("   +0x%x %s -> %s %s %s" % (t["offset"], t["symbol"][-44:], t["destination"],
-                                          t.get("got_value", ""), t.get("registered")))
+                                          t.get("got_value", ""), t.get("registered")), flush=True)
         callers = V.direct_callers(data, rec["start"])
-        print("   rel32 sites into", rec["start_va"], callers)
+        print("   rel32 sites into", rec["start_va"], callers, flush=True)
     print("VERIFIED", REL + ":", len(doc["records"]), "FDE relocation-qualified,", SIZE,
-          "B, 0 non-relocation differences")
+          "B, 0 non-relocation differences", flush=True)
 
 
 if __name__ == "__main__":
