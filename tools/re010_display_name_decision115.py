@@ -115,6 +115,18 @@ def verify_vectors(text: str) -> int:
         raise ValueError("wrong branch-vector columns")
     rows = 0
     for row in reader:
+        # DictReader parks surplus fields under the None key
+        # and fills missing ones with None: both were ignored
+        # as long as the named fields matched, so a row with
+        # an extra column verified as a clean branch vector.
+        # And int() alone accepted '+5', ' 5', '1_0' and
+        # non-ASCII digits as the u64 length spelling.
+        if None in row or any(v is None for v in row.values()):
+            raise ValueError("branch-vector row has the wrong field count")
+        if not row["length"] or any(
+                c not in "0123456789" for c in row["length"]):
+            raise ValueError(
+                "branch-vector length must be plain decimal digits")
         length = int(row["length"])
         if not 0 <= length < 1 << 64:
             raise ValueError(f"length outside u64: {length}")
