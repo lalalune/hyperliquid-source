@@ -213,6 +213,17 @@ def teardown_composite(obj):
     if second_buffer_size is not None:
         second_buffer_size = _qword("second_buffer_size",
                                     second_buffer_size)
+    # None stands for a null +0x1f8 begin pointer, and the
+    # buffer size is capacity-end minus begin: elements
+    # cannot live in a null buffer, nor in one smaller than
+    # the 0x30-byte elements it holds. Both shapes deleted
+    # the element strings and then skipped/short-sized the
+    # buffer delete instead of refusing before any event.
+    if second_plan and (second_buffer_size is None or
+                        second_buffer_size
+                        < ELEMENT_STRIDE * len(second_plan)):
+        raise ValueError(
+            "second array elements have no buffer holding them")
     head_count = _qword("head_count", _field(obj, "head_count", "object"))
     ptr_begin = _identity("ptr_begin", _field(obj, "ptr_begin", "object"))
     ptr_end = _identity("ptr_end", _field(obj, "ptr_end", "object"))
