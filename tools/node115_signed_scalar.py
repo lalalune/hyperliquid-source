@@ -156,7 +156,7 @@ def collect(binary, packet, objdump):
         need(result.returncode == 0, "GNU disassembler failed")
         (packet / f"{start:x}.objdump").write_bytes(result.stdout)
         (packet / f"{start:x}.capstone.tsv").write_text(text, encoding="utf-8")
-    (packet / "records.json").write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+    (packet / "records.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return verify(binary, packet)
 
 
