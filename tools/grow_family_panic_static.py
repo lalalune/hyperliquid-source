@@ -549,10 +549,22 @@ def _branch_scan(body, start, targets):
 
 
 def _uleb(blob, pos):
+    # LSDA fields are u64 LEB128: at most ten bytes, the
+    # last carrying only bit 63. The unbounded loop
+    # accepted arbitrarily wide encodings (a value past
+    # 2**64 flowed into the LSDA offsets) and a truncated
+    # encoding ran off the blob with a raw IndexError
+    # instead of refusing the malformed table.
+    if type(pos) is not int or pos < 0:
+        raise ValueError('ULEB128 position must be a non-negative int')
     result, shift = 0, 0
     while True:
+        if pos >= len(blob):
+            raise ValueError('truncated ULEB128 encoding')
         byte = blob[pos]
         pos += 1
+        if shift == 63 and byte > 1:
+            raise ValueError('ULEB128 encoding exceeds 64 bits')
         result |= (byte & 0x7f) << shift
         if not byte & 0x80:
             return result, pos
