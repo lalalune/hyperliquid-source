@@ -275,6 +275,11 @@ def temp_bytes(off, size):
     """Raw little-endian bytes of the temp at [off, off+size)."""
     off = _exact_offset(off, "temp offset")
     size = _exact_offset(size, "temp size")
+    # The temp is a 232-byte zeroed buffer: a read past its end
+    # certified zero bytes (and a huge size tried to allocate
+    # them) for storage the main init never built.
+    if off + size > 232:
+        raise ValueError("temp read is past the 232-byte temp")
     buf = bytearray(size)
     for store_off, store_size, value in TEMP_STORES:
         if isinstance(value, tuple):
