@@ -228,7 +228,7 @@ def write_packet(out=OUT):
         "special_below_base_variant": "VoteGlobal",
         "runtime_object_identity_claimed": False,
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     files = [out / "crosswalk.tsv", out / "summary.json"]
     manifest_rows = []
     for path in sorted(files, key=lambda path: path.name):
