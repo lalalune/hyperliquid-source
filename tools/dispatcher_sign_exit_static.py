@@ -699,7 +699,7 @@ def trace_body(data, secs, insns):
     loop_insns, census = loop_census(insns, LOOP_HEAD, LOOP_BACK)
     if census != SIGN_LOOP_CENSUS:
         raise ValueError(f"round-loop census changed: {census}")
-    doubled = {k: (v * 2 if isinstance(v, int) else
+    doubled = {k: (v * 2 if (isinstance(v, int) and not isinstance(v, bool)) else
                    {kk: vv * 2 for kk, vv in v.items()})
                for k, v in census.items()}
     if doubled != EXPECTED_LOOP_CENSUS:
