@@ -580,7 +580,7 @@ def verify(rebuild: bool = False, controls: bool = False, quiet: bool = False):
             f"[OK] mode={mode} binary={bin_status} extent=0x{TARGET_VA:x}..0x{TARGET_END:x} "
             f"bytes={res['bytes']}/{TARGET_LEN} non_reloc={res['equal_non_relocation_bytes']}/{res['non_relocation_bytes']} (100.00%) "
             f"relocs={res['relocation_count']}/30 callers={callers} cfa_exact={res['cfa_exact']} no_lsda={res['no_lsda']} controls_rejected={rejected}"
-        )
+        , flush=True)
     return res, callers, rejected
 
 
@@ -646,7 +646,7 @@ def write_evidence():
         },
     }
     EVIDENCE_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {BODY_HEX_PATH.name} and {EVIDENCE_PATH.name}")
+    print(f"Wrote {BODY_HEX_PATH.name} and {EVIDENCE_PATH.name}", flush=True)
 
 
 def main():
