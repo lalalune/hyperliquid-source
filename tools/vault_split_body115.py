@@ -1212,11 +1212,11 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (out / name).write_text(text)
-    print(files["measure.json"], end="")
+    print(files["measure.json"], end="", flush=True)
     ok = (measure["mismatches"] == 0 and not survivors and measure["negative_detected"] + measure["equivalent"] == measure["negative_controls"]
           and all(row[1] for row in result["controls"]))
     for row in survivors:
-        print("survivor %s %s %s" % (hexa(row[0]), row[1], hexa(row[2])), file=sys.stderr)
+        print("survivor %s %s %s" % (hexa(row[0]), row[1], hexa(row[2])), file=sys.stderr, flush=True)
     return 0 if ok else 1
 
 
