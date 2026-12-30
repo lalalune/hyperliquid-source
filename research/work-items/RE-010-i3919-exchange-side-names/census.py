@@ -32,7 +32,7 @@ def frame(blob, p):
 
 def build(folder, source):
     folder.mkdir()
-    (folder / "probe.rs").write_text(source)
+    (folder / "probe.rs").write_text(source, encoding="utf-8")
     subprocess.run(["rustc", "+1.95.0", "--crate-type=cdylib", "--edition=2024", "-Copt-level=3",
                     "-Coverflow-checks=yes", "--emit=obj", "probe.rs", "-o", "probe.o"],
                    cwd=folder, check=True)
@@ -189,7 +189,7 @@ def main():
     im = load_image(expected=TARGET)
     print("node115", TARGET)
     edges = callers(im)
-    source = (HERE / "probe.rs").read_text()
+    source = (HERE / "probe.rs").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         a = build(Path(tmp) / "a", source)
         require(a == build(Path(tmp) / "b", source), "two builds")
