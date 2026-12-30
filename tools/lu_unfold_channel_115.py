@@ -208,10 +208,26 @@ def _exact_field(record, name):
 def frames(fdes):
     if type(fdes) is not list:
         raise ValueError('frames requires exact list fdes')
+    # FDE extents are disjoint u64 ranges, and the bisect
+    # lookup below only ever tests the last start at or
+    # below va: an overlapping pair was accepted, after
+    # which an address covered by the outer record but past
+    # the inner record's end was reported as having no FDE,
+    # and a duplicate start silently shadowed its twin.
+    for fde in fdes:
+        start, end = _exact_field(fde, 'start'), _exact_field(fde, 'end')
+        if type(start) is not int or type(end) is not int \
+                or not 0 <= start < end <= 1 << 64:
+            raise ValueError('fde record is not a u64 extent')
     ordered = sorted(fdes, key=lambda f: _exact_field(f, 'start'))
+    for prev, cur in zip(ordered, ordered[1:]):
+        if _exact_field(cur, 'start') < _exact_field(prev, 'end'):
+            raise ValueError('fde records overlap')
     starts = [_exact_field(f, 'start') for f in ordered]
 
     def frame(va):
+        if type(va) is not int or not 0 <= va < 1 << 64:
+            raise ValueError('frame requires an exact u64 va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not starts[i] <= va < _exact_field(ordered[i], 'end'):
             raise ValueError(f'{va:#x} has no FDE')
