@@ -26,11 +26,11 @@ listing = subprocess.check_output(["readelf","-Wr",
 binding, = [l.split() for l in listing.splitlines() if l.startswith(f"{slot:016x} ")]
 print(binding)
 assert binding[2]=="R_X86_64_GLOB_DAT" and binding[4:]==["memcmp@GLIBC_2.2.5","+","0"]
-src = (here/"ring.rs").read_text()
+src = (here/"ring.rs").read_text(encoding="utf-8")
 
 def build(source):
     with tempfile.TemporaryDirectory() as tmp:
-        Path(tmp,"ring.rs").write_text(source)
+        Path(tmp,"ring.rs").write_text(source, encoding="utf-8")
         cmd = "rustc +1.95.0 -O -Coverflow-checks=yes --crate-type=lib --emit=obj ring.rs"
         subprocess.run(cmd.split(),cwd=tmp,check=True)
         obj = Path(tmp,"ring.o")
@@ -65,7 +65,7 @@ for bad in (src.replace("remaining: [u64; 3]","remaining: [u64; 4]"),
     print("control",len(other),diff)
     assert diff
 with tempfile.TemporaryDirectory() as tmp:
-    Path(tmp,"ring.rs").write_text(src)
+    Path(tmp,"ring.rs").write_text(src, encoding="utf-8")
     cmd="rustc +1.95.0 -O -Coverflow-checks=yes --test ring.rs"
     subprocess.run(cmd.split(),cwd=tmp,check=True)
     result = subprocess.check_output(["./ring","--nocapture"],cwd=tmp,text=True)
