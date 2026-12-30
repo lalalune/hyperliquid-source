@@ -13,6 +13,8 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class TrackerReloadRingTests(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-tracker-reload-ring/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/app/Cargo.lock', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/base/Cargo.toml', 'harness/base/src/boundary.rs', 'harness/base/src/file_mod_time_tracker.rs', 'harness/base/src/l1_map.rs', 'harness/base/src/lib.rs', 'harness/base/src/node_files.rs', 'harness/base/src/prealloc.rs', 'harness/base/src/static_config.rs', 'harness/base/src/u.rs', 'harness/jem_shim/Cargo.toml', 'harness/jem_shim/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
