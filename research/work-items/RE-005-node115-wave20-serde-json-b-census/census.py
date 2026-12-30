@@ -162,7 +162,7 @@ def fde_tsv():
     if not p.is_file():
         return None
     out = {}
-    for line in p.read_text().splitlines()[1:]:
+    for line in p.read_text(encoding="utf-8").splitlines()[1:]:
         cols = line.split('\t')
         if len(cols) > 3 and cols[3] == '.text':
             out[int(cols[0], 16)] = int(cols[1], 16)
@@ -186,7 +186,7 @@ def locations(data, text, loc_by_va, start, rels):
 
 
 def occupied():
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     iv = sorted((w['start'], w['end']) for w in bw['windows'] if w['target'] == 'node115'
                 and not w['id'].startswith(WAVE20_PREFIX))
     return iv, [s for s, _ in iv]
@@ -249,7 +249,7 @@ def generate(deps: Path):
     data, text, loc_by_va, fde_by_start = load_target()
     t_va, t_off = text['address'], text['offset']
     iv, starts = occupied()
-    bucket = {int(f['start'], 16) for f in json.loads((ROOT / BUCKET_LIST).read_text())['fdes']} \
+    bucket = {int(f['start'], 16) for f in json.loads((ROOT / BUCKET_LIST).read_text(encoding="utf-8"))['fdes']} \
         if (ROOT / BUCKET_LIST).is_file() else set()
     by_len = {}
     for s, e in fde_by_start.items():
@@ -331,7 +331,7 @@ def generate(deps: Path):
         'window_details': details,
     }
     (HERE / 'bodies.bin').write_bytes(bytes(bodies))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(summary, indent=1))
 
 
@@ -390,7 +390,7 @@ def verify(do_rebuild: bool = False, target_dir: Path = None, doc=None, bodies=N
     t_va, t_off = text['address'], text['offset']
     tsv = fde_tsv()
     iv, starts = occupied()
-    doc = doc if doc is not None else json.loads((HERE / 'windows.json').read_text())
+    doc = doc if doc is not None else json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     bodies = bodies if bodies is not None else (HERE / 'bodies.bin').read_bytes()
     if sha(bodies) != doc['bodies_bin_sha256'] or len(bodies) != doc['bodies_bin_bytes']:
         raise SystemExit('bodies.bin SHA-256/size mismatch')
