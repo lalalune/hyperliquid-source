@@ -39,7 +39,7 @@ symbols = {
     "alloc::raw_vec::handle_error": (0x64df498, 0x141e264, 0x141e279),
     "_rjem_malloc": (0x64df480, 0x6355830, 0x63558f2),
 }
-windows = json.loads(Path("research/byte-windows.json").read_text())["windows"]
+windows = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))["windows"]
 dynamic = run("readelf", "-Wr", node)
 for name, (slot, addr, stop) in symbols.items():
     frame(addr, stop)
@@ -106,6 +106,6 @@ for pos in (0x80, 0x10f, 0x11a):
     print("rejected code mutation at", hex(pos))
 out = here / "linked.hex"
 if out.exists():
-    assert bytes.fromhex(out.read_text()) == linked
+    assert bytes.fromhex(out.read_text(encoding="utf-8")) == linked
 else:
-    out.write_text(linked.hex() + "\n")
+    out.write_text(linked.hex() + "\n", encoding="utf-8")
