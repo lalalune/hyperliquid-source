@@ -140,12 +140,12 @@ check(diff == [80, 227], diff)
 for pos in diff:
     check(data(control)[pos] == 8 and body[pos] == 45, pos)
 check(slots(data(control), control, rel) == [0x5265790] + expected[1:], "other visitor")
-print("tag offsets", 8, 45, "fixed differences", diff)
-print("accepted trailing bytes", accepted)
+print("tag offsets", 8, 45, "fixed differences", diff, flush=True)
+print("accepted trailing bytes", accepted, flush=True)
 register(s, name, "time lock reader", expected, dict(caller=caller, tag=45, control=control, accepted=accepted))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
