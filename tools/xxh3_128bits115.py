@@ -183,10 +183,24 @@ def _mix16b(data, data_off, secret, sec_off, seed):
     return _mul128_fold64(lo, hi)
 
 
+def _exact_inputs(data, seed):
+    # The digest is over an exact byte buffer with a u64 seed:
+    # a list of ints or a bytearray hashed as the bytes it
+    # spells, a str crashed raw in the short-input arithmetic,
+    # and True / -1 / 2**64 silently aliased or wrapped onto
+    # seeds 1 / 2**64-1 / 0 (the sibling xxh64 model already
+    # refuses those seed spellings).
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    if type(seed) is not int or not 0 <= seed <= M64:
+        raise ValueError("seed must be an exact unsigned 64-bit int")
+    return data, seed
+
+
 def _xxh3_128(data, seed, secret=KSECRET):
     """ROCKSDB_XXH3_128bits / _withSeed for len <= 128 (seed 0 / seed)."""
+    data, seed = _exact_inputs(data, seed)
     n = len(data)
-    seed &= M64
     if n > 128:
         raise ValueError("len > 128 out of scope (delegates to len_129to240 / hashLong)")
     if n == 0:
@@ -309,8 +323,8 @@ def _ref_len_17to128_128b(data, secret, seed):
 
 
 def _ref_len_0to128(data, secret, seed):
+    data, seed = _exact_inputs(data, seed)
     n = len(data)
-    seed &= M64
     if n == 0:
         return (_rrmxmx(seed ^ (_u64(secret, 64) ^ _u64(secret, 72))),
                 _rrmxmx(seed ^ (_u64(secret, 80) ^ _u64(secret, 88))))
