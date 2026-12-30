@@ -171,7 +171,7 @@ def main():
         require(len(result['controls']) == 6, 'control count')
         (PACKET / 'controls.json').write_text(json.dumps(result['controls'], indent=2) + '\n')
     (PACKET / 'verification.json').write_text(json.dumps(result, indent=2) + '\n')
-    print('PASS: target digest, FDEs, vtables, state table, caller envelope and controls')
+    print('PASS: target digest, FDEs, vtables, state table, caller envelope and controls', flush=True)
 
 
 if __name__ == '__main__':
