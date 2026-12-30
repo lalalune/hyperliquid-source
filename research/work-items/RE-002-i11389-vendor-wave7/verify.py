@@ -331,17 +331,17 @@ def run_source_controls(base_target_dir: Path, cargo_home: Path) -> list[dict[st
             shutil.copytree(HARNESS, tmp_root)
             # Rewrite relative patch paths in copied Cargo.toml to absolute paths into ROOT
             ct = tmp_root / "Cargo.toml"
-            txt = ct.read_text()
+            txt = ct.read_text(encoding="utf-8")
             txt = txt.replace("../../../../", str(ROOT) + "/")
             txt = txt.replace("../../RE-002-node115-rayon-bridge-jobs/", str(ROOT / "research" / "work-items" / "RE-002-node115-rayon-bridge-jobs") + "/")
-            ct.write_text(txt)
+            ct.write_text(txt, encoding="utf-8")
             src = tmp_root / ctrl["rel_path"]
-            stxt = src.read_text()
+            stxt = src.read_text(encoding="utf-8")
             if ctrl["find"] not in stxt:
                 raise RuntimeError(f"negative control {ctrl['name']} pattern not found in {ctrl['rel_path']}")
-            src.write_text(stxt.replace(ctrl["find"], ctrl["replace"], 1))
+            src.write_text(stxt.replace(ctrl["find"], ctrl["replace"], 1), encoding="utf-8")
             if ctrl["name"] == "drop40_size_40_to_32_35c8ce0":
-                src.write_text(src.read_text().replace("assert!(std::mem::size_of::<Drop40>() == 0x28);", "assert!(std::mem::size_of::<Drop40>() == 0x20);").replace("assert!(std::mem::offset_of!(Drop40, 1) == 0x10);", "assert!(std::mem::offset_of!(Drop40, 1) == 0x08);").replace("Drop40([1, 2],", "Drop40([1],"))
+                src.write_text(src.read_text(encoding="utf-8").replace("assert!(std::mem::size_of::<Drop40>() == 0x28);", "assert!(std::mem::size_of::<Drop40>() == 0x20);").replace("assert!(std::mem::offset_of!(Drop40, 1) == 0x10);", "assert!(std::mem::offset_of!(Drop40, 1) == 0x08);").replace("Drop40([1, 2],", "Drop40([1],"), encoding="utf-8")
             ctrl_target = Path(tmp) / "target"
             # Reuse precompiled dependency artifacts? Safer: fresh build in ctrl_target or share base_target_dir copy
             funcs = build_package(ct, ctrl_target, t["package"], t["flags"], cargo_home)
@@ -509,7 +509,7 @@ def main() -> None:
                 "negative_controls": neg_controls,
                 "records": records,
             }
-            (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+            (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
             print(
                 f"GENERATED {len(records)} records, {len(bodies1)} B "
                 f"({total_raw_eq}/{len(bodies1)} raw-eq = {100.0*total_raw_eq/len(bodies1):.2f}%, "
@@ -519,7 +519,7 @@ def main() -> None:
 
         # --check mode: verify pinned bodies.bin & records.json cleanly (path-independent!)
         pinned_bodies = (HERE / "bodies.bin").read_bytes()
-        pinned_doc = json.loads((HERE / "records.json").read_text())
+        pinned_doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
         if sha256_bytes(pinned_bodies) != pinned_doc["bodies_sha256"]:
             raise SystemExit("REJECT pinned bodies.bin sha256 mismatch")
         if len(pinned_doc["records"]) != len(records):
