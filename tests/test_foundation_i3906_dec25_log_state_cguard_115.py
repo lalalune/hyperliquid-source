@@ -13,6 +13,8 @@ BODY = (0x1544B00, 0x1545388)
 
 class LogStateCGuardTests(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3906-dec25-log-state-cguard/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['research/byte-windows/fp-foundation-3906-dec25-log-state-payload.json', 'research/work-items/RE-001-i3906-dec25-log-state-cguard/README.md', 'research/work-items/RE-001-i3906-dec25-log-state-cguard/bodies.bin', 'research/work-items/RE-001-i3906-dec25-log-state-cguard/harness/crit.rs', 'research/work-items/RE-001-i3906-dec25-log-state-cguard/harness/jem_shim.rs', 'research/work-items/RE-001-i3906-dec25-log-state-cguard/harness/main.rs', 'research/work-items/RE-001-i3906-dec25-log-state-cguard/records.json', 'research/work-items/RE-001-i3906-dec25-log-state-cguard/verify.py', 'src/node115-base/src/guards.rs', 'src/node115-base/tests/c_guard.rs', 'src/node115-base/tests/integration.rs', 'tests/test_foundation_i3906_dec25_log_state_cguard_115.py'])
         rows = (PACKET / "MANIFEST.sha256").read_bytes().decode().splitlines()
         self.assertTrue(rows)
         for line in rows:
