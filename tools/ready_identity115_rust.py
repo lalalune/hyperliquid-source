@@ -4,6 +4,25 @@ import hashlib,json,random,struct,subprocess
 import evm_amount_scale as engine
 import tls_lock_id_static as native
 from fde_extents import eh_frame_records
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -157,7 +176,7 @@ def verify(rustc,output):
  changes=[('enabled','enabled != 1','enabled == 1'),('borrow_bound','counter >= (1u64 << 63) - 1','counter > (1u64 << 63) - 1'),('token','row.token != key.token','row.token == key.token'),('word','row.word != key.word','row.word == key.word'),('byte_equality','read_volatile() != key.bytes','read_volatile() == key.bytes'),('match_result','if equal { return Some(true); }','if equal { return Some(false); }'),('raw_word_offset','(row.add(16) as *const u32)','(row.add(20) as *const u32)')]
  controls=[]
  for name,before,after in changes:
-  require(source.count(before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));cm,cb,_=own_machine(obj);witness=None
+  require(source.count(before)==1,'Mutation anchor changed');obj=build(name,_replace_strict(source, before, after));cm,cb,_=own_machine(obj);witness=None
   for records,key,counter,enabled in cases:
    expected=project(code,records,key,counter,enabled);words=[1,int(expected['value']),counter] if expected['selected_path'] else [0];a=evaluate(cm,records,key,counter,enabled)
    if a!=words:witness=dict(counter=counter,enabled=enabled,expected=words,changed=a);break
