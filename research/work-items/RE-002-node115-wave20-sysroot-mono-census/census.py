@@ -281,7 +281,7 @@ def location_proof(data, text, loc_by_va, start, relocations):
 
 
 def occupied_intervals():
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     ivs = sorted((w['start'], w['end']) for w in bw['windows']
                  if w.get('target') == 'node115' and not w['id'].startswith(WAVE20_PREFIX))
     merged = []
@@ -400,7 +400,7 @@ def generate(root: Path):
         'windows': windows,
         'records': records,
     }
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(f'GENERATED {len(windows)} windows / {total:,} B (raw-equal {raw:,} B), '
           f'{len(body_index)} unique bodies ({len(bodies):,} B), templates={len(templates)}, '
           f'rejected_loc={rejected_loc}')
@@ -448,7 +448,7 @@ def summarize(records, bodies: bytes, extra=None):
 
 def finalize(root: Path):
     """Prune the interrupted miner's windows to those the current harness reproduces."""
-    doc = json.loads((HERE / 'windows.json').read_text())
+    doc = json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     old = (HERE / 'bodies.bin').read_bytes()
     built = built_bodies(root)
     keep_w, keep_r, new, index = [], [], bytearray(), {}
@@ -479,7 +479,7 @@ def finalize(root: Path):
         'dropped_not_reproduced_by_current_harness': {'windows': dropped['windows'], 'bytes': dropped['bytes']},
     })
     (HERE / 'bodies.bin').write_bytes(bytes(new))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(f'FINALIZED {len(keep_w)} windows ({doc["summary"]["bytes"]:,} B); dropped {dropped["windows"]} '
           f'windows / {dropped["bytes"]:,} B whose body the current harness does not reproduce')
 
@@ -489,7 +489,7 @@ def verify(rebuild=False, bodies_override=None, doc=None, rebuild_root=None):
     t_va, t_off = text['address'], text['offset']
     tsv = tsv_fdes()
     occupied = occupied_intervals()
-    doc = doc if doc is not None else json.loads((HERE / 'windows.json').read_text())
+    doc = doc if doc is not None else json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     bodies = bodies_override if bodies_override is not None else (HERE / 'bodies.bin').read_bytes()
     summ = doc['summary']
     if doc['target_binary']['sha256'] != TARGET_SHA256:
