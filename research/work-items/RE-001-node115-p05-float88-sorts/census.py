@@ -54,7 +54,7 @@ def record(dirs):
     for va, hits in sorted(best.items()):
         h = hits[0]
         if not clean(h):
-            print("left out", hex(va), h["end"] - va, "differs", h["differs"], "unverified", h["unverified"]); continue
+            print("left out", hex(va), h["end"] - va, "differs", h["differs"], "unverified", h["unverified"], flush=True); continue
         body = bytes.fromhex(h["body"])
         rows.append({"id": f"{PREFIX}-{va:x}", "start": va, "end": h["end"], "symbol": h["symbol"], "function": path_of(h["symbol"]),
             "elements": kind_of(h["symbol"]), "source_offset": len(blob), "source_body_sha256": sha(body),
@@ -74,7 +74,7 @@ def record(dirs):
         "boundary_basis": "Complete node 115 .text FDE and complete post-ThinLTO compiler function", "evidence": NAME + "/census.json",
         "relocations": {"path": NAME + "/census.json", "pointer": ["records", i, "relocations"]}} for i, r in enumerate(rows)]
     SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":")) + "\n")
-    print("recorded", doc["totals"])
+    print("recorded", doc["totals"], flush=True)
 
 def check(doc, blob, img=None):
     img = img or Image(); raw = size = 0; last = 0; off = 0
@@ -109,9 +109,9 @@ def rebuild(dirs):
         body = blob[r["source_offset"]:r["source_offset"] + r["end"] - r["start"]].hex()
         if not any(h["symbol"] == r["symbol"] and h["body"] == body and h["relocations"] == r["relocations"] and clean(h)
                    for h in best.get(r["start"], [])):
-            bad += 1; print("not rebuilt", hex(r["start"]))
+            bad += 1; print("not rebuilt", hex(r["start"]), flush=True)
     assert not bad
-    print("rebuilt", len(doc["records"]), "of", len(doc["records"]), "recorded bodies with the same relocations, all references equal")
+    print("rebuilt", len(doc["records"]), "of", len(doc["records"]), "recorded bodies with the same relocations, all references equal", flush=True)
 
 def self_test(doc=None, blob=None):
     if doc is None: doc, blob = load()
@@ -132,5 +132,5 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "verify"
     if cmd == "record": record(sys.argv[2:])
     elif cmd == "rebuild": rebuild(sys.argv[2:])
-    elif cmd == "self-test": print("self-test passed:", self_test(), "corrupted records rejected")
-    else: print("verified", verify())
+    elif cmd == "self-test": print("self-test passed:", self_test(), "corrupted records rejected", flush=True)
+    else: print("verified", verify(), flush=True)
