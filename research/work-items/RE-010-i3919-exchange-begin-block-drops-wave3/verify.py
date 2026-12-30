@@ -214,8 +214,8 @@ def main():
     proof = {"target_sha256": TARGET, "rustc": "1.95.0", "records": records}
     for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", rebuilt.hex())):
         if args.save:
-            (HERE / name).write_text(data + "\n")
-        require((HERE / name).read_text() == data + "\n", "archive differs: " + name)
+            (HERE / name).write_text(data + "\n", encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == data + "\n", "archive differs: " + name)
 
 
 if __name__ == "__main__":
