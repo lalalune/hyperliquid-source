@@ -51,7 +51,7 @@ def build(deps, source):
     lib, = deps.glob("libtikv_jemallocator-*.rlib")
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         out = Path(tmp)
-        (out / "rows.rs").write_text(source)
+        (out / "rows.rs").write_text(source, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", *FLAGS, "-Ldependency=" + str(deps),
                         "--extern", "tikv_jemallocator=" + str(lib), "rows.rs"], cwd=out, check=True)
         found = []
@@ -188,7 +188,7 @@ def main():
                     "-j", "4", "-p", "ad_val_ref"], cwd=HARNESS, check=True,
                    env=dict(os.environ, CARGO_TARGET_DIR=str(target)))
     deps = target / "release/deps"
-    source = SOURCE.read_text()
+    source = SOURCE.read_text(encoding="utf-8")
     raw, rel, frame = build(deps, source)
     check((raw, rel, frame) == build(deps, source), "repeat build")
     target_frame = image.frame(START)
