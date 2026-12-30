@@ -22,6 +22,30 @@ ROOT = Path(__file__).resolve().parents[1]
 from reproduce import load_inventory  # noqa: E402,F401  (re-exported)
 
 
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
+
 # One identity table for the sections this reader trusts by name: the
 # name table is a string table, and the unwind sections are the loaded
 # PROGBITS sections their names claim -- a NOTE or non-alloc section
@@ -216,7 +240,7 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
     secs, entries = unwind_index(data)
     if expected_count is not None and len(entries) != expected_count:
         raise ValueError('Parsed unwind count differs from retained inventory')
-    prefix.parent.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(prefix.parent, parents=True)
     with tsv.open('w', newline='') as handle:
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(['index', 'start_va', 'fde_va', 'section', 'next_index_upper_bound_va'])
