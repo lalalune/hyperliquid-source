@@ -250,6 +250,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0xec, 0xed, 0xee, 0xef, 0x6c, 0x6d, 0x6e, 0x6f):
+        pass
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +777,17 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xec, 0xed, 0xee, 0xef, 0x6c, 0x6d, 0x6e, 0x6f):  # in/out dx, ins/outs: no port state modelled
+            if op in (0xec, 0xed):
+                self.set_reg(0, 8 if op == 0xec else size, 0, f)
+            elif op in (0x6c, 0x6d):  # insb/insd to [rdi]
+                n = 1 if op == 0x6c else size // 8
+                self.store(self.regs[7] & M64, n, 0)
+                self.regs[7] = (self.regs[7] + (n if not getattr(self, "df", False) else -n)) & M64
+            elif op in (0x6e, 0x6f):  # outsb/outsd from [rsi]
+                n = 1 if op == 0x6e else size // 8
+                self.load(self.regs[6] & M64, n)
+                self.regs[6] = (self.regs[6] + (n if not getattr(self, "df", False) else -n)) & M64
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
