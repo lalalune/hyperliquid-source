@@ -26,6 +26,15 @@ md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def signed(raw, off):
     return struct.unpack_from('<i', raw, off)[0]
 
@@ -445,7 +454,7 @@ def main():
     node = Node()
     left, right = path(args.first), path(args.second)
     check(left.resolve() != right.resolve(), 'two different builds required')
-    saved = None if args.emit else json.loads((HERE / 'records.json').read_text())
+    saved = None if args.emit else json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     a = probe(left, node, saved['rows'] if saved else None)
     b = probe(right, node, a['rows'])
     check(a == b, 'clean builds differ')
