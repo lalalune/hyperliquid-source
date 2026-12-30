@@ -1290,7 +1290,7 @@ def ps_run_case(m, c):
     m.add_region(PS_CODE_AT, len(c["code"]), c["code"])
     m.code_ptr = c["ptr"]
     before = bytes(it)
-    for k, v in zip(PS_SAVED_REGS, PS_SAVED):
+    for k, v in zip(PS_SAVED_REGS, PS_SAVED, strict=True):
         m.regs[k] = v
     m.regs[7] = PS_INTERP_AT
     m.run(PS_BODIES[c["op"]], limit=2000)
@@ -1755,7 +1755,7 @@ def cf_run_case(m, c):
     lo, slots = cf_window(c)
     stk = m.add_region(CF_STK_AT + 32 * lo, 32 * slots, cf_stack_image(c))
     side = bytes(x) + bytes(code) + bytes(mem) + bytes(bm) + bytes(bc)
-    for k, v in zip(CF_SAVED_REGS, CF_SAVED):
+    for k, v in zip(CF_SAVED_REGS, CF_SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6] = CF_INTERP_AT, CF_CTX_AT
     try:
