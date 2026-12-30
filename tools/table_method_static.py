@@ -420,14 +420,14 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         for role,(a,b,_) in list(OWNERS.items())+list(BOUNDARIES.items()):
             rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
                 raise ValueError('native FDE disagreement')
             lines.extend(rows)
         a,b,_=OWNERS['table_method']
-        asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True)
+        asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         ins=decode_export(asm,a,b,read(data,a,b-a)[1])
         required=[0x141e8fb,0x141e8fe,0x141e901,0x141e904,0x141e908,0x141e90b,
                   0x141e90e,0x141e910,0x141e913,0x141e915,0x141e919,0x141e91c,
@@ -441,7 +441,7 @@ def generate(binary,output):
         # inside their containing FDEs (boundary decodes, not
         # retained as exports).
         for site,(fa,fb) in LEA_FDES.items():
-            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={fa:#x}',f'--stop-address={fb:#x}',str(snapshot)],text=True)
+            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={fa:#x}',f'--stop-address={fb:#x}',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
             starts=decode_export(asm,fa,fb,read(data,fa,fb-fa)[1])
             if int(site,16) not in starts:
                 raise ValueError('table lea site not native instruction start')
