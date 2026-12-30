@@ -291,7 +291,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print('read_callers=%d worker_callers=%d' % (
-        len(result['direct_call_census'][hex(READ)]), len(result['direct_call_census'][hex(WORKER)])))
+        len(result['direct_call_census'][hex(READ)]), len(result['direct_call_census'][hex(WORKER)])), flush=True)
     return 0
 
 
