@@ -588,7 +588,7 @@ def _objdump_text(data, secs, start, end):
         out = subprocess.run(
             ['objdump', '-D', '-b', 'binary', '-m', 'i386:x86-64',
              f'--adjust-vma={start:#x}', str(raw)],
-            capture_output=True, text=True, check=True)
+            capture_output=True, text=True, check=True, encoding="utf-8")
     return out.stdout
 
 
