@@ -7,7 +7,7 @@ here=Path(__file__).resolve().parent
 root=here.parent
 with redirect_stdout(io.StringIO()) as log:
     old=runpy.run_path(str(root/'initial-account/check.py'))
-assert (root/'initial-account/offline.log').read_text().startswith(log.getvalue())
+assert (root/'initial-account/offline.log').read_text(encoding="utf-8").startswith(log.getvalue())
 print(*log.getvalue().splitlines()[:5],sep='\n')
 base=runpy.run_path(str(root/'clearinghouse-json/check.py'))
 from check import elf,src,records
@@ -62,11 +62,11 @@ for i in range(0,len(old['inputs']),3):
     answers.append(prefix+result)
 print('query bodies',len(inputs)-5,'rows',count)
 # Retain the original input construction and actual query call verbatim.
-driver=(root/'clearinghouse-query/driver.rs').read_text().split('Some(Ok(result)) =>')[0]
+driver=(root/'clearinghouse-query/driver.rs').read_text(encoding="utf-8").split('Some(Ok(result)) =>')[0]
 driver=driver.replace('let line = line.unwrap();','let line = line.unwrap(); if let Some(t)=line.strip_prefix("edge "){edge(t.parse().unwrap());continue;}')
 with tempfile.TemporaryDirectory() as tmp:
     path=Path(tmp)
-    (path/'driver.rs').write_text(driver+'Some(Ok(result)) => emit(result), } } }\n'+(here/'driver.rs').read_text())
+    (path/'driver.rs').write_text(driver+'Some(Ok(result)) => emit(result), } } }\n'+(here/'driver.rs').read_text(encoding="utf-8"), encoding="utf-8")
     base['verify'](path,src/'position_json.rs',deps,inputs,answers,[
         ('n.tag as u8','n.tag'),('if !cross','if cross'),('n.entry_price','None'),
         ('row.candidate','None'),('v[7]','v[8]'),('r.range','r.range as i8'),
