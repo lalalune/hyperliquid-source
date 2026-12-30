@@ -67,7 +67,7 @@ def sink(root, start, stride, va):
     assert offsets == [0x30b, 0x317, 0x39e]
     for off in offsets:
         assert insert.destination(read(h, 952), h, off) == va
-    print(hex(start), '->', hex(h), '->', hex(va), vec)
+    print(hex(start), '->', hex(h), '->', hex(va), vec, flush=True)
     choices = []
     for path in sorted((root/'snapshot').glob('probe.probe*.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
@@ -96,14 +96,14 @@ def sink(root, start, stride, va):
     for i, f in zip(calls, masks, strict=True):
         assert i.address-va+i.size-4 == f['offset']
         assert i.bytes[:-4] in (b'\xe8', b'\xff\x15', b'\xff\x25')
-    print(hex(va), symbols, [m['offset'] for m in masks])
+    print(hex(va), symbols, [m['offset'] for m in masks], flush=True)
     expected = [0x230af10, insert.FREE, 0x230af10, insert.FREE, insert.RESUME, insert.PANIC]
     assert insert.compare(va, t, body, masks, expected)
     assert [m['kind'] for m in masks] == [4, 9, 4, 9, 4, 9]
     assert 'Node168' in symbols[0] and symbols[0] == symbols[2]
     assert symbols[1] == symbols[3] == '_rjem_sdallocx'
     assert symbols[4] == '_Unwind_Resume' and 'panic_in_cleanup' in symbols[5]
-    print('raw', sum(x == y for x, y in zip(t, body)), 'outside', 202-4*len(masks))
+    print('raw', sum(x == y for x, y in zip(t, body)), 'outside', 202-4*len(masks), flush=True)
     ls = obj.get_section_by_name('.gcc_except_table.' + vec)
     assert ls.data() and read(frame['lsda'], ls.data_size) == ls.data()
     assert not obj.get_section_by_name('.rela' + ls.name)
@@ -115,8 +115,8 @@ def sink(root, start, stride, va):
     assert src[12:17] == target[12:17] and src[16] == 4
     assert src[21:].rstrip(b"\0") == target[21:].rstrip(b"\0")
     assert frame["fde"] + 17 + struct.unpack_from("<i", target, 17)[0] == frame["lsda"]
-    print("FDE", src.hex(), target.hex())
-    print('LSDA', hex(frame['lsda']), ls.data().hex())
+    print("FDE", src.hex(), target.hex(), flush=True)
+    print('LSDA', hex(frame['lsda']), ls.data().hex(), flush=True)
     for bad in [t[:-1], t+b'\0']:
         assert not insert.compare(va, bad, body, masks, expected)
     for j in range(len(body)):
@@ -146,7 +146,7 @@ def main():
     cmd = [sys.executable, '-B', str(BASE/'census.py'), *roots]
     replay = subprocess.check_output(cmd)
     assert replay == (BASE/'qualified.log').read_bytes()
-    print(insert.SHA, 'parent comparison replay', sha(replay))
+    print(insert.SHA, 'parent comparison replay', sha(replay), flush=True)
     results = []
     for stride, start, va in [(200, 0x2dc31b0, 0x2ddb800), (208, 0x2dc2a60, 0x2ddb3a0)]:
         result = sink(roots[0], start, stride, va)
@@ -159,13 +159,13 @@ def main():
         v = r['vector_drop']
         a = v['fde']['start']
         assert not insert.compare(a, read(a, 202), wrong, v['relocations'], v['destinations'])
-    print('crossed vector cleanups rejected at +27, +51, +87, +ad (hex)')
+    print('crossed vector cleanups rejected at +27, +51, +87, +ad (hex)', flush=True)
     doc = dict(target_sha256=insert.SHA, records=[row], control=other['vector_drop'])
     for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', code)]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
