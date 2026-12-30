@@ -14,6 +14,8 @@ import byte_progress  # noqa: E402
 
 class AllocSrcLocations115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-alloc-src-locations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'locations.py', 'offline.log', 'probe-src/library/alloc/src/borrow.rs', 'probe-src/library/alloc/src/collections/btree/map.rs', 'probe-src/library/alloc/src/collections/btree/map/entry.rs', 'probe-src/library/alloc/src/collections/btree/navigate.rs', 'probe-src/library/alloc/src/collections/btree/node.rs', 'probe-src/library/alloc/src/collections/btree/search.rs', 'probe-src/library/alloc/src/collections/vec_deque/mod.rs', 'probe-src/library/alloc/src/fmt.rs', 'probe-src/library/alloc/src/lib.rs', 'probe-src/library/alloc/src/raw_vec/mod.rs', 'probe-src/library/alloc/src/slice.rs', 'probe-src/library/alloc/src/str.rs', 'probe-src/library/alloc/src/string.rs', 'probe-src/library/alloc/src/sync.rs', 'probe-src/library/alloc/src/vec/mod.rs', 'probe-src/library/alloc/src/vec/spec_from_iter_nested.rs', 'probe.bin', 'records.json', 'target.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
