@@ -539,7 +539,7 @@ def decode_rel_table(read, base, count, lower, upper):
     targets = [base + delta for delta in offsets]
     if any(not lower <= target < upper for target in targets):
         raise ValueError('table target outside selected FDE')
-    return list(zip(offsets, targets))
+    return list(zip(offsets, targets, strict=True))
 
 
 def relative_relocations(data, secs, wanted):
@@ -1351,7 +1351,7 @@ def _validate_packet(files):
 
     require(names('functions.tsv') == [label for label, _ in FUNCTIONS],
             'functions.tsv labels drifted from the selected table')
-    for row, (label, start) in zip(tables['functions.tsv'], FUNCTIONS):
+    for row, (label, start) in zip(tables['functions.tsv'], FUNCTIONS, strict=True):
         require(_hex_cell(row[1], 'functions start') == start
                 and _hex_cell(row[2], 'functions end') > start,
                 'functions.tsv range drifted: ' + label)
@@ -1363,7 +1363,7 @@ def _validate_packet(files):
         _digest(row[8], 'functions body digest')
     require(names('windows.tsv') == [label for label, _, _ in WINDOWS],
             'windows.tsv labels drifted from the selected table')
-    for row, (label, start, raw_hex) in zip(tables['windows.tsv'], WINDOWS):
+    for row, (label, start, raw_hex) in zip(tables['windows.tsv'], WINDOWS, strict=True):
         scope = ('context' if label.startswith(
             ('constructor_', 'parent_', 'context_')) else 'selected')
         require(row[1] == scope and _hex_cell(row[2], 'windows start') == start
@@ -1374,7 +1374,7 @@ def _validate_packet(files):
         _hex_cell(row[5], 'windows file offset')
     require(names('transfers.tsv') == [label for label, _, _ in TRANSFERS],
             'transfers.tsv labels drifted from the selected table')
-    for row, (label, site, target) in zip(tables['transfers.tsv'], TRANSFERS):
+    for row, (label, site, target) in zip(tables['transfers.tsv'], TRANSFERS, strict=True):
         scope = 'context' if label.startswith('context_') else 'selected'
         require(row[1] == scope
                 and _hex_cell(row[2], 'transfers site') == site
@@ -1436,7 +1436,7 @@ def _validate_packet(files):
     require(len(tables['dispatch.tsv']) == len(expected_dispatch),
             'dispatch.tsv row count drifted from the selected tables')
     for row, (label, address, ordinal) in zip(tables['dispatch.tsv'],
-                                              expected_dispatch):
+                                              expected_dispatch, strict=True):
         delta = _dec_cell(row[4], 'dispatch delta')
         require(row[0] == label
                 and _hex_cell(row[1], 'dispatch table') == address
@@ -1448,7 +1448,7 @@ def _validate_packet(files):
     require(names('relocations.tsv') == [label for label, _, _, _ in RELOCS],
             'relocations.tsv labels drifted from the selected table')
     for row, (label, slot, addend, scope) in zip(tables['relocations.tsv'],
-                                                 RELOCS):
+                                                 RELOCS, strict=True):
         require(row[1] == scope
                 and _hex_cell(row[2], 'relocations slot') == slot
                 and row[3] == 'R_X86_64_RELATIVE'
@@ -1467,7 +1467,7 @@ def _validate_packet(files):
             _hex_cell(cell, 'flow offset')
     require(names('literals.tsv') == [label for label, _, _ in LITERALS],
             'literals.tsv labels drifted from the selected table')
-    for row, (label, addr, expected) in zip(tables['literals.tsv'], LITERALS):
+    for row, (label, addr, expected) in zip(tables['literals.tsv'], LITERALS, strict=True):
         require(_hex_cell(row[1], 'literals address') == addr
                 and _dec_cell(row[4], 'literals length') == len(expected)
                 and row[5] == expected.hex()
