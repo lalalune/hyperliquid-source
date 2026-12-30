@@ -400,7 +400,7 @@ def controls(im,index,exports,data):
     for addr in slots:
         reject(addr,True)
     print(f"Rejected {len(rows)} body changes, {len(offsets)} redirects, {len(slots)} slot changes, "
-          f"{len(data['context']['sites'])} site changes and {len(LITERALS)+len(CONSTANTS)+5+len(LOCATIONS)} data changes.")
+          f"{len(data['context']['sites'])} site changes and {len(LITERALS)+len(CONSTANTS)+5+len(LOCATIONS)} data changes.", flush=True)
 
 
 if __name__=='__main__':
@@ -420,7 +420,7 @@ if __name__=='__main__':
             require(path.read_text()==content,f'changed {name}')
     for dep in (False,True):
         print('Dependencies' if dep else 'Foundation',summarize(
-            [r['comparison'] for r in data['records'] if bool(r['dependency'])==dep]))
-    print('Rechecked',len(data['rechecked']))
+            [r['comparison'] for r in data['records'] if bool(r['dependency'])==dep]), flush=True)
+    print('Rechecked',len(data['rechecked']), flush=True)
     for gap in data['unmatched']:
-        print('Unmatched',hex(gap['start']),len(gap['source_hex'])//2,len(gap['target_hex'])//2)
+        print('Unmatched',hex(gap['start']),len(gap['source_hex'])//2,len(gap['target_hex'])//2, flush=True)
