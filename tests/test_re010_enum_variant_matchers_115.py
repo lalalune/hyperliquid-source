@@ -45,6 +45,8 @@ class EnumVariantMatchersTest(unittest.TestCase):
             self.assertEqual((Path(self.tmp.name) / name).read_bytes(), (EVIDENCE / name).read_bytes(), name)
 
     def test_manifest_matches_packet_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-enum-variant-matchers-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'cases.tsv', 'decoder-bindings.tsv', 'functions.tsv', 'insns.tsv', 'jump-tables.tsv', 'lsda-call-sites.tsv', 'matchers.rs.txt', 'mutants.tsv', 'names.tsv', 'summary.json', 'unwind-cases.tsv'])
         rows = [line.split('  ', 1) for line in (EVIDENCE / 'MANIFEST.sha256').read_text().splitlines()]
         listed = {name: digest for digest, name in rows}
         on_disk = sorted(p.name for p in EVIDENCE.iterdir() if p.name != 'MANIFEST.sha256')
