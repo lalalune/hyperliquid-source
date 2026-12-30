@@ -138,16 +138,16 @@ def main():
     require(sha256(ref).hexdigest() ==
             'c31144f5f3389c4ace5a09205a0c82c9db434ad0269e51615aa66d3acfc05419'
             and ref == code, 'linked reference')
-    print('RE-001 #3929 node115', SHA)
-    print('Python', platform.python_version(), 'Capstone', cs.__version__, 'pyelftools', elftools.__version__)
-    print(f'linked equal={len(code)} masks=0 FDEs={len(fdes)} instructions={count}')
+    print('RE-001 #3929 node115', SHA, flush=True)
+    print('Python', platform.python_version(), 'Capstone', cs.__version__, 'pyelftools', elftools.__version__, flush=True)
+    print(f'linked equal={len(code)} masks=0 FDEs={len(fdes)} instructions={count}', flush=True)
     for p in (OWNER, LEFT, RIGHT):
         end, entry = fdes[p]
-        print(f'FDE section+{entry.offset:#x} [{p:#x},{end:#x})')
+        print(f'FDE section+{entry.offset:#x} [{p:#x},{end:#x})', flush=True)
     for p, d in edges.items():
-        print(f'{p:#x} -> {d:#x}')
-    print(f'CFG reached={reached} skipped_ret=2 gap={code[GAP-BASE:RIGHT-BASE].hex()}')
-    print('caller CFA=rsp+1168 helper CFA=rsp+8 RA=CFA-8 scratch=helper_rsp+8')
+        print(f'{p:#x} -> {d:#x}', flush=True)
+    print(f'CFG reached={reached} skipped_ret=2 gap={code[GAP-BASE:RIGHT-BASE].hex()}', flush=True)
+    print('caller CFA=rsp+1168 helper CFA=rsp+8 RA=CFA-8 scratch=helper_rsp+8', flush=True)
     # Replace the first DW_CFA_nop after the empty augmentation with
     # DW_CFA_def_cfa_offset 16 in a private copy of the right FDE.
     off = elf.get_section_by_name('.eh_frame')['sh_offset'] + fdes[RIGHT][1].offset + 17
@@ -158,7 +158,7 @@ def main():
         analyze(code, frames(ELFFile(BytesIO(damaged))))
     except ValueError as exc:
         require(str(exc) == 'CFA or return slot', str(exc))
-        print(f'rejected file+{off:#x}=0e10 ({exc})')
+        print(f'rejected file+{off:#x}=0e10 ({exc})', flush=True)
     else:
         raise ValueError('accepted corrupt CFI')
 
@@ -170,7 +170,7 @@ def main():
             analyze(bad, fdes)
         except ValueError as exc:
             require(str(exc) == reason, str(exc))
-            print(f'rejected {pc:#x}={byte:#04x} ({exc})')
+            print(f'rejected {pc:#x}={byte:#04x} ({exc})', flush=True)
         else:
             raise ValueError('accepted corruption')
 
