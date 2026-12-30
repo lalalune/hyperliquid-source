@@ -180,6 +180,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -303,6 +306,10 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f3ace, 0x0f3acf):
+        p = modrm(p)
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -918,6 +925,41 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f3ace, 0x0f3acf) and f["p66"]:
+            # gf2p8affineqb (ce) / gf2p8affineinvqb (cf): per byte, optional
+            # GF(2^8) inverse (poly 0x11b) then affine map from dest matrix
+            rm = f["rm"]
+            src = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            matrix = self.xmm[f["reg"]]
+            def gf_mul(a, b):
+                r = 0
+                for _ in range(8):
+                    if b & 1:
+                        r ^= a
+                    a = ((a << 1) ^ 0x1B) & 0xFF if a & 0x80 else (a << 1) & 0xFF
+                    b >>= 1
+                return r
+            def gf_inv(a):
+                if a == 0:
+                    return 0
+                r = 1
+                for _ in range(254):
+                    r = gf_mul(r, a)
+                return r
+            res = 0
+            for lane in range(16):
+                x = (src >> (8 * lane)) & 0xFF
+                if op == 0x0f3acf:
+                    x = gf_inv(x)
+                mat = (matrix >> (64 * (lane // 8))) & M64
+                byte = 0
+                for i in range(8):
+                    bit = (f["imm"] >> i) & 1
+                    row = (mat >> (8 * i)) & 0xFF
+                    bit ^= bin(row & x).count("1") & 1
+                    byte |= bit << i
+                res |= byte << (8 * lane)
+            self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
