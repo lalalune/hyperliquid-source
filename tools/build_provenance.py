@@ -355,27 +355,33 @@ def interpret(items):
     f = Facts(b'', [])
     get = lambda key: [i['value'] for i in items if i['key'] == key]
     comments = get('comment')
-    rust = [c for c in comments if c.startswith('rustc version')]
-    lld = [c for c in comments if c.startswith('Linker: LLD')]
-    if rust and lld and '/checkout/src/llvm-project' in lld[0]:
+    # Distinct stamps are conflicting evidence: inferring from the first
+    # would attribute the binary to a toolchain another stamp contradicts.
+    rust = sorted({c for c in comments if c.startswith('rustc version')})
+    lld = sorted({c for c in comments if c.startswith('Linker: LLD')})
+    if len(rust) == 1 and len(lld) == 1 and '/checkout/src/llvm-project' in lld[0]:
         f.inferred('linker', 'rust-lld bundled with the stamped rustc',
                    'LLD path /checkout/src/llvm-project is the rust-lang CI build root, and stable '
                    'x86_64-unknown-linux-gnu has linked with self-contained rust-lld by default since 1.90; '
                    'confirm by matching `rustc -vV` LLVM version for the stamped release')
-    gcc = [c for c in comments if c.startswith('GCC:')]
+    gcc = sorted({c for c in comments if c.startswith('GCC:')})
     glibc = (get('dynamic.max_symbol_versions') or [{}])[0].get('GLIBC')
-    if gcc and 'ubuntu2~24.04' in gcc[0] and glibc == '2.39':
+    if len(gcc) == 1 and 'ubuntu2~24.04' in gcc[0] and glibc == '2.39':
         f.inferred('build_host', 'Ubuntu 24.04 (glibc 2.39, GCC 13.3.0 C runtime objects)',
                    'GCC .comment stamp names the 24.04 package and the newest GLIBC symbol version '
                    'required is 2.39, the 24.04 release glibc; host kernel and image digest are not recorded')
     if get('elf.machine') == ['x86-64'] and get('interp') == ['/lib64/ld-linux-x86-64.so.2']:
         f.inferred('target_triple', 'x86_64-unknown-linux-gnu',
                    'x86-64 ELF using the glibc dynamic loader; no triple string is required to be embedded')
-    jem = get('jemalloc.version_string')
-    if jem:
+    jem = sorted(set(get('jemalloc.version_string')))
+    if len(jem) == 1:
         f.inferred('global_allocator', f'jemalloc {jem[0]}',
                    'bundled jemalloc version string present; crate (likely tikv-jemalloc-sys) version '
                    'is not visible unless a registry/vendor path names it')
+    elif jem:
+        f.unknown('global_allocator',
+                  'distinct jemalloc version strings conflict (' + ', '.join(jem) +
+                  '); identify which allocator is linked before naming one')
     except_size = (get('section.gcc_except_table_size') or [0])[0]
     if except_size > 1_000_000:
         f.inferred('panic_strategy', 'unwind',
