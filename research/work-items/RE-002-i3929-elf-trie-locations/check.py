@@ -205,7 +205,7 @@ assert sum(prior[b][2]==0 for b in records) == 187
 # Preserve the previous object study's denominator and compare every LEA.
 old = base/"RE-002-i3929-elf-retained-proof/locations.log"
 previous = {tuple(int(tokens[j],16) for j in (1,5,8))
-            for line in old.read_text().splitlines() if line.startswith("ref ")
+            for line in old.read_text(encoding="utf-8").splitlines() if line.startswith("ref ")
             for tokens in [line.split()]}
 assert len(previous) == 208
 assert previous == {(b,f,ip) for b in records if prior[b][2]==0 for f,ip in tr[b]}
@@ -480,14 +480,14 @@ def shards():
     for name in sorted(groups):
         shard = groups[name]
         if write:
-            (root/name).write_text(json.dumps(shard, separators=(",", ":"))+"\n")
+            (root/name).write_text(json.dumps(shard, separators=(",", ":"))+"\n", encoding="utf-8")
         assert bp.load_registry(root, name) == shard
         if name not in index["shards"]:
             index["shards"].append(name)
         print(name, len(shard["data_windows"]))
     reg = root/"research/data-windows.json"
     if write:
-        reg.write_text(json.dumps(index, indent=2)+"\n")
+        reg.write_text(json.dumps(index, indent=2)+"\n", encoding="utf-8")
     assert index == json.loads(reg.read_bytes(), object_pairs_hook=bp.unique_object)
 
 
