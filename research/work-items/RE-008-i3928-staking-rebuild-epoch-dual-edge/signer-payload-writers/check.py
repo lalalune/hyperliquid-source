@@ -7,7 +7,7 @@ import runpy
 prior = Path(__file__).resolve().parent.parent / 'signer-payload-dispatch'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     prev = runpy.run_path(str(prior / 'check.py'))
-assert log.getvalue() == (prior / 'offline.log').read_text()
+assert log.getvalue() == (prior / 'offline.log').read_text(encoding="utf-8")
 env, obj, node, v = (prev[k] for k in ('env','obj','node','v'))
 print('RE-008 #3928 #115', v['old']['DIGEST'], 'std', v['sha'](obj.stream.getvalue()))
 dyn = node.elf.get_section_by_name('.rela.dyn')
