@@ -335,7 +335,7 @@ class Machine:
     def reset(self):
         self.regs = [0] * 16
         self.xmm = [0] * 16
-        self.zf = self.sf = self.cf = self.pf = False
+        self.zf = self.sf = self.cf = self.pf = self.af = False
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -426,11 +426,13 @@ class Machine:
 
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
+        self.af = None  # AF is undefined after AND/OR/XOR/TEST (Intel SDM)
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
 
     def flags_add(self, a, b, size):
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
         res = a + b
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -441,6 +443,7 @@ class Machine:
         return res
 
     def flags_adc(self, a, b, size):
+        self.af = (a & 0xF) + (b & 0xF) + (1 if self.cf else 0) > 0xF
         res = a + b + (1 if self.cf else 0)
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -452,6 +455,7 @@ class Machine:
 
     def flags_sbb(self, a, b, size):
         cin = 1 if self.cf else 0
+        self.af = (a & 0xF) < (b & 0xF) + cin
         self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
         hb = size - 1
@@ -461,6 +465,7 @@ class Machine:
         return res
 
     def flags_sub(self, a, b, size):
+        self.af = (a & 0xF) < (b & 0xF)
         self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
         hb = size - 1

@@ -702,7 +702,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -755,12 +755,15 @@ class Machine:
         return bool(result) != bool(code & 1)
 
     def set_logic(self, result, width):
+        self.af = None  # AF is undefined after AND/OR/XOR/TEST (Intel SDM)
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
 
     def add_sub(self, left, right, carry, width, subtract):
+        self.af = ((left & 0xF) < (right & 0xF) + carry if subtract
+                   else (left & 0xF) + (right & 0xF) + carry > 0xF)
         mask = MASK[width]
         if subtract:
             result = (left - right - carry) & mask
