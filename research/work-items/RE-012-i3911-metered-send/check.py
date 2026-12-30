@@ -253,7 +253,7 @@ if __name__ == '__main__':
     report = json.dumps(run(args.folder), indent=2)+'\n'
     path = P/'records.json'
     if args.write:
-        path.write_text(report)
-    require(report == path.read_text(), 'raw replay')
+        path.write_text(report, encoding="utf-8")
+    require(report == path.read_text(encoding="utf-8"), 'raw replay')
     print('Five incoming sites, two builds, MemorySSA control and call corruption checks passed.')
     print('No sender qualifies. No helper credit or gate change.')
