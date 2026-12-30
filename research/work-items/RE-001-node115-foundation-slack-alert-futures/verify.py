@@ -23,7 +23,7 @@ starts = sorted(image.ends)
 
 
 def check(what, ok):
-    print(('ok   ' if ok else 'FAIL ') + what)
+    print(('ok   ' if ok else 'FAIL ') + what, flush=True)
     if not ok:
         failures.append(what)
 
@@ -72,6 +72,6 @@ request = insns(0x1585050)
 check('0x1585050 keeps the request state at +0x120, the timeout state at +0x118 and the timed state at +0x112',
       [text(request[a]) for a in (0x15855d1, 0x15855d8, 0x15855df)] ==
       [f'mov byte ptr [rbx + {at}], 3' for at in ('0x112', '0x118', '0x120')])
-print('retry name:', image.at(name, 11).decode())
-print('delays in seconds:', *delays)
+print('retry name:', image.at(name, 11).decode(), flush=True)
+print('delays in seconds:', *delays, flush=True)
 sys.exit(bool(failures))
