@@ -87,7 +87,7 @@ def user_state_jumps(image):
     require(tuple(table + x for x in offsets) == targets, hex(table))
     start, end = image.exact_fde(0x2BB7270)
     require(end - start == 9763 and all(start <= t < end for t in targets), hex(start))
-    print("user state table", hex(table), *map(hex, targets))
+    print("user state table", hex(table), *map(hex, targets), flush=True)
     for entry in (0x2BB80A8, 0x2BB81D0, 0x2BB8779, 0x2BB8801, 0x2BB8BF6, 0x2BB8E89):
         for index, target in enumerate(targets):
             m = cpu.Machine(image)
@@ -106,7 +106,7 @@ def user_state_jumps(image):
                 pc = m.step(cpu.decode(m.read_code, pc))
             jump = cpu.decode(m.read_code, pc)
             require(jump.op == "jmpi" and m.step(jump) == target, (hex(pc), index))
-        print("checked 4 selectors at", hex(pc))
+        print("checked 4 selectors at", hex(pc), flush=True)
 
 
 def main():
@@ -114,10 +114,10 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     image = cpu.load_image(expected=DIGEST)
-    print("Linux x86-64 node #115", DIGEST)
+    print("Linux x86-64 node #115", DIGEST, flush=True)
     for start, end in ((ACCESS, 0x451D2FE), (SIMULATE, 0x55E16CA)):
         require(image.exact_fde(start) == (start, end), hex(start))
-        print("FDE", hex(start), hex(end), end - start)
+        print("FDE", hex(start), hex(end), end - start, flush=True)
     for va, expected in (
         (0x7D36F8, (0x451D1D8, 0x451D211, 0x451D1EA, 0x451D1F8)),
         (0x927AF8, (0x55DF06B, 0x55DF061, 0x55DF061, 0x55DF06B)),
@@ -125,7 +125,7 @@ def main():
         offsets = struct.unpack_from("<4i", image.blob, image.offset(va))
         targets = tuple(va + offset for offset in offsets)
         require(targets == expected, hex(va))
-        print("jump table", hex(va), *map(hex, targets))
+        print("jump table", hex(va), *map(hex, targets), flush=True)
 
     user_state_jumps(image)
     reference = vectors(image)
@@ -137,7 +137,7 @@ def main():
         altered = vectors(image, {va: new})
         changed = sum(a != b for a, b in zip(reference, altered, strict=True))
         require(changed, ("undetected patch", hex(va)))
-        print("decoder patch", hex(va), hex(old), "->", hex(new), "changed", changed)
+        print("decoder patch", hex(va), hex(old), "->", hex(new), "changed", changed, flush=True)
 
     output = "operation\tflags\tliquidity\tstatus\tlookup\tsimulate\n"
     output += "".join("\t".join(map(str, row)) + "\n" for row in reference)
@@ -145,7 +145,7 @@ def main():
     if args.write:
         path.write_text(output)
     require(path.read_bytes() == output.encode(), "stale vectors.tsv")
-    print(len(reference), "vectors agree for both layouts")
+    print(len(reference), "vectors agree for both layouts", flush=True)
 
 
 if __name__ == "__main__":
