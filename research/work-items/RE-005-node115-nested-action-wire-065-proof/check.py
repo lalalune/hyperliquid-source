@@ -90,7 +90,7 @@ def location(addr, table):
     assert (info, zero, n, line, column) == (8, 0, 64, 97, 2), "location layout"
     assert read(".rodata", ptr, n).endswith(b"/primitive-types/src/lib.rs"), "location path"
     path = Path("src/node115-risk-outcome-rmp/vendor/primitive-types-0.12.2/src/lib.rs")
-    assert path.read_text().splitlines()[line-1][column-1:] == "impl_uint_serde!(U256, 4);"
+    assert path.read_text(encoding="utf-8").splitlines()[line-1][column-1:] == "impl_uint_serde!(U256, 4);"
     return ptr
 
 
