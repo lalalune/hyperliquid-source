@@ -38,6 +38,8 @@ class TestActionWireI3912PeerRelocations115(unittest.TestCase):
                 unwrap(dict(later, prior_candidate=dict(peer, **{field: value})))
 
     def test_manifest_and_rebuild_self_test(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3912-action-wire-peer-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'comparison.json', 'offline.log', 'placed.bin', 'rebuild.py', 'registry-inputs.json', 'registry-replay.txt', 'rejected.bin'])
         self.assertFalse((PACKET / "__pycache__").exists())
         manifest_lines = [
             line.strip()
