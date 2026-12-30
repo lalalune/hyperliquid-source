@@ -286,7 +286,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print(f"start_calls={len(result['slow_driver_start']['slot_0x64e7458_calls'])} "
-          f"sites_525600={len(result['constant_blocks']['imm32_525600_sites'])}")
+          f"sites_525600={len(result['constant_blocks']['imm32_525600_sites'])}", flush=True)
     return 0
 
 
