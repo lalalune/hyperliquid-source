@@ -34,6 +34,27 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -665,7 +686,7 @@ def recon_classify(text, names=NAMES):
         raise ValueError('recon_classify requires exact bytes text and tuple of exact bytes names')
     if length_row(len(text)) is None:
         return None
-    return names.index(text) if text in names else None
+    return _search_strict(names, 'index', text) if text in names else None
 
 
 def lossy(text):
@@ -697,7 +718,7 @@ def wrong_prefix(text, names):
 
 def wrong_casefold(text, names):
     low = [n.lower() for n in names]
-    return low.index(text.lower()) if text.lower() in low else None
+    return _search_strict(low, 'index', text.lower()) if text.lower() in low else None
 
 
 def wrong_swap(text, names):
@@ -711,7 +732,7 @@ def wrong_alphabetical(text, names):
     t = recon_classify(text, names)
     if t is None:
         return None
-    return sorted(range(len(names)), key=lambda k: names[k]).index(t)
+    return _search_strict(sorted(range(len(names)), key=lambda k: names[k]), 'index', t)
 
 
 def wrong_first4(text, names):
@@ -931,7 +952,7 @@ def build(data):
             raise Reject('visitor 0x%x does not reference one pool and one length table' % va)
         pools[va] = pool_leas[0].rm[4]
         var_rows.append(('0x%x' % va, codec, fam, kind, form, '0x%x' % pool_leas[0].va, '0x%x' % pools[va]))
-        head = rows[:rows.index(table_leas[0])]
+        head = rows[:_search_strict(rows, 'index', table_leas[0])]
         bias = [r for r in head if r.op == 'lea' and not r.rm[5] and r.rm[1] == 2 and r.rm[2] is None]
         bound = [r for r in head if r.op == 'cmp' and r.ext == 'imm']
         miss = [r for r in head if r.target is not None]
