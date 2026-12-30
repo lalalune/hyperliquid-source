@@ -555,7 +555,7 @@ def main():
         raise ValueError('Classified gap count differs from the FDE decoder')
     summary = report(data, fde_summary, classes, islands, refs, objdump_version(args.objdump))
     write(args.output_dir / f'node-{args.release}', summary, classes, refs)
-    print(json.dumps({k: v for k, v in summary.items() if k != 'islands'}, indent=2))
+    print(json.dumps({k: v for k, v in summary.items() if k != 'islands'}, indent=2), flush=True)
 
 
 if __name__ == '__main__':
