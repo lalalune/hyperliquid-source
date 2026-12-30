@@ -84,7 +84,7 @@ def main():
         if "--write" in sys.argv:
             fname = "callers.tsv" if name == "main" else "helper_callers.tsv"
             (Path(__file__).parent / fname).write_text(
-                "\n".join(lines) + "\n")
+                "\n".join(lines) + "\n", encoding="utf-8")
         counts = {"direct_calls": sum(1 for _, k in rows if k == "call"),
                   "tail_jumps": sum(1 for _, k in rows if k == "jmp"),
                   "total": len(rows)}
