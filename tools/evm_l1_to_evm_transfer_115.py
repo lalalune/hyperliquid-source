@@ -343,6 +343,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.zf = self.sf = self.cf = self.pf = False
+        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -444,6 +445,7 @@ class Machine:
         return res
 
     def flags_add(self, a, b, size):
+        self.af = ((a & 0xF) + (b & 0xF)) > 0xF  # carry out of bit 3
         res = a + b
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -454,6 +456,7 @@ class Machine:
         return res
 
     def flags_adc(self, a, b, size):
+        self.af = ((a & 0xF) + (b & 0xF) + (1 if self.cf else 0)) > 0xF
         res = a + b + (1 if self.cf else 0)
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -465,6 +468,7 @@ class Machine:
 
     def flags_sbb(self, a, b, size):
         cin = 1 if self.cf else 0
+        self.af = (a & 0xF) < (b & 0xF) + cin  # borrow into bit 4
         self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
         hb = size - 1
@@ -474,6 +478,7 @@ class Machine:
         return res
 
     def flags_sub(self, a, b, size):
+        self.af = (a & 0xF) < (b & 0xF)
         self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
         hb = size - 1
@@ -708,6 +713,8 @@ class Machine:
                         self.of = None
             else:
                 fail(f"unsupported shift form at {va:#x}")
+            if count:
+                self.af = None  # AF undefined after SHL/SHR/SAR/ROL (Intel SDM)
             self.put(f["rm"], size, res, f, va)
         elif op == 0xf7:
             kind = f["reg"] & 7
