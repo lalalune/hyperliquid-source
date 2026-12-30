@@ -196,12 +196,12 @@ def verify(im,directory):
         else:
             helpers[hex(pc)] = dict(item,source_hex=raw.hex())
     require(len(rows)==5 and len(helpers)==6 and len(negative)==2,'totals')
-    print('Two lazy owners, both scopes return zero. Each 28-byte exception table matches its target.')
-    print('Rejected 18 code changes and 33 redirects.')
+    print('Two lazy owners, both scopes return zero. Each 28-byte exception table matches its target.', flush=True)
+    print('Rejected 18 code changes and 33 redirects.', flush=True)
     for dep in (None,'rust-core'):
-        print(dep or 'admission',summarize([r['comparison'] for r in rows if r['dependency']==dep]))
-    print('Rechecked',summarize([r['comparison'] for r in helpers.values()]))
-    print('Scope bodies 2854 and 2824 versus 537 each.')
+        print(dep or 'admission',summarize([r['comparison'] for r in rows if r['dependency']==dep]), flush=True)
+    print('Rechecked',summarize([r['comparison'] for r in helpers.values()]), flush=True)
+    print('Scope bodies 2854 and 2824 versus 537 each.', flush=True)
     return dict(target_sha256=SHA256,records=rows,rechecked=helpers,negative=negative,
                 owners=summary),code
 
