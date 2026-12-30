@@ -461,6 +461,7 @@ def main():
     man_path = os.path.join(PACKET_DIR, "MANIFEST.sha256")
     try:
         man_lines = open(man_path).read().splitlines()
+        assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in man_lines if line.strip() and not line.strip().startswith("#")) == ['../../../tests/test_node115_lu_opt_groups21_25_leaves.py', '../../../tools/node115_lu_opt_groups21_25_leaves.py', 'EVIDENCE.md', 'README.md', 'background_thread.hex', 'background_thread.objdump.txt', 'dirty_decay_ms.hex', 'dirty_decay_ms.objdump.txt', 'max_background_threads.hex', 'max_background_threads.objdump.txt', 'mutex_max_spin.hex', 'mutex_max_spin.objdump.txt', 'oversize_threshold.hex', 'oversize_threshold.objdump.txt', 'records.json']
     except Exception as e:
         fail("cannot read MANIFEST: %s" % e)
         man_lines = []
