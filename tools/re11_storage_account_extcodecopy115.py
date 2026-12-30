@@ -42,6 +42,30 @@ sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
 import fde_extents  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 M64 = (1 << 64) - 1
@@ -1562,7 +1586,7 @@ def sl_outcome(c, got):
 
 def sl_generate(out):
     image = load_image()
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     cases = sl_all_cases()
     rows, bad, m = sl_evaluate(image, cases=cases)
     consts, decoded = sl_static_evidence(image)
@@ -2278,7 +2302,7 @@ def ar_generate(out):
     sites = ar_panic_sites(image)
     seen = m.seen
     out = pathlib.Path(out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     lines = ["case\tbody\tspec\thost_spec\tstack_len\ttop\tgas\tcold_price\tstate\tbalance\thash\tnonce\tflags\t"
              "code_len\tload_code\tret_or_panic\tstack_len_after\tgas_after\tresult_word\tout_record\tcalls\tmatch"]
     classes = {}
@@ -3040,7 +3064,7 @@ def tw_outcome(c, want, got):
 
 def tw_generate(out):
     image = load_image()
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     cases = tw_all_cases()
     rows, bad, m = tw_evaluate(image, cases=cases)
     consts, decoded = tw_static_evidence(image)
@@ -3854,7 +3878,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
     seen = m.seen
     after = ec_noreturn_followers(image, insns)
     out = pathlib.Path(out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     lines = ["case\tbody\tmode\tstack_len\tmem_offset\tcode_offset\tsize\tgas\tcopy_price\tmem_words\tgrow_ret\t"
              "frame_offset\tmem_len\ttag\tcode_len\tpadded_len\tret_or_panic\tstack_len_after\tgas_after\t"
              "mem_words_after\tmem_sha256\tcalls\tmatch"]
@@ -3973,7 +3997,7 @@ def control_counts(path):
 
 def generate(out, full=False, parallel=True):
     out = pathlib.Path(out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     keys = [k for k, _ in FAMILIES]
     if parallel:
         with concurrent.futures.ProcessPoolExecutor(len(keys)) as ex:
