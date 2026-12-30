@@ -266,9 +266,20 @@ def resolve_value(direct, slice_a, slice_b, byte_in, qword_in,
     (seed 0x77a00858ddd37f21). The store writes the value
     truncated to width bytes (1/2/4/8); width 0 stores
     nothing. Returns the stored bytes."""
+    # The store width is one of 0/1/2/4/8 (the owner's +0x6c
+    # width): any other spelling fell through every arm and
+    # returned b"", silently dropping the resolved value --
+    # and in record_insert the short stored bytes then shrank
+    # the key buffer under slice assignment. Bool/float widths
+    # aliased width 1 the same way. Refuse them, and a
+    # non-integer direct value, instead.
+    if type(width) is not int or width not in (0, 1, 2, 4, 8):
+        raise ValueError("width must be one of 0, 1, 2, 4, 8")
     if width == 0:
         return b""
     if direct is not None:
+        if type(direct) is not int:
+            raise ValueError("direct value must be an exact integer")
         value = direct & MASK64
     else:
         value = (hash64(slice_a[0], slice_a[1], HASH64_SEEDS[0])
