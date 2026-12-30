@@ -47,11 +47,11 @@ def _canonical_path(relative, what):
     if (type(relative) is not str or not relative
             or '\\' in relative or ':' in relative
             or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in relative)):
-        raise ValueError(f'invalid census {what} path: {relative!r}')
+        raise ValueError(f'invalid census {what} path')
     parts = relative.split('/')
     if any(part in ('', '.', '..') or part != part.strip()
            or part != part.rstrip('.') for part in parts):
-        raise ValueError(f'invalid census {what} path: {relative!r}')
+        raise ValueError(f'invalid census {what} path')
     return relative
 
 
@@ -77,7 +77,7 @@ def _check_prefix(prefix):
     TypeError (or, with no windows to scan, silently answered {}).
     """
     if type(prefix) is not str or not prefix:
-        raise ValueError(f'invalid census window prefix: {prefix!r}')
+        raise ValueError('invalid census window prefix')
     return prefix
 
 
