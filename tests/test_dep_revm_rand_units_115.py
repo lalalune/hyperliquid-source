@@ -65,6 +65,8 @@ class RevmRandUnitsTests(unittest.TestCase):
             census.check(self.image, self.blob, doc)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11389-revm-rand-units/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'build.sh', 'census.py', 'offline.log', 'records.json'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         listed = dict(reversed(line.split("  ", 1)) for line in lines)
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
