@@ -330,7 +330,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     v = result['field_visitors']['dispatch_sites']
-    print(f"dispatch_sites={len(v)} fields_arrays={len(result['fields_arrays']['six_key_windows'])}")
+    print(f"dispatch_sites={len(v)} fields_arrays={len(result['fields_arrays']['six_key_windows'])}", flush=True)
     return 0
 
 
