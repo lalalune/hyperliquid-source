@@ -162,7 +162,7 @@ def unwind(obj, name, sym, code, start, image, frames, expected):
     target_cfi = image[t+21:t+4+i32(image, t)]
     if start == 0x24444f0:
         assert target_cfi.endswith(b"\x0e\x40") and cfi == target_cfi + b"\0"*4
-        print("0x24444f0 CFI target", target_cfi.hex(), "object adds four DW_CFA_nop")
+        print("0x24444f0 CFI target", target_cfi.hex(), "object adds four DW_CFA_nop", flush=True)
     else:
         assert cfi == target_cfi
     return cfi, table.data()
@@ -176,7 +176,7 @@ def check_trees(first, second, image, elf, frames, relative):
 
     data = object_data(first)
     assert data == object_data(second)
-    print("ThinLTO CGU 0", sha(data))
+    print("ThinLTO CGU 0", sha(data), flush=True)
     obj = ELFFile(io.BytesIO(data))
     syms = obj.get_section_by_name(".symtab")
 
@@ -201,7 +201,7 @@ def check_trees(first, second, image, elf, frames, relative):
         assert len(path) == 95 and path == read(relative[va], length)
         assert path.endswith(b"/library/alloc/src/collections/btree/navigate.rs")
         assert (line, column) == {0x642fba8: (600, 48), 0x642fc20: (198, 39)}[va]
-        print(hex(va), hex(relative[va]), path.decode(), line, column)
+        print(hex(va), hex(relative[va]), path.decode(), line, column, flush=True)
 
     assert relative[0x64df830] == 0x1680c10 in frames
     for start, key, op in [(0x24444f0, "9Validator", "dying_next"),
@@ -233,26 +233,26 @@ def check_trees(first, second, image, elf, frames, relative):
         stats = compare(code.data(), target, rels)
         assert stats["relocation_qualified"]
         cfi, table = unwind(obj, name, sym, code, start, image, frames, 20 if size == 938 else 16)
-        print(hex(start), sym.name, sha(code.data()), sha(target), stats)
-        print("bindings", [(x["offset"], hex(d)) for x, d in zip(rels, dests)])
-        print("source CFI", cfi.hex(), "equal LSDA", table.hex())
+        print(hex(start), sym.name, sha(code.data()), sha(target), stats, flush=True)
+        print("bindings", [(x["offset"], hex(d)) for x, d in zip(rels, dests)], flush=True)
+        print("source CFI", cfi.hex(), "equal LSDA", table.hex(), flush=True)
 
 
 def main():
     assert __debug__ and Path.cwd() == ROOT
     image = Path("artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == SHA
-    print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0])
-    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     first, second = map(Path, sys.argv[1:3])
     assert first.resolve() != second.resolve()
     for p in (PACKET/"pairs.rs", PACKET/"build.sh", Path("src/node115-base/src/l1_map.rs"),
               Path("research/work-items/RE-008-alt-vote-trackers/harness/Cargo.lock")):
-        print(p, sha(p.read_bytes()))
+        print(p, sha(p.read_bytes()), flush=True)
     for filename in ("pairs5.o", "pairs6.o"):
         data = (first/filename).read_bytes()
         assert data == (second/filename).read_bytes()
-        print(filename, sha(data))
+        print(filename, sha(data), flush=True)
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name(".text")
     assert text["sh_addr"] - text["sh_offset"] == 4096
@@ -275,12 +275,12 @@ def main():
         a, b = (extract(d, start, image, frames) for d in (first, second))
         assert a == b
         name, code, fields, cfi, lsda, witnesses = a
-        print(hex(start), frames[start], model_name, "two builds", sha(code), name)
-        print("equal CFI", cfi, "equal LSDA", lsda)
-        print("Threshold 6 extent mismatch", negative, "vs", size)
+        print(hex(start), frames[start], model_name, "two builds", sha(code), name, flush=True)
+        print("equal CFI", cfi, "equal LSDA", lsda, flush=True)
+        print("Threshold 6 extent mismatch", negative, "vs", size, flush=True)
         for w in witnesses:
             print("witness", hex(w["start"]), [hex(x) for x in w.get("calls", [])],
-                  w.get("comparison", {}).get("relocation_qualified", w.get("comparison_mode", "xref only")))
+                  w.get("comparison", {}).get("relocation_qualified", w.get("comparison_mode", "xref only")), flush=True)
         target = image[start-4096:end-4096]
         rels, refs = [], []
         first_tree = 0x2478910 if size == 248 else 0x24444f0
@@ -292,7 +292,7 @@ def main():
             assert bindings.setdefault(symbol, dest) == dest
             resolved = relative[dest] if kind == 9 else dest
             assert resolved in frames or resolved == plt
-            print(f"+{off:#x} kind {kind} {add} {tag} -> {dest:#x} resolves {resolved:#x}")
+            print(f"+{off:#x} kind {kind} {add} {tag} -> {dest:#x} resolves {resolved:#x}", flush=True)
             rels.append(dict(offset=off, width=4, kind=kind, addend=add))
             refs.append(dict(symbol=symbol, destination=dest, resolved=resolved))
 
@@ -319,7 +319,7 @@ def main():
         assert compare(code, wrong, rels)["relocation_qualified"] and not matches(wrong)
         stats = compare(code, target, rels)
         assert stats["relocation_qualified"]
-        print("Rejected length +/-1, shift, alternate cleanup", hex(other), "and", 8*size, "bit flips", stats)
+        print("Rejected length +/-1, shift, alternate cleanup", hex(other), "and", 8*size, "bit flips", stats, flush=True)
         records.append(dict(start=start, end=end, frame=frames[start], witnesses=witnesses,
                             model=model_name, symbol=name, source_offset=len(bodies),
                             source_body_sha256=sha(code), target_body_sha256=sha(target),
@@ -331,7 +331,7 @@ def main():
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == "__main__":
