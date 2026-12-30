@@ -21,6 +21,8 @@ class Packet(unittest.TestCase):
 
     def test_manifest(self):
         here = V.parent
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3924-node-artifact-votes-ctor/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'cases.json', 'control.py', 'harness/artifacts/Cargo.lock', 'harness/artifacts/Cargo.toml', 'harness/artifacts/b/Cargo.toml', 'harness/artifacts/b/src/main.rs', 'harness/artifacts/l/Cargo.toml', 'harness/artifacts/l/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (here / 'MANIFEST.sha256').read_text().splitlines():
             digest, path = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((here / path).read_bytes()).hexdigest(), digest, path)
