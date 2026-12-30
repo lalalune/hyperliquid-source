@@ -164,6 +164,13 @@ def copy_config(opts):
     opts is a dict with the pinned fields; the copy preserves every
     field and replaces only the delimiter string.
     """
+    # dict(opts) accepted a list of pairs, a dict subclass,
+    # or a record with no delimiter at all, and the copy
+    # then certified a ConfigOptions shape the caller
+    # never supplied, delimiter invented from nothing.
+    if type(opts) is not dict or any(type(k) is not str for k in opts) \
+            or "delimiter" not in opts:
+        raise ValueError("opts must be an exact dict carrying a delimiter")
     copied = dict(opts)
     copied["delimiter"] = ";"
     return copied
