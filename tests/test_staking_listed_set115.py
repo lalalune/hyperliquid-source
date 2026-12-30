@@ -355,6 +355,8 @@ class Committed(unittest.TestCase):
                 self.assertEqual((pathlib.Path(temp) / name).read_bytes(), (EVIDENCE / name).read_bytes(), name)
             manifest = (EVIDENCE / "MANIFEST.sha256").read_text().splitlines()
             listed = {line.split("  ")[1]: line.split("  ")[0] for line in manifest}
+            import pathlib
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/staking-listed-set-btree-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'constants.tsv', 'controls.tsv', 'evidence.json', 'function-rows.tsv', 'layouts.tsv', 'lazy-rows.tsv', 'listed-keys.tsv', 'measure.json', 'mutations.tsv', 'path.tsv', 'scenarios.tsv', 'stubs.tsv'])
             for name in names + ["README.md"]:
                 self.assertEqual(listed[name], hashlib.sha256((EVIDENCE / name).read_bytes()).hexdigest(), name)
             measure = json.loads((EVIDENCE / "measure.json").read_text())
