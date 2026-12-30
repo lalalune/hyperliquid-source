@@ -8,6 +8,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -552,7 +572,7 @@ def check_fdes(data, secs, table, fdes):
         raise ValueError('duplicate FDE start')
     rows, selected = [], []
     for name, start, end, wanted in FDE_SPECS:
-        fde, index = by_start.get(start), indexed.get(start)
+        fde, index = _get_strict(by_start, start), _get_strict(indexed, start)
         if fde is None or index is None or fde['end'] != end or fde['fde'] != index['fde'] or end > index['next_index_upper_bound']:
             raise ValueError('FDE extent or index mismatch: ' + name)
         raw = bytes_at(data, secs, start, end - start, True)
@@ -727,7 +747,7 @@ def check_historical(data94, data115, secs115):
     indexed94 = {row['start']: row for row in table94}
     selected94 = {row['start']: row for row in frames94 if row['start'] in (0x32725d0, 0x3273810)}
     for start, sites in ((0x32725d0, (0x3272785, 0x327280f)), (0x3273810, (0x3273856, 0x3273871))):
-        entry, fde = indexed94.get(start), selected94.get(start)
+        entry, fde = _get_strict(indexed94, start), _get_strict(selected94, start)
         if entry is None or fde is None or entry['fde'] != fde['fde'] or any(not start <= site < fde['end'] for site in sites):
             raise ValueError('historical FDE mismatch')
     old_call = bytes_at(data94, secs94, 0x3272785, 6, True)
