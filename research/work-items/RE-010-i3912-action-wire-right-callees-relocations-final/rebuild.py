@@ -16,19 +16,19 @@ spec = importlib.util.spec_from_file_location(
     "named_copies", ROOT / "research/work-items/RE-010-i3912-action-wire-named-copies-relocations-final/rebuild.py")
 copies = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(copies)
-copies.HERE, copies.ROWS = HERE, json.loads((HERE / "rows.json").read_text())
+copies.HERE, copies.ROWS = HERE, json.loads((HERE / "rows.json").read_text(encoding="utf-8"))
 engine = copies.engine
 
 
 def record(start):
     row = copies.ROWS[hex(start)]
-    return json.loads((ROOT / row["evidence"]).read_text())["records"][row["relocations"]["pointer"][1]]
+    return json.loads((ROOT / row["evidence"]).read_text(encoding="utf-8"))["records"][row["relocations"]["pointer"][1]]
 
 
 def proof(show=print, record=record):
     """Fields that the compiled object explains: a callee with its size and hash, or a text."""
     image, count = engine.Image(), 0
-    for r in json.loads((HERE / "comparison.json").read_text())["records"]:
+    for r in json.loads((HERE / "comparison.json").read_text(encoding="utf-8"))["records"]:
         ends, rec = {f[0]: f[3] for f in r["fields"]}, record(r["start"])
         for ref in rec.get("references", []):
             callee, va = ref["direct"], ends[ref["offset"]]
