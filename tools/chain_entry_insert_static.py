@@ -999,6 +999,20 @@ def _refuse_output_alias(binary, output, names):
                 'output would overwrite the pinned binary: %s' % report)
 
 
+def _exact_fde_line_217_2304(readelf, start, end):
+    # frames.txt/records.json pin exactly one FDE line per body: a
+    # duplicated FDE line for the same pc range was silently
+    # first-matched for records.json and appended again to
+    # frames.txt, so duplicate frame evidence passed generation.
+    matches = [l for l in readelf
+               if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
+    if len(matches) != 1:
+        raise ValueError(
+            f'expected one FDE line for {start:#x}..{end:#x}, '
+            f'got {len(matches)}')
+    return matches[0]
+
+
 def generate(binary, output):
     _refuse_output_alias(binary, output, ('frames.txt', 'records.json'))
     data = Path(binary).read_bytes()
@@ -1051,6 +1065,8 @@ def generate(binary, output):
     for line in readelf:
         parts = line.split()
         if len(parts) >= 4 and parts[3] == 'CIE':
+            if parts[0] in cie_lines:
+                raise ValueError('duplicate CIE line: %s' % parts[0])
             cie_lines[parts[0]] = line
 
     def record(line):
@@ -1062,20 +1078,15 @@ def generate(binary, output):
         return {'va': hex(int(parts[0], 16)), 'bytes_hex': parts[1] + parts[2]}
 
     all_records = records['owners'] + records['reference_bodies']
-    for entry in all_records:
-        start = int(entry['start'], 16)
-        end = int(entry['end'], 16)
-        fde_line = next(l for l in readelf
-                        if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l)
-        cie_ref = fde_line.split('cie=')[1].split()[0]
-        entry['frames'] = {'fde': record(fde_line),
-                           'cie': cie_record(cie_lines[cie_ref])}
     frames = []
     for entry in all_records:
         start = int(entry['start'], 16)
         end = int(entry['end'], 16)
-        frames += [l for l in readelf
-                   if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
+        fde_line = _exact_fde_line_217_2304(readelf, start, end)
+        cie_ref = fde_line.split('cie=')[1].split()[0]
+        entry['frames'] = {'fde': record(fde_line),
+                           'cie': cie_record(cie_lines[cie_ref])}
+        frames.append(fde_line)
     (output / 'frames.txt').write_text('\n'.join(frames) + '\n')
     (output / 'records.json').write_text(
         json.dumps(records, indent=1, sort_keys=True) + '\n')
