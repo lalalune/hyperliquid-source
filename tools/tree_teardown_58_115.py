@@ -72,9 +72,17 @@ def _snapshot(node):
             "name", "child", "next", "nested"} or any(
             type(key) is not str for key in slots):
         raise ValueError("node slots are not an exact plain dict")
+    nested = slots["nested"]
+    if type(nested) is int and nested & _MASK64:
+        # A nonzero exact integer is a dangling pointer
+        # spelling, not a nested-tree identity: the child
+        # and next arms refuse it, but the nested arm only
+        # tested nullness, so 0xdead was recorded as a
+        # nested teardown of a tree nobody supplied.
+        raise ValueError("dangling nested pointer")
     try:
         return (slots["name"], slots["child"], slots["next"],
-                slots["nested"])
+                nested)
     except KeyError:
         raise ValueError("node is missing a slot")
 
