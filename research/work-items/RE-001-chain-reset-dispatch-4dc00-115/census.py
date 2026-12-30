@@ -127,9 +127,9 @@ def main():
             elif segment[i] == 0xE9 and mnemonic.startswith("jmp"):
                 jumps.append(site)
     print("routine 0x5d4dc00: direct calls: %s"
-          % [hex(c) for c in calls])
+          % [hex(c) for c in calls], flush=True)
     print("routine 0x5d4dc00: tail jumps: %s"
-          % [hex(j) for j in jumps])
+          % [hex(j) for j in jumps], flush=True)
 
     pattern = TARGET.to_bytes(8, "little")
     qwords = []
@@ -141,19 +141,19 @@ def main():
         qwords.append(found)
         index = found + 1
     print("routine 0x5d4dc00: stored qwords (file offsets): %s"
-          % [hex(q) for q in qwords])
+          % [hex(q) for q in qwords], flush=True)
 
     relative = rela_relative(data)
     slots = sorted(v for v, (add, _e) in relative.items() if add == TARGET)
-    print("routine 0x5d4dc00: RELATIVE slots: %s" % [hex(s) for s in slots])
+    print("routine 0x5d4dc00: RELATIVE slots: %s" % [hex(s) for s in slots], flush=True)
     for slot in slots:
         neighbours = []
         for delta in (-2, -1, 0, 1, 2):
             neighbours.append(hex(relative[slot + delta * 8][0])
                               if slot + delta * 8 in relative else None)
-        print("slot %#x neighbours: %s" % (slot, neighbours))
+        print("slot %#x neighbours: %s" % (slot, neighbours), flush=True)
         print("slot %#x rela entry file offset: %#x"
-              % (slot, relative[slot][1]))
+              % (slot, relative[slot][1]), flush=True)
 
     own = objdump(ROUTINE_START, ROUTINE_STOP)
     internal_calls, internal_indirect, internal_jumps, stubs = [], [], [], []
@@ -176,13 +176,13 @@ def main():
             if mnemonic.startswith("call"):
                 internal_indirect.append(address)
     print("routine 0x5d4dc00: internal direct calls: %s"
-          % [hex(c) for c in internal_calls])
+          % [hex(c) for c in internal_calls], flush=True)
     print("routine 0x5d4dc00: internal indirect calls: %s"
-          % [hex(c) for c in internal_indirect])
+          % [hex(c) for c in internal_indirect], flush=True)
     print("routine 0x5d4dc00: internal direct tail jumps: %s"
-          % [hex(c) for c in internal_jumps])
+          % [hex(c) for c in internal_jumps], flush=True)
     print("routine 0x5d4dc00: landing-pad-stub tail jumps: %s"
-          % [hex(c) for c in stubs])
+          % [hex(c) for c in stubs], flush=True)
 
 
 if __name__ == "__main__":
