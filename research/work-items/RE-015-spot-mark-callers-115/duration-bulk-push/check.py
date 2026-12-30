@@ -112,7 +112,7 @@ def compare(addr, bindings):
         print(hex(p), kind, name, '-4', hex(dest))
     if addr == bulk:
         prior = here.parents[1] / 'RE-002-node115-sysroot-imports-link'
-        r = json.loads((prior / 'linked-comparison.json').read_text())['records'][493]
+        r = json.loads((prior / 'linked-comparison.json').read_text(encoding="utf-8"))['records'][493]
         assert r['id'] == 'node115-rsc-353a200'
         assert sha256(raw).hexdigest() == r['unlinked_sha256']
         off = r['source_offset']
