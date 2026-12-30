@@ -24,7 +24,7 @@ def main():
     from byte_progress import compare, require
     from unwind_compare_115 import Image, trimmed
 
-    bundle = json.loads((HERE / "compiler.json").read_text())
+    bundle = json.loads((HERE / "compiler.json").read_text(encoding="utf-8"))
     for name, h in bundle["sources"].items():
         require(digest((HERE / name).read_bytes()) == h, name)
     for key, item in bundle["bodies"].items():
