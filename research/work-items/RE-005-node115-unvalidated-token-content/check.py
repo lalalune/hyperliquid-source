@@ -111,7 +111,7 @@ def main():
         print("RE-010 window %s (%s): rel32 calls at %s reach %s" % (w and w["id"], w and w["label"][:60], [hex(i) for i in hits], [hex(dst(i)) for i in hits]))
     if "--write" in sys.argv:
         (HERE / "bodies.bin").write_bytes(bodies)
-        (HERE / "records.json").write_text(json.dumps(dict(target_sha256=E.SHA, records=records), indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(dict(target_sha256=E.SHA, records=records), indent=1) + "\n", encoding="utf-8")
     tot = sum(r["bytes"] for r in records)
     print("TOTAL %d functions, %d bytes, all equal outside relocations" % (len(records), tot))
 
