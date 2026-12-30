@@ -443,7 +443,7 @@ def collect(data, output, objdump=None):
         try:
             result = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=60)
         except OSError as exc:
-            (output / 'launch-error.txt').write_text(repr(exc) + '\n')
+            (output / 'launch-error.txt').write_text(repr(exc) + '\n', encoding="utf-8")
             raise
         except subprocess.TimeoutExpired as exc:
             (output / 'timeout.stdout').write_bytes(exc.stdout or b'')
@@ -457,7 +457,7 @@ def collect(data, output, objdump=None):
                          'stdout_file': stdout_name, 'stderr_file': stderr_name,
                          'exit_code': result.returncode, 'stdout_sha256': digest(result.stdout),
                          'stderr_sha256': digest(result.stderr)})
-        (output / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+        (output / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n', encoding="utf-8")
         require(result.returncode == 0 and not result.stderr, 'GNU tool failure/nonempty stderr')
         return result.stdout
 
@@ -500,7 +500,7 @@ def collect(data, output, objdump=None):
                          'Caller and shared formatting context are credited prior evidence.',
                          'Raw CFI bound; unwind not evaluated; caller LSDA address only.',
                          'All source behavior, callback effects and rendering claims are separate.']}
-    (output / 'records.json').write_text(json.dumps(result, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(result, indent=2) + '\n', encoding="utf-8")
     return result
 
 
@@ -532,7 +532,7 @@ def compare_packet(output, expected=None):
                 require(key not in result, 'duplicate JSON key')
                 result[key] = value
             return result
-        return json.loads(path.read_text(), object_pairs_hook=unique)
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
 
     actual_record, expected_record = load(output / 'records.json'), load(expected / 'records.json')
     provenance = {}
