@@ -46,7 +46,7 @@ def fail(msg):
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
     FAILURES.append(msg)
-    print("FAIL:", msg)
+    print("FAIL:", msg, flush=True)
 
 
 def ok(msg):
@@ -54,7 +54,7 @@ def ok(msg):
     # check unchecked, so the pass record itself was malformed.
     if type(msg) is not str:
         raise ValueError('ok requires exact str message')
-    print("PASS:", msg)
+    print("PASS:", msg, flush=True)
 
 
 def va_to_off(va):
@@ -316,9 +316,9 @@ def main():
         ok("leaf arithmetic 28 + 5 + 171 = 204")
 
     if FAILURES:
-        print("RESULT: FAIL (%d failures)" % len(FAILURES))
+        print("RESULT: FAIL (%d failures)" % len(FAILURES), flush=True)
         return 1
-    print("RESULT: PASS")
+    print("RESULT: PASS", flush=True)
     return 0
 
 
