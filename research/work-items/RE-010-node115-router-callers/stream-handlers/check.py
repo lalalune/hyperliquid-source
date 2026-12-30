@@ -67,7 +67,7 @@ for year in (1, 4, 100, 400, 1600, 1900, 1969, 1970, 2000, 2024, 2100, 2400, 999
         day = first + datetime.timedelta(days=ordinal-1)
         packed = (year << 13) | (ordinal << 4) | flags
         rows.append(f'{packed} {day.toordinal()}\n')
-Path(__file__).with_name('calendar.txt').write_text(''.join(rows))
+Path(__file__).with_name('calendar.txt').write_text(''.join(rows), encoding="utf-8")
 print(len(rows), 'calendar cases')
 
 for start in (0x2704bfb, 0x2704c43):
