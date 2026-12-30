@@ -23,18 +23,18 @@ def replace(text, source, target, n):
 
 
 def model():
-    source = (BASE / "gossip.rs").read_text()
+    source = (BASE / "gossip.rs").read_text(encoding="utf-8")
     source = replace(source, "NodeIp, bool", "NodeIp, Flag", 6)
-    return source + "\n" + (HERE / "flag.rs").read_text()
+    return source + "\n" + (HERE / "flag.rs").read_text(encoding="utf-8")
 
 
 def suite():
-    tests = (BASE / "check.rs").read_text()
+    tests = (BASE / "check.rs").read_text(encoding="utf-8")
     tests = replace(tests, "NodeIp, bool", "NodeIp, Flag", 3)
     for prefix, value, n in (("NodeIp(ip)", "flag", 3), ("ip()", "flag", 3),
                              ("NodeIp(ip)", "true", 2), ("NodeIp(ip)", "false", 1)):
         tests = replace(tests, f"{prefix}, {value}", f"{prefix}, Flag::from({value})", n)
-    return tests + "\n" + (HERE / "check.rs").read_text()
+    return tests + "\n" + (HERE / "check.rs").read_text(encoding="utf-8")
 
 
 def compile_node(p, args, dest, *, tests, ordinary=False, direct=False):
@@ -42,14 +42,14 @@ def compile_node(p, args, dest, *, tests, ordinary=False, direct=False):
     src = dest / "src"
     shutil.copytree(p / "node/src", src)
     lib = src / "lib.rs"
-    lib.write_text(lib.read_text() + "\npub mod diag;\n")
-    (src / "diag.rs").write_text(model())
+    lib.write_text(lib.read_text(encoding="utf-8") + "\npub mod diag;\n", encoding="utf-8")
+    (src / "diag.rs").write_text(model(), encoding="utf-8")
     if tests:
-        (dest / "main.rs").write_text(suite())
+        (dest / "main.rs").write_text(suite(), encoding="utf-8")
     else:
-        text = (p / "hl/src/main.rs").read_text()
+        text = (p / "hl/src/main.rs").read_text(encoding="utf-8")
         text = tools.replace_once(text, "fn main() {", "fn main() {\n    node::diag::retain();")
-        (dest / "main.rs").write_text(text)
+        (dest / "main.rs").write_text(text, encoding="utf-8")
     options = [*args, "-Cdebuginfo=line-tables-only", "-Cllvm-args=-threads=1"]
     extra = ["--cfg", "ordinary"] if ordinary else []
     if direct:
