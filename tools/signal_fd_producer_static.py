@@ -163,6 +163,15 @@ INSTRUCTION_PINS = (
 
 # ---------- ELF plumbing ----------
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def _segments(data):
     e_phoff = struct.unpack_from('<Q', data, 0x20)[0]
     e_phentsize = struct.unpack_from('<H', data, 0x36)[0]
@@ -506,7 +515,7 @@ def main():
         return
     data = TARGET.read_bytes()
     records = analyze(data)
-    on_disk = json.loads((OUT / 'records.json').read_text())
+    on_disk = json.loads((OUT / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     print(json.dumps({'matches': records == on_disk},
                      indent=2))
 
