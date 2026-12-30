@@ -110,6 +110,13 @@ EXTENTS = {0x4524ae0: 0x20, 0x421db60: 0x20, 0x3d4f3c0: 0x20, 0x451c540: 0xf0,
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read va requires exact bytes data and int va/size')
+    # A negative size still satisfied va + size <= section end,
+    # and data[off:off + size] is empty, so the read silently
+    # returned b'' -- and a census over a negative size
+    # (slot_calls_in / lea_names) reported no sites at all
+    # instead of refusing a range that cannot exist.
+    if va < 0 or size < 0:
+        raise ValueError('read va requires a non-negative va and size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
