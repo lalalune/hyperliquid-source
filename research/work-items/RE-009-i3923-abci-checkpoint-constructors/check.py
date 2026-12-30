@@ -204,8 +204,8 @@ def main():
     data = json.dumps(record, indent=2) + "\n"
     path = HERE/"records.json"
     if sys.argv[1:] == ["--record"]:
-        path.write_text(data)
-    require(data == path.read_text(), "record drift")
+        path.write_text(data, encoding="utf-8")
+    require(data == path.read_text(encoding="utf-8"), "record drift")
     print("3 extent mismatches, no registration", sha(data.encode()))
 
 
