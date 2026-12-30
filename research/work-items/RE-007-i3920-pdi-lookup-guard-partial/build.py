@@ -71,7 +71,7 @@ def write(objdir):
     doc = {"target_sha256": census.SHA, "windows_total": 1, "bytes_total": END - START,
            "raw_equal_bytes": r["raw_equal_bytes"], "windows": [w]}
     (HERE / "bodies.bin").write_bytes(body)
-    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
     show(doc)
 
 
@@ -112,9 +112,9 @@ def idiff():
 
 
 def register():
-    plan, d = json.loads((HERE / "plan.json").read_text()), json.loads((HERE / "census.json").read_text())
+    plan, d = json.loads((HERE / "plan.json").read_text(encoding="utf-8")), json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     rel, index_path = HERE.relative_to(ROOT).as_posix(), ROOT / "research/byte-windows.json"
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     shard = "research/byte-windows/" + plan["shard"]
     rows = []
     for i, w in enumerate(d["windows"]):
@@ -126,17 +126,17 @@ def register():
                      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length (same extent, not byte-identical)",
                      "evidence": rel + "/census.json",
                      "relocations": {"path": rel + "/census.json", "pointer": ["windows", i, "relocations"]}})
-    (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n")
+    (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n", encoding="utf-8")
     if shard not in index["shards"]:
         index["shards"] = sorted(index["shards"] + [shard])
     for name in ("bodies.bin", "census.json"):
         index["evidence_sha256"][rel + "/" + name] = sha((HERE / name).read_bytes())
-    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     print("registered", len(rows), "in", shard)
 
 
 def verify(objdir=None):
-    d = json.loads((HERE / "census.json").read_text())
+    d = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     t = census.Target()
     assert t.fde.get(START) == END
     body = (HERE / "bodies.bin").read_bytes()
