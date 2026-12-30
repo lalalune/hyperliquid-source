@@ -43,6 +43,8 @@ class TestBridgeCrate115(unittest.TestCase):
         cls.evidence = json.loads((PACKET_DIR / "evidence.json").read_text(encoding="utf-8"))
 
     def test_target_digest_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/bridge-request-abi-all-tags-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'evidence.json'])
         self.assertEqual(self.digest, TARGET_SHA256)
         self.assertEqual(self.evidence["target_sha256"], TARGET_SHA256)
         self.assertFalse(self.evidence["captured_code_executed"])
