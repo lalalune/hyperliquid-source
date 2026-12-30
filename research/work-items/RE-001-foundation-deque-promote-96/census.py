@@ -340,20 +340,20 @@ def main():
     check(blob.read_bytes() == body and report.read_bytes() == data, 'archive')
     if args.delta:
         args.delta.write_text(json.dumps(build_delta([root], sha(body), sha(data)), indent=2)+'\n')
-    print('RE-001 #3906 node #115', SHA)
-    print('collector objects', compiler['objects']['collect'])
-    print('caller', root['callers'])
+    print('RE-001 #3906 node #115', SHA, flush=True)
+    print('collector objects', compiler['objects']['collect'], flush=True)
+    print('caller', root['callers'], flush=True)
     for r in records:
         m = r['comparison']
         print(hex(r['start']), m['bytes'], 'raw', m['raw_equal_bytes'], 'outside fields',
               m['equal_non_relocation_bytes'], 'rejected', m['bytes']*8, 'flips, 4 bounds and',
-              len(r['relocations']), 'redirects')
-    print('collector CIE, FDE and LSDA', root['target_unwind'])
-    print('no as_slices consumer', len(bytes.fromhex(compiler['no_slices']['code'])))
+              len(r['relocations']), 'redirects', flush=True)
+    print('collector CIE, FDE and LSDA', root['target_unwind'], flush=True)
+    print('no as_slices consumer', len(bytes.fromhex(compiler['no_slices']['code'])), flush=True)
     for dest, control in changes.items():
-        print('row offset 56', dest, control['non_relocation_difference_offsets'])
-    print('bodies.bin', sha(body))
-    print('census.json', sha(data))
+        print('row offset 56', dest, control['non_relocation_difference_offsets'], flush=True)
+    print('bodies.bin', sha(body), flush=True)
+    print('census.json', sha(data), flush=True)
 
 
 if __name__ == '__main__':
