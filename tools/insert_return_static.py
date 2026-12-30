@@ -170,14 +170,21 @@ _SETCC = {'set' + cc for cc in (
 # census: plain/SSE/non-temporal mov stores, setcc byte stores, ALU and
 # shift read-modify-write forms (bare and all operand widths, so the
 # byte census's width-stripped base mnemonic also matches), inc/dec/
-# neg/not, bit-test-and-modify, and the atomic exchange forms.
+# neg/not, bit-test-and-modify, the atomic exchange forms,
+# pop-to-memory, extractps/pextr, and the AVX vmov stores.
 # Read-only forms (cmp/test/bt, mov loads) stay out.
 STORE_MNEMS = _SETCC | {
     'mov', 'movq', 'movl', 'movw', 'movb', 'movbe',
     'movups', 'movaps', 'movupd', 'movapd', 'movdqa', 'movdqu',
     'movsd', 'movss', 'movnti', 'movntps', 'movntpd', 'movntdq',
     'movntq', 'movlps', 'movhps', 'movlpd', 'movhpd',
-    'cmpxchg', 'xchg', 'xadd',
+    'cmpxchg', 'xchg', 'xadd', 'cmpxchg8b', 'cmpxchg16b',
+    'pop', 'popq', 'popw', 'extractps',
+    'pextrb', 'pextrw', 'pextrd', 'pextrq',
+    'vmovups', 'vmovaps', 'vmovupd', 'vmovapd', 'vmovdqa',
+    'vmovdqu', 'vmovsd', 'vmovss', 'vmovd', 'vmovq',
+    'vmovntps', 'vmovntpd', 'vmovntdq', 'vmovlps', 'vmovhps',
+    'vmovlpd', 'vmovhpd',
 } | {base + suffix
      for base in ('add', 'adc', 'sub', 'sbb', 'and', 'or', 'xor',
                   'inc', 'dec', 'neg', 'not', 'shl', 'shr', 'sar',
@@ -360,7 +367,14 @@ def store_census(data, start, end, bases=None):
             operands.append(cur.strip())
         dst = operands[-1]
         if '(' not in dst and not dst.startswith('%fs:'):
-            continue
+            # xchg writes memory in either operand position:
+            # xchg 0x10(%rbx),%rax is the same store spelled
+            # memory-first.
+            if mnem.rstrip('bwlq') == 'xchg' and len(operands) == 2 \
+                    and '(' in operands[0]:
+                dst = operands[0]
+            else:
+                continue
         if dst.startswith('%fs:'):
             base, disp = 'fs', None
         else:
