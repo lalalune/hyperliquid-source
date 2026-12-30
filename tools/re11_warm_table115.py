@@ -22,6 +22,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1657,7 +1679,7 @@ def generate(out):
             f"{c.get('additional', 0):#x}", str(c.get("infallible", 0)), oc,
             f"{got['rax']:#x}" if "rax" in got else "-", str(tb[1] + 1 if tb and tb[1] else 0) if tb else "-",
             str(tb[2]) if tb else "-", ev_text(got.get("events", [])), digest(got), "yes" if ok else "NO"]))
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases.tsv").write_text(_join_lines_strict(lines) + "\n")
     (out / "outcome-classes.tsv").write_text("kind\toutcome\tcases\n" + "".join(
         f"{k}\t{o}\t{v}\n" for (k, o), v in sorted(classes.items())))
     insn_rows = ["function\taddress\tlength\tbytes\texecuted"]
@@ -1673,7 +1695,7 @@ def generate(out):
             hit += ex
             insn_rows.append(f"{start:#x}\t{va:#x}\t{form['len']}\t{form['bytes'].hex()}\t{'yes' if ex else 'no'}")
         covered[f"{start:#x}"] = {"instructions": len(rows), "executed": hit}
-    (out / "decoded-instructions.tsv").write_text("\n".join(insn_rows) + "\n")
+    (out / "decoded-instructions.tsv").write_text(_join_lines_strict(insn_rows) + "\n")
     ctl = controls(image, cases, results)
     (out / "negative-controls.tsv").write_text("class\tmutation\twhat\tresult\n" + "".join("\t".join(r) + "\n" for r in ctl))
     summary = {"binary_sha256": SHA256, "cases": len(results), "mismatches": len(mism),
