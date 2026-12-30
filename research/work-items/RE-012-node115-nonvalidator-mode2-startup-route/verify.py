@@ -684,9 +684,9 @@ def main():
     rec['corruption_controls'] = controls
     text = json.dumps(rec, indent=1, sort_keys=True) + '\n'
     if '--write' in sys.argv:
-        RECORDS.write_text(text)
+        RECORDS.write_text(text, encoding="utf-8")
     else:
-        need(RECORDS.read_text() == text, 'records.json differs from the re-derived records')
+        need(RECORDS.read_text(encoding="utf-8") == text, 'records.json differs from the re-derived records')
     print(f"OK: authenticated {DIGEST[:16]}...; tag 2 sets mode 2; carry reaches 0x2af0660 input +0; "
           f"mode-2 arm {rec['startup_future']['mode2_arm_instructions']} instructions never reach 0x2af0a5f; "
           f"result +0x380 reaches 0x5a6bfb0 rdi over {rec['poller_handoff']['path_instructions_0x2aec18c_to_0x2aec3e9']} "
