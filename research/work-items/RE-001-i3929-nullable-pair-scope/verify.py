@@ -146,11 +146,11 @@ for s,expected,callers in rows:
     rel=sec[".rela.dyn"]
     targets={a:v for a,k,v in struct.iter_unpack("<QQq",elf[rel["offset"]:rel["offset"]+rel["size"]]) if k==8}
     check([targets[k] for k in expected[:2]]==[0x5a8d7c0,0x5a8b3e0],"distinct destructors")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
