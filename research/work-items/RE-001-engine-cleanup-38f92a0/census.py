@@ -160,9 +160,9 @@ def check_control(directory, image, row):
     diffs = [i for i in range(len(body)) if i not in skip and body[i] != code[i]]
     require(diffs == [p+i for p in (0x83, 0x233) for i in (0, 1, 2, 3, 5, 6, 7)], "negative drift")
     require(not model.same(dict(body=body.hex(), fields=row["relocations"]), code), "control")
-    print("No standalone map contexts", digest(body), len(diffs), "unmasked differences")
+    print("No standalone map contexts", digest(body), len(diffs), "unmasked differences", flush=True)
     for pos in (0x83, 0x233):
-        print(hex(pos), "source", body[pos:pos+8].hex(), "target", code[pos:pos+8].hex())
+        print(hex(pos), "source", body[pos:pos+8].hex(), "target", code[pos:pos+8].hex(), flush=True)
 
 
 def inspect(directory, image, frames):
@@ -193,13 +193,13 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(body))
+    print(model.SHA, "two builds", digest(body), flush=True)
     for r in rows:
         print(hex(r["start"]), hex(r["end"]), "raw", r["raw_equal"], "/", r["end"]-r["start"],
-              "outside fields equal", r["outside"], "LSDA", r["unwind"].get("lsda_bytes"))
+              "outside fields equal", r["outside"], "LSDA", r["unwind"].get("lsda_bytes"), flush=True)
         for address, h in r["helpers"].items():
-            print(address, "helper extent", h["source_length"], "/", h["target_length"])
-    print("PASS contexts, operands, CFI, LSDA, every byte flipped, shift and both length controls")
+            print(address, "helper extent", h["source_length"], "/", h["target_length"], flush=True)
+    print("PASS contexts, operands, CFI, LSDA, every byte flipped, shift and both length controls", flush=True)
 
 
 if __name__ == "__main__":
