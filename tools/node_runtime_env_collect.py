@@ -232,15 +232,18 @@ def flags_arith(cpu, kind, a, b, bits):
     top = bits - 1
     if kind == 'add':
         r = (a + b) & mask
+        cpu.af = (a & 0xF) + (b & 0xF) > 0xF  # carry out of bit 3
         cpu.cf = (a + b) > mask
         cpu.of = bool(((a ^ r) & (b ^ r)) >> top & 1)
     elif kind in ('sub', 'cmp'):
         r = (a - b) & mask
+        cpu.af = (a & 0xF) < (b & 0xF)  # borrow into bit 4
         cpu.cf = a < b
         cpu.of = bool(((a ^ b) & (a ^ r)) >> top & 1)
     else:
         r = {'and': a & b, 'or': a | b, 'xor': a ^ b}[kind] & mask
         cpu.cf = cpu.of = False
+        cpu.af = None  # AF is undefined after and/or/xor/test (Intel SDM)
     cpu.zf, cpu.sf = r == 0, bool(r >> top & 1)
     cpu.pf = bin(r & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
     return r
@@ -504,6 +507,8 @@ def shift_fn(sub, opnd, imm, bits):
 
     def f(cpu):
         v = get(cpu, bits)
+        if imm:
+            cpu.af = None  # AF is undefined after shl/shr/sar; count 0 keeps it (Intel SDM)
         r = (v << imm) & ((1 << bits) - 1) if sub == 4 else v >> imm
         cpu.zf, cpu.sf = r == 0, bool(r >> (bits - 1) & 1)
         cpu.pf = bin(r & 0xFF).count("1") % 2 == 0
@@ -597,6 +602,7 @@ class Cpu:
         self.image, self.mem = image, Memory(image)
         self.r, self.x = [0] * 16, [0] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = None  # tri-state: AF starts undefined; only add/sub-family defines it
         self.pc = 0
         self.heap = HEAP_BASE
         self.alloc_count, self.alloc_fail = 0, set(alloc_fail)
