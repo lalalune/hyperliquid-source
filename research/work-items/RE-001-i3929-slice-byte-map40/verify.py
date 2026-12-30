@@ -139,11 +139,11 @@ check(dec[38].disp==72 and dec[98].disp==8 and dec[120].disp==32,"layout")
 check(dec[278].op_str==nested[182].op_str==hex(step) and dec[332].op_str==hex(item),"tree")
 for ops,off in ((dec,218),(nested,111)):
     check(ops[off].op_str=="rax, 3" and ops[off+4].op_str=="rsi, [rax + rax*4]","stride")
-print(hex(s),hex(parent),hex(step),hex(item))
+print(hex(s),hex(parent),hex(step),hex(item), flush=True)
 register(s,name,"72-byte row",[free,free,step,item,0x63f0a50,0x64df4c0],dict(caller=parent,offset=816))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
