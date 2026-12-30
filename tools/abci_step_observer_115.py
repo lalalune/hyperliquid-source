@@ -435,10 +435,11 @@ def render(result):
         if type(value) in (str, int, bool, type(None)):
             return
         # bind() records the saturation constant as the exact f64
-        # 2.0 ** 64 read at TWO_POW_64; that one float is part of
-        # the committed evidence, every other float is fabricated.
-        if type(value) is float and value == 2.0 ** 64:
-            return
+        # 2.0 ** 64 read at TWO_POW_64; that one float, at the
+        # measured path checked above, is part of the committed
+        # evidence. A second arm here accepted the same float at
+        # every other path too, so a fabricated record could
+        # carry it anywhere and still render as evidence.
         if type(value) is list:
             if id(value) in active:
                 raise ValueError('render requires exact evidence values')
