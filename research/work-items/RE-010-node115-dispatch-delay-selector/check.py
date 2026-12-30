@@ -131,7 +131,7 @@ def run():
     first = compile_once(image)
     require(first == compile_once(image), "independent object builds")
     sha, body, frame = first
-    require(bytes.fromhex((SOURCE/'rebuilt.hex').read_text())[80:] == body, "source capture")
+    require(bytes.fromhex((SOURCE/'rebuilt.hex').read_text(encoding="utf-8"))[80:] == body, "source capture")
     require((RECORD['start'], RECORD['end'], RECORD['source_offset']) == (START, END, 80), "source range")
     original = unwind.load_target().frame(START)
     require(unwind.cause(frame, original) == "equal", "unwind")
@@ -157,8 +157,8 @@ def run():
     path = HERE/'evidence.json'
     rendered = json.dumps(record, indent=2)+'\n'
     if sys.argv[1:] == ['--write']:
-        path.write_text(rendered)
-    require(path.read_text() == rendered, "evidence drift")
+        path.write_text(rendered, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == rendered, "evidence drift")
 
 
 RECORD = json.loads((SOURCE/'records.json').read_bytes())['records'][1]
