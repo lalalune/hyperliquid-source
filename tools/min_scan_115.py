@@ -129,6 +129,11 @@ def value_of(key_record):
 def match_linear(node, query):
     """Linear mode (query + 0x18 == 0): True iff some chain entry's
     + 0x08 field equals the node's key record."""
+    # The node is the key record scan/value_of already require
+    # exactly: identity alone let a foreign object filed in a
+    # chain entry match itself and report a hit for a record
+    # the model was never handed.
+    _need(node, KeyRecord, "node")
     _need(query, LinearQuery, "linear query")
     entry = _attr(query, "head", "linear query")
     while not _is_null_qword(entry):
@@ -153,6 +158,7 @@ def match_hash(node, query):
     """
     # Re-read the divisor, key, and bucket array at their native
     # shapes so post-construction mutation cannot alias them.
+    _need(node, KeyRecord, "node")
     _need(query, HashQuery, "hash query")
     divisor = _qword(_attr(query, "divisor", "hash query"), "divisor")
     if divisor == 0:
