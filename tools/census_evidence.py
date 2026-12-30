@@ -52,6 +52,15 @@ def _canonical_path(relative, what):
     if any(part in ('', '.', '..') or part != part.strip()
            or part != part.rstrip('.') for part in parts):
         raise ValueError(f'invalid census {what} path: {relative!r}')
+    # An NFD spelling is the same file as its NFC spelling on a
+    # normalization-insensitive host and a different string for
+    # the exact evidence_sha256 lookup everywhere: it passed
+    # containment, found the file, then missed the lookup, so
+    # an authenticated placement silently dropped out -- the
+    # exact respelling failure this reader exists to refuse.
+    from unicodedata import normalize
+    if normalize('NFC', relative) != relative:
+        raise ValueError(f'invalid census {what} path: {relative!r}')
     return relative
 
 
