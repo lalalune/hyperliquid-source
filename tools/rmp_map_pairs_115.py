@@ -942,6 +942,12 @@ class Machine:
             self.put(f["rm"], 8, self.flags_sub(a, b, 8), f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)
+        elif op == 0x0fbc and f["rep"]:  # tzcnt: count trailing zeros
+            src = self.get(f["rm"], size, f, va)
+            count = size if src == 0 else (src & -src).bit_length() - 1
+            self.set_reg(f["reg"], size, count, f)
+            self.cf = src == 0
+            self.zf = count == 0
         elif op == 0x0fbc:
             if not f["rep"]:
                 fail("bsf is outside the supported subset")
