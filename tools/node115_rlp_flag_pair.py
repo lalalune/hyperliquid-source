@@ -135,7 +135,7 @@ def collect(artifact, packet, objdump):
     secs,slots=facts(data)
     if not objdump.is_absolute() or not objdump.is_file():
         raise ValueError("Use an explicit installed GNU objdump executable")
-    version=subprocess.check_output([str(objdump),"--version"],timeout=10).decode()
+    version=subprocess.check_output([str(objdump),"--version"],timeout=10, stdin=subprocess.DEVNULL).decode()
     if "GNU objdump" not in version: raise ValueError("GNU objdump required")
     packet.mkdir(parents=True,exist_ok=False)
     # A relative artifact argument preserves unredacted original stdout
@@ -149,7 +149,7 @@ def collect(artifact, packet, objdump):
         command=[str(objdump),"-d","-Mintel","--insn-width=16",
                  "--start-address="+hex(start),"--stop-address="+hex(end),str(relative)]
         p=subprocess.run(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
-                         check=True,timeout=30)
+                         check=True,timeout=30, stdin=subprocess.DEVNULL)
         (packet/(label+".objdump")).write_bytes(p.stdout)
         if p.stderr: raise ValueError("Unexpected GNU stderr")
     records={"targetSha256":TARGET,"coordinates":"linked ELF VA before load bias",
