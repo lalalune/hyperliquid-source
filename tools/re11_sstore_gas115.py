@@ -1341,7 +1341,7 @@ def static_evidence(image):
     if rows[TWIN][1] - TWIN != rows[HANDLER][1] - HANDLER:
         fail("twin FDE lengths differ")
     twin = []
-    for (va, fa), (vb, fb) in zip(decoded[HANDLER], decoded[TWIN]):
+    for (va, fa), (vb, fb) in zip(decoded[HANDLER], decoded[TWIN], strict=True):
         if vb - TWIN != va - HANDLER or (fa is None) != (fb is None):
             fail(f"twin instruction boundaries differ at {vb:#x}")
         if fa is None or fa["bytes"] == fb["bytes"]:
