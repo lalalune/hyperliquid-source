@@ -32,7 +32,7 @@ GATE = {
 
 
 def check(name, cond):
-    print(("PASS " if cond else "FAIL ") + name)
+    print(("PASS " if cond else "FAIL ") + name, flush=True)
     if not cond:
         raise SystemExit(1)
 
@@ -80,7 +80,7 @@ def main():
     out = subprocess.run([sys.executable, str(ROOT / "tests" / "test_blob_file_report_115.py")],
                          capture_output=True, text=True)
     check("model tests", out.returncode == 0 and "tests passed" in out.stdout)
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
