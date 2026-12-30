@@ -103,7 +103,7 @@ def build():
     rustc = subprocess.run(['rustc', '-V'], capture_output=True, text=True).stdout.strip()
     meta = {'rustc': rustc, 'profile': 'release, opt-level 3, overflow-checks, ThinLTO, codegen-units 4, -C save-temps',
             'objects': len(objs), 'bodies': recs}
-    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + '\n')
+    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + '\n', encoding="utf-8")
     print('objects', len(objs), 'bodies', len(recs), 'bytes', len(blob),
           'lengths', dict(Counter((r['kind'], r['length']) for r in recs)))
 
@@ -130,7 +130,7 @@ def match(register):
     B = Path(ELF).read_bytes(); assert hashlib.sha256(B).hexdigest() == SHA
     def rd(va, n): return B[TEXT_OFF + va - TEXT_VA:TEXT_OFF + va - TEXT_VA + n]
     allowed = {}
-    for r in json.loads(CELL_VARIANTS.read_text())['records']:
+    for r in json.loads(CELL_VARIANTS.read_text(encoding="utf-8"))['records']:
         for x in r['relocation_destinations']:
             if x['bound_to_registered'] and role(x['symbol']):
                 allowed.setdefault(role(x['symbol']), set()).add(int(x['va'], 16))
@@ -138,7 +138,7 @@ def match(register):
     fdes = [(int(r['start_va'], 16), int(r['end_va'], 16)) for r in rows if r['section'] == '.text']
     fde_starts = {s for s, e in fdes}; fde_set = set(fdes)
     blob = (HERE / 'bodies.bin').read_bytes()
-    bodies = json.loads((HERE / 'bodies.json').read_text())['bodies']
+    bodies = json.loads((HERE / 'bodies.json').read_text(encoding="utf-8"))['bodies']
     lengths = {b['length'] for b in bodies}
     def src(b): return blob[b['offset']:b['offset'] + b['length']]
     def dest(va, r):
@@ -223,7 +223,7 @@ def match(register):
     out = {'schema_version': 1, 'work_item': 'RE-002', 'issue': 11389, 'target': ELF, 'target_sha256': SHA,
            'summary': summary, 'allowed_got_slots': {k: sorted(hex(x) for x in v) for k, v in sorted(allowed.items())},
            'records': records, 'rejected': rejected, 'captured_binary_executed': False}
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     if register: write_registry(records, blob)
     print(json.dumps(summary, indent=1))
 
@@ -248,7 +248,7 @@ def row_for(i, r, blob):
 def write_registry(records, blob):
     ev = str(HERE / 'census.json')
     live = {w['id']: w for w in load_registry('.')['windows']}
-    index = json.loads(Path('research/byte-windows.json').read_text())
+    index = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
     pins = index['evidence_sha256']
     pins[ev] = hashlib.sha256((HERE / 'census.json').read_bytes()).hexdigest()
     pins[str(HERE / 'bodies.bin')] = hashlib.sha256(blob).hexdigest()
@@ -265,14 +265,14 @@ def write_registry(records, blob):
             new.append(row)
     if repl: replace_windows('.', repl, pins)
     if new:
-        Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': new}, separators=(',', ':'), ensure_ascii=False) + '\n')
-        index = json.loads(Path('research/byte-windows.json').read_text())
+        Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': new}, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
+        index = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
         if SHARD not in index['shards']: index['shards'].append(SHARD)
         index['evidence_sha256'] = pins
-        Path('research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
+        Path('research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     elif not repl:
         index['evidence_sha256'] = pins
-        Path('research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
+        Path('research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     print('replaced', len(repl), 'new', len(new))
 
 
