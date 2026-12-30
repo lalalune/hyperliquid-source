@@ -274,6 +274,38 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5):
+        # VEX prefix: only valid at the very start of the instruction
+        # (a legacy prefix or REX before it makes C4/C5 LES/LDS, which
+        # are invalid in 64-bit mode). The inverted R/X/B bits and W
+        # are folded into the rex cell modrm() already reads. A
+        # two-operand form encodes VEX.vvvv as 1111b, which the
+        # inversion below surfaces as vex_v == 0.
+        if pos != 1:
+            raise EvidenceError("VEX prefix not at start at %#x" % va)
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_map, vex_w = 1, 0
+            vex_r, vex_x, vex_b = vex >> 7, 1, 1
+            vex_l, vex_pp = vex >> 2 & 1, vex & 3
+            vex_v = ~vex >> 3 & 15
+        else:
+            first, second = window[pos], window[pos + 1]
+            pos += 2
+            vex_map = first & 31
+            vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+            vex_w = second >> 7
+            vex_v = ~second >> 3 & 15
+            vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 2 and not vex_l and not vex_w and opcode in (0x50, 0x51) and vex_pp in (0, 2, 3):
+            reg, rm = modrm(True)
+            return finish("vpdpint8", ("x", reg), rm, 16, cc=vex_v,
+                          target=opcode | vex_pp << 8)
+        raise EvidenceError("undecodable VEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1823,30 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vpdpint8":
+            opcode, pp = row.target & 0xFF, row.target >> 8
+            # pp=3: signed x signed, pp=2: signed x unsigned,
+            # pp=0: unsigned x unsigned (AVX-VNNI-INT8). The plain
+            # AVX-VNNI unsigned x signed form is pp=1, a different
+            # candidate; opcode 51 saturates.
+            first, second = self.xmm[row.cc], self.vector(row.b)
+            result = 0
+            for lane in range(4):
+                total = (self.xmm[row.a[1]] >> (32 * lane)) & MASK[4]
+                total -= 1 << 32 if total & SIGN[4] else 0
+                for sub in range(4):
+                    at = 32 * lane + 8 * sub
+                    a = (first >> at) & 0xFF
+                    b = (second >> at) & 0xFF
+                    if pp in (2, 3) and a & 0x80:
+                        a -= 256
+                    if pp == 3 and b & 0x80:
+                        b -= 256
+                    total += a * b
+                if opcode == 0x51:
+                    total = max(-(1 << 31), min((1 << 31) - 1, total))
+                result |= (total & MASK[4]) << (32 * lane)
+            self.xmm[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
