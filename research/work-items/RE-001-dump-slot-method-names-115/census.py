@@ -242,7 +242,7 @@ def main():
             val = slot_value(rela, vt + i * 8)
             assert val is not None, f"no reloc at {cls} slot {i}"
             rows.append(f"{cls}\t{vt:#x}\t{i}\t{i * 8:#x}\t{val}")
-    (HERE / "vtables.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "vtables.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print(f"wrote vtables.tsv ({len(rows) - 1} rows)")
 
     # Logger tail qwords (slots 11-16): recorded raw, no identity
@@ -259,7 +259,7 @@ def main():
     for target, note in CALLER_TARGETS:
         for site in direct_callers(data, target):
             rows.append(f"{target:#x}\t{site:#x}\t{note}")
-    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print(f"wrote callers.tsv ({len(rows) - 1} rows)")
 
     # guards.tsv
@@ -270,7 +270,7 @@ def main():
         r_type, sym, addend = entry
         assert r_type == 8, f"GOT {got:#x} is not RELATIVE"
         rows.append(f"{name}\t{cmp_addr:#x}\t{got:#x}\t{addend:#x}\t{expected:#x}")
-    (HERE / "guards.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "guards.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print(f"wrote guards.tsv ({len(rows) - 1} rows)")
 
     # literals (printed; records.json pins them via gen_records.py)
@@ -285,7 +285,7 @@ def main():
         hit = [r for r in ranges if r[0] == start and r[1] == stop]
         assert hit, f"no FDE {start:#x}..{stop:#x} for {name}"
         lines.append(f"FDE pc={start:#x}..{stop:#x}")
-    (HERE / "frames.txt").write_text("\n".join(lines) + "\n")
+    (HERE / "frames.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote frames.txt ({len(EXCERPTS)} FDEs)")
     return 0
 
