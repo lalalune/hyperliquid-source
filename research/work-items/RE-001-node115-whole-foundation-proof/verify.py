@@ -23,7 +23,7 @@ packet = Path(__file__).resolve().parent
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 node = Path("artifacts/node/115/hl-node").read_bytes()
 assert hashlib.sha256(node).hexdigest() == digest
-print(digest, "capstone", capstone.__version__, "pyelftools", elftools.__version__)
+print(digest, "capstone", capstone.__version__, "pyelftools", elftools.__version__, flush=True)
 elf = ELFFile(io.BytesIO(node))
 text = elf.get_section_by_name(".text")
 bias = text["sh_addr"] - text["sh_offset"]
@@ -60,7 +60,7 @@ def ref(a, data, off):
 
 def build():
     rust = ["rustc", "+1.95.0"]
-    print(subprocess.check_output(rust + ["-V"], text=True).strip())
+    print(subprocess.check_output(rust + ["-V"], text=True).strip(), flush=True)
     with tempfile.TemporaryDirectory(dir="work") as out:
         subprocess.run(rust + ["--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes",
                        "-Clto=thin", "-Ccodegen-units=1", "-Csave-temps",
@@ -122,7 +122,7 @@ for off, name, va in zip(slots, ["write_str", "write_char", "write_fmt"], [0x14c
     method = section(sym)
     assert kind == 1 and name in method.name and rela[vtable+off] == va
     raw = body(va)
-    print(name, hex(va), "raw equal", compare(raw, method), "/", len(raw))
+    print(name, hex(va), "raw equal", compare(raw, method), "/", len(raw), flush=True)
     if off == 40:
         assert [ref(va, raw, n) for n in relocations(method)] == [vtable, 0x64df6f0]
     else:
@@ -137,7 +137,7 @@ for a, (size, _, _) in frames.items():
     raw = body(a)
     if raw[35:38] == b"\x48\x8d\x35" and ref(a, raw, 38) == vtable:
         family[a] = ref(a, raw, 26)
-print("family", len(family))
+print("family", len(family), flush=True)
 catalogue = json.loads(Path("research/catalogue/byte-coverage.json").read_bytes())["windows"]
 registered = {v["start"]: v["component"] for v in catalogue if v["target"] == "node115"}
 mapped = {int(l.split()[0], 16) for l in (packet.parent/"RE-001-node115-foundation-mapped-inventory/inventory.tsv").read_text().splitlines()[1:]}
@@ -149,17 +149,17 @@ for a, cb in sorted(family.items()):
     assert [(i.address-a,i.op_str) for i in ins if i.mnemonic == "call"][-1] == (112,"qword ptr [rax + 0x18]")
     assert [ref(a, raw, n) for n in (38,45,61,103)] == [vtable,0x43b857,0x64df6f0,0x7c7014]
     if a == 0x41ca900:
-        print(hex(a),registered.get(a), "indirect callback", hex(cb), hex(rela[cb]), "excluded")
+        print(hex(a),registered.get(a), "indirect callback", hex(cb), hex(rela[cb]), "excluded", flush=True)
         assert raw[23:26] == b"\x48\x8b\x05" and rela[cb] == 0x1688720
         continue
     score = compare(raw, adapter)
     for probe in probes:
         assert compare(raw, probe) == score
-    print(hex(a), registered.get(a,"open"), "mapped", int(a in mapped), "raw", score, "/120 callback", hex(cb), len(body(cb)), registered.get(cb,"open"))
+    print(hex(a), registered.get(a,"open"), "mapped", int(a in mapped), "raw", score, "/120 callback", hex(cb), len(body(cb)), registered.get(cb,"open"), flush=True)
 
 # Resolve instruction-boundary address uses and the first consuming call.
 assert len(family) == 22
-print("wrapper object",hashlib.sha256(adapter.data()).hexdigest(),"relocations",list(links))
+print("wrapper object",hashlib.sha256(adapter.data()).hexdigest(),"relocations",list(links), flush=True)
 sites = {}
 for m in re.finditer(rb"[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]", text.data()):
     pc = text["sh_addr"] + m.start()
@@ -168,7 +168,7 @@ for m in re.finditer(rb"[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]", text.
         owner = starts[bisect.bisect_right(starts, pc)-1]
         sites.setdefault(owner, {})[pc] = target
 assert len(sites) == 13 and sum(map(len,sites.values())) == 72
-print("LEA sites",sum(map(len,sites.values())), "caller FDEs",len(sites))
+print("LEA sites",sum(map(len,sites.values())), "caller FDEs",len(sites), flush=True)
 calls = {}
 fields = {
     0x41ca180: ["asset_and_side_to_adl_requirements"],
@@ -192,7 +192,7 @@ candidates = set(fields)
 assert candidates <= family.keys()
 if snapshot:
     assert candidates == set(family) - registered.keys()
-    print("checking base registry overlaps")
+    print("checking base registry overlaps", flush=True)
     registry = json.loads(Path("research/byte-windows.json").read_bytes())
     for source in [None] + registry["shards"]:
         rows = registry["windows"] if source is None else json.loads(Path(source).read_bytes())["windows"]
@@ -252,7 +252,7 @@ for owner, uses in sites.items():
 assert len(calls) == 17 and sum(map(len, calls.values())) == 35
 assert {x for group in sites.values() for x in group.values()} == family.keys()
 for call, rows in calls.items():
-    print(f"sink {call:x}", *rows)
+    print(f"sink {call:x}", *rows, flush=True)
 
 # Retain the instruction scheduling mismatch for the numeric callbacks.
 for name, wrapper, number in [("3Ntl",0x41ca200,0x1689420), ("4Ntli",0x41ca880,0x1689590),
@@ -300,7 +300,7 @@ for name, wrapper, number in [("3Ntl",0x41ca200,0x1689420), ("4Ntli",0x41ca880,0
     assert pair.data()[8:16] == struct.pack("<Q",4)
     string = relocations(pair)[0][1]
     assert section(string).data()[string["st_value"]:][:4] == b"Perp"
-    print(name[1:], hex(a), "unmatched outside object relocations",len(diff),"last difference",max(diff))
+    print(name[1:], hex(a), "unmatched outside object relocations",len(diff),"last difference",max(diff), flush=True)
 
 
 def check_link(raw):
@@ -321,6 +321,6 @@ for offset in (26, 71):
     except AssertionError as error:
         if offset == 26:
             assert str(error) == "wrong fee callback"
-        print("rejected", "redirect to Ntli" if offset == 26 else "flipped error branch")
+        print("rejected", "redirect to Ntli" if offset == 26 else "flipped error branch", flush=True)
     else:
         raise AssertionError("accepted corruption")
