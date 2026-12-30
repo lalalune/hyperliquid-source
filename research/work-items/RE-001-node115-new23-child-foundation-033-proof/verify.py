@@ -17,8 +17,8 @@ run = lambda *args: subprocess.check_output(args, text=True)
 capture = Path("artifacts/node/115/hl-node")
 digest = sha(capture.read_bytes())
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("node115", digest, platform.machine(), platform.python_version(), cs.__version__, elftools.__version__)
-print(run("rustc", "+1.95.0", "-V").strip(), run("objdump", "--version").splitlines()[0])
+print("node115", digest, platform.machine(), platform.python_version(), cs.__version__, elftools.__version__, flush=True)
+print(run("rustc", "+1.95.0", "-V").strip(), run("objdump", "--version").splitlines()[0], flush=True)
 lib = Path(run("rustc", "+1.95.0", "--print", "target-libdir").strip())
 archive, = lib.glob("libstd-*.rlib")
 rows = json.loads(Path("research/byte-windows/dep-rust-std.json").read_bytes())["windows"]
@@ -26,7 +26,7 @@ caller, = [r for r in rows if r["id"] == "node115-thinlto-5c83460"]
 base = caller["start"]
 assert caller["component"] == "foundation" and caller["target"] == "node115"
 symbol = caller["label"].split()[-1]
-print(archive.name, sha(archive.read_bytes()), symbol)
+print(archive.name, sha(archive.read_bytes()), symbol, flush=True)
 section = run("objdump", "-r", str(archive)).split("RELOCATION RECORDS FOR [.text." + symbol + "]:")
 assert len(section) == 2
 refs = [line.split() for line in section[1].split("\n\n")[0].splitlines()[2:]]
@@ -76,7 +76,7 @@ for lo, hi, begin, end in groups:
         assert addr >= caller["end"] or peer["end"] <= base
         helpers[addr] = peer
         plan[off] = struct.pack("<i", addr + r["addend"] - (base + off))
-        print(f"std+{pos} PLT32 {name} => caller+{off} {addr:#x} {plan[off].hex()}")
+        print(f"std+{pos} PLT32 {name} => caller+{off} {addr:#x} {plan[off].hex()}", flush=True)
 assert len(plan) == 9 and len(helpers) == 7
 
 stream = capture.open("rb")
@@ -104,7 +104,7 @@ def frame(row):
     assert sha(data) == row["target_body_sha256"]
     diff = differences(body(row), data)
     assert set(diff) <= (mask(relocations(row)) if row.get("relocations") else set())
-    print(f"FDE {fde:#x} [{start:#x},{end:#x}) {row['id']} raw {length-len(diff)}/{length}", sha(data))
+    print(f"FDE {fde:#x} [{start:#x},{end:#x}) {row['id']} raw {length-len(diff)}/{length}", sha(data), flush=True)
     return data
 
 index = Path("work/index/node-115-fde.tsv").read_text().splitlines()
@@ -114,7 +114,7 @@ for row in [*helpers.values(), metadata]:
 target = frame(caller)
 before = differences(raw, target)
 assert len(before) == 65 and set(before) <= mask(fields)
-print("registered", sha(raw), "raw diff offsets", *before)
+print("registered", sha(raw), "raw diff offsets", *before, flush=True)
 assert set(differences(orig, raw)) <= mask(old)
 remaining = [r for r in fields if r["offset"] not in plan]
 after = [j for j in before if j in mask(remaining)]
@@ -127,13 +127,13 @@ assert not mismatches(target)
 for r in fields:
     off = r["offset"]
     print(off, "kind", r["kind"], raw[off:off+4].hex(), target[off:off+4].hex(),
-          "predicted" if off in plan else "open")
-print("unexplained", len(remaining), "fields", len(after), "bytes", *after)
+          "predicted" if off in plan else "open", flush=True)
+print("unexplained", len(remaining), "fields", len(after), "bytes", *after, flush=True)
 for off in plan:
     changed = bytearray(target)
     changed[off] ^= 1
     assert mismatches(changed) == [off]
-print("nine independent displaced-call corruptions rejected")
+print("nine independent displaced-call corruptions rejected", flush=True)
 
 engine = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 engine.detail = True
@@ -162,9 +162,9 @@ bindings = slots[got]
 (info, addend), = slots[copy]
 assert info & 0xffffffff == 6 and addend == 0
 assert elf.get_section(rela["sh_link"]).get_symbol(info >> 32).name == "memcpy"
-print(f"memcpy GLOB_DAT {copy:#x} dynsym {info >> 32}")
+print(f"memcpy GLOB_DAT {copy:#x} dynsym {info >> 32}", flush=True)
 assert bindings == [(8, metadata["start"])]
-print(f"metadata GOT {got:#x} RELATIVE {metadata['start']:#x}")
+print(f"metadata GOT {got:#x} RELATIVE {metadata['start']:#x}", flush=True)
 
 def route(start, stop, taken, required):
     pc = start
@@ -183,7 +183,7 @@ def route(start, stop, taken, required):
     assert taken <= set(seen)
     assert [i for i in seen if ins[i].mnemonic == "call"] == required
     print(f"path {start:#x} -> {stop:#x} taken", *(hex(x) for x in sorted(taken)),
-          "calls", *(hex(x) for x in required))
+          "calls", *(hex(x) for x in required), flush=True)
     return set(seen)
 
 # Call fallthrough only. Keep a single copy of the raw evidence for shared blocks.
@@ -203,4 +203,4 @@ used |= route(join, 0x5c83779, set(), [])
 assert {base + off - 1 for off in plan} <= used
 for pc in sorted(used):
     i = ins[pc]
-    print(f"{pc:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+    print(f"{pc:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
