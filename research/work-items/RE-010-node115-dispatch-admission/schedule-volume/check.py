@@ -71,7 +71,7 @@ lines = []
 for v in values:
     bits, = struct.unpack("<Q", struct.pack("<d", v / divisor))
     lines.append(f"{v} {bits}\n")
-Path(__file__).with_name("bits.txt").write_text("".join(lines))
+Path(__file__).with_name("bits.txt").write_text("".join(lines), encoding="utf-8")
 print(len(lines), "below threshold")
 
 for rows, at in [(core, 0x2c2cb7e), (core, 0x2c2cb96), (core, 0x2c2cb9b),
