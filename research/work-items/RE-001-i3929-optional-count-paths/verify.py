@@ -157,11 +157,11 @@ for s,callers in rows:
     for off in (15,39,69,115):
         check(dec[off].mnemonic=="lock dec","count")
     check(dec[30].disp==dec[65].disp==dec[106].disp==8,"second")
-    print(hex(s),len(callers),hex(a),hex(b),hex(c))
+    print(hex(s),len(callers),hex(a),hex(b),hex(c), flush=True)
     register(s,name,"single or pair",[a,b,c,b,0x63f0a50,0x64df4c0],dict(callers=callers,targets=list(targets.values())))
 print("compared", len(records), "registered", len(selected), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
