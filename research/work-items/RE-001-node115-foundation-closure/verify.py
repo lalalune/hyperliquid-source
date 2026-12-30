@@ -325,7 +325,7 @@ def verify(self_test: bool = False) -> None:
         f"{len(scan['locs_by_va'])}/{len(scan['locs_by_va'])} Locations (0 unreferenced), "
         f"{len(scan['fde_to_files'])}/{len(scan['fde_to_files'])} Location FDEs ({total_fde_bytes} B), "
         f"{len(lits)} literals, {len(ancs)} text anchors, {nc}/4 negative controls rejected"
-    )
+    , flush=True)
 
 
 def main() -> None:
@@ -341,7 +341,7 @@ def main() -> None:
             f"Generated foundation closure: {s['source_file_count']} files, "
             f"{s['location_count']} Locations ({s['unreferenced_location_count']} unref), "
             f"{s['unique_location_fde_count']} FDEs ({s['unique_location_fde_bytes']} B)"
-        )
+        , flush=True)
     else:
         verify(self_test=args.self_test)
 
