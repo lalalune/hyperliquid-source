@@ -17,9 +17,9 @@ SHARD = "research/byte-windows/dep-rust-alloc-02.json"
 
 def main():
     index = ROOT / INDEX
-    before = json.loads(index.read_text())
+    before = json.loads(index.read_text(encoding="utf-8"))
     register(HERE)
-    after = json.loads(index.read_text())
+    after = json.loads(index.read_text(encoding="utf-8"))
     delta = after["windows"][-1:]
     del after["windows"][-1:]
     if any(w["component"] != "l1-shared" or w["dependency"] != "rust-alloc" for w in delta) or after["windows"] != before["windows"]:
@@ -29,13 +29,13 @@ def main():
         tmp = Path(folder)
         (tmp / SHARD).parent.mkdir(parents=True)
         shutil.copyfile(ROOT / SHARD, tmp / SHARD)
-        (tmp / INDEX).write_text(json.dumps(dict(schema_version=1, shards=[SHARD], windows=delta)))
+        (tmp / INDEX).write_text(json.dumps(dict(schema_version=1, shards=[SHARD], windows=delta)), encoding="utf-8")
         result = shard_registry(tmp)
         out = "research/byte-windows/dep-rust-alloc.json"
         if result["shards"] != [out]:
             raise ValueError("unexpected shard split")
         shutil.copyfile(tmp / out, ROOT / SHARD)
-    index.write_text(json.dumps(after, separators=(",", ":"), ensure_ascii=False)+"\n")
+    index.write_text(json.dumps(after, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
