@@ -37,6 +37,15 @@ v.HERE, v.WINDOWS = HERE, [WINDOW]
 v.BITS = [(0, 0), (0x7a, 4), (0x145, 1), (0x193, 3), (0x201, 0), (0x223, 2), (0x2f0, 7), (0x45f, 5)]
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build(control=""):
     """Use the locked sibling build, including its allocation model and secondary callers."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -123,7 +132,7 @@ def recompile(t, write):
         if write and i == 0:
             (HERE / "records.json").write_text(json.dumps(v.document(recs, blob), indent=1) + "\n")
             (HERE / "bodies.bin").write_bytes(blob)
-        old = json.loads((HERE / "records.json").read_text())
+        old = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_213_2104)
         fp.check(same_record(v.document(recs, blob), old), "record changed")
         fp.check(blob == (HERE / "bodies.bin").read_bytes(), "compiled bytes changed")
         print("Offline build", i + 1, "matches the saved record")
