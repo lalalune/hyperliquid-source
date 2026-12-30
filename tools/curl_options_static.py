@@ -60,6 +60,13 @@ def read(data,va,n):
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
     s=matches[0];off=s['offset']+va-s['address']
+    # Containment was checked against the section header's size,
+    # not the image actually handed in: a section claiming bytes
+    # past the end of data (or at a negative file offset) sliced
+    # short / from the tail and attested a truncated read as the
+    # full n bytes. Refuse a span the image does not hold.
+    if off<0 or off+n>len(data):
+        raise ValueError('read range outside the image')
     return off,bytes(data[off:off+n])
 
 
