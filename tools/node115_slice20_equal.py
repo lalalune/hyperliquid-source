@@ -187,7 +187,7 @@ def control_flow(rows):
 def sequence_equal(left, right):
     """Independent scalar specification; arguments are sequences of 20-byte rows."""
     require(all(len(row) == 20 for row in (*left, *right)), 'expected 20-byte records')
-    return int(len(left) == len(right) and all(a == b for a, b in zip(left, right)))
+    return int(len(left) == len(right) and all(a == b for a, b in zip(left, right, strict=True)))
 
 
 def lane_mask(left, right):
@@ -211,7 +211,7 @@ def instruction_relation(left, right):
     if not left:
         return 1
     remaining = len(left) - 1  # DEC before the first record
-    for a, b in zip(left, right):
+    for a, b in zip(left, right, strict=True):
         mask = lane_mask(a, b)
         carry = loop_carry(remaining)
         remaining = (remaining - 1) & U64
