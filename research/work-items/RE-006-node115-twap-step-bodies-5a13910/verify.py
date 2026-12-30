@@ -39,6 +39,15 @@ CONSTANTS = {0x4679d0: struct.pack("<iII", 2147473118, 86399, 999999999), 0x458d
              0x459090: struct.pack("<d", 2.0**64), 0x459360: struct.pack("<d", 2.0**63), 0x458d58: struct.pack("<Q", 0x43EFFFFFFFFFFFFF)}
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def number(address):
     return ".LCPI", PC32, address
 
@@ -153,7 +162,7 @@ def main():
                 (HERE / name).write_text(text + "\n")
             check((HERE / name).read_text() == text + "\n", name)
         print("two fresh offline builds agree; the source control differs")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304)
     flips = self_test(target, doc, bytes.fromhex((HERE / "rebuilt.hex").read_text()))
     for r in doc["records"]:
         c = r["comparison"]
