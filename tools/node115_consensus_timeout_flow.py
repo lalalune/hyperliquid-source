@@ -804,6 +804,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -859,7 +860,11 @@ class Machine:
         return bool(result) != bool(code & 1)
 
     def set_logic(self, result, width):
+        # AF is undefined after AND/OR/XOR/TEST (Intel SDM: OF/CF
+        # cleared, SF/ZF/PF from the result); poison it instead of
+        # keeping a stale/uninitialised value.
         self.cf = self.of = False
+        self.af = None
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
@@ -870,11 +875,13 @@ class Machine:
             result = (left - right - carry) & mask
             self.cf = left < right + carry
             self.of = bool((left ^ right) & (left ^ result) & SIGN[width])
+            self.af = (left & 0xF) < (right & 0xF) + carry
         else:
             total = left + right + carry
             result = total & mask
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
