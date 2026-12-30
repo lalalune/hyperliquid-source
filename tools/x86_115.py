@@ -170,6 +170,121 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+
+def lane_values(value, size, total=64):
+    mask = (1 << (8 * size)) - 1
+    return [(value >> (8 * size * i)) & mask for i in range(total // size)]
+
+
+def pack_lanes(values, size):
+    mask = (1 << (8 * size)) - 1
+    return sum((v & mask) << (8 * size * i) for i, v in enumerate(values))
+
+
+def signed_lane(value, size):
+    bits = 8 * size
+    return value - (1 << bits) if value >> (bits - 1) & 1 else value
+
+
+def fp_lane_value(bits, size):
+    if size == 4:
+        return struct.unpack("<f", struct.pack("<I", bits & 0xFFFFFFFF))[0]
+    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+
+
+def fp_lane_bits(value, size):
+    if size == 4:
+        return struct.unpack("<I", struct.pack("<f", value))[0]
+    return struct.unpack("<Q", struct.pack("<d", value))[0]
+
+
+def fp_is_nan(bits, size):
+    prec = {4: 24, 8: 53}[size]
+    bias = {4: 127, 8: 1023}[size]
+    return (bits >> (prec - 1) & (2 * bias + 1)) == 2 * bias + 1 and bits & ((1 << (prec - 1)) - 1)
+
+
+def fp_quiet(bits, size):
+    prec = {4: 24, 8: 53}[size]
+    return bits | (1 << (prec - 2))
+
+
+def gf_mul(a, b):
+    """Multiply in GF(2^8) modulo x^8+x^4+x^3+x+1 (AES/GFNI field)."""
+    result = 0
+    for _ in range(8):
+        if b & 1:
+            result ^= a
+        a = (a << 1) ^ (0x1B if a & 0x80 else 0)
+        a &= 0xFF
+        b >>= 1
+    return result
+
+
+def gf_inv(a):
+    if a == 0:
+        return 0
+    return next(v for v in range(1, 256) if gf_mul(a, v) == 1)
+
+
+def gf_affine(value, matrix, imm):
+    out = 0
+    for i in range(8):
+        row = matrix >> (8 * i) & 0xFF
+        out |= (bin(row & value).count("1") & 1) << i
+    return out ^ imm
+
+
+def aes_sbox(value):
+    inv = gf_inv(value)
+    out = inv ^ 0x63
+    for shift in (1, 2, 3, 4):
+        out ^= (inv << shift | inv >> (8 - shift)) & 0xFF
+    return out & 0xFF
+
+
+AES_SBOX = [aes_sbox(i) for i in range(256)]
+AES_INV_SBOX = [AES_SBOX.index(i) for i in range(256)]
+
+
+def aes_round(state, key, opcode):
+    """One VAESENC/VAESENCLAST/VAESDEC/VAESDECLAST 128-bit round.
+    Bytes are column-major (byte row+4*col), as in AES."""
+    data = [(state >> (8 * i)) & 0xFF for i in range(16)]
+    if opcode in (0xDC, 0xDD):
+        sub = [AES_SBOX[v] for v in data]
+        data = [0] * 16
+        for col in range(4):
+            for row in range(4):
+                data[row + 4 * col] = sub[row + 4 * ((col + row) % 4)]
+        if opcode == 0xDC:
+            mixed = []
+            for col in range(4):
+                a = data[4 * col:4 * col + 4]
+                mixed += [gf_mul(2, a[0]) ^ gf_mul(3, a[1]) ^ a[2] ^ a[3],
+                          a[0] ^ gf_mul(2, a[1]) ^ gf_mul(3, a[2]) ^ a[3],
+                          a[0] ^ a[1] ^ gf_mul(2, a[2]) ^ gf_mul(3, a[3]),
+                          gf_mul(3, a[0]) ^ a[1] ^ a[2] ^ gf_mul(2, a[3])]
+            data = mixed
+    else:
+        shifted = [0] * 16
+        for col in range(4):
+            for row in range(4):
+                shifted[row + 4 * col] = data[row + 4 * ((col - row) % 4)]
+        data = [AES_INV_SBOX[v] for v in shifted]
+        if opcode == 0xDE:
+            mixed = []
+            for col in range(4):
+                a = data[4 * col:4 * col + 4]
+                mixed += [gf_mul(14, a[0]) ^ gf_mul(11, a[1]) ^ gf_mul(13, a[2]) ^ gf_mul(9, a[3]),
+                          gf_mul(9, a[0]) ^ gf_mul(14, a[1]) ^ gf_mul(11, a[2]) ^ gf_mul(13, a[3]),
+                          gf_mul(13, a[0]) ^ gf_mul(9, a[1]) ^ gf_mul(14, a[2]) ^ gf_mul(11, a[3]),
+                          gf_mul(11, a[0]) ^ gf_mul(13, a[1]) ^ gf_mul(9, a[2]) ^ gf_mul(14, a[3])]
+            data = mixed
+    return sum((v ^ (key >> (8 * i)) & 0xFF) << (8 * i)
+               for i, v in enumerate(data))
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +389,37 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the 512-bit
+        # (LL=10b) forms with registers below xmm16 are decoded; an
+        # opmask or zeroing,
+        # broadcast/SAE, or a register at or above xmm16 (the
+        # inverted R' and V' bits) stays undecodable. Bits 3:2 of
+        # the first payload byte are the extension selector and
+        # must be 00b here (01b is the FP16 extension).
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        evex_ext = p0 >> 2 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        evex_mask = p2 & 7
+        if evex_ext or p2 >> 5 & 3 != 2 or p2 & 7 or p2 >> 7 or p2 >> 4 & 1 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map in (1, 2) and vex_pp == 1 and not vex_w and opcode in (0x63, 0x6B, 0x67, 0x2B) and (vex_map == 2) == (opcode == 0x2B):
+            reg, rm = modrm(True)
+            value = 0
+            return finish("vevex512pack", ("x", reg), rm, 64, cc=vex_v,
+                          target=opcode | vex_pp << 8 | vex_w << 10 | value << 16 | evex_mask << 24)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1937,35 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vevex512pack":
+            zmm = getattr(self, "zmm", None)
+            if zmm is None:
+                zmm = self.zmm = {}
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = {}
+            src1 = zmm.get(row.cc, ymm.get(row.cc, self.xmm[row.cc]))
+            src2 = (zmm.get(row.b[1], ymm.get(row.b[1], self.xmm[row.b[1]]))
+                    if row.b[0] == "x"
+                    else self.memory.read(self.address(row.b), 64))
+            op = row.target & 0xFF
+            src_size = 2 if op in (0x63, 0x67) else 4
+            dst_size = src_size // 2
+            signed_out = op in (0x63, 0x6B)
+            bits = 8 * dst_size
+            lo, hi = ((-(1 << (bits - 1)), (1 << (bits - 1)) - 1) if signed_out
+                      else (0, (1 << bits) - 1))
+            a_lanes = lane_values(src1, src_size)
+            b_lanes = lane_values(src2, src_size)
+            per = 16 // src_size
+            out = []
+            for lane in range(4):
+                for v in a_lanes[lane * per:(lane + 1) * per] + b_lanes[lane * per:(lane + 1) * per]:
+                    out.append(max(lo, min(hi, signed_lane(v, src_size))))
+            result = pack_lanes(out, dst_size)
+            zmm[row.a[1]] = result
+            ymm[row.a[1]] = result & ((1 << 256) - 1)
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
