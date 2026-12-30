@@ -311,10 +311,10 @@ def main():
     bodies = HERE / 'bodies.bin'
     data = json.dumps(result, indent=2) + '\n'
     if sys.argv[1:] == ['--write']:
-        record.write_text(data)
+        record.write_text(data, encoding="utf-8")
         bodies.write_bytes(body)
     check(bodies.read_bytes() == body, 'placed body')
-    check(record.read_text() == data, 'records changed')
+    check(record.read_text(encoding="utf-8") == data, 'records changed')
     print('PASS', NODE, 'two builds, edge and corruption controls, date niche control')
 
 
