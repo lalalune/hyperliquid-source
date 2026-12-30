@@ -114,7 +114,7 @@ def main():
     args = parser.parse_args()
     report = extract(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
+    (args.out / 'records.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
     print(f"verified direct_calls={len(report['callers'])} key_byte=0x70")
 
 
