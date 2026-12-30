@@ -78,7 +78,7 @@ def specialize(root, tmp):
         dest = tmp / name
         shutil.copytree(root / "src/node-runtime/vendor" / name, dest)
         path = dest / rel
-        lines = path.read_text().splitlines(True)
+        lines = path.read_text(encoding="utf-8").splitlines(True)
         for number, attr in attrs.items():
             i = number - 1
             require("fn " in lines[i], "vendor version")
@@ -99,10 +99,10 @@ def specialize(root, tmp):
                 fn serialize_deferred_str(self, name: impl FnOnce() -> &'static str) -> Result<()> {
                     deferred(&mut self.writer, &mut self.formatter, name).map_err(Error::io)
                 }"""
-            lines.append("\n" + (HERE / "src/deferred.rs").read_text())
+            lines.append("\n" + (HERE / "src/deferred.rs").read_text(encoding="utf-8"))
         require(not lines[at].strip(), "insertion point")
         lines[at] = " ".join(extension.split()) + "\n"
-        path.write_text("".join(lines))
+        path.write_text("".join(lines), encoding="utf-8")
 
 
 
