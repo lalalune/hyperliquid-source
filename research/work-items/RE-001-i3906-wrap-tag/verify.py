@@ -145,17 +145,17 @@ check(narrow["first"][0] == body, "outer control")
 nbody, nfields = narrow[narrow["first"][1][0]["symbol"].removeprefix(".text.")]
 diff = compare(nbody, data(callee), nfields)["non_relocation_difference_offsets"]
 check(diff == [60, 61, 108, 109], diff)
-print("narrow tag, outer unchanged, slice differences", diff)
+print("narrow tag, outer unchanged, slice differences", diff, flush=True)
 with tempfile.TemporaryDirectory() as tmp:
     exe = str(Path(tmp) / "range_test")
     subprocess.run(["rustc", "+1.95.0", "--edition=2021", "--test", str(here / "probe.rs"), "-o", exe], check=True)
     subprocess.run([exe, "--exact", "ring_ranges"], check=True, stdout=subprocess.PIPE)
-print("range checks", 1 + sum(n*(n+1) for n in range(1, 33)))
+print("range checks", 1 + sum(n*(n+1) for n in range(1, 33)), flush=True)
 register(s, "first", "two 88-byte row slices", [callee, callee, slot, callee, slot, 0x63f0a50, 0x64df4c0],
          dict(parent=parent, call=0x5ba4c37, slice=callee))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
