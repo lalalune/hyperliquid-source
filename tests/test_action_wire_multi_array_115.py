@@ -105,6 +105,8 @@ class TestMultiArray115(unittest.TestCase):
             writer.report(self.image, self.obj, self.resolution[:-1])
 
     def test_manifest_and_local_dependencies(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3912-multi-array/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['Cargo.lock', 'Cargo.toml', 'README.md', 'build.sh', 'comparison.json', 'flow.py', 'offline.log', 'prior.json', 'src/lib.rs', 'src/tests.rs', 'writer.bin', 'writer.o', 'writer.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, path = line.split("  ", 1)
             self.assertEqual(writer.digest((PKT / path).read_bytes()), digest, path)
