@@ -87,9 +87,9 @@ def build(deps):
         shutil.copytree(SETS / "probe", probe, ignore=shutil.ignore_patterns("target"))
         for file, pattern in [("main.rs", r"(key_[a-h]) 4"), ("sets.rs", r"(Key,) 4;")]:
             src = probe / "sets/src" / file
-            text, count = re.subn(pattern, lambda m: m[0].replace(" 4", " 5"), src.read_text())
+            text, count = re.subn(pattern, lambda m: m[0].replace(" 4", " 5"), src.read_text(encoding="utf-8"))
             check(count == 8, "iterator widths")
-            src.write_text(text)
+            src.write_text(text, encoding="utf-8")
         env = dict(os.environ, RUSTC_BOOTSTRAP="1", RUSTC_WRAPPER=str(SETS / "share-generics.sh"),
                    RUSTFLAGS="-C link-arg=-Wl,--unresolved-symbols=ignore-all")
         subprocess.run(["cargo", "+1.95.0", "rustc", "-j", "4", "--quiet", "--release", "--offline",
