@@ -28,6 +28,27 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 BIN = REPO / "artifacts" / "node" / "115" / "hl-node"
@@ -973,13 +994,13 @@ def scan_targets(data, op):
                          % (op,))
     t_off = TARGET - 0x1000
     hits = []
-    i = data.find(bytes([op]))
+    i = _search_strict(data, 'find', bytes([op]))
     while i != -1:
         if i + 5 <= len(data):
             rel = struct.unpack("<i", data[i + 1:i + 5])[0]
             if i + 5 + rel == t_off:
                 hits.append(i + 0x1000)
-        i = data.find(bytes([op]), i + 1)
+        i = _search_strict(data, 'find', bytes([op]), i + 1)
     return hits
 
 
@@ -992,13 +1013,13 @@ def _scan_lea(data):
     for rex in (0x48, 0x4C):
         for modrm in (0x05, 0x0D, 0x15, 0x1D, 0x25, 0x2D, 0x35, 0x3D):
             pat = bytes([rex, 0x8D, modrm])
-            i = data.find(pat)
+            i = _search_strict(data, 'find', pat)
             while i != -1:
                 if i + 7 <= len(data):
                     disp = struct.unpack("<i", data[i + 3:i + 7])[0]
                     if i + 7 + disp == t_off:
                         lea.append(i + 0x1000)
-                i = data.find(pat, i + 1)
+                i = _search_strict(data, 'find', pat, i + 1)
     return sorted(lea)
 
 
