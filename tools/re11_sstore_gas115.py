@@ -303,6 +303,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0fe4, 0x0fe5, 0x0ff4):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -918,6 +920,30 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fe4, 0x0fe5, 0x0ff4):  # pmulhuw/pmulhw/pmuludq
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            sx = lambda v, bits: v - (1 << bits) if v >> (bits - 1) else v
+            res = 0
+            if op == 0x0ff4:
+                for i in range(2):
+                    res |= (((a >> (64 * i)) & 0xFFFFFFFF) * ((b >> (64 * i)) & 0xFFFFFFFF)) << (64 * i)
+            else:
+                for i in range(8):
+                    x, y = (a >> (16 * i)) & 0xFFFF, (b >> (16 * i)) & 0xFFFF
+                    if op == 0x0fe5:
+                        x, y = sx(x, 16), sx(y, 16)
+                    res |= (((x * y) >> 16) & 0xFFFF) << (16 * i)
+            self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
