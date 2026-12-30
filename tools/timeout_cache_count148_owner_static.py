@@ -267,9 +267,17 @@ COUNT_DISPS = (0x138, 0x140, 0x148)
 
 
 def pt_loads(data):
+    # A truncated header or program-header table crashed raw
+    # with struct.error, and a phentsize below the ELF64
+    # entry size read overlapping half-entries as loads.
+    if type(data) is not bytes or len(data) < 64:
+        raise ValueError('ELF image is truncated')
     phoff = struct.unpack_from('<Q', data, 0x20)[0]
     phentsize = struct.unpack_from('<H', data, 0x36)[0]
     phnum = struct.unpack_from('<H', data, 0x38)[0]
+    if phnum and (phentsize < 56
+                  or phoff + phnum * phentsize > len(data)):
+        raise ValueError('program header table is truncated')
     loads = []
     for i in range(phnum):
         off = phoff + i * phentsize
