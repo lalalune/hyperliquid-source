@@ -159,14 +159,14 @@ late = source.replace("u8; 8", "u8; 20").replace("Data<u64, [u64; 3], 2>", "Map<
 _, moved, moved_row = extract_pair(build(late))
 check(moved["non_relocation_difference_offsets"] == [96, 108, 117, 121, 181], "later map")
 check(moved_row["non_relocation_difference_offsets"] == [3, 22, 31, 35, 86], "later row")
-print("offset 8 vs 24", moved["non_relocation_difference_offsets"], moved_row["non_relocation_difference_offsets"])
-print("outer row 56 inner 32 control 16 differences 185 and 90")
-print("row", hex(row), "tree", hex(step))
+print("offset 8 vs 24", moved["non_relocation_difference_offsets"], moved_row["non_relocation_difference_offsets"], flush=True)
+print("outer row 56 inner 32 control 16 differences 185 and 90", flush=True)
+print("row", hex(row), "tree", hex(step), flush=True)
 register(s, name, "nested map row cleanup", [slot, step, row, 0x63f0a50, 0x64df4c0],
          dict(calls=[0x4f2dbb7, 0x4f3e345], row_edges=[slot, step]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
