@@ -209,7 +209,7 @@ def check(img):
 def self_test(data):
     n, rows = check(Image(data))
     print(f"CHECK OK: {n} instructions, {len(SLOTS)} slots, {len(LITERALS)} literals, "
-          f"{len(LOCATIONS)} locations, {rows} call sites, 2 FDE extents")
+          f"{len(LOCATIONS)} locations, {rows} call sites, 2 FDE extents", flush=True)
     probe = Image(data)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     sizes = {i.address: i.size for i in md.disasm(probe.at(BODY[0], BODY[1] - BODY[0]), BODY[0])}
@@ -236,7 +236,7 @@ def self_test(data):
             rejected += 1
             continue
         raise SystemExit(f"FAIL: corruption at {va:#x} bit {bit} accepted")
-    print(f"SELF-TEST OK: {rejected}/{len(controls)} corruptions rejected (digest guard bypassed)")
+    print(f"SELF-TEST OK: {rejected}/{len(controls)} corruptions rejected (digest guard bypassed)", flush=True)
 
 
 class Obj(fp.Obj):
@@ -302,7 +302,7 @@ def check_records(t):
     r = recs[0]
     fp.check(r["end"] == BODY[1] and t.ends[BODY[0]] == BODY[1], "exact .eh_frame extent")
     print(f"RECORD OK {r['start']:#x} {r['bytes']} B, {r['non_relocation_bytes']} non-relocation bytes equal, "
-          f"{r['raw_equal_bytes']} raw-equal, {len(r['relocations'])} relocations")
+          f"{r['raw_equal_bytes']} raw-equal, {len(r['relocations'])} relocations", flush=True)
     return old, blob
 
 
@@ -329,7 +329,7 @@ def records_self_test(t):
         n += 1
     else:
         raise SystemExit("FAIL: relocation shifted by one byte accepted")
-    print(f"RECORD SELF-TEST OK: {n}/{len(BITS) + 1} body corruptions rejected")
+    print(f"RECORD SELF-TEST OK: {n}/{len(BITS) + 1} body corruptions rejected", flush=True)
 
 
 def rebuild(img, write=False):
@@ -350,12 +350,12 @@ def rebuild(img, write=False):
     for recs, blob in outs:
         fp.check(fp.stable(document(recs, blob)) == fp.stable(old), "rebuild differs from the committed records")
         fp.check(blob == (HERE / "bodies.bin").read_bytes(), "rebuild differs from bodies.bin")
-    print(f"BODY OK {BODY[0]:#x}: compiled {len(outs[0][1])} B, equal outside relocations")
+    print(f"BODY OK {BODY[0]:#x}: compiled {len(outs[0][1])} B, equal outside relocations", flush=True)
     for (label, _), funcs in zip(CONTROLS, ctl):
         try:
             fp.records(t, [WINDOW], lambda w: fp.pick(funcs, w))
         except SystemExit as e:
-            print(f"NEGATIVE source control ({label}) rejected: {str(e)[:100]}")
+            print(f"NEGATIVE source control ({label}) rejected: {str(e)[:100]}", flush=True)
             continue
         raise SystemExit(f"FAIL: source control ({label}) accepted")
     for va, n, rx in HELPERS:
@@ -368,10 +368,10 @@ def rebuild(img, write=False):
             fields = {o for r in rel for o in range(r["offset"], r["offset"] + r["width"])}
             if all(code[i] == tb[i] for i in range(n) if i not in fields):
                 ok = True
-                print(f"HELPER OK {va:#x} {n} B, equal outside {len(rel)} relocation fields")
+                print(f"HELPER OK {va:#x} {n} B, equal outside {len(rel)} relocation fields", flush=True)
                 break
         fp.check(ok, f"{va:#x}: helper differs outside relocations")
-    print("REBUILD OK: two identical builds, 0 registry crates")
+    print("REBUILD OK: two identical builds, 0 registry crates", flush=True)
 
 
 def main():
@@ -388,7 +388,7 @@ def main():
         records_self_test(fp.Target())
     else:
         n, rows = check(Image(data))
-        print(f"CHECK OK: {n} instructions, {rows} call sites")
+        print(f"CHECK OK: {n} instructions, {rows} call sites", flush=True)
         check_records(fp.Target())
     if a.rebuild:
         rebuild(Image(data))
