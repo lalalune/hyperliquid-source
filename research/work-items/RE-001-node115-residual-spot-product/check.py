@@ -80,7 +80,7 @@ def check():
     image = unwind.load_target()
     assert sha(image.data) == product['x86_115'].SHA256
     ledger = BASE.parent/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
-    row, = [s.split('\t') for s in ledger.read_text().splitlines() if s.startswith(hex(START)+'\t')]
+    row, = [s.split('\t') for s in ledger.read_text(encoding="utf-8").splitlines() if s.startswith(hex(START)+'\t')]
     assert not row[-1] and int(row[1], 16) == START+1127
     crate = product['CRATE']
     out = Path('work/RE-010-node115-evm-action-product').resolve()
