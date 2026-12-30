@@ -717,12 +717,12 @@ def main():
     parser.add_argument('--out', type=Path, default=PACKET)
     args = parser.parse_args()
     record = generate(args.binary, args.out)
-    print(json.dumps({'target_sha256': SHA, **record['counts']}, sort_keys=True))
+    print(json.dumps({'target_sha256': SHA, **record['counts']}, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as error:
-        print(f'node115_tuple_threshold: {error}', file=sys.stderr)
+        print(f'node115_tuple_threshold: {error}', file=sys.stderr, flush=True)
         sys.exit(1)
