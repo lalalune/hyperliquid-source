@@ -50,7 +50,7 @@ def fields(elf, sc):
 
 def build(deps, control=False):
     lib, = deps.glob("libtikv_jemallocator-*.rlib")
-    source = SOURCE.read_text()
+    source = SOURCE.read_text(encoding="utf-8")
     first = source.index("#[derive")
     last = source.index("/// Stand-in", first)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
@@ -58,7 +58,7 @@ def build(deps, control=False):
         types = source[first:last] + "pub fn order(keys:&mut [Key]) { keys.sort() }\n"
         if control:
             types = types.replace("Explicit(bool)", "Explicit(u8)")
-        (out/"types.rs").write_text(types)
+        (out/"types.rs").write_text(types, encoding="utf-8")
         (out/"keys.rs").write_bytes(PROBE_SOURCE.read_bytes())
         rustc = ["rustc", "+1.95.0", *FLAGS]
         subprocess.run([*rustc, *TYPES, "types.rs"], cwd=out, check=True,
