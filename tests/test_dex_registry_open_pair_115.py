@@ -54,7 +54,7 @@ class DexRegistryOpenPairTests(unittest.TestCase):
 
     def test_clearinghouse_fold_exact_match_and_prior_candidate(self):
         r0 = self.rec["records"][0]
-        self.assertEqual((r0["address"], r0["end"], r0["length"]), ("0x2703230", "0x27039e1", 1969))
+        self.assertEqual((r0["address"], r0["end"], r0["length"]), ("0x2703230", 0x27039E1, 1969))
         self.assertEqual(r0["non_relocation_differences"], 0)
         self.assertEqual(r0["relocation_count"], 25)
         self.assertEqual(r0["predicted_relocations"] + r0["target_filled_relocations"], 25)

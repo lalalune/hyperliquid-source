@@ -415,9 +415,12 @@ def build_and_compare(cfg: dict, elf: StaticElf64, unwind_target) -> tuple:
             {
                 "id": case["id"],
                 "address": case["address"],
-                "end": case["end"],
+                "start": int(case["address"], 0),
+                "end": int(case["end"], 0),
                 "length": want_size,
                 "offset": 0,
+                "source_offset": 0,
+                "source_body_sha256": sha256_bytes(body),
                 "symbol": res_a["symbol"],
                 "rebuilt_sha256": sha256_bytes(body),
                 "target_body_sha256": sha256_bytes(target_body),
@@ -439,7 +442,7 @@ def run_check(elf: StaticElf64, unwind_target):
     bodies = (HERE / "bodies.bin").read_bytes()
     r0 = rec["records"][0]
     start_va = int(r0["address"], 0)
-    end_va = int(r0["end"], 0)
+    end_va = r0["end"]
     length = end_va - start_va
     if len(bodies) != length:
         raise ValueError(f"bodies.bin size {len(bodies)} != {length}")
@@ -612,7 +615,7 @@ def main():
                 f"rustc: {rec['rustc_version']}",
                 f"target: {rec['target_binary']} sha256={rec['target_sha256']}",
                 f"dual_clean_offline_rebuild: pass_a == pass_b == {r0['rebuilt_sha256']} ({r0['length']} B)",
-                f"target_body: {r0['address']}..{r0['end']} sha256={r0['target_body_sha256']} ({r0['length']} B)",
+                f"target_body: {r0['address']}..{r0['end']:#x} sha256={r0['target_body_sha256']} ({r0['length']} B)",
                 f"comparison: 0 non-relocation byte diffs across {r0['length']} B ({r0['relocation_count']} relocs: "
                 f"{r0['predicted_relocations']} predicted, {r0['target_filled_relocations']} target-filled)",
                 f"unwind 0x2703230: result={r0['unwind']['result']} record={r0['unwind']['record']} "
