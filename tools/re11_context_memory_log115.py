@@ -303,6 +303,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f01,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1044,6 +1046,14 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f01,) and f["rm"][0] == "r" and (
+                (f["reg"] & 7, f["rm"][1] & 7) in
+                ((5, 0), (5, 2), (1, 7), (2, 7), (0, 0), (0, 1), (0, 2),
+                 (0, 3), (0, 4), (0, 5), (2, 4), (7, 2))):
+            # serialize/xresldtrk/xsusldtrk/encls/enclu/enclv/vmcall/
+            # vmlaunch/vmresume/vmxoff/pconfig/vmfunc/mcommit: leaf in
+            # eax/ecx, no enclave/VMX/SMM state in this model
+            pass
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
