@@ -8,9 +8,9 @@ drop = runpy.run_path(str(Path(__file__).resolve().parents[1]/'drop/build.py'))
 def exported(src, out):
     path = out/'record_writer.rs'
     assert not path.is_symlink()
-    text = (src/path.name).read_text()
+    text = (src/path.name).read_text(encoding="utf-8")
     assert text.count('fn is_dir(') == 1
-    path.write_text(text.replace('fn is_dir(', 'pub fn is_dir('))
+    path.write_text(text.replace('fn is_dir(', 'pub fn is_dir('), encoding="utf-8")
 
 
 def retained(src, out):
@@ -24,8 +24,8 @@ pub fn dir_roots() {
 }
 """)
     location = out/'location.rs'
-    location.write_text(location.read_text().replace(
-        'pub fn io_roots() {', 'pub fn io_roots() {\n    node115_base::record_writer::dir_roots();'))
+    location.write_text(location.read_text(encoding="utf-8").replace(
+        'pub fn io_roots() {', 'pub fn io_roots() {\n    node115_base::record_writer::dir_roots();'), encoding="utf-8")
 
 
 if __name__ == '__main__':
