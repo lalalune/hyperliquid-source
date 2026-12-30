@@ -152,7 +152,7 @@ def collect(binary, packet, objdump):
                          for x in instructions) + "\n"
         result = subprocess.run([str(objdump), "-d", "-w", "--insn-width=16",
                                  f"--start-address={start}", f"--stop-address={start+size}",
-                                 str(binary)], capture_output=True, timeout=40)
+                                 str(binary)], capture_output=True, timeout=40, stdin=subprocess.DEVNULL)
         need(result.returncode == 0, "GNU disassembler failed")
         (packet / f"{start:x}.objdump").write_bytes(result.stdout)
         (packet / f"{start:x}.capstone.tsv").write_text(text, encoding="utf-8")
