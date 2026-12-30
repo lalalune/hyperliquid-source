@@ -347,11 +347,24 @@ class Image:
         return self.data[offset:offset + size]
 
     def containing_fde(self, va):
+        # Bisect alone only inspects the last FDE starting at or
+        # before va: when extents overlap and that narrower FDE
+        # has already ended, a wider earlier FDE still containing
+        # va was reported as no FDE at all. Keep the bisect fast
+        # path, then scan earlier extents (greatest start first,
+        # as before) for one that contains va.
+        if type(va) is not int:
+            raise ValueError('containing_fde va must be an exact int')
         i = bisect.bisect_right(self.starts, va) - 1
         if i < 0:
             return None
         f = self.all_fdes[i]
-        return f if f['start'] <= va < f['end'] else None
+        if f['start'] <= va < f['end']:
+            return f
+        for f in reversed(self.all_fdes[:i]):
+            if f['start'] <= va < f['end']:
+                return f
+        return None
 
 
 def check_extent_overlaps(selected, all_fdes):
