@@ -11,7 +11,7 @@ here = Path(__file__).resolve().parent
 prev = here.parent/'tree-exhaustion'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     d = runpy.run_path(str(prev/'check.py'))
-assert log.getvalue() == (prev/'results.log').read_text()
+assert log.getvalue() == (prev/'results.log').read_text(encoding="utf-8")
 body, sha, decode, prepare = d['prior']['body'], d['sha'], d['decode'], d['prepare']
 A, O = 0x51dbd10, 0x52505f0
 I, SP = 0x10000, 0x20000
