@@ -36,7 +36,7 @@ ERASE_START, ERASE_END = 0x5D54BA0, 0x5D54C01
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -83,7 +83,7 @@ for name, minimum in (("main.txt", 20), ("erase.txt", 32)):
         checked += 1
     if checked < minimum:
         fail(f"too few lines checked in {name}: {checked}")
-    print(f"lines checked in {name}: {checked}")
+    print(f"lines checked in {name}: {checked}", flush=True)
 
 # 5. FDE ranges.
 frames = subprocess.run(
@@ -158,4 +158,4 @@ assert model.erase(holder, empty) == []
 assert holder.size == 1
 holder.check_links()
 
-print("ALL CHECKS PASSED")
+print("ALL CHECKS PASSED", flush=True)
