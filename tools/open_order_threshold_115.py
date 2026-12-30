@@ -1063,7 +1063,7 @@ class Context:
             r = fdes.range_of(init)
             vals = run_default(self.img, decode_range(self.img, r['start'], r['end']), init, offs)
             self.lazies[name] = dict(static=static, init=init, once=static + once_off,
-                                     words=[(static + o, v) for o, v in zip(offs, vals)])
+                                     words=[(static + o, v) for o, v in zip(offs, vals, strict=True)])
 
 
 class Rng:
@@ -1679,7 +1679,7 @@ def copy_diff_rows(ctx):
     rows = []
     if len(a) != len(b):
         raise EvidenceError('copies differ in length')
-    for x, y in zip(a, b):
+    for x, y in zip(a, b, strict=True):
         if x.op != y.op or x.size != y.size:
             raise EvidenceError('copies differ in shape')
         if norm(x, COPIES[0]['entry']) != norm(y, COPIES[1]['entry']):
