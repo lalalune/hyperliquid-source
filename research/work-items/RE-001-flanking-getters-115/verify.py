@@ -79,6 +79,7 @@ def main():
     if hashlib.sha256(data).hexdigest() != SHA256:
         return fail("work binary digest mismatch")
     print("digest ok")
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'census.py', 'export_excerpts.py', 'frames.txt', 'function_0x5d8c9c0.txt', 'function_0x5eeb220.txt', 'function_0x5eeb3a0.txt', 'function_0x5eeb3c0.txt', 'records.json', 'relocations.txt', 'verify.py']
     manifest = (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines()
     for line in manifest:
         digest, name = line.split("  ", 1)
