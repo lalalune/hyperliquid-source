@@ -71,9 +71,9 @@ def window(image, records, name, wid, label):
 
 def main():
     image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-    records = json.loads((HERE / "records.json").read_text())
+    records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     shard_path = ROOT / "research/byte-windows/fp-bridge.json"
-    shard = json.loads(shard_path.read_text())
+    shard = json.loads(shard_path.read_text(encoding="utf-8"))
     ids = [w[1] for w in WINDOWS]
     keep = [w for w in shard["windows"] if w["id"] not in ids]
     new = [window(image, records, *w) for w in WINDOWS]
@@ -81,12 +81,12 @@ def main():
         for n in new:
             assert not (w["start"] < n["end"] and n["start"] < w["end"]), w["id"]
     shard["windows"] = keep + new
-    shard_path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
+    shard_path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
     index_path = ROOT / "research/byte-windows.json"
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     for name in ["records.json"] + [w[0] + ".o.bin" for w in WINDOWS]:
         index["evidence_sha256"][REL + "/" + name] = sha((HERE / name).read_bytes())
-    index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
