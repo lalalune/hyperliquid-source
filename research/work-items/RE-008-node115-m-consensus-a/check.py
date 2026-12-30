@@ -99,7 +99,7 @@ def compare(folder, save=False):
     funcs = functions(app)
     symbols = list(app.get_section_by_name(".symtab").iter_symbols())
     fdes = {}
-    for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+    for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         a, _, size, sec, fde, *_ = line.split()
         if sec == ".text":
             fdes[int(a, 16)] = (int(size), int(fde, 16))
