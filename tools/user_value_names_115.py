@@ -119,6 +119,11 @@ def relative_relocations(data):
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                # One slot, one relative relocation: a second
+                # entry for the same va silently replaced the
+                # target every (ptr, len) name lookup reads.
+                if va in rel:
+                    raise ValueError(f'duplicate relative relocation at {va:#x}')
                 rel[va] = addend
     return rel
 
