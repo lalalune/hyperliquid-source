@@ -18,6 +18,8 @@ PINNED_IDS = {
 
 class TestAgyStakingBatch1115(unittest.TestCase):
     def test_manifest_and_lockfile(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-agy-staking-batch1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/hex-writer/Cargo.toml', 'harness/hex-writer/src/lib.rs', 'harness/src/l1_map.rs', 'harness/src/main.rs', 'records.json', 'unlinked.bin', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
         entries = [line.strip().split("  ", 1) for line in manifest.read_text().splitlines() if line.strip()]
