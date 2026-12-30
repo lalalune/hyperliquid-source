@@ -117,7 +117,7 @@ def main():
             (HERE / 'bodies.bin').write_bytes(body)
             SHARD.write_text(json.dumps(shard(c), separators=(',', ':')) + '\n')
         byte_progress.require(json.loads((HERE / 'census.json').read_text()) == c, 'rebuild drift')
-        print('two builds equal')
+        print('two builds equal', flush=True)
     c = json.loads((HERE / 'census.json').read_text())
     pool = (HERE / 'bodies.bin').read_bytes()
     byte_progress.require(hashlib.sha256(pool).hexdigest() == c['bodies_sha256'], 'bodies drift')
@@ -132,8 +132,8 @@ def main():
             bad = bytearray(body); bad[at] ^= 0xff
             byte_progress.require(at in {o + i for o in offs for i in range(4)} or not masked_equal(bytes(bad), offs, tb), 'control accepted')
         print(f"{w['start']:#x} {w['length']} B raw equal {w['raw_equal_bytes']} callees " + ' '.join(
-            f"{x['destination']:#x}:{'equal' if x.get('callee_equal') else ('differs' if 'callee_equal' in x else 'external')}" for x in w['callees']))
-    print('windows', c['window_count'], 'bytes', c['total_bytes'], 'raw equal', c['total_raw_equal_bytes'])
+            f"{x['destination']:#x}:{'equal' if x.get('callee_equal') else ('differs' if 'callee_equal' in x else 'external')}" for x in w['callees']), flush=True)
+    print('windows', c['window_count'], 'bytes', c['total_bytes'], 'raw equal', c['total_raw_equal_bytes'], flush=True)
 
 
 if __name__ == '__main__':
