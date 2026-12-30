@@ -397,7 +397,7 @@ def main():
         need(VECTORS.read_text() == text, "vector drift: rerun with --write after review")
         need(RESULT.read_text() == rendered, "verification.json drift")
     print(json.dumps({"cases": result["cases"], "kinds": kinds, "controls": len(controls),
-                      "executed": result["executed_instructions"]}, sort_keys=True))
+                      "executed": result["executed_instructions"]}, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
