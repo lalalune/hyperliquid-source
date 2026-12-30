@@ -24,6 +24,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1980,11 +2002,11 @@ def generate(out):
     resize_rows = ["case\tfunction\twords\twords_before\tbase\tgas_in\tgas_out\tresult\twords_after\tmem_cost\tcell_len\t"
                    "flag\tstub_events\tobservation\tmatch"]
     bad, real_main, real_resize, classes = evaluate(image, ext, mach, sh, rows, resize_rows)
-    (out / "cases.tsv").write_text("\n".join(rows) + "\n")
-    (out / "resize-cases.tsv").write_text("\n".join(resize_rows) + "\n")
-    (out / "opcode-tables.tsv").write_text("\n".join(table_rows(image)) + "\n")
-    (out / "got-slots.tsv").write_text("\n".join(got_rows(image)) + "\n")
-    (out / "sites.tsv").write_text("\n".join(site_rows(image, ext)) + "\n")
+    (out / "cases.tsv").write_text(_join_lines_strict(rows) + "\n")
+    (out / "resize-cases.tsv").write_text(_join_lines_strict(resize_rows) + "\n")
+    (out / "opcode-tables.tsv").write_text(_join_lines_strict(table_rows(image)) + "\n")
+    (out / "got-slots.tsv").write_text(_join_lines_strict(got_rows(image)) + "\n")
+    (out / "sites.tsv").write_text(_join_lines_strict(site_rows(image, ext)) + "\n")
     lines = ["function\taddress\tlength\tbytes\topcode\texecuted"]
     covered = {}
     for f in ALL_FUNCS:
@@ -1995,7 +2017,7 @@ def generate(out):
             total += 1
             lines.append(f"{f:#x}\t{va:#x}\t{fm['len']}\t{fm['bytes'].hex()}\t{fm['op']:#x}\t{int(run)}")
         covered[f"{f:#x}"] = [hit, total]
-    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "decoded-instructions.tsv").write_text(_join_lines_strict(lines) + "\n")
     ctl, detected, equivalent = controls(image, ext, sh, real_main, real_resize)
     (out / "negative-controls.tsv").write_text(
         "kind\tcontrol\tdescription\tfirst_detecting_case\n" + "".join("\t".join(r) + "\n" for r in ctl))
