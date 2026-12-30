@@ -17,6 +17,7 @@ class Data(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'compiled.bin', 'harness/b-write-sampling/Cargo.lock', 'harness/b-write-sampling/Cargo.toml', 'harness/elf-rmp-struct-readers/Cargo.lock', 'harness/elf-rmp-struct-readers/Cargo.toml', 'harness/rate-reload/Cargo.lock', 'harness/rate-reload/Cargo.toml', 'harness/receive-select/Cargo.lock', 'harness/receive-select/Cargo.toml', 'harness/shared-encode/Cargo.lock', 'harness/shared-encode/Cargo.toml', 'harness/visitor-placement/Cargo.lock', 'harness/visitor-placement/Cargo.toml', 'offline.log', 'records.json', 'verify.py'])
 
     def test_lock_files_name_no_registry(self):
         for lock in PACKET.rglob('Cargo.lock'):
