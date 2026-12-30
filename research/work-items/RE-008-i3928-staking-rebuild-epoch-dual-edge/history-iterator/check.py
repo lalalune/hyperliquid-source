@@ -9,7 +9,7 @@ import subprocess
 prior = Path(__file__).resolve().parent.parent / 'history-ownership'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     base = runpy.run_path(str(prior/'check.py'))
-assert log.getvalue() == (prior/'offline.log').read_text()
+assert log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8")
 f, node, va = (base[k] for k in ('f','node','step'))
 pair = f['pair']
 print('RE-008 #3928 #115', pair['r']['DIGEST'], node.fdes()[va])
@@ -50,7 +50,7 @@ def compare():
     out = f['out']
     flags = [x.replace('units=16','units=2') for x in pair['w']['FLAGS']]
     for crate,text in [('ty',f['variant'](f['fragment'])),('writer',pair['write'])]:
-        (out/(crate+'.rs')).write_text(text)
+        (out/(crate+'.rs')).write_text(text, encoding="utf-8")
         extra = [] if crate=='ty' else ['--extern','ty=libty.rlib']
         args = ['rustc','+1.95.0',*flags,*extra,crate+'.rs','-o','lib'+crate+'.rlib']
         print(' '.join(args),f['sha'](text.encode()))
