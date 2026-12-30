@@ -33,9 +33,9 @@ def prepare(work, edits=True):
     dst = chd.prepare(work, True)
     if edits:
         p = dst / "l/src/oracle_hip3.rs"
-        s = p.read_text()
+        s = p.read_text(encoding="utf-8")
         assert s.count(chd.usd.RUN) == 1
-        p.write_text(s.replace(chd.usd.RUN, CONSUMERS + chd.usd.RUN + CALLS))
+        p.write_text(s.replace(chd.usd.RUN, CONSUMERS + chd.usd.RUN + CALLS), encoding="utf-8")
     return dst
 
 
