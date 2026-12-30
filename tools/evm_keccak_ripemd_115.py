@@ -2675,7 +2675,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     summary = generate(args.out)
-    print(json.dumps({k: summary[k] for k in ("cases_by_family", "negative_controls", "negative_detected", "equivalent")}, sort_keys=True))
+    print(json.dumps({k: summary[k] for k in ("cases_by_family", "negative_controls", "negative_detected", "equivalent")}, sort_keys=True), flush=True)
     return 0
 
 
