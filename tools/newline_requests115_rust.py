@@ -3,6 +3,28 @@ from pathlib import Path
 import copy,gzip,hashlib,importlib.util,itertools,json,struct,subprocess,sys
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -190,10 +212,10 @@ def verify(rustc,output):
   except ValueError as error:binding=str(error)
   else:raise ValueError('Below-identity binding admitted changed operand')
   native_controls.append(dict(name=name,va=hex(va),replacement_hex=value.hex(),input_hex=blob.hex(),initial=initial,actions=actions,expected=expected,changed=actual,rejected=True,below_identity_binding_error=binding))
- corpus_bytes=('\n'.join(json.dumps(x,sort_keys=True) for x in stream)+'\n').encode()
+ corpus_bytes=(_join_lines_strict(json.dumps(x,sort_keys=True) for x in stream)+'\n').encode()
  result=dict(target_sha256=SHA256,native=original,source_sha256={n:hashlib.sha256((CRATE/n).read_bytes()).hexdigest() for n in ('Cargo.toml','Cargo.lock','src/lib.rs')},checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),oracle_sha256=hashlib.sha256(ORACLE_PATH.read_bytes()).hexdigest(),native_collector_sha256=hashlib.sha256((NATIVE_PACKET/'collect.py').read_bytes()).hexdigest(),frozen_vectors_sha256=hashlib.sha256(oracle.VECTORS.read_bytes()).hexdigest(),shared_engine_sha256=hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest(),compiler_version=version,compiler_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),flags=flags,unique_cases=len(fixtures),frozen_vectors_included=frozen_cases,alignments=8,evaluations=evaluations,mismatches=0,corpus_sha256=hashlib.sha256(corpus_bytes).hexdigest(),raw_comparisons_sha256=hashlib.sha256(raw.read_bytes()).hexdigest(),compiled_source_controls=controls,native_operand_controls=native_controls,own_code_bytes=len(body),own_code_instructions=len(ins),own_code_sha256=hashlib.sha256(body).hexdigest(),own_objects_reproducible=True,captured_executed=False,target_code_identity_measured=False,scope=original['scope'])
  (output/'rust-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8',newline='\n');(output/'corpus.jsonl').write_bytes(corpus_bytes)
- (output/'own-rust.capstone.txt').write_text('\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n',encoding='utf8',newline='\n')
+ (output/'own-rust.capstone.txt').write_text(_join_lines_strict(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n',encoding='utf8',newline='\n')
  for row in original['owners']:(output/(row['role']+'.capstone.txt')).write_text('\n'.join(row['export'])+'\n',encoding='utf8',newline='\n')
  return result
 
