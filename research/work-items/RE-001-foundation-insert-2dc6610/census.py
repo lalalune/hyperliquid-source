@@ -130,20 +130,20 @@ def main():
     import verify
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
-    print(HERE, 'Linux x86-64 node #115', SHA)
-    print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
+    print(HERE, 'Linux x86-64 node #115', SHA, flush=True)
+    print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip(), flush=True)
     qualified = '--qualified' in sys.argv or '--write' in sys.argv
     roots = [Path(x).resolve() for x in sys.argv[1:3]]
     assert roots[0] != roots[1]
     for path in sorted(roots[0].rglob('*.rs')):
         rel = path.relative_to(roots[0])
         assert path.read_bytes() == (roots[1] / rel).read_bytes()
-        print(rel, sha(path.read_bytes()))
+        print(rel, sha(path.read_bytes()), flush=True)
     first = extract(roots[0])
     assert first == extract(roots[1])
     code, fields, symbol, names, lsda, cie, fde, helpers = first
-    print('Two builds agree', symbol, sha(code))
+    print('Two builds agree', symbol, sha(code), flush=True)
     elf = ELFFile(io.BytesIO(image))
 
     def read(addr, n):
@@ -154,11 +154,11 @@ def main():
     assert verify.RELATIVE[FREE] == 0x635de30
     for slot, addr in [(EXPECT, 0x1680bd0), (LOCATION, 0x4402cd)]:
         assert verify.RELATIVE[slot] == addr
-        print(hex(slot), 'RELATIVE', hex(addr))
+        print(hex(slot), 'RELATIVE', hex(addr), flush=True)
     assert read(MESSAGE, 20) == b'Out of bounds access'
     assert read(LOCATION, 24) == struct.pack('<QQII', 0, 24, 64, 17)
     assert read(0x4402cd, 24) == b'base/src/l1_map/entry.rs'
-    print(imp[hex(RESUME)], read(MESSAGE, 20), read(LOCATION, 24).hex(), read(0x4402cd, 24))
+    print(imp[hex(RESUME)], read(MESSAGE, 20), read(LOCATION, 24).hex(), read(0x4402cd, 24), flush=True)
     frames = fde_extents(image)[1]
     by_start = {f['start']: f for f in frames}
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -170,13 +170,13 @@ def main():
         bad = bytearray(code)
         bad[i] ^= 1
         assert not compare(0, bad, code, fields, control)
-    print('control accepted object, rejected short, extended and', len(code), 'low-bit flips')
+    print('control accepted object, rejected short, extended and', len(code), 'low-bit flips', flush=True)
     frame = by_start[START]
     start, calls = START, [0x2b7e545]
     assert frame['section'] == '.text' and frame['end'] == START + 2115
     target = read(START, 2115)
     assert len(code) == len(target)
-    print('target', hex(START), hex(frame['end']), sha(target))
+    print('target', hex(START), hex(frame['end']), sha(target), flush=True)
     assert verify.rel32_callers(image, START) == calls
     parent = by_start[0x2b7d0a0]
     call = 0x2b7e545
@@ -184,21 +184,21 @@ def main():
     inst = list(cs.disasm(read(parent['start'], call+5-parent['start']), parent['start']))[-1]
     assert inst.address == call and inst.bytes[0] == 0xe8 and inst.mnemonic == 'call'
     assert destination(inst.bytes, call, 1) == START
-    print('caller', hex(parent['start']), hex(parent['end']), 'site', hex(call), inst.bytes.hex())
+    print('caller', hex(parent['start']), hex(parent['end']), 'site', hex(call), inst.bytes.hex(), flush=True)
     tf = read(frame['fde'], 4 + int.from_bytes(read(frame['fde'], 4), 'little'))
     tc = read(frame['cie'], len(cie))
-    print('CIE', tc.hex(), cie.hex(), 'FDE', hex(frame['fde']), tf.hex(), fde.hex())
+    print('CIE', tc.hex(), cie.hex(), 'FDE', hex(frame['fde']), tf.hex(), fde.hex(), flush=True)
     assert tc[:19] == cie[:19] and tc[23:] == cie[23:] and tc[18] == 0x9b
     assert tf[12:17] == fde[12:17] and tf[16] == 4
     assert tf[21:].rstrip(b'\0') == fde[21:].rstrip(b'\0')
-    print('LSDA', hex(frame['lsda']), read(frame['lsda'], len(lsda)).hex(), lsda.hex())
+    print('LSDA', hex(frame['lsda']), read(frame['lsda'], len(lsda)).hex(), lsda.hex(), flush=True)
     assert read(frame['lsda'], len(lsda)) == lsda
 
     dests = [0x2363bf0, 0x2449d10, FREE, 0x2449d10, 0x24ca6c0, 0x23aaf20, 0x24bfc20,
              FREE, FREE, 0x2449d10, FREE, 0x2449d10, 0x26dd870, FREE, MESSAGE, LOCATION,
              EXPECT, MESSAGE, LOCATION, EXPECT, FREE, RESUME]
     bindings = {}
-    print('operand offsets compiled, target, type, destination, symbol')
+    print('operand offsets compiled, target, type, destination, symbol', flush=True)
     for j, (f, n, addr) in enumerate(zip(fields, names, dests, strict=True)):
         i = f['offset']
         off = 0x392 if j == 7 and not qualified else i
@@ -206,7 +206,7 @@ def main():
             assert i == 0x399 and code[i-3:i] == target[off-3:off] == bytes.fromhex('4c8b35')
         assert code[i:i+4] == bytes(4) and destination(target, START, off) == addr
         assert bindings.setdefault(n, addr) == addr
-        print(hex(i), hex(off), f['kind'], hex(addr), n)
+        print(hex(i), hex(off), f['kind'], hex(addr), n, flush=True)
     assert bindings['_rjem_sdallocx'] == FREE and bindings['_Unwind_Resume'] == RESUME
     if qualified:
         assert fields[7]['offset'] == 0x392
@@ -221,43 +221,43 @@ def main():
         assert target[0x725:0x72c] == code[0x725:0x72c] == bytes.fromhex('49c70602000000')
         raw = sum(x == y for x, y in zip(target, code))
         assert raw == 1899 and len(fields) == 22
-        print('raw', raw, '/', len(code), 'rejected, no shared relocation mask')
+        print('raw', raw, '/', len(code), 'rejected, no shared relocation mask', flush=True)
     for label, buf in [('target', target), ('compiled', code)]:
         for insn in cs.disasm(buf, START):
             off = insn.address - START
             if (off in (0xa, 0x256, 0x318, 0x767) or 0x31d <= off <= 0x32c
                     or 0x38f <= off < 0x3a0 or 0x6f3 <= off <= 0x725):
-                print(label, hex(off), insn.bytes.hex(), (insn.mnemonic + ' ' + insn.op_str).rstrip())
+                print(label, hex(off), insn.bytes.hex(), (insn.mnemonic + ' ' + insn.op_str).rstrip(), flush=True)
 
     for idx, (body, rel, refs) in helpers.items():
         addr = dests[idx]
         extent = by_start[addr]['end'] - addr
         cap = read(addr, extent)
-        print('callee', hex(addr), extent, len(body), sha(cap), sha(body))
+        print('callee', hex(addr), extent, len(body), sha(cap), sha(body), flush=True)
         if idx in (0, 5, 6):
             assert (extent, len(body)) == {0: (917, 825), 5: (392, 391), 6: (346, 345)}[idx]
             continue
         assert extent == len(body)
         count = sum(x == y for x, y in zip(cap, body))
-        print('  raw', count, 'fields', len(rel))
+        print('  raw', count, 'fields', len(rel), flush=True)
         if idx == 1:
             assert count == 140 and cap[23] != body[23]
             assert all(not f['offset'] <= 23 < f['offset'] + 4 for f in rel)
-            print('  rejected even at equal extent', cap[:32].hex(), body[:32].hex())
+            print('  rejected even at equal extent', cap[:32].hex(), body[:32].hex(), flush=True)
             continue
         expected = [] if idx == 4 else [
             0x1c93e40, 0x64df480, 0x64df490, 0x4585c0, 0x641fab8,
             0x64df730, FREE, RESUME,
         ]
         for f, ref, dst in zip(rel, refs, expected, strict=True):
-            print('  ', hex(f['offset']), f['kind'], hex(dst), ref)
+            print('  ', hex(f['offset']), f['kind'], hex(dst), ref, flush=True)
         assert (extent, count, len(rel)) == {4: (289, 289, 0), 12: (433, 401, 8)}[idx]
         assert compare(addr, cap, body, rel, expected)
         for j in range(extent):
             bad = bytearray(cap)
             bad[j] ^= 1
             assert not compare(addr, bad, body, rel, expected)
-        print('  fixed destination control rejected', extent, 'mutations')
+        print('  fixed destination control rejected', extent, 'mutations', flush=True)
 
 
     if qualified:
@@ -274,7 +274,7 @@ def publish(start, target, code, fields, dests, symbol, names, calls, frame, tf)
         assert not compare(start, bad, code, fields, dests)
     raw = sum(a == b for a, b in zip(target, code))
     print('qualified', hex(start), 'raw', raw, 'outside fields', len(code)-4*len(fields),
-          'short, extended and', len(target), 'target mutations rejected')
+          'short, extended and', len(target), 'target mutations rejected', flush=True)
     records = [dict(start=start, end=start+len(code), method='insert u64 / TWAP state layout', symbol=symbol, raw_equal=raw,
                     source_offset=0, source_body_sha256=sha(code), target_body_sha256=sha(target),
                     relocations=fields, destinations=dests, calls=calls, fde=frame,
@@ -284,7 +284,7 @@ def publish(start, target, code, fields, dests, symbol, names, calls, frame, tf)
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
