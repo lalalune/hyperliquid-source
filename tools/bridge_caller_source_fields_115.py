@@ -119,6 +119,14 @@ def relative_relocations(data: bytes, rows: list[dict]) -> dict[int, tuple[int, 
     result = {}
     for off in range(rela["offset"], rela["offset"] + rela["size"], 24):
         slot, info, addend = struct.unpack_from("<QQq", data, off)
+        # One RELATIVE record per slot is what collect()
+        # binds the outer-helper/constructor targets from:
+        # a second record for the same slot silently
+        # overwrote the first in the dict, so the reported
+        # target was whichever record came last instead of
+        # refusing the ambiguous table.
+        if slot in result:
+            raise ValueError(f"duplicate .rela.dyn slot {slot:#x}")
         result[slot] = (info >> 32, info & 0xFFFFFFFF, addend)
     return result
 
