@@ -667,6 +667,11 @@ def decode(read, va):
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0x12, 0x16) and rep and not (opsize or repne):
+            # F3 0F 12 MOVSLDUP / F3 0F 16 MOVSHDUP xmm, xmm/m128
+            # duplicate the even / odd single-precision lanes.
+            reg, rm = modrm(True)
+            return finish("movsldup" if two == 0x12 else "movshdup", ("x", reg), rm, 16)
         if two == 0x16 and not rep and not repne:
             reg, rm = modrm(True)
             if opsize:
@@ -1791,6 +1796,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("movsldup", "movshdup"):
+            source = self.vector(row.b)
+            first = 0 if op == "movsldup" else 1
+            lanes = [(source >> (32 * index)) & MASK[4] for index in (first, first + 2)]
+            self.xmm[row.a[1]] = lanes[0] | lanes[0] << 32 | lanes[1] << 64 | lanes[1] << 96
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
