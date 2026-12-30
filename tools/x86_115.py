@@ -274,6 +274,28 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x8F and pos == 1 and window[pos] & 31 >= 8:
+        # XOP prefix (8F, then inverted R/X/B plus a 5-bit map; maps
+        # below 8 are the legacy POP group). Only the AMD TBM
+        # trailing-bit forms are modeled: map 9, opcode 01 /1-/7 and
+        # 02 /1, /6, destination in the inverted vvvv field, source
+        # r/m32 or r/m64 by the W bit.
+        rex = (0 if window[pos] & 0x20 else 1) | (0 if window[pos] & 0x40 else 2)
+        xop_map, xop_byte = window[pos] & 31, window[pos + 1]
+        opcode = window[pos + 2]
+        pos += 3
+        dest = (~(xop_byte >> 3)) & 15
+        if xop_map == 9 and not xop_byte & 7 and opcode in (0x01, 0x02):
+            reg, rm = modrm()
+            name = {(0x01, 1): "blcfill", (0x01, 2): "blsfill",
+                    (0x01, 3): "blcs", (0x01, 4): "tzmsk",
+                    (0x01, 5): "blcic", (0x01, 6): "blsic",
+                    (0x01, 7): "t1mskc", (0x02, 1): "blcmsk",
+                    (0x02, 6): "blci"}.get((opcode, reg & 7))
+            if name:
+                return finish(name, ("r", dest), rm,
+                              8 if xop_byte & 0x80 else 4)
+        raise EvidenceError("undecodable xop opcode at %#x" % va)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1514,6 +1536,27 @@ class Machine:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
             self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf", "af"))
+        elif op in ("blcfill", "blsfill", "blcs", "tzmsk", "blcic",
+                    "blsic", "t1mskc", "blcmsk", "blci"):
+            # AMD TBM trailing-bit operations on the source value;
+            # ZF/SF follow the result and OF clears, while CF/AF/PF
+            # are not supplied by this model.
+            value = self.get(row.b, width)
+            result = {"blcfill": value & (value + 1),
+                      "blsfill": value | (value - 1),
+                      "blcs": value | (value + 1),
+                      "tzmsk": ~value & (value - 1),
+                      "blcic": ~value & (value + 1),
+                      "blsic": ~value | (value - 1),
+                      "t1mskc": ~value | (value + 1),
+                      "blcmsk": value ^ (value + 1),
+                      "blci": value | ~(value + 1)}[op] & MASK[width]
+            self.of = False
+            self.zf = result == 0
+            self.sf = bool(result & SIGN[width])
+            self.unsupported_flags.difference_update(("of", "zf", "sf"))
+            self.unsupported_flags.update(("cf", "af", "pf"))
+            self.put(row.a, width, result)
         elif op == "movsxd":
             # Source is a dword at 64-bit width, else the operand width
             # itself (word/dword); a 32-bit destination zero-extends via
