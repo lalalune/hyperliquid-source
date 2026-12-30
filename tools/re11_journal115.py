@@ -25,6 +25,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -832,8 +854,8 @@ def generate(out):
                 wr_lines.append("\t".join(map(str, [c["idx"], c["mode"], c["nb"], c["items"], c["jlen"], c["jcap"], oc, evs,
                                                     fin, "yes" if ok else "NO"])))
     seen[WRITE[0]] = wmach.seen
-    (out / "cases-revert.tsv").write_text("\n".join(rev_lines) + "\n")
-    (out / "cases-write.tsv").write_text("\n".join(wr_lines) + "\n")
+    (out / "cases-revert.tsv").write_text(_join_lines_strict(rev_lines) + "\n")
+    (out / "cases-write.tsv").write_text(_join_lines_strict(wr_lines) + "\n")
     (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     lines = ["function\taddress\tlength\tbytes\topcode\texecuted"]
     covered = {}
@@ -848,7 +870,7 @@ def generate(out):
             tot += 1
             lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
         covered[f"{start:#x}"] = [hit, tot]
-    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "decoded-instructions.tsv").write_text(_join_lines_strict(lines) + "\n")
     ctl, undetected = controls(image)
     (out / "negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl)
