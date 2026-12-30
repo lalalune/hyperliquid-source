@@ -161,12 +161,12 @@ for s,mode,table,caller,sites,disps in cases:
     check(calls==[(pc,"lea",f"rdi, [rsp + {hex(d) if d>9 else d}]") if d else (pc,"mov","rdi, rsp")
                   for pc,d in zip(sites,disps,strict=True)],calls)
 
-    print(hex(s),mode,list(map(hex,caller)),hex(table),offsets)
+    print(hex(s),mode,list(map(hex,caller)),hex(table),offsets, flush=True)
     register(s,"first",mode,edges,
              dict(mode=mode,caller=caller,sites=sites,disps=disps,table=table,table_offsets=offsets))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
