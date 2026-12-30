@@ -127,7 +127,7 @@ def main(argv):
     if argv[:1] == ["--write"]:
         blob, doc = select(argv[1])
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "census.json").write_text(json.dumps(doc, indent=1) + chr(10))
+        (HERE / "census.json").write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
     doc = json.loads((HERE / "census.json").read_bytes())
     for row in verify(doc, (HERE / "bodies.bin").read_bytes()):
         print("verified", *row)
