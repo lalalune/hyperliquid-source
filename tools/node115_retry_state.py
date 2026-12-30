@@ -195,6 +195,12 @@ def produce(data=None):
 def canonical_export(raw):
     if type(raw) is not bytes:
         raise ValueError('canonical export requires exact bytes')
+    # Empty output became a single blank line, masking a
+    # truncated objdump capture as a one-line export, and
+    # splitlines() silently rewrote CR/CRLF endings the
+    # canonical LF export never produced.
+    if not raw or b'\r' in raw:
+        raise ValueError('canonical export requires non-empty LF text')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
     return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
 
