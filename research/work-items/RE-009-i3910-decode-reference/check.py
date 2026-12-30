@@ -188,10 +188,10 @@ def check_link(meta, body, raw, main):
 
 def discrepancies(target, old, rows):
     main = root(rows)
-    before = {r["field"]: r for r in csv.DictReader((RC.parent / 'RE-009-i3910-storage-integration/baseline' / "differences.tsv").read_text().splitlines(), delimiter="\t")
+    before = {r["field"]: r for r in csv.DictReader((RC.parent / 'RE-009-i3910-storage-integration/baseline' / "differences.tsv").read_text(encoding="utf-8").splitlines(), delimiter="\t")
               if r["window"] == hex(A)}
-    prior = json.loads((PREV / "comparison.json").read_text())["windows"]["evm"]
-    obj = json.loads((PREV / "objects.json").read_text())["evm"]
+    prior = json.loads((PREV / "comparison.json").read_text(encoding="utf-8"))["windows"]["evm"]
+    obj = json.loads((PREV / "objects.json").read_text(encoding="utf-8"))["evm"]
     rels = obj["sections"][obj["symbol"]]["refs"]
     by_use = {int(b["field"], 16): b for b in prior["bindings"]}
     first = {}
@@ -268,20 +268,20 @@ def main():
     require(not args.write or args.built is not None, "need fresh compiler output")
     target = refs.Target()
     require(digest(target.elf.data) == SHA, "node #115 digest")
-    old = root(json.loads((RC.parent / 'RE-009-i3910-storage-integration/baseline' / "records.json").read_text()))
+    old = root(json.loads((RC.parent / 'RE-009-i3910-storage-integration/baseline' / "records.json").read_text(encoding="utf-8")))
     verify.check(target, old)
     require(old["bytes"] == N and score(old) == 145, "history drift")
     if args.built:
         rows = build_rows(args.built, target, old)
         meta, body, raw = linked(args.built, root(rows))
         if args.write:
-            (HERE / "records.json").write_text(json.dumps(rows, indent=2)+"\n")
-            (HERE / "link.json").write_text(json.dumps(meta, indent=2)+"\n")
+            (HERE / "records.json").write_text(json.dumps(rows, indent=2)+"\n", encoding="utf-8")
+            (HERE / "link.json").write_text(json.dumps(meta, indent=2)+"\n", encoding="utf-8")
             (HERE / "object.bin").write_bytes(body)
             (HERE / "linked.bin").write_bytes(raw)
     else:
-        rows = json.loads((HERE / "records.json").read_text())
-        meta = json.loads((HERE / "link.json").read_text())
+        rows = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+        meta = json.loads((HERE / "link.json").read_text(encoding="utf-8"))
         body = (HERE / "object.bin").read_bytes()
         raw = (HERE / "linked.bin").read_bytes()
     for row in rows:
@@ -291,8 +291,8 @@ def main():
     check_link(meta, body, raw, primary)
     table = discrepancies(target, old, rows)
     if args.write:
-        (HERE / "comparison.tsv").write_text(table)
-    require((HERE / "comparison.tsv").read_text() == table, "comparison mismatch")
+        (HERE / "comparison.tsv").write_text(table, encoding="utf-8")
+    require((HERE / "comparison.tsv").read_text(encoding="utf-8") == table, "comparison mismatch")
     print("PASS #115 0x1968f20 12255 B, 11567 nonfield bytes, 172 linked relocations (54 PC32, 69 PLT32, 49 GOT)")
     print(f'Rust ELF {meta["elf_sha256"]}  function {meta["function_sha256"]}')
     print("PASS 145/172 historical, 163/172 linked, 18 improved, 0 regressions, 9 unresolved")
