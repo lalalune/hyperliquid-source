@@ -65,6 +65,8 @@ class DeficitCollect115Test(unittest.TestCase):
             bodies.write_bytes(original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-deficit-collect/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-007-node115-risk-deficit-collect/README.md', 'research/work-items/RE-007-node115-risk-deficit-collect/bodies.bin', 'research/work-items/RE-007-node115-risk-deficit-collect/callers.py', 'research/work-items/RE-007-node115-risk-deficit-collect/offline.log', 'research/work-items/RE-007-node115-risk-deficit-collect/packet.json', 'research/work-items/RE-007-node115-risk-deficit-collect/records.json', 'research/work-items/RE-007-node115-risk-deficit-collect/register.py', 'research/work-items/RE-007-node115-risk-deficit-collect/verify.py', 'src/node115-risk-deficit-collect/Cargo.lock', 'src/node115-risk-deficit-collect/Cargo.toml', 'src/node115-risk-deficit-collect/README.md', 'src/node115-risk-deficit-collect/main.rs', 'tests/test_risk_deficit_collect_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 12)
         for digest, name in rows:
