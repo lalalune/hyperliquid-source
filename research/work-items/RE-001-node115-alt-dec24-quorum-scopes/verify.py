@@ -317,7 +317,7 @@ def controls(node):
                 n += 1
             else:
                 raise SystemExit('control accepted: %s %d' % (name, i))
-    print('controls rejected:', n)
+    print('controls rejected:', n, flush=True)
     return n
 
 
@@ -337,13 +337,13 @@ def main():
             (HERE / 'bodies.bin').write_bytes(blob)
             SHARD.write_text(json.dumps(shard(json.loads(doc)), indent=1) + '\n')
         need(blob == (HERE / 'bodies.bin').read_bytes(), 'rebuilt bodies differ from bodies.bin')
-        print('two clean offline builds agree;', len(models), 'bodies equal to bodies.bin')
+        print('two clean offline builds agree;', len(models), 'bodies equal to bodies.bin', flush=True)
     rec, fs = load()
     replay(node, rec, fs)
     need(json.loads(SHARD.read_text()) == shard(rec), 'shard')
     for m in rec['models']:
-        print(m['address'], m['bytes'], 'bytes', m['raw_equal'], 'raw equal', len(m['fields']), 'fields', len(m['lsda']) // 2, 'lsda')
-    print('verified', len(rec['models']), 'functions', sum(m['bytes'] for m in rec['models']), 'bytes')
+        print(m['address'], m['bytes'], 'bytes', m['raw_equal'], 'raw equal', len(m['fields']), 'fields', len(m['lsda']) // 2, 'lsda', flush=True)
+    print('verified', len(rec['models']), 'functions', sum(m['bytes'] for m in rec['models']), 'bytes', flush=True)
     if '--self-test' in sys.argv:
         controls(node)
 
