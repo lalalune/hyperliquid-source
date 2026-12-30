@@ -20,11 +20,11 @@ SAME=set(refs.SAME)
 
 
 def read(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def write(path,doc):
-    path.write_text(json.dumps(doc,indent=2)+'\n')
+    path.write_text(json.dumps(doc,indent=2)+'\n', encoding="utf-8")
 
 
 def regenerate(base,target,controls):
