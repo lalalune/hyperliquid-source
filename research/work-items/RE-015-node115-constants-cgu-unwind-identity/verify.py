@@ -28,6 +28,15 @@ import fde_extents as F  # noqa: E402
 PERSONALITY_NODE = 0x5CAD7B0
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def record(img, va):
     return img.read(va, 4 + struct.unpack("<I", img.read(va, 4))[0])
 
@@ -147,7 +156,7 @@ def analyse(app: Path):
 
 def check_committed(rec=None, blob=None) -> dict:
     """Offline: compare node #115 unwind bytes with the committed harness unwind bytes."""
-    rec = rec or json.loads((HERE / "records.json").read_text())
+    rec = rec or json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     blob = blob if blob is not None else (HERE / "ours-unwind.bin").read_bytes()
     node = V.Img(D.NODE)
     assert node.sha == V.NODE_SHA, "node #115 digest mismatch"
