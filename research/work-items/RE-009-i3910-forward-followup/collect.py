@@ -79,8 +79,8 @@ def main():
         path = HERE/(name+".json")
         blob = json.dumps(result, indent=2, sort_keys=True)+"\n"
         if args.record:
-            path.write_text(blob)
-        base = path.read_text()
+            path.write_text(blob, encoding="utf-8")
+        base = path.read_text(encoding="utf-8")
         if base != blob:
             require(args.portable and portable(name, base) == portable(name, blob), "changed extraction " + name)
         print(name, digest(blob.encode()), "exact" if base == blob else "portable")
