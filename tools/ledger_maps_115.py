@@ -1778,7 +1778,7 @@ def main():
     (out / 'measure.json').write_text(json.dumps({'cases': total, 'negative_controls': n_neg,
                                                    'negative_detected': n_det}, indent=1) + '\n')
     print(json.dumps({'cases': total, 'negative_controls': n_neg, 'negative_detected': n_det,
-                      'survivors': equiv, 'unexecuted': len(unexecuted)}))
+                      'survivors': equiv, 'unexecuted': len(unexecuted)}), flush=True)
     if n_det != n_neg:
         raise EvidenceError('a negative control was not detected')
 
