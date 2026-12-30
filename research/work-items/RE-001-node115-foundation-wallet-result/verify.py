@@ -192,10 +192,10 @@ def verify(im, directory):
                          source_offset=len(raw), comparison=metrics, relocations=masks, bindings=bindings,
                          controls=controls, unwind=unwind))
         raw.extend(body)
-    print('Five Signature field tables, 36 unwind bytes, 15 changes and 14 redirects checked.')
-    print(summarize([row['comparison'] for row in rows]))
+    print('Five Signature field tables, 36 unwind bytes, 15 changes and 14 redirects checked.', flush=True)
+    print(summarize([row['comparison'] for row in rows]), flush=True)
     for gap in gaps:
-        print(f"Excluded {gap['start']:#x}: {len(gap['source_hex'])//2} versus {gap['target_size']}")
+        print(f"Excluded {gap['start']:#x}: {len(gap['source_hex'])//2} versus {gap['target_size']}", flush=True)
     return dict(target_sha256=SHA256, records=rows, debug=fmt, excluded=gaps), raw
 
 
