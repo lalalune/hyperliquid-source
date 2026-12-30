@@ -149,7 +149,7 @@ def main():
     records = HERE / "records.json"
     if args.write:
         records.write_text(json.dumps(dict(target_sha256=U.SHA256, compiler=item, records=[row],
-                                           replay=counts), indent=2)+"\n")
+                                           replay=counts), indent=2)+"\n", encoding="utf-8")
         (HERE / "placed.bin").write_bytes(body)
     saved = json.loads(records.read_bytes())
     require(saved["target_sha256"] == U.SHA256 and stable(saved["compiler"]) == stable(item)
