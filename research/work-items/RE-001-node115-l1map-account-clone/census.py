@@ -136,7 +136,7 @@ def context(im, rows, loc):
             op = ins[site]
             require(op.mnemonic == "call" and op.op_str == hex(dest) and dest in rows, "xref")
             edges[hex(site)] = dict(start=a, end=end, call=op.bytes.hex(), dest=dest)
-    print(src.decode(), data.hex(), "verified calls", len(edges))
+    print(src.decode(), data.hex(), "verified calls", len(edges), flush=True)
     return dict(slots=SLOTS, location=data.hex(), path=src.decode(), edges=edges, resume_stub=stub.hex())
 
 
@@ -165,7 +165,7 @@ def main():
     print("RE-001 #3906 node115", c.TARGET, "capstone", capstone.__version__, flush=True)
     subprocess.run(["rustc", "+1.95.0", "-Vv"], check=True)
     for path in [BASE, HERE/"model.rs", HERE/"lazy.rs", PRIOR, v.ring.COMMON]:
-        print(path.relative_to(ROOT), c.digest(path.read_bytes()))
+        print(path.relative_to(ROOT), c.digest(path.read_bytes()), flush=True)
     rows = {r["start"]: r for r in c.eh_frame_records(im.blob)[1]}
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         d = Path(tmp)
@@ -196,14 +196,14 @@ def main():
     diff = [i for i, (x, y) in enumerate(zip(ctrl[1], func[1], strict=True)) if x != y and i not in skip]
     require(len(diff) == 14 and diff[0] == 142 and [o[:3] for o in ctrl[2]] == [o[:3] for o in func[2]],
             "bare map control")
-    print("bare map non-field differences", diff)
+    print("bare map non-field differences", diff, flush=True)
     related = {}
     for a, (name, b, ops) in others.items():
         p = im.offset(a)
         target = im.blob[p:p+rows[a]["end"]-a]
         exclude = {i for j, *_ in ops for i in range(j, j+4)}
         mismatch = sum(x != y and i not in exclude for i, (x, y) in enumerate(zip(b, target)))
-        print("uncredited", hex(a), len(b), "vs", len(target), "common-prefix differences", mismatch)
+        print("uncredited", hex(a), len(b), "vs", len(target), "common-prefix differences", mismatch, flush=True)
         related[hex(a)] = dict(row=rows[a], symbol=name, source=b.hex(), target=target.hex(), ops=ops,
                                unequal_common_nonfield=mismatch)
     doc = dict(target_sha256=c.TARGET, records=[record], context=context_data, related=related,
