@@ -194,6 +194,11 @@ def pick_handler(links):
         raise ValueError("handler links must be an exact list")
     if len(links) < 10:
         raise ValueError("the walk needs ten reachable links")
+    # The tenth link's slot is the one called unconditionally
+    # when all nine comparisons pass, yet it was the only slot
+    # never read as a qword: a non-qword tenth slot selected
+    # index 9 as if a callable handler stood there.
+    _qword(links[9], "handler slot")
     for i in range(9):
         if _qword(links[i], "handler slot") != WALKER:
             return i
