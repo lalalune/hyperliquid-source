@@ -121,7 +121,7 @@ def main():
     summary = {'target_sha256': SHA, 'copies_examined': len(rows),
                'verdicts': {k: {'windows': v[0], 'bytes': v[1]} for k, v in sorted(tally.items())}}
     (out / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
-    print(json.dumps(summary))
+    print(json.dumps(summary), flush=True)
     if apply and tag:
         touched = set()
         lines = []
@@ -135,7 +135,7 @@ def main():
             else:
                 (ROOT / p).write_text(json.dumps(docs[p], separators=(',', ':')) + '\n')
         (PACKET / 'tagged.tsv').write_text('window_id\tstart_va\tdependency\n' + ''.join(lines))
-        print('tagged', len(tag), 'windows in', sorted(touched))
+        print('tagged', len(tag), 'windows in', sorted(touched), flush=True)
 
 
 if __name__ == '__main__':
