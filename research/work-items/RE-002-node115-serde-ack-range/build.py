@@ -22,7 +22,7 @@ def resolve(release, metadata):
         directory = release / '.fingerprint'
         match, = [f for alias in {crate, crate.replace('_', '-')}
                   for f in directory.glob(alias + '-*/lib-*')
-                  if not f.name.endswith('.json') and f.read_text() == expected]
+                  if not f.name.endswith('.json') and f.read_text(encoding="utf-8") == expected]
         stem = 'lib' + crate + '-' + match.parent.name.split('-')[-1] + '.rlib'
         links[name] = release / 'deps' / stem
     return links
