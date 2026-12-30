@@ -95,16 +95,16 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(bodies))
+    print(model.SHA, "two builds", digest(bodies), flush=True)
     for row in rows:
         for r in [row, *row["helpers"].values()]:
             size = r["end"]-r["start"]
-            print(hex(r["start"]), hex(r["end"]), end=" ")
+            print(hex(r["start"]), hex(r["end"]), end=" ", flush=True)
             if "unwind" in r:
-                print("FDE", hex(r["unwind"]["fde"]), "raw", r["raw_equal"], "/", size, "outside", r["outside"])
+                print("FDE", hex(r["unwind"]["fde"]), "raw", r["raw_equal"], "/", size, "outside", r["outside"], flush=True)
             else:
-                print("miss", r["object_length"], "vs", size)
-    print("PASS callers, imports, operands, CFI, LSDA, flips, shifts, lengths, self calls, Rust control")
+                print("miss", r["object_length"], "vs", size, flush=True)
+    print("PASS callers, imports, operands, CFI, LSDA, flips, shifts, lengths, self calls, Rust control", flush=True)
 
 
 if __name__ == "__main__":
