@@ -142,9 +142,9 @@ def main():
         bp.require([w["start"] for w in again["windows"]] == [w["start"] for w in census["windows"]]
                    and blob == (HERE / "bodies.bin").read_bytes(), "rebuild drift")
     r = dk.verify_packet(HERE, a.rebuild, a.self_test)
-    print(HERE.name, dk.TARGET_SHA256)
+    print(HERE.name, dk.TARGET_SHA256, flush=True)
     print("windows", r["windows"], "bytes", r["bytes"], "raw equal", r["raw_equal_bytes"],
-          "ambiguous", sum(w["fits"] > 1 for w in census["windows"]), "controls rejected", r["controls_rejected"])
+          "ambiguous", sum(w["fits"] > 1 for w in census["windows"]), "controls rejected", r["controls_rejected"], flush=True)
 
 
 if __name__ == "__main__":
