@@ -37,7 +37,7 @@ def window(record, index):
 
 
 def main():
-    records = json.loads((ROOT / PACKET / "records.json").read_text())["records"]
+    records = json.loads((ROOT / PACKET / "records.json").read_text(encoding="utf-8"))["records"]
     registered = vreg.load()["windows"]
     todo = [window(r, i) for i, r in enumerate(records)
             if not any(w["id"] != r["id"] and w["start"] < r["end"] and r["start"] < w["end"] for w in registered)]
