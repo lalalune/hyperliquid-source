@@ -211,6 +211,15 @@ MESSAGES = {
 PACKET = Path(__file__).resolve().parents[1] / "research" / \
     "work-items" / "re-002-node115-rocksdb-dbimpl-switch-memtable-115"
 CASES = PACKET / "cases.tsv"
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 class Throw(Exception):
     """An exception escaping a call inside the FDE. `partial` is
     the half-built out Status for the Status ctor case; the
@@ -2062,8 +2071,8 @@ def verify_cases():
             rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
     mismatches = 0
     for row in rows:
-        inputs = json.loads(row["inputs_json"])
-        expected = json.loads(row["expected_json"])
+        inputs = json.loads(row["inputs_json"], object_pairs_hook=_strict_object_pairs_216_2234)
+        expected = json.loads(row["expected_json"], object_pairs_hook=_strict_object_pairs_216_2234)
         got = run_case(inputs)
         if got != expected:
             mismatches += 1
@@ -2112,7 +2121,7 @@ def _fde_hashes(data, secs):
     legs = []
     census = json.load(open(
         Path(__file__).resolve().parents[1] / "research" / "work-items" /
-        "RE-002-node115-vendor-census" / "census.json"))["records"]
+        "RE-002-node115-vendor-census" / "census.json"), object_pairs_hook=_strict_object_pairs_216_2234)["records"]
     rec = {r["start"]: r for r in census}
     for label, start, end, body_sha, source_sha, relocs, symbol in [
             ("main", START, END, BODY_SHA256, SOURCE_SHA256,
