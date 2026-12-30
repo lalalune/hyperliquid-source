@@ -19,19 +19,19 @@ exe = out / 'probe'
 node = Path('artifacts/node/115/hl-node')
 digest = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 assert sha256(node.read_bytes()).hexdigest() == digest
-print('RE-001 #3906 Linux AMD64 #115', digest)
-print('capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+print('RE-001 #3906 Linux AMD64 #115', digest, flush=True)
+print('capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 md.detail = True
 
 
 def run(*args):
-    print(*args)
+    print(*args, flush=True)
     return check_output(args, text=True)
 
 
 def build():
-    print(run('rustc', '+1.95.0', '-V').strip())
+    print(run('rustc', '+1.95.0', '-V').strip(), flush=True)
     run('cargo', '+1.95.0', 'build', '--offline', '--locked', '--release', '-j2',
         '--manifest-path', growth / 'Cargo.toml', '--target-dir', out)
     deps = out / 'release/deps'
@@ -41,7 +41,7 @@ def build():
         lib, = deps.glob(f'lib{name}-*.rlib')
         args.extend(['--extern', f'{name}={lib}'])
     run(*args, '-L', f'dependency={deps}', packet / 'unwind.rs', '-o', exe)
-    print(run(exe), end='')
+    print(run(exe), end='', flush=True)
 
 
 def read(elf, va, n):
@@ -79,7 +79,7 @@ def frame(elf, start):
     assert cie[23:25] == b'\x1b\x1b'
     lsda = va + 17 + disp
     table = read(elf, lsda, 27)
-    print(f'pc={start:#x} fde={va:#x} {fde.hex()} lsda={lsda:#x} {table.hex()}')
+    print(f'pc={start:#x} fde={va:#x} {fde.hex()} lsda={lsda:#x} {table.hex()}', flush=True)
     return cie[:19] + cie[23:], fde[21:], table
 
 
@@ -116,7 +116,7 @@ def decode(elf, start, n):
 
 def show(ins):
     for i in ins:
-        print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str)
+        print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
 
 
 def edge(i):
@@ -155,7 +155,7 @@ with node.open('rb') as nf, exe.open('rb') as rf:
     a = frame(target, base)
     b = frame(rust, local)
     assert a == b
-    print('equal CIE excluding personality displacement, CFI 63/63 incl padding, LSDA 27/27')
+    print('equal CIE excluding personality displacement, CFI 63/63 incl padding, LSDA 27/27', flush=True)
     xref = decode(target, 0x4d55b90, 5)
     assert edge(xref[0]) == base
     show(xref + decode(target, 0x5a328d8, 27) + decode(target, 0x5a329bf, 25))
@@ -184,11 +184,11 @@ with node.open('rb') as nf, exe.open('rb') as rf:
         else:
             assert any(s['st_value'] == dest and name in s.name for s in syms)
         print(hex(i.address), i.bytes.hex(), hex(edge(i)), name, hex(dest),
-              'landing', hex(base + pad) if pad else 'none')
+              'landing', hex(base + pad) if pad else 'none', flush=True)
         pack_into('<i', placed, i.address - base + i.size - 4, edge(i) - (i.address + i.size))
     original = read(target, base, 558)
     assert placed == original
-    print('raw equal', sum(x == y for x, y in zip(original, raw)), 'placed 558/558')
+    print('raw equal', sum(x == y for x, y in zip(original, raw)), 'placed 558/558', flush=True)
     show([i for i in dis if i.address >= base + 519])
     assert edge(next(i for i in dis if i.address == base + 519)) == base + 521
     bad = bytearray(a[2])
@@ -197,7 +197,7 @@ with node.open('rb') as nf, exe.open('rb') as rf:
     bad[12:14] = b'\x80\x00'
     changed = list(routes(bad, calls, base))
     assert changed == pads[:4] + [0, 0] + pads[6:]
-    print('corrupt LSDA rejected by route comparison', bad.hex(), changed)
+    print('corrupt LSDA rejected by route comparison', bad.hex(), changed, flush=True)
     # The projected row call ends exactly at offset 335 (exclusive).
     short = bytearray(a[2])
     assert short[11] == 31
@@ -205,6 +205,6 @@ with node.open('rb') as nf, exe.open('rb') as rf:
     try:
         list(routes(short, calls, base))
     except ValueError:
-        print('shortened range rejected: no row covers return PC minus one at +334')
+        print('shortened range rejected: no row covers return PC minus one at +334', flush=True)
     else:
         raise AssertionError('accepted truncated cleanup range')
