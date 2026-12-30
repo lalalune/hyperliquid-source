@@ -17,6 +17,26 @@ import math
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -93,7 +113,7 @@ class Image:
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
-            ends[row["start"]] = max(ends.get(row["start"], 0), row["end"])
+            ends[row["start"]] = max(_get_strict(ends, row["start"], 0), row["end"])
         self.fde_ends = ends
         self.starts = sorted(ends)
 
@@ -433,8 +453,8 @@ def decode(read, va):
             reg, rm = modrm()
             if rm[0] != "m":
                 raise EvidenceError("prefetch register operand at %#x" % va)
-            return finish({0: "prefetchnta", 1: "prefetcht0",
-                           2: "prefetcht1", 3: "prefetcht2"}.get(reg & 7, "nop"))
+            return finish(_get_strict({0: "prefetchnta", 1: "prefetcht0",
+                           2: "prefetcht1", 3: "prefetcht2"}, reg & 7, "nop"))
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
@@ -743,7 +763,7 @@ class Memory:
         buffer, at = self.locate(addr, count)
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
-        buffer[at:at + count] = (value & MASK.get(count, (1 << (8 * count)) - 1)).to_bytes(count, "little")
+        buffer[at:at + count] = (value & _get_strict(MASK, count, (1 << (8 * count)) - 1)).to_bytes(count, "little")
 
     def put_bytes(self, addr, data):
         buffer, at = self.locate(addr, len(data))
@@ -892,7 +912,7 @@ class Machine:
             limit -= 1
             if limit < 0:
                 raise Halt("step limit")
-            row = cache.get(pc)
+            row = _get_strict(cache, pc)
             if row is None:
                 row = decode(self.read_code, pc)
                 cache[pc] = row
@@ -912,7 +932,7 @@ class Machine:
             self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
         width = row.width
         if op == "mov":
-            self.put(row.a, width, self.get(row.b, width))
+            self.put(row.a, width, _get_strict(self, row.b, width))
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
         elif op == "lea":
@@ -920,7 +940,7 @@ class Machine:
         elif op == "push":
             self.push(self.regs[row.a[1]] & MASK[width], width)
         elif op == "pushi":
-            self.push(self.get(row.a, width), width)
+            self.push(_get_strict(self, row.a, width), width)
         elif op == "pop":
             value = self.pop(width)
             if width == 2:
@@ -929,11 +949,11 @@ class Machine:
                 self.regs[row.a[1]] = value
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             carry = int(self.cf) if op in ("adc", "sbb") else 0
-            result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
+            result = self.add_sub(_get_strict(self, row.a, width), _get_strict(self, row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
         elif op in ("and", "or", "xor", "test"):
-            left, right = self.get(row.a, width), self.get(row.b, width)
+            left, right = _get_strict(self, row.a, width), _get_strict(self, row.b, width)
             result = left & right if op in ("and", "test") else left | right if op == "or" else left ^ right
             self.set_logic(result, width)
             if op != "test":
@@ -942,7 +962,7 @@ class Machine:
             self.push(row.next)
             if row.target in self.real:
                 return row.target
-            hook = self.calls.get(row.target)
+            hook = _get_strict(self.calls, row.target)
             if not hook:
                 raise Halt("unmodelled call to %#x at %#x" % (row.target, row.va))
             self.stub(hook)
@@ -950,7 +970,7 @@ class Machine:
         elif op == "imul1":
             bits = 8 * width
             left = self.regs[RAX] & MASK[width]
-            right = self.get(row.a, width)
+            right = _get_strict(self, row.a, width)
             left -= (left >> (bits - 1)) << bits
             right -= (right >> (bits - 1)) << bits
             product = left * right
@@ -964,19 +984,19 @@ class Machine:
         elif op == "jmp":
             return row.target
         elif op == "calli":
-            target = self.get(row.a, 8)
+            target = _get_strict(self, row.a, 8)
             if target in self.real:
                 self.push(row.next)
                 return target
-            hook = self.slots.get(target)
+            hook = _get_strict(self.slots, target)
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.call_site = row.va
             self.call_target = target
             self.stub(hook)
         elif op == "jmpi":
-            target = self.get(row.a, 8)
-            hook = self.slots.get(target)
+            target = _get_strict(self, row.a, 8)
+            hook = _get_strict(self.slots, target)
             if hook:
                 self.call_site = row.va
                 self.stub(hook)
@@ -990,67 +1010,67 @@ class Machine:
                 # bit offset from the base address, not masked to the
                 # operand width (the immediate form stays masked, as
                 # does a register destination).
-                index = self.get(row.b, width)
+                index = _get_strict(self, row.b, width)
                 signed = index - (1 << (8 * width)) if index & SIGN[width] else index
                 addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
                 byte = self.memory.read(addr, 1)
                 self.cf = bool(byte >> (signed & 7) & 1)
             else:
-                self.cf = bool(self.get(row.a, width) >> (self.regs[row.b[1]] & (8 * width - 1)) & 1)
+                self.cf = bool(_get_strict(self, row.a, width) >> (self.regs[row.b[1]] & (8 * width - 1)) & 1)
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
             # first. Flags are not affected. The 32-bit result zero-
             # extends into an r64 destination.
-            crc = self.get(row.a, 4)
-            source = self.get(row.b, row.cc)
+            crc = _get_strict(self, row.a, 4)
+            source = _get_strict(self, row.b, row.cc)
             for index in range(row.cc):
                 crc ^= source >> (8 * index) & 0xFF
                 for _ in range(8):
                     crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
             self.put(row.a, width, crc)
         elif op == "movsx":
-            value = self.get(row.b, row.cc)
+            value = _get_strict(self, row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
         elif op == "movzx":
-            self.put(row.a, width, self.get(row.b, row.cc))
+            self.put(row.a, width, _get_strict(self, row.b, row.cc))
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
-            value = self.get(row.b, width)
-            self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
+            value = _get_strict(self, row.b, width)
+            self.put(row.a, width, value if self.condition(row.cc) else _get_strict(self, row.a, width))
         elif op in ("inc", "dec"):
             carry = self.cf
-            value = self.add_sub(self.get(row.a, width), 1, 0, width, op == "dec")
+            value = self.add_sub(_get_strict(self, row.a, width), 1, 0, width, op == "dec")
             self.cf = carry
             self.put(row.a, width, value)
         elif op == "neg":
-            value = self.add_sub(0, self.get(row.a, width), 0, width, True)
+            value = self.add_sub(0, _get_strict(self, row.a, width), 0, width, True)
             self.put(row.a, width, value)
         elif op == "not":
-            self.put(row.a, width, ~self.get(row.a, width))
+            self.put(row.a, width, ~_get_strict(self, row.a, width))
         elif op == "mul":
             if width == 1:
                 # Byte mul is AX = AL * src; RDX plays no part.
-                product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
+                product = (self.regs[RAX] & MASK[1]) * _get_strict(self, row.a, 1)
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
                 self.cf = self.of = product > MASK[1]
             else:
-                product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
+                product = (self.regs[RAX] & MASK[width]) * _get_strict(self, row.a, width)
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
             bits = 8 * width
-            left = self.get(row.b, width)
+            left = _get_strict(self, row.b, width)
             left -= (left >> (bits - 1)) << bits
             product = left * row.target
             self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
             self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar", "rol"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
-            value = self.get(row.a, width)
+            value = _get_strict(self, row.a, width)
             if op == "rol":
                 rotate = count % (8 * width)
                 result = (value << rotate | value >> (8 * width - rotate)) & MASK[width] if rotate else value
@@ -1112,7 +1132,7 @@ class Machine:
         elif op == "cqo":
             self.regs[RDX] = MASK[8] if self.regs[RAX] & SIGN[8] else 0
         elif op == "imul2":
-            left, right = self.get(row.a, width), self.get(row.b, width)
+            left, right = _get_strict(self, row.a, width), _get_strict(self, row.b, width)
             left = left - (1 << (8 * width)) if left & SIGN[width] else left
             right = right - (1 << (8 * width)) if right & SIGN[width] else right
             product = left * right
@@ -1123,17 +1143,17 @@ class Machine:
                     "prefetcht1", "prefetcht2"):
             pass
         elif op == "popcnt":
-            source = self.get(row.b, width)
+            source = _get_strict(self, row.b, width)
             self.cf = self.of = self.sf = self.pf = False
             self.zf = source == 0
             self.put(row.a, width, bin(source).count("1"))
         elif op == "bswap":
-            self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
+            self.put(row.a, width, int.from_bytes(_get_strict(self, row.a, width).to_bytes(width, "little"), "big"))
         elif op in ("shld", "shrd"):
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             if count:
-                high, low = self.get(row.a, width), self.get(row.b, width)
+                high, low = _get_strict(self, row.a, width), _get_strict(self, row.b, width)
                 if op == "shld":
                     pair = high << bits | low
                     value = pair << count >> bits & MASK[width]
@@ -1149,13 +1169,13 @@ class Machine:
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
-                self.put(row.a, width, self.get(row.a, width))
+                self.put(row.a, width, _get_strict(self, row.a, width))
         elif op == "xchg":
-            first, second = self.get(row.a, width), self.get(row.b, width)
+            first, second = _get_strict(self, row.a, width), _get_strict(self, row.b, width)
             self.put(row.a, width, second)
             self.put(row.b, width, first)
         elif op == "div":
-            divisor = self.get(row.a, width)
+            divisor = _get_strict(self, row.a, width)
             if divisor == 0:
                 raise Halt("division by zero at %#x" % row.va)
             if width == 1:
@@ -1173,10 +1193,10 @@ class Machine:
                 self.put(("r", RDX), width, remainder)
         elif op == "movsxd":
             if width == 8:
-                value = self.get(row.b, 4)
+                value = _get_strict(self, row.b, 4)
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
-                self.put(row.a, width, self.get(row.b, width))
+                self.put(row.a, width, _get_strict(self, row.b, width))
         else:
             self.step_vector(row, op)
         return row.next
@@ -1209,7 +1229,7 @@ class Machine:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
+                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else _get_strict(self, row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("sqrtsd", "sqrtss", "sqrtpd", "sqrtps"):
@@ -1352,7 +1372,7 @@ class Machine:
             else:
                 self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
-            value = self.get(row.b, row.width)
+            value = _get_strict(self, row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
@@ -1476,7 +1496,7 @@ class Machine:
         elif op == "unpcklpd":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         elif op == "movd":
-            self.xmm[row.a[1]] = self.get(row.b, 4)
+            self.xmm[row.a[1]] = _get_strict(self, row.b, 4)
         elif op == "punpcklbw":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             self.xmm[row.a[1]] = sum((((left >> (8 * at)) & 0xFF) | ((right >> (8 * at)) & 0xFF) << 8) << (16 * at) for at in range(8))
@@ -1496,7 +1516,7 @@ class Machine:
             source = self.xmm[row.b[1]]
             self.put(row.a, 4, sum(((source >> (8 * at + 7)) & 1) << at for at in range(16)))
         elif op == "tzcnt":
-            value = self.get(row.b, row.width)
+            value = _get_strict(self, row.b, row.width)
             result = 8 * row.width if value == 0 else (value & -value).bit_length() - 1
             self.cf = value == 0
             self.zf = result == 0
@@ -1518,7 +1538,7 @@ class Machine:
             self.xmm[row.a[1]] = lanes
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
-            self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | _get_strict(self, row.b, 2) << shift
         elif op == "movhpsout":
             self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
         elif op == "shufps":
@@ -2000,7 +2020,7 @@ def displacement_counts(rows):
         for operand in (row.a, row.b):
             if operand and operand[0] == "m" and operand[1] not in (None, RSP) and operand[4]:
                 key = operand[4] & MASK[8] if operand[4] >= 0 else operand[4]
-                counts[key] = counts.get(key, 0) + 1
+                counts[key] = _get_strict(counts, key, 0) + 1
     return counts
 
 
@@ -2017,7 +2037,7 @@ def log_locations(image, rows, relative):
     """Each overflow-log call is preceded by a RIP-relative lea into rsi that names a Location record."""
     sites = []
     for at, row in enumerate(rows):
-        if row.op == "calli" and row.a[0] == "m" and row.a[1] is None and relative.get(row.a[4]) == OVERFLOW_LOG:
+        if row.op == "calli" and row.a[0] == "m" and row.a[1] is None and _get_strict(relative, row.a[4]) == OVERFLOW_LOG:
             for back in range(at - 1, max(at - 8, -1), -1):
                 prior = rows[back]
                 if prior.op == "lea" and prior.a == ("r", RSI):
@@ -2045,7 +2065,7 @@ def caller_boundary(image, relative):
     at = data.find(b"\xff\x15")
     while at >= 0:
         slot = begin + at + 6 + struct.unpack_from("<i", data, at + 2)[0]
-        if relative.get(slot) == ACCRUE:
+        if _get_strict(relative, slot) == ACCRUE:
             sites.append("%#x" % (begin + at))
         at = data.find(b"\xff\x15", at + 1)
     return {"refresh_start": "%#x" % begin, "refresh_end": "%#x" % end, "slot": "%#x" % SLOT_ACCRUE, "slot_target": "%#x" % relative[SLOT_ACCRUE], "call_sites": sites}
@@ -2105,7 +2125,7 @@ def run_mutants(image, rows, sample, reached):
     first_kill = []
     results = []
     for va, at, xor, kind in mutation_targets(image, rows):
-        indices = by_va.get(va)
+        indices = _get_strict(by_va, va)
         if not indices:
             results.append({"va": va, "kind": kind, "result": "unreached", "by": ""})
             continue
@@ -2230,7 +2250,7 @@ def analyse(image, generated=GENERATED, full=True):
             mismatches += 1
             first = first or "%s: %s" % (case["label"], failed)
         key = outcome_of(case)
-        outcomes[key] = outcomes.get(key, 0) + 1
+        outcomes[key] = _get_strict(outcomes, key, 0) + 1
         if index < hand + len(calendar) or (index - hand - len(calendar)) % SAMPLE_STRIDE == 0 and len(sample) < sample_wanted:
             sample.append(case)
             reached.append(frozenset(machine.seen))
