@@ -21,6 +21,25 @@ from pathlib import Path
 import struct
 import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-sources'
 JUMP_TABLE = 0x799c8c
@@ -349,7 +368,7 @@ def generate(binary, output):
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
                                            f'--start-address={a:#x}', f'--stop-address={b:#x}', str(snap)], text=True)
             gate.decode_export(asm, a, b, code(data, a, b-a))
-            (output/f'{name}.objdump.txt').write_bytes(asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
+            (output/f'{name}.objdump.txt').write_bytes(_replace_strict(asm, str(snap), '<authenticated-node115>').encode('utf-8'))
     (output/'jump-table.txt').write_bytes(('VA 0x799c8c .rodata, five int32 entries relative to the table base\n' +
                                            code(data, JUMP_TABLE, 20).hex() + '\n' +
                                            '\n'.join(report['certificate']['tier_loop']['state_targets']) + '\n').encode('utf-8'))
