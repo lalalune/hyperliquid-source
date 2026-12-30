@@ -87,7 +87,15 @@ def rel32_target(site, raw):
         raise ValueError('rel32 site must be an exact integer')
     if len(raw) != 5 or raw[0] not in (0xe8, 0xe9):
         raise ValueError('invalid rel32 instruction')
-    return site + 5 + struct.unpack_from('<i', raw, 1)[0]
+    # site is a native address: a negative or over-wide site
+    # produced a target no qword can name, which the caller
+    # census then compared as if it were a real destination.
+    if not 0 <= site <= (1 << 64) - 5:
+        raise ValueError('rel32 site is not a qword address')
+    target = site + 5 + struct.unpack_from('<i', raw, 1)[0]
+    if not 0 <= target < 1 << 64:
+        raise ValueError('rel32 target is not a qword address')
+    return target
 
 
 def direct_hits(data):
