@@ -15,5 +15,5 @@ def main():
  excerpt=(Path(__file__).parent/"excerpts.objdump.txt").read_text()
  for marker in ("5cf9627","5cf9664","5cf96db","5ce01f0","5ce023f"):
   assert marker in excerpt
- print(json.dumps({"target_sha256":SHA,"windows_verified":5,"captured_code_executed_or_emulated":False},sort_keys=True))
+ print(json.dumps({"target_sha256":SHA,"windows_verified":5,"captured_code_executed_or_emulated":False},sort_keys=True), flush=True)
 if __name__=="__main__": main()
