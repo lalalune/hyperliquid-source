@@ -42,23 +42,23 @@ for layout in range(2):
         print("delegated", layout, mode, len(hits))
         assert len(hits) == (26 if mode == 2 else 0)
 code = g["code"].replace("chunks_exact(111)", "chunks_exact(112)")
-code = code.replace("        let decision =", (here/"grants.rs").read_text()+"        let decision =")
+code = code.replace("        let decision =", (here/"grants.rs").read_text(encoding="utf-8")+"        let decision =")
 code = code.replace("            owner\n", "            schema.deployer\n")
 code = code.replace("case[110] != 0", "schema.permits_halt(who, selector)")
-code += "\nmod permissions;\n"+fragment.read_text()
+code += "\nmod permissions;\n"+fragment.read_text(encoding="utf-8")
 exe = root/"membership"
 inputs = b"".join(cases)
 print("cases", len(cases), o.sha(inputs), "target", o.sha(expected))
 for wrong in (False, True):
     trial = code.replace("Hip3DeployActionVariant::HaltTrading", "Hip3DeployActionVariant::SetFeeRecipient") if wrong else code
-    src.write_text(trial)
+    src.write_text(trial, encoding="utf-8")
     o.run(*b["args"], "-o", exe)
     got = subprocess.run([exe], input=inputs, capture_output=True, check=True).stdout
     assert len(got) == len(expected)
     count = sum(got[i:i+24] != expected[i:i+24] for i in range(0, len(got), 24))
     print("rust", o.sha(src.read_bytes()), o.sha(got), "different", count)
     assert bool(count) == wrong
-src.write_text(code)
+src.write_text(code, encoding="utf-8")
 for at, old, new in [(0x2c48306, 12, 11), (0x469e26a, 20, 19), (0x469e2c2, 1, 0)]:
     assert d.machine().read_code(at, 1)[0] == old
     changed = run({at: new})
