@@ -249,7 +249,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print('setter calls=%d' % len(result['setter']['direct_calls']))
+    print('setter calls=%d' % len(result['setter']['direct_calls']), flush=True)
     return 0
 
 
