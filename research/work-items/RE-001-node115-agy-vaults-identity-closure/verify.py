@@ -592,7 +592,7 @@ def main() -> int:
     rec_path = HERE / "records.json"
     if args.write:
         rec_path.write_text(json.dumps(live, indent=2) + "\n", encoding="utf-8")
-        print(f"WROTE {rec_path.relative_to(ROOT)}")
+        print(f"WROTE {rec_path.relative_to(ROOT)}", flush=True)
 
     if args.check or args.self_test:
         committed = json.loads(rec_path.read_text(encoding="utf-8"))
@@ -609,14 +609,14 @@ def main() -> int:
                 f"{p['data_and_vtable_closure']['data_refs_covered']}/{p['data_and_vtable_closure']['data_refs_total']} data, "
                 f"{p['unwind_and_exceptions']['first_party_equal']} fp + {p['unwind_and_exceptions']['dependency_equal']} dep unwind equal, "
                 f"{n}/8 controls rejected)"
-            )
+            , flush=True)
         else:
             print(
                 f"CHECK PASS: vaults audit, identity gate open, "
                 f"{len(p['ownership']['counted_undecided'])} counted + {len(p['ownership']['uncounted_undecided'])} uncounted owners undecided "
                 f"({p['denominator']['first_party_raw_equal']}/{p['denominator']['total_function_windows']} fp raw-equal "
                 f"{p['denominator']['first_party_bytes']} B)"
-            )
+            , flush=True)
     return 0
 
 
