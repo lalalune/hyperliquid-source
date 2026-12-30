@@ -197,8 +197,11 @@ def wrapper_value(index, selector_obj, rec1, rec2, selector):
     if not callable(selector):
         raise ValueError("selector oracle must be callable")
     result = selector(selector_obj, index, rec1, rec2)
-    if type(result) is not int:
-        raise ValueError("selector oracle must return an exact integer")
+    # The oracle returns a 32-bit result: a negative or
+    # over-wide spelling wrapped through MASK32 into a gate
+    # word (result -1 gave 0xfffffffe) no selector returned.
+    if type(result) is not int or not 0 <= result <= MASK32:
+        raise ValueError("selector oracle must return an exact u32")
     return (result & MASK32) ^ 1
 
 
