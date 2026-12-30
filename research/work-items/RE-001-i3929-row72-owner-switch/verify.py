@@ -151,11 +151,11 @@ for s,marker,item,callers in rows:
         check(dec[off].op_str=="rax, 3" and dec[off+4].op_str=="rsi, [rax + rax*8]","row")
     check(dec[310 if cursor else 294].op_str==nested[182].op_str==hex(step),"step")
     check(dec[412 if cursor else 396].op_str==hex(item),"landing")
-    print(hex(s),hex(step),hex(item),marker,len(callers))
+    print(hex(s),hex(step),hex(item),marker,len(callers), flush=True)
     register(s,name,marker,[free,free,step,free,item,free,0x63f0a50,0x64df4c0],dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
