@@ -156,12 +156,12 @@ for s, row, origins in [
     _, short, other = extract_pair(control, s, row)
     check(short["non_relocation_difference_offsets"] == [185]
           and other["non_relocation_difference_offsets"] == [90], "120-byte control")
-    print(hex(s), hex(row), short["non_relocation_difference_offsets"], other["non_relocation_difference_offsets"])
+    print(hex(s), hex(row), short["non_relocation_difference_offsets"], other["non_relocation_difference_offsets"], flush=True)
     register(s, name, "map ring stride 112", [slot, step, row, 0x63f0a50, 0x64df4c0],
              dict(origins=origins, row_edges=[slot, step]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
