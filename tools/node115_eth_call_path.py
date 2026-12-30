@@ -668,7 +668,7 @@ def parameter_error_labels(data, sec):
     expected = (('block_id', 'Option < BlockId >'),
                 ('state_overrides', 'Option < StateOverride >'),
                 ('block_overrides', 'Option < Box < BlockOverrides > >'))
-    for spec, pair in zip(specs, expected):
+    for spec, pair in zip(specs, expected, strict=True):
         name_va, _ = decode_rip(data, sec, spec[0], bytes.fromhex('488d3d'))
         type_va, _ = decode_rip(data, sec, spec[1], bytes.fromhex('488d15'))
         name_size = fixed_immediate(data, sec, spec[2], b'\xbe', '<I')
