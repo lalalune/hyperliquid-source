@@ -186,12 +186,12 @@ def main():
     trace = verify(facts, proof, writer, image)
     if args.write:
         path.write_text(json.dumps(facts, indent=2) + "\n")
-    print("Linux x86-64 node #115", facts["target_sha256"], "compiler replay", bool(args.build))
+    print("Linux x86-64 node #115", facts["target_sha256"], "compiler replay", bool(args.build), flush=True)
     for addr, (name, size) in BODIES.items():
         count = len(facts["bindings"][name])
-        print(f"{addr:#x} {name} {size} bytes, {size-4*count} fixed, {count} fields")
-    print("0x169c3dd -> 0x169c740 partial, 0x169d468 -> 0x169cb60 complete")
-    print("Tuple cases", trace)
+        print(f"{addr:#x} {name} {size} bytes, {size-4*count} fixed, {count} fields", flush=True)
+    print("0x169c3dd -> 0x169c740 partial, 0x169d468 -> 0x169cb60 complete", flush=True)
+    print("Tuple cases", trace, flush=True)
 
 
 if __name__ == "__main__":
