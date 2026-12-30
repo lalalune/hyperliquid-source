@@ -712,38 +712,38 @@ def load_evidence(path):
 def main():
     root = Path(__file__).resolve().parents[1]
     derived, lines = derive(root)
-    print('target path ' + str(TARGET_PATH))
-    print('target sha256 ' + derived['target_sha256'])
-    print('target size %d' % derived['target_size'])
+    print('target path ' + str(TARGET_PATH), flush=True)
+    print('target sha256 ' + derived['target_sha256'], flush=True)
+    print('target size %d' % derived['target_size'], flush=True)
     for name in ('.init_array', '.fini_array', '.rela.dyn', '.eh_frame'):
         entry = derived['sections'][name]
         print('section %s index=%d type=%d flags=%s addr=%s offset=%s size=%d entsize=%d' % (
             name, entry['index'], entry['type'], entry['flags'], entry['addr'],
-            entry['offset'], entry['size'], entry['entsize']))
+            entry['offset'], entry['size'], entry['entsize']), flush=True)
     print('rela.dyn records %d relative targets %d' % (
-        derived['rela_dyn']['records'], derived['rela_dyn']['relative_targets']))
+        derived['rela_dyn']['records'], derived['rela_dyn']['relative_targets']), flush=True)
     print('.eh_frame cie_records %d fde_records %d' % (
-        derived['eh_frame']['cie_records'], derived['eh_frame']['fde_records']))
+        derived['eh_frame']['cie_records'], derived['eh_frame']['fde_records']), flush=True)
     for name in ('init_array', 'fini_array'):
         entry = derived[name]
         print('%s count=%d size=%d covered_by_relative=%d fde_covered=%d fde_missing=%d' % (
             name, entry['count'], entry['size'], entry['covered_by_relative'],
-            entry['fde_covered'], entry['fde_missing']))
-        print(name + ' slots_sha256 ' + entry['slots_sha256'])
-        print(name + ' frames_sha256 ' + entry['frames_sha256'])
+            entry['fde_covered'], entry['fde_missing']), flush=True)
+        print(name + ' slots_sha256 ' + entry['slots_sha256'], flush=True)
+        print(name + ' frames_sha256 ' + entry['frames_sha256'], flush=True)
     for line in lines['init_lines'][:8]:
-        print(line)
+        print(line, flush=True)
     for line in lines['init_lines'][-4:]:
-        print(line)
+        print(line, flush=True)
     for line in lines['init_frames'][:6]:
-        print(line)
+        print(line, flush=True)
     for line in lines['fini_lines']:
-        print(line)
+        print(line, flush=True)
     for line in lines['fini_frames']:
-        print(line)
+        print(line, flush=True)
     packet = root / PACKET_DIR
     for name in PACKET_FILES:
-        print('packet file ' + name + ' present=' + str((packet / name).is_file()))
+        print('packet file ' + name + ' present=' + str((packet / name).is_file()), flush=True)
     missing = [name for name in PACKET_FILES if not (packet / name).is_file()]
     assert not missing, 'evidence packet is incomplete, missing: ' + ', '.join(missing)
     recorded = load_evidence(packet / 'evidence.json')
@@ -756,9 +756,9 @@ def main():
     comparator_controls()
     digest_controls(lines)
     for path, was, now in mismatches:
-        print('MISMATCH %s recorded=%r derived=%r' % (path, was, now))
+        print('MISMATCH %s recorded=%r derived=%r' % (path, was, now), flush=True)
     assert not mismatches, '%d recorded value(s) disagree with the target bytes' % len(mismatches)
-    print('packet verified')
+    print('packet verified', flush=True)
     return 0
 
 
