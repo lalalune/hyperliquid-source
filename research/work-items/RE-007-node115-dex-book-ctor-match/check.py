@@ -24,7 +24,7 @@ def read_va(elf, img, va, n):
 
 
 def main() -> int:
-    doc = json.loads((HERE / "windows.json").read_text())
+    doc = json.loads((HERE / "windows.json").read_text(encoding="utf-8"))
     img = (ROOT / doc["target"]["path"]).read_bytes()
     assert hashlib.sha256(img).hexdigest() == doc["target"]["sha256"]
     elf = ELFFile(open(ROOT / doc["target"]["path"], "rb"))
