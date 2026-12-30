@@ -184,11 +184,15 @@ def walk_chain(nodes, head, sentinel):
     sentinel: the H+0x1788 id (never a node).
     Returns ("found", node_id); raises OutOfRange on the throw paths.
     """
+    # Validate the map and sentinel before the null-head
+    # throw: that throw otherwise masked a non-dict node map
+    # or an aliasing sentinel (True, 1.0) behind OutOfRange,
+    # certifying inputs no walk could have read.
+    _exact_dict(nodes, "nodes")
+    rdx = _token(sentinel, "sentinel")
     if _is_null(head):
         raise OutOfRange("null walk head")
-    _exact_dict(nodes, "nodes")
     rcx = _token(head, "head")
-    rdx = _token(sentinel, "sentinel")
     seen = set()
     while True:
         # Outer loop head (0x5d524a8). A repeated (node, backup)
