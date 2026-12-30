@@ -116,7 +116,7 @@ def controls(image, objects, rows):
             require(str(e) == reason, f"unexpected redirect failure: {e}")
         else:
             raise ValueError(f"accepted redirected {reason}")
-    print("Rejected a changed opcode, redirected short-sort call and redirected large-sort GOT slot.")
+    print("Rejected a changed opcode, redirected short-sort call and redirected large-sort GOT slot.", flush=True)
 
 
 def verify(image, objects, roots):
@@ -142,7 +142,7 @@ def verify(image, objects, roots):
             require(matches(replacement) and replacement["destination"] == ref["destination"], "layout")
             calls[replacement["destination"]].append(replacement)
     require(len(misses) == 8 and len(calls) == 84, "promotion set")
-    print(len(calls), "matched collection targets,", len(misses), "calls requiring additional layouts")
+    print(len(calls), "matched collection targets,", len(misses), "calls requiring additional layouts", flush=True)
     rows, code = {}, bytearray()
 
     def add(start, symbol, dependency, **kwargs):
@@ -174,13 +174,13 @@ def verify(image, objects, roots):
         require(len(edges) == len(source(objects, name)[1]), "binding count")
         add(start, name, "rust-alloc", bindings=edges, parents=refs)
     controls(image, objects, rows)
-    print("First level", len(rows), len(code), "bytes")
+    print("First level", len(rows), len(code), "bytes", flush=True)
     for addr, refs in sorted(helpers.items()):
         name = refs[0]["symbol"]
         require(all(source(objects, name) == source(objects, ref["symbol"]) for ref in refs),
                 "incompatible helpers")
         add(addr, name, "rust-core" if name.startswith("_ZN4core") else "rust-alloc", parents=refs)
-    print("Second level", dict(Counter(rows[a]["method"] for a in helpers)))
+    print("Second level", dict(Counter(rows[a]["method"] for a in helpers)), flush=True)
     registry = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
     old = {w["start"]: w for w in registry["windows"] if w["target"] == "node115"
            and w["evidence"] != str((HERE / "records.json").relative_to(HERE.parents[2]))}
@@ -192,7 +192,7 @@ def verify(image, objects, roots):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.", flush=True)
     return dict(target_sha256=SHA256, records=records, rechecked=rechecked, initial_misses=misses), code
 
 
