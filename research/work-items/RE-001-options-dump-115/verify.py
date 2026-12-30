@@ -106,9 +106,9 @@ failures = []
 
 def check(ok, label):
     if ok:
-        print(f"  ok: {label}")
+        print(f"  ok: {label}", flush=True)
     else:
-        print(f"  FAIL: {label}")
+        print(f"  FAIL: {label}", flush=True)
         failures.append(label)
 
 
@@ -134,7 +134,7 @@ def raw_bytes(vaddr, size):
 
 
 def main():
-    print("1. artifact digest")
+    print("1. artifact digest", flush=True)
     prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
     entry = [f for f in prov["files"]
              if f["path"] == "artifacts/node/115/hl-node"][0]
@@ -142,7 +142,7 @@ def main():
     digest = hashlib.sha256(BIN.read_bytes()).hexdigest()
     check(digest == ARTIFACT_SHA256, "local binary digest matches")
 
-    print("2. manifest")
+    print("2. manifest", flush=True)
     manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
     seen = set()
     for line in manifest:
@@ -156,7 +156,7 @@ def main():
     check(packet_files == seen,
           f"manifest covers every packet file ({sorted(packet_files)})")
 
-    print("3. excerpt regeneration")
+    print("3. excerpt regeneration", flush=True)
     with tempfile.TemporaryDirectory() as tmp:
         tmpdir = Path(tmp)
         for name, _, _ in export_excerpts.EXCERPTS:
@@ -168,7 +168,7 @@ def main():
                 cwd=ROOT, capture_output=True, text=True, check=True).stdout
             check(out == (HERE / name).read_text(), f"excerpt {name}")
 
-    print("4. census + records reproduction")
+    print("4. census + records reproduction", flush=True)
     with tempfile.TemporaryDirectory() as tmp:
         tmpdir = Path(tmp)
         # census.py writes into its own directory; run it against a
@@ -193,7 +193,7 @@ def main():
             check(f"FDE pc={a:#x}..{b:#x}" in frames_txt,
                   f"frame {a:#x}..{b:#x} in frames.txt")
 
-    print("5. seeded gate spots (objdump + raw bytes)")
+    print("5. seeded gate spots (objdump + raw bytes)", flush=True)
     rng = random.Random(20261108)
     dump_ins = objdump_range(0x60B50C0, 0x60B79A6)
     addrs = sorted(dump_ins)
@@ -207,18 +207,18 @@ def main():
         check(raw.hex() == insn_bytes.replace(" ", ""),
               f"gate spot {addr:#x} vs raw binary bytes")
 
-    print("6. frames against readelf")
+    print("6. frames against readelf", flush=True)
     frames = census.parse_frames()
     check(len(frames) == 5, f"5 FDEs (got {len(frames)})")
 
-    print("7. cited instructions")
+    print("7. cited instructions", flush=True)
     for addr_s, expected in CITED:
         addr = int(addr_s, 16)
         ins = objdump_range(addr, addr + 0x10)
         check(addr in ins and expected in ins[addr][1],
               f"cited {addr_s}: {expected}")
 
-    print("8. model constants vs records.json")
+    print("8. model constants vs records.json", flush=True)
     records = json.loads((HERE / "records.json").read_text())
     check(records["artifact"]["sha256"] == ARTIFACT_SHA256,
           "records digest")
@@ -238,19 +238,19 @@ def main():
     check(records["sole_caller"]["call_site"] == "0x5d95e69",
           "records sole caller site")
 
-    print("9. model tests")
+    print("9. model tests", flush=True)
     res = subprocess.run(
         [sys.executable, "-m", "unittest", "-v",
          "tests.test_options_dump_115"],
         cwd=ROOT, capture_output=True, text=True)
-    print(res.stdout[-1500:] if res.stdout else "")
-    print(res.stderr[-1500:] if res.stderr else "")
+    print(res.stdout[-1500:] if res.stdout else "", flush=True)
+    print(res.stderr[-1500:] if res.stderr else "", flush=True)
     check(res.returncode == 0, "model tests pass")
 
     if failures:
-        print(f"\n{len(failures)} CHECK(S) FAILED")
+        print(f"\n{len(failures)} CHECK(S) FAILED", flush=True)
         return 1
-    print("\nALL CHECKS PASSED")
+    print("\nALL CHECKS PASSED", flush=True)
     return 0
 
 
