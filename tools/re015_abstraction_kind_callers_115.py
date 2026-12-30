@@ -33,6 +33,13 @@ def _require_fields(*names):
 
 def extract(data):
     _require_fields('TARGET_SHA256', 'EXPECTED', 'sections', 'eh_frame_records')
+    # Presence is not pinning: rebound, TARGET_SHA256
+    # authenticated any binary and an emptied EXPECTED
+    # certified a zero-caller census for it.
+    if TARGET_SHA256 != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301' \
+            or type(EXPECTED) is not dict \
+            or set(EXPECTED) != {0x23c65f0, 0x3bdd720, 0x4d6b5d0, 0x23c6720, 0x3bdd5e0}:
+        raise ValueError('pinned digest/expected callers changed')
     # Exact bytes only, as in the sibling caller censuses: a
     # bytes/bytearray subclass hashes through the buffer protocol
     # but can lie through __getitem__/__len__ in the .text scan
