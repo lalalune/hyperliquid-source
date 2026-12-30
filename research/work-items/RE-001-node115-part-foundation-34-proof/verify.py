@@ -21,7 +21,7 @@ assert sha((src/"lib.rs").read_bytes()) == "1c886a59338eba55c204105527505e47f8e6
 assert sha((src/"millis.rs").read_bytes()) == "b2efa67080a34d5af67ed0146013e7a8301fe14b5d9c752e1272dd1615ae0dc5"
 f = open("artifacts/node/115/hl-node", "rb")
 assert sha(f.read()) == digest
-print("RE-001 #3906 node115", digest, "capstone", cs.__version__, "elftools", elftools.__version__)
+print("RE-001 #3906 node115", digest, "capstone", cs.__version__, "elftools", elftools.__version__, flush=True)
 elf = ELFFile(f)
 dw = elf.get_dwarf_info()
 s = dw.eh_frame_sec
@@ -43,7 +43,7 @@ def body(fde, start, size, expected):
     assert sha(data) == expected
     ins = {i.address: i for i in md.disasm(data, start)}
     assert sum(i.size for i in ins.values()) == size
-    print(f"FDE {fde:x} [{start:x},{start+size:x}) {size}B {len(ins)}ins", expected)
+    print(f"FDE {fde:x} [{start:x},{start+size:x}) {size}B {len(ins)}ins", expected, flush=True)
     return ins
 
 
@@ -77,10 +77,10 @@ entry[16] ^= 1
 try:
     check_slot(entry)
 except ValueError as exc:
-    print("corrupt RELA addend 1628f51 rejected:", exc)
+    print("corrupt RELA addend 1628f51 rejected:", exc, flush=True)
 else:
     raise AssertionError("corrupt relocation accepted")
-print(f"slot {slot:x} R_X86_64_RELATIVE -> 1628f50")
+print(f"slot {slot:x} R_X86_64_RELATIVE -> 1628f50", flush=True)
 assert a[0x3d4f569].operands[0].imm == min(h)
 assert rip(d[0x1628fb5]) == 0x46bcaa and rip(d[0x162905b]) == 0x46be3b
 starts = read(0x46bcaa, 401)
@@ -99,7 +99,7 @@ for ins in (a, h):
             todo.append(pc + i.size)
     assert seen == set(ins)
 for i in [*a.values(), h[0x1567ab6], h[0x1567aba], h[0x1567ac7]]:
-    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 
 
 def imm(pc):
@@ -115,7 +115,7 @@ for m, div, shift, bound in [(m1, 125, 68, 2**61-1),
                              (m3, 84375, 70, limit >> 10)]:
     delta = m * div - (1 << shift)
     assert delta >= 0 and delta * bound < 1 << shift
-    print("divisor", div, "excess", delta, "max numerator", bound)
+    print("divisor", div, "excess", delta, "max numerator", bound, flush=True)
 
 
 def expected(ms, fill):
@@ -166,10 +166,10 @@ for ms in sorted(cases):
         outputs.extend(result)
         counts[branch] += 1
         if ms in edges and fill == 0xa5:
-            print(ms, branch, result.hex())
+            print(ms, branch, result.hex(), flush=True)
 assert expected(cut-1, 0)[1] == "date" and expected(cut, 0)[1] == "zero"
 rust = ["rustc", "+1.95.0"]
-print(subprocess.check_output(rust+["-V"], text=True).strip())
+print(subprocess.check_output(rust+["-V"], text=True).strip(), flush=True)
 with tempfile.TemporaryDirectory(dir="work") as td:
     tmp = Path(td)
     core = tmp/"libnode115_daycount_date.rlib"
@@ -190,10 +190,10 @@ with tempfile.TemporaryDirectory(dir="work") as td:
 
     source = src/"millis.rs"
     bad = run(source)
-    print(len(cases), "inputs x2", counts, "mismatches", len(bad), "output sha256", sha(outputs))
+    print(len(cases), "inputs x2", counts, "mismatches", len(bad), "output sha256", sha(outputs), flush=True)
     assert not bad
     mutant = tmp/"bad.rs"
     mutant.write_text(source.read_text().replace("1_000_000", "1_000_001"))
     bad = run(mutant)
     assert bad and struct.unpack_from("<Q", inputs, 9*bad[0])[0] == 999
-    print("corrupt nanos multiplier rejected", len(bad), "mismatches first ms=999")
+    print("corrupt nanos multiplier rejected", len(bad), "mismatches first ms=999", flush=True)
