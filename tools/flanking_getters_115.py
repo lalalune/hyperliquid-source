@@ -96,7 +96,17 @@ def _field(record, name):
 
 
 def _callable(value, name):
-    if not callable(value):
+    # callable() alone only checks the slot exists: a callee
+    # whose metaclass __call__ property raises on access passed
+    # the gate and leaked that raw exception at the call site
+    # instead of this refusal. Resolve __call__, contained.
+    try:
+        ok = callable(value)
+        if ok:
+            value.__call__
+    except Exception:
+        ok = False
+    if not ok:
         raise ValueError("%s must be callable" % name)
     return value
 
