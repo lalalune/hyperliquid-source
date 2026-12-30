@@ -226,14 +226,14 @@ def windows(doc):
 def register(doc):
     shard_path = ROOT / SHARD_REL
     shard_doc = dict(schema_version=1, windows=windows(doc))
-    shard_path.write_text(json.dumps(shard_doc, indent=2) + "\n")
+    shard_path.write_text(json.dumps(shard_doc, indent=2) + "\n", encoding="utf-8")
     reg_path = ROOT / "research/byte-windows.json"
-    reg = json.loads(reg_path.read_text())
+    reg = json.loads(reg_path.read_text(encoding="utf-8"))
     for fname in ("census.json", "bodies.bin"):
         reg["evidence_sha256"][f"{REL}/{fname}"] = digest((HERE / fname).read_bytes())
     if SHARD_REL not in reg["shards"]:
         reg["shards"].append(SHARD_REL)
-    reg_path.write_text(json.dumps(reg, indent=2) + "\n")
+    reg_path.write_text(json.dumps(reg, indent=2) + "\n", encoding="utf-8")
     return len(shard_doc["windows"])
 
 
@@ -290,7 +290,7 @@ def main(argv):
         require(all(r == results[0] for r in results), "builds differ")
         blob, doc = results[0]
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
         print(len(results), "identical builds;", "excluded", doc["excluded"])
     doc = json.loads((HERE / "census.json").read_bytes())
     blob = (HERE / "bodies.bin").read_bytes()
