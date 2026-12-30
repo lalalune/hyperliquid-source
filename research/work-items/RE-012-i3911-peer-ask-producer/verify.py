@@ -45,6 +45,15 @@ WORD = 0x5741524457415244       # iterator +0x30: copied into every future at +0
 RECORD = 20
 
 
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def record(label):
     """A distinct 20-byte record per label; 'S' is the excluded one. Labels ending in a digit pattern differ
     from S in one byte only (see NEAR)."""
@@ -326,7 +335,7 @@ def main():
     else:
         if (HERE / "vectors.tsv").read_text() != tsv:
             raise SystemExit("vectors.tsv differs from the replay")
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_212_2034)
         if retained["cases"] != json.loads(json.dumps(rows)):
             raise SystemExit("records.json cases differ from the replay")
         if controls and retained["controls"] != controls:
