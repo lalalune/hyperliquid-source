@@ -300,6 +300,10 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f70,):
+        p = modrm(p)
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -809,6 +813,15 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0x0f70,) and (f["rep"] or f["f2"]):
+            # pshufhw (f3): shuffle high words; pshuflw (f2): shuffle low words
+            rm = f["rm"]
+            src = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            words = [(src >> (16 * i)) & 0xFFFF for i in range(8)]
+            base = 4 if f["rep"] else 0
+            for i in range(4):
+                words[base + i] = [(src >> (16 * (base + ((f["imm"] >> (2 * i)) & 3)))) & 0xFFFF][0]
+            self.xmm[f["reg"]] = sum(w << (16 * i) for i, w in enumerate(words))
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
