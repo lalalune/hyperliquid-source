@@ -99,6 +99,16 @@ def record_fill(src, dst, ptr_qword, oracle):
         if gate:
             result = _exact_int(oracle(families, dst),
                                 "callee return value")
+            # The oracle only observes the edit (and returns the
+            # callee value): if it rewrote or deleted a field this
+            # routine filled, the success return handed back a
+            # record missing the fill, while the failure path
+            # above already rolls such mutations back. Re-assert
+            # the unconditional stores so they hold on return.
+            dst[0x58] = next_file
+            dst[0x7C] = 1
+            dst[0x7F] = 1
+            dst[0x70] = sequence
             dst[0x7D] = 1
             dst[0x60] = result & MASK32
     except BaseException:
