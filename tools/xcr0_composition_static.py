@@ -570,7 +570,8 @@ REG_TOKEN=re.compile(r'\b(r(?:1[0-5]|[89])[dwb]?|rax|eax|ax|al|ah|rbx|ebx|bx|bl|
 REGS=['rax','rbx','rcx','rdx','rsi','rdi','rbp','rsp']+[f'r{i}' for i in range(8,16)]
 WRITE_MNEMONICS={'mov','movabs','or','and','xor','shl','shr','sar','lea','add','sub',
                  'cmove','cmovne','cmovb','cmovae','cmovo','cmovno','cmovs','cmovns',
-                 'cmova','cmovbe','cmovg','cmovge','cmovl','cmovle','xchg','not','neg','inc','dec'}
+                 'cmova','cmovbe','cmovg','cmovge','cmovl','cmovle','xchg','not','neg','inc','dec',
+                 'shld','shrd'}
 R14_MENTIONS=[0x5cadeb6,0x5cadeba,0x5cadfa6,0x5cae051,0x5cae054,0x5cae067,0x5cae300]
 R12_WRITES=[0x5cadd99,0x5cadf4b,0x5cadf4f,0x5cadf56,0x5cadf62,0x5cadf70,0x5cadf7d,
             0x5cadf80,0x5cadf83,0x5cadfdc,0x5cae036,0x5cae07b,0x5cae09f,0x5cae13b,
