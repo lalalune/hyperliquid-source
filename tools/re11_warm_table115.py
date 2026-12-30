@@ -1702,9 +1702,9 @@ def main(argv=None):
     try:
         s = generate(a.out)
     except ToolError as e:
-        print(f"error: {e}", file=sys.stderr)
+        print(f"error: {e}", file=sys.stderr, flush=True)
         return 2
-    print(json.dumps(s, sort_keys=True))
+    print(json.dumps(s, sort_keys=True), flush=True)
     return 0 if s["mismatches"] == 0 and s["negative_controls"] == s["negative_controls_detected"] else 1
 
 
