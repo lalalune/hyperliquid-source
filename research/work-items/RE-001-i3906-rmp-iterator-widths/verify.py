@@ -156,12 +156,12 @@ for s,n,table,tree,caller,sites,disps in [
              if i.mnemonic=="call" and i.op_str==hex(s)]
     check(calls==[(pc,f"rdi, [rsp + {d:#x}]" if d else "rdi, rsp")
                   for pc,d in zip(sites,disps,strict=True)],calls)
-    print(hex(s),n,hex(tree),hex(table),offsets)
+    print(hex(s),n,hex(tree),hex(table),offsets, flush=True)
     register(s,"first",f"stride {n}",[table,0x3025e80,slot,slot,tree],
              dict(caller=caller,sites=sites,width=n,table_offsets=offsets))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
