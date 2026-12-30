@@ -796,7 +796,7 @@ def main():
     payload = generate(TARGET, Path(args.output))
     for body in payload['bodies']:
         print(body['role'], body['start'], body['end'],
-              body['bytes'], body['sha256'])
+              body['bytes'], body['sha256'], flush=True)
 
 
 if __name__ == '__main__':
