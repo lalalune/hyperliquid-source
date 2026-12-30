@@ -15,6 +15,28 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -278,7 +300,7 @@ def branch(image, site, expected_condition, expected_target):
 
 def rip_target(image, site, prefix):
     raw = image.read(site, len(prefix) + 4)
-    need(raw.startswith(prefix), 'unexpected RIP-relative instruction')
+    need(_startswith_strict(raw, prefix), 'unexpected RIP-relative instruction')
     return site + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0], raw
 
 
@@ -290,7 +312,7 @@ def direct_call(image, site):
 
 def u32_immediate(image, va, prefix):
     raw = image.read(va, len(prefix) + 4)
-    need(raw.startswith(prefix), 'unexpected immediate instruction')
+    need(_startswith_strict(raw, prefix), 'unexpected immediate instruction')
     return struct.unpack_from('<I', raw, len(prefix))[0]
 
 
@@ -553,7 +575,7 @@ def selected_tables(image):
     # copied release-94 name list. The table count is conditional on this binding.
     marker = b'variant index 0 <= i < '
     text = image.read(0x464893, len(marker) + 2)
-    need(text.startswith(marker) and text[-2:].isdigit(), 'name-bound literal changed')
+    need(_startswith_strict(text, marker) and text[-2:].isdigit(), 'name-bound literal changed')
     count = int(text[-2:])
     need(count == 79, 'unexpected selected name domain')
     left = names(image, 0x63f8788, count)
