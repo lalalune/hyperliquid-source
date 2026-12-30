@@ -181,9 +181,9 @@ def read(data, va, n):
     if type(data) is not bytes:
         raise ValueError('data must be exact bytes')
     if type(va) is not int or not 0 <= va <= (1 << 64) - 1:
-        raise ValueError(f'va is not a qword: {va!r}')
+        raise ValueError('va is not a qword')
     if type(n) is not int or n < 0:
-        raise ValueError(f'n is not a non-negative length: {n!r}')
+        raise ValueError('n is not a non-negative length')
     for s in sections(data):
         if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
