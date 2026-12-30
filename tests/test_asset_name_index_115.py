@@ -13,6 +13,8 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class AssetNameIndexTests(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-asset-name-index/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'harness/jem_shim.rs', 'harness/l1/failure.rs', 'harness/l1/lib.rs', 'harness/l1/names.rs', 'harness/l1/num.rs', 'harness/main.rs', 'offline.log', 'records.json', 'verify.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
