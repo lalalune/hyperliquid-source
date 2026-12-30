@@ -50,6 +50,7 @@ def imports(image):
                 check(name not in result, "duplicate import")
                 result[name] = addr
             if kind == 7 and name == "_Unwind_Resume":
+                check(name not in result, "duplicate import")
                 base, plt = section(image, ".plt")
                 # x86-64 PLT entry starts with jmp *disp32(%rip).
                 result[name] = unique([
@@ -139,10 +140,14 @@ def data_bindings(image, callees):
 
 def compiler(spec):
     path = ROOT / "research/work-items" / spec["packet"]
-    model = json.loads((path / "records.json").read_bytes())["models"][spec["index"]]
+    models = json.loads((path / "records.json").read_bytes())["models"]
+    check(0 <= spec["index"] < len(models), "record index")
+    model = models[spec["index"]]
     check(int(model["address"], 16) == spec["start"], "record identity")
     offset = model["source_offset"]
+    check(offset >= 0 and model["bytes"] >= 0, "record extent")
     raw = (path / "bodies.bin").read_bytes()[offset:offset+model["bytes"]]
+    check(len(raw) == model["bytes"], "compiler extent")
     check(digest(raw) == model["body_sha256"], "compiler digest")
     # Deliberately exclude target addresses, measured slots and comparison results.
     fields = [(f["offset"], f["kind"], f["addend"]) for f in model["fields"]]
