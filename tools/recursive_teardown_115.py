@@ -41,7 +41,9 @@ def _ptr(value, name="pointer"):
     if value is None or type(value) is str:
         return value
     if type(value) is int:
-        masked = value & MASK64
+        # Pinned qword width: a rebound MASK64 read a
+        # live pointer as null.
+        masked = value & ((1 << 64) - 1)
         return masked if masked else None
     raise ValueError("%s is not a pointer value" % name)
 
