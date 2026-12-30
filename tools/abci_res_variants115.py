@@ -15,6 +15,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -218,7 +238,7 @@ def _exact_section_rows(rows):
         if type(row.get('name')) is not str:
             raise ValueError('invalid section rows')
         for key in ('type', 'flags', 'address', 'offset', 'size'):
-            if type(row.get(key)) is not int or row[key] < 0:
+            if type(_get_strict(row, key)) is not int or row[key] < 0:
                 raise ValueError('invalid section rows')
     return rows
 
@@ -664,14 +684,14 @@ def tsv(rows, columns, hexadecimal=()):
             raise ValueError('invalid TSV rows')
         for key in columns:
             if key in hexadecimal:
-                hexify(row.get(key))
-            elif row.get(key, '') is not None and type(row.get(key, '')) not in (str, int):
+                hexify(_get_strict(row, key))
+            elif _get_strict(row, key, '') is not None and type(_get_strict(row, key, '')) not in (str, int):
                 raise ValueError('invalid TSV rows')
     out = io.StringIO(newline='')
     writer = csv.DictWriter(out, fieldnames=columns, delimiter='\t', lineterminator='\n', extrasaction='ignore')
     writer.writeheader()
     for row in rows:
-        writer.writerow({key: hexify(row.get(key)) if key in hexadecimal else row.get(key, '')
+        writer.writerow({key: hexify(_get_strict(row, key)) if key in hexadecimal else _get_strict(row, key, '')
                          for key in columns})
     return out.getvalue().encode('utf-8')
 
