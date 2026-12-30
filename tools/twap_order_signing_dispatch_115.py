@@ -155,7 +155,7 @@ def main():
     args = parser.parse_args()
     data = args.target.read_bytes()
     result = self_test(data) if args.self_test else verify(data)
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(json.dumps(result, indent=2, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
