@@ -126,7 +126,7 @@ def tbytes(data, text, s, e):
 
 
 def occupied_intervals():
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     iv = sorted(
         (w['start'], w['end'])
         for w in bw['windows']
