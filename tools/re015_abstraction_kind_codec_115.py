@@ -21,6 +21,27 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -548,7 +569,7 @@ def recon_classify(text):
     if type(text) is not bytes:
         raise ValueError('recon_classify requires exact bytes text')
     """Exact byte-for-byte match against the seven names; declaration order is the tag."""
-    return NAMES.index(text) if text in NAMES else None
+    return _search_strict(NAMES, 'index', text) if text in NAMES else None
 
 
 def recon_visitor_tagged(text):
@@ -583,7 +604,7 @@ def wrong_casefold(text):
     if type(text) is not bytes:
         raise ValueError('wrong_casefold requires exact bytes text')
     low = [n.lower() for n in NAMES]
-    return low.index(text.lower()) if text.lower() in low else None
+    return _search_strict(low, 'index', text.lower()) if text.lower() in low else None
 
 
 def wrong_swap(text):
@@ -613,7 +634,7 @@ def wrong_order(text):
     if t is None:
         return None
     ranked = sorted(range(len(NAMES)), key=lambda i: (len(NAMES[i]), NAMES[i]))
-    return ranked.index(t)
+    return _search_strict(ranked, 'index', t)
 
 
 # ---------------------------------------------------------------- interpretation drivers
