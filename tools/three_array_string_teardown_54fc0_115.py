@@ -65,6 +65,15 @@ def teardown(holder):
             if elements:
                 raise ValueError(f"vector {name}: null begin with elements")
             continue
+        # capacity_bytes is capacity_end - begin for a buffer
+        # holding len(elements) 32-byte strings, so it cannot
+        # be smaller than the elements it contains: a short
+        # spelling recorded the buffer free at a size that
+        # excludes live elements. Refuse before any free of
+        # this vector is recorded.
+        if _qword("capacity_bytes", capacity_bytes) < len(elements) * 32:
+            raise ValueError(
+                f"vector {name}: capacity_bytes below element span")
         for index, element in enumerate(elements):
             if type(element) is not tuple or len(element) != 2:
                 raise ValueError(
