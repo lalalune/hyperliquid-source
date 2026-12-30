@@ -94,6 +94,17 @@ class ShareObject:
         self.entries = entries
 
 
+def _field(obj, name):
+    # Only an exact str key is the stored field, and only a
+    # field on the arm actually taken is read: the presence
+    # sweep over every field refused a total==0 object over
+    # hi/lo/count/entries the routine returns before touching.
+    if not any(type(key) is str and key == name
+               for key in obj.__dict__):
+        raise ValueError("obj is missing field %r" % name)
+    return obj.__dict__[name]
+
+
 def proportional_share(obj):
     """Return the proportional share for ``obj`` (see module docstring).
 
@@ -110,24 +121,21 @@ def proportional_share(obj):
     # early-return arm stay unread, as before.
     if type(obj) is not ShareObject:
         raise ValueError("obj is not an exact ShareObject")
-    for field in ("total", "hi", "lo", "count", "entries"):
-        if field not in obj.__dict__:
-            raise ValueError("obj is missing field %r" % field)
-    total = _qword(obj.total, "total")
+    total = _qword(_field(obj, "total"), "total")
     if total == 0:
         return 0
-    hi = _qword(obj.hi, "hi")
-    lo = _qword(obj.lo, "lo")
+    hi = _qword(_field(obj, "hi"), "hi")
+    lo = _qword(_field(obj, "lo"), "lo")
     if lo >= hi:
         return 0
     span = (hi - lo) & MASK64
-    count = _s32(obj.count)
+    count = _s32(_field(obj, "count"))
     if count <= 0:
         return span
     # The end pointer is entries + 24 * count. Stop without fetching
     # the next pair, including when the input is a lazy iterable.
     try:
-        entries = iter(obj.entries)
+        entries = iter(_field(obj, "entries"))
     except TypeError:
         raise ValueError("entries must be an iterable of pairs") from None
     total_sum = 0
