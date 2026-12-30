@@ -1127,12 +1127,12 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     for name in sorted(files):
         (args.out / name).write_bytes(files[name])
-    print(f'Generated {len(files)} selected evidence files for node #115.')
+    print(f'Generated {len(files)} selected evidence files for node #115.', flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, struct.error) as exc:
-        print(f'node115_referrer_action: {exc}', file=sys.stderr)
+        print(f'node115_referrer_action: {exc}', file=sys.stderr, flush=True)
         raise SystemExit(1)
