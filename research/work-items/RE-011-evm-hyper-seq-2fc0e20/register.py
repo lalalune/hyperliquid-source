@@ -17,6 +17,6 @@ if __name__ == "__main__":
     shard = ROOT / path
     obj = json.loads(shard.read_bytes())
     obj["windows"].append(row)
-    shard.write_text(json.dumps(obj, indent=2) + "\n")
+    shard.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
     doc["windows"].remove(row)
-    index.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
+    index.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
