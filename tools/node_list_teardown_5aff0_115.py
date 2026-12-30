@@ -48,11 +48,15 @@ def destroy(holder, events=None):
             type(key) is not str for key in holder):
         raise ValueError("holder is not an exact map")
     count = holder["count"]
-    if type(count) is not int:
+    # count is a slot count and begin a qword address in the
+    # modelled holder: masking let count=-1 spell a span of
+    # nearly 2**64 bytes to zero/free and begin=2**64 spell
+    # the null begin, neither of which the holder fields hold.
+    if type(count) is not int or not 0 <= count <= MASK64:
         raise ValueError("count is not a qword")
-    count &= MASK64
     begin = holder["begin"]
-    if begin is not None and type(begin) is not int:
+    if begin is not None and (type(begin) is not int
+                              or not 0 <= begin <= MASK64):
         raise ValueError("begin is not a qword pointer")
     if type(holder["inline"]) is not bool:
         raise ValueError("inline must be a bool")
