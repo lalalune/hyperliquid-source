@@ -556,7 +556,19 @@ def validate_reservations(data, known_question_ids, now=None):
             raise ValueError(f"{qid}: prior_work must be a list of repository issue/PR URLs")
         by_question.setdefault(qid, []).append((grant, granted_dt, expires_dt))
 
-    check_now = parse_utc(now, "now") if isinstance(now, str) else now
+    # now is compared against the aware grant timestamps: a
+    # naive datetime (or a non-datetime) was silently accepted
+    # when no grant forced the comparison, and crashed with a
+    # raw TypeError when one did. Require the same aware
+    # instant parse_utc produces for a string now.
+    if isinstance(now, str):
+        check_now = parse_utc(now, "now")
+    elif now is None or (isinstance(now, datetime)
+                         and now.tzinfo is not None
+                         and now.utcoffset() is not None):
+        check_now = now
+    else:
+        raise ValueError("now must be an aware datetime or ISO-8601 string")
     for qid, entries in by_question.items():
         by_rev = {}
         for grant, granted_dt, expires_dt in entries:
