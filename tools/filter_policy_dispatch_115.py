@@ -28,6 +28,28 @@ names and calls the register helper 0x5fd1da0. The test fixture below
 uses an exact-match "FilterPolicy" creator to exercise the dispatch; it
 is a fixture, not a pinned creator.
 """
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 # Status codes (rocksdb Status::Code), as observed at the 0x61cf670 calls.
 K_OK = 0
@@ -327,7 +349,7 @@ def pattern_matches(pattern, elements, name):
         return name_b == pattern_b
     if len(name_b) == len(pattern_b):
         return name_b == pattern_b
-    if not name_b.startswith(pattern_b):
+    if not _startswith_strict(name_b, pattern_b):
         return False
     pos = len(pattern_b)
     mode = 2
