@@ -615,6 +615,11 @@ def enc_value(data, pos, enc):
     data = _data(data, "encoded value data")
     _int(pos, "encoded value offset", 0, len(data))
     _int(enc, "DWARF encoding", 0, 0xFF)
+    # Only the low format nibble was read: a pcrel/textrel/
+    # datarel/indirect encoding (0x10/0x20/0x30/0x80) returned
+    # its raw stored value as if it were absolute.
+    if enc & ~0x0F:
+        raise ValueError("DWARF encoding application is not exact: %r" % (enc,))
     fmt = enc & 0x0F
     if fmt == 0x01:
         return uleb(data, pos)
