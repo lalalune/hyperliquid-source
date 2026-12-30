@@ -191,6 +191,14 @@ def _validate(obj):
         raise ValueError("destroy takes an Obj")
     if type(_field(obj, "frees", "object")) is not list:
         raise ValueError("frees must be an exact list")
+    # vptr/self_freed are the object's recorded stage: a
+    # deleted or junk self_freed survived the complete
+    # destructor as certified state, and a junk vptr was
+    # silently overwritten instead of refused up front.
+    if _field(obj, "vptr", "object") not in (None, DERIVED_VPTR, MIDDLE_VPTR, BASE_VPTR) or type(_field(obj, "vptr", "object")) not in (int, type(None)):
+        raise ValueError("vptr must be a recorded table or None")
+    if type(_field(obj, "self_freed", "object")) is not bool:
+        raise ValueError("self_freed must be an exact bool")
     for ref in (_field(obj, "ptr38", "object"),
                 _field(obj, "ptr28", "object")):
         ref = _null_to_none(ref)
