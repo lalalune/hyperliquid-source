@@ -141,16 +141,16 @@ def main():
         if args.write:
             path.write_bytes(data)
         check(path.read_bytes() == data, "compiler records")
-        print("two rebuilds and all code fields verified")
+        print("two rebuilds and all code fields verified", flush=True)
     rows = json.loads(path.read_bytes())
     out = outputs(rows, layout)
     for p, data in out.items():
         if args.write:
             p.write_bytes(data)
         check(p.read_bytes() == data, p.name)
-    print("node #115", SHA)
-    print(out[HERE/"results.tsv"].decode(), end="")
-    print("new data bytes", len(out[HERE/"data.bin"]))
+    print("node #115", SHA, flush=True)
+    print(out[HERE/"results.tsv"].decode(), end="", flush=True)
+    print("new data bytes", len(out[HERE/"data.bin"]), flush=True)
 
 
 if __name__ == "__main__":
