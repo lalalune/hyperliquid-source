@@ -41,15 +41,15 @@ def register():
         # same registrar directly to its inline window list instead.
         before = json.loads((ROOT / shard).read_bytes())
         subset = dict(before, evidence_sha256={})
-        (stage / index).write_text(json.dumps(subset))
+        (stage / index).write_text(json.dumps(subset), encoding="utf-8")
         register_census_delta.register(packet)
         result = json.loads((stage / index).read_bytes())
         result.pop("evidence_sha256")
         kept = [w for w in before["windows"] if not w["id"].startswith(WINDOW_PREFIX)]
         if result["windows"] != kept + additions:
             raise ValueError("unexpected shard delta")
-        (ROOT / shard).write_text(json.dumps(result, separators=(",", ":")) + "\n")
-        (ROOT / index).write_text(json.dumps(original, separators=(",", ":")) + "\n")
+        (ROOT / shard).write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
+        (ROOT / index).write_text(json.dumps(original, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
