@@ -10,7 +10,7 @@ prior=here.parent/'i3928-profile-submit-vote'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     old=runpy.run_path(str(prior/'check.py'))
 lines=log.getvalue().splitlines()
-assert lines[7:]==(prior/'offline.log').read_text().splitlines()[7:]
+assert lines[7:]==(prior/'offline.log').read_text(encoding="utf-8").splitlines()[7:]
 print(*lines[:10],lines[-1],sep='\n')
 from check import x,base,pair,history,image,source,dump,sha256
 weight=Path('src/node115-staking-weight-comparison/lib.rs')
