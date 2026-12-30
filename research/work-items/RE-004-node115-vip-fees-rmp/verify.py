@@ -32,6 +32,15 @@ NEGATIVE = [('pub ntl_cutoff: Ntl,', 'pub ntl_cutoff: u64,'), ('ntl_cutoff: vip:
 PC32, PLT32 = 2, 4
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(blob):
     return sha256(blob).hexdigest()
 
@@ -205,7 +214,7 @@ def main():
         negative = dict(change='ntl_cutoff as plain u64 instead of a derived newtype', sizes=neg_sizes)
     else:
         body = bytes.fromhex((HERE / 'rebuilt.hex').read_text())
-        old = json.loads((HERE / 'records.json').read_text())
+        old = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
         fields = [dict(offset=r['offset'], width=4, kind=r['kind'], addend=-4, label=r['label'])
                   for r in old['records'][0]['relocations']]
         negative = old['negative_control']
