@@ -348,6 +348,41 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
+def _strict_load_and_close(loader, handle, *args, **kwargs):
+    """json.load from a just-opened handle and always close it.
+
+    ``json.load(open(path))`` never closes the file
+    deterministically: the handle is left to
+    refcounting/garbage collection, which Python does not
+    guarantee, and when the parse fails the retained traceback
+    keeps the handle -- and its fd -- alive past the error.
+    Closing in a finally makes the lifetime explicit on success
+    and failure alike; the parsed value is unchanged.
+    """
+    try:
+        return loader(handle, *args, **kwargs)
+    finally:
+        handle.close()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-writable-file-writer-flush-115")
@@ -1604,7 +1639,7 @@ def _fde_body_hashes():
     """Recompute the FDE body hashes from the binary (the
     bindings group pins them; the packet's gen_records.py is the
     authority, this is a cross-check)."""
-    data = open(_bin_path(), "rb").read()
+    data = _strict_read_and_close(open(_bin_path(), "rb"), 'read')
     assert hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256
     out = {}
     for start, end, key in ((FLUSH_ADDR, FLUSH_FDE_END, "flush"),
@@ -1629,7 +1664,7 @@ def _fde_body_hashes():
 def _bin_path():
     for path in (BIN_WORK, BIN_LFS):
         if path.exists():
-            data = open(path, "rb").read()
+            data = _strict_read_and_close(open(path, "rb"), 'read')
             if hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256:
                 return path
     raise RuntimeError("node #115 artifact not materialized")
@@ -1691,7 +1726,7 @@ def _gen_bindings(rng):
                       "end": hex(WRITE_DIRECT_CHECKSUM_FDE_END),
                       "size": 3255,
                       "sha256": hashes["write_direct_checksum"]})
-    census = json.load(open(ROOT / CENSUS_PATH))["records"]
+    census = _strict_load_and_close(json.load, open(ROOT / CENSUS_PATH))["records"]
     by_start = {r["start"]: r for r in census}
     for addr, fn in ((FLUSH_ADDR, "Flush"), (COLD_ADDR, "Flush.cold")):
         rec = by_start[addr]
@@ -1706,7 +1741,7 @@ def _gen_bindings(rng):
         {"fn": "RangeSync", "census": None,
          "note": "no vendor census record; body hash only"})
     # Caller census sites (from census.json in the packet).
-    pkt_census = json.load(open(PACKET / "census.json"))
+    pkt_census = _strict_load_and_close(json.load, open(PACKET / "census.json"))
     add("caller_census", pkt_census)
     # Vtable slots.
     for slot, name in ((USE_DIRECT_IO_SLOT, "use_direct_io"),
@@ -1849,9 +1884,9 @@ def _binding_outcome(case):
         return {"ok": True, "sha256": p["sha256"], "size": p["size"]}
     if kind == "census_fn":
         # Re-derive the source hash from the census relocations.
-        data = open(_bin_path(), "rb").read()
+        data = _strict_read_and_close(open(_bin_path(), "rb"), 'read')
         start = int(p["start"], 16)
-        rec = json.load(open(ROOT / CENSUS_PATH))["records"]
+        rec = _strict_load_and_close(json.load, open(ROOT / CENSUS_PATH))["records"]
         by_start = {r["start"]: r for r in rec}
         end = by_start[start]["end"]
         body = data[_va_to_off(start):_va_to_off(end)]
