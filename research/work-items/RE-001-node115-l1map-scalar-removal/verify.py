@@ -50,7 +50,7 @@ def search_section(owner, row, saved):
     # alternate to alternate without merging their hashes or rewriting any edge.
     label = called if saved['section'] == '.text.' + saved['symbol'] else other
     if section != '.text.' + label:
-        print('Search section alias', section, 'compared as', label)
+        print('Search section alias', section, 'compared as', label, flush=True)
     return '.text.' + label
 
 
@@ -300,7 +300,7 @@ def run(objects=None, emit=False):
         if not emit:
             mapping = check_symbols(compiler, saved)
             if mapping:
-                print('Checkout-dependent local identifiers', mapping)
+                print('Checkout-dependent local identifiers', mapping, flush=True)
             compiler = saved
     else:
         compiler = json.loads(source.read_bytes())
@@ -312,18 +312,18 @@ def run(objects=None, emit=False):
             path.write_bytes(content)
         else:
             require(content == path.read_bytes(), f'replay differs in {path.name}')
-    print('Node 115', SHA256)
-    print('Equal-length .text FDEs', len(report['cohort']))
+    print('Node 115', SHA256, flush=True)
+    print('Equal-length .text FDEs', len(report['cohort']), flush=True)
     for r in report['records']:
-        print(hex(r['start']), r['symbol'], 'CGU sizes', [p['size'] for p in r['profiles'].values()])
-        print('Destinations', [hex(a) for a in r['destinations']])
-        print('Helpers (address, bytes, raw equal, differing outside fields)')
+        print(hex(r['start']), r['symbol'], 'CGU sizes', [p['size'] for p in r['profiles'].values()], flush=True)
+        print('Destinations', [hex(a) for a in r['destinations']], flush=True)
+        print('Helpers (address, bytes, raw equal, differing outside fields)', flush=True)
         for c in r['children']:
             x = c['comparison']
-            print(hex(c['address']), c['size'], x['raw_equal_bytes'], len(x['non_relocation_difference_offsets']))
+            print(hex(c['address']), c['size'], x['raw_equal_bytes'], len(x['non_relocation_difference_offsets']), flush=True)
         u = r['unwind']
-        print('FDE, CIE, LSDA', [(hex(u[s+'_va']), u[s+'_size']) for s in ('fde', 'cie', 'lsda')])
-    print('Removal roots', report['totals'])
+        print('FDE, CIE, LSDA', [(hex(u[s+'_va']), u[s+'_size']) for s in ('fde', 'cie', 'lsda')], flush=True)
+    print('Removal roots', report['totals'], flush=True)
     return report
 
 
