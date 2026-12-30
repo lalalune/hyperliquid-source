@@ -568,10 +568,10 @@ def main():
     }
     blob = json.dumps(summary, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
-        OUT.write_text(text)
-        SUMMARY.write_text(blob)
+        OUT.write_text(text, encoding="utf-8")
+        SUMMARY.write_text(blob, encoding="utf-8")
         print("WROTE %d rows" % len(by_copy["lower"]))
-    elif OUT.read_text() != text or SUMMARY.read_text() != blob:
+    elif OUT.read_text(encoding="utf-8") != text or SUMMARY.read_text(encoding="utf-8") != blob:
         print("MISMATCH: vectors.tsv or verification.json differs from the target", file=sys.stderr)
         return 1
     print("OK: %d rows run (%d per decoder, the two agree on every one); outcomes per decoder %s; "
