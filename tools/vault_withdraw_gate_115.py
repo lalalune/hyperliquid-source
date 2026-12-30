@@ -386,6 +386,10 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xd9 and not opsize and not rep and not repne
+            and window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 == 6):
+        _reg, rm = modrm()
+        return finish("fnstenv", rm, w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1161,6 +1165,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "fnstenv":
+            stack = getattr(self, "x87", None)
+            if stack is None:
+                stack = self.x87 = []
+            addr = self.address(row.a)
+            self.memory.write(addr, 2, getattr(self, "fpu_cw", 0x037F))
+            self.memory.write(addr + 4, 2, getattr(self, "fpu_sw", 0))
+            self.fpu_cw = getattr(self, "fpu_cw", 0x037F) | 0x3F
         else:
             self.step_vector(row, op)
         return row.next
