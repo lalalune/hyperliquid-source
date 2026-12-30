@@ -12,6 +12,30 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -933,7 +957,7 @@ def collect(data):
     event_rows = []
     for events in event_inputs:
         status, count, tag = field_events(events)
-        event_rows.append([','.join(f'{key}={value}' for key, value in events), status, count, tag])
+        event_rows.append([_join_fields_strict(f'{key}={value}' for key, value in events), status, count, tag])
     clone_rows = []
     for n in (0, 1, clone_limit - 1, clone_limit, clone_limit + 1, (1 << 64) - 1):
         outcome, size = clone_count_case(n, clone_limit, clone_stride)
