@@ -282,7 +282,7 @@ def main():
     if hashlib.sha256(BLOB).hexdigest() != SHA:
         raise SystemExit('wrong ELF')
     segs()
-    tags = (HERE / 'candidate/src/tags.rs').read_text()
+    tags = (HERE / 'candidate/src/tags.rs').read_text(encoding="utf-8")
     sys.path.insert(0, str(HERE))
     import gen
     if gen.render() != tags:
@@ -297,7 +297,7 @@ def main():
         import json
         (HERE / 'bodies.bin').write_bytes(bytes(BODIES))
         (HERE / 'records.json').write_text(json.dumps(dict(target=str(ELF.relative_to(ROOT)), sha256=SHA, source='bodies.bin',
-                                                           records=RECORDS), indent=1) + chr(10))
+                                                           records=RECORDS), indent=1) + chr(10), encoding="utf-8")
     elif (HERE / 'bodies.bin').exists():
         assert (HERE / 'bodies.bin').read_bytes() == bytes(BODIES), 'bodies.bin differs from this build'
         print('bodies.bin equals the rebuilt bodies (%d bytes)' % len(BODIES))
