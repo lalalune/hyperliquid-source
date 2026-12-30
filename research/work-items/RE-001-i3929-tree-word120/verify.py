@@ -171,10 +171,10 @@ for s, parent, site, length, delta, collect, append, small, slot, sort, drop in 
     name = stable(name)
     funcs[name] = body, [dict(f, symbol=stable(f["symbol"])) for f in fields]
     register(s, name, "tree construction with a word key and 120-byte values", expected, dict(site=site, control=diff, sort=sort))
-    print(hex(s), hex(sort), diff)
+    print(hex(s), hex(sort), diff, flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
