@@ -52,6 +52,15 @@ NOTE = ("Relocation-qualified whole-FDE match (851/851 B, 13 ELF relocations = 5
         "entry()/raw_entry_v1() callers under codegen-units=1.")
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def elf_sections_full(blob: bytes):
     shoff, = struct.unpack_from("<Q", blob, 0x28)
     entsize, count, strndx = struct.unpack_from("<HHH", blob, 0x3A)
@@ -232,7 +241,7 @@ def measure():
 def check_committed():
     image, secs, dyn, read_va = target_image()
     fde, delta, target, tcalls, locations = decode_target(image, secs, dyn, read_va)
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304)
     rec, = doc["records"]
     require(doc["target_sha256"] == SHA and (rec["id"], rec["start"], rec["end"]) == (ID, START, END), "identity")
     code = (HERE / "bodies.bin").read_bytes()
