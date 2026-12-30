@@ -356,6 +356,49 @@ class EqTrace(mat.TraceMachine):
         super().__init__(image, code_override)
         self.eq_rows = []
 
+    # AF is undefined after AND/OR/XOR/TEST (Intel SDM); the shared
+    # evaluator tracks no AF, so this machine carries it here.  Logic/test
+    # poison it to None instead of keeping a stale/uninitialised value;
+    # add/sub/cmp/adc/sbb define it from the bit-3 carry/borrow
+    # (including carry-in), and adc/sbb on an undefined carry fail.
+    def reset(self):
+        super().reset()
+        self.af = False
+
+    def flags_logic(self, res, size):
+        res = super().flags_logic(res, size)
+        self.af = None
+        return res
+
+    def flags_add(self, a, b, size):
+        res = super().flags_add(a, b, size)
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
+        return res
+
+    def flags_sub(self, a, b, size):
+        res = super().flags_sub(a, b, size)
+        self.af = (a & 0xF) < (b & 0xF)
+        return res
+
+    def flags_adc(self, a, b, size):
+        if self.cf is None:
+            self.af = None
+            fail("adc with undefined carry flag")
+        cin = 1 if self.cf else 0
+        res = super().flags_adc(a, b, size)
+        self.af = (a & 0xF) + (b & 0xF) + cin > 0xF
+        return res
+
+    def flags_sbb(self, a, b, size):
+        if self.cf is None:
+            self.af = None
+            fail("sbb with undefined carry flag")
+        cin = 1 if self.cf else 0
+        res = super().flags_sbb(a, b, size)
+        self.af = (a & 0xF) < (b & 0xF) + cin
+        return res
+
+
     SHL5 = {0x159fdb9: (9, bytes.fromhex("41c0e105")), 0x159fdd1: (10, bytes.fromhex("41c0e205"))}
 
     def step(self, va):
