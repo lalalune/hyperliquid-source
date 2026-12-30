@@ -21,9 +21,9 @@ def specialize(root, cwd, order=True):
     shutil.copytree(items / "RE-001-i3914-global-vote-add-5378220/harness", cwd)
     app, base = cwd / "src/main.rs", cwd / "base/src/lib.rs"
     if order:
-        actions = (items / "RE-001-node115-alt-vote-ordering/src/action.rs").read_text()
-        (cwd / "src/action.rs").write_text(replace(actions, "crate::l1_map::", "crate::vl1::"))
-    text = replace(app.read_text(), "    pub fn vote_add(", "    #[no_mangle]\n    pub fn vote_add(")
+        actions = (items / "RE-001-node115-alt-vote-ordering/src/action.rs").read_text(encoding="utf-8")
+        (cwd / "src/action.rs").write_text(replace(actions, "crate::l1_map::", "crate::vl1::"), encoding="utf-8")
+    text = replace(app.read_text(encoding="utf-8"), "    pub fn vote_add(", "    #[no_mangle]\n    pub fn vote_add(")
     text = replace(text, """    ) -> Option<VoteGlobalAction> {
         t.add((), d, s, (), qa, qb).map(|w| w.digest)""",
                    """    ) -> Option<Won<Digest, Address, (), VoteGlobalAction>> {
@@ -35,25 +35,25 @@ def specialize(root, cwd, order=True):
     text = replace(text, """.filter(|(d, _)| Some(*d) != done)
                 .filter(|(_, v)| v.contains(signer))""",
                    ".filter(|(d,v)| done != Some(*d) && v.contains(signer))")
-    app.write_text(text)
-    base.write_text(replace(base.read_text(), "    fn sat_sum(self)", "    #[inline(always)]\n    fn sat_sum(self)"))
+    app.write_text(text, encoding="utf-8")
+    base.write_text(replace(base.read_text(encoding="utf-8"), "    fn sat_sum(self)", "    #[inline(always)]\n    fn sat_sum(self)"), encoding="utf-8")
     # Share the ring bounds check, then use the tree-first vacant insertion.
-    alt = (items / "RE-001-node115-alt-l1map-insert/src/l1_map.rs").read_text()
-    inline = (items / "RE-001-node115-foundation-l1map-insert-inlined/src/l1_map/entry.rs").read_text()
+    alt = (items / "RE-001-node115-alt-l1map-insert/src/l1_map.rs").read_text(encoding="utf-8")
+    inline = (items / "RE-001-node115-foundation-l1map-insert-inlined/src/l1_map/entry.rs").read_text(encoding="utf-8")
     def span(src, start, end):
         i = src.index(start)
         return src[i:src.index(end, i)]
 
-    lib = base.read_text()
+    lib = base.read_text(encoding="utf-8")
     start, end = "    pub fn into_mut(self)", "    pub fn remove_entry(self)"
     lib = replace(lib, span(lib, start, end), span(alt, start, end))
     vacant = "impl<'a, K: Ord, V> VacantEntry<'a, K, V> {"
     replacement = span(alt, "/// The single bounds", vacant)
     replacement += replace(inline[inline.index(vacant):], "OccupiedEntry::<K, V>::row_mut", "row_value")
     lib = replace(lib, span(lib, vacant, "impl<'a, K: Ord, V> Entry<'a, K, V> {"), replacement + "\n")
-    base.write_text(replace(lib, "    #[inline]\n    fn next(", "    fn next("))
+    base.write_text(replace(lib, "    #[inline]\n    fn next(", "    fn next("), encoding="utf-8")
     # As observed at 0x24c7fe2, the closure passes the query first.
-    lib = base.read_text()
+    lib = base.read_text(encoding="utf-8")
     member = span(lib, "    pub fn contains_key(", "    pub fn get_mut(")
     insert = span(lib, "    pub fn entry(", "\n}")
     search = replace(member, "pub fn contains_key", "pub fn contains_vote")
@@ -67,18 +67,18 @@ def specialize(root, cwd, order=True):
 fn search_cmp<K: Ord>(query: &K, stored: &K) -> std::cmp::Ordering {
     stored.cmp(query)
 }
-""")
-    text = app.read_text()
+""", encoding="utf-8")
+    text = app.read_text(encoding="utf-8")
     if text.count(".votes.contains_key(") != 2:
         raise ValueError("proposal search sites")
     text = text.replace(".votes.contains_key(", ".votes.contains_vote(")
-    app.write_text(replace(text, ".votes.entry(", ".votes.vote_entry("))
+    app.write_text(replace(text, ".votes.entry(", ".votes.vote_entry("), encoding="utf-8")
     # A local, out-of-line boundary gives a direct call for the first rule.
     # The second is still an upstream crate call through the GOT.
-    quorum = (items / "RE-008-node115-vote-quorum-variants/harness/src/lib.rs").read_text()
+    quorum = (items / "RE-008-node115-vote-quorum-variants/harness/src/lib.rs").read_text(encoding="utf-8")
     rule = span(quorum, "pub fn sets_has_quorum(", "\n}").replace("sets: &Sets", "sets: &[u64; 12]")
     rule = replace(rule, "sets.head[0]", "sets[0]")
-    text = replace(app.read_text(), "base::stake_quorum(", "sets_has_quorum(")
+    text = replace(app.read_text(encoding="utf-8"), "base::stake_quorum(", "sets_has_quorum(")
     text += "\n#[no_mangle]\n#[inline(never)]\n" + rule + "\n}\n"
     for which in ("first", "second"):
         text = replace(text, f"self.{which}.iter().map(|(k, _)| k.clone()).collect()", f"key_set(&self.{which})")
@@ -87,11 +87,11 @@ fn search_cmp<K: Ord>(query: &K, stored: &K) -> std::cmp::Ordering {
 fn key_set<K: Ord + Clone, V>(m: &L1Map<K, V>) -> BTreeSet<K> {
     m.iter().map(|(k, _)| k.clone()).collect()
 }
-""")
+""", encoding="utf-8")
     # Keep indexed borrowing on standalone map insert, but use expect on
     # the occupied default path, matching the integrated map implementation.
-    lib = base.read_text()
-    original = (items / "RE-001-i3914-global-vote-add-5378220/harness/base/src/lib.rs").read_text()
+    lib = base.read_text(encoding="utf-8")
+    original = (items / "RE-001-i3914-global-vote-add-5378220/harness/base/src/lib.rs").read_text(encoding="utf-8")
     start, end = "    pub fn into_mut(self)", "    pub fn remove_entry(self)"
     method = span(original, start, end).replace("pub fn into_mut", "fn default_mut")
     lib = replace(lib, start, method + "    #[inline(always)]\n" + start)
@@ -108,7 +108,7 @@ fn key_set<K: Ord + Clone, V>(m: &L1Map<K, V>) -> BTreeSet<K> {
             }""")
     original_default = span(lib, "    pub fn or_default(", "    /// Compute a value")
     lib = replace(lib, original_default, replace(original_default, "entry.into_mut()", "entry.default_mut()"))
-    base.write_text(lib)
+    base.write_text(lib, encoding="utf-8")
 
 
 def clean(name):
