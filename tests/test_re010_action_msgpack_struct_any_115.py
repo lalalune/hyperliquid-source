@@ -92,6 +92,8 @@ class StructAnyTest(unittest.TestCase):
         self.assertNotEqual(T.Machine(self.img, self.copies[0]).run(eof), T.reconstructed_any(*eof, consts=other))
 
     def test_packet_manifest_and_summary(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-action-msgpack-struct-any-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'cases.tsv', 'copies.tsv', 'coverage.tsv', 'insns.tsv', 'mutants.tsv', 'summary.json', 'tables.tsv'])
         manifest = (FOLDER / 'MANIFEST.sha256').read_text().splitlines()
         names = set()
         for line in manifest:
