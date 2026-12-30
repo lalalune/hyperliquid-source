@@ -8,6 +8,24 @@ D=ROOT/'research/imported/node115-reader-45e91f8499f1a78460407d235f580c1625f44d1
 import gossip_response_record as oracle
 
 def digest(raw): return hashlib.sha256(raw).hexdigest()
+
+def _exact_cases_217_2304(rows, expected=35692):
+    # cases.tsv is the frozen corpus: a duplicated row replacing
+    # a dropped one (or a ragged/extra column, silently sliced
+    # away by r[:4]/r[4]) shrank coverage while caseCount, taken
+    # from len(rows), still reported PASS.
+    if len(rows) != expected:
+        raise AssertionError(
+            'cases.tsv row count %d != %d' % (len(rows), expected))
+    seen = set()
+    for row in rows:
+        if len(row) != 5:
+            raise AssertionError('cases.tsv row is not 5 columns: %r' % (row,))
+        key = tuple(row)
+        if key in seen:
+            raise AssertionError('duplicate cases.tsv row: %r' % (key,))
+        seen.add(key)
+    return rows
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  p.add_argument('--rustc',required=True,type=Path);p.add_argument('--linker',type=Path)
@@ -42,7 +60,7 @@ def main():
   if ok and q.returncode: raise RuntimeError(name+': '+q.stderr.decode(errors='replace'))
   return q
  target=a.binary.read_bytes();frozen=oracle.validate(a.binary)
- rows=[line.split('\t') for line in (C/'cases.tsv').read_text().splitlines()]
+ rows=_exact_cases_217_2304([line.split('\t') for line in (C/'cases.tsv').read_text().splitlines()])
  inputs=(''.join('\t'.join(r[:4])+'\n' for r in rows)).encode()
  expected=(''.join(r[4]+'\n' for r in rows)).encode()
  # Validate the binary, frozen cases and compiler before creating
