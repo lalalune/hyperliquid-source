@@ -69,7 +69,7 @@ def build(root,negative=False):
     if not negative:
         write, = writes
         assert len(write)==370
-        print('DBCommon write',len(write),digest(write))
+        print('DBCommon write',len(write),digest(write), flush=True)
     return pair
 
 
@@ -166,7 +166,7 @@ def helpers(img,ends,rec):
         assert body==img.data[img.offset(a):img.offset(a)+len(body)]
         seen.append(a)
     assert len(seen)==6 and len(set(seen))==4
-    print('Batch callees (linked)',*[hex(a) for a in seen])
+    print('Batch callees (linked)',*[hex(a) for a in seen], flush=True)
 
 
 def main():
@@ -188,10 +188,10 @@ def main():
     assert ends[0x3d5eba0]==0x3d5ed0d
     assert any(b['destination']==0x3d5eba0 and '5write17h' in b['symbol'] for b in rec['bindings'])
     doc = dict(sha256=SHA,reference_manifest=pin,records=[rec],copy_control=ctrl.hex())
-    print('node #115',SHA)
-    print(hex(START),len(blob),'bytes',rec['raw_equal'],'raw equal, 241 fixed, 15 fields')
-    print('Two builds agree. Fixed CFI and 20 LSDA bytes agree. Copy control',len(ctrl))
-    print('Rejected one flip per byte and both length mutations.')
+    print('node #115',SHA, flush=True)
+    print(hex(START),len(blob),'bytes',rec['raw_equal'],'raw equal, 241 fixed, 15 fields', flush=True)
+    print('Two builds agree. Fixed CFI and 20 LSDA bytes agree. Copy control',len(ctrl), flush=True)
+    print('Rejected one flip per byte and both length mutations.', flush=True)
     for name,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2)+'\n').encode())]:
         if sys.argv[1:]==['--write']:
             (HERE/name).write_bytes(data)
