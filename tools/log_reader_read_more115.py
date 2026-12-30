@@ -1003,12 +1003,12 @@ def main(argv=None):
                 fh.write("\t".join(r[k] for k in
                                    ("id", "group", "scenario", "param",
                                     "expected")) + "\n")
-        print(f"wrote {out} ({len(rows)} cases)")
+        print(f"wrote {out} ({len(rows)} cases)", flush=True)
         return 0
     if argv == ["live-engine-check"]:
-        print("live engine check:", live_engine_check())
+        print("live engine check:", live_engine_check(), flush=True)
         return 0
-    print("usage: log_reader_read_more115.py [gen-cases|live-engine-check]")
+    print("usage: log_reader_read_more115.py [gen-cases|live-engine-check]", flush=True)
     return 2
 
 
