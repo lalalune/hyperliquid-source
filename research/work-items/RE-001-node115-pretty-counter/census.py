@@ -235,7 +235,7 @@ if __name__ == "__main__":
     control, = [f for f in objects(root/"generic") if "7Counter4emit17h" in f[0]]
     require(len(control[1])==364 and sum("serialize_field" in s for *_,s in control[2])==2,
             "generic field control")
-    print("generic field method",len(control[1]),sha(control[1]))
+    print("generic field method",len(control[1]),sha(control[1]), flush=True)
     code, doc = check(root/"a")
     require((code, doc) == check(root/"b"), "repeat comparison")
     for name, data in [("bodies.bin",code),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
@@ -243,5 +243,5 @@ if __name__ == "__main__":
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, name)
-        print(sha(data), name)
-    for r in doc["records"]: print(hex(r["start"]), r["comparison"]["raw_equal_bytes"],r["comparison"]["equal_non_relocation_bytes"])
+        print(sha(data), name, flush=True)
+    for r in doc["records"]: print(hex(r["start"]), r["comparison"]["raw_equal_bytes"],r["comparison"]["equal_non_relocation_bytes"], flush=True)
