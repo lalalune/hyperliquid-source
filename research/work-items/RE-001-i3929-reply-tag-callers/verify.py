@@ -52,7 +52,7 @@ def inspect(owner, start, size, expected):
           "instruction boundaries")
     raw = elf[shift + start:shift + start + size]
     verify_block(start, raw, expected)
-    print(hex(start), raw.hex())
+    print(hex(start), raw.hex(), flush=True)
     for pos in range(size):
         changed = bytearray(raw)
         changed[pos] ^= 1
@@ -98,7 +98,7 @@ def forwarding(site, scratch):
 def verify(parent, site, producer, drop, payload, other):
     check(all(x in ends for x in (producer, payload, other)), "callee FDE")
     check(ends[drop] == drop + 32, "outlined extent")
-    print("caller", hex(parent), "drop", hex(drop))
+    print("caller", hex(parent), "drop", hex(drop), flush=True)
     count = inspect(parent, site - 273, 29, [
         ("call", hex(producer)),
         ("mov", "r13d, eax"),
@@ -143,4 +143,4 @@ def verify(parent, site, producer, drop, payload, other):
 
 if __name__ == "__main__":
     total = sum(verify(*row) for row in CASES)
-    print("rejected mutations", total)
+    print("rejected mutations", total, flush=True)
