@@ -8,6 +8,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -252,7 +274,7 @@ def transfer(data, secs, va, kind):
         return va + 2 + struct.unpack_from('<b', raw, 1)[0], raw, off
     else:
         raise ValueError('unsupported transfer kind')
-    if not raw.startswith(prefix):
+    if not _startswith_strict(raw, prefix):
         raise ValueError('transfer opcode differs')
     target = va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
     return target, raw, off
@@ -364,7 +386,7 @@ def missing_rows(data, secs):
         expected_opcode = bytes.fromhex('0f84' if taken == 'missing' else '0f85')
         non9_opcode = b'\x75' if branch_kind == 'jcc8' else b'\x0f\x85'
         if (branch != expected_branch or branch_raw[:2] != expected_opcode or
-                not non9_raw.startswith(non9_opcode) or name_va != expected_name or
+                not _startswith_strict(non9_raw, non9_opcode) or name_va != expected_name or
                 name_bytes != name.encode('ascii') or template != 0x4325c4 or
                 callee != 0x3046740 or non9 != 0x30d3792):
             raise ValueError('selected missing-field route differs: ' + name)
