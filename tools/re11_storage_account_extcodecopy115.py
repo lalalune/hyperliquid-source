@@ -36,6 +36,31 @@ import json
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1226,7 +1251,7 @@ def sl_setup(m, c):
         acct = mc.load(ctx, 8)
         ptrs = (mc.load(ctx + 0x8, 8), mc.load(ctx + 0x10, 8), mc.load(ctx + 0x18, 8))
         if ptrs != (SL_HOST_AT + SL_H_CTX_A, SL_HOST_AT + SL_H_WARM, SL_HOST_AT + SL_H_CTX_B):
-            fail(f"load context pointers {[hex(x) for x in ptrs]}")
+            fail(f"load context pointers {[_hex_strict(x) for x in ptrs]}")
         word = mc.load(ctx + 0x20, 4)
         addr = bytes(mc.load(ctx + 0x24 + i, 1) for i in range(20))
         k = bytes(mc.load(kp + i, 1) for i in range(32))
