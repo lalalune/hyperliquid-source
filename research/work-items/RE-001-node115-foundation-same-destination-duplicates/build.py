@@ -24,7 +24,7 @@ PREFIX = 'node115-fdup-'
 def relocs(w):
     r = w.get('relocations')
     if isinstance(r, dict):
-        d = json.loads(Path(r['path']).read_text())
+        d = json.loads(Path(r['path']).read_text(encoding="utf-8"))
         for k in r['pointer']: d = d[k]
         return d
     return r or []
@@ -50,7 +50,7 @@ def qualified(src, t, rl):
 def match(register):
     B = Path(ELF).read_bytes(); assert hashlib.sha256(B).hexdigest() == SHA
     def rd(va, n): return B[va - 0x1000:va - 0x1000 + n]
-    reg = json.loads(Path('research/byte-windows.json').read_text())
+    reg = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
     node = [w for w in load_registry('.')['windows'] if w['target'] == 'node115' and not w['id'].startswith(PREFIX)]
     byid = {w['id']: w for w in node}
     iv = sorted((w['start'], w['end']) for w in node); ivs = [s for s, e in iv]
@@ -58,7 +58,7 @@ def match(register):
         i = bisect.bisect_left(ivs, e); return any(iv[j][1] > s for j in range(max(0, i - 64), i))
     rows = csv.DictReader(open('work/index/node-115-fde.tsv'), delimiter=chr(9))
     fde = {int(r['start_va'], 16): int(r['end_va'], 16) for r in rows if r['section'] == '.text'}
-    census = json.loads((HERE / 'census.json').read_text())
+    census = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     records, seen, skipped = [], set(), {}
     for fam in census['families']:
         for cid in fam['canonicals']:
@@ -93,7 +93,7 @@ def match(register):
                'canonicals': len({r['canonical'] for r in records}), 'skipped_canonicals': len(skipped)}
     out = {'schema_version': 1, 'work_item': 'RE-001', 'target': ELF, 'target_sha256': SHA, 'summary': summary,
            'records': records, 'skipped_canonicals': skipped, 'captured_binary_executed': False}
-    (HERE / 'windows.json').write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / 'windows.json').write_text(json.dumps(out, indent=1) + chr(10), encoding="utf-8")
     if register:
         ev = str(HERE / 'windows.json'); ws = []
         for i, r in enumerate(records):
@@ -104,10 +104,10 @@ def match(register):
                        'boundary_basis': 'Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination',
                        'evidence': ev, 'relocations': {'path': ev, 'pointer': ['records', i, 'relocations']}})
             if ws[-1]['dependency'] is None: del ws[-1]['dependency']
-        Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':'), ensure_ascii=False) + chr(10))
+        Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':'), ensure_ascii=False) + chr(10), encoding="utf-8")
         if SHARD not in reg['shards']: reg['shards'].append(SHARD)
         reg['evidence_sha256'][ev] = hashlib.sha256((HERE / 'windows.json').read_bytes()).hexdigest()
-        Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + chr(10))
+        Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + chr(10), encoding="utf-8")
     print(json.dumps(summary, indent=1))
 
 
@@ -153,7 +153,7 @@ def census():
     for n, ids in large.items():
         fams.append({'length': n, 'starts': sorted(by_len[n]), 'canonicals': sorted(ids), 'kind': 'equal-length (> 400 bytes, no shape filter)'})
     fams.sort(key=lambda f: (-f['length'] * len(f['starts']), f['starts'][0]))
-    (HERE / 'census.json').write_text(json.dumps({'families': fams}, indent=0) + chr(10))
+    (HERE / 'census.json').write_text(json.dumps({'families': fams}, indent=0) + chr(10), encoding="utf-8")
     print('families', len(fams), 'candidate FDEs', sum(len(f['starts']) for f in fams), 'of which equal-length large families', sum(1 for f in fams if f.get('kind')))
 
 
