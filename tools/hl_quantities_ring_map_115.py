@@ -1476,7 +1476,7 @@ class Machine:
             self.xmm[row.a[1]] = int.from_bytes(b"".join(lanes), "little")
         elif op == "pcmpgtb":
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
-            lanes = (b"\xff" if (a - 256 if a & 0x80 else a) > (b - 256 if b & 0x80 else b) else b"\x00" for a, b in zip(left, right))
+            lanes = (b"\xff" if (a - 256 if a & 0x80 else a) > (b - 256 if b & 0x80 else b) else b"\x00" for a, b in zip(left, right, strict=True))
             self.xmm[row.a[1]] = int.from_bytes(b"".join(lanes), "little")
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
@@ -1892,7 +1892,7 @@ def build_tree(mem, base, items, leaf):
         seps.append(groups[-1].pop())
         groups.append([last])
     addrs = [base + NODE * (1 + n) for n in range(len(groups))]
-    for addr, group in zip(addrs, groups):
+    for addr, group in zip(addrs, groups, strict=True):
         tree_node(mem, addr, group, [])
     tree_node(mem, base, seps, addrs)
     return base, 1
@@ -2551,7 +2551,7 @@ def instantiate(spec, counter):
 
 def build_nodes(mem, node):
     mem.put_bytes(node.addr, bytes(NODE))
-    for i, (key, val) in enumerate(zip(node.keys, node.vals)):
+    for i, (key, val) in enumerate(zip(node.keys, node.vals, strict=True)):
         mem.put_bytes(node.addr + 16 * i, row_bytes(val))
         mem.write(node.addr + 0xB8 + 8 * i, 8, key)
     mem.write(node.addr + 0x112, 2, len(node.keys))
@@ -3242,7 +3242,7 @@ def evidence(image, out):
         results = map(_mutant_job, range(len(mutants)))
     with open(out / "controls.tsv", "w") as controls:
         controls.write("va\tbyte\tnew\tkind\tusers\tdetected\treason\tcase\tstage\n")
-        for patch, (hit, reason, index, count, stage) in zip(mutants, results):
+        for patch, (hit, reason, index, count, stage) in zip(mutants, results, strict=True):
             if stage == 2:
                 tried[patch[0], patch[1]] = count
             controls.write("%#x\t%d\t%#x\t%s\t%s\t%d\t%s\t%d\t%d\n" % (patch[0], patch[1], patch[2], patch[3], "+".join(patch[4]), hit, reason, index, stage))
