@@ -123,8 +123,17 @@ def mem_mapping_release(mem, pair, env):
     if ptr == 0:
         return 0
     length = _rd64(mem, pair + 0x08)
-    munmap = getattr(env, "munmap", None)
-    if not callable(munmap):
+    # An env whose munmap property raises on access, or a munmap
+    # whose metaclass __call__ raises, leaked that raw exception
+    # past this gate. Probe contained and refuse with ValueError.
+    try:
+        munmap = getattr(env, "munmap", None)
+        ok = callable(munmap)
+        if ok:
+            munmap.__call__
+    except Exception:
+        ok = False
+    if not ok:
         raise ValueError("env must supply a callable munmap")
     result = munmap(ptr, length)
     # munmap's rax is a native integer; a bool/int-subclass
