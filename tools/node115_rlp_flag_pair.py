@@ -10,6 +10,24 @@ import subprocess
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-005-node115-rlp-flag-pair"
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -112,13 +130,13 @@ def verify(data, packet=PACKET):
     total=0
     for label,start,end,_ in FUNCTIONS:
         expected=decoded(data,secs,start,end)
-        stored=json.loads((packet/(label+".capstone.json")).read_text())
+        stored=_strict_json_loads((packet/(label+".capstone.json")).read_text())
         if stored!=expected: raise ValueError("Capstone rows changed: "+label)
         native=gnu_rows((packet/(label+".objdump")).read_text(encoding="utf-8"))
         if native!=[(int(r["address"],16),r["bytes"]) for r in expected]:
             raise ValueError("Independent GNU partition mismatch: "+label)
         total+=len(expected)
-    recorded=json.loads((packet/"records.json").read_text())
+    recorded=_strict_json_loads((packet/"records.json").read_text())
     if (recorded["targetSha256"]!=TARGET or recorded["relocations"]!=slots
         or recorded["directCalls"]!=[[hex(a),hex(t)] for a,t in CALLS]
         or recorded["sourceBase"]!="05bc2de303c05525b71e7e257426e741bc66a390"
