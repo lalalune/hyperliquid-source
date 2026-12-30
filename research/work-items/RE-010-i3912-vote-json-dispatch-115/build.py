@@ -11,9 +11,9 @@ original = probe['H']['stage']
 def stage(name, path):
     original(name, path)
     lib = path / 'l/Cargo.toml'
-    lib.write_text(lib.read_text() + '\n[lib]\nname = "action_wire_json"\n')
+    lib.write_text(lib.read_text(encoding="utf-8") + '\n[lib]\nname = "action_wire_json"\n', encoding="utf-8")
     main = path / 'b/src/main.rs'
-    main.write_text(main.read_text().replace('alt_trading_json_decode::', 'action_wire_json::'))
+    main.write_text(main.read_text(encoding="utf-8").replace('alt_trading_json_decode::', 'action_wire_json::'), encoding="utf-8")
 
 
 if __name__ == '__main__':
