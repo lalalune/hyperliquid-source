@@ -387,6 +387,7 @@ class RMachine(core.Machine):
 
     def __init__(self, image, env):
         super().__init__(image)
+        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
         self.env = env
         self.roles = {}
         for slot, role in SLOTS.items():
@@ -395,6 +396,22 @@ class RMachine(core.Machine):
                 target = SENTINEL_MEMCPY
                 image.slots[slot] = target
             self.roles[target] = role
+
+    def alu(self, kind, left, right, bits):
+        # AF is defined by add/adc/sub/sbb/cmp (carry/borrow out of bit 3,
+        # including carry-in); the shared evaluator models only CF/ZF/SF/OF/PF.
+        if left is None or right is None:
+            self.af = None
+        elif kind in (0, 2, 3, 5, 7):
+            if kind in (2, 3) and self.flags[0] is None:
+                self.af = None
+            else:
+                carry = int(self.flags[0]) if kind in (2, 3) else 0
+                if kind in (0, 2):
+                    self.af = ((left & 0xF) + (right & 0xF) + carry) > 0xF
+                else:
+                    self.af = (left & 0xF) < (right & 0xF) + carry
+        return super().alu(kind, left, right, bits)
 
     def call(self, target, where):
         role = self.roles.get(target)
@@ -421,9 +438,14 @@ class RMachine(core.Machine):
         for reg in core.CALLER_SAVED:
             self.put(reg, 64, None)
         self.flags = [None, None, None, None, None]
+        self.af = None
         self.set_reg(core.RAX, result)
 
     def shift(self, kind, value, count, bits):
+        # AF is undefined after SHL/SHR/SAR/ROL/ROR/RCL/RCR (Intel SDM);
+        # a masked count of 0 leaves every flag unchanged.
+        if value is None or count is None or count & (63 if bits == 64 else 31):
+            self.af = None
         if kind in (0, 1) and value is not None and count is not None:
             count &= 63 if bits == 64 else 31
             if count % bits:
@@ -451,6 +473,7 @@ class RMachine(core.Machine):
             count &= 63 if bits == 64 else 31
             if not count:
                 return
+            self.af = None  # AF is undefined after SHLD/SHRD (Intel SDM)
             mask = (1 << bits) - 1
             if two in (0xa4, 0xa5):
                 pair = (value << bits) | fill
