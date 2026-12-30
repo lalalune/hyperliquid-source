@@ -42,17 +42,17 @@ def probe(tmp):
     subprocess.run(RUST + ['--crate-name', name, '--crate-type=lib', child, '-o', lib], check=True)
     subprocess.run(RUST + ['--test', src, '--extern', f'{name}={lib}', '-o', tmp/'test'], check=True)
     subprocess.run([tmp/'test'], check=True, stdout=subprocess.DEVNULL)
-    print('child', sha(child.read_bytes()), 'lossy_offsets PASS 4 inputs')
+    print('child', sha(child.read_bytes()), 'lossy_offsets PASS 4 inputs', flush=True)
     subprocess.run(RUST + ['--crate-type=lib', '--emit=obj', src, '-o', tmp/'probe.o'], check=True)
     with (tmp/'probe.o').open('rb') as f:
         obj = ELFFile(f)
-        print('path_probe', obj.get_section_by_name('.text.path_probe').data().hex())
+        print('path_probe', obj.get_section_by_name('.text.path_probe').data().hex(), flush=True)
         rel = obj.get_section_by_name('.rela.text.path_probe')
         names = obj.get_section(rel['sh_link'])
         fields = []
         for r in rel.iter_relocations():
             sym = names.get_symbol(r['r_info_sym'])
-            print('rela', r['r_offset'], r['r_info_type'], r['r_addend'], sym.name)
+            print('rela', r['r_offset'], r['r_info_type'], r['r_addend'], sym.name, flush=True)
             fields.append((r['r_info_type'], sym.name, r['r_addend']))
             if r['r_info_type'] == 2:
                 section = obj.get_section(sym['st_shndx'])
@@ -82,7 +82,7 @@ def cfg(code, va, tail=None):
     if tail is not None:
         jump, = [i for i in jumps if i.operands[0].type != CS_OP_IMM]
         check(jump.bytes[:2] == b'\xff\x25' and jump.address+jump.size+jump.disp == tail, 'tail slot')
-        print('peer tail', hex(jump.address), hex(tail))
+        print('peer tail', hex(jump.address), hex(tail), flush=True)
         jumps.remove(jump)
     check(all(i.operands[0].type == CS_OP_IMM and i.operands[0].imm in boundaries
               for i in jumps), 'branch')
@@ -96,7 +96,7 @@ def peer(folder, digest, va):
     off = row['offset']
     code = (base/'linked-code.bin').read_bytes()[off:off+row['length']]
     check(sha(code) == row['sha256'] and code == native(va), 'peer')
-    print('peer', hex(va), len(code), sha(code))
+    print('peer', hex(va), len(code), sha(code), flush=True)
     return row, code
 
 
@@ -151,12 +151,12 @@ def verify(va, row, source, slot, other, literal):
     else:
         raise ValueError('accepted corrupt compiler field')
     print(row['id'], hex(va), hex(va+len(body)), 'branches', jumps, 'diff', diff,
-          'equal', len(body)-len(diff), '->', len(body), 'controls PASS')
+          'equal', len(body)-len(diff), '->', len(body), 'controls PASS', flush=True)
     for i in refs:
-        print(hex(i.address), i.bytes.hex(), i.mnemonic, hex(i.address+i.size+i.disp))
-    print('linked', sha(expected), expected.hex())
+        print(hex(i.address), i.bytes.hex(), i.mnemonic, hex(i.address+i.size+i.disp), flush=True)
+    print('linked', sha(expected), expected.hex(), flush=True)
 
-print(subprocess.check_output(['rustc', '+1.95.0', '-V'], text=True).strip())
+print(subprocess.check_output(['rustc', '+1.95.0', '-V'], text=True).strip(), flush=True)
 with tempfile.TemporaryDirectory(dir='work') as tmp:
     core, template = probe(Path(tmp))
 md = Cs(CS_ARCH_X86, CS_MODE_64)
@@ -167,7 +167,7 @@ with open('work/index/node-115-fde.tsv') as table:
 with TARGET.open('rb') as f:
     digest = hashlib.file_digest(f, 'sha256').hexdigest()
     check(digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'digest')
-    print('node115', digest)
+    print('node115', digest, flush=True)
     elf = ELFFile(f)
     text = elf.get_section_by_name('.text')
     eh_frame = elf.get_section_by_name('.eh_frame')
@@ -189,12 +189,12 @@ with TARGET.open('rb') as f:
     other, = set(slots) - {slot}
     check(slots[slot] == 0x141e960 and slots[other] == 0x141e540, 'relative slots')
     print('FileAttr', hex(call.address), call.bytes.hex(), 'RELATIVE', hex(slot), hex(slots[slot]),
-          'alternate', hex(other), hex(slots[other]))
+          'alternate', hex(other), hex(slots[other]), flush=True)
     ro = elf.get_section_by_name('.rodata')
     data = ro.data()
     check(data.count(template) == 1, 'template uniqueness')
     literal = ro['sh_addr'] + data.index(template)
-    print('template', hex(literal), len(template), template.hex())
+    print('template', hex(literal), len(template), template.hex(), flush=True)
     rows = pinned(WAVE/'comparison.json', 'ac7d4fa73f643e0b777c4bc2062fe5e084b877078555c25dde07ba49356afd04')
     inputs = pinned(WAVE/'inputs.json', '6411fdcfa3a1e0892e3c4fe821a032c7310d1f2887d47844ef772a7da0186759')
     placed = (WAVE/'placed.bin').read_bytes()
