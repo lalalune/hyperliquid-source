@@ -464,6 +464,13 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two in (0xB9, 0xFF):
+            # UD1 (0F B9) and UD0 (0F FF) carry a ModRM byte and raise
+            # #UD like UD2; decode the operand so the size is exact and
+            # step halts with the trap identity instead of a generic
+            # undecodable-opcode refusal.
+            modrm()
+            return finish("ud1" if two == 0xB9 else "ud0")
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
@@ -1260,8 +1267,8 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
-        elif op == "int3":
-            raise Halt("int3 at %#x" % row.va)
+        elif op in ("int3", "ud0", "ud1", "ud2"):
+            raise Halt("%s at %#x" % (op, row.va))
         elif op == "cbw":
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80 & MASK[2])
         elif op == "cwde":
