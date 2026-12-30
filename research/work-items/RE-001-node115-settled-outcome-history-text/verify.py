@@ -298,9 +298,9 @@ def main():
             (PACKET / name).write_text(text)
         else:
             require((PACKET / name).read_text() == text, 'regeneration mismatch: ' + name)
-    print(f"PASS: {len(result['bodies'])} complete FDEs / {result['measured_bytes']} bytes")
+    print(f"PASS: {len(result['bodies'])} complete FDEs / {result['measured_bytes']} bytes", flush=True)
     if args.controls:
-        print(f"PASS: {len(outputs['controls.json']['rejected'])} deep corruption controls")
+        print(f"PASS: {len(outputs['controls.json']['rejected'])} deep corruption controls", flush=True)
 
 
 if __name__ == '__main__':
