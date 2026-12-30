@@ -16,6 +16,56 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+
+def _strict_json_unique_object(pairs):
+    """Refuse duplicate object keys (plain json.loads silently
+    keeps only the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse NaN/Infinity/-Infinity, which are not valid JSON
+    but plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (e.g. 1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite numbers,
+    so corrupted or hand-edited evidence cannot pass a check its
+    bytes should fail. Hook errors are re-raised as
+    json.JSONDecodeError so existing except clauses keep working;
+    normal documents parse identically to plain json.loads."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
+
+
+def _strict_json_load(fp):
+    """_strict_json_loads for a file object (json.load analogue)."""
+    return _strict_json_loads(fp.read())
+
 from pathlib import Path
 import re
 import sys
@@ -209,7 +259,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 4. Settled call-site windows (records.json)
     cs_path = root / CALLSITE_RECORDS
     if cs_path.is_file() and cs_path.resolve() not in excluded:
-        doc = json.loads(cs_path.read_text())
+        doc = _strict_json_loads(cs_path.read_text())
         for w in doc.get("windows", []):
             status = w.get("status", "")
             if status.startswith("settled"):
@@ -281,7 +331,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         for line in bv_log_path.read_text().splitlines():
             prefix = "windows whose verdict changes when unix_millis is in another crate: "
             if line.startswith(prefix):
-                changed = json.loads(line[len(prefix):])
+                changed = _strict_json_loads(line[len(prefix):])
                 for hex_va, pair in changed.items():
                     if isinstance(pair, list) and len(pair) == 2 and pair[1] == "equal":
                         va = int(hex_va, 16)
@@ -358,7 +408,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         if not p.is_file() or p.resolve() in excluded:
             continue
         if kind == "json":
-            doc = json.loads(p.read_text())
+            doc = _strict_json_loads(p.read_text())
             vas = [int(r[col], 16) for r in doc.get("records", [])
                    if isinstance(r.get("equal"), dict) and len(r["equal"]) == 3
                    and all(v is True for v in r["equal"].values())]
@@ -393,7 +443,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 def summarize_registry_unwind(target, root=ROOT):
     """Compute exact live unwind coverage across research/catalogue/byte-coverage.json."""
     root = Path(root)
-    cat = json.loads((root / "research/catalogue/byte-coverage.json").read_bytes())
+    cat = _strict_json_loads((root / "research/catalogue/byte-coverage.json").read_bytes())
     compared = {}
     for w in cat["windows"]:
         if w.get("target", "node115") != "node115":
