@@ -86,7 +86,13 @@ def next_token(text, start):
         end += 1
     if end < size and text[end] != ";":
         return AFTER_NESTED, "", None
-    return None, trim(text[start + 1:close]), _byte_offset(text, end)
+    # The documented contract is end=None when the value ran
+    # to the end of the text, as the plain-value arm returns;
+    # a nested value ending at EOF (only whitespace after the
+    # brace) returned the text length as a resume offset, so
+    # a caller resuming there tokenized past the end.
+    return (None, trim(text[start + 1:close]),
+            _byte_offset(text, end) if end < size else None)
 
 
 def parse(text):
