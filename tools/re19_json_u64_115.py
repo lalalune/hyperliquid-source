@@ -18,6 +18,30 @@ import json
 import pathlib
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -616,7 +640,7 @@ def generate(out):
         digest.update(repr((case["id"], got)).encode())
         if case["id"] < SAMPLE:
             rows.append(f"{case['id']}\t{case['entry']}\t{case['mode']}\t{case['idx']}\t{case['positive']}\t"
-                        f"{case['data'].hex()}\t{res}\t{','.join(c[0] for c in got['trace'])}\t{got['idx']}\t"
+                        f"{case['data'].hex()}\t{res}\t{_join_fields_strict(c[0] for c in got['trace'])}\t{got['idx']}\t"
                         f"{'yes' if ok else 'NO'}")
         if case["id"] < 2400:
             cases.append(case)
