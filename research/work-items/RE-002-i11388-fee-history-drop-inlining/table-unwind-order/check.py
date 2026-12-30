@@ -12,7 +12,7 @@ with contextlib.redirect_stdout(io.StringIO()) as log:
 print(log.getvalue().splitlines()[0])
 read, check, show = (p[k] for k in ("read", "check", "show"))
 probe, = [bytes.fromhex(line.split()[-1]) for line in
-          (here.parent / "table-bundle-clone/offline.log").read_text().splitlines()
+          (here.parent / "table-bundle-clone/offline.log").read_text(encoding="utf-8").splitlines()
           if line.startswith("exception section ")]
 
 
