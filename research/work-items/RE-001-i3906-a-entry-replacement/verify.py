@@ -132,7 +132,7 @@ def main():
     if args.static:
         record, = json.loads((HERE / 'records.json').read_text())['records']
         verify_node(node, (HERE / 'body.bin').read_bytes(), record)
-        print('target, source, full extents, operands, data and unwind pins pass; candidate UNMATCHED')
+        print('target, source, full extents, operands, data and unwind pins pass; candidate UNMATCHED', flush=True)
         return
     image, pc, body = build()
     fields = image.fields(pc)
@@ -162,8 +162,8 @@ def main():
             (HERE / name).write_bytes(data)
         else:
             check((HERE / name).read_bytes() == data, name + ' differs')
-    print(f'#115 {shared.SHA}: 507 target bytes versus {len(body)} source bytes; zero credit')
-    print('No target executable or compiler probe executed; no operands placed.')
+    print(f'#115 {shared.SHA}: 507 target bytes versus {len(body)} source bytes; zero credit', flush=True)
+    print('No target executable or compiler probe executed; no operands placed.', flush=True)
 
 
 if __name__ == '__main__':
