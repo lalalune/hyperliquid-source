@@ -26,6 +26,15 @@ ARRAY_DROPS = [0x44DDD50, 0x44DDDE0, 0x44DDE70, 0x44DDF00, 0x44DDF90, 0x44DE020,
 ARRAY = "drop_in_place$LT$$u5b$$LP$alloc..string..String$C$ethabi..param_type..param_type..ParamType$RP$$u3b$$u20$"
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def node_len(node, sec, s: int) -> int:
     """Array length N from the loop counter (mov r15d, N + 1) of a node array drop."""
     body = B.target_body(node, sec, s, s + 132)
@@ -110,7 +119,7 @@ def generate(build: Path, delta: Path) -> None:
 
 def self_test() -> None:
     node, sec, frames, _ = B.load_node()
-    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_215_2204)
     rebuilt = (PACKET / "rebuilt.bin").read_bytes()
     assert doc["target_sha256"] == B.TARGET_SHA256 and B.sha(rebuilt) == doc["rebuilt_sha256"]
     want = targets(node, sec, frames)
