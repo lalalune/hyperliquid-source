@@ -243,14 +243,14 @@ def main():
     assert roots[0] != roots[1]
     doc, pool = build(t, frames, roots[0])
     assert (doc, pool) == build(t, frames, roots[1])
-    print('node115', c.SHA, 'clock', doc['unix_millis_sha256'])
+    print('node115', c.SHA, 'clock', doc['unix_millis_sha256'], flush=True)
     for a, r in doc['comparisons'].items():
         print(a, r['bytes'], 'raw', r['raw_equal_bytes'], 'outside fields', r['non_relocation_bytes'],
-              'LSDA', len(r['frame']['lsda_hex'])//2, 'helpers', len(r['helpers']))
+              'LSDA', len(r['frame']['lsda_hex'])//2, 'helpers', len(r['helpers']), flush=True)
         for dst, h in r['helpers'].items():
             if not h.get('relocation_qualified'):
-                print('open', dst, h['source_size'], h['target_size'])
-    print('required', doc['required'])
+                print('open', dst, h['source_size'], h['target_size'], flush=True)
+    print('required', doc['required'], flush=True)
     for name, data in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
         path = HERE/name
         if '--write' in sys.argv:
