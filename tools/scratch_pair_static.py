@@ -173,7 +173,7 @@ def pair_for_tag(tag):
     # int-subclass spelling is refused instead of aliasing
     # (or crashing raw on) the byte the accessor loads.
     if type(tag) is not int:
-        raise ValueError('tag must be an exact integer: %r' % (tag,))
+        raise ValueError('tag must be an exact integer')
     return (2,((tag & 0xff) & 0x7e)!=62)
 
 
