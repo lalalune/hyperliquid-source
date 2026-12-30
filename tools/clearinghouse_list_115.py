@@ -103,6 +103,12 @@ def fixed(data, va, expect):
 def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
+    # The displacement dword follows the prefix inside the
+    # instruction: a length that leaves no room for it read a
+    # truncated instruction and crashed unpack_from with a raw
+    # struct.error instead of refusing like the operands above.
+    if length < len(prefix) + 4:
+        raise ValueError('rip_target length leaves no room for the displacement')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
