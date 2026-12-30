@@ -26,8 +26,8 @@ base.HERE = HERE
 
 def occupied():
     """Skip everything outside scope.tsv and everything another packet already registered."""
-    plan = json.loads((HERE / "plan.json").read_text())
-    scope = set(int(x.split("\t")[0], 16) for x in (HERE / "scope.tsv").read_text().splitlines()[1:])
+    plan = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
+    scope = set(int(x.split("\t")[0], 16) for x in (HERE / "scope.tsv").read_text(encoding="utf-8").splitlines()[1:])
     reg = base.byte_progress.load_registry(base.ROOT)
     taken = sorted((w["start"], w["end"]) for w in reg["windows"] if w["target"] == "node115" and not w["id"].startswith(plan["prefix"]))
     starts = [a for a, _ in taken]
@@ -50,7 +50,7 @@ def attribution(symbol, plan, text):
 
 def names(objdir):
     """Find each selected body in a v0-mangled build of the same harness and keep its symbol (labels only)."""
-    doc = json.loads((HERE / "census.json").read_text())
+    doc = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     want = {w["body_sha256"] for w in doc["windows"]}
     found = {}
     for p in base.objects(objdir, doc["crate"]):
@@ -62,7 +62,7 @@ def names(objdir):
     for w in doc["windows"]:
         syms = sorted(found.get(w["body_sha256"], ()))
         rows.append(f"0x{w['start']:x}\t{w['body_sha256']}\t" + " | ".join(base.demangle(syms) if syms else []))
-    (HERE / "names.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "names.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print("named", sum(bool(found.get(w["body_sha256"])) for w in doc["windows"]), "of", len(doc["windows"]))
 
 
@@ -80,10 +80,10 @@ plain_register = base.register
 def register():
     """Register as the shared code does, then put the harness record each reader reads into its label."""
     plain_register()
-    plan = json.loads((HERE / "plan.json").read_text())
-    rows = {int(l.split("\t")[0], 16): l.split("\t")[2] for l in (HERE / "names.tsv").read_text().splitlines()[1:]}
+    plan = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
+    rows = {int(l.split("\t")[0], 16): l.split("\t")[2] for l in (HERE / "names.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     path = base.ROOT / plan["shard"]
-    shard = json.loads(path.read_text())
+    shard = json.loads(path.read_text(encoding="utf-8"))
     for w in shard["windows"]:
         recs = sorted({r for r in map(record_of, rows.get(w["start"], "").split(" | ")) if r})
         if recs:
@@ -100,9 +100,9 @@ base.attribution = attribution
 def register():
     """Register as the shared code does; the harness record names are layout stand-ins, so the labels say so."""
     plain_register()
-    plan = json.loads((HERE / "plan.json").read_text())
+    plan = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
     path = base.ROOT / plan["shard"]
-    shard = json.loads(path.read_text())
+    shard = json.loads(path.read_text(encoding="utf-8"))
     for w in shard["windows"]:
         w["label"] = ("core (rustc 1.95.0) " + re.sub(r"::h[0-9a-f]{16}", "", w["label"]).replace("p05_json::", "")
                       + " [layout-equivalent harness types; ring rows of an L1Map, element owner not identified]")
