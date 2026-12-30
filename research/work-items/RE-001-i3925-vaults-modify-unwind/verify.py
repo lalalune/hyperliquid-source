@@ -36,7 +36,7 @@ def inspect(target):
     assert frame['range'] == END - START and frame['lsda_va'] == 0x33ba38
     assert frame['personality'] == 'rust_eh_personality' and not frame['types']
     assert len(frame['sites']) == 8
-    print('FDE', hex(frame['fde']), 'LSDA', hex(frame['lsda_va']), frame['lsda'].hex())
+    print('FDE', hex(frame['fde']), 'LSDA', hex(frame['lsda_va']), frame['lsda'].hex(), flush=True)
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     code = list(cs.disasm(target.body(START, END - START), START))
     assert code[-1].address + code[-1].size == END
@@ -48,7 +48,7 @@ def inspect(target):
             if START + off <= pc + op.size - 1 < START + off + size and landing:
                 assert pc not in pads
                 pads[pc] = START + landing
-                print(hex(pc), op.bytes.hex(), op.op_str, '->', hex(pads[pc]))
+                print(hex(pc), op.bytes.hex(), op.op_str, '->', hex(pads[pc]), flush=True)
     assert pads == PADS
     assert calls[0x44ad9cf].op_str == '0x63f0a50'
     elf = ELFFile(io.BytesIO(target.data))
@@ -115,7 +115,7 @@ class Fault(rig['ModifyRig']):
 def build():
     with tempfile.TemporaryDirectory() as tmp:
         cmd = ['cargo', '+1.95.0', 'build', '--offline', '--locked', '--release']
-        print('clean build', *cmd)
+        print('clean build', *cmd, flush=True)
         subprocess.run(cmd, check=True, cwd=HERE, env=dict(os.environ, CARGO_HOME=tmp + '/home',
                        CARGO_TARGET_DIR=tmp))
         probe = Path(tmp) / 'release/cleanup'
@@ -125,7 +125,7 @@ def build():
 def main():
     target = unwind.load_target()
     assert unwind.SHA256 == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-    print('RE-001-i3925-vaults-modify-unwind', unwind.SHA256, 'capstone', capstone.__version__)
+    print('RE-001-i3925-vaults-modify-unwind', unwind.SHA256, 'capstone', capstone.__version__, flush=True)
     pads, tail = inspect(target)
     image = x.Image(target.data)
     assert image.exact_fde(START) == (START, END)
@@ -135,11 +135,11 @@ def main():
     vm.site, vm.cleaning = None, False
     vm.eval_case(rig['vm_base_case'](convert=True, act_name_len=5, act_desc_len=15))
     assert ASSIGN not in vm.seen and vm.drop_rel_calls == 0
-    print('normal conversion skips 0x44ad217')
+    print('normal conversion skips 0x44ad217', flush=True)
     vm.seen.clear()
     digest, raw = build()
     assert (digest, raw) == build()
-    print('two equal probes', digest)
+    print('two equal probes', digest, flush=True)
     cases = []
     for site, pad in sorted(pads.items()):
         stage = 0 if site in EARLY else 1 if site == ASSIGN else 2
@@ -149,16 +149,16 @@ def main():
             got = vm.observe(site, pad, n, d)
             want = raw.splitlines()[stage * 9 + i]
             assert got == want, (site, n, d, got, want)
-            print(hex(site), n, d, got)
+            print(hex(site), n, d, got, flush=True)
             cases.append(((site, pad, n, d), want))
     assert vm.seen >= tail and len(tail) == 31 and len(cases) == 60
     assert sum(args[0] == ASSIGN for args, _ in cases) == 9
-    print(len(cases), 'outcomes matched,', len(tail), 'cleanup instructions including forced assignment')
+    print(len(cases), 'outcomes matched,', len(tail), 'cleanup instructions including forced assignment', flush=True)
     for address in (0x44ad998, 0x44ad9b8):
         assert target.body(address, 1) == b'\x74'
         mutant = Fault(image, {address: 0x75})
         diffs = sum(mutant.observe(*args) != expect for args, expect in cases)
-        print('reversed branch', hex(address), 'changed', diffs)
+        print('reversed branch', hex(address), 'changed', diffs, flush=True)
         assert diffs == len(cases)
 
 
