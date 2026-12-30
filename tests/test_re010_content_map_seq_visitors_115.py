@@ -75,6 +75,8 @@ class ContentVisitorTest(unittest.TestCase):
                 self.assertEqual(mine[n], want)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-content-map-seq-visitors-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'call_sites.tsv', 'cases.tsv', 'coverage.tsv', 'functions.tsv', 'lsda.tsv', 'mutants.tsv', 'summary.json'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             h, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), h, name)
