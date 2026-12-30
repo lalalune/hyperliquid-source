@@ -63,7 +63,7 @@ def dispatch(t, frames, a):
         raw = t.read(at, 5)
         assert start <= at <= frames[start]["end"]-5 and dest in frames
         assert raw[0] == 0xe8 and at+5+v.i32(raw, 1) == dest
-        print("call", hex(start), hex(at), raw.hex(), hex(dest))
+        print("call", hex(start), hex(at), raw.hex(), hex(dest), flush=True)
     return edges
 
 
@@ -105,12 +105,12 @@ def children(t, frames, objects, obj, fn, a):
             n = frames[resolved]["end"]-resolved
             ok = n == len(f[1]) and v.compare(f[1], t.read(resolved, n), s.fields(f))["relocation_qualified"]
             helpers[name] = [j, len(f[1]), n, ok]
-            print("child", hex(resolved), helpers[name], v.sha(f[1]))
+            print("child", hex(resolved), helpers[name], v.sha(f[1]), flush=True)
             assert ok == (dest not in (0x24415c0, 0x2dad6e0, 0x2da7120))
             if not ok and n == len(f[1]):
                 diff = v.compare(f[1], t.read(resolved, n), s.fields(f))
-                print("builder", diff)
-        print(hex(x), k, add, hex(dest), resolved if isinstance(resolved, str) else hex(resolved), name)
+                print("builder", diff, flush=True)
+        print(hex(x), k, add, hex(dest), resolved if isinstance(resolved, str) else hex(resolved), name, flush=True)
         refs.append(dict(symbol=name, destination=dest, resolved=resolved))
     return refs, helpers
 
@@ -120,13 +120,13 @@ def compare(t, frames, a, path, offset):
     files = units(path/"o8", 8)
     for p, q in zip(files, units(path/"b8", 8), strict=True):
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-        print("identical", p.name, v.sha(p.read_bytes()))
+        print("identical", p.name, v.sha(p.read_bytes()), flush=True)
     objects = list(map(v.state.Obj, files))
     obj, fn = select(objects, a)
     n, size, wrong = (6, 890, 874) if a == CROSS else (4, 829, 828)
     _, other = select(map(v.state.Obj, units(path/f"o{n}", n)), a)
     assert len(other[1]) == wrong
-    print("rejected units", n, wrong, v.sha(other[1]))
+    print("rejected units", n, wrong, v.sha(other[1]), flush=True)
     body, rel = fn[1], s.fields(fn)
     assert len(body) == size and t.fde[a] == frames[a]["end"] == a+size
     target = t.read(a, size)
@@ -134,7 +134,7 @@ def compare(t, frames, a, path, offset):
     assert stats["relocation_qualified"] and s.destinations(target, a, fn) == EDGES[a]
     counts, errors, _ = v.state.operand_check(t, obj, fn, a)
     assert not errors
-    print(hex(a), fn[0], counts, stats)
+    print(hex(a), fn[0], counts, stats, flush=True)
     cfi, lsda = v.unwind(obj, fn, t, frames[a])
     refs, helpers = children(t, frames, objects, obj, fn, a)
     spans = list(zip([0]+[r["offset"]+4 for r in rel], [r["offset"] for r in rel]+[size]))
@@ -151,7 +151,7 @@ def compare(t, frames, a, path, offset):
         seq = t.read(SITES[a][-1], size)
         changes = [(k, body[k], seq[k]) for i, j in spans for k in range(i, j) if body[k] != seq[k]]
         assert changes == [(28, 56, 24), (32, 40, 8), (42, 6, 5)]
-        print("sequence rejected", changes)
+        print("sequence rejected", changes, flush=True)
     for i, d in ([(3, 0x21eb4f0), (6, 0x2da7120)] if a == CROSS else [(2, 0x285f6c0), (7, 0x2dad6e0)]):
         x = rel[i]["offset"]
         bad = bytearray(target)
@@ -162,7 +162,7 @@ def compare(t, frames, a, path, offset):
         bad = bytearray(target)
         bad[i//8] ^= 1 << (i%8)
         assert not matches(bad)
-    print("rejected", size*8, "bit flips, shift, length +/-1 and two redirections")
+    print("rejected", size*8, "bit flips, shift, length +/-1 and two redirections", flush=True)
     return body, dict(start=a, end=a+size, frame=frames[a], calls=calls, symbol=fn[0], comparison=stats,
                       cfi=cfi, lsda=lsda, source_offset=offset, relocations=rel, references=refs, helpers=helpers,
                       source_body_sha256=v.sha(body), target_body_sha256=v.sha(target))
@@ -172,7 +172,7 @@ def main(first, second):
     assert __debug__
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0])
+    print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0], flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     with Path("artifacts/node/115/hl-node").open("rb") as file:
         elf = v.ELFFile(file)
@@ -192,7 +192,7 @@ def main(first, second):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == "__main__":
