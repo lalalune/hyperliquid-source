@@ -129,6 +129,7 @@ def main():
         print("digest OK: %s" % digest)
 
     # 2. manifest
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'dispatch.tsv', 'export_excerpts.py', 'frames.txt', 'gen_records.py', 'get_cleanup.txt', 'get_tail_marker.txt', 'iterator_gate.txt', 'max_covering_seqnum.txt', 'null_stub.txt', 'records.json', 'relocations.txt', 'tablecache_get.txt', 'update_seqnums.txt', 'verify.py']
     manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
     for line in manifest:
         parts = line.split()
