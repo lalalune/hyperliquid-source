@@ -121,6 +121,7 @@ def check_digest():
 
 
 def check_manifest():
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'excerpts/canonical_name.txt', 'excerpts/create_host.txt', 'excerpts/find_entry.txt', 'excerpts/find_norm.txt', 'excerpts/initializer.txt', 'excerpts/kind_validator.txt', 'excerpts/map_find_name.txt', 'excerpts/matcher.txt', 'excerpts/matcher_wrapper.txt', 'excerpts/once_init_create.txt', 'excerpts/once_init_release.txt', 'excerpts/release_host.txt', 'excerpts/resolver_host.txt', 'excerpts/status_builder.txt', 'excerpts/string_equal.txt', 'excerpts/twin_a.txt', 'excerpts/twin_b.txt', 'export_excerpts.py', 'frames.txt', 'gen_records.py', 'records.json', 'relocations.txt', 'verify.py']
     manifest = PACKET / "MANIFEST.sha256"
     listed = {}
     for line in manifest.read_text().splitlines():
