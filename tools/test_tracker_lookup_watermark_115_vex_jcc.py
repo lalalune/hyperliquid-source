@@ -3,8 +3,15 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import tracker_lookup_watermark_115 as mod  # noqa: E402
+_parent = str(Path(__file__).resolve().parent)
+sys.path.insert(0, _parent)
+try:
+    import tracker_lookup_watermark_115 as mod  # noqa: E402
+finally:
+    # Do not leak this directory at the front of sys.path: every
+    # later import in the process would resolve siblings (and
+    # any same-named stdlib module) from here first.
+    sys.path.remove(_parent)
 
 
 BASE = 0x1000
