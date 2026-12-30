@@ -1758,7 +1758,7 @@ def run_case(m, c):
         m.add_region(STR_AT, len(pool) + 16, bytes(pool))
         sreg, buf = ser_region(m, c)
         out = m.add_region(OUT_AT, 0x18, b"\x5a" * 0x18)
-        for kk, v in zip(SAVED_REGS, SAVED):
+        for kk, v in zip(SAVED_REGS, SAVED, strict=True):
             m.regs[kk] = v
         m.add_region(HEAP_AT, HEAP_SIZE, b"")
         m.regs[7], m.regs[6], m.regs[2] = OUT_AT, ONE_AT, SER_AT
@@ -1783,7 +1783,7 @@ def run_case(m, c):
             put(w, 8 * i, 8, x)
         ireg = m.add_region(ITER_AT, ITER_BYTES, bytes(w))
         m.regs[7] = ITER_AT
-        for kk, v in zip(SAVED_REGS, SAVED):
+        for kk, v in zip(SAVED_REGS, SAVED, strict=True):
             m.regs[kk] = v
         try:
             m.run(c["fn"], limit=100000)
@@ -1799,7 +1799,7 @@ def run_case(m, c):
     m.add_region(STR_AT, len(pool) + 16, pool)
     sreg, buf = ser_region(m, c)
     out = m.add_region(OUT_AT, 0x18, b"\x5a" * 0x18)
-    for kk, v in zip(SAVED_REGS, SAVED):
+    for kk, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[kk] = v
     heap = m.add_region(HEAP_AT, HEAP_SIZE, b"")
     rec = bytearray(0x18)
