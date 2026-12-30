@@ -178,7 +178,7 @@ def controls(im,b,config,data):
     for addr in constants:
         reject(addr)
     print(f"Rejected {len(METHODS)} body mutations, {len(offsets)} redirected fields, "
-          f"{len(SLOTS)+len(GOT)} slot changes, {len(SITES)} site changes and {len(constants)} data changes.")
+          f"{len(SLOTS)+len(GOT)} slot changes, {len(SITES)} site changes and {len(constants)} data changes.", flush=True)
 
 
 if __name__=='__main__':
@@ -201,7 +201,7 @@ if __name__=='__main__':
     inputs = placement["object_inputs"](b, display, socket)
     placed = placement["place"](im, inputs, b.data[display], b.data[socket])
     require(placed == read(im,DISPLAY,129) + read(im,SOCKET,29), "formatter placement")
-    print("Display 129/129 and socket adapter 29/29 raw equal after placement")
+    print("Display 129/129 and socket adapter 29/29 raw equal after placement", flush=True)
     data,raw = verify(im,b,config)
     controls(im,b,config,data)
     for name,content in [('placement.json',json.dumps(inputs,indent=2)+'\n'),
@@ -213,4 +213,4 @@ if __name__=='__main__':
             require(path.read_text()==content,f'changed {name}')
     for dep in (False,True):
         print('Dependencies' if dep else 'Foundation',summarize(
-            [r['comparison'] for r in data['records'] if bool(r['dependency'])==dep]))
+            [r['comparison'] for r in data['records'] if bool(r['dependency'])==dep]), flush=True)
