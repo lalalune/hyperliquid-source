@@ -189,8 +189,8 @@ def main():
     encoded=json.dumps(result,indent=2,sort_keys=True)+'\n'
     path=args.packet/'records.json'
     if args.write:
-        path.write_text(encoded)
-    elif path.read_text()!=encoded:
+        path.write_text(encoded, encoding="utf-8")
+    elif path.read_text(encoding="utf-8")!=encoded:
         raise ValueError('Frozen records differ')
     version=sys.modules['capstone'].__version__
     print(f"Bound {len(result['intervals'])} FDE intervals / {result['body_bytes']} bytes / {result['instruction_rows']} instruction rows; Capstone={version}; masks=0; captured execution=false")
