@@ -19,6 +19,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2043,7 +2065,7 @@ def generate(out, per_body=PER_BODY):
         lines.append(f"{r['va']:#x}\t{r['end']:#x}\t{r['insns']}\t{fam}\t{layout}\t{stride:#x}\t{r['flag']:#x}\t"
                      f"{','.join(f'{o:#x}' for o in r['cfg_offsets']) or '-'}\t{r['hdr']:#x}\t{r['direct']:#x}\t"
                      f"{r['compound']:#x}\t{r['end_fn']:#x}\t{r['msg'][0]:#x}\t{r['msg'][1]}")
-    (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
+    (out / "bodies.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     lines = ["body\tcase\tname_hex\tlength\tconfig\tfault_event\toom\troom\tprefix\tout_len\tout_sha256\tresult\tevents\treserves"]
     for c, got, _ in results:
@@ -2056,12 +2078,12 @@ def generate(out, per_body=PER_BODY):
                                 str(c["room"]), hexs(c["prefix"]), str(len(got["out"])),
                                 hashlib.sha256(got["out"]).hexdigest()[:16], got["result"].hex(), short or "-",
                                 str(len(got["reserves"]))]))
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases-sample.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     lines = ["body\tfde_size\tcompound_end_family_layout\tcompound_end_calls\tstatus"]
     for va, size, fams, n, status in scan:
         lines.append(f"{va:#x}\t{size}\t{fams}\t{n}\t{status}")
-    (out / "family-scan.tsv").write_text("\n".join(lines) + "\n")
+    (out / "family-scan.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     lines = ["compound_end\tlayout\tcase\tcap\tbuffer_len\tcount\tfault\tout_len\tout_sha256\tresult\tevents"]
     for c, got, _ in eresults:
@@ -2071,17 +2093,17 @@ def generate(out, per_body=PER_BODY):
                                 f"{c['count']:#x}", "-" if c["fault"] is None else str(c["fault"]), str(len(got["out"])),
                                 hashlib.sha256(got["out"]).hexdigest()[:16], got["result"].hex(),
                                 ",".join(f"{e[0]}:{e[1]:#x}" for e in got["events"]) or "-"]))
-    (out / "end-cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "end-cases-sample.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "controls.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     lines = ["function\trole\tinstructions\texecuted"]
     for va, n, hit in cov:
         lines.append(f"{va:#x}\t{'body' if va in BODIES else 'real-callee'}\t{n}\t{hit}")
-    (out / "coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "coverage.tsv").write_text(_join_lines_strict(lines) + "\n")
 
     digest = hashlib.sha256()
     kinds = {}
