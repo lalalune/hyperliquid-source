@@ -274,6 +274,34 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the 128-bit,
+        # unmasked, non-broadcast forms with registers below xmm16
+        # are decoded; LL != 0, an opmask, broadcast, or a register
+        # at or above xmm16 (the inverted R' and V' bits) stays
+        # undecodable, like VEX.L=1 in the VEX decoder.
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        if p2 >> 5 & 3 or p2 & 7 or p2 >> 4 & 1 or p2 >> 7 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map == 2 and vex_pp == 1 and not vex_w and not vex_v and opcode == 0x13:
+            reg, rm = modrm(True)
+            return finish("vcvtph2ps", ("x", reg), rm, 16)
+        if vex_map == 3 and vex_pp == 1 and not vex_w and not vex_v and opcode == 0x1D:
+            reg, rm = modrm(True)
+            return finish("vcvtps2ph", rm, ("x", reg), 16, target=immediate(1) & 0xFF)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1819,63 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("vcvtph2ps", "vcvtps2ph"):
+            def half_to_single(bits):
+                sign = bits >> 15 & 1
+                exp = bits >> 10 & 31
+                frac = bits & 0x3FF
+                if exp == 31:
+                    return sign << 31 | 0x7F800000 | frac << 13
+                if exp == 0:
+                    if frac == 0:
+                        return sign << 31
+                    # Subnormal half: normalize.
+                    while not frac & 0x400:
+                        frac <<= 1
+                        exp -= 1
+                    frac &= 0x3FF
+                    exp += 1
+                return sign << 31 | (exp + 112) << 23 | frac << 13
+            def single_to_half(bits, trunc):
+                sign = bits >> 31 & 1
+                exp = bits >> 23 & 0xFF
+                frac = bits & 0x7FFFFF
+                if exp == 0xFF:
+                    return sign << 15 | 0x7C00 | (frac >> 13 if frac else 0) | (0x200 if frac and not frac >> 13 else 0)
+                if exp > 142:
+                    return sign << 15 | 0x7C00
+                if exp < 113:
+                    if exp < 102:
+                        return sign << 15
+                    mant = frac | 0x800000
+                    shift = 126 - exp
+                    half = mant >> shift
+                    if not trunc:
+                        rest = mant & ((1 << shift) - 1)
+                        if rest > 1 << (shift - 1) or (rest == 1 << (shift - 1) and half & 1):
+                            half += 1
+                    return sign << 15 | half
+                half = (exp - 112) << 10 | frac >> 13
+                if not trunc:
+                    rest = frac & 0x1FFF
+                    if rest > 0x1000 or (rest == 0x1000 and half & 1):
+                        half += 1
+                return sign << 15 | half
+            if op == "vcvtph2ps":
+                source = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    half_to_single((source >> (16 * i)) & 0xFFFF) << (32 * i) for i in range(4))
+            else:
+                # imm[2] selects truncation over round-to-nearest-even;
+                # imm[1:0] with bit2 clear would use MXCSR, modeled
+                # here as nearest-even (the power-on MXCSR mode).
+                source = self.xmm[row.b[1]]
+                value = sum(single_to_half((source >> (32 * i)) & MASK[4], row.target & 4)
+                            << (16 * i) for i in range(4))
+                if row.a[0] == "x":
+                    self.xmm[row.a[1]] = value
+                else:
+                    self.memory.write(self.address(row.a), 8, value)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
