@@ -126,9 +126,9 @@ def main() -> None:
         "0x607d9f0\t0x607d9f0\t0x607dad3",
     ]
     (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n")
-    print(f"wrote callers.tsv ({len(sites)} sites), literals.tsv, frames.txt")
+    print(f"wrote callers.tsv ({len(sites)} sites), literals.tsv, frames.txt", flush=True)
     for t, ss in lea.items():
-        print(f"  lea {t:#x}: {[hex(s) for s in ss]}")
+        print(f"  lea {t:#x}: {[hex(s) for s in ss]}", flush=True)
 
 
 if __name__ == "__main__":
