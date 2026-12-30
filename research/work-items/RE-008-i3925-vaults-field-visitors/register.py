@@ -37,7 +37,7 @@ def windows(document, windows_path, bodies_path):
 def main():
     windows_path = f"{PACKET}/windows.json"
     bodies_path = f"{PACKET}/bodies.bin"
-    document = json.loads((ROOT / windows_path).read_text())
+    document = json.loads((ROOT / windows_path).read_text(encoding="utf-8"))
     evidence = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in (windows_path, bodies_path)}
     current = {w["id"]: w for w in vreg.load()["windows"]}
     # Keep windows a later packet already upgraded (they hold this packet's window as prior_candidate).
@@ -46,12 +46,12 @@ def main():
     replaced, added = vreg.upsert_windows(mine, evidence=evidence)
 
     components_file = ROOT / "research/components.json"
-    components = json.loads(components_file.read_text())
+    components = json.loads(components_file.read_text(encoding="utf-8"))
     rows = components["components"] if isinstance(components, dict) else components
     vaults = next(row for row in rows if row["id"] == "vaults")
     if CRATE not in vaults["implementation_paths"]:
         vaults["implementation_paths"].append(CRATE)
-        components_file.write_text(json.dumps(components, indent=2, ensure_ascii=False) + "\n")
+        components_file.write_text(json.dumps(components, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"vaults field visitors: {added} windows added, {replaced} replaced from {PACKET}")
 
 
