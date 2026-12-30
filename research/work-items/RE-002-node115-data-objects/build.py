@@ -35,17 +35,17 @@ def wrapper():
     path = WORK / 'cc-linux'
     path.write_text('#!/bin/sh\n/usr/bin/clang --target=x86_64-unknown-linux-gnu "$@" 2>/dev/null && exit 0\n'
                     'out=\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && out=$2; shift; done\n'
-                    '[ -n "$out" ] && echo | /usr/bin/clang --target=x86_64-unknown-linux-gnu -x c -c - -o "$out"\nexit 0\n')
+                    '[ -n "$out" ] && echo | /usr/bin/clang --target=x86_64-unknown-linux-gnu -x c -c - -o "$out"\nexit 0\n', encoding="utf-8")
     path.chmod(0o755)
     ar = WORK / 'ar-linux'      # the archives are never read, only the Rust objects are
-    ar.write_text('#!/bin/sh\nfor a in "$@"; do case "$a" in *.a) printf "!<arch>\\n" > "$a"; exit 0;; esac; done\nexit 0\n')
+    ar.write_text('#!/bin/sh\nfor a in "$@"; do case "$a" in *.a) printf "!<arch>\\n" > "$a"; exit 0;; esac; done\nexit 0\n', encoding="utf-8")
     ar.chmod(0o755)
     return path
 
 
 def build(manifest, tag, keep=False):
     manifest = (scan.ROOT / manifest).resolve()
-    if not any(manifest.parent.glob('src/*.rs')) and '[lib]' in manifest.read_text():
+    if not any(manifest.parent.glob('src/*.rs')) and '[lib]' in manifest.read_text(encoding="utf-8"):
         # vendor census harnesses: an empty library that only names its dependencies
         copy = WORK / f'{tag}-src'
         shutil.copytree(manifest.parent, copy, dirs_exist_ok=True)
