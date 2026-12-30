@@ -202,7 +202,7 @@ def main():
     check_census()
     check_records()
     check_model_tests()
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
