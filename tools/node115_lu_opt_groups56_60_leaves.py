@@ -1218,7 +1218,7 @@ def _validate_tables():
     _exact_keys(EXHIBITS, list(EXHIBIT_NAMES), "EXHIBITS")
     _exact_keys(FDE_OF, list(EXHIBIT_NAMES), "FDE_OF")
     spans = []
-    for row, name in zip(LEAVES, EXHIBIT_NAMES):
+    for row, name in zip(LEAVES, EXHIBIT_NAMES, strict=True):
         if type(row) is not tuple or len(row) != 6:
             raise ValueError("LEAVES table is not exact")
         leaf_name, node, start, end, kind, slot = row
