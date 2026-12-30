@@ -63,6 +63,6 @@ def main():
  need(len(selected)==1,'native FDE confirmation')
  versions={'python':sys.version.split()[0],'objdump':subprocess.check_output([args.objdump,'--version'],text=True).splitlines()[0],'readelf':subprocess.check_output([args.readelf,'--version'],text=True).splitlines()[0]}
  args.output.mkdir(parents=True,exist_ok=False)
- for name,value in [('evidence.json',json.dumps(result,indent=2)+'\n'),('validation.json',json.dumps({'negative_controls':controls,'count':len(controls),'versions':versions,'captured_execution':False,'instruction_evaluation':False},indent=2)+'\n'),('owner.objdump.txt',raw),('owner.frames.txt',selected[0].rstrip('\n')+'\n')]: (args.output/name).write_text(value)
+ for name,value in [('evidence.json',json.dumps(result,indent=2)+'\n'),('validation.json',json.dumps({'negative_controls':controls,'count':len(controls),'versions':versions,'captured_execution':False,'instruction_evaluation':False},indent=2)+'\n'),('owner.objdump.txt',raw),('owner.frames.txt',selected[0].rstrip('\n')+'\n')]: (args.output/name).write_text(value, encoding="utf-8")
  print(json.dumps({'instructions':len(rows),'bytes':END-START,'negative_controls':len(controls)}))
 if __name__=='__main__':main()
