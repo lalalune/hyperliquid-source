@@ -126,7 +126,7 @@ def unwind(obj, sym, frame, read):
     # Only trailing DW_CFA_nop alignment can vary between object and link.
     n = min(len(src), len(dest))
     assert src[pos:n] == dest[pos:n] and not any(src[n:] + dest[n:])
-    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent')
+    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent', flush=True)
     return dict(source_fde=src.hex(), target_fde=dest.hex(), source_cie=cie.hex(),
                 target_cie=tc.hex(), lsda=lsda.hex())
 
@@ -144,7 +144,7 @@ def compare(build, addr, read, frames, decoder):
         assert start <= site <= frames[start]['end']-5
         ins = {i.address: i for i in decoder.disasm(read(start, site+5-start), start)}[site]
         assert ins.bytes[0] == 0xe8 and rel(ins.bytes, 1, site)+4 == addr
-        print('caller', hex(start), hex(site), ins.bytes.hex(), '->', hex(addr))
+        print('caller', hex(start), hex(site), ins.bytes.hex(), '->', hex(addr), flush=True)
     roles = (['shrink_to', 'insertion_sort_shift_left', 'from_iter', '_rjem_sdallocx',
               'driftsort_main', '_Unwind_Resume', '_rjem_sdallocx', '_Unwind_Resume']
              if key.startswith('Choice') else
@@ -160,7 +160,7 @@ def compare(build, addr, read, frames, decoder):
     for f, name, d, role, ins in zip(fields, names, dests, roles, calls, strict=True):
         assert ins.address + ins.size - addr - 4 == f['offset']
         assert ins.bytes[:-4] == (b'\xff\x15' if f['kind'] == 9 else b'\xe8')
-        print(hex(f['offset']), role, '->', hex(d))
+        print(hex(f['offset']), role, '->', hex(d), flush=True)
         if d in (FREE, RESUME):
             continue
         va = SLOTS.get(d, d)
@@ -185,7 +185,7 @@ def compare(build, addr, read, frames, decoder):
             if bindings:
                 assert [m['offset'] for m in masks] == offsets
                 assert not prior.equal(va, original, helper, masks, [0x64dfb58] * len(offsets))
-            print('  insertion sort checked, memcmp fields', len(bindings))
+            print('  insertion sort checked, memcmp fields', len(bindings), flush=True)
         if role == 'shrink_to':
             assert GUARD[va] in frames
             edges = [(9, 'memcpy', 0x64df508), (9, 'memcpy', 0x64df508),
@@ -201,7 +201,7 @@ def compare(build, addr, read, frames, decoder):
                          unwind=unwind(helper_obj, build[name][1], frames[va], read))
         helpers.append(dict(**extra, role=role, start=va, length=size, source_length=len(helper),
                             source_sha256=sha(helper), target_sha256=sha(original), raw_equal=raw))
-        print('  helper', hex(va), 'source/target', len(helper), size, 'raw', raw)
+        print('  helper', hex(va), 'source/target', len(helper), size, 'raw', raw, flush=True)
     equal = prior.equal
     assert equal(addr, target, code, fields, dests)
     assert not equal(addr, target[:-1], code, fields, dests)
@@ -217,10 +217,10 @@ def compare(build, addr, read, frames, decoder):
         other_dests = [rel(other, f['offset'], twin)+4 for f in fields]
         assert equal(twin, other, code, fields, other_dests)
         assert not equal(twin, other, code, fields, dests)
-        print('excluded', hex(twin), 'different destinations', [hex(d) for d in other_dests])
+        print('excluded', hex(twin), 'different destinations', [hex(d) for d in other_dests], flush=True)
     raw = sum(x == y for x, y in zip(target, code))
     print(hex(addr), key, 'raw', raw, '/', len(code), 'outside fields equal',
-          len(code)-4*len(fields), 'rejected short, long and', len(code), 'bit flips')
+          len(code)-4*len(fields), 'rejected short, long and', len(code), 'bit flips', flush=True)
     return code, dict(start=addr, end=end, method=f'{key} {width}-byte row', symbol=sym.name,
                       callers=callers, raw_equal=raw, source_body_sha256=sha(code),
                       target_body_sha256=sha(target), relocations=fields, destinations=dests,
@@ -235,7 +235,7 @@ def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
-          'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+          'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     run(['rustc', '+1.95.0', '-Vv'])
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name('.text')
@@ -250,7 +250,7 @@ def main():
     for slot, addr in SLOTS.items():
         r = dyn[slot]
         assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
-        print('RELATIVE', hex(slot), hex(addr))
+        print('RELATIVE', hex(slot), hex(addr), flush=True)
     for slot, name in [(0x64dfb50, 'memcmp'), (0x64df508, 'memcpy'), (0x64df568, 'memmove')]:
         r = dyn[slot]
         assert r['r_info_type'] == 6 and r['r_addend'] == 0
@@ -279,17 +279,17 @@ def main():
                 assert len(negative) == (475 if key == 'ChoiceAyj4' else 533)
                 assert negative != builds[0][helper][2].data()
                 row['raw_byte_control'] = dict(sort_length=len(negative), sort_sha256=sha(negative))
-                print(key, 'u8 control: parent identical, insertion sort length', len(negative))
+                print(key, 'u8 control: parent identical, insertion sort length', len(negative), flush=True)
             rows.append(dict(row, source_offset=len(blob)))
             blob += code
     print('two builds agree', len(rows), 'windows', sum(r['raw_equal'] for r in rows),
-          '/', len(blob), 'raw, fields', sum(len(r['relocations']) for r in rows))
+          '/', len(blob), 'raw, fields', sum(len(r['relocations']) for r in rows), flush=True)
     doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert data == (HERE / name).read_bytes()
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
