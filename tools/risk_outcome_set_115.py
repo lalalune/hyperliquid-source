@@ -165,6 +165,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -287,6 +290,10 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f3a60, 0x0f3a61):
+        p = modrm(p)
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1077,6 +1084,64 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f3a60, 0x0f3a61):  # pcmpestrm/pcmpestri explicit-length string compare
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            imm = f["imm"]
+            width = 16 if imm & 3 in (1, 3) else 8
+            count = 128 // width
+            mask_w = (1 << width) - 1
+            av = [(a >> (width * i)) & mask_w for i in range(count)]
+            bv = [(b >> (width * i)) & mask_w for i in range(count)]
+            if True:
+                la = max(0, min(count, self.regs[0] & 0xFFFFFFFF if width == 8 else self.regs[0] & 0xFFFFFFFF))
+                lb = max(0, min(count, self.regs[2] & 0xFFFFFFFF))
+                # lengths are element counts; values above count clamp to count
+                la = count if (self.regs[0] & 0xFFFFFFFF) > count else la
+                lb = count if (self.regs[2] & 0xFFFFFFFF) > count else lb
+            else:
+                la = next((i for i, v in enumerate(av) if v == 0), count)
+                lb = next((i for i, v in enumerate(bv) if v == 0), count)
+            agg = (imm >> 2) & 3
+            res = [False] * count
+            if agg == 0:  # equal any: src2 element in src1 set
+                res = [i < lb and bv[i] in av[:la] for i in range(count)]
+            elif agg == 1:  # ranges: src1 holds low/high pairs
+                pairs = [(av[2 * i], av[2 * i + 1]) for i in range(la // 2)]
+                res = [i < lb and any(lo <= bv[i] <= hi for lo, hi in pairs) for i in range(count)]
+            elif agg == 2:  # equal each
+                res = [i < la and i < lb and av[i] == bv[i] for i in range(count)]
+            else:  # equal ordered: src1 substring starting at each src2 offset
+                for i in range(count):
+                    res[i] = la > 0 and i + la <= lb and bv[i:i + la] == av[:la]
+            if (imm >> 4) & 3 == 1:  # polarity invert, bounded by src2 length
+                res = [(not res[i]) if i < lb else False for i in range(count)]
+            elif (imm >> 4) & 3 == 3:  # invert masked by valid src2 elements
+                res = [(not res[i]) and i < lb for i in range(count)]
+            bits = sum((1 << i) for i, v in enumerate(res) if v)
+            self.cf = bits != 0
+            self.zf = lb < count
+            self.sf = la < count
+            self.of = res[0] if count else False
+            self.af = self.pf = False
+            if op in (0x0f3a60, 0x0f3a62):
+                if imm & 0x40:  # byte/word mask expansion in xmm0
+                    self.xmm[0] = sum((mask_w if res[i] else 0) << (width * i) for i in range(count))
+                else:
+                    self.xmm[0] = bits
+            else:
+                idx = [i for i, v in enumerate(res) if v]
+                pick = (idx[-1] if imm & 0x40 else idx[0]) if idx else count
+                self.regs[1] = (self.regs[1] & ~0xFFFFFFFF & M64) | pick
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
