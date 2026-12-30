@@ -144,11 +144,11 @@ for s,expected,callers in rows:
     check([dec[i].op_str for i in (9,12,23)]==["rbx, rsi","r14, rdi","rdx, rbx"] and dec[15].disp==56 and dec[19].disp==64,"first arguments")
     check([dec[i].op_str for i in (31,34,37,40,43,51)]==["r15, rsp","rdi, r15","rsi, r14","rdx, rax","rcx, rbx","rdi, r15"],"producer and consumer")
     check([dec[i].operands[0].imm for i in (26,46,54)]==expected,"ordered callees")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callee_sizes=[ends[a]-a for a in expected]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
