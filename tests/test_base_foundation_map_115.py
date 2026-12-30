@@ -35,6 +35,8 @@ class BaseFoundationMap115Tests(unittest.TestCase):
         self.assertEqual(summary['time_fde_size'], 273)
 
     def test_manifest_sha256_complete(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-base-foundation-map/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'records.json', 'verify.py'])
         manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
         entries = {}
         for line in manifest:
