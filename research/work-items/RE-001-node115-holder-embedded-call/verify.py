@@ -36,9 +36,9 @@ def main():
     off = START - text["address"] + text["offset"]
     code = node[off:off + END - START]
     check_edges(code)
-    print("Linux x86-64 node 115", TARGET)
-    print(hex(START), hex(END), len(code), sha256(code).hexdigest())
-    print("Branches and calls", code[13:49].hex())
+    print("Linux x86-64 node 115", TARGET, flush=True)
+    print(hex(START), hex(END), len(code), sha256(code).hexdigest(), flush=True)
+    print("Branches and calls", code[13:49].hex(), flush=True)
     for i in range(13, 49):
         bad = bytearray(code)
         bad[i] ^= 1
@@ -61,7 +61,7 @@ def main():
                 assert trace[len(expected)][0] == "memset"
                 assert trace.count(("call", 0x60D5170, "+0x110")) == 1
                 trials += 1
-    print("Accepted traces", trials, "rejected instruction mutations", 36)
+    print("Accepted traces", trials, "rejected instruction mutations", 36, flush=True)
 
 
 if __name__ == "__main__":
