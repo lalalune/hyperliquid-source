@@ -1646,7 +1646,7 @@ class World:
 def compare_value(left, right):
     if left == right:
         return 0
-    for a, b in zip(left, right):
+    for a, b in zip(left, right, strict=True):
         if a != b:
             return a - b
     return 0
@@ -1726,7 +1726,7 @@ class Builder:
             self.write_tree(child, user_kind, rng, writer)
             self.put(node.addr + (UT_EDGES if user_kind else OT_EDGES) + 8 * number, 8, child.addr)
         self.put(node.addr + (UT_LEN if user_kind else OT_LEN), 2, len(node.keys))
-        for number, (key, val) in enumerate(zip(node.keys, node.vals)):
+        for number, (key, val) in enumerate(zip(node.keys, node.vals, strict=True)):
             if user_kind:
                 self.memory.put_bytes(node.addr + UT_KEYS + KEY_BYTES * number, key)
                 writer(val, node.addr + UT_VALS + UT_VAL_STRIDE * number)
@@ -2548,7 +2548,7 @@ def copy_rows(image):
         left, right = decode_body(image, a), decode_body(image, b)
         shifted = 0
         different = 0
-        for x, y in zip(left, right):
+        for x, y in zip(left, right, strict=True):
             same = (x.op, x.width, x.cc, x.a, x.b) == (y.op, y.width, y.cc, y.a, y.b) and x.size == y.size
             if x.target is not None and y.target is not None and x.op in ("jcc", "jmp"):
                 same = same and (x.target - a["entry"]) == (y.target - b["entry"])
@@ -2557,7 +2557,7 @@ def copy_rows(image):
             different += 0 if same else 1
         raw_a = image.blob[image.offset(a["entry"]):image.offset(a["entry"]) + a["end"] - a["entry"]]
         raw_b = image.blob[image.offset(b["entry"]):image.offset(b["entry"]) + b["end"] - b["entry"]]
-        byte_diffs = sum(1 for p, q in zip(raw_a, raw_b) if p != q)
+        byte_diffs = sum(1 for p, q in zip(raw_a, raw_b, strict=True) if p != q)
         rows.append(("%#x" % a["entry"], "%#x" % b["entry"], len(left), len(right), different, byte_diffs))
     return rows
 
