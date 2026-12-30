@@ -28,7 +28,7 @@ def matches(values):
 assert matches(actual)
 for key in tuple(expected)[::max(1,len(expected)//6)]:
     assert not matches({**actual,key:"nop.invalid-control"})
-print(f"{len(expected)} selected native instructions matched in {len(bounds)} indexed ranges")
+print(f"{len(expected)} selected native instructions matched in {len(bounds)} indexed ranges", flush=True)
 
 import struct
 rela = next(s for s in sections if s["name"] == ".rela.dyn")
@@ -45,4 +45,4 @@ for year, actual in enumerate(read_va(data,table,400)):
 assert leaps == 97
 assert struct.unpack("<d",read_va(data,0x458d50,8))[0] == 1e9
 assert struct.unpack("<d",read_va(data,0x459010,8))[0] == float("inf")
-print("400 Gregorian carry bytes and the oracle call relocation matched")
+print("400 Gregorian carry bytes and the oracle call relocation matched", flush=True)
