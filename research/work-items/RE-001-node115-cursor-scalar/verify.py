@@ -33,7 +33,7 @@ def verify():
             actual = bind.render(bind.collect(data))
     if actual != (HERE / 'records.json').read_bytes():
         raise ValueError('semantic record mismatch')
-    print('Packet whitelist, hashes and regenerated records verified.')
+    print('Packet whitelist, hashes and regenerated records verified.', flush=True)
 
 
 if __name__ == '__main__':
