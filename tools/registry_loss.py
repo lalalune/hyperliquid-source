@@ -35,7 +35,7 @@ def _unique_object(pairs):
 
 
 def load(rev, path):
-    r = subprocess.run(["git", "show", rev + ":" + path], capture_output=True)
+    r = subprocess.run(["git", "show", rev + ":" + path], capture_output=True, stdin=subprocess.DEVNULL)
     if r.returncode != 0:
         return None
     try:
@@ -198,7 +198,7 @@ def file_loss(base, parents, merged):
 
 
 def blobs(rev):
-    out = subprocess.run(["git", "ls-tree", "-r", "-z", rev], capture_output=True, check=True).stdout
+    out = subprocess.run(["git", "ls-tree", "-r", "-z", rev], capture_output=True, check=True, stdin=subprocess.DEVNULL).stdout
     res = {}
     for rec in out.split(bytes(1)):
         if rec:
@@ -235,9 +235,9 @@ def main():
     bad = False
     if a.merge:
         parents = subprocess.run(["git", "log", "-1", "--format=%P", a.merge], capture_output=True,
-                                 text=True, check=True).stdout.split()
+                                 text=True, check=True, stdin=subprocess.DEVNULL).stdout.split()
         base = subprocess.run(["git", "merge-base", *parents], capture_output=True, text=True,
-                              check=True).stdout.split()[0]
+                              check=True, stdin=subprocess.DEVNULL).stdout.split()[0]
         pw, merged = [windows(p) for p in parents], windows(a.merge)
         lost, reverted = merge_loss(windows(base), pw, merged)
         sup, real = superseded(lost, pw, merged)
