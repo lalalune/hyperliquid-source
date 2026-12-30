@@ -3,6 +3,28 @@ from pathlib import Path
 import hashlib,itertools,json,random,subprocess,time
 import evm_amount_scale as engine
 import nonce_ordering_static as native
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 CRATE=ROOT/'src/node115-nonce-ring'
 PACKET=ROOT/'research/work-items/RE-001-node115-nonce-ring-rust'
@@ -135,7 +157,7 @@ def verify(rustc,output,*,live_195=False):
         raise ValueError('Captured artifact cannot be a compiler')
     version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True).stdout
     release = '1.95.0' if live_195 else '1.94.1'
-    if not version.startswith(f'rustc {release} '):raise ValueError(f'Direct Rust {release} required')
+    if not _startswith_strict(version, f'rustc {release} '):raise ValueError(f'Direct Rust {release} required')
     inputs, scalar = measured_inputs()
     source = scalar.decode('utf8')
     output.mkdir(parents=True,exist_ok=False)
