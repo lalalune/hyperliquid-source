@@ -22,7 +22,7 @@ md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 a,b = 0x2c7fd80,0x2c80666
 ins = {i.address:i for i in md.disasm(elf[a-4096:b-4096],a)}
-saved = (here.parent/"owner.capstone.tsv").read_text().splitlines()
+saved = (here.parent/"owner.capstone.tsv").read_text(encoding="utf-8").splitlines()
 for i,line in zip(ins.values(),saved,strict=True):
     assert line.split()[:2] == [f"{i.address:x}",i.bytes.hex()]
 assert len(ins) == 486
