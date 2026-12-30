@@ -16,6 +16,28 @@ from pathlib import Path
 
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -225,7 +247,7 @@ def read_edge(data, sec, va, kind):
 
 
 def rip_target(va: int, raw: bytes, prefix: bytes) -> int:
-    if len(raw) != len(prefix) + 4 or not raw.startswith(prefix):
+    if len(raw) != len(prefix) + 4 or not _startswith_strict(raw, prefix):
         raise ValueError('changed RIP-relative instruction')
     return va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
 
@@ -490,7 +512,7 @@ def private_cases(data, sec, reloc):
             branch = va + 17
         key = bytes(16) + suffix
         dst, insn, off, _ = read_edge(data, sec, branch, 'jcc')
-        if not insn.startswith(bytes.fromhex('0f84')):
+        if not _startswith_strict(insn, bytes.fromhex('0f84')):
             raise ValueError('private comparison is not equality branch')
         lea = read_va(data, sec, dst, 7)[0]
         rec = rip_target(dst, lea, bytes.fromhex('488d05'))
