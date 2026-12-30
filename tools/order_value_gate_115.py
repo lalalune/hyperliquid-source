@@ -1910,12 +1910,12 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (out / name).write_text(text)
-    print(f"wrote {len(files)} files to {out}")
+    print(f"wrote {len(files)} files to {out}", flush=True)
 
 
 if __name__ == "__main__":
     try:
         main()
     except ToolError as error:
-        print(f"error: {error}", file=sys.stderr)
+        print(f"error: {error}", file=sys.stderr, flush=True)
         sys.exit(1)
