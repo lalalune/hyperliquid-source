@@ -164,6 +164,7 @@ def main() -> int:
     check("artifact digest", sha256_file(BIN) == want, want[:16])
 
     # 2. manifest
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'export_excerpts.py', 'fn-5fe7870-chroot-creator-invoke.objdump.txt', 'fn-5feeab0-chroot-filesystem-ctor.objdump.txt', 'fn-5fef080-static-initializer.objdump.txt', 'frames.txt', 'gen_records.py', 'literals.tsv', 'records.json', 'verify.py']
     manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
     ok = True
     for line in manifest:
