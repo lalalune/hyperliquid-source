@@ -180,7 +180,7 @@ def verify(im,directory):
             row['source_offset'] = len(rebuilt)
             (other if a in (0x155c6e0,0x15ebba0) else rows).append(row)
             rebuilt.extend(raw)
-        print(f'{a:#x} {method} {metrics["raw_equal_bytes"]}/{len(raw)} raw, matched={metrics["relocation_qualified"]}')
+        print(f'{a:#x} {method} {metrics["raw_equal_bytes"]}/{len(raw)} raw, matched={metrics["relocation_qualified"]}', flush=True)
     controls(im,rows+other,rebuilt)
     return dict(target_sha256=SHA256,records=rows,rechecked=other,negative=negative,context=sites),rebuilt
 
@@ -229,7 +229,7 @@ def controls(im, records, source):
                 raise ValueError('accepted redirect')
             target[pos] ^= 1
             count += 1
-    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects.')
+    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects.', flush=True)
 
 
 if __name__ == '__main__':
