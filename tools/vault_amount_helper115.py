@@ -373,6 +373,32 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xC5 and not rex and not opsize and not rep and not repne:
+        vex = window[pos]
+        pos += 1
+        opcode = window[pos]
+        pos += 1
+        pp = vex & 3
+        vex_ops = {(0x28, 0): "vmovaps", (0x29, 0): "vmovaps", (0x10, 0): "vmovups",
+                   (0x11, 0): "vmovups", (0x6F, 1): "vmovdqa", (0x7F, 1): "vmovdqa",
+                   (0x6F, 2): "vmovdqu", (0x7F, 2): "vmovdqu", (0x57, 0): "vxorps",
+                   (0x57, 1): "vxorpd", (0x54, 0): "vandps", (0x56, 0): "vorps",
+                   (0x58, 0): "vaddps", (0x58, 1): "vaddpd", (0x59, 0): "vmulps",
+                   (0x59, 1): "vmulpd"}
+        if (opcode, pp) in vex_ops:
+            vvvv = (~vex >> 3) & 15
+            rex = 4 if not vex & 0x80 else 0
+            reg, rm = modrm(True)
+            size = 32 if vex & 4 else 16
+            if opcode in (0x28, 0x10, 0x6F):
+                if vvvv != 15:
+                    raise EvidenceError("VEX move reserved vvvv at %#x" % va)
+                return finish(vex_ops[(opcode, pp)], ("x", reg), rm, size)
+            if opcode in (0x29, 0x11, 0x7F):
+                if vvvv != 15:
+                    raise EvidenceError("VEX move reserved vvvv at %#x" % va)
+                return finish(vex_ops[(opcode, pp)], rm, ("x", reg), size)
+            return finish(vex_ops[(opcode, pp)], ("x", reg), rm, size, cc=vvvv)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1120,6 +1146,48 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vmovaps", "vmovups", "vmovdqa", "vmovdqu", "vxorps", "vxorpd",
+                    "vandps", "vorps", "vaddps", "vaddpd", "vmulps", "vmulpd"):
+            if not hasattr(self, "ymm"):
+                self.ymm = list(self.xmm)
+            def vget(operand, size):
+                if operand[0] == "x":
+                    return (self.ymm[operand[1]] if size == 32 else self.xmm[operand[1]]) & ((1 << (8 * size)) - 1)
+                return int.from_bytes(self.memory.bytes_at(self.address(operand), size), "little")
+            def vput(operand, size, value):
+                value &= (1 << (8 * size)) - 1
+                if operand[0] == "x":
+                    self.ymm[operand[1]] = value
+                    self.xmm[operand[1]] = value & ((1 << 128) - 1)
+                else:
+                    self.memory.write(self.address(operand), size, value)
+            if op in ("vmovaps", "vmovups", "vmovdqa", "vmovdqu"):
+                vput(row.a, width, vget(row.b, width))
+            elif op in ("vxorps", "vxorpd", "vandps", "vorps"):
+                left, right = vget(("x", row.cc), width), vget(row.b, width)
+                vput(row.a, width, left ^ right if op.startswith("vxor") else
+                     left & right if op == "vandps" else left | right)
+            else:
+                lane = 4 if op.endswith("ps") else 2
+                count = width // lane
+                left, right = vget(("x", row.cc), width), vget(row.b, width)
+                out = 0
+                for index in range(count):
+                    shift = 8 * lane * index
+                    a = (left >> shift) & ((1 << (8 * lane)) - 1)
+                    b = (right >> shift) & ((1 << (8 * lane)) - 1)
+                    if lane == 4:
+                        fa = struct.unpack("<f", struct.pack("<I", a))[0]
+                        fb = struct.unpack("<f", struct.pack("<I", b))[0]
+                        value = struct.unpack("<I", struct.pack(
+                            "<f", fa + fb if op.startswith("vadd") else fa * fb))[0]
+                    else:
+                        fa = struct.unpack("<d", struct.pack("<Q", a))[0]
+                        fb = struct.unpack("<d", struct.pack("<Q", b))[0]
+                        value = struct.unpack("<Q", struct.pack(
+                            "<d", fa + fb if op.startswith("vadd") else fa * fb))[0]
+                    out |= value << shift
+                vput(row.a, width, out)
         else:
             self.step_vector(row, op)
         return row.next
