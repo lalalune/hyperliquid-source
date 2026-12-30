@@ -86,7 +86,7 @@ def main():
                 alt = out/ver
                 alt.mkdir()
                 emit(alt, "owned", 1, lib)
-        (out/"inputs.json").write_text(json.dumps(libs, sort_keys=True, indent=2)+"\n")
+        (out/"inputs.json").write_text(json.dumps(libs, sort_keys=True, indent=2)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
