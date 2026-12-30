@@ -23,6 +23,30 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as base  # noqa: E402  (shared ELF image and x86 evaluator)
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 NODE_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 NODE_PATH = ROOT / "artifacts" / "node" / "115" / "hl-node"
 WORK_DIR = "RE-009-state-export-route-115"
@@ -648,7 +672,7 @@ def generate(out_dir):
         controls.append((f"bytes:{patch[0]}", patch_detected(binary, COPIES[3], patch)))
     controls.extend((f"input:{n}", d) for n, d in environment_controls(binary))
     out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
 
     def write(name, lines):
         (out / name).write_text("\n".join(lines) + "\n")
