@@ -84,7 +84,7 @@ def check(root):
     body, refs = shared['extract'](*pair)
     records = []
     for va, (parent, tag, site, key_va, g, second, seq, third, text_fn, nil, grow, string) in CASES.items():
-        row, = [line.split('\t') for line in ledger.read_text().splitlines() if line.startswith(hex(va)+'\t')]
+        row, = [line.split('\t') for line in ledger.read_text(encoding="utf-8").splitlines() if line.startswith(hex(va)+'\t')]
         assert not row[-1] and int(row[1], 16) == frames[va]['end'] == va+n
         target = code(va)
         outer = decode(parent)
