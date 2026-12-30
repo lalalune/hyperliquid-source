@@ -78,9 +78,9 @@ def main():
     record = dict(target_sha256=lib.digest(binary), start=A,end=E,caller=CALLER,call=CALL,caller_sha256=lib.digest(caller),source_sha256=lib.digest(source), target_body_sha256=lib.digest(target),relocations=fields,comparison=comparison,negative_controls=123)
     if prepare:
         (HERE/'body.bin').write_bytes(source)
-        (HERE/'records.json').write_text(json.dumps(record,indent=2)+'\n')
+        (HERE/'records.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
     else:
-        require(json.loads((HERE/'records.json').read_text()) == record, 'records replay')
+        require(json.loads((HERE/'records.json').read_text(encoding="utf-8")) == record, 'records replay')
         require((HERE/'body.bin').read_bytes() == source, 'unlinked body replay')
     print('PASS two builds; caller',hex(CALL),'->',hex(A),'-> GOT',hex(GOT),'bcmp; 123 corruption controls; overlaps',len(overlaps))
     print(json.dumps(comparison,sort_keys=True))
