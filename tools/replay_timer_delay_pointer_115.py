@@ -229,7 +229,7 @@ def main():
                       'fdes': len(result['windows']), 'relocations': len(result['relocations']),
                       'anchors': sum(len(v['anchors']) for v in result['windows'].values()),
                       'pointer_flow_steps': len(result['pointer_flow']),
-                      'mutations_rejected': len(FDE_SPECS) if args.self_test else 0}))
+                      'mutations_rejected': len(FDE_SPECS) if args.self_test else 0}), flush=True)
 
 
 if __name__ == '__main__':
