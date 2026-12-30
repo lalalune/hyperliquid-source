@@ -125,11 +125,11 @@ def dispatch(directory, image, frames):
     assert all(0 <= i < 779 for i in compiled) and all(0 <= i < 793 for i in group)
     assert start + group[89] == 0x24b4995
     assert target[0x1db:0x1df] == bytes.fromhex("4883c738")
-    print("Key 0x24b47e0, unmatched", sha(code), 779, sha(target), 793)
+    print("Key 0x24b47e0, unmatched", sha(code), 779, sha(target), 793, flush=True)
     for n in (89, 94, 80):
         print("index", n, "source", hex(compiled[n]), code[compiled[n]:compiled[n]+48].hex(),
-              "node", hex(start+group[n]), target[group[n]:group[n]+48].hex())
-    print("Same 110 labels in 30 groups. Entry offset differences", sorted(set(t-c for t, c in zip(group, compiled))))
+              "node", hex(start+group[n]), target[group[n]:group[n]+48].hex(), flush=True)
+    print("Same 110 labels in 30 groups. Entry offset differences", sorted(set(t-c for t, c in zip(group, compiled))), flush=True)
     return code, compiled
 
 
@@ -137,11 +137,11 @@ def main():
     assert __debug__ and Path.cwd() == ROOT
     image = Path("artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == SHA
-    print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0])
-    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     for path in [PROBE/"Cargo.lock", PROBE/"Cargo.toml", PROBE/"src/lib.rs", PROBE/"src/l1_map.rs",
                  PROBE.parent/"RE-001-node115-alt-vote-ordering/src/action.rs"]:
-        print(path, sha(path.read_bytes()))
+        print(path, sha(path.read_bytes()), flush=True)
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name(".text")
     assert text["sh_addr"] - text["sh_offset"] == 4096
@@ -162,19 +162,19 @@ def main():
         frame = frames[start]
         assert frame["end"] == end and caller <= call <= frames[caller]["end"]-5
         assert image[call-4096] == 232 and call+5+i32(image, call-4095) == start
-        print(f"{caller:#x} at {call:#x} -> {start:#x}..{end:#x}", frame)
+        print(f"{caller:#x} at {call:#x} -> {start:#x}..{end:#x}", frame, flush=True)
         a, b = (extract(Path(d), start, image, frame) for d in sys.argv[1:3])
         assert a == b
         name, code, fields, cfi, target_cfi, table = a
         target = image[start-4096:end-4096]
         rels, refs = [], []
-        print("Two equal builds", sha(code), name)
-        print("source CFI", cfi, "target CFI", target_cfi, "LSDA", table or "absent")
+        print("Two equal builds", sha(code), name, flush=True)
+        print("source CFI", cfi, "target CFI", target_cfi, "LSDA", table or "absent", flush=True)
         for (off, kind, add, symbol), (k, token, dest) in zip(fields, edges, strict=True):
             assert kind == k and add == -4 and token in symbol
             resolved = relative[dest] if k == 9 else dest
             assert resolved in frames or resolved == plt
-            print(f"+{off:#x} kind {k} -4 {symbol} -> {dest:#x} resolves {resolved:#x}")
+            print(f"+{off:#x} kind {k} -4 {symbol} -> {dest:#x} resolves {resolved:#x}", flush=True)
             rels.append(dict(offset=off, width=4, kind=k, addend=add))
             refs.append(dict(symbol=symbol, destination=dest, resolved=resolved))
         if table:
@@ -191,7 +191,7 @@ def main():
             bad[i//8] ^= 1 << (i%8)
             assert not matches(bad)
         stats = compare(code, target, rels)
-        print("Rejected length +/-1 and", 8*len(code), "single-bit mutations", stats)
+        print("Rejected length +/-1 and", 8*len(code), "single-bit mutations", stats, flush=True)
         records.append(dict(start=start, end=end, caller=caller, call=call, frame=frame,
                             model=tags[1], symbol=name, unit=unit, source_offset=len(bodies),
                             source_body_sha256=sha(code), target_body_sha256=sha(target),
@@ -203,7 +203,7 @@ def main():
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == "__main__":
