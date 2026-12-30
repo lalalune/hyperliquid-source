@@ -603,12 +603,12 @@ def demo():
     clock = FakeClock(1700000000000000)
     writer = FakeWriter()
     tracer = Tracer(clock, writer=writer)
-    print("write(empty batch) ->", tracer.write(b"\x00" * 12))
-    print("record:", writer.written[0].hex())
-    print("payload:", build_write_payload(b"\x00" * 12).hex())
+    print("write(empty batch) ->", tracer.write(b"\x00" * 12), flush=True)
+    print("record:", writer.written[0].hex(), flush=True)
+    print("payload:", build_write_payload(b"\x00" * 12).hex(), flush=True)
     skipped = Tracer(FakeClock(1), skip_flags=0x02, writer=FakeWriter())
     print("write(flagged) ->", skipped.write(b"\x00" * 12),
-          "clock calls:", skipped.clock.calls)
+          "clock calls:", skipped.clock.calls, flush=True)
 
 
 def main(argv=None):
@@ -618,7 +618,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.write_cases:
         n = write_cases(args.write_cases)
-        print(f"wrote {n} cases to {args.write_cases}")
+        print(f"wrote {n} cases to {args.write_cases}", flush=True)
         return 0
     if args.demo:
         demo()
