@@ -139,7 +139,7 @@ for ty in ("[u32; 5]", "[u8; 16]", "[u8; 24]"):
     if len(candidate) == 52:
         diff = compare(candidate, data(s), fields)["non_relocation_difference_offsets"]
     controls.append(dict(element=ty, length=len(candidate), different_offsets=diff, sha256=sha(candidate)))
-    print(ty, len(candidate), diff)
+    print(ty, len(candidate), diff, flush=True)
 check([c["length"] for c in controls] == [52, 47, 52] and controls[-1]["different_offsets"] == [8, 12, 13],
       "width controls")
 
@@ -149,7 +149,7 @@ for caller, site in [(0x2962aa0, 0x2967186), (0x29f0bd0, 0x29f0cb2)]:
     call = ops[site]
     check(call.mnemonic == "call" and call.operands[0].imm == s, site)
     sites.append(dict(caller=caller, site=site))
-    print(hex(caller), hex(site), hex(s))
+    print(hex(caller), hex(site), hex(s), flush=True)
 parent = data(caller)
 check(ops[caller+212].op_str == "rdi, qword ptr [rbx + 0x3f0]" and
       ops[caller+219].op_str == "rsi, qword ptr [rbx + 0x3f8]", "cleanup inputs")
@@ -165,7 +165,7 @@ check(ops[caller+8].mnemonic == "call" and ops[caller+189].op_str == "r14, rax",
 register(s, name, "20-byte bucket", [slot], dict(sites=sites, controls=controls, lsda=lsda))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
