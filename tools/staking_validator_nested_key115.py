@@ -2057,7 +2057,7 @@ class Gate(Lookup):
         count = machine.regs[RDX]
         left, right = self.data(machine.regs[RDI], count), self.data(machine.regs[RSI], count)
         diff = 0
-        for a, b in zip(left, right):
+        for a, b in zip(left, right, strict=True):
             if a != b:
                 diff = a - b
                 break
