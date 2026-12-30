@@ -97,10 +97,10 @@ def build(tmp):
     shutil.copytree(HARNESS,probe)
     for path in ('Cargo.lock','Cargo.toml','l/Cargo.toml'):
         f = probe/path
-        f.write_text(f.read_text().replace('node-runtime/vendor/serde_json','global-constants/vendor/serde_json')
-                     .replace('1.0.154','1.0.152'))
+        f.write_text(f.read_text(encoding="utf-8").replace('node-runtime/vendor/serde_json','global-constants/vendor/serde_json')
+                     .replace('1.0.154','1.0.152'), encoding="utf-8")
     dex = probe/'l/src/dex.rs'
-    text = dex.read_text()
+    text = dex.read_text(encoding="utf-8")
     text=text.replace('#[serde(default)] pub sub_deployers:', '#[serde(default, deserialize_with="sub_deployers")] pub sub_deployers:')
     text+="""
 #[inline(always)]
@@ -108,7 +108,7 @@ fn sub_deployers<'de,D: Deserializer<'de>>(d:D) -> Result<L1Map<Hip3DeployAction
     Deserialize::deserialize(d)
 }
 """
-    dex.write_text(text)
+    dex.write_text(text, encoding="utf-8")
     hb = ROOT/'src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2'
     flags = [f'--remap-path-prefix={vendor}=/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json',
              f'--remap-path-prefix={hb}=/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2',
@@ -316,6 +316,6 @@ if __name__=='__main__':
         body,text = collect(dest)
     if sys.argv[1:]==['--write']:
         (HERE/'bodies.bin').write_bytes(body)
-        (HERE/'census.json').write_text(text)
-    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text():
+        (HERE/'census.json').write_text(text, encoding="utf-8")
+    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text(encoding="utf-8"):
         raise SystemExit('usage: census.py [--write], or stale packet')
