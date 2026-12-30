@@ -58,6 +58,15 @@ EXPECTED_VAS = (
 )
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -381,7 +390,7 @@ def main() -> int:
             (b1, r1), (b2, r2) = f1.result(), f2.result()
         check(b1 == b2 and r1 == r2, "non-deterministic rebuild")
         comm_blob = (HERE / "compiled.bin").read_bytes()
-        comm_doc = json.loads((HERE / "records.json").read_text())
+        comm_doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304)
         check(b1 == comm_blob and r1 == comm_doc["items"], "rebuild differs from committed artifacts")
         print(f"REBUILD PASS: 2 deterministic zero-Cargo builds, {len(r1)} items, {len(b1)} B")
 
