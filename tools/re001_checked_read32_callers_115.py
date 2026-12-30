@@ -181,7 +181,7 @@ def main():
     args = parser.parse_args()
     result = collect(args.binary.read_bytes())
     args.out.write_text(json.dumps(result, indent=2) + '\n')
-    print(f"Verified {len(result['direct_calls'])} direct callers against node #115")
+    print(f"Verified {len(result['direct_calls'])} direct callers against node #115", flush=True)
 
 
 if __name__ == '__main__':
