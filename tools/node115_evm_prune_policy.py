@@ -312,6 +312,15 @@ def parameters(im):
 def name_suppressed(tag, params):
     if type(tag) is not int:
         raise ValueError('name byte outside u8')
+    # parameters() reads both values as single bytes, but
+    # nothing checked a caller-supplied dict: a bias of
+    # 256 aliased zero through the mask, a last of 256
+    # suppressed every name, and -1 suppressed none.
+    if type(params) is not dict or any(
+            type(params.get(k)) is not int
+            or not 0 <= params[k] <= 255
+            for k in ('name_bias', 'name_last')):
+        raise ValueError('name parameters must be exact bytes')
     # movzx eax,byte [rbx+0x48]: only the low byte participates.
     return (((tag & 255) + params['name_bias']) & 255) <= params['name_last']
 
