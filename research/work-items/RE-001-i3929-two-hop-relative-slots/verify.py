@@ -163,11 +163,11 @@ for s,expected,callers in rows:
     else:
         check(child[9].op_str=="eax, dword ptr [rdi]" and child[14].mnemonic=="neg" and child[17].mnemonic=="cmovs","signed magnitude")
         check(child[24].op_str=="edx, 0xa" and child[36].op_str=="r8d, 0x3e8" and child[75].operands[2].imm==10000,"decimal grouping")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(child=dest,slot=expected[0],incoming=refs))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
