@@ -305,6 +305,15 @@ EXPECTED_CENSUS = {
 }
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def _exact_va(va):
     # A VA is a qword: refuse bool/float/int-subclass spellings
     # (a float VA crashes the slice raw, a subclass can compare
@@ -956,7 +965,7 @@ def main():
         generate(data)
         return
     records = analyze(data)
-    expected = json.loads((OUT / 'records.json').read_text())
+    expected = json.loads((OUT / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     check(records == expected, 'records.json is stale')
     for role in EXPORTED:
         check((OUT / f'{role}.objdump.txt').read_text() ==
