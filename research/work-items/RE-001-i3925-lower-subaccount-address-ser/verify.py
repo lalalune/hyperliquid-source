@@ -62,21 +62,21 @@ def static():
     image=x.load_image(expected=SHA)
     body=V['va_bytes'](image.blob,START,END-START)
     ins=facts(image,body)
-    print('target',SHA,hex(START),hex(END),'body sha256',hashlib.sha256(body).hexdigest(),len(ins),'instructions')
-    print('calls',json.dumps({hex(k):hex(v) for k,v in CALLS.items()},sort_keys=True))
-    print('keys',[(hex(k),hex(v[0]),v[1].decode()) for k,v in KEYS.items()])
+    print('target',SHA,hex(START),hex(END),'body sha256',hashlib.sha256(body).hexdigest(),len(ins),'instructions', flush=True)
+    print('calls',json.dumps({hex(k):hex(v) for k,v in CALLS.items()},sort_keys=True), flush=True)
+    print('keys',[(hex(k),hex(v[0]),v[1].decode()) for k,v in KEYS.items()], flush=True)
     require(image.exact_fde(0x2248b10)==(0x2248b10,0x2249947),'caller extent')
     md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
     caller=list(md.disasm(V['va_bytes'](image.blob,0x2248b10,0xe37),0x2248b10))
     sites=[i.address for i in caller if i.mnemonic=='call' and i.op_str==hex(START)]
     require(sites==[0x22490ff,0x224940e,0x22494a8],'caller sites')
-    print('caller sites',list(map(hex,sites)))
+    print('caller sites',list(map(hex,sites)), flush=True)
     require(image.exact_fde(0x2277b70)==(0x2277b70,0x2277c4b),'newtype helper extent')
     # The helper tests the special rmp-serde extension name before the ordinary hex path.
     raw=V['va_bytes'](image.blob,0x2277b70,219)
     require(raw[25:29]==bytes.fromhex('4883f90a'),'special name length')
     require(b'_ExtStru' in raw and bytes.fromhex('4881f163740000') in raw,'extension name')
-    print('helper',hex(0x2277b70),'219 B; _ExtStruct test; ordinary path calls write_str')
+    print('helper',hex(0x2277b70),'219 B; _ExtStruct test; ordinary path calls write_str', flush=True)
     controls=0
     for site in CALLS:
         bad=bytearray(body);bad[site-START+1]^=1
@@ -92,9 +92,9 @@ def static():
         try:facts(image,body,end)
         except ValueError:controls+=1
         else:raise ValueError('extent mutation accepted')
-    print('negative controls rejected',controls)
+    print('negative controls rejected',controls, flush=True)
     overlaps=[r['id'] for r in registry.load()['windows'] if r['target']=='node115' and r['start']<END and r['end']>START]
-    print('current overlaps (no registration performed)',overlaps)
+    print('current overlaps (no registration performed)',overlaps, flush=True)
 
 def build():
     with tempfile.TemporaryDirectory() as tmp:
@@ -102,7 +102,7 @@ def build():
         cmd=['cargo','+1.95.0','build','--release','--offline','--locked','--manifest-path',str(HERE/'harness/Cargo.toml')]
         print('fresh target: cargo +1.95.0 build --release --offline --locked; RUSTFLAGS=-C save-temps',flush=True)
         p=subprocess.run(cmd,env=env,capture_output=True,text=True)
-        if p.returncode:print(p.stderr);p.check_returncode()
+        if p.returncode:print(p.stderr, flush=True);p.check_returncode()
         rows=[]
         for f in sorted(Path(tmp,'release/deps').glob('vaults_lower_rmp-*.rcgu.o')):
             # Skip runtime startup objects, which may contain unsupported TLS relocation kinds.
@@ -113,7 +113,7 @@ def build():
                                  'relocations':r})
         require(rows,'no candidate')
         rows.sort(key=lambda r:r['symbol'])
-        print('candidate complete function lengths', [r['length'] for r in rows])
+        print('candidate complete function lengths', [r['length'] for r in rows], flush=True)
         # A negative result: these candidates cannot be registered as the complete 395-byte FDE.
         require(all(r['length']!=END-START for r in rows),'candidate changed; inspect it')
         return rows
@@ -122,7 +122,7 @@ if __name__=='__main__':
     static()
     a,b=build(),build()
     require(a==b,'two clean builds differ')
-    print('two clean builds equal; extent mismatch retained, zero identity credit')
+    print('two clean builds equal; extent mismatch retained, zero identity credit', flush=True)
     path=HERE/'candidates.json'
     if '--record' in sys.argv:path.write_text(json.dumps(a,indent=2)+'\n')
     else:require(
