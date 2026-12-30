@@ -58,13 +58,13 @@ def check_arm(body):
     assert returns == [0x1627a4d]
     for pc in sorted(seen):
         i = instructions[pc]
-        print(f"{pc:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+        print(f"{pc:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 
 
 def static():
     with target.open("rb") as stream:
         assert hashlib.file_digest(stream, "sha256").hexdigest() == digest
-        print(digest, "capstone", capstone.__version__, "elftools", elftools.__version__)
+        print(digest, "capstone", capstone.__version__, "elftools", elftools.__version__, flush=True)
         elf = ELFFile(stream)
 
         def read(va, size):
@@ -83,7 +83,7 @@ def static():
             assert hashlib.sha256(body).hexdigest() == sha
             ins = list(md.disasm(body, start))
             assert sum(i.size for i in ins) == size
-            print(f"FDE {fde:x} [{start:x},{end:x}) instructions={len(ins)}")
+            print(f"FDE {fde:x} [{start:x},{end:x}) instructions={len(ins)}", flush=True)
             if start == 0x1627430:
                 check_arm(body)
                 bad = bytearray(body)
@@ -92,18 +92,18 @@ def static():
                     check_arm(bytes(bad))
                 except ValueError as error:
                     assert str(error) == "unexpected ISO arm calls"
-                    print("rejected corrupted call displacement (+/-8)")
+                    print("rejected corrupted call displacement (+/-8)", flush=True)
                 else:
                     raise AssertionError("accepted corrupt xref")
             else:
                 for i in ins:
                     if start != 0x1628dd0 or i.mnemonic in ("lea", "cmp", "imul", "bt", "jo") and (
                             "rip" in i.op_str or "rdi" in i.op_str or i.mnemonic != "lea"):
-                        print(f"{i.address:x} {i.mnemonic} {i.op_str}".rstrip())
+                        print(f"{i.address:x} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
         relas = elf.get_section_by_name(".rela.dyn").data()
         assert [(info, add) for addr, info, add in struct.iter_unpack("<QQq", relas)
                 if addr == 0x64e1b50] == [(8, 0x1628dd0)]
-        print("64e1b50 R_X86_64_RELATIVE -> 1628dd0")
+        print("64e1b50 R_X86_64_RELATIVE -> 1628dd0", flush=True)
         return read(0x46be3b, 400), read(0x46b995, 733)
 
 
