@@ -46,7 +46,7 @@ def main():
     root = Path.cwd()
     reg_path = root / "research/byte-windows.json"
     reg, reg_fmt = load(reg_path)
-    doc = json.loads((root / PACKET / "windows.json").read_text())
+    doc = json.loads((root / PACKET / "windows.json").read_text(encoding="utf-8"))
     if doc["target"]["sha256"] != reg["targets"]["node115"]["sha256"]:
         sys.exit("register: target digest mismatch")
     new = doc["windows"]
