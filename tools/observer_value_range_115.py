@@ -367,7 +367,7 @@ def main(argv=None):
         raise SystemExit('evidence.json does not match the committed packet')
     c = result['census']['operands']
     print(f"owners={result['census']['owner_functions']} "
-          f"plus208={len(c['0x208']['in_owner_functions'])} plus218={len(c['0x218']['in_owner_functions'])}")
+          f"plus208={len(c['0x208']['in_owner_functions'])} plus218={len(c['0x218']['in_owner_functions'])}", flush=True)
     return 0
 
 
