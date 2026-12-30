@@ -123,11 +123,23 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
         # substitution). bytearray(initial) would spell an int
         # or a list of ints as struct bytes and crash raw on a
         # string, none of which is the caller's struct.
-        if type(initial) is memoryview and initial.ndim != 1:
-            # cast("B") flattens a multi-dimensional view into a
-            # 24-byte struct nobody supplied as one flat buffer.
-            raise ValueError("initial is not a 24-byte struct: %r"
-                             % (initial,))
+        if type(initial) is memoryview:
+            # A released view raises ValueError from ndim itself,
+            # before the try below can refuse it: that raw
+            # released-view error escaped instead of this
+            # module's struct refusal, as the sibling
+            # block_handle_codec_115 data gate already avoids.
+            try:
+                ndim = initial.ndim
+            except ValueError:
+                raise ValueError(
+                    "initial is not a 24-byte struct") from None
+            if ndim != 1:
+                # cast("B") flattens a multi-dimensional view into a
+                # 24-byte struct nobody supplied as one flat buffer.
+                raise ValueError(
+                    "initial is not a 24-byte struct: %r"
+                    % (initial,))
         try:
             raw = memoryview(initial).cast("B").tobytes()
         except (TypeError, ValueError):
