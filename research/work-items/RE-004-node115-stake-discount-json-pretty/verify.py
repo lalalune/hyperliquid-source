@@ -45,6 +45,15 @@ NEG = ('features = ["raw_value"]', 'features = []')
 GT = chr(36) + 'GT' + chr(36)
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(blob):
     return sha256(blob).hexdigest()
 
@@ -280,7 +289,7 @@ def main():
         negative = dict(change='serde_json built without the raw_value feature', sizes=neg_sizes)
     else:
         bodies = [bytes.fromhex(h) for h in hexes]
-        old = json.loads((HERE / 'records.json').read_text())
+        old = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
         keep = ('offset', 'width', 'kind', 'addend', 'label', 'data_hex', 'line_col_hex')
         fieldss = [[dict((k, r[k]) for k in keep if k in r) for r in rec['relocations']] for rec in old['records']]
         negative = old['negative_control']
