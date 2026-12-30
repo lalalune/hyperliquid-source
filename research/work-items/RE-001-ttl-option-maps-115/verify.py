@@ -62,6 +62,7 @@ def main() -> None:
     check(True, "census (lea/E8/FDE/maps/literals)")
 
     # Manifest: every listed file exists and matches its recorded sha256.
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'export_excerpts.py', 'fn-6206ef0.objdump.txt', 'frames.txt', 'gen_records.py', 'literals.tsv', 'maps.tsv', 'records.json', 'tests/test_ttl_option_maps_115.py', 'tools/ttl_option_maps_115.py', 'verify.py']
     manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
     check(len(manifest) >= 8, f"manifest has {len(manifest)} files")
     for line in manifest:
