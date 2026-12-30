@@ -145,11 +145,11 @@ for s, parent, pc, count, strict_len in targets:
               and (not i.mnemonic.startswith("j") or i.operands[0].imm in landings)
               for i in insns), key)
     width = (count + 1)*8
-    print(hex(pc), hex(s), "stride", width, "inclusive", len(body), "strict", len(strict))
+    print(hex(pc), hex(s), "stride", width, "inclusive", len(body), "strict", len(strict), flush=True)
     register(s, key, f"unsigned inclusive stride {width}", [], dict(parent=parent, call=pc, stride=width))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
