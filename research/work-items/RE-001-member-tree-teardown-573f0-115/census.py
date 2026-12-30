@@ -58,19 +58,19 @@ def main() -> None:
                 if (f"{va:x}:" in line and f"{target:x}" in line
                         and ("call" in line or "jmp" in line)):
                     confirmed.append((va, "call" if op == 0xE8 else "jmp"))
-        print(f"{target:#x}: {len(confirmed)} sites")
+        print(f"{target:#x}: {len(confirmed)} sites", flush=True)
         for va, kind in confirmed:
-            print(f"  {va:#x} {kind}")
+            print(f"  {va:#x} {kind}", flush=True)
         if confirmed != EXPECTED[target]:
-            print(f"  MISMATCH vs recorded census: {EXPECTED[target]}")
+            print(f"  MISMATCH vs recorded census: {EXPECTED[target]}", flush=True)
             ok = False
         external = [s for s in confirmed if s[0] != 0x5D57489]
         if external != EXPECTED_EXTERNAL[target]:
             print(f"  MISMATCH vs recorded external callers: "
-                  f"{EXPECTED_EXTERNAL[target]}")
+                  f"{EXPECTED_EXTERNAL[target]}", flush=True)
             ok = False
         stored = data.count(struct.pack("<Q", target))
-        print(f"{target:#x}: {stored} stored qwords (full-file scan)")
+        print(f"{target:#x}: {stored} stored qwords (full-file scan)", flush=True)
         if stored != 0:
             ok = False
     relocs = subprocess.run(["readelf", "-r", BIN],
@@ -84,9 +84,9 @@ def main() -> None:
                     hits.append((int(f[0], 16), int(f[-1], 16)))
                 except ValueError:
                     pass
-        print(f"{target:#x}: {len(hits)} stored references")
+        print(f"{target:#x}: {len(hits)} stored references", flush=True)
         if hits != expected:
-            print(f"  MISMATCH vs recorded relocations: {expected}")
+            print(f"  MISMATCH vs recorded relocations: {expected}", flush=True)
             ok = False
     sys.exit(0 if ok else 1)
 
