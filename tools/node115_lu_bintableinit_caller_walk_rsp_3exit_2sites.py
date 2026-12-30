@@ -417,7 +417,7 @@ def check(name, cond, detail=""):
         _text(detail, "check detail")
     (PASS if cond else FAIL).append(name)
     print(("PASS " if cond else "FAIL ") + name
-          + ((" :: " + str(detail)) if detail and not cond else ""))
+          + ((" :: " + str(detail)) if detail and not cond else ""), flush=True)
 
 
 # ---------------------------------------------------------------- ELF helpers
@@ -784,7 +784,7 @@ def _collect(obj):
 def main(argv=()):
     if type(argv) not in (list, tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     global skipped, _DATA, _FDES, _STRICT
@@ -944,7 +944,7 @@ def main(argv=()):
     check("disjointness skipped", skipped == 0, skipped)
     check("disjointness NONE", not overlaps, overlaps[:3])
     check("disjointness priors scanned", prior_corpus.is_verified(ROOT), len(priors))
-    print("INFO priors=%d skipped=%d overlaps=%d" % (len(priors), skipped, len(overlaps)))
+    print("INFO priors=%d skipped=%d overlaps=%d" % (len(priors), skipped, len(overlaps)), flush=True)
 
     # ---------------------------------------------------------------- slug
     check("slug is the pinned reference packet", prior_corpus.is_reference_packet(ROOT, SLUG, rec))
@@ -973,7 +973,7 @@ def main(argv=()):
     check("MANIFEST excludes itself",
           not any("MANIFEST.sha256" in relp for _d, relp in entries))
 
-    print("PASS count: %d, FAIL count: %d" % (len(PASS), len(FAIL)))
+    print("PASS count: %d, FAIL count: %d" % (len(PASS), len(FAIL)), flush=True)
     return 1 if FAIL else 0
 
 
