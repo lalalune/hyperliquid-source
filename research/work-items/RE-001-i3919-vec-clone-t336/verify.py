@@ -200,15 +200,15 @@ def main():
         require(all(o.startswith("unregistered") or o.startswith("node115") for o in owners), "callers")
         counts = controls(name, body, operands, linked, image, registry)
         print(hex(start), metrics["bytes"], "bytes,", metrics["equal_non_relocation_bytes"], "/",
-              metrics["non_relocation_bytes"], "outside", len(masks), "operands,", counts)
-        print("  call sites", [hex(c) for c in found], "in", owners)
+              metrics["non_relocation_bytes"], "outside", len(masks), "operands,", counts, flush=True)
+        print("  call sites", [hex(c) for c in found], "in", owners, flush=True)
         records.append({"name": name, "start": start, "end": start + spec["size"], "source_offset": len(code),
                         "source_body_sha256": digest(body), "target_body_sha256": digest(linked),
                         "target_hex": linked.hex(), "relocations": masks, "bindings": bindings,
                         "comparison": metrics, "corruptions_rejected": counts,
                         "direct_callers": [hex(c) for c in found], "caller_windows": owners})
         code += body
-    print("two builds agree;", len(records), "records,", sum(r["end"] - r["start"] for r in records), "bytes")
+    print("two builds agree;", len(records), "records,", sum(r["end"] - r["start"] for r in records), "bytes", flush=True)
     proof = {"target_sha256": TARGET, "rustc": "1.95.0", "records": records}
     for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", code.hex())):
         if args.save:
