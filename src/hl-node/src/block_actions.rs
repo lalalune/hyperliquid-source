@@ -2420,12 +2420,12 @@ mod tests {
     mod link_staking;
     mod builder_fees;
     mod linked_trades;
+    mod named_clear;
     mod post_only;
     mod register_referrer;
     mod set_global;
     mod set_referrer;
     mod spot_orders;
-    mod named_clear;
     mod state_clocks;
     mod state_orders;
 
