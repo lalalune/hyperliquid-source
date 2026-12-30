@@ -1445,7 +1445,7 @@ def generate(out_dir, data=None):
         mut_lines.append(f'spec\t{label}\t{name}\t{"killed case " + str(hit) if hit is not None else "SURVIVED"}')
     n_model = len(MODEL_VARIANTS) + len(SPEC_EDITS)
     ikilled = istatic = itotal = 0
-    for fn, row in zip(fns, FUNCS):
+    for fn, row in zip(fns, FUNCS, strict=True):
         cases, rows = all_rows[fn.label]
         wants = [got for _, _, got, _ in rows]
         for site in image_sites(img, fn):
