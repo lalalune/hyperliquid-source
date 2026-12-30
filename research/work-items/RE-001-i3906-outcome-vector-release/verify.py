@@ -116,7 +116,7 @@ check(calls == [(0x18d8166, "lea", "rdi, [rsp + 0x50]"),
                 (0x18d8201, "lea", "rdi, [rsp + 0x1d8]"),
                 (0x18d8260, "lea", "rdi, [rsp + 0x350]")], calls)
 for site, mnemonic, arg in calls:
-    print(hex(site), mnemonic, arg, "-> 0x1893e40")
+    print(hex(site), mnemonic, arg, "-> 0x1893e40", flush=True)
 
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp)
@@ -141,7 +141,7 @@ for name, other, stride, child, parents in [
     result = compare(loop, data(child), rel)
     check(result["relocation_qualified"], child)
     prior, = [w for w in windows if w["start"] == child and w["end"] == ends[child]]
-    print(stride, hex(child), len(loop), prior["id"])
+    print(stride, hex(child), len(loop), prior["id"], flush=True)
     for s in parents:
         control = compare(funcs[other][0], data(s), funcs[other][1])
         diff = control["non_relocation_difference_offsets"]
@@ -149,10 +149,10 @@ for name, other, stride, child, parents in [
         register(s, name, str(stride), [child, slot],
                  dict(stride=stride, control_offsets=diff, nested_symbol=nested, nested_comparison=result,
                       nested_relocations=rel, prior_window=prior["id"]))
-        print(hex(s), hex(child), hex(slot), diff)
+        print(hex(s), hex(child), hex(slot), diff, flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
