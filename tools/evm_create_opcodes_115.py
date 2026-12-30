@@ -152,6 +152,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -250,6 +253,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0f3830, 0x0f3831, 0x0f3832, 0x0f3833, 0x0f3834, 0x0f3835):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +780,29 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f3830, 0x0f3831, 0x0f3832, 0x0f3833, 0x0f3834, 0x0f3835):  # pmovzxbw/pmovzxbd/pmovzxbq/pmovzxwd/pmovzxwq/pmovzxdq zero-extend
+            spec = {0x0f3820: (8, 16), 0x0f3830: (8, 16), 0x0f3821: (8, 32),
+                    0x0f3831: (8, 32), 0x0f3822: (8, 64), 0x0f3832: (8, 64),
+                    0x0f3823: (16, 32), 0x0f3833: (16, 32), 0x0f3824: (16, 64),
+                    0x0f3834: (16, 64), 0x0f3825: (32, 64), 0x0f3835: (32, 64)}[op]
+            sw, dw_ = spec
+            count = 128 // dw_
+            src_bytes = sw * count // 8
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                b = self.load(self.ea(rm, f, va), src_bytes)
+            sx = lambda v, bits: v - (1 << bits) if v >> (bits - 1) else v
+            res = 0
+            for i in range(count):
+                v = (b >> (sw * i)) & ((1 << sw) - 1)
+                if False:
+                    v = sx(v, sw)
+                res |= (v & ((1 << dw_) - 1)) << (dw_ * i)
+            self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
