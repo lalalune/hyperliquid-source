@@ -103,7 +103,7 @@ def main():
         if args.write:
             (HERE / 'probe.bin').write_bytes(body)
         assert body == (HERE / 'probe.bin').read_bytes(), 'rebuild differs from probe.bin'
-        print(f'rebuild: {len(body)} bytes equal to probe.bin, {len(rel)} relocations')
+        print(f'rebuild: {len(body)} bytes equal to probe.bin, {len(rel)} relocations', flush=True)
     probe = (HERE / 'probe.bin').read_bytes()
     got = {'schema': 1, 'target_sha256': SHA, 'start': hex(start), 'end': hex(end),
            'target_body_sha256': hashlib.sha256(target).hexdigest(),
@@ -134,10 +134,10 @@ def main():
         path.write_text(json.dumps(got, indent=1) + '\n')
     assert json.loads(path.read_text()) == got, 'records.json is stale'
     c = base
-    print(f"target {start:#x}..{end:#x}: {c['target_bytes']} bytes, {c['target_instructions']} instructions")
+    print(f"target {start:#x}..{end:#x}: {c['target_bytes']} bytes, {c['target_instructions']} instructions", flush=True)
     print(f"probe: {c['probe_bytes']} bytes, {c['probe_instructions']} instructions, "
-          f"{c['equal_instructions']} equal in order, {len(c['differences'])} differing groups; NOT identical")
-    print('ok')
+          f"{c['equal_instructions']} equal in order, {len(c['differences'])} differing groups; NOT identical", flush=True)
+    print('ok', flush=True)
 
 
 if __name__ == '__main__':
