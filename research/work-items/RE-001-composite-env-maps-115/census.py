@@ -95,7 +95,7 @@ def main() -> None:
         es, ee = enclosing(int(s, 16))
         assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
     (HERE / "frames.txt").write_text(
-        "\n".join("\t".join(r) for r in frame_rows) + "\n")
+        "\n".join("\t".join(r) for r in frame_rows) + "\n", encoding="utf-8")
 
     atexit = {0x6504C60: 0x5FE0BEE, 0x6504C20: 0x5FE0D7F, 0x6504BE0: 0x5FE0F1A}
     rows = ["map\tgroup_base\tkey\tkey_literal\tinsert_site\t"
@@ -107,7 +107,7 @@ def main() -> None:
         rows.append(
             f"{addr:#x}\t{base}\t{key}\t{lit:#x}\t{insert:#x}\t"
             f"{atexit[addr]:#x}\t{pack:#x}\t{flags:#x}\t1")
-    (HERE / "maps.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "maps.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     lit_rows = [
         "address\tbytes\tmeaning",
@@ -117,7 +117,7 @@ def main() -> None:
         "0x458f68\t0x100000016\tfile_system/clock record pack (type 22, verification 1)",
         "0x4593c0\t0x10000001a\ttarget record pack (type 26, verification 1)",
     ]
-    (HERE / "literals.tsv").write_text("\n".join(lit_rows) + "\n")
+    (HERE / "literals.tsv").write_text("\n".join(lit_rows) + "\n", encoding="utf-8")
     print("wrote maps.tsv, literals.tsv, frames.txt "
           f"({sum(len(v) for v in refs.values())} lea refs checked)")
 
