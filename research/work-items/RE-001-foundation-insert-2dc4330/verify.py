@@ -67,42 +67,42 @@ def inspect(mode, va, length, calls, size):
     f = frames[va]
     assert f["section"] == ".text" and f["end"] == va + length
     target = read(va, length)
-    print(mode, "FDE", hex(f["fde"]), hex(va), hex(f["end"]), sha(target))
+    print(mode, "FDE", hex(f["fde"]), hex(va), hex(f["end"]), sha(target), flush=True)
     assert sorted(layouts.rel32_callers(image, va)) == calls
     for pc in calls:
         parent, = [a for a, frame in frames.items() if a <= pc < frame["end"]]
         site = decode(read(parent, pc+5-parent), parent)[-1]
         assert site.address == pc and site.mnemonic == "call" and site.operands[0].imm == va
-        print("caller", hex(parent), hex(pc), site.bytes.hex())
+        print("caller", hex(parent), hex(pc), site.bytes.hex(), flush=True)
     sources = [{str(p.relative_to(r)): sha(p.read_bytes()) for p in (r/mode).rglob("*.rs")}
                for r in roots]
     assert sources[0] == sources[1]
-    print("input", sorted(sources[0].items()))
+    print("input", sorted(sources[0].items()), flush=True)
     result = extract(roots[0]/mode)
     assert result == extract(roots[1]/mode)
     name, code, relas, lsda = result
     assert len(code) == size
-    print("two builds", name, size, sha(code))
-    print("LSDA", hex(f["lsda"]), read(f["lsda"], len(lsda)).hex(), "object", lsda.hex())
+    print("two builds", name, size, sha(code), flush=True)
+    print("LSDA", hex(f["lsda"]), read(f["lsda"], len(lsda)).hex(), "object", lsda.hex(), flush=True)
     target_ops = list(operands(decode(target, va), va))
     assert [i for i, _ in operands(decode(code, va), va)] == [i for i, _, _ in relas]
     assert [v for _, v in (target_ops[-5:-1] if mode == "record" else target_ops[-4:])] == [0x5ee15f, 0x642faf0, 0x64df770, 0x63f0a50]
     for (off, dest), (source, kind, symbol) in zip(target_ops, relas, strict=True):
-        print("target", hex(off), hex(dest), "object", hex(source), kind, symbol)
-    print("strict equality", code == target)
+        print("target", hex(off), hex(dest), "object", hex(source), kind, symbol, flush=True)
+    print("strict equality", code == target, flush=True)
     assert code != target
     if size == length:
         # A shifted call operand defeats relocation qualification even at equal size.
         shifts = [(hex(a), hex(b)) for (a, _), (b, _, _) in zip(target_ops, relas) if a != b]
         assert shifts == [("0x340", "0x346")]
-        print("raw equal", sum(a == b for a, b in zip(target, code)), "/", size, "shift", shifts)
+        print("raw equal", sum(a == b for a, b in zip(target, code)), "/", size, "shift", shifts, flush=True)
     assert (lsda == read(f["lsda"], len(lsda))) == (mode == "unit")
     if mode == "split":
         compare_split(target, code, va)
     if mode == "record":
         assert target[0x4cd:0x4d1].hex() == "c6400c02"
         assert target[0x2e8:0x2ec].hex() == "486bc038"
-        print("record stride", target[0x2e8:0x2ec].hex(), "niche", target[0x4cd:0x4d1].hex())
+        print("record stride", target[0x2e8:0x2ec].hex(), "niche", target[0x4cd:0x4d1].hex(), flush=True)
 
 
 def compare_split(target, code, va):
@@ -116,7 +116,7 @@ def compare_split(target, code, va):
     compiled = listing(code)
     copy = original[0x37d]
     assert copy.mnemonic == "mov" and copy.op_str == "rax, rbx"
-    print("target-only", hex(0x37d), copy.bytes.hex(), copy.mnemonic, copy.op_str)
+    print("target-only", hex(0x37d), copy.bytes.hex(), copy.mnemonic, copy.op_str, flush=True)
 
     def mapped(off):
         return off if off < 0x380 else off - 3
@@ -140,10 +140,10 @@ def compare_split(target, code, va):
             assert x.bytes[:x.disp_offset] == y.bytes[:y.disp_offset]
         elif x.bytes != y.bytes:
             print("registers", hex(a), x.bytes.hex(), x.mnemonic, x.op_str,
-                  hex(b), y.bytes.hex(), y.mnemonic, y.op_str)
+                  hex(b), y.bytes.hex(), y.mnemonic, y.op_str, flush=True)
             registers.append(a)
     assert registers == [0x34f, 0x357, 0x35f, 0x380]
-    print(len(pairs), "instruction pairs,", branch_count, "local branch destinations checked")
+    print(len(pairs), "instruction pairs,", branch_count, "local branch destinations checked", flush=True)
 
     # The two checks both reject index >= len. Test condition and branch target
     # corruption independently. The short branch displacement is signed.
@@ -161,7 +161,7 @@ def compare_split(target, code, va):
             bad = bytearray(raw)
             bad[bit//8] ^= 1 << (bit % 8)
             assert not bounds(bad, off, cond, dst)
-        print("branch", hex(off), raw.hex(), cond, hex(dst), "short, long, 16 flips rejected")
+        print("branch", hex(off), raw.hex(), cond, hex(dst), "short, long, 16 flips rejected", flush=True)
 
 
 if __name__ == "__main__":
@@ -177,9 +177,9 @@ if __name__ == "__main__":
         off, = elf.address_offsets(va, size)
         return image[off:off+size]
 
-    print("RE-001 #3906 Linux x86-64 #115", sha(image))
-    print(sys.version.split()[0], capstone.__version__, elftools.__version__)
-    print(subprocess.check_output(["rustc", "+1.95.0", "-Vv"], text=True).strip())
+    print("RE-001 #3906 Linux x86-64 #115", sha(image), flush=True)
+    print(sys.version.split()[0], capstone.__version__, elftools.__version__, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-Vv"], text=True).strip(), flush=True)
     frames = {f["start"]: f for f in fde_extents(image)[1]}
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     cs.detail = True
@@ -189,7 +189,7 @@ if __name__ == "__main__":
     assert layouts.RELATIVE[0x642faf0] == 0x4402cd
     assert read(0x4402cd, 24) == b"base/src/l1_map/entry.rs"
     assert layouts.RELATIVE[0x64df770] == 0x1680bd0
-    print("imports", imp["0x64dfb50"], imp["0x63f0a50"])
+    print("imports", imp["0x64dfb50"], imp["0x63f0a50"], flush=True)
     inspect("unit", 0x2dc4330, 996, [0x28b1505], 996)
     inspect("split", 0x2dc4330, 996, [0x28b1505], 993)
     inspect("record", 0x2dbf9f0, 1342, [0x2b9116f, 0x2c14944], 1339)
