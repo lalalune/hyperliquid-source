@@ -196,10 +196,10 @@ def verify(im,directory):
                          comparison=metrics,relocations=masks,bindings=bindings,controls=controls,unwind=table))
         raw.extend(data)
     require(len(rows)==22 and len(raw)==5240,'coverage')
-    print('Verified 21 dispatch slots, one fallback and 22 complete unwind tables.')
+    print('Verified 21 dispatch slots, one fallback and 22 complete unwind tables.', flush=True)
     print(sum(len(r['bindings']) for r in rows),'redirects and',
-          sum(len(r['controls']) for r in rows),'code changes rejected.')
-    print(summarize([r['comparison'] for r in rows]))
+          sum(len(r['controls']) for r in rows),'code changes rejected.', flush=True)
+    print(summarize([r['comparison'] for r in rows]), flush=True)
     return dict(target_sha256=SHA256,records=rows,context=context),raw
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
