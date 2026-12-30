@@ -128,6 +128,15 @@ TARGETS = [
 ]
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def read_section_bytes(im, raw_bin: bytes, sec_name: str, va: int, length: int) -> bytes:
     sec = im.named[sec_name]
     off = sec["offset"] + (va - sec["address"])
@@ -398,7 +407,7 @@ def evaluate_objects(im, raw_bin: bytes, objs: dict[str, tuple[bytes, list[dict]
 
 
 def verify_committed(im, raw_bin: bytes) -> tuple[dict, bytes]:
-    rec_doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    rec_doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_216_2234)
     bodies = (HERE / "bodies.bin").read_bytes()
     require(rec_doc["target_sha256"] == SHA256, "target_sha256 mismatch")
     require(len(rec_doc["records"]) == len(TARGETS), "record count mismatch")
