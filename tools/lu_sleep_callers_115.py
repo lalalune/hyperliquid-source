@@ -368,7 +368,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print(f"outer_calls={len(result['outer_calls'])} inner_calls={len(result['inner_calls'])}")
+    print(f"outer_calls={len(result['outer_calls'])} inner_calls={len(result['inner_calls'])}", flush=True)
     return 0
 
 
