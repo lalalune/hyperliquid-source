@@ -19,6 +19,30 @@ import json
 import pathlib
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1878,7 +1902,7 @@ def case_row(c, got):
     rec = " ".join(f"{w:x}" for w in c["rec"][:5]) + " .. " + f"{c['rec'][8]:x}"
     return "\t".join([str(c["k"]), c["copy"], c["mode"], f"{c['ser'][0xc]:#x}", str(c["fault"]),
                       str(len(c["nodes"])), str(len(c["elems"]) // ELEM), rec, got["panic"] or "-",
-                      ",".join(got["calls"]) or "-", hexs(got["out"])[:160], got["result"].hex()])
+                      _join_fields_strict(got["calls"]) or "-", hexs(got["out"])[:160], got["result"].hex()])
 
 
 SAMPLE_EVERY = 2
