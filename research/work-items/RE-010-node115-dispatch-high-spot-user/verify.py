@@ -30,6 +30,15 @@ RUST = util.RUST + ["-Clto=thin", "-Clink-arg=-Wl,--emit-relocs",
                     "-Clink-arg=-Wl,--no-relax", "send.rs", "-o", "trial"]
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def memcmp(img, slot):
     got = img.elf.get_section_by_name(".got")
     check(got["sh_addr"] <= slot <= got["sh_addr"] + got["sh_size"] - 8, "GOT bounds")
@@ -157,7 +166,7 @@ def measure():
 if __name__ == "__main__":
     print(HERE.name, SHA)
     record = measure()
-    check(json.loads((HERE / "records.json").read_text()) == record, "record drift")
+    check(json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_216_2234) == record, "record drift")
     for row in record["copies"]:
         check((HERE / (row["copy"]+".hex")).read_text().strip() == row["linked"]["body"], "body drift")
         print(row["copy"], hex(row["start"]), "two identical links", row["linked"]["elf_sha256"])
