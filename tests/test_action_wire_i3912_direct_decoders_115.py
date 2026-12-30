@@ -11,6 +11,8 @@ PKT = ROOT / "research/work-items/RE-010-i3912-direct-action-decoders"
 
 class ActionWireDirectDecoders115Test(unittest.TestCase):
     def test_manifest_sha256_and_zero_registry_deps(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3912-direct-action-decoders/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'comparison.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/readers/Cargo.toml', 'harness/readers/src/lib.rs', 'harness/src/bin/direct_all.rs', 'offline.log', 'rebuild.py'])
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
