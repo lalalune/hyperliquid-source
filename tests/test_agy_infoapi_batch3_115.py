@@ -21,6 +21,8 @@ def load_verify():
 
 class TestAgyInfoApiBatch3Node115(unittest.TestCase):
     def test_manifest_and_pins(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-agy-infoapi-batch3/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'cases.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/sampler/Cargo.toml', 'harness/sampler/src/lib.rs', 'harness/src/lock.rs', 'harness/src/main.rs', 'harness/src/model.rs', 'harness/src/reads.rs', 'records.json', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         listed = set()
         for line in manifest.read_text().splitlines():
