@@ -296,6 +296,7 @@ class Cpu:
         self.code, self.mem = code, mem
         self.regs = [0] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = 0
+        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
         self.rip = 0
         self.steps = 0
         self.executed = set()
@@ -341,12 +342,14 @@ class Cpu:
         top = w - 1
         if name in ('add', 'adc'):
             cin = self.cf if name == 'adc' else 0
+            self.af = ((a & 0xF) + (b & 0xF) + cin) > 0xF  # carry out of bit 3
             full = a + b + cin
             r = full & mask
             self.cf = full >> w
             self.of = ((a ^ r) & (b ^ r)) >> top & 1
         elif name in ('sub', 'sbb', 'cmp'):
             cin = self.cf if name == 'sbb' else 0
+            self.af = (a & 0xF) < (b & 0xF) + cin  # borrow into bit 4
             full = a - b - cin
             r = full & mask
             self.cf = int(a < b + cin)
@@ -444,6 +447,7 @@ class Cpu:
             v = self.get(rm, w)
             n &= 63 if w == 64 else 31
             if n:
+                self.af = None  # AF undefined after SHL/SHR/SAR (Intel SDM)
                 if name == 'shl':
                     full = v << n
                     self.cf = full >> w & 1
@@ -519,6 +523,7 @@ class Cpu:
         for k, v in regs.items():
             self.regs[REGS.index(k)] = v & M64
         self.cf = self.zf = self.sf = self.of = self.pf = 0
+        self.af = False
         top = self.regs[4]
         self.push(SENTINEL)
         self.rip = entry

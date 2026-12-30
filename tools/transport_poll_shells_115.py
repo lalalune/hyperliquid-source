@@ -372,6 +372,7 @@ class Machine:
         self.reg = [0] * 16
         self.xmm = [0, 0]
         self.flags = 0
+        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
         self.log = []
         self.cache = {}
         self.counts = None
@@ -526,6 +527,7 @@ class Machine:
                 if not n:  # flags stay; a 32-bit register's upper half clears
                     self.put(ins.a, s, v, nxt)
                 if n:
+                    self.af = None  # AF undefined after shifts/rotates (Intel SDM)
                     if name in ('rol', 'ror'):
                         m = n % bits
                         r = ((v << m) | (v >> (bits - m))) & mask if name == 'rol' else ((v >> m) | (v << (bits - m))) & mask
@@ -619,10 +621,13 @@ class Machine:
                 x = self.get(ins.a, s, nxt)
                 y = self.get(ins.b, s, nxt)
                 if op in ('add', 'adc'):
-                    r = x + y + (1 if op == 'adc' and self.flags & CF else 0)
+                    cin = 1 if op == 'adc' and self.flags & CF else 0
+                    self.af = ((x & 0xF) + (y & 0xF) + cin) > 0xF  # carry out of bit 3
+                    r = x + y + cin
                     carry = r > mask
                 elif op in ('sub', 'cmp', 'sbb'):
                     borrow = 1 if op == 'sbb' and self.flags & CF else 0
+                    self.af = (x & 0xF) < (y & 0xF) + borrow  # borrow into bit 4
                     r = x - y - borrow
                     carry = x < y + borrow
                 elif op == 'xor':
