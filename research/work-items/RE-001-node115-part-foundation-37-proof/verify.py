@@ -15,7 +15,7 @@ packet = Path(__file__).resolve().parent
 target = Path("artifacts/node/115/hl-node")
 digest = hashlib.sha256(target.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("RE-001 #3906 node115", digest, "capstone", capstone.__version__)
+print("RE-001 #3906 node115", digest, "capstone", capstone.__version__, flush=True)
 with target.open("rb") as stream:
     elf = ELFFile(stream)
     segments = [(s["p_vaddr"], s.data()) for s in elf.iter_segments("PT_LOAD")]
@@ -62,7 +62,7 @@ for fde, start, size, lsda in [
         if i.mnemonic.startswith("j") and i.operands[0].type == capstone.CS_OP_IMM:
             assert i.operands[0].imm in decoded
     ins.update(decoded)
-    print(f"FDE {fde:x} [{start:x},{start+size:x}) {len(decoded)} insns", hashlib.sha256(body).hexdigest())
+    print(f"FDE {fde:x} [{start:x},{start+size:x}) {len(decoded)} insns", hashlib.sha256(body).hexdigest(), flush=True)
 
 
 def landing(table, base, call, pad):
@@ -88,7 +88,7 @@ def reject(check, data, offset, value):
     try:
         check(bad)
     except AssertionError:
-        print(f"rejected byte +{offset} {data[offset]:02x}->{value:02x}")
+        print(f"rejected byte +{offset} {data[offset]:02x}->{value:02x}", flush=True)
         return
     raise AssertionError("mutation accepted")
 
@@ -114,7 +114,7 @@ for addr, base, call, pad, index in [
     (0x27898c, 0x2cf8390, 0x2cf83a4, 0x2cf83ca, 6),
 ]:
     table = read(addr, 21 if index == 7 else 12)
-    print(f"LSDA {addr:x} {table.hex()} call {call:x} cleanup {pad:x}")
+    print(f"LSDA {addr:x} {table.hex()} call {call:x} cleanup {pad:x}", flush=True)
     def check(data):
         landing(data, base, call, pad)
     check(table)
@@ -134,7 +134,7 @@ def rip(site):
 for site, dest in [(0x5c569b8, 0x16817e0), (0x168187d, 0x1689420),
                    (0x16818a2, 0x1680e80), (0x1daec19, 0x635de30), (0x2cf83d7, 0x635de30)]:
     assert rel[rip(site)] == dest
-    print(f"{site:x} -> RELATIVE {rip(site):x} -> {dest:x}")
+    print(f"{site:x} -> RELATIVE {rip(site):x} -> {dest:x}", flush=True)
 
 for lo, hi in [(0x2cf8397, 0x2cf83a9), (0x1d77b27, 0x1d77b3b),
                (0x5c56928, 0x5c56933), (0x5c569a9, 0x5c569be),
@@ -143,7 +143,7 @@ for lo, hi in [(0x2cf8397, 0x2cf83a9), (0x1d77b27, 0x1d77b3b),
                (0x1daebff, 0x1daec0e), (0x1daec19, 0x1daec1f), (0x2cf83ca, 0x2cf83e5)]:
     for va, i in ins.items():
         if lo <= va < hi:
-            print(f"{va:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+            print(f"{va:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
 
 loc = rip(0x5c569a9)
 length, line, col = struct.unpack("<QII", read(loc+8, 16))
@@ -151,10 +151,10 @@ assert read(rel[loc], length).endswith(b"/serde_json/src/read.rs") and (line, co
 fmt = read(rip(0x1681894), 55)
 assert fmt[0] == 16 and fmt[17:19] == b"\xc0\x22" and fmt[53:] == b"\xc0\x00"
 template = fmt[1:17].decode() + "{}" + fmt[19:53].decode() + "{}"
-print("read.rs", line, col, fmt.hex())
+print("read.rs", line, col, fmt.hex(), flush=True)
 expected = [template.format(c, n) for n, c in [(0, 1), (1, 2), (12, 2**64-1)]]
 rust = ["rustc", "+1.95.0", "--edition=2024", "-O", "-Cpanic=unwind"]
-print(subprocess.check_output(rust[:2]+["-V"], text=True).strip())
+print(subprocess.check_output(rust[:2]+["-V"], text=True).strip(), flush=True)
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     lib = tmp + "/libnode115_json_error_position.rlib"
     subprocess.run(rust + ["--crate-name=node115_json_error_position", "--crate-type=rlib",
@@ -163,4 +163,4 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
                            "-o", tmp+"/probe"], check=True)
     actual = subprocess.check_output([tmp+"/probe"], text=True).splitlines()
     assert actual == expected, (actual, expected)
-    print(*actual, sep="\n")
+    print(*actual, sep="\n", flush=True)
