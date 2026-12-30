@@ -139,13 +139,13 @@ def main():
     require(hashlib.file_digest(stream, "sha256").hexdigest() == DIGEST, "digest")
     print(DIGEST, sys.version.split()[0], cs.__version__, elftools.__version__)
     elf = ELFFile(stream)
-    rows = json.loads(Path("research/catalogue/byte-coverage.json").read_text())["windows"]
+    rows = json.loads(Path("research/catalogue/byte-coverage.json").read_text(encoding="utf-8"))["windows"]
     caller = one(x for x in rows if x["start"] == BASE)
     saved = (OLD/"records.json").read_bytes()
     require(sha(saved) == "922b1e94cdbb82c9fd412172a2d347da738accb3a3991e89a2762e423da33b87",
             "saved compiler records")
     old = json.loads(saved)["records"][0]
-    wave = one(x for x in json.loads((WAVE/"comparison.json").read_text())["records"]
+    wave = one(x for x in json.loads((WAVE/"comparison.json").read_text(encoding="utf-8"))["records"]
                if x["start"] == BASE)
     pos = wave["source_offset"]
     src = (WAVE/"placed.bin").read_bytes()[pos:pos+2434]
@@ -162,7 +162,7 @@ def main():
     slash_count = elf.get_section_by_name(".rodata").data().count(b"\xc0\x01/\xc0\0")
     print("unresolved slash templates", slash_count)
     index = {}
-    for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+    for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         parts = line.split()
         index[int(parts[0], 16)] = tuple(int(x, 16) for x in parts[4:6])
     for row in [caller, *peers.values()]:
