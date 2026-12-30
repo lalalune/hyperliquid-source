@@ -148,11 +148,11 @@ def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--write",action="store_true"); args=ap.parse_args()
     record,raw=collect(ROOT/"artifacts/node/115/hl-node")
     if args.write:
-        (HERE/"observations.json").write_text(json.dumps(record,indent=2)+"\n")
-        (HERE/"selected.tsv").write_text(raw)
+        (HERE/"observations.json").write_text(json.dumps(record,indent=2)+"\n", encoding="utf-8")
+        (HERE/"selected.tsv").write_text(raw, encoding="utf-8")
     else:
-        compare_record(record,json.loads((HERE/"observations.json").read_text()))
-        require(raw==(HERE/"selected.tsv").read_text(),"raw excerpt mismatch")
+        compare_record(record,json.loads((HERE/"observations.json").read_text(encoding="utf-8")))
+        require(raw==(HERE/"selected.tsv").read_text(encoding="utf-8"),"raw excerpt mismatch")
     rejected=controls(record)
     print(json.dumps({"status":"PASS","capstone":capstone.__version__,"fdes":len(record["functions"]),"decoded_bytes":sum(x["bytes"] for x in record["functions"]),"calls":len(record["calls"]),"branches":len(record["branches"]),"facts":len(FACTS),"rejected_record_controls":rejected,"scope":"static evidence consistency, no native execution or behavioral equivalence"},indent=2))
 if __name__=="__main__": main()
