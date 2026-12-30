@@ -161,6 +161,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize}
 
     def modrm(q):
@@ -250,6 +253,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f3882,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -676,6 +681,14 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0x0f3882,):  # invpcid: invalidate PCID mappings; no TLB state here
+            if not f["p66"] or f["rm"][0] != "m":
+                fail(f"unsupported invpcid form at {va:#x}")
+            kind = self.reg(f["reg"], 64, f)
+            if kind > 3:
+                fail(f"invalid invpcid type {kind} at {va:#x}")
+            self.load(self.ea(f["rm"], f, va), 16)
+            self.cf = self.zf = False
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
