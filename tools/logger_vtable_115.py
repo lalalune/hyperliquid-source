@@ -202,6 +202,14 @@ def _text(value, name):
     # in, and bytes/None crashed the concatenation raw.
     if type(value) is not str:
         raise ValueError("%s must be exact text" % name)
+    # Exact str is not yet log text: a lone surrogate cannot
+    # be written to the log file as UTF-8, so it passed this
+    # gate only to crash the writer raw. Refuse it here,
+    # where every other malformed spelling refuses.
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("%s must be UTF-8 encodable text" % name) from None
     return value
 
 
