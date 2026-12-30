@@ -93,9 +93,9 @@ def verify(image, archive):
         linked = target_body(image, address)
         gaps.append(dict(address=address, source=name, target_size=len(linked), source_size=len(body),
                          source_hex=body.hex(), relocations=masks, target_sha256=digest(linked)))
-    print(f"0x{GATE:x}: {metrics['raw_equal_bytes']}/{len(target)} raw, {metrics['relocation_bytes']} relocation bytes")
+    print(f"0x{GATE:x}: {metrics['raw_equal_bytes']}/{len(target)} raw, {metrics['relocation_bytes']} relocation bytes", flush=True)
     print("Caller, selected fold and row iterator source/target sizes:",
-          [(g["source_size"], g["target_size"]) for g in gaps])
+          [(g["source_size"], g["target_size"]) for g in gaps], flush=True)
     return dict(target_sha256=SHA256, records=[row], context=related, other_bodies=gaps), source
 
 
@@ -121,7 +121,7 @@ if __name__ == "__main__":
             raise ValueError(f"accepted mutation at {address:#x}")
         finally:
             image.blob[pos] ^= 1
-    print("Rejected changed location, lookup, two masked calls, both carry branches and final comparison.")
+    print("Rejected changed location, lookup, two masked calls, both carry branches and final comparison.", flush=True)
     for filename, content in [("records.json", json.dumps(doc, indent=2) + "\n"),
                               ("rebuilt.hex", code.hex() + "\n")]:
         path = HERE / filename
