@@ -26,11 +26,11 @@ def stage(d, mutation):
     for name in SOURCES:
         path = d / name
         path.parent.mkdir(exist_ok=True, parents=True)
-        text = (HERE / name).read_text()
+        text = (HERE / name).read_text(encoding="utf-8")
         if mutation and mutation[0] == name:
             check(text.count(mutation[1]) == 1, "source control")
             text = text.replace(*mutation[1:])
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
 
 
 def symbol(objects, obj, index):
@@ -96,7 +96,7 @@ def replay(root, route, vectors, mutation=None, failed=None):
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
         stage(d, mutation)
-        (d / "vectors.tsv").write_text(vectors)
+        (d / "vectors.tsv").write_text(vectors, encoding="utf-8")
         args = RUST + COMMON[:-1] + REMAP + ["--test", "--cfg", route, "-o", "replay", "handler.rs"]
         command(args, d, root)
         cmd = ["./replay", "--nocapture", "--test-threads=1"]
