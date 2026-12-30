@@ -935,12 +935,12 @@ def main(argv=None):
     for name, payload in payloads.items():
         (args.out / name).write_bytes(payload)
     if old is not None:
-        print(json.dumps(old, sort_keys=True))
+        print(json.dumps(old, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as exc:
-        print(f'abci_keyed_result115: {exc}', file=sys.stderr)
+        print(f'abci_keyed_result115: {exc}', file=sys.stderr, flush=True)
         raise SystemExit(1)
