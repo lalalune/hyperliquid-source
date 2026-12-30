@@ -29,6 +29,8 @@ class TestBridgeI3917Tag6UnlockEncoder115(unittest.TestCase):
         self.harness = self.records['builds']['harness']
 
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3917-bridge-tag6-unlock-encoder/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'harness_min/Cargo.lock', 'harness_min/Cargo.toml', 'harness_min/src/main.rs', 'offline.log', 'records.json', 'unlock.o.bin', 'unlock.placed.bin', 'verify.py'])
         rows = parse_manifest(PACKET / 'MANIFEST.sha256')
         self.assertGreaterEqual(len(rows), 9)
         for digest, rel in rows:
