@@ -417,8 +417,8 @@ class Copy:
                 self.callees.append(target(ins))
         if len(self.callees) != len(ROLES):
             raise Fault(f'{label}: {len(self.callees)} direct callees')
-        self.role = dict(zip(self.callees, ROLES))
-        self.by_role = dict(zip(ROLES, self.callees))
+        self.role = dict(zip(self.callees, ROLES, strict=True))
+        self.by_role = dict(zip(ROLES, self.callees, strict=True))
         leas = [rip_operand(i) for i in self.insns if i.op == 'lea' and rip_operand(i)]
         self.marker_va, self.eof_err = leas[0], leas[1]
         self.marker_arms = img.table(self.marker_va, MARKER_N)
