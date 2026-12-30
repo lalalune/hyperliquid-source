@@ -180,6 +180,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -303,6 +306,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f3838, 0x0f3839, 0x0f383a, 0x0f383b, 0x0f383c, 0x0f383d, 0x0f383e, 0x0f383f):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -918,6 +923,34 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f3838, 0x0f3839, 0x0f383a, 0x0f383b, 0x0f383c, 0x0f383d, 0x0f383e, 0x0f383f):  # pmin/pmax signed and unsigned lanes (sb/sd/uw/ud)
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            spec = {0x0f3838: (8, True, False), 0x0f3839: (32, True, False),
+                    0x0f383a: (16, False, False), 0x0f383b: (32, False, False),
+                    0x0f383c: (8, True, True), 0x0f383d: (32, True, True),
+                    0x0f383e: (16, False, True), 0x0f383f: (32, False, True)}[op]
+            width, signed, is_max = spec
+            mask = (1 << width) - 1
+            sx = lambda v, bits: v - (1 << bits) if v >> (bits - 1) else v
+            res = 0
+            for i in range(128 // width):
+                x = (a >> (width * i)) & mask
+                y = (b >> (width * i)) & mask
+                if signed:
+                    x, y = sx(x, width), sx(y, width)
+                v = (max if is_max else min)(x, y)
+                res |= (v & mask) << (width * i)
+            self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
