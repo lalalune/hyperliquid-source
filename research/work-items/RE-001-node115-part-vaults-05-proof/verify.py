@@ -16,13 +16,13 @@ base, image, vm, mem = (g[k] for k in ('base', 'image', 'vm', 'mem'))
 ctx, user, row, bucket = (g[k] for k in ('ctx', 'user', 'row', 'bucket'))
 di, si, dx, ax = (g[k] for k in ('RDI', 'RSI', 'RDX', 'RAX'))
 tree = ctx + 0x4000
-print('RE-001 #3925 part-vaults-05', base['digest'])
+print('RE-001 #3925 part-vaults-05', base['digest'], flush=True)
 window = base['window']
 caller = window(0x44ae810, 0x44af2e1, 0x44aed93, 0x44aede2)
 assert caller[0x44aed93] == ('call', 'qword ptr [rip + 0x20383d7]')
 assert image.relative()[0x64e7170] == g['debit']
 assert caller[0x44aeddd] == ('call', '0x4472ea0')
-print('0x64e7170 relative', hex(g['debit']))
+print('0x64e7170 relative', hex(g['debit']), flush=True)
 for start, end, lo, hi, miss in [
     (g['debit'], 0x447df3c, 0x447dc36, 0x447dd48, 0x447ded5),
     (g['credit'], 0x447329a, 0x4472f96, 0x44730a8, 0x4473235),
@@ -36,7 +36,7 @@ for start, end, lo, hi, miss in [
 rel = sp.check_output(['objdump', '-R', 'artifacts/node/115/hl-node'], text=True)
 symbol, = [r for r in rel.splitlines() if r.startswith('00000000064dfb50 ')]
 assert 'GLOB_DAT' in symbol and 'memcmp@' in symbol
-print(symbol)
+print(symbol, flush=True)
 mem.statics[0x64dfb50] = 0x12345678
 
 
@@ -114,7 +114,7 @@ for name, (ledger, nodes), keys in [
             inputs += case(key, credit, ledger, nodes)
             answers.append(evaluate(credit, key, ledger, nodes))
         print(name, 'credit', credit, 'cases', len(keys), 'hits', answers.count('hit'),
-              'distinct outcomes', len(set(answers)), 'first/last', answers[0], answers[-1])
+              'distinct outcomes', len(set(answers)), 'first/last', answers[0], answers[-1], flush=True)
         expected.extend(answers)
 # Corrupt detached storage only. No native behavior asserted for invalid trees.
 bad_count = bytearray(nodes)
@@ -127,8 +127,8 @@ for corrupt in (bad_count, bad_child, nodes[:512]):
 
 src = Path('src/node115-vault-weight-update/lib.rs')
 for path in (src, src.with_name('amount.rs'), prior, Path('tools/risk_position_update115.py')):
-    print(path.name, hashlib.sha256(path.read_bytes()).hexdigest())
-print(sp.check_output(['rustc', '+1.95.0', '-V'], text=True).strip())
+    print(path.name, hashlib.sha256(path.read_bytes()).hexdigest(), flush=True)
+print(sp.check_output(['rustc', '+1.95.0', '-V'], text=True).strip(), flush=True)
 with tempfile.TemporaryDirectory(dir='work') as tmp:
     root = Path(tmp)
     for level, mutant in [(0, False), (3, False), (3, True)]:
@@ -148,5 +148,5 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
         assert actual[-3:] == ['invalid']*3
         errors = sum(x != y for x, y in zip(expected, actual, strict=True))
         print('opt', level, 'compare bytes', 19 if mutant else 20, 'target cases', len(expected)-3,
-              'differences', errors, 'corrupt rejected 3/3', hashlib.sha256(output).hexdigest())
+              'differences', errors, 'corrupt rejected 3/3', hashlib.sha256(output).hexdigest(), flush=True)
         assert (errors > 0) == mutant
