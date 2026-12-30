@@ -681,7 +681,7 @@ def main(argv=None):
     data = TARGET.read_bytes()
     image = load_image(data)
     summary, controls, detected = write_evidence(Path(args.out), image, data)
-    print("cases", summary, "controls", detected, "/", controls)
+    print("cases", summary, "controls", detected, "/", controls, flush=True)
 
 
 if __name__ == "__main__":
