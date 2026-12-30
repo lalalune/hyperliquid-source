@@ -39,10 +39,10 @@ def scan(out, units, feature=""):
     hits, _ = build.run(T.free(prior), votes, [])
     row = dict(harness=HERE.name + "/harness", units=(units + " " + feature).strip(), functions=build.emitted, distinct=len(build.funcs))
     Path(str(out).rstrip("/") + ".pkl").write_bytes(pickle.dumps(dict(row=row, hits=hits, votes=votes)))
-    print(json.dumps(row))
+    print(json.dumps(row), flush=True)
     for a in sorted(hits):
         h = hits[a][0]
-        print(hex(a), "bytes", len(h["body"]), "literal", h["literal"], "score", h["score"], h["names"][0])
+        print(hex(a), "bytes", len(h["body"]), "literal", h["literal"], "score", h["score"], h["names"][0], flush=True)
 
 
 def select(argv):
@@ -64,9 +64,9 @@ def main(argv):
     if argv[:1] == ["--select"]:
         select(argv[1:])
     doc = json.loads((HERE / "census.json").read_bytes())
-    print("verified", json.dumps(packet.verify(HERE, doc)))
+    print("verified", json.dumps(packet.verify(HERE, doc)), flush=True)
     for r in doc["records"]:
-        print(hex(r["start"]), r["end"] - r["start"], r["raw_equal_bytes"], r["component"], r["label"])
+        print(hex(r["start"]), r["end"] - r["start"], r["raw_equal_bytes"], r["component"], r["label"], flush=True)
     if "--register" in argv:
         packet.register(HERE, WINDOW_PREFIX, SHARD)
 
