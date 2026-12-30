@@ -283,6 +283,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0fe8, 0x0fe9, 0x0fec, 0x0fed):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -753,6 +755,31 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0x0fe8, 0x0fe9, 0x0fec, 0x0fed):  # psubsb/psubsw/paddsb/paddsw signed saturating
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            spec = {0x0fe8: (8, True, True), 0x0fe9: (16, True, True), 0x0fec: (8, True, False), 0x0fed: (16, True, False)}[op]
+            width, signed, is_sub = spec
+            mask = (1 << width) - 1
+            lo, hi = (-(1 << (width - 1)), (1 << (width - 1)) - 1) if signed else (0, mask)
+            sx = lambda v, bits: v - (1 << bits) if v >> (bits - 1) else v
+            res = 0
+            for i in range(128 // width):
+                x, y = (a >> (width * i)) & mask, (b >> (width * i)) & mask
+                if signed:
+                    x, y = sx(x, width), sx(y, width)
+                v = max(lo, min(hi, x - y if is_sub else x + y))
+                res |= (v & mask) << (width * i)
+            self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
