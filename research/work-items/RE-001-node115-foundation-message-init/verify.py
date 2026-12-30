@@ -100,9 +100,9 @@ def verify(im,directory):
                          source_offset=len(raw),source_body_sha256=digest(data),target_body_sha256=digest(linked),
                          comparison=metrics,relocations=masks,bindings=binds,controls=controls))
         raw.extend(data)
-    print('Three bodies, 13 changed code bytes and six redirects rejected.')
-    print('Critical state 432 versus 446, six target unwind regions, excluded.')
-    print(summarize([r['comparison'] for r in rows]))
+    print('Three bodies, 13 changed code bytes and six redirects rejected.', flush=True)
+    print('Critical state 432 versus 446, six target unwind regions, excluded.', flush=True)
+    print(summarize([r['comparison'] for r in rows]), flush=True)
     return dict(target_sha256=SHA256,records=rows,context=info,negative=negative),raw
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
