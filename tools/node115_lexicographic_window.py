@@ -50,7 +50,7 @@ def decode(body):
         tokens = [pattern[i:i+2] for i in range(0, len(pattern), 2)]
         part = body[pos:pos+len(tokens)]
         need(len(part) == len(tokens), 'truncated instruction')
-        need(all(t == '..' or int(t,16) == b for t,b in zip(tokens,part)), 'unexpected instruction encoding')
+        need(all(t == '..' or int(t,16) == b for t,b in zip(tokens,part, strict=True)), 'unexpected instruction encoding')
         pc = START + pos
         row = {'address':hex(pc), 'bytes':part.hex(), 'operation':mnemonic}
         if '..' in tokens:
