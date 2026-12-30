@@ -23,6 +23,30 @@ sys.path.insert(0, str(ROOT / "tools"))
 import re21_tx_admission115 as base  # noqa: E402
 from re21_tx_admission115 import ToolError, fail, M64  # noqa: E402
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 BINARY = base.BINARY
 SHA256 = base.SHA256
 HASH, SINGLE, MULTI, ADDKEY = 0x61c34a0, 0x612d930, 0x612d7b0, 0x61365c0
@@ -713,7 +737,7 @@ def generate(out):
     controls = negative_controls(image, rows)
     detected = sum(1 for _, d in controls if d)
     out = pathlib.Path(out)
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     summary = {
         "binary": "artifacts/node/115/hl-node", "binary_sha256": SHA256,
         "functions": {n: {"fde_start": f"{s:#x}", "fde_end": f"{e:#x}", "bytes": e - s,
