@@ -250,6 +250,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xd3,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -676,6 +678,56 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0xd3,):  # group-2 wide shifts/rotates
+            raw = f["imm"] if op == 0xC1 else 1 if op == 0xD1 else self.regs[1] & 0xFF
+            count = raw & (63 if size == 64 else 31)
+            a, kind = self.get(f["rm"], size, f, va), f["reg"] & 7
+            mask = (1 << size) - 1
+            sx = lambda v, bits: v - (1 << bits) if v >> (bits - 1) else v
+            if kind in (0, 1):  # rol / ror: ZF/SF/PF preserved
+                turn = count % size
+                if kind == 0:
+                    res = ((a << turn) | (a >> (size - turn))) & mask if turn else a
+                else:
+                    res = ((a >> turn) | (a << (size - turn))) & mask if turn else a
+                if count:
+                    self.cf = bool(res & 1) if kind == 0 else bool(res >> (size - 1))
+                    self.of = (bool(res >> (size - 1)) != self.cf if kind == 0
+                               else bool(res >> (size - 1)) != bool(res >> (size - 2))) if count == 1 else None
+            elif kind in (2, 3):  # rcl / rcr through CF, period size+1
+                turn = count % (size + 1)
+                val = a | ((1 if self.cf else 0) << size)
+                if turn and kind == 2:
+                    val = ((val << turn) | (val >> (size + 1 - turn))) & ((1 << (size + 1)) - 1)
+                elif turn:
+                    val = ((val >> turn) | (val << (size + 1 - turn))) & ((1 << (size + 1)) - 1)
+                res = val & mask
+                if count:
+                    self.cf = bool(val >> size)
+                    self.of = (bool(res >> (size - 1)) != self.cf if kind == 2
+                               else bool(res >> (size - 1)) != bool(res >> (size - 2))) if count == 1 else None
+            elif kind in (4, 6):  # shl / sal
+                res = (a << count) & mask
+                if count:
+                    cf = bool(a >> (size - count) & 1) if count <= size else False
+                    self.flags_logic(res, size)
+                    self.cf = cf
+                    self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
+            elif kind == 5:  # shr
+                res = a >> count
+                if count:
+                    cf = bool(a >> (count - 1) & 1) if count <= size else False
+                    self.flags_logic(res, size)
+                    self.cf = cf
+                    self.of = bool(a >> (size - 1)) if count == 1 else None
+            else:  # sar
+                res = (sx(a, size) >> count) & mask
+                if count:
+                    cf = bool(a >> (count - 1) & 1) if count <= size else bool(a >> (size - 1))
+                    self.flags_logic(res, size)
+                    self.cf = cf
+                    self.of = False if count == 1 else None
+            self.put(f["rm"], size, res, f, va)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
