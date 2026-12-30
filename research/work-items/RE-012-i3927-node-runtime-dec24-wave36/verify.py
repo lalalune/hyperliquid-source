@@ -50,6 +50,15 @@ TABLES = {}
 KNOWN = {"_rjem_sdallocx": 0x635de30, "_Unwind_Resume": 0x63f0a50}
 
 
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(ok, msg):
     if not ok:
         raise SystemExit("FAIL: " + msg)
@@ -282,7 +291,7 @@ def controls(blob, records, target):
 
 
 def committed():
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_212_2034)
     blob, pos, out = (PACKET / "bodies.bin").read_bytes(), 0, {}
     for key, _, size, *_ in SPEC:
         r = next(x for x in doc["records"] if x["key"] == key)
