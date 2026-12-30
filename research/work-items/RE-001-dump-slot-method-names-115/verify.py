@@ -117,7 +117,19 @@ def check_spot(fn_range, addr, fragment, data):
     return True, f"{addr:#x} {text!r} ({len(byts)} bytes)"
 
 
+EXPECTED_README_MD_SHA256 = '39a370da88c1b8a09799bba270a73b5a4d90bd91be4f962c4a44c2a0aaef9371'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     data = BIN.read_bytes()
 
     # 1. artifact digest vs provenance.
