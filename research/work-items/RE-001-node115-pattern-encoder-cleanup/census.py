@@ -101,7 +101,7 @@ def context(t, im, functions, tables):
             slots.append(dict(slot=hex(va+q), target=hex(a), symbol=sym, compiler_size=len(code),
                               target_size=n, equal_outside_fields=match, source_sha256=sha(code),
                               target_sha256=sha(raw), fields=fields))
-            print(hex(va+q), hex(a), len(code), n, match)
+            print(hex(va+q), hex(a), len(code), n, match, flush=True)
     require("no_backtrace" in tables[ERR][40] and "object_downcast" in tables[ERR][24]
             and "PatternEncoder" in tables[ENC][24] and "PatternEncoder" in tables[ENC][32], "method names")
     require(t.rela[0x6495000] == (8, 0, NONE), "second no_backtrace address")
@@ -131,7 +131,7 @@ def build_delta(records, bodies_sha, census_sha):
 def main(first, second, write):
     t = Target()
     im = u.Image(t.b, u.TARGET_NAMES)
-    print("RE-001 #3929 node115", SHA)
+    print("RE-001 #3929 node115", SHA, flush=True)
     functions, tables = units(first, second)
     evidence = context(t, im, functions, tables)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
@@ -181,13 +181,13 @@ def main(first, second, write):
                             target_body_sha256=sha(raw), comparison=stats, relocations=masks, links=links,
                             cfa=frame["cfa"].hex(), cie=frame["cie"].hex(), sites=frame["sites"]))
         bodies += code
-        print(hex(a), n, stats["raw_equal_bytes"], "raw", stats["equal_non_relocation_bytes"], "stable")
+        print(hex(a), n, stats["raw_equal_bytes"], "raw", stats["equal_non_relocation_bytes"], "stable", flush=True)
     doc = dict(target_sha256=SHA, records=records, context=evidence)
     for path, data in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
-        print(sha(data), path.name)
+        print(sha(data), path.name, flush=True)
 
 
 if __name__ == "__main__":
