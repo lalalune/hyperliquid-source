@@ -87,6 +87,7 @@ def main():
 
     # 2. manifest
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'derive_names.py', 'export_excerpts.py', 'filler.txt', 'final.txt', 'fmt_pct.txt', 'frames.txt', 'initializer.txt', 'inner_insert.txt', 'key_a.txt', 'key_b.txt', 'key_c.txt', 'key_d.txt', 'main.txt', 'map_find_insert.txt', 'map_node_create.txt', 'move_assign.txt', 'name_gate1.txt', 'name_gate2.txt', 'name_getter.txt', 'name_join.txt', 'name_lookup1.txt', 'name_lookup2.txt', 'node_create.txt', 'outer_insert.txt', 'records.json', 'relocations.txt', 'scalar_sum.txt', 'scalar_sum2.txt', 'string_move_assign.txt', 'tag_index.txt', 'tree_erase.txt', 'tree_free.txt', 'u64str.txt', 'verify.py']
     for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
         if not line.strip():
             continue
