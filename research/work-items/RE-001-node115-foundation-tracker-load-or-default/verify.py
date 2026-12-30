@@ -23,7 +23,7 @@ failures = []
 
 
 def check(what, ok):
-    print(('ok   ' if ok else 'FAIL ') + what)
+    print(('ok   ' if ok else 'FAIL ') + what, flush=True)
     if not ok:
         failures.append(what)
 
@@ -175,5 +175,5 @@ check('0x480dfc is "struct EvmRpcConfig"; 0x480e73 lists max_concurrent_expensiv
       visitor == b'struct EvmRpcConfig' and fields == b'max_concurrent_expensive_callsexpensive_call_time_limit'
       b'max_concurrent_get_logs_callsget_logs_time_limitevm_rpc_config')
 
-print('failures:', len(failures))
+print('failures:', len(failures), flush=True)
 sys.exit(1 if failures else 0)
