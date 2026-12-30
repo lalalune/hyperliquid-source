@@ -225,7 +225,7 @@ def controls():
             validate()
         except ValueError as e:
             check(str(e) == reason + ' ' + hex(pc), 'wrong rejection')
-            print('rejected', e, original[0].hex(), '->', raw.hex())
+            print('rejected', e, original[0].hex(), '->', raw.hex(), flush=True)
         else:
             raise ValueError('accepted corruption')
         finally:
@@ -254,10 +254,10 @@ def run():
         sys.stdout.buffer.write(raw)
         return
     check(sys.argv[1:] == [] and (HERE/'raw.tsv').read_bytes() == raw, 'raw record mismatch')
-    print(HERE.name, SHA, 'capstone', capstone.__version__)
-    print(len(spans), 'FDEs,', len(calls), 'direct calls, 4 GOT calls,', len(slots), 'RELATIVE records')
+    print(HERE.name, SHA, 'capstone', capstone.__version__, flush=True)
+    print(len(spans), 'FDEs,', len(calls), 'direct calls, 4 GOT calls,', len(slots), 'RELATIVE records', flush=True)
     controls()
-    print('PASS exact replay and 9/9 negative controls')
+    print('PASS exact replay and 9/9 negative controls', flush=True)
 
 
 if __name__ == '__main__':
