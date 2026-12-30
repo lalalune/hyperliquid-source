@@ -145,8 +145,8 @@ record={'target_sha256':hashlib.sha256(image.data).hexdigest(),'fde':fde,
  'caller':{'site':hex(0x2c870bb),'bytes':image.read(0x2c870bb,5).hex()},
  'helper_fdes':[{**f,'sha256':hashlib.sha256(image.read(f['start'],f['end']-f['start'])).hexdigest()} for f in frames if f['start'] in ROLES],
  'probe_sha256':hashlib.sha256((HERE/'probe.rs').read_bytes()).hexdigest()}
-(work/'results.json').write_text(json.dumps(record,indent=2)+'\n')
-(work/'instructions.txt').write_text('\n'.join(f'{x.address:x} {x.bytes.hex()} {x.mnemonic} {x.op_str}' for x in ops.values())+'\n')
+(work/'results.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
+(work/'instructions.txt').write_text('\n'.join(f'{x.address:x} {x.bytes.hex()} {x.mnemonic} {x.op_str}' for x in ops.values())+'\n', encoding="utf-8")
 print(json.dumps(record,indent=2))
 
 for name in ('results.json','instructions.txt'):
