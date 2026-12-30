@@ -32,6 +32,15 @@ SCALER_SLOT = 0x64E6468
 SCALER_VA = 0x421E9D0
 
 
+def _strict_object_pairs_211_2004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def read_va(data: bytes, secs: list[dict], va: int, size: int) -> bytes:
     hits = [s for s in secs if s["address"] and s["address"] <= va
             and va + size <= s["address"] + s["size"] and s["type"] != 8]
@@ -249,7 +258,7 @@ def measure(write: bool) -> dict:
         (HERE / "records.json").write_text(json.dumps(report, indent=2) + "\n")
     else:
         require((HERE / "body.bin").read_bytes() == first, "body.bin drift")
-        require(json.loads((HERE / "records.json").read_text()) == report, "records.json drift")
+        require(json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_211_2004) == report, "records.json drift")
     return report
 
 
