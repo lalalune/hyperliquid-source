@@ -386,6 +386,31 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if vex_map == 2 and not vex_w and not vex_l and vex_op in (0x49, 0x4B, 0x5C):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            if vex_op == 0x49 and vex_pp == 0 and window[pos] == 0xC0:
+                pos += 1
+                return finish("tilerelease", w=8)
+            reg, rm = modrm(True)
+            if vex_op == 0x49 and vex_pp in (0, 1) and reg & 7 == 0 and rm[0] == "m":
+                return finish("ldtilecfg" if vex_pp == 0 else "sttilecfg", rm, w=8)
+            if vex_op == 0x4B and vex_pp == 3 and rm[0] == "m":
+                return finish("tileloadd", ("t", reg & 7), rm, 8)
+            if vex_op == 0x4B and vex_pp == 2 and rm[0] == "m":
+                return finish("tilestored", rm, ("t", reg & 7), 8)
+            if vex_op == 0x5C and vex_pp == 2 and rm[0] == "x":
+                return finish("tdpbf16ps", ("t", reg & 7), ("t", rm[1] & 7), 8, cc=vex_v & 7)
+            raise EvidenceError("unsupported AMX encoding at %#x" % va)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1161,6 +1186,65 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("ldtilecfg", "sttilecfg", "tilerelease",
+                    "tileloadd", "tilestored", "tdpbf16ps"):
+            if not hasattr(self, "tiles"):
+                self.tiles = [[] for _ in range(8)]
+                self.tilecfg = bytes(64)
+            def tile_shape(index):
+                rows = self.tilecfg[32 + index] or 16
+                colsb = int.from_bytes(
+                    self.tilecfg[16 + 2 * index:18 + 2 * index], "little") or 64
+                return min(rows, 16), min(colsb, 64)
+            if op == "ldtilecfg":
+                self.tilecfg = bytes(self.memory.bytes_at(self.address(row.a), 64))
+                self.tiles = [[] for _ in range(8)]
+            elif op == "sttilecfg":
+                for index, value in enumerate(self.tilecfg):
+                    self.memory.write(self.address(row.a) + index, 1, value)
+            elif op == "tilerelease":
+                self.tilecfg = bytes(64)
+                self.tiles = [[] for _ in range(8)]
+            elif op in ("tileloadd", "tilestored"):
+                tile = row.a[1] if op == "tileloadd" else row.b[1]
+                operand = row.b if op == "tileloadd" else row.a
+                rows, colsb = tile_shape(tile)
+                if operand[2] is not None:
+                    stride = self.regs[operand[2]]
+                    base = self.address(operand) - stride * operand[3]
+                else:
+                    stride, base = colsb, self.address(operand)
+                if op == "tileloadd":
+                    self.tiles[tile] = [bytes(self.memory.bytes_at(
+                        base + r * stride, colsb)) for r in range(rows)]
+                else:
+                    for r in range(rows):
+                        data = self.tiles[tile][r] if r < len(self.tiles[tile]) else b""
+                        for index, value in enumerate(data[:colsb].ljust(colsb, bytes(1))):
+                            self.memory.write(base + r * stride + index, 1, value)
+            else:
+                dest, src1, src2 = row.a[1], row.b[1], row.cc
+                rows, colsb = tile_shape(dest)
+                def bf16(tile, r, c):
+                    data = self.tiles[tile]
+                    if r >= len(data) or c + 1 >= len(data[r]):
+                        return 0.0
+                    bits = int.from_bytes(data[r][c:c + 2], "little") << 16
+                    return struct.unpack("<f", struct.pack("<I", bits))[0]
+                out = []
+                for i in range(rows):
+                    lanes = []
+                    for j in range(colsb // 4):
+                        old = self.tiles[dest][i] if i < len(self.tiles[dest]) else b""
+                        total = (struct.unpack_from("<f", old, 4 * j)[0]
+                                 if len(old) >= 4 * j + 4 else 0.0)
+                        for k in range(16):
+                            total += (bf16(src1, i, 4 * k) * bf16(src2, k, 4 * j)
+                                      + bf16(src1, i, 4 * k + 2)
+                                      * bf16(src2, k, 4 * j + 2))
+                        lanes.append(total)
+                    out.append(b"".join(struct.pack("<f", v) for v in lanes))
+                self.tiles[dest] = out
         else:
             self.step_vector(row, op)
         return row.next
