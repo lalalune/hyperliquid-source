@@ -54,15 +54,15 @@ def prepare(work, pin=True):
         shutil.rmtree(dst)
     shutil.copytree(SRC, dst, ignore=shutil.ignore_patterns('target'))
     toml = dst / 'Cargo.toml'
-    toml.write_text(toml.read_text().replace('../../../../../', str(ROOT) + '/'))
+    toml.write_text(toml.read_text(encoding="utf-8").replace('../../../../../', str(ROOT) + '/'), encoding="utf-8")
     for name in ORDER:
         p = dst / name
-        p.write_text(reorder(p.read_text(), ORDER[name][0], ORDER[name][1:]))
+        p.write_text(reorder(p.read_text(encoding="utf-8"), ORDER[name][0], ORDER[name][1:]), encoding="utf-8")
     for name, pairs in PINS.items() if pin else ():
         p = dst / name
-        s = p.read_text()
+        s = p.read_text(encoding="utf-8")
         assert s.count(RUN) == 1, name
-        p.write_text(s.replace(RUN, RUN + pin_lines(pairs)))
+        p.write_text(s.replace(RUN, RUN + pin_lines(pairs)), encoding="utf-8")
     return dst
 
 
