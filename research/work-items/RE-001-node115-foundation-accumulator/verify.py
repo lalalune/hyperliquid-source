@@ -225,7 +225,7 @@ def verify(im, directory):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(rebuilt)} bytes including caller.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(rebuilt)} bytes including caller.", flush=True)
     return dict(target_sha256=SHA256, records=records, rechecked=rechecked, caller=caller, context=ctx), rebuilt
 
 
@@ -263,7 +263,7 @@ def controls(im, records, source):
                 raise ValueError('accepted redirect')
             target[pos] ^= 1
             count += 1
-    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects.')
+    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects.', flush=True)
 
 
 if __name__ == '__main__':
@@ -275,7 +275,7 @@ if __name__ == '__main__':
     doc, data = verify(image, args.directory)
     for record in doc['records']:
         metrics = record['comparison']
-        print(f"{record['start']:#x} {record['method']} {metrics['raw_equal_bytes']}/{metrics['bytes']} raw")
+        print(f"{record['start']:#x} {record['method']} {metrics['raw_equal_bytes']}/{metrics['bytes']} raw", flush=True)
     for filename, content in [('records.json', json.dumps(doc, indent=2)+'\n'), ('rebuilt.hex', data.hex()+'\n')]:
         if args.save:
             (HERE / filename).write_text(content)
