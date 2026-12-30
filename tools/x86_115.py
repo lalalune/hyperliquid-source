@@ -462,6 +462,12 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x01 and (rep != repne) and not opsize and window[pos] == 0xC6:
+            # RDMSRLIST (F2) / WRMSRLIST (F3): bulk MSR transfer over
+            # the RSI address table, RDI data table and RCX valid-bit
+            # bitmap, all implied. The plain form is WRMSRNS.
+            pos += 1
+            return finish("rdmsrlist" if repne else "wrmsrlist", w=8)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -847,6 +853,7 @@ class Machine:
         self.keep_rdx = False
         self.step_limit = STEP_LIMIT
         self.xmm_result = None
+        self.msrs = {}
 
     def read_code(self, va, count):
         offset = self.image.offset(va)
@@ -1514,6 +1521,21 @@ class Machine:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
             self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf", "af"))
+        elif op in ("rdmsrlist", "wrmsrlist"):
+            # For each set RCX bit n, the 8-byte MSR address at
+            # RSI+8n is read into (or written from) the 8-byte data
+            # slot at RDI+8n; clear bits skip both tables. MSR state
+            # is a plain dict defaulting to zero; flags untouched.
+            for index in range(64):
+                if not self.regs[RCX] >> index & 1:
+                    continue
+                addr = self.memory.read(self.regs[RSI] + 8 * index, 8)
+                if op == "rdmsrlist":
+                    self.memory.write(self.regs[RDI] + 8 * index, 8,
+                                      self.msrs.get(addr, 0))
+                else:
+                    self.msrs[addr] = self.memory.read(
+                        self.regs[RDI] + 8 * index, 8)
         elif op == "movsxd":
             # Source is a dword at 64-bit width, else the operand width
             # itself (word/dword); a 32-bit destination zero-extends via
