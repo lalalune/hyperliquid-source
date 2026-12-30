@@ -213,9 +213,9 @@ def main():
     payload = json.dumps(dict(target_sha256=rep.readers.SHA, records=[row],
                               control=control, control_length=len(early)), indent=2)+'\n'
     if args.write:
-        report.write_text(payload)
+        report.write_text(payload, encoding="utf-8")
         binary.write_bytes(placed)
-    require(report.read_text() == payload and binary.read_bytes() == placed, 'export drift')
+    require(report.read_text(encoding="utf-8") == payload and binary.read_bytes() == placed, 'export drift')
 
 
 if __name__ == '__main__':
