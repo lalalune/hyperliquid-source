@@ -565,9 +565,9 @@ def main(argv=None):
     try:
         s = generate(args.out)
     except Fail as err:
-        print(f"error: {err}", file=sys.stderr)
+        print(f"error: {err}", file=sys.stderr, flush=True)
         return 1
-    print(json.dumps({k: s[k] for k in ("cases", "mismatches", "negative_controls", "negative_detected")}))
+    print(json.dumps({k: s[k] for k in ("cases", "mismatches", "negative_controls", "negative_detected")}), flush=True)
     good = s["mismatches"] == 0 and s["negative_controls"] == s["negative_detected"]
     return 0 if good else 2
 
