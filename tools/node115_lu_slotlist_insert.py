@@ -861,7 +861,7 @@ def check(name, ok, detail=""):
     # a non-str name crashed the report line instead of recording.
     if type(name) is not str or type(ok) is not bool:
         raise TypeError('check requires exact str name and bool ok')
-    print(("ok: " if ok else "FAIL: ") + name + ("" if ok else " " + str(detail)))
+    print(("ok: " if ok else "FAIL: ") + name + ("" if ok else " " + str(detail)), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -1249,7 +1249,7 @@ def check_binary():
              "binary sha %s != %s" % (sha, EXPECT_SHA))
     _require(len(data) == EXPECT_SIZE,
              "binary size %d != %d" % (len(data), EXPECT_SIZE))
-    print("binary sha ok (%d bytes)" % EXPECT_SIZE)
+    print("binary sha ok (%d bytes)" % EXPECT_SIZE, flush=True)
     return data
 
 
@@ -1293,7 +1293,7 @@ def check_excerpts(data=None):
         _require(hi1 <= lo2,
                  "exhibits overlap %s/%s" % (n1, n2))
     print("exhibits ok: %d excerpts, %d bytes, %d strict"
-          % (len(EXCERPTS), total_bytes, total_strict))
+          % (len(EXCERPTS), total_bytes, total_strict), flush=True)
     return total_bytes, total_strict
 
 
@@ -1326,7 +1326,7 @@ def check_key_bytes(data=None):
     print("key bytes ok: push rbp entry (no endbr64), zero slot "
           "load, splice stores, size input, overflow stub, "
           "bitmap set, self-link, int3 padding before, next "
-          "FDE endbr64, 1 call, 5 jumps, 2 rets")
+          "FDE endbr64, 1 call, 5 jumps, 2 rets", flush=True)
 
 
 def scan_targets(text, text_addr, op, target):
@@ -1559,7 +1559,7 @@ def check_body_objdump(data):
     _require(flag == [],
              "flag-displacement reads or writes: %s" % flag[:2])
     print("FDE shape ok: 304B, 1 call, %d internal jumps, 2 rets, "
-          "no flag-displacement lines" % len(jumps))
+          "no flag-displacement lines" % len(jumps), flush=True)
     return calls, jumps
 
 
@@ -1802,7 +1802,7 @@ def check_census(data):
              % [hex(x) for x in hits])
     parse_rela_relative(data)
     print("census ok: %d E8, 0 E9, 0 LEA, 0 GOT, 60723 rela entries"
-          % len(CALLERS))
+          % len(CALLERS), flush=True)
 
 
 def _exhibit_rows():
@@ -1863,7 +1863,7 @@ def check_fde(data):
                  "exhibited jump target %#x outside FDE" % target)
     print("FDE bounds ok: %#x..%#x (304B), %d exhibited call, "
           "%d exhibited jumps, 2 exhibited rets"
-          % (FDE_START, FDE_END, len(calls), len(jumps)))
+          % (FDE_START, FDE_END, len(calls), len(jumps)), flush=True)
 
 
 def _hex_range(value):
@@ -1945,7 +1945,7 @@ def check_disjoint():
             for (elo, ehi, ename) in ranges:
                 if a < ehi and elo < b:
                     overlaps.append((path, hex(a), hex(b), ename))
-    print("note: disjointness ranges checked %d" % total)
+    print("note: disjointness ranges checked %d" % total, flush=True)
     _require(overlaps == [],
              "neighbour overlap: %s" % (overlaps[:3],))
     return total
@@ -1971,7 +1971,7 @@ def check_manifest():
             _read_file(path, "MANIFEST entry")).hexdigest()
         _require(got == digest, "MANIFEST digest mismatch: %s" % name)
     print("MANIFEST ok: %d/%d entries"
-          % (len(entries), len(MANIFEST_NAMES)))
+          % (len(entries), len(MANIFEST_NAMES)), flush=True)
 
 
 def main():
@@ -1991,14 +1991,14 @@ def main():
         check_disjoint()
         check_manifest()
     except ValueError as exc:
-        print("FAIL: %s" % exc)
+        print("FAIL: %s" % exc, flush=True)
         sys.exit(1)
     if FAILURES:
-        print("verifier: FAILED (%d checks)" % len(FAILURES))
+        print("verifier: FAILED (%d checks)" % len(FAILURES), flush=True)
         sys.exit(1)
     print("verifier: all checks passed (6 excerpts, %d bytes, "
           "%d strict, census %d E8 sites, MANIFEST %d entries)"
-          % (nbytes, nstrict, len(CALLERS), len(MANIFEST_NAMES)))
+          % (nbytes, nstrict, len(CALLERS), len(MANIFEST_NAMES)), flush=True)
 
 
 if __name__ == "__main__":
