@@ -16,17 +16,17 @@ REL = PACKET.relative_to(ROOT.resolve()).as_posix()
 
 
 def main():
-    doc = json.loads((PACKET / "records.json").read_text())
-    config = json.loads((PACKET / "packet.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+    config = json.loads((PACKET / "packet.json").read_text(encoding="utf-8"))
     registry_path = ROOT / "research" / "byte-windows.json"
-    registry = json.loads(registry_path.read_text())
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
     for name in ("records.json", "bodies.bin"):
         registry["evidence_sha256"][REL + "/" + name] = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
     ours = set(r["id"] for r in doc["records"])
     others = list(registry["windows"])
     for name in registry["shards"]:
         if name != config["shard"] and (ROOT / name).exists():
-            others += json.loads((ROOT / name).read_text())["windows"]
+            others += json.loads((ROOT / name).read_text(encoding="utf-8"))["windows"]
     others = [w for w in others if w["id"] not in ours]
     windows = []
     for index, record in enumerate(doc["records"]):
@@ -51,18 +51,18 @@ def main():
         ))
     windows.sort(key=lambda w: w["start"])
     shard = ROOT / config["shard"]
-    shard.write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":")) + "\n")
+    shard.write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":")) + "\n", encoding="utf-8")
     if config["shard"] not in registry["shards"]:
         registry["shards"].append(config["shard"])
-    registry_path.write_text(json.dumps(registry, separators=(",", ":")) + "\n")
+    registry_path.write_text(json.dumps(registry, separators=(",", ":")) + "\n", encoding="utf-8")
 
     components_path = ROOT / "research" / "components.json"
-    components = json.loads(components_path.read_text())
+    components = json.loads(components_path.read_text(encoding="utf-8"))
     rows = components["components"] if isinstance(components, dict) else components
     row = next(c for c in rows if c["id"] == doc["component"])
     if doc["crate"] not in row["implementation_paths"]:
         row["implementation_paths"].append(doc["crate"])
-        components_path.write_text(json.dumps(components, indent=2) + "\n")
+        components_path.write_text(json.dumps(components, indent=2) + "\n", encoding="utf-8")
     print("registered %d windows from %s in %s" % (len(doc["records"]), REL, config["shard"]))
 
 
