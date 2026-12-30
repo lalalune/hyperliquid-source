@@ -3,6 +3,25 @@ from pathlib import Path
 import copy,gzip,hashlib,importlib.util,itertools,json,struct,subprocess,sys
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -178,7 +197,7 @@ def verify(rustc,output):
  changes=[('linefeed','read_volatile() } != 10','read_volatile() } != 13'),('indent_bytes','write_volatile(32)','write_volatile(9)'),('nonzero_flag','if *flag != 0','if *flag == 1'),('owned_flag','*flag = has_lf as u8','*flag = (!has_lf) as u8'),('normalize_payload','if callback(flag,piece) != 0 { return 1; }','let raw = callback(flag,piece); if raw != 0 { return raw; }'),('next_cursor','start = end;','start = end + 1;'),('indent_failure','if callback(flag,&indent) != 0','if callback(flag,&indent) == 0')]
  scripts=[[],[(128,0,0)],[(0,1,255),(0,1,0),(255,1,2)]];witnesses=list(itertools.product((b'a',b'\na',b'a\nb\n',b'\n'),(0,1,2,255),scripts));controls=[]
  for name,before,after in changes:
-  require(source.count(before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));cm,cb,_=own_machine(obj);witness=None
+  require(source.count(before)==1,'Mutation anchor changed');obj=build(name,_replace_strict(source, before, after));cm,cb,_=own_machine(obj);witness=None
   for blob,initial,actions in witnesses:
    expected=reference(blob,initial,actions,0);actual=evaluate(cm,blob,initial,actions)
    if actual!=expected:witness=dict(input_hex=blob.hex(),initial=initial,actions=actions,expected=expected,changed=actual);break
