@@ -147,13 +147,13 @@ def run(target=TARGET):
     elf = Elf(data)
     location = check_location(elf, elf.relocations())
     frames = subprocess.check_output(['readelf', '--debug-dump=frames', str(target)],
-                                     text=True, timeout=90)
+                                     text=True, timeout=90, stdin=subprocess.DEVNULL)
     frame_rows = check_frames(frames)
     native, regions = {}, []
     for i, lo in enumerate(STARTS):
         text = subprocess.check_output(['objdump', '-d', '-Mintel', f'--start-address={lo}',
                                         f'--stop-address={lo + LENGTH}', str(target)],
-                                       text=True, timeout=30)
+                                       text=True, timeout=30, stdin=subprocess.DEVNULL)
         # Remove only the input-path banner, retaining original native lines.
         text = '\n'.join(line for line in text.splitlines()
                          if not line.endswith('file format elf64-x86-64')) + '\n'
