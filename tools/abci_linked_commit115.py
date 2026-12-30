@@ -10,6 +10,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -745,7 +767,7 @@ def immediate(data, sec_rows, va, opcode, width):
     if type(opcode) is not bytes or not opcode or type(width) is not int or width <= 0:
         raise ValueError('immediate opcode and width must be exact')
     raw = read_va(data, sec_rows, va, len(opcode) + width, True)
-    if not raw.startswith(opcode):
+    if not _startswith_strict(raw, opcode):
         raise ValueError('changed immediate opcode')
     return int.from_bytes(raw[len(opcode):], 'little')
 
