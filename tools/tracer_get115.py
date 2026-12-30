@@ -672,12 +672,12 @@ def demo():
     clock = FakeClock(1700000000000000)
     writer = FakeWriter()
     tracer = Tracer(clock, writer=writer)
-    print("get(cf 0, 'key') ->", tracer.get(0, b"key"))
-    print("record:", writer.written[0].hex())
-    print("payload:", build_get_payload(0, b"key").hex())
+    print("get(cf 0, 'key') ->", tracer.get(0, b"key"), flush=True)
+    print("record:", writer.written[0].hex(), flush=True)
+    print("payload:", build_get_payload(0, b"key").hex(), flush=True)
     skipped = Tracer(FakeClock(1), skip_flags=0x01, writer=FakeWriter())
     print("get(flagged) ->", skipped.get(0, b"key"),
-          "clock calls:", skipped.clock.calls)
+          "clock calls:", skipped.clock.calls, flush=True)
 
 
 def main(argv=None):
@@ -687,7 +687,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.write_cases:
         n = write_cases(args.write_cases)
-        print(f"wrote {n} cases to {args.write_cases}")
+        print(f"wrote {n} cases to {args.write_cases}", flush=True)
         return 0
     if args.demo:
         demo()
