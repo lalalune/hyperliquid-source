@@ -421,7 +421,7 @@ def check_compiler(fresh, archived):
         reserved = set(re.findall(r'17h([0-9a-f]{16})E', json.dumps(archived)))
         require(len(renamed) == len(set(renamed.values())) == 12
                 and reserved.isdisjoint(renamed.values()), 'compiler symbol mapping')
-        print('Checkout-dependent Rust hashes', renamed)
+        print('Checkout-dependent Rust hashes', renamed, flush=True)
 
 
 def run(directory=None, save=False):
@@ -459,17 +459,17 @@ def run(directory=None, save=False):
     if save:
         path.write_text(json.dumps(result, indent=2) + '\n')
     require(result == json.loads(path.read_bytes()), 'target replay')
-    print('Node 115', SHA256)
+    print('Node 115', SHA256, flush=True)
     for r in result['records']:
         print(r['mode'], hex(r['start']), r['symbol'], 'raw', r['comparison']['raw_equal_bytes'],
-              'FDE record bytes', len(r['unwind']['target_fde']) // 2)
+              'FDE record bytes', len(r['unwind']['target_fde']) // 2, flush=True)
         print('Direct child lengths (local, node)',
-              [(x['size'], y['size']) for x, y in zip(r['relocations'][:3], r['operands'][:3])])
+              [(x['size'], y['size']) for x, y in zip(r['relocations'][:3], r['operands'][:3])], flush=True)
         print('ThinLTO replace, entry, tree insert, ring insert, remove (local, node)',
-              [(x['local_size'], x['node_size']) for x in result['thin'][r['mode']]])
-    print('Replacements', summarize([r['comparison'] for r in result['records']]))
-    print('Unplaced helper comparisons', summarize([r['comparison'] for r in result['helpers']]))
-    print('Archived compiler inputs and target replay agree.')
+              [(x['local_size'], x['node_size']) for x in result['thin'][r['mode']]], flush=True)
+    print('Replacements', summarize([r['comparison'] for r in result['records']]), flush=True)
+    print('Unplaced helper comparisons', summarize([r['comparison'] for r in result['helpers']]), flush=True)
+    print('Archived compiler inputs and target replay agree.', flush=True)
     return result
 
 
