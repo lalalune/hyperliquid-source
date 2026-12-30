@@ -36,5 +36,5 @@ reg=load_registry(ROOT)['windows']
 records['registered_function_records']=[w for w in reg if w.get('target')=='node115' and w['start'] in [0x1689420,0x1680500,0x167fa70]]
 assert not any(w.get('target')=='node115' and w['start']<=0x434eaa0<w['end'] for w in reg)
 records['selection']='No registry window covers 0x434eaa0 at collection; existing begin-block packet records a GOT pointer only.'
-records['historical_pair']=next(x for x in json.loads((ROOT/'research/work-items/RE-004-node115-rule-h-retire/pairs.json').read_text())['pairs'] if x['id'].endswith('54c8980'))
-(HERE/'records.json').write_text(json.dumps(records,indent=2)+'\n')
+records['historical_pair']=next(x for x in json.loads((ROOT/'research/work-items/RE-004-node115-rule-h-retire/pairs.json').read_text(encoding="utf-8"))['pairs'] if x['id'].endswith('54c8980'))
+(HERE/'records.json').write_text(json.dumps(records,indent=2)+'\n', encoding="utf-8")
