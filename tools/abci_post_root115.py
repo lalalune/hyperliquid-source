@@ -1011,7 +1011,7 @@ def main(argv=None):
     evidence = generate(data)
     if args.historical is not None:
         historical = check_historical(args.historical.read_bytes())
-        print(json.dumps(historical, sort_keys=True))
+        print(json.dumps(historical, sort_keys=True), flush=True)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, contents in sorted(evidence.items()):
         (args.out / name).write_bytes(contents)
@@ -1022,5 +1022,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (OSError, ValueError, struct.error) as exc:
-        print('abci_post_root115:', exc, file=sys.stderr)
+        print('abci_post_root115:', exc, file=sys.stderr, flush=True)
         raise SystemExit(1)
