@@ -145,10 +145,10 @@ def main():
       'result_sha256':hashlib.sha256(('\n'.join(expected)+'\n').encode()).hexdigest(),
       'corruption_controls':rejected,'boundary_controls':2}
     if '--write' in sys.argv:
-        (P/'records.json').write_text(json.dumps(records,indent=2)+'\n')
-        (P/'observations.asm').write_text(excerpt)
+        (P/'records.json').write_text(json.dumps(records,indent=2)+'\n', encoding="utf-8")
+        (P/'observations.asm').write_text(excerpt, encoding="utf-8")
     else:
-        assert records==json.loads((P/'records.json').read_text())
-        assert (P/'observations.asm').read_text()==excerpt
+        assert records==json.loads((P/'records.json').read_text(encoding="utf-8"))
+        assert (P/'observations.asm').read_text(encoding="utf-8")==excerpt
     print(json.dumps({k:records[k] for k in ['target_sha256','cases','division_cases','visited_instructions','corruption_controls','boundary_controls','result_sha256']}|{'result':'PASS','rustc':rustc,'capstone':capstone.__version__},sort_keys=True))
 if __name__=='__main__':main()
