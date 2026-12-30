@@ -39,6 +39,28 @@ Behaviour, pinned from the node #115 binary
 
 Evidence packet: research/work-items/RE-001-basic-stats-factory-115/
 """
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 # --- Pinned addresses (node #115) -------------------------------------
 
@@ -400,7 +422,7 @@ class PatternEntry:
         # Native 0x61f84b4: min(input.size, pattern_len) - pattern.size
         # must be 0, so pattern_len must equal the pattern length
         # exactly; a longer prefix_len never matches.
-        if len(pattern) != prefix_len or not query.startswith(pattern):
+        if len(pattern) != prefix_len or not _startswith_strict(query, pattern):
             return False
         pos = prefix_len
         # The loop (0x61f84d3) hands each record the previous
