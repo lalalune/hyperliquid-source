@@ -33,9 +33,9 @@ def build():
     (project / 'src').mkdir(exist_ok=True)
     for name in ('Cargo.toml', 'src/main.rs'):
         shutil.copyfile(HARNESS / name, project / name)
-        print(name, digest(project / name))
+        print(name, digest(project / name), flush=True)
     shutil.copyfile(HERE / 'offline.lock', project / 'Cargo.lock')
-    print('lock', digest(project / 'Cargo.lock'))
+    print('lock', digest(project / 'Cargo.lock'), flush=True)
     env = dict(os.environ, CARGO_TARGET_DIR=str(WORK / 'build'),
                RUSTFLAGS='-C relocation-model=pie -C save-temps')
     result = subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--locked',
@@ -45,7 +45,7 @@ def build():
     missing = sorted(set(re.findall(r'undefined symbol: (\w+)', result.stderr)))
     assert result.returncode == 101 and 'ext_is_held' in missing, result.stderr[-1500:]
     assert all(s.startswith(('ext_', 'EXT_')) for s in missing)
-    print('expected unresolved link', result.returncode, *missing)
+    print('expected unresolved link', result.returncode, *missing, flush=True)
     obj, = (WORK / 'build/release/deps').glob('foundation_core_logic_wave1-*.foundation_core_logic_wave1.*.rcgu.o')
     assert obj.name in result.stderr
     return obj
@@ -74,7 +74,7 @@ def fde(elf, addr, entry, size, table=None):
         assert raw[16] == 4 and addr + 17 + i32(raw, 17) == table
     else:
         assert header[8:17] == b'\x01zR\0\x01\x78\x10\x01\x1b' and raw[16] == 0
-    print(f'FDE {addr:#x} CIE {cie:#x} [{entry:#x},{entry+size:#x})')
+    print(f'FDE {addr:#x} CIE {cie:#x} [{entry:#x},{entry+size:#x})', flush=True)
     return data(elf, '.eh_frame', addr, 4 + i32(raw, 0))
 
 
@@ -109,7 +109,7 @@ def compare_text(obj, name, target):
         symbols[off] = dest
     diff = {i for i, (a, b) in enumerate(zip(own, target)) if a != b}
     assert diff <= mask
-    print('text raw', len(own)-len(diff), '/', len(own), 'outside RELA', len(own)-len(mask))
+    print('text raw', len(own)-len(diff), '/', len(own), 'outside RELA', len(own)-len(mask), flush=True)
     return symbols
 
 
@@ -158,7 +158,7 @@ def compare_unwind(obj, name, target_frame, table):
     assert frame[:4] == target_frame[:4] and frame[12:17] == target_frame[12:17]
     assert frame[21:] == target_frame[21:]
     assert obj.get_section_by_name(lsda).data() == table
-    print('CFI 39/39', frame[21:].hex(), 'LSDA 28/28', table.hex())
+    print('CFI 39/39', frame[21:].hex(), 'LSDA 28/28', table.hex(), flush=True)
 
 
 def destination(i):
@@ -179,7 +179,7 @@ def caller(elf, obj, n, entry, size, frame, lsda, init, track, drop, drop_frame,
     pad = size - 19
     expected = [pad, pad] + [0]*n + [0, pad, 0, 0]
     spans = cleanup(table, ins, expected, entry)
-    print('relative ranges (start,end,landing)', spans)
+    print('relative ranges (start,end,landing)', spans, flush=True)
     calls = [i for i in ins if i.mnemonic == 'call']
     assert [destination(i) for i in calls] == [
         0x64dffe0, 0x64df4b8, *([0x64df4a0]*n), track, init, drop, 0x63f0a50]
@@ -192,7 +192,7 @@ def caller(elf, obj, n, entry, size, frame, lsda, init, track, drop, drop_frame,
         'tracking_', 'initialize', 'drop_in_place', '_Unwind_Resume']
     for i, symbol, role, landing in zip(calls, names, roles, expected):
         assert role in symbol
-        print(f'{i.address:x} {i.mnemonic} {i.op_str} -> {destination(i):x} {role} cleanup={landing}')
+        print(f'{i.address:x} {i.mnemonic} {i.op_str} -> {destination(i):x} {role} cleanup={landing}', flush=True)
     fde(elf, drop_frame, drop, length)
     body, cleanup_ins = decode(elf, drop, length)
     releases = compare_text(obj, names[-2], body)
@@ -201,7 +201,7 @@ def caller(elf, obj, n, entry, size, frame, lsda, init, track, drop, drop_frame,
         if i.mnemonic in ('call', 'jmp'):
             assert destination(i) == 0x64df4a0
             assert i.address-drop+i.size-4 in releases
-            print(f'{i.address:x} {i.mnemonic} {i.op_str} -> 64df4a0')
+            print(f'{i.address:x} {i.mnemonic} {i.op_str} -> 64df4a0', flush=True)
     for delta, reason in [(1, 'landing inside instruction'), (3, 'wrong cleanup edge')]:
         corrupt = bytearray(table)
         corrupt[6] += delta
@@ -209,15 +209,15 @@ def caller(elf, obj, n, entry, size, frame, lsda, init, track, drop, drop_frame,
             cleanup(corrupt, ins, expected, entry)
         except ValueError as e:
             assert str(e) == reason
-            print('rejected LSDA pad +', delta, reason)
+            print('rejected LSDA pad +', delta, reason, flush=True)
         else:
             raise AssertionError('accepted corrupt LSDA')
 
 
 def main():
     assert digest(TARGET) == SHA
-    print('node115', SHA, 'capstone', cs.__version__, 'pyelftools', elftools.__version__)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-V'], text=True).strip())
+    print('node115', SHA, 'capstone', cs.__version__, 'pyelftools', elftools.__version__, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-V'], text=True).strip(), flush=True)
     objpath = build()
     with TARGET.open('rb') as t, objpath.open('rb') as o:
         elf, obj = ELFFile(t), ELFFile(o)
@@ -226,7 +226,7 @@ def main():
         entries = struct.iter_unpack('<QQq', elf.get_section_by_name('.rela.dyn').data())
         matches = [(addr, info, add) for addr, info, add in entries if addr in slots]
         assert sorted(matches) == sorted((a, 8, v) for a, v in slots.items())
-        print('RELATIVE', [(hex(a), hex(v)) for a, v in slots.items()])
+        print('RELATIVE', [(hex(a), hex(v)) for a, v in slots.items()], flush=True)
         plt, = MD.disasm(data(elf, '.plt', 0x63f0a50, 6), 0x63f0a50)
         assert plt.mnemonic == 'jmp' and destination(plt) == 0x64ee178
         slot, = [r for r in elf.get_section_by_name('.rela.plt').iter_relocations()
@@ -236,7 +236,7 @@ def main():
         fde(elf, 0xcb5f24, 0x154cd10, 299)
         _, probe = decode(elf, 0x154cd10, 299)
         assert len(probe) == 80 and probe[7].op_str == 'byte ptr [rdi + 0x20], 1'
-        print('probe', hex(probe[7].address), probe[7].mnemonic, probe[7].op_str)
+        print('probe', hex(probe[7].address), probe[7].mnemonic, probe[7].op_str, flush=True)
         caller(elf, obj, 3, 0x14c2a40, 268, 0x1046ca4, 0x172b34,
                0x15d3214, 0x154c2c0, 0x14c5640, 0xcadefc, 69)
         caller(elf, obj, 2, 0x14c2b50, 247, 0x1046ce0, 0x172b50,
