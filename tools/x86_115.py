@@ -170,6 +170,33 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def lane_values(value, size, total=32):
+    mask = (1 << (8 * size)) - 1
+    return [(value >> (8 * size * i)) & mask for i in range(total // size)]
+
+
+def pack_lanes(values, size):
+    mask = (1 << (8 * size)) - 1
+    return sum((v & mask) << (8 * size * i) for i, v in enumerate(values))
+
+
+def signed_lane(value, size):
+    bits = 8 * size
+    return value - (1 << bits) if value >> (bits - 1) & 1 else value
+
+
+def fp_lane_value(bits, size):
+    if size == 4:
+        return struct.unpack("<f", struct.pack("<I", bits & 0xFFFFFFFF))[0]
+    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+
+
+def fp_lane_bits(value, size):
+    if size == 4:
+        return struct.unpack("<I", struct.pack("<f", value))[0]
+    return struct.unpack("<Q", struct.pack("<d", value))[0]
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +301,30 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        evex_ext = p0 >> 2 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        if p2 >> 5 & 3 != 1 or p2 & 7 or p2 >> 4 & 1 or p2 >> 7 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if evex_ext == 0 and vex_map == 2 and vex_pp == 1 and not vex_w and vex_v == 0 and opcode == 0x13:
+            reg, rm = modrm(True)
+            return finish("vevex256f16c", ("x", reg), rm, 16, target=opcode)
+        if evex_ext == 0 and vex_map == 3 and vex_pp == 1 and not vex_w and vex_v == 0 and opcode == 0x1D:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("vevex256f16c", rm, ("x", reg), 32, target=opcode | value << 16)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1842,59 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vevex256f16c":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = {}
+            def half_to_single(bits):
+                sign, exp, frac = bits >> 15 & 1, bits >> 10 & 31, bits & 0x3FF
+                if exp == 31:
+                    return sign << 31 | 0x7F800000 | frac << 13
+                if exp == 0:
+                    if frac == 0:
+                        return sign << 31
+                    while not frac & 0x400:
+                        frac <<= 1
+                        exp -= 1
+                    frac &= 0x3FF
+                    exp += 1
+                return sign << 31 | (exp + 112) << 23 | frac << 13
+            def single_to_half(bits, trunc):
+                sign, exp, frac = bits >> 31 & 1, bits >> 23 & 0xFF, bits & 0x7FFFFF
+                if exp == 0xFF:
+                    return sign << 15 | 0x7C00 | (frac >> 13 if frac else 0) | (0x200 if frac and not frac >> 13 else 0)
+                if exp > 142:
+                    return sign << 15 | 0x7C00
+                if exp < 113:
+                    if exp < 102:
+                        return sign << 15
+                    mant, shift = frac | 0x800000, 126 - exp
+                    half = mant >> shift
+                    if not trunc:
+                        rest = mant & ((1 << shift) - 1)
+                        if rest > 1 << (shift - 1) or (rest == 1 << (shift - 1) and half & 1):
+                            half += 1
+                    return sign << 15 | half
+                half = (exp - 112) << 10 | frac >> 13
+                if not trunc:
+                    rest = frac & 0x1FFF
+                    if rest > 0x1000 or (rest == 0x1000 and half & 1):
+                        half += 1
+                return sign << 15 | half
+            if row.target & 0xFF == 0x13:
+                source = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+                result = pack_lanes([half_to_single(v) for v in lane_values(source, 2, total=16)], 4)
+                ymm[row.a[1]] = result
+                self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            else:
+                source = ymm.get(row.b[1], self.xmm[row.b[1]])
+                value = pack_lanes([single_to_half(v, row.target >> 16 & 4)
+                                    for v in lane_values(source, 4)], 2)
+                if row.a[0] == "x":
+                    self.xmm[row.a[1]] = value
+                    ymm.pop(row.a[1], None)
+                else:
+                    self.memory.write(self.address(row.a), 16, value)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
