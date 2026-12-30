@@ -93,7 +93,7 @@ def main():
         for name, size, lit, hits in CLONES:
             sym, body, relocs = bodies[name]
             got = V.masked_hits(data, body, relocs)
-            print(" ", name, size, "B masked occurrences in .text:", [hex(h) for h in got])
+            print(" ", name, size, "B masked occurrences in .text:", [hex(h) for h in got], flush=True)
             assert got == hits, name
     if args.write:
         write(data, bodies)
@@ -116,11 +116,11 @@ def main():
         raw_eq += res["raw_equal"]
         rel_b += res["relocation_bytes"]
         print(rec["start_va"], rec["size"], "B", rec["clone"], "relocs", len(rec["relocations"]),
-              "rodata literals equal", rod, "raw_equal", res["raw_equal"], "negative", neg)
+              "rodata literals equal", rod, "raw_equal", res["raw_equal"], "negative", neg, flush=True)
     if args.rebuild:
-        print("rebuild reproduces committed bodies and relocations")
+        print("rebuild reproduces committed bodies and relocations", flush=True)
     print("VERIFIED", REL + ":", len(doc["records"]), "FDEs relocation-qualified,", total, "B,",
-          raw_eq, "raw-equal,", rel_b, "relocation bytes, 0 non-relocation differences")
+          raw_eq, "raw-equal,", rel_b, "relocation bytes, 0 non-relocation differences", flush=True)
 
 
 if __name__ == "__main__":
