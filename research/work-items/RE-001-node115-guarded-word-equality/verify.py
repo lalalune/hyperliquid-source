@@ -55,4 +55,4 @@ def verify(packet=None):
 
 if __name__ == '__main__':
     verify()
-    print('Verified node #115 guarded word equality: manifest and byte-identical evidence')
+    print('Verified node #115 guarded word equality: manifest and byte-identical evidence', flush=True)
