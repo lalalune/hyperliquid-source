@@ -302,12 +302,12 @@ def main():
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, name+" drift")
-    print(SHA, "two builds agree", text_sha)
+    print(SHA, "two builds agree", text_sha, flush=True)
     for r in records:
         m = r["comparison"]
         print(hex(r["start"]), m["raw_equal_bytes"], "/", m["bytes"], "raw,",
               m["equal_non_relocation_bytes"], "/", m["non_relocation_bytes"], "outside aligned fields",
-              r["controls"])
+              r["controls"], flush=True)
 
 
 if __name__ == "__main__":
