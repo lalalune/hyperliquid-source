@@ -33,7 +33,7 @@ LIST = ROOT / 'research/work-items/RE-002-node115-data-objects/unregistered.tsv'
 OWNERS = ROOT / 'research/work-items/RE-001-node115-function-owners/owners.tsv.gz'
 SYSROOT = {'core': 'rust-core', 'alloc': 'rust-alloc', 'std': 'rust-std'}
 CODE, GOT = (2, 4), (9, 41, 42)
-CRATES = set(json.loads((ROOT / 'research/work-items/RE-002-node115-data-objects/crate-releases.json').read_text())['directories'])
+CRATES = set(json.loads((ROOT / 'research/work-items/RE-002-node115-data-objects/crate-releases.json').read_text(encoding="utf-8"))['directories'])
 
 
 def sha(data):
@@ -41,10 +41,10 @@ def sha(data):
 
 
 def registry():
-    index = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    index = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     out = list(index.get('windows', []))
     for shard in index.get('shards', []):
-        out += json.loads((ROOT / shard).read_text())['windows']
+        out += json.loads((ROOT / shard).read_text(encoding="utf-8"))['windows']
     return [w for w in out if w.get('target') == 'node115']
 
 
@@ -150,12 +150,12 @@ def write():
            'bytes_total': sum(w['end'] - w['start'] for w in rows),
            'raw_equal_bytes': sum(w['raw_equal_bytes'] for w in rows), 'skipped': {k: len(v) for k, v in sorted(skipped.items())},
            'skipped_addresses': dict(sorted(skipped.items())), 'windows': rows}
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=0) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=0) + '\n', encoding="utf-8")
     print({k: v for k, v in doc.items() if k not in ('windows', 'skipped_addresses')})
 
 
 def register():
-    doc = json.loads((HERE / 'windows.json').read_text())
+    doc = json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     rel = HERE.relative_to(ROOT).as_posix()
     rows = []
     for i, w in enumerate(doc['windows']):
@@ -176,7 +176,7 @@ def register():
         path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + '\n', encoding='utf-8')
     dump(ROOT / SHARD, {'schema_version': 1, 'windows': rows})
     path = ROOT / 'research/byte-windows.json'
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     index = json.loads(text)
     if SHARD not in index['shards']:      # change nothing else in the index
         index['shards'].append(SHARD)
@@ -192,7 +192,7 @@ def register():
 def verify():
     node = scan.Node()
     functions = dict(node.functions())
-    doc, pool = json.loads((HERE / 'windows.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    doc, pool = json.loads((HERE / 'windows.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
     last = 0
     for w in doc['windows']:
         va, end = w['start'], w['end']
