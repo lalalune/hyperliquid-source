@@ -179,13 +179,13 @@ def main():
     with tempfile.TemporaryDirectory(dir='work') as d:
         subprocess.run(['bash',HERE/'build.sh',d],check=True)
         blob,doc=run(Path(d))
-    print('node 115',l.SHA)
+    print('node 115',l.SHA, flush=True)
     for r in doc['records']:
         f=r['frame']
         print(hex(r['start']),r['end']-r['start'],'raw',r['raw_equal'],'fixed',r['fixed'],
               'fields',len(r['bindings']),'fixed CFI',f['same_fixed'],'LSDA',len(f['lsda_hex'])//2,
-              'table entries',len(r['table']),'control',len(r['control_hex'])//2)
-    print('Reproduced 0x1546380 in same build. Rejected each byte flip, both length changes and 13 table mutations.')
+              'table entries',len(r['table']),'control',len(r['control_hex'])//2, flush=True)
+    print('Reproduced 0x1546380 in same build. Rejected each byte flip, both length changes and 13 table mutations.', flush=True)
     for p,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2)+'\n').encode())]:
         if sys.argv[1:]==['--write']:
             (HERE/p).write_bytes(data)
