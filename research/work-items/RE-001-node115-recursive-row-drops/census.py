@@ -191,8 +191,8 @@ def register_drops():
         check(str(shard.relative_to(ROOT)) in reg["shards"], "missing shard")
         doc = json.loads(shard.read_bytes())
         doc["windows"].extend(r for r in rows if r["dependency"] == dep)
-        shard.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
-    root.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+        shard.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
+    root.write_text(json.dumps(reg, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
