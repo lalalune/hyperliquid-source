@@ -156,6 +156,10 @@ def model(data, cursor, end):
     end = _qword(end, 'end')
     if cursor == end:
         return 0, None, cursor
+    # Only equality was tested, so a cursor already past end
+    # still decoded the byte there as if the slice continued.
+    if cursor > end:
+        raise ValueError('cursor past end')
     # The routine dereferences the cursor only on this arm, so
     # the byte spelling is checked here, not on the empty arm
     # above: a list/dict/str was walked as bytes (a list element
@@ -173,6 +177,12 @@ def model(data, cursor, end):
         raise ValueError('first byte inaccessible')
     b = data[cursor]
     n = 1 if b < 0x80 else 2 if b <= 0xdf else 3 if b < 0xf0 else 4
+    # The lead byte decides the scalar width, but nothing
+    # checked that width against end: a two-byte lead one
+    # byte before end consumed the byte at end and returned
+    # a cursor past the slice it was handed.
+    if cursor + n > end:
+        raise ValueError('scalar crosses end')
     if cursor + n > len(data):
         raise ValueError('continuation byte inaccessible')
     if n == 1:
