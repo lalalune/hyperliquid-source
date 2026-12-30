@@ -18,6 +18,27 @@ import pathlib
 import re
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -140,7 +161,7 @@ class Image:
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/", "/base/", "/chrono-"):
             if marker in path:
-                path = path[path.rindex(marker) + 1:]
+                path = path[_search_strict(path, 'rindex', marker) + 1:]
                 break
         return path, line, column
 
@@ -1653,12 +1674,12 @@ def direct_sites(image, targets):
     base, text = image.text_bytes()
     found = {target: [] for target in targets}
     for opcode in (b"\xe8", b"\xe9"):
-        at = text.find(opcode)
+        at = _search_strict(text, 'find', opcode)
         while 0 <= at <= len(text) - 5:
             target = base + at + 5 + struct.unpack_from("<i", text, at + 1)[0]
             if target in found:
                 found[target].append((base + at, opcode[0]))
-            at = text.find(opcode, at + 1)
+            at = _search_strict(text, 'find', opcode, at + 1)
     return found
 
 
@@ -2499,14 +2520,14 @@ def step_name_sites(image):
     rows = []
     for section in image.mapped:
         data = image.blob[section["offset"]:section["offset"] + section["size"]]
-        at = data.find(STEP_NAME)
+        at = _search_strict(data, 'find', STEP_NAME)
         while at >= 0:
             va = section["address"] + at
             for match in re.finditer(rb"[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]", text, re.S):
                 spot = match.start()
                 if base + spot + 7 + struct.unpack_from("<i", text, spot + 3)[0] == va:
                     rows.append({"string_va": "%#x" % va, "lea": "%#x" % (base + spot), "owner_fde": "%#x" % image.fde(base + spot)[0], "owner_size": image.fde(base + spot)[1] - image.fde(base + spot)[0]})
-            at = data.find(STEP_NAME, at + 1)
+            at = _search_strict(data, 'find', STEP_NAME, at + 1)
     return rows
 
 
