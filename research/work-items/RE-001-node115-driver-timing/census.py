@@ -182,18 +182,18 @@ def register_shard():
     # then move only its newly registered row into the component shard.
     from register_census_delta import register
     index = ROOT/"research/byte-windows.json"
-    old = json.loads(index.read_text())
+    old = json.loads(index.read_text(encoding="utf-8"))
     assert SHARD in old["shards"]
     assert not any(r["id"].startswith(WINDOW_PREFIX) for r in old["windows"])
     register(HERE)
-    registry = json.loads(index.read_text())
+    registry = json.loads(index.read_text(encoding="utf-8"))
     row = registry["windows"].pop()
     assert row["start"] == CTOR and registry["windows"] == old["windows"]
     shard = ROOT/SHARD
-    doc = json.loads(shard.read_text())
+    doc = json.loads(shard.read_text(encoding="utf-8"))
     doc["windows"].append(row)
-    shard.write_text(json.dumps(doc, separators=(",", ":"))+"\n")
-    index.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+    shard.write_text(json.dumps(doc, separators=(",", ":"))+"\n", encoding="utf-8")
+    index.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
