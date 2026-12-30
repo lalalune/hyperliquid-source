@@ -40,7 +40,7 @@ def rows(root):
     inputs = '\n'.join(shapes.vectors()) + '\n'
     require((HERE / 'vectors.tsv').read_bytes() == inputs.encode(), 'generated cases')
     tests = list(csv.DictReader(inputs.splitlines(), delimiter='\t'))
-    results = list(csv.DictReader((HERE / 'result.tsv').read_text().splitlines(), delimiter='\t'))
+    results = list(csv.DictReader((HERE / 'result.tsv').read_text(encoding="utf-8").splitlines(), delimiter='\t'))
     require(len(tests) == len(results) == len({v['label'] for v in tests}) == 78, 'case count')
     for case, actual in zip(tests, results):
         name, want = case['label'], case['expected']
@@ -259,7 +259,7 @@ def priors(bodies):
     ]:
         path = WORK / packet
         one = (path / 'census.json').is_file()
-        data = json.loads((path / ('census.json' if one else 'comparison.json')).read_text())
+        data = json.loads((path / ('census.json' if one else 'comparison.json')).read_text(encoding="utf-8"))
         require(data['target_sha256'] == TARGET, packet)
         record, = [r for r in data.get('windows', data.get('records')) if r['start'] == pc]
         off = record.get('source_offset', record.get('offset'))
@@ -313,8 +313,8 @@ if __name__ == '__main__':
     raw = json.dumps(result, indent=2) + '\n'
     path = HERE / 'trace.json'
     if args.write:
-        path.write_text(raw)
-    require(raw == path.read_text(), 'trace mismatch')
+        path.write_text(raw, encoding="utf-8")
+    require(raw == path.read_text(encoding="utf-8"), 'trace mismatch')
     print(TARGET)
     for key in ['vectors', 'negative_controls', 'hex']:
         print(key, result[key])
