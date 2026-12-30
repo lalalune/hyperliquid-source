@@ -200,7 +200,7 @@ def main():
             (args.out / name).write_bytes((PACKET / name).read_bytes())
     (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
     (args.out / 'MANIFEST.sha256').write_text(manifest(args.out))
-    print('authenticated extraction:', hex(START))
+    print('authenticated extraction:', hex(START), flush=True)
 
 
 if __name__ == '__main__':
