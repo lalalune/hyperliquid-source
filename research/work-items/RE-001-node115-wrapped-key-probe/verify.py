@@ -61,9 +61,9 @@ def verify(packet=HERE, root=ROOT):
 if __name__ == '__main__':
     try:
         count, metrics = verify()
-        print(f'Verified {count} whitelisted files; all generated evidence is byte-identical.')
+        print(f'Verified {count} whitelisted files; all generated evidence is byte-identical.', flush=True)
         print(f"Bound leaf: {metrics['body_bytes']} bytes, {metrics['body_instructions']} instructions; "
-              f"{metrics['callees']} callees, {metrics['direct_call_sites']} direct call site.")
+              f"{metrics['callees']} callees, {metrics['direct_call_sites']} direct call site.", flush=True)
     except (OSError, ValueError) as error:
-        print('wrapped-key-probe verification failed: ' + str(error), file=sys.stderr)
+        print('wrapped-key-probe verification failed: ' + str(error), file=sys.stderr, flush=True)
         sys.exit(1)
