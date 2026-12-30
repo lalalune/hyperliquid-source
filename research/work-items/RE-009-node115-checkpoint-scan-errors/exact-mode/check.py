@@ -69,5 +69,5 @@ row = dict(target_sha256=SHA256, address=hex(EXACT), size=len(target), target_he
            source_sha256=sha(code), dependency=False, label=label, fields=fields, comparison=result)
 for file, data in [("compiler.hex",code.hex()), ("records.json", json.dumps([row],indent=2))]:
     if "--record" in sys.argv:
-        (q/file).write_text(data+"\n")
-    require((q/file).read_text() == data+"\n", "drift")
+        (q/file).write_text(data+"\n", encoding="utf-8")
+    require((q/file).read_text(encoding="utf-8") == data+"\n", "drift")
