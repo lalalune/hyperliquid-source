@@ -15,6 +15,28 @@ import struct
 from pathlib import Path
 
 from elf_index import sections
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -167,7 +189,7 @@ def analyze(data: bytes) -> dict:
     _require(jns_target == 0x167AB00, "clear-bit path no longer returns to the fallback")
     avx2_target = _rel32_target(data, AVX2_CALL, b"\xe8", 5)
     _require(avx2_target == AVX2_BODY[0], "gated direct call no longer targets decode_avx2")
-    _require(_read_va(data, AVX2_INSTRUCTION, 9).startswith(bytes.fromhex("c4e27d7905")),
+    _require(_startswith_strict(_read_va(data, AVX2_INSTRUCTION, 9), bytes.fromhex("c4e27d7905")),
              "AVX2 FDE no longer starts with the pinned YMM broadcast")
     _require(bytes.fromhex("c5f877") in avx2_bytes,
              "AVX2 FDE no longer contains the retained VZEROUPPER sequence")
