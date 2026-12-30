@@ -69,6 +69,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -3318,20 +3338,20 @@ def _decode(data, secs, start, end):
 def _check_pins(rows, pins, what):
     if rows != pins:
         for address in sorted(set(rows) | set(pins)):
-            if rows.get(address) != pins.get(address):
+            if _get_strict(rows, address) != _get_strict(pins, address):
                 raise AssertionError(
                     f'{what} instruction at {address:#x} differs: '
-                    f'{rows.get(address)!r} != {pins.get(address)!r}')
+                    f'{_get_strict(rows, address)!r} != {_get_strict(pins, address)!r}')
         raise AssertionError(f'{what} instructions differ')
     return rows
 
 
 def _check_pins_subset(rows, pins, what):
     for address, want in pins.items():
-        if rows.get(address) != want:
+        if _get_strict(rows, address) != want:
             raise AssertionError(
                 f'{what} instruction at {address:#x} differs: '
-                f'{rows.get(address)!r} != {want!r}')
+                f'{_get_strict(rows, address)!r} != {want!r}')
     return rows
 
 
@@ -3472,7 +3492,7 @@ def _store_width(mnem, base_mnem, src_tok):
     if src_tok.startswith('%xmm'):
         return 16
     if src_tok.startswith('%'):
-        return _REG_WIDTH.get(src_tok[1:], 8)
+        return _get_strict(_REG_WIDTH, src_tok[1:], 8)
     return 8
 
 
@@ -3491,7 +3511,7 @@ def _stores(rows):
         disp = int(match.group(1), 16) if match.group(1) else 0
         if match.group(1) and match.group(1).startswith('-'):
             disp = -int(match.group(1)[1:], 16)
-        base = _REG64.get(match.group(2), match.group(2))
+        base = _get_strict(_REG64, match.group(2), match.group(2))
         out.append((addr, disp, base,
                     _store_width(mnem, base_mnem, ops[0]), text))
     return out
@@ -3526,17 +3546,17 @@ def _binding_before(rows, reg, before, window=8):
         dst = ops[-1]
         if not dst.startswith('%'):
             continue
-        dst_reg = _REG64.get(dst[1:])
+        dst_reg = _get_strict(_REG64, dst[1:])
         if dst_reg is None or dst_reg == 'rsp':
             continue
         src = ops[0]
         lea = _MEMFULL_RE.match(src)
-        if mnem == 'lea' and lea and _REG64.get(lea.group(2)) == 'rsp' \
+        if mnem == 'lea' and lea and _get_strict(_REG64, lea.group(2)) == 'rsp' \
                 and not lea.group(3):
             disp = int(lea.group(1), 16) if lea.group(1) else 0
             found[dst_reg] = ('stack', disp)
         elif src.startswith('%'):
-            src_reg = _REG64.get(src[1:])
+            src_reg = _get_strict(_REG64, src[1:])
             if src_reg == 'rsp':
                 found[dst_reg] = ('stack', 0)
             elif src_reg in found:
@@ -3547,7 +3567,7 @@ def _binding_before(rows, reg, before, window=8):
             found[dst_reg] = ('imm', int(src[1:], 16))
         else:
             found.pop(dst_reg, None)
-    got = found.get(reg)
+    got = _get_strict(found, reg)
     if got is None:
         return None
     kind, value = got
