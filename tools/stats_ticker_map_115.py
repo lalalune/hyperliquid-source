@@ -228,7 +228,7 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
     out.clear()
     trace.append("lock:+0x38")
     try:
-        for (_ticker_id, name), total in zip(tickers, sums):
+        for (_ticker_id, name), total in zip(tickers, sums, strict=True):
             if _is_null_qword(name):
                 raise LogicError(LOGIC_ERROR_MESSAGE)
             # 0x607615c..0x607615f constructs the std::string key via
