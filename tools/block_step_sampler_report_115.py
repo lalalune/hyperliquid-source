@@ -159,8 +159,22 @@ def relative_relocations(data):
             continue
         if sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
+        # The section slice must lie inside the image: a span
+        # running past the end sliced short (still a multiple
+        # of 24) and silently dropped the tail entries.
+        if sec['offset'] < 0 or sec['size'] < 0 \
+                or sec['offset'] + sec['size'] > len(data):
+            raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                # One RELATIVE record per slot: a duplicate
+                # silently overwrote the first addend, so the
+                # clock-slot check in bind() could pass on the
+                # second record while the first named another
+                # target entirely.
+                if va in rel:
+                    raise ValueError(
+                        f"duplicate RELATIVE relocation for {va:#x}")
                 rel[va] = addend
     return rel
 
