@@ -296,6 +296,15 @@ import sys
 from pathlib import Path
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -1050,8 +1059,8 @@ def verify_cases():
             rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
     mismatches = 0
     for row in rows:
-        inputs = json.loads(row["inputs_json"])
-        expected = json.loads(row["expected_json"])
+        inputs = json.loads(row["inputs_json"], object_pairs_hook=_strict_object_pairs_216_2234)
+        expected = json.loads(row["expected_json"], object_pairs_hook=_strict_object_pairs_216_2234)
         if "overrides" in inputs:
             inputs["overrides"] = _unjsonable(inputs["overrides"])
         got = run_case(inputs)
@@ -1109,7 +1118,7 @@ def _fde_hashes(data, secs):
     _require_fields('COLD_END', 'COLD_START', 'CTOR_END', 'CTOR_START', 'REPO', 'hashlib', 'json')
     census_path = REPO / "research" / "work-items" / \
         "RE-002-node115-vendor-census" / "census.json"
-    census = json.loads(census_path.read_text())
+    census = json.loads(census_path.read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     recs = census if isinstance(census, list) else census.get("records", [])
     by_start = {r["start"]: r for r in recs}
     tva, toff, _tsize = secs[".text"]
