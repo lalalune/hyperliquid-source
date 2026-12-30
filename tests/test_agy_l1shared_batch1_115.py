@@ -15,6 +15,8 @@ import byte_progress  # noqa: E402
 
 class TestAgyL1SharedBatch1(unittest.TestCase):
     def test_manifest_sha256_complete_and_valid(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-agy-l1shared-batch1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'offline.log', 'probe_collect/Cargo.lock', 'probe_collect/Cargo.toml', 'probe_collect/base/Cargo.toml', 'probe_collect/base/src/lib.rs', 'probe_collect/src/main.rs', 'probe_cseq/Cargo.lock', 'probe_cseq/Cargo.toml', 'probe_cseq/src/main.rs', 'records.json', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
