@@ -584,7 +584,7 @@ def run_case(m, fn, c):
     m.rec = rec
     install(m, fn, c, rec)
     m.regions[0][2][:] = bytes([mat.STACK_FILL]) * len(m.regions[0][2])
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     out_words = vec_words = None
     if fn in (WA, WB):
