@@ -87,7 +87,7 @@ class Build:
         for b in cfg['builds']:
             keep = out / b['name']; keep.mkdir()
             link = out / (b['name'] + '.sh')
-            link.write_text(f'#!/bin/bash\nfor a in "$@"; do case "$a" in *.rcgu.o) cp "$a" "{keep}/";; esac; done; exit 0\n')
+            link.write_text(f'#!/bin/bash\nfor a in "$@"; do case "$a" in *.rcgu.o) cp "$a" "{keep}/";; esac; done; exit 0\n', encoding="utf-8")
             link.chmod(0o755)
             env = dict(os.environ, CARGO_INCREMENTAL='0', CARGO_TARGET_DIR=str(out / 'target'), CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=str(link))
             cmd = ['cargo', '+1.95.0', 'rustc', '--quiet', '--release', '--offline', '--locked', '--target', 'x86_64-unknown-linux-gnu', '-p', b['package'], '--bin', b['package']]
@@ -178,7 +178,7 @@ def records(cfg, node, b):
 
 
 def verify():
-    node = Node(); doc = json.loads((HERE / 'records.json').read_text()); blob = (HERE / 'bodies.bin').read_bytes()
+    node = Node(); doc = json.loads((HERE / 'records.json').read_text(encoding="utf-8")); blob = (HERE / 'bodies.bin').read_bytes()
     placed = (HERE / 'placed.bin').read_bytes(); assert len(placed) == len(blob)
     for r in doc['records']:
         body = blob[r['bodies_offset']:r['bodies_offset'] + r['size']]; target = node.read(r['start'], r['size'])
@@ -205,11 +205,11 @@ def verify():
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--rebuild', action='store_true'); p.add_argument('--write', action='store_true'); a = p.parse_args()
     if a.rebuild or a.write:
-        cfg = json.loads((HERE / 'build.json').read_text())
+        cfg = json.loads((HERE / 'build.json').read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as t:
             doc, blob = records(cfg, Node(), Build(cfg, Path(t)))
         if a.write:
-            (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+            (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
             (HERE / 'bodies.bin').write_bytes(blob)
             full, node = bytearray(blob), Node()
             for r in doc['records']:
@@ -217,7 +217,7 @@ def main():
                 for f in r['relocations']: full[r['bodies_offset'] + f['offset']:r['bodies_offset'] + f['offset'] + 4] = node.read(r['start'] + f['offset'], 4)
             (HERE / 'placed.bin').write_bytes(full)
         else:
-            old = json.loads((HERE / 'records.json').read_text())
+            old = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
             assert blob == (HERE / 'bodies.bin').read_bytes(), 'rebuilt bodies differ'
             strip = lambda d: [{k: v for k, v in r.items() if k not in ('relocations', 'operands', 'symbol')} for r in d['records']]
             assert strip(old) == strip(doc)
