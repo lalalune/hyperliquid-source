@@ -269,6 +269,13 @@ def _check_append_capacity(current_size, add_size):
     0x3fffffffffffffff; sub fragments_.size(); cmp fragment.size();
     jb __throw_length_error)."""
     _require_fields('K_MAX_STRING', 'LengthError_')
+    # Sizes are native string lengths: a negative current_size
+    # widened the headroom past K_MAX_STRING, a negative or
+    # float add_size never compared greater, and a bool spelled
+    # size 1, so the guard passed appends it exists to refuse.
+    if type(current_size) is not int or type(add_size) is not int \
+            or current_size < 0 or add_size < 0:
+        raise ValueError('append sizes must be exact non-negative ints')
     if add_size > K_MAX_STRING - current_size:
         raise LengthError_("basic_string::append")
 
