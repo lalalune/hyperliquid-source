@@ -21,6 +21,8 @@ import byte_progress  # noqa: E402
 
 class TestBridgeI3917FdeWave5115(unittest.TestCase):
     def test_manifest_and_comparison_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3917-bridge-fde-wave5/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bridge_w5_harness/Cargo.lock', 'bridge_w5_harness/Cargo.toml', 'bridge_w5_harness/base_stub/Cargo.toml', 'bridge_w5_harness/base_stub/src/lib.rs', 'bridge_w5_harness/main_stub/Cargo.toml', 'bridge_w5_harness/main_stub/src/bin/w5_a.rs', 'bridge_w5_harness/main_stub/src/bin/w5_b.rs', 'comparison.json', 'placed.bin', 'unlinked.bin', 'verify.py'])
         manifest_path = PACKET_DIR / "MANIFEST.sha256"
         self.assertTrue(manifest_path.is_file(), f"Missing {manifest_path}")
         lines = [ln.strip() for ln in manifest_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
