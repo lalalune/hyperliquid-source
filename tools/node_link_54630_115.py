@@ -192,6 +192,13 @@ def link_node(holder, byte_arg, flag):
     # appends and the count store through properties.
     if type(holder) is not Holder:
         raise ValueError("holder must be an exact Holder")
+    # Validate the byte arguments before any side effect:
+    # the handler call, the freed append, and the mutex
+    # record all happened before _byte(flag)/_byte(byte_arg)
+    # refused a malformed spelling, leaving the holder
+    # mutated by a call that raised.
+    flag_byte = _byte(flag, "flag byte")
+    byte_value = _byte(byte_arg, "byte argument")
     chain_node = walk_chain(_field(holder, "chain_head"),
                             _field(holder, "global_slot"))
     slot_fn = _field(chain_node, "slot_fn")
@@ -205,7 +212,7 @@ def link_node(holder, byte_arg, flag):
     node = Node()
     node.vptr = VPTR
     node.f10 = 1
-    flag = _byte(flag, "flag byte")
+    flag = flag_byte
     if flag != 0:
         _field(holder, "mutex_calls").append(("acquire_606ca40", MUTEX_OFFSET))
     else:
@@ -254,7 +261,7 @@ def link_node(holder, byte_arg, flag):
     node.f28 = anchor
     node.f30 = aux[0]
     node.f38 = -1
-    node.f40 = _byte(byte_arg, "byte argument")
+    node.f40 = byte_value
     tail.f20 = node
     tail.f18 = node
     holder.count = (_qword(_field(holder, "count"),
