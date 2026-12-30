@@ -47,6 +47,8 @@ class TestBtreeOnceWave2Census115(unittest.TestCase):
         self.assertEqual(self.doc['rejected_non_sysroot_location'], 0)
 
     def test_manifest_and_licenses(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-btree-once-wave2-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin_bo/Cargo.toml', 'harness/bin_bo/src/main.rs', 'harness/lib_bo/Cargo.toml', 'harness/lib_bo/src/btree2.rs', 'harness/lib_bo/src/lib.rs', 'harness/lib_bo/src/once_tl.rs', 'harness/lib_bo/src/sort2.rs', 'licenses.json'])
         manifest = PACKET / 'MANIFEST.sha256'
         self.assertTrue(manifest.is_file())
         entries = verify_packets.parse_manifest(manifest)
