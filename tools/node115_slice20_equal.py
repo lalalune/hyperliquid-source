@@ -536,7 +536,7 @@ def main():
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
-    print(json.dumps(generate(args.binary, args.out), sort_keys=True))
+    print(json.dumps(generate(args.binary, args.out), sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
