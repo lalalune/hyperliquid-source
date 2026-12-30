@@ -559,6 +559,35 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if rep and not (opsize or repne) and three in (
+                    0xD8, 0xDC, 0xDD, 0xDE, 0xDF, 0xFA, 0xFB):
+                # Key Locker (F3 0F38): DC is LOADIWKEY xmm, xmm in
+                # register form and AESENC128KL xmm, m384 otherwise;
+                # DD/DE/DF are the other AES*KL handle forms, D8 /0-/3
+                # the wide forms (memory only), FA/FB ENCODEKEY128/256
+                # r32, r32. The internal wrapping key is not modeled,
+                # so stepping refuses (see step_vector).
+                if three == 0xD8:
+                    reg, rm = modrm()
+                    if rm[0] != "m" or reg > 3:
+                        raise EvidenceError("wide key locker operand at %#x" % va)
+                    name = ("aesencwide128kl", "aesdecwide128kl",
+                            "aesencwide256kl", "aesdecwide256kl")[reg]
+                    return finish(name, rm, w=16)
+                if three in (0xFA, 0xFB):
+                    reg, rm = modrm()
+                    if rm[0] != "r":
+                        raise EvidenceError("encodekey memory operand at %#x" % va)
+                    return finish("encodekey128" if three == 0xFA
+                                  else "encodekey256", ("r", reg), rm, 4)
+                reg, rm = modrm(True)
+                if three == 0xDC and rm[0] == "x":
+                    return finish("loadiwkey", ("x", reg), rm, 16)
+                if rm[0] == "x":
+                    raise EvidenceError("aes key locker register operand at %#x" % va)
+                name = {0xDC: "aesenc128kl", 0xDD: "aesdec128kl",
+                        0xDE: "aesenc256kl", 0xDF: "aesdec256kl"}[three]
+                return finish(name, ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1535,6 +1564,13 @@ class Machine:
         self.xmm[register] = (self.xmm[register] & ~MASK[8]) | bits
 
     def step_vector(self, row, op):
+        if op in ("loadiwkey", "encodekey128", "encodekey256",
+                  "aesenc128kl", "aesdec128kl", "aesenc256kl",
+                  "aesdec256kl", "aesencwide128kl", "aesdecwide128kl",
+                  "aesencwide256kl", "aesdecwide256kl"):
+            # The Key Locker internal wrapping key and handle checks
+            # are not modeled; refuse instead of inventing a result.
+            raise Halt("unmodeled key locker operation %s at %#x" % (op, row.va))
         if op == "movss":
             if row.a[0] == "x" and row.b[0] == "x":
                 self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | (self.xmm[row.b[1]] & MASK[4])
