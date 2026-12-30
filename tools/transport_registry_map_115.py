@@ -1462,7 +1462,7 @@ class Machine:
             self.xmm[row.a[1]] = int.from_bytes(b"".join(lanes), "little")
         elif op == "pcmpgtb":
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
-            lanes = (b"\xff" if (one - 256 if one & 128 else one) > (two - 256 if two & 128 else two) else b"\x00" for one, two in zip(left, right))
+            lanes = (b"\xff" if (one - 256 if one & 128 else one) > (two - 256 if two & 128 else two) else b"\x00" for one, two in zip(left, right, strict=True))
             self.xmm[row.a[1]] = int.from_bytes(b"".join(lanes), "little")
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
