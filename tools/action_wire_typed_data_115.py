@@ -35,6 +35,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -384,7 +404,7 @@ class Machine:
 
     # one instruction ------------------------------------------------------
     def step(self, rip):
-        self.visited[rip] = self.visited.get(rip, 0) + 1
+        self.visited[rip] = _get_strict(self.visited, rip, 0) + 1
         p = 0
         rex = 0
         b = self.fetch(rip, 1)[0]
@@ -494,7 +514,7 @@ class Machine:
             reg, kind, loc, q = self.modrm(rip, p, rex, isz)
             imm = int.from_bytes(self.fetch(rip + q, isz), 'little', signed=True) & ((1 << (8 * w)) - 1)
             ops = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
-            op = ops.get(reg & 7)
+            op = _get_strict(ops, reg & 7)
             if op is None:
                 raise Unsupported('group1 %d' % (reg & 7))
             res = self.alu(op, self.get_rm(kind, loc, w), imm, w)
@@ -583,7 +603,7 @@ class Machine:
         if indirect:
             slot = target
             target = slot
-        name = CALLEE_NAMES.get(target)
+        name = _get_strict(CALLEE_NAMES, target)
         if name is None:
             raise Unsupported('call to %#x' % target)
         self.model(target, name)
@@ -840,7 +860,7 @@ def normalise_events(events):
 
 def observe(image, start, seed, variant):
     shift = 0x40 if variant == 'ok-shifted' else 0
-    fail = dict([('alloc-fail-0', 0), ('alloc-fail-1', 1)]).get(variant)
+    fail = _get_strict(dict([('alloc-fail-0', 0), ('alloc-fail-1', 1)]), variant)
     m = Machine(image, seed, shift, fail)
     outcome = 'ok'
     try:
@@ -983,7 +1003,7 @@ def build(data):
                 ok, m = agree(image, spec, seed, variant)
                 total += 1
                 matched += int(ok)
-                per_variant[variant] = per_variant.get(variant, 0) + int(ok)
+                per_variant[variant] = _get_strict(per_variant, variant, 0) + int(ok)
                 if m is not None:
                     seen.update(m.visited)
                 if seed < 2:
@@ -1049,7 +1069,7 @@ def render(result, work_name):
     words = dict()
     for s in specs:
         for n, tag, payload in s['fields']:
-            words[tag] = words.get(tag, 0) + 1
+            words[tag] = _get_strict(words, tag, 0) + 1
     names_seen = sorted(set(ascii_name(s['name']) for s in specs))
     neg_total = len(result['negatives'])
     neg_ok = sum(1 for r in result['negatives'] if r[3])
