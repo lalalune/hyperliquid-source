@@ -38,6 +38,30 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1360,14 +1384,14 @@ def reads_text(reads):
         raise ValueError('reads_text requires exact list/tuple reads')
     if len(reads) > 16:
         return '%d events, sha %s' % (len(reads), h16(repr(reads).encode()))
-    return ','.join(e if e == 'E' else '%02x' % e for e in reads) or '-'
+    return _join_fields_strict(e if e == 'E' else '%02x' % e for e in reads) or '-'
 
 
 def case_row(c):
     if type(c) is not dict:
         raise ValueError('case_row requires exact dict c')
     return [hx(c['left']), reads_text(c['reads']), 'alloc_ok' if c.get('alloc_ok', True) else 'alloc_fail',
-            ','.join(map(str, c.get('throws', ()))) or '-']
+            _join_fields_strict(map(str, c.get('throws', ()))) or '-']
 
 
 def calls_text(calls):
@@ -1448,7 +1472,7 @@ def generate(out_dir, data=None):
             key = r[0] + ':' + (r[2][-1][0] if r[2] else '-')
             counts[key] = counts.get(key, 0) + 1
             lines_k.append('\t'.join([kind, str(n)] + case_row(c) +
-                                     [r[0], r[1], calls_text(r[2]), r[3], ','.join(r[4]) or '-']))
+                                     [r[0], r[1], calls_text(r[2]), r[3], _join_fields_strict(r[4]) or '-']))
         mbase = base_cases(kind, huge=False)
         mk = 0
         for v in MODEL_VARIANTS[kind]:
