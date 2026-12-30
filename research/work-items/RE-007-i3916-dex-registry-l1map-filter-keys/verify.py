@@ -49,6 +49,15 @@ LOCKED = dict(json.loads((PACKET / "packet.json").read_text())["locked"])
 EXPECTED_TARGETS = {}
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -354,7 +363,7 @@ def document(config, records):
 
 
 def check_committed(config, target):
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
     bodies = (PACKET / "bodies.bin").read_bytes()
     if doc["target"]["sha256"] != TARGET_SHA256 or doc["summary"] != summary(doc["records"]):
         raise SystemExit("records.json header or summary is inconsistent")
