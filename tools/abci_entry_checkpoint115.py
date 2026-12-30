@@ -409,7 +409,14 @@ def extract_fields(data, secs, windows=WINDOWS, fields=FIELDS):
     values, rows = {}, []
     for label, site, offset, width in fields:
         require(label not in values and width in (1, 2, 4, 8), 'invalid field specification')
-        require(any(lo <= site and site + offset + width <= hi for lo, hi in spans),
+        # The field itself must lie in the window, not just
+        # its site: a negative offset put site+offset before
+        # lo while site and the field end still satisfied
+        # the old test, so bytes outside (before) the pinned
+        # window were read and reported as the field.
+        require(any(lo <= site and lo <= site + offset
+                    and site + offset + width <= hi
+                    for lo, hi in spans),
                 'field is not inside a pinned window: ' + label)
         b = read_va(data, secs, site + offset, width, True)
         value = int.from_bytes(b, 'little')
