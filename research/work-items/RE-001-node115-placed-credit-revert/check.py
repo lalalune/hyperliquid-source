@@ -14,7 +14,7 @@ import byte_progress  # noqa: E402
 
 
 def check(registry=None):
-    doc = json.loads((HERE / 'ids.json').read_text())
+    doc = json.loads((HERE / 'ids.json').read_text(encoding="utf-8"))
     reg = registry if registry is not None else byte_progress.load_registry(ROOT)
     live = {w['id']: w for w in reg['windows']}
     packets = set(doc['withdrawn_packets'])
