@@ -173,7 +173,7 @@ def unlisted_files(root, manifested, pinned):
     None outside a git checkout, where committed files cannot be told apart.
     """
     query = subprocess.run(['git', '-C', str(root), 'ls-files', '-z', '--', PACKETS],
-                           capture_output=True)
+                           capture_output=True, stdin=subprocess.DEVNULL)
     if query.returncode:
         return None
     found = []
