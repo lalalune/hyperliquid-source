@@ -537,7 +537,7 @@ def write(prefix, summary, classes, refs):
                              r['container'], *(str(r[k]).lower() for k in
                                                ('validated', 'target_is_instruction_start', 'target_is_endbr64')),
                              text])
-    prefix.with_name(prefix.name + '-gap-classes.json').write_text(json.dumps(summary, indent=2) + '\n')
+    prefix.with_name(prefix.name + '-gap-classes.json').write_text(json.dumps(summary, indent=2) + '\n', encoding="utf-8")
 
 
 def main():
