@@ -168,13 +168,13 @@ for a, b in [(0x231e880, 0x231ef30), (0x2956450, 0x2959330),
     def shape(base):
         return [(pc-base, m, op) for pc, m, op in calls[hex(base)]]
     check(shape(a) == shape(b), (a, b))
-    print(hex(a), hex(b), len(shape(a)))
+    print(hex(a), hex(b), len(shape(a)), flush=True)
 funcs = {name: (body, rel)}
 register(s, name, "80-byte element vectors", [0x64df4a0, 0x2315b70, 0x64df4a0, 0x64df4a0,
          0x2df1660, 0x63f0a50, 0x64df4c0], dict(callers=calls, source=str(prior), offset=756))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
