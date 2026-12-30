@@ -623,9 +623,9 @@ def main(argv=None):
     try:
         summary = generate(args.out, args.per_body, args.per_uint)
     except ERRORS as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(f"error: {exc}", file=sys.stderr, flush=True)
         return 1
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
     return 0
 
 
