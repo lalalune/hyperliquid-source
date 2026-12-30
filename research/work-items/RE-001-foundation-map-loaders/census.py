@@ -49,7 +49,7 @@ def child(t, objects, owner, label, dest):
         assert destinations == [0x2826ac0, 0x1c560a0, 0x1c560a0, 0x63f0a50, 0x64df4c0]
     if dest == 0x1c560a0:
         assert destinations[1:4] == [0x24444f0, 0x64df4a0, 0x2448aa0]
-    print('helper', hex(dest), size, stats['raw_equal_bytes'], [hex(d) for d in destinations])
+    print('helper', hex(dest), size, stats['raw_equal_bytes'], [hex(d) for d in destinations], flush=True)
     return dict(size=size, source_sha256=v.sha(f[1]), target_sha256=v.sha(raw), comparison=stats,
                 destinations=destinations, relocations=rels)
 
@@ -82,7 +82,7 @@ def compare(t, index, objects, obj, fn, a, expected):
     u = unwind(obj, fn, t, frame)
     assert u['object_lsda'] == u['target_lsda'] and len(u['object_lsda']) == 176
     assert u['object_cfi'] == u['target_cfi']
-    print(hex(a), len(code), v.sha(code), result['raw_equal_bytes'], result['non_relocation_bytes'], u)
+    print(hex(a), len(code), v.sha(code), result['raw_equal_bytes'], result['non_relocation_bytes'], u, flush=True)
     refs, bindings = [], {}
     for (x, k, s, add), dest in zip(reloc, expected, strict=True):
         label = s.name or obj.sections[s['st_shndx']].name
@@ -108,7 +108,7 @@ def compare(t, index, objects, obj, fn, a, expected):
             else:
                 helper = child(t, objects, obj, label, dest)
             resolved = dest
-        print(hex(x), k, label, hex(dest), resolved)
+        print(hex(x), k, label, hex(dest), resolved, flush=True)
         refs.append(dict(destination=dest, symbol=label, resolved=resolved, helper=helper))
     offsets = [r['offset'] for r in rels]
     spans = list(zip([0]+[x+4 for x in offsets], offsets+[len(raw)]))
@@ -133,8 +133,8 @@ def compare(t, index, objects, obj, fn, a, expected):
     bad = bytearray(raw)
     struct.pack_into('<i', bad, 0xdbf, CASES[peer][3]-a-0xdbf-4)
     assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
-    print('rejected peer cleanup', hex(CASES[peer][3]))
-    print('rejected bit mutations', 8*len(raw), 'masked redirects', len(offsets), 'boundary controls 4')
+    print('rejected peer cleanup', hex(CASES[peer][3]), flush=True)
+    print('rejected bit mutations', 8*len(raw), 'masked redirects', len(offsets), 'boundary controls 4', flush=True)
     return dict(start=a, end=frame['end'], frame=frame, symbol=name, source_body_sha256=v.sha(code),
                 target_body_sha256=v.sha(raw), comparison=result, relocations=rels, references=refs, unwind=u)
 
@@ -143,7 +143,7 @@ def main(root):
     assert __debug__
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print('RE-001 #3906 node #115', v.SHA)
+    print('RE-001 #3906 node #115', v.SHA, flush=True)
     frames = v.eh_frame_records(t.raw)[1]
     index = {frame['start']: frame for frame in frames}
     with Path('artifacts/node/115/hl-node').open('rb') as file:
@@ -157,7 +157,7 @@ def main(root):
             r, = [r for r in elf.get_section_by_name(table).iter_relocations() if r['r_offset'] == va]
             assert r['r_info_type'] == kind and r['r_addend'] == 0
             assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == symbol
-            print('import', hex(va), symbol)
+            print('import', hex(va), symbol, flush=True)
     assert not (root/'a').samefile(root/'b')
     objects, hashes = load(root/'a')
     assert len(hashes) == 4 and load(root/'b')[1] == hashes
@@ -170,7 +170,7 @@ def main(root):
         other, shas = load(root/mode)
         _, alt = select(other)
         assert len(alt[1]) == size != len(blob)
-        print(mode, size, v.sha(alt[1]))
+        print(mode, size, v.sha(alt[1]), flush=True)
         controls[mode] = dict(objects=shas, length=size, sha256=v.sha(alt[1]), relocations=fields(alt))
     for a, (n, _, callers, _) in CASES.items():
         assert len(blob) == n and base <= a < a+n <= base+len(text)
@@ -178,7 +178,7 @@ def main(root):
         sites = guard['incoming'](text, base, a, frames)
         assert [(x['caller'], x['site']) for x in sites] == callers
         assert all(x['opcode'] == 'call' for x in sites)
-        print('calls', sites)
+        print('calls', sites, flush=True)
         row = compare(t, index, objects, obj, fn, a, EDGES[a])
         row.update(source_offset=0, callers=sites)
         records.append(row)
@@ -187,7 +187,7 @@ def main(root):
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
-        print(name, v.sha(data))
+        print(name, v.sha(data), flush=True)
 
 
 if __name__ == '__main__':
