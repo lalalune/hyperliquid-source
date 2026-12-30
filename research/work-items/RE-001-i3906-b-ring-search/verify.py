@@ -133,12 +133,12 @@ def main():
     bodies = bytes.fromhex(saved)
     if args.rebuild:
         require(rebuild() == bodies, "independent compilation differs")
-        print(COMPILER, "release ThinLTO overflow checks, tikv-jemallocator 0.6.0")
+        print(COMPILER, "release ThinLTO overflow checks, tikv-jemallocator 0.6.0", flush=True)
     result = replay(bodies)
     require(result == json.loads((HERE / "records.json").read_text()), "record drift")
     for r in result["records"]:
-        print(r["start"], r["size"], "raw-equal bytes,", r["instructions"], "instructions")
-    print("No relocations, calls or external data references. Foundation identity open.")
+        print(r["start"], r["size"], "raw-equal bytes,", r["instructions"], "instructions", flush=True)
+    print("No relocations, calls or external data references. Foundation identity open.", flush=True)
 
 
 if __name__ == "__main__":
