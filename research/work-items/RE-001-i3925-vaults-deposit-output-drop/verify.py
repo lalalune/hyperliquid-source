@@ -113,7 +113,7 @@ def build():
             try:
                 rows = list(V.object_relocated_functions(obj))
             except AssertionError as e:
-                print("  skipped object", Path(p).name.split(".")[-4][-12:], e.args[0][1:])
+                print("  skipped object", Path(p).name.split(".")[-4][-12:], e.args[0][1:], flush=True)
                 continue
             for sym, body, relocs in rows:
                 if DROP_SYM in sym and len(body) == SIZE and table is None:
@@ -170,13 +170,13 @@ def main():
         for cstart, csize, cpart in CONTROLS:
             csym, cbody, crel = pick(funcs, cpart, csize)
             cres = V.check(data, cstart, cbody, crel)[0]
-            print("control", hex(cstart), csize, "B", csym[-60:], "relocation_qualified", cres["relocation_qualified"])
+            print("control", hex(cstart), csize, "B", csym[-60:], "relocation_qualified", cres["relocation_qualified"], flush=True)
             assert cres["relocation_qualified"]
         sym, body, relocs = pick(funcs, DROP_SYM, SIZE)
         assert table is not None
         assert table[0] == [r["offset"] for r in relocs if r["rodata_bytes"] is not None][0]
         built = (sym, body, relocs, table[1])
-        print("rebuilt", sym, len(body), "B,", len(relocs), "relocations, jump table", len(table[1]), "entries")
+        print("rebuilt", sym, len(body), "B,", len(relocs), "relocations, jump table", len(table[1]), "entries", flush=True)
     if args.write:
         rec = record(data, *built)
         (HERE / "bodies.bin").write_bytes(built[1])
@@ -194,17 +194,17 @@ def main():
     hits = rec["masked_occurrences_in_text"]
     assert hits == sorted(hex(h) for h in OTHER_COPIES + [START]), hits
     print(rec["start_va"], rec["size"], "B", dict((k, rec["comparison"][k]) for k in ("raw_equal_bytes",
-          "relocation_bytes", "raw_equal", "relocation_qualified")), "relocs", len(rec["relocations"]))
-    print("   negative controls", rec["negative_controls"])
-    print("   relocation destinations", sorted(set(rec["target_relocation_destinations"])))
+          "relocation_bytes", "raw_equal", "relocation_qualified")), "relocs", len(rec["relocations"]), flush=True)
+    print("   negative controls", rec["negative_controls"], flush=True)
+    print("   relocation destinations", sorted(set(rec["target_relocation_destinations"])), flush=True)
     print("   jump table", rec["jump_table"]["va"], rec["jump_table"]["entries"],
-          "entries equal; distinct label offsets", sorted(set(rec["jump_table"]["label_offsets"])))
-    print("masked occurrences in .text", hits)
+          "entries equal; distinct label offsets", sorted(set(rec["jump_table"]["label_offsets"])), flush=True)
+    print("masked occurrences in .text", hits, flush=True)
     for row in rec["unclaimed_other_copies"]:
-        print("   unclaimed copy", row)
+        print("   unclaimed copy", row, flush=True)
     if built:
-        print("rebuild reproduces committed body, relocations and jump table")
-    print("VERIFIED", REL + ": 1 FDE relocation-qualified,", rec["size"], "B, 0 non-relocation differences")
+        print("rebuild reproduces committed body, relocations and jump table", flush=True)
+    print("VERIFIED", REL + ": 1 FDE relocation-qualified,", rec["size"], "B, 0 non-relocation differences", flush=True)
 
 
 if __name__ == "__main__":
