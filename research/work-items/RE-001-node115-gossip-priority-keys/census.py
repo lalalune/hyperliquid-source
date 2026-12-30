@@ -178,4 +178,4 @@ if __name__ == "__main__":
         require(content == (HERE / name).read_bytes(), "stale " + name)
     if "--register" in sys.argv:
         register()
-    print("node115", TARGET, "raw", len(body), "of", END-START, sha(body))
+    print("node115", TARGET, "raw", len(body), "of", END-START, sha(body), flush=True)
