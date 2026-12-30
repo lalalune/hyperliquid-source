@@ -941,7 +941,7 @@ def fail(msg):
     # so the failure record itself was malformed.
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
-    print(f"FAIL: {msg}", file=sys.stderr)
+    print(f"FAIL: {msg}", file=sys.stderr, flush=True)
     sys.exit(1)
 
 
@@ -1763,7 +1763,7 @@ def main():
           f"0x{W_START:x}..0x{W_END:x} ({W_END - W_START}B, "
           f"426 instructions, single ret), "
           f"futex wait x2, RwLock overflow panic, "
-          f"0 direct callers, 127 GOT sites")
+          f"0 direct callers, 127 GOT sites", flush=True)
 
 
 if __name__ == "__main__":
