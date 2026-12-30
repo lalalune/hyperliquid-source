@@ -44,7 +44,7 @@ def witness(t, a):
     cmp = v.compare(code, raw, r['relocations'])
     assert cmp['relocation_qualified']
     assert [guard['rel32'](raw, a, x['offset']) for x in r['relocations']] == slots
-    print('witness', hex(a), size, cmp['raw_equal_bytes'], [hex(x) for x in slots])
+    print('witness', hex(a), size, cmp['raw_equal_bytes'], [hex(x) for x in slots], flush=True)
     return dict(start=a, size=size, packet=folder.name, source=v.sha(code), target=v.sha(raw), slots=slots)
 
 
@@ -74,7 +74,7 @@ def main(root):
     assert __debug__ and not (root/'a').samefile(root/'b')
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA == guard['DIGEST']
-    print('RE-001 #3906 node #115', v.SHA)
+    print('RE-001 #3906 node #115', v.SHA, flush=True)
     adjacent = [witness(t, a) for a in WITNESSES]
     objs, hashes = load(root/'a')
     assert len(hashes) == 4 and hashes == load(root/'b')[1]
@@ -87,11 +87,11 @@ def main(root):
     raw, rels = t.read(a, size), fields(fn)
     result = v.compare(code, raw, rels)
     assert result['relocation_qualified']
-    print(hex(a), name, size, result['raw_equal_bytes'], result['non_relocation_bytes'])
+    print(hex(a), name, size, result['raw_equal_bytes'], result['non_relocation_bytes'], flush=True)
     u = unwind(obj, fn, t, index[a])
     assert u['target_cfi'] == u['object_cfi']
     assert u['object_lsda'] == u['target_lsda'] and len(u['object_lsda']) == 96
-    print(u)
+    print(u, flush=True)
     with Path('artifacts/node/115/hl-node').open('rb') as file:
         elf = v.ELFFile(file)
         sec = elf.get_section_by_name('.text')
@@ -104,7 +104,7 @@ def main(root):
     assert [(s['caller'], s['site'], s['opcode']) for s in sites] == [(ENTRY, 0x2dbc374, 'call')]
     peers = guard['twins'](text, base, code, rels, frames)
     assert [x['start'] for x in peers] == [a, 0x5168770] and peers[0]['slots'] == EDGES
-    print(sites, [hex(x['start']) for x in peers])
+    print(sites, [hex(x['start']) for x in peers], flush=True)
     refs, bindings = [], {}
     for (x, k, s, add), dest in zip(reloc, EDGES, strict=True):
         label = s.name or obj.sections[s['st_shndx']].name
@@ -127,7 +127,7 @@ def main(root):
                     helper = dual['measure'](t, child, dest)
                     assert helper['comparison']['relocation_qualified']
         refs.append(dict(destination=dest, resolved=resolved, symbol=label, helper=helper))
-        print(hex(x), k, hex(dest), hex(resolved), label)
+        print(hex(x), k, hex(dest), hex(resolved), label, flush=True)
     spans = list(zip([0]+[x+4 for x, *_ in reloc], [x for x, *_ in reloc]+[size]))
 
     def accepts(b):
@@ -144,7 +144,7 @@ def main(root):
         bad = bytearray(raw)
         bad[x] ^= 1
         assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
-    print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels))
+    print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels), flush=True)
     controls = {}
     for mode in ('control', 'peer'):
         group, shas = load(root/mode)
@@ -153,7 +153,7 @@ def main(root):
             assert len(alt[1]) == 635
         else:
             assert alt[1] == code and fields(alt) == rels
-        print(mode, len(alt[1]), v.sha(alt[1]))
+        print(mode, len(alt[1]), v.sha(alt[1]), flush=True)
         controls[mode] = dict(objects=shas, body=alt[1].hex(), relocations=fields(alt))
     rec = dict(start=a, end=a+size, frame=index[a], symbol=name, callers=sites, source_offset=0,
                source_body_sha256=v.sha(code), target_body_sha256=v.sha(raw), comparison=result,
@@ -163,7 +163,7 @@ def main(root):
         if '--write' in sys.argv:
             (PACKET/filename).write_bytes(data)
         assert (PACKET/filename).read_bytes() == data
-        print(filename, v.sha(data))
+        print(filename, v.sha(data), flush=True)
 
 
 if __name__ == '__main__':
