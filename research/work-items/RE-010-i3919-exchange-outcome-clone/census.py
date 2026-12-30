@@ -112,9 +112,9 @@ def main():
         bad = d / "plain"
         shutil.copytree(probe, bad)
         shared = bad / "base/src/lib.rs"
-        shared.write_text(shared.read_text().replace("../../../../", str(HERE.parent) + "/"))
+        shared.write_text(shared.read_text(encoding="utf-8").replace("../../../../", str(HERE.parent) + "/"), encoding="utf-8")
         src = bad / "exch/src/lib.rs"
-        src.write_text(src.read_text().replace("pub Text, pub Text", "pub String, pub String"))
+        src.write_text(src.read_text(encoding="utf-8").replace("pub Text, pub Text", "pub String, pub String"), encoding="utf-8")
         _, negative, bad_ops, _, _, _ = build(d / "negative", bad)
     require(im.exact_fde(START) == (START, END), "FDE")
     target = im.blob[im.offset(START):im.offset(END)]
