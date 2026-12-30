@@ -508,7 +508,7 @@ def controls(node):
                 n += 1
             else:
                 raise SystemExit('control accepted: %s %s' % (name, DOC['cases'][i]['address']))
-    print('controls rejected:', n, 'not applicable:', skipped)
+    print('controls rejected:', n, 'not applicable:', skipped, flush=True)
 
 
 def pick(built, c):
@@ -538,12 +538,12 @@ def main():
             (HERE / 'records.json').write_text(doc)
             (HERE / 'bodies.bin').write_bytes(blob)
         need(blob == (HERE / 'bodies.bin').read_bytes(), 'rebuilt bodies differ from bodies.bin')
-        print('rebuilt', len(models), 'bodies equal to bodies.bin')
+        print('rebuilt', len(models), 'bodies equal to bodies.bin', flush=True)
     rec, fs = load()
     replay(node, rec, fs)
     for m in rec['models']:
-        print(m['address'], m['bytes'], 'bytes', m['raw_equal'], 'raw equal', len(m['fields']), 'fields', len(m['lsda']) // 2, 'lsda')
-    print('verified', len(rec['models']), 'functions', sum(m['bytes'] for m in rec['models']), 'bytes')
+        print(m['address'], m['bytes'], 'bytes', m['raw_equal'], 'raw equal', len(m['fields']), 'fields', len(m['lsda']) // 2, 'lsda', flush=True)
+    print('verified', len(rec['models']), 'functions', sum(m['bytes'] for m in rec['models']), 'bytes', flush=True)
     if '--controls' in sys.argv:
         controls(node)
 
