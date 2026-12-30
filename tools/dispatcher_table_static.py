@@ -702,7 +702,7 @@ def exports(data):
             asm = subprocess.check_output(
                 ['objdump', '-d', '-M', 'intel', '--insn-width=16',
                  f'--start-address={start:#x}',
-                 f'--stop-address={end:#x}', str(snapshot)], text=True)
+                 f'--stop-address={end:#x}', str(snapshot)], text=True, encoding="utf-8")
             ins = decode_export(asm, start, end,
                                 read(data, start, end - start))
             for va in PIN_STARTS.get(role, []):
@@ -759,7 +759,7 @@ def generate(binary, output):
         snapshot = Path(td) / 'hl-node'
         snapshot.write_bytes(data)
         native = subprocess.check_output(
-            ['readelf', '-wf', str(snapshot)], text=True)
+            ['readelf', '-wf', str(snapshot)], text=True, encoding="utf-8")
         fdes = body_map(data)
         wanted = []
         for role in sorted(BODIES):
