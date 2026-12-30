@@ -24,7 +24,7 @@ def run(cases):
     assert not misses
 
 
-args = json.loads((here.parent / "records.json").read_text())["arguments"]
+args = json.loads((here.parent / "records.json").read_text(encoding="utf-8"))["arguments"]
 base = {
     "delegate": "--validator="+"01"*20+" --wei=1",
     "compute-l4-snapshots": "--abci-state-fln=a --out-fln=b",
