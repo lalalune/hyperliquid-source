@@ -186,10 +186,10 @@ check(all(ops[c] == ("call", hex(s)) for c in calls), calls)
 check(ops[s+49] == ("mov", "edx, 2") and ops[s+92] == ("mov", "byte ptr [rax + rsi], 0x92"), "pair")
 check(ops[s+103] == ("mov", "rdx, qword ptr [r12]") and ops[s+136] == ("mov", "rsi, r15"), "arguments")
 register(s, role, "unsigned key and stats", expected, dict(calls=calls, peers=peers, alternate=control[2]["symbol"]))
-print("pair", hex(s), len(calls), len(peers))
+print("pair", hex(s), len(calls), len(peers), flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
