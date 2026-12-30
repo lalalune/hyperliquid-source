@@ -85,6 +85,7 @@ def main():
         return fail("binary digest mismatch")
     print("digest ok")
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'census.py', 'export_excerpts.py', 'frames.txt', 'hash-61c34a0.objdump.txt', 'move-5f05310.objdump.txt', 'records.json', 'relocations.txt', 'thunk-5f0b050.objdump.txt', 'timer-5f05950.objdump.txt', 'verify.py', 'window-5f0d050.objdump.txt']
     for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split("  ", 1)
         manifest[name] = digest
