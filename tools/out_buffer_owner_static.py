@@ -573,7 +573,7 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, encoding="utf-8")
         for role,(a,b,_) in list(OWNERS.items())+list(BOUNDARIES.items()):
             rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
@@ -588,7 +588,7 @@ def generate(binary,output):
             while index!=-1:
                 pinned.add(OWNER+index);index=body.find(pat,index+1)
         for name,wa,wb in WINDOWS:
-            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={wa:#x}',f'--stop-address={wb:#x}',str(snapshot)],text=True)
+            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={wa:#x}',f'--stop-address={wb:#x}',str(snapshot)],text=True, encoding="utf-8")
             ins=decode_export(asm,wa,wb,read(data,wa,wb-wa)[1])
             inside={s for s in pinned if wa<=s<wb}
             if not inside<=set(ins):
@@ -599,7 +599,7 @@ def generate(binary,output):
         for role,(a,b,_) in BOUNDARIES.items():
             if role=='map_insert':
                 continue
-            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True)
+            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True, encoding="utf-8")
             ins=decode_export(asm,a,b,read(data,a,b-a)[1])
             sites={'format_consumer':[0x141e45b,0x141e466,0x141e46b,0x141e479,0x141e47c,0x141e49d,0x141e4a1,0x141e4a5,0x141e4b4,0x141e4be,0x141e4c8,0x141e4cc,0x141e4d0,0x141e4d4],
                    'derived_byte_callee':[0x15ae46c,0x15ae476,0x15ae4eb,0x15ae4f5,0x15ae4fb,0x15ae500,0x15ae504,0x15ae509,0x15ae53f,0x15ae543,0x15ae547,0x15ae54a]}[role]
