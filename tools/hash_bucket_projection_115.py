@@ -38,6 +38,16 @@ MAGIC = 0x6DB6DB6DB6DB6DB7
 ENTRY_BYTES = 56
 QWORDS_PER_ENTRY = 7
 
+def _pinned(name, expected):
+    # MAGIC is the modular inverse of 7 and ENTRY_BYTES the
+    # 56-byte entry size the projection arithmetic is pinned to:
+    # rebound, a one-entry table bucketed far past its end (or a
+    # zero ENTRY_BYTES crashed raw in the span check).
+    if type(globals().get(name)) is not int or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -56,6 +66,8 @@ def scaled_count(span_bytes):
     64-bit difference, shifted arithmetically by 3, then multiplied
     by MAGIC with only the low 64 bits kept.
     """
+    _pinned("MAGIC", 0x6DB6DB6DB6DB6DB7)
+    _pinned("MASK64", (1 << 64) - 1)
     units = _signed64(span_bytes) >> 3
     return (units * MAGIC) & MASK64
 
@@ -102,6 +114,7 @@ def _checked_span(span_bytes):
     (end before base) bucketed near 2**64, and a span past
     2**64 aliased its low qword. Refuse those spellings instead.
     """
+    _pinned("ENTRY_BYTES", 56)
     span = _exact(span_bytes, "span")
     if span < 0 or span > (1 << 63) - 1 or span % ENTRY_BYTES:
         raise ValueError("span must be a positive whole-entry span")
