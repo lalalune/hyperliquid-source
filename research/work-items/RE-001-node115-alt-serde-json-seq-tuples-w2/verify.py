@@ -179,7 +179,7 @@ def run_verify(pkt_dir: Path, self_test: bool, rebuild_dir: Path | None):
         f"VERIFIED RE-001-node115-alt-serde-json-seq-tuples-w2: "
         f"windows={len(census[chr(119)+chr(105)+chr(110)+chr(100)+chr(111)+chr(119)+chr(115)])} bytes={total_bytes} raw_equal={total_raw} "
         f"controls={controls_rejected}"
-    )
+    , flush=True)
 
 
 def main():
