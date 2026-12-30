@@ -146,11 +146,11 @@ for s,expected,callers in rows:
         check(dec[at].op_str=="rbx, rbx" and dec[at+5].disp==8 and dec[at+9].op_str=="rsi, rbx","capacity")
     rel=sec[".rela.dyn"]
     check((expected[0],8,0x5a8b8e0) in struct.iter_unpack("<QQq",elf[rel["offset"]:rel["offset"]+rel["size"]]),"slow")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
