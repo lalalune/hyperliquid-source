@@ -110,7 +110,7 @@ def fixture(image):
     controls = [i for i, case in enumerate(cases) if case[1] == 19 and case[-1] == 0]
     changes = sum(expected[i] != exercise(vm, *cases[i], short=True) for i in controls)
     assert changes == 124
-    print('19-byte comparator changed', changes, 'of', len(controls), 'last-byte zero cases')
+    print('19-byte comparator changed', changes, 'of', len(controls), 'last-byte zero cases', flush=True)
     # Change only the interpreted credit ADD into a SUB. Avoid the overflow arm.
     assert vm.read_code(0x44730bf, 3) == bytes.fromhex("48 01 d0")
     mutant = cpu.Machine(image, patches={0x44730c0: 0x29})
@@ -119,7 +119,7 @@ def fixture(image):
     controls = [i for i, case in enumerate(cases) if case[3] and case[-1] == hi]
     changes = sum(expected[i] != exercise(mutant, *cases[i]) for i in controls)
     assert changes == len(controls) == 195
-    print('credit ADD to SUB changed', changes, 'of', len(controls), 'max-delta credits')
+    print('credit ADD to SUB changed', changes, 'of', len(controls), 'max-delta credits', flush=True)
     return cases, expected
 
 
@@ -148,9 +148,9 @@ def check_membership(image):
     assert (first, actual) == build(cases)
     for case, want, got in zip(cases, expected, actual, strict=True):
         assert want == got, (case, want, got)
-    print('probe', first, 'equal across builds')
+    print('probe', first, 'equal across builds', flush=True)
     print(len(cases), 'rows matched,', sum(r[2] for r in actual), 'vacant edges,',
-          sum(r[1] for r in actual), 'overflows,', sum(len(r)-3 for r in actual), 'comparisons')
+          sum(r[1] for r in actual), 'overflows,', sum(len(r)-3 for r in actual), 'comparisons', flush=True)
     rows = ['n byte value credit start delta | result reports inserted comparisons...']
     for case, result in zip(cases, expected):
         rows.append(' '.join(map(str, (*case, '|', *result))))
@@ -223,19 +223,19 @@ def calls(image):
         0x44a9c51, 0x44aaa31, 0x44aed93, 0x44afbba}
     assert rel[REPORT] == (8, 0x4524e40, 0)
     assert len(sites) == 238 and len(groups['direct']) == 32 and len(groups['got']) == 13
-    print(len(sites), 'calls from 13 upper .text FDEs. Six credits and four debits.')
+    print(len(sites), 'calls from 13 upper .text FDEs. Six credits and four debits.', flush=True)
     windows = {(r['start'], r['end']) for r in load_registry(ROOT)['windows']
                if r['target'] == 'node115' and r.get('comparison_mode') != 'extent-mismatch'}
     union = groups['direct'] | groups['got']
     for label, extents in [*groups.items(), ('callees', union), ('with callers', union | set(fdes))]:
         gaps = extents - windows
         print(label, len(extents), sum(b-a for a, b in extents), 'bytes. Absent', len(gaps),
-              sum(b-a for a, b in gaps), 'bytes', *(hex(a) for a,b in sorted(gaps)))
+              sum(b-a for a, b in gaps), 'bytes', *(hex(a) for a,b in sorted(gaps)), flush=True)
     return '\n'.join(rows) + '\n'
 
 
 def main():
-    print('RE-001-i3925-vaults-membership', SHA, 'capstone', capstone.__version__)
+    print('RE-001-i3925-vaults-membership', SHA, 'capstone', capstone.__version__, flush=True)
     image = cpu.load_image(expected=SHA)
     edges = calls(image)
     results = check_membership(image)
@@ -244,7 +244,7 @@ def main():
         if sys.argv[1:] == ['--write']:
             path.write_text(output)
         assert path.read_text() == output
-    print('Pinned sites and comparison results verified.')
+    print('Pinned sites and comparison results verified.', flush=True)
 
 
 if __name__ == '__main__':
