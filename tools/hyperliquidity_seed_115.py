@@ -17,6 +17,30 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1518,8 +1542,8 @@ def main():
         targets.update(tg)
         if i % 20 == 0:
             case = make_case(i)
-            sample.append("%d\t%s\t%s\t%s\t%s" % (i, CLASSES[i % len(CLASSES)], key, ",".join(str(v) for v in case["P"]),
-                                                  ",".join(sorted({e[0] if e[0] != "once" else e[1] for e in execute(image, case)[1]}))))
+            sample.append("%d\t%s\t%s\t%s\t%s" % (i, CLASSES[i % len(CLASSES)], key, _join_fields_strict(str(v) for v in case["P"]),
+                                                  _join_fields_strict(sorted({e[0] if e[0] != "once" else e[1] for e in execute(image, case)[1]}))))
         if got[0] == "panic":
             prev = locations.setdefault(got[1], got[2])
             if prev != got[2]:
