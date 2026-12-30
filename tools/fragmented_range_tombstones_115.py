@@ -153,6 +153,15 @@ def adjust_heap(entries, hole, length, value):
     """Faithful __adjust_heap over 16-byte entries (in place)."""
     _require_fields('_less')
     entries = list(entries)
+    # hole/length delimit the heap range inside entries: a
+    # length past the array read children out of bounds and
+    # crashed raw, a negative hole silently wrote the value
+    # over the last entry, and length 0 still stored at
+    # entries[hole]. Refuse a range that is not inside.
+    if type(hole) is not int or type(length) is not int or \
+            not 0 <= hole < length <= len(entries):
+        raise ValueError(
+            "adjust_heap hole/length outside the entry array")
     top = hole
     child = hole
     # Sift down while the hole has two children: (len-1)/2 bound.
