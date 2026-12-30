@@ -15,6 +15,28 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-guarded-word-equality'
@@ -455,8 +477,8 @@ def analyze(data):
 
 def render_readme(r):
     f, c, a = r['function'], r['counts'], r['source_association']
-    counts = '\n'.join(f'| {key} | {value} |' for key, value in c.items())
-    walk = '\n'.join(f"| {i['va']:#x} | `{i['bytes']}` | `{i['op']} {i['operands']}` |"
+    counts = _join_lines_strict(f'| {key} | {value} |' for key, value in c.items())
+    walk = _join_lines_strict(f"| {i['va']:#x} | `{i['bytes']}` | `{i['op']} {i['operands']}` |"
                      for i in f['instructions'])
     return f'''# RE-001: guarded word equality in node #{r['target_release']}
 
