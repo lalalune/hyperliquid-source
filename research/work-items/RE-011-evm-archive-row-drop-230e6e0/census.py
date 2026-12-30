@@ -151,8 +151,8 @@ def register():
         doc["windows"].remove(w)
         data["windows"].append(w)
     style = dict(indent=2) if pretty else dict(separators=(",", ":"))
-    shard.write_text(json.dumps(data, **style)+"\n")
-    index.write_text(json.dumps(doc, separators=(",", ":"))+"\n")
+    shard.write_text(json.dumps(data, **style)+"\n", encoding="utf-8")
+    index.write_text(json.dumps(doc, separators=(",", ":"))+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
