@@ -10,7 +10,7 @@ class ShiftUndefAf(unittest.TestCase):
         assert hashlib.sha256(data).hexdigest() == dec.SHA == ogc.SHA256
         cls.image = dec.cpu.Image(data)
     def check(self, m):
-        self.assertIs(m.af, False)
+        self.assertIsNone(m.af)  # AF starts undefined, not a fabricated False
         m.alu(0, 0x0F, 0x01, 64); self.assertIs(m.af, True)    # add defines AF
         m.shift(4, 0x1234, 1, 64); self.assertIsNone(m.af)     # SHL poisons AF
         m.alu(5, 0x10, 0x01, 64); self.assertIs(m.af, True)    # sub defines AF

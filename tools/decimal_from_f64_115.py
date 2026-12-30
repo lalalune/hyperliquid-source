@@ -42,7 +42,7 @@ class Machine(cpu.Machine):
 
     def __init__(self, image):
         super().__init__(image)
-        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
+        self.af = None  # tri-state: AF starts undefined; only add/sub-family defines it
 
     def alu(self, kind, left, right, bits):
         # AF is defined by add/adc/sub/sbb/cmp (carry/borrow out of bit 3,

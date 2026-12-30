@@ -158,7 +158,7 @@ class Machine(cpu.Machine):
 
     def __init__(self, image, hooks):
         super().__init__(image)
-        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
+        self.af = None  # tri-state: AF starts undefined; only add/sub-family defines it
         self.hooks, self.log, self.reads = hooks, [], collections.Counter()
 
     def load(self, at, size):
