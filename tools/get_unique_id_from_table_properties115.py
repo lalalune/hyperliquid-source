@@ -554,7 +554,12 @@ def get_sst_internal_unique_id(db_id, db_session_id, file_number,
     returns before writing anything to the out buffer.
     """
     _require_fields('GET_SST_ERRORS', 'M64', 'STATUS_NOT_SUPPORTED', 'STATUS_OK', 'decode_session_id', 'hash2x64')
-    file_number &= M64
+    # file_number is a native u64: masking first silently wrapped
+    # 2**64 + 5 onto file 5 (and -1 onto u64 max), so the derived
+    # unique id named a different SST file instead of refusing a
+    # value the native field cannot spell.
+    if type(file_number) is not int or not 0 <= file_number <= M64:
+        raise ValueError('file_number must be an exact u64 int')
     if not lenient:
         if len(db_id) == 0:
             return {"status_code": STATUS_NOT_SUPPORTED,
@@ -596,7 +601,10 @@ def get_sst_internal_unique_id_model(db_id, db_session_id, file_number,
     misread of one register flow shows up as a mismatch.
     """
     _require_fields('GET_SST_ERRORS', 'M64', 'STATUS_NOT_SUPPORTED', 'STATUS_OK', 'decode_session_id_model', 'hash2x64_model')
-    file_number &= M64
+    # Same u64 gate as the transliteration, so the model keeps
+    # agreeing with it instead of wrapping out-of-width values.
+    if type(file_number) is not int or not 0 <= file_number <= M64:
+        raise ValueError('file_number must be an exact u64 int')
     if not lenient:
         if len(db_id) == 0:
             return {"status_code": STATUS_NOT_SUPPORTED,
