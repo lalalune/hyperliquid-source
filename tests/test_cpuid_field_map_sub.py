@@ -45,9 +45,14 @@ class SubProvenanceTests(unittest.TestCase):
 
     def test_sub_rsp_frame_allocation_stays_unmodelled(self):
         st = seeded_state()
+        # Stale flag provenance from an earlier comparison: a real
+        # sub rsp,0x68 writes ZF/CF, so it must not survive.
+        st.zf = SRC
+        st.cf = SRC
         fieldmap.prov_transfer(st, 0, "sub", "rsp,0x68")
         self.assertEqual(st.V["rsp"][0], fieldmap.EMPTY)
         self.assertEqual(st.zf, fieldmap.EMPTY)
+        self.assertEqual(st.cf, fieldmap.EMPTY)
 
 
 if __name__ == "__main__":

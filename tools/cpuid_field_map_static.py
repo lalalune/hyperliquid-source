@@ -1162,6 +1162,11 @@ def prov_transfer(st, va, mn, ops):
         # Treating it as a no-op dropped the subtrahend's provenance
         # from the result and left stale flag provenance behind.
         if opsl[0] in REGINFO and REGINFO[opsl[0]][0] == "rsp":
+            # The rsp value stays unmodelled, but a real sub rsp, imm
+            # still writes ZF/CF, so flag provenance from an earlier
+            # instruction must not survive into a following setcc/cmov.
+            st.zf = EMPTY
+            st.cf = EMPTY
             return
         if opsl[0] in REGINFO and opsl[1] == opsl[0]:
             write_reg(st, opsl[0], [EMPTY] * 64, [EMPTY] * 64, 0)
