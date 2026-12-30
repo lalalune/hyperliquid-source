@@ -344,7 +344,7 @@ def check_records(doc: dict, node) -> dict:
     wv = exps['R4']['write_str_vec_cgu07']
     require(wv['bytes'] == 532 and qualifies(wv, node_body(node, WV_VA)), 'R4 write_str::<Vec<u8>> in cgu.07')
     require(all('write_str_vec_cgu07' not in exps[n] for n in ('R0', 'R1', 'R2', 'R3')), 'write_str only in R4')
-    main = {r['start_va'] for r in json.loads((DISPATCH / 'records.json').read_text())['build_profiles']['main']
+    main = {r['start_va'] for r in json.loads((DISPATCH / 'records.json').read_text(encoding="utf-8"))['build_profiles']['main']
             if r['matched']}
     require(main == set(every) - {hex(SE_VA), hex(REASSESS_VA)}, 'dispatch 16-unit profile')
     for name in ('R0', 'R2'):
@@ -445,7 +445,7 @@ def check_sweep(doc: dict) -> dict:
 
 
 def check_manifest() -> None:
-    lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
+    lines = (PACKET / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines()
     listed = {}
     for line in lines:
         digest, name = line.split('  ', 1)
@@ -457,7 +457,7 @@ def check_manifest() -> None:
 
 def verify(build_dir: Path | None) -> None:
     node = dispatch.Node()  # checks the node #115 SHA-256
-    doc = json.loads((PACKET / 'records.json').read_text())
+    doc = json.loads((PACKET / 'records.json').read_text(encoding="utf-8"))
     require(doc['target_sha256'] == dispatch.TARGET_SHA256 and doc['work_item'] == PACKET.name, 'header')
     for va, n in ((SE_VA, 219), (WS_VA, 1270), (WV_VA, 532), (UC_VA, 283), (TO_U8_VA, 78)):
         require(node.frames[va]['end'] - va == n, f'FDE {va:#x}')
@@ -493,7 +493,7 @@ def generate(build_dir: Path) -> None:
     doc.update(derive(build_dir, node))
     compact_bodies(doc)
     doc['sweep'] = sweep_summary()
-    (PACKET / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (PACKET / 'records.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(f'wrote {PACKET / "records.json"}')
 
 
