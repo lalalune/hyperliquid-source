@@ -28,7 +28,7 @@ def replace(text, before, after):
 
 
 def types():
-    src = LAYOUT.read_text()
+    src = LAYOUT.read_text(encoding="utf-8")
     return src[src.index("pub type Bytes"):src.index("pub enum ClientError")]
 
 
@@ -36,7 +36,7 @@ def rpc(text):
     text = text[:text.index("pub struct A(")] + types() + text[text.index("#[derive(Clone, Copy)]"):]
     text = text[:text.index("pub enum Peers")] + """
 pub type Peers = L1Map<Ipv4Addr, (u64, bool)>;
-""" + (HERE / "error.rs").read_text() + """
+""" + (HERE / "error.rs").read_text(encoding="utf-8") + """
 use ClientBlocksError as BlocksError;
 pub enum Reply {
     Blocks(Result<Vec<Split>, BlocksError>),
@@ -82,22 +82,22 @@ def integrate(graph, name):
     src = graph / "node"
     messages = src / "messages.rs"
     if name == "nv-reader":
-        messages.write_text(reader(messages.read_text()))
+        messages.write_text(reader(messages.read_text(encoding="utf-8")), encoding="utf-8")
         return
-    messages.write_text(rpc(messages.read_text()))
+    messages.write_text(rpc(messages.read_text(encoding="utf-8")), encoding="utf-8")
     manifest = graph / "Cargo.toml"
-    manifest.write_text(replace(manifest.read_text(), "[profile.release.package.node]\ncodegen-units = 3",
-                                "[profile.release.package.node]\ncodegen-units = 5"))
+    manifest.write_text(replace(manifest.read_text(encoding="utf-8"), "[profile.release.package.node]\ncodegen-units = 3",
+                                "[profile.release.package.node]\ncodegen-units = 5"), encoding="utf-8")
     lib = src / "lib.rs"
     # A second writer keeps the shared body out of write_timed. This only
     # retains the address of a future, without constructing a connection.
-    lib.write_text(replace(lib.read_text(), "table::keep();", """table::keep();
+    lib.write_text(replace(lib.read_text(encoding="utf-8"), "table::keep();", """table::keep();
     black_box(messages::drain as *const ());
     black_box(raw_write as *const ());""") + """
 fn raw_write(s: &mut Stream, data: &[u8]) -> [*const (); 2] {
     roots(&s.write_raw(data))
 }
-""")
+""", encoding="utf-8")
 
 
 def build(v, folder, model):
@@ -107,13 +107,13 @@ def build(v, folder, model):
     if model:
         integrate(graph, v.CRATE)
     for path in graph.rglob("Cargo.toml"):
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         for top in ("src", "research"):
             for up in (5, 4):
                 text = text.replace('path = "' + "../" * up + top + "/",
                                     'path = "' + (ROOT / top).as_posix() + "/")
-        path.write_text(text)
-    if "registry+" in (graph / "Cargo.lock").read_text():
+        path.write_text(text, encoding="utf-8")
+    if "registry+" in (graph / "Cargo.lock").read_text(encoding="utf-8"):
         raise ValueError("non-local cargo input")
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CARGO_PROFILE", "CARGO_ENCODED"))}
     env.update(CARGO_HOME=str(folder / "home"), CARGO_NET_OFFLINE="true",
