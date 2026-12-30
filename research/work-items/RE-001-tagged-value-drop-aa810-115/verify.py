@@ -84,6 +84,7 @@ if digest != want:
 print("1. binary digest matches provenance/artifacts.json")
 
 # 2. Manifest.
+assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'differential.py', 'export_excerpts.py', 'frames.txt', 'glue.txt', 'main.txt', 'records.json', 'relocations.txt', 'twin.txt', 'verify.py']
 manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
 for line in manifest:
     if not line.strip():
