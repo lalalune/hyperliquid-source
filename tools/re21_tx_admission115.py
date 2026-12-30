@@ -161,6 +161,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize}
 
     def modrm(q):
@@ -250,6 +253,10 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f3a14, 0x0f3a16, 0x0f3a17):
+        p = modrm(p)
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -676,6 +683,18 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0x0f3a14, 0x0f3a16, 0x0f3a17):  # pextrb/pextrd/pextrq/extractps: xmm lane -> r/m, imm8 selects lane
+            if not f["p66"]:
+                fail(f"unsupported {op:#x} form at {va:#x}")
+            src = self.xmm[f["reg"]]
+            if op == 0x0f3a14:
+                width, count = 8, 16
+            elif op == 0x0f3a17:
+                width, count = 32, 4
+            else:
+                width, count = (64, 2) if f["rex"] & 8 else (32, 4)
+            lane = (src >> (width * (f["imm"] % count))) & ((1 << width) - 1)
+            self.put(f["rm"], width, lane, f, va)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
