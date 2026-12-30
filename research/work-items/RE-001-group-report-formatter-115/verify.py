@@ -40,7 +40,7 @@ GATE = {
 
 
 def check(name, cond):
-    print(("PASS " if cond else "FAIL ") + name)
+    print(("PASS " if cond else "FAIL ") + name, flush=True)
     if not cond:
         raise SystemExit(1)
 
@@ -90,7 +90,7 @@ def main():
     tests = subprocess.check_output(
         [sys.executable, str(ROOT / "tests" / "test_group_report_formatter_115.py")], text=True)
     check("model tests", "tests passed" in tests)
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
