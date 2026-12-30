@@ -11,6 +11,15 @@ v = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(v)
 START = 0x141ad30
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def imports(image):
     return {a: image.symbol(info >> 32, True)[0] for a,info,_ in image.relas('.rela.dyn') if info & 0xffffffff == 6}
 
@@ -88,6 +97,6 @@ def main():
         if a.generate:
             (HERE/'records.json').write_text(json.dumps(dict(target_sha256=v.SHA,row=row),indent=2)+'\n')
             (HERE/'rebuilt.hex').write_text(source.hex()+'\n')
-    records=json.loads((HERE/'records.json').read_text()); v.check(records['target_sha256']==v.SHA,'target digest')
+    records=json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234); v.check(records['target_sha256']==v.SHA,'target digest')
     print('archived comparison:',verify(target,records['row'],bytes.fromhex((HERE/'rebuilt.hex').read_text())))
 if __name__=='__main__': main()
