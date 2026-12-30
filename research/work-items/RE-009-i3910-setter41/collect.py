@@ -108,7 +108,7 @@ def collect(root):
 
 
 def verify(model):
-    log = (HERE/"build.log").read_text()
+    log = (HERE/"build.log").read_text(encoding="utf-8")
     for name in (*HERE.glob("*.rs"), HERE/"allocator.c", HERE/"linker.sh", WI/"RE-009-i3910-treemap37/adapter.rs"):
         check(sha(name.read_bytes())+"  " in log, "source pin "+str(name))
     check(model["pie_sha256"]+"  probe/clone_maps" in log, "PIE pin")
