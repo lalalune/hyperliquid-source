@@ -75,7 +75,7 @@ compare(date,raw,expected,{11:0x64e1158})
 prior = p.parents[1]/'RE-002-node115-revm-alloy-wave18-census'
 source = (prior/'bodies.bin').read_bytes()[6285:6285+316]
 assert digest(source)=='2ed607b56153eec1e5aa39eddf32dd78b97605419633f828954c8da0bcc06407'
-relocs = json.loads((prior/'census.json').read_text())['windows'][594]['relocations']
+relocs = json.loads((prior/'census.json').read_text(encoding="utf-8"))['windows'][594]['relocations']
 callers = {0x4fcd720:(clock,0x649ff88),0x4fcd860:(clock,0x649ffd0),0x4fcd9a0:(date,0x649ff88)}
 for line in run('readelf','-wf',node).splitlines():
     if ' FDE ' not in line:
