@@ -155,12 +155,12 @@ for alignment in (2, 8):
     diff = [i for i, pair in enumerate(zip(body, other)) if pair[0] != pair[1]]
     check(fields == rel and diff == [312, 750], diff)
     check(all(body[i] == 4 and other[i] == alignment for i in diff), alignment)
-    print("alignment", alignment, "differences", diff)
-print("caller", hex(parent), "call", hex(0x23a61ec), "collector", hex(s))
+    print("alignment", alignment, "differences", diff, flush=True)
+print("caller", hex(parent), "call", hex(0x23a61ec), "collector", hex(s), flush=True)
 register(s, name, "56-byte rows, alignment 4", edges, dict(parent=parent, call=0x23a61ec))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
