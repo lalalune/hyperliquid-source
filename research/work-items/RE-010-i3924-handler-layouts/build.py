@@ -8,15 +8,15 @@ ITEMS = HERE.parent
 
 
 def inputs():
-    err = (ITEMS / "RE-010-node115-dispatch-low-asset-scopes/lib/err.rs").read_text()
+    err = (ITEMS / "RE-010-node115-dispatch-low-asset-scopes/lib/err.rs").read_text(encoding="utf-8")
     for old, new in (("TooMany(*const ())", "TooMany(usize)"),
                      ("Last = 0x1a1,", "Disabled = 0xdf, BadPercent = 0xde, "
                       "PerpOnly(&'static str) = 0x104, Last = 0x1a1,")):
         if err.count(old) != 1:
             raise ValueError("error model changed")
         err = err.replace(old, new)
-    return {"err.rs": err, "handler.rs": (HERE / "handler.rs").read_text(),
-            "allocator.rs": (ITEMS / "RE-010-i3924-ad23-liquidate-handlers/allocator.rs").read_text()}
+    return {"err.rs": err, "handler.rs": (HERE / "handler.rs").read_text(encoding="utf-8"),
+            "allocator.rs": (ITEMS / "RE-010-i3924-ad23-liquidate-handlers/allocator.rs").read_text(encoding="utf-8")}
 
 
 def build(uc):
@@ -25,7 +25,7 @@ def build(uc):
         with tempfile.TemporaryDirectory() as name:
             work = Path(name)
             for path, text in sources.items():
-                (work / path).write_text(text)
+                (work / path).write_text(text, encoding="utf-8")
             args = ["rustc", "+1.95.0", "--target=x86_64-unknown-linux-gnu", "--edition=2021",
                     "-O", "-Coverflow-checks=yes", "-Ccodegen-units=8",
                     "-Cllvm-args=-phi-node-folding-threshold=0", "--cfg", layout,
@@ -54,7 +54,7 @@ def liquidation_sources():
     root = ITEMS / "RE-010-i3924-ad23-liquidate-handlers"
     paths = ("handler.rs", "admission.rs", "resolver.rs", "allocator.rs",
              "l1/src/dex_registry/clearinghouses.rs")
-    files = {path: (root / path).read_text() for path in paths}
+    files = {path: (root / path).read_text(encoding="utf-8") for path in paths}
     # Both authorization sites call the same helper in each outer layout.
     # The two tree iterators are inlined, with no separate next_tree call.
     changes = (
@@ -83,7 +83,7 @@ def liquidation(uc):
             work = Path(name)
             for path, text in files.items():
                 (work / path).parent.mkdir(exist_ok=True, parents=True)
-                (work / path).write_text(text)
+                (work / path).write_text(text, encoding="utf-8")
             remap = ["--remap-path-prefix=" + name + "=/liquidate",
                      "--remap-path-prefix=" + sysroot + "/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860"]
             subprocess.run(rust + ["--crate-type=rlib"] + remap + ["resolver.rs"], cwd=work, check=True)
