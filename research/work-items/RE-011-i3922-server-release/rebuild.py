@@ -78,7 +78,7 @@ def read(t, addr, size):
 def roots(t):
     for slot, dest in GOT.items():
         require(int(t.slots[slot], 16) == dest, "GOT target")
-    p = json.loads(POLLS.read_text())
+    p = json.loads(POLLS.read_text(encoding="utf-8"))
     require(p["target_sha256"] == SHA, "route provenance")
     callers = {}
     for row in p["records"]:
