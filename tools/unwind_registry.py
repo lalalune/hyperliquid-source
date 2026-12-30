@@ -367,7 +367,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
             if len(lines) < 2:
                 continue
             hdr = lines[0]
-            rows_d = [dict(zip(hdr, r)) for r in lines[1:]]
+            rows_d = [dict(zip(hdr, r, strict=True)) for r in lines[1:]]
             vas = [int(r[col], 16) for r in rows_d if want is None or r.get(want[0]) == want[1]]
         for va in vas:
             if va not in target.fdes:
