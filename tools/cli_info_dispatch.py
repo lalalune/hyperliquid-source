@@ -29,6 +29,27 @@ import hashlib
 import json
 import struct
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -181,28 +202,28 @@ def count_literals(data, section, token):
     if start < 0 or end > len(data):
         raise AssertionError('literal section overruns the file')
     count = 0
-    position = data.find(token, start, end)
+    position = _search_strict(data, 'find', token, start, end)
     while position >= 0:
         after_pos = position + len(token)
         after = data[after_pos] if after_pos < end else None
         before = data[position - 1] if position > start else 0
         if after == 0 and not 0x20 <= before <= 0x7E:
             count += 1
-        position = data.find(token, position + 1, end)
+        position = _search_strict(data, 'find', token, position + 1, end)
     return count
 
 
 def scan_references(text, text_va, wanted):
     hits = set()
     for prefix in PREFIXES:
-        position = text.find(prefix)
+        position = _search_strict(text, 'find', prefix)
         while position >= 0:
             field = position + len(prefix)
             if field + 4 <= len(text):
                 displacement = struct.unpack_from('<i', text, field)[0]
                 if text_va + field + 4 + displacement == wanted:
                     hits.add(text_va + position)
-            position = text.find(prefix, position + 1)
+            position = _search_strict(text, 'find', prefix, position + 1)
     return sorted(hits)
 
 
