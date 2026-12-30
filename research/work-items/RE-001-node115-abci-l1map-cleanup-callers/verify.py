@@ -84,9 +84,9 @@ def verify(elf, fde):
                 or bad[0].operands[0].imm!=target, f'edge corruption survived {va:#x}')
     for va in sorted(ANCHORS):
         ins=found[va]
-        print(f'{va:#x} {ins.bytes.hex()} {ins.mnemonic} {ins.op_str}')
-    print(f'PASS {len(ANCHORS)} decoded anchors; {len(EDGES)} direct branch destinations and displacement controls')
-    print('PASS pinned #115 ELF and four unwind extents; no captured code executed')
+        print(f'{va:#x} {ins.bytes.hex()} {ins.mnemonic} {ins.op_str}', flush=True)
+    print(f'PASS {len(ANCHORS)} decoded anchors; {len(EDGES)} direct branch destinations and displacement controls', flush=True)
+    print('PASS pinned #115 ELF and four unwind extents; no captured code executed', flush=True)
 
 
 if __name__=='__main__':
