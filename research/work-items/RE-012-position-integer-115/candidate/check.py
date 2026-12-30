@@ -90,11 +90,11 @@ with TemporaryDirectory() as tmp:
             run(flags+["--crate-type=lib","--crate-name",name,file],cwd=tmp)
             deps.extend(["--extern",f"{name}=lib{name}.rlib"])
         def check(old="",new=""):
-            code = (src/"candidate.rs").read_text()
+            code = (src/"candidate.rs").read_text(encoding="utf-8")
             if old:
                 assert code.count(old) == 1
                 code = code.replace(old,new)
-            (path/"candidate.rs").write_text(code)
+            (path/"candidate.rs").write_text(code, encoding="utf-8")
             run(flags+deps+["--crate-type=lib","candidate.rs"],cwd=tmp)
             run(flags+deps+["--extern","candidate=libcandidate.rlib",packet/"driver.rs"],cwd=tmp)
             output = run(["./driver"],input=inputs,cwd=tmp)
