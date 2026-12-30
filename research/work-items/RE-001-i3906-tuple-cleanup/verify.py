@@ -162,12 +162,12 @@ for ty in ("[u64; 1]", "[u32; 2]", "[u8; 8]", "[u8; 16]"):
     if len(other) == 230:
         check(other == body and slots(data(s), s, fields) == edges, ty)
         check(fields[2]["symbol"] != rel[2]["symbol"], ty)
-    print(ty, len(other), "same bytes", other == body)
-print("cleanup", hex(s), "join", hex(0x1dd3c83), "resume", hex(edges[-1]))
+    print(ty, len(other), "same bytes", other == body, flush=True)
+print("cleanup", hex(s), "join", hex(0x1dd3c83), "resume", hex(edges[-1]), flush=True)
 register(s, name, "16-byte rows with ambiguous payload", edges, dict(parent=parent, tail=ops[-10:]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
