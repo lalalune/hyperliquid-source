@@ -1534,6 +1534,8 @@ def main():
     for name, meaning, detected in misc_controls(image):
         controls.append(("misc:" + name, meaning, 0 if detected else None))
     detected = sum(1 for c in controls if c[2] is not None)
+    if detected != len(controls):
+        raise SystemExit("undetected controls: " + ", ".join(c[0] for c in controls if c[2] is None))
     write_lines(out / "callees.tsv", ["offset\tsite\ttarget"] + [
         "%#x\t%s\t%#x" % (off, name, targets[name]) for off, name in sorted(SITES.items()) if name in targets])
     write_lines(out / "locations.tsv", ["site\tfile\tline\tcolumn"] + [
@@ -1547,8 +1549,6 @@ def main():
     write_lines(out / "measure.json", [json.dumps({"cases": CASES, "negative_controls": len(controls),
                                                     "negative_detected": detected, "mismatches": mismatches},
                                                    indent=1, sort_keys=True)])
-    if detected != len(controls):
-        raise SystemExit("undetected controls: " + ", ".join(c[0] for c in controls if c[2] is None))
 
 
 if __name__ == "__main__":
