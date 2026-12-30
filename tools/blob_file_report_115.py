@@ -195,4 +195,4 @@ if __name__ == "__main__":
         "\nTotal size of garbage in blob files: 0"
         "\nBlob file space amplification: 0\n",
     )
-    print("blob_file_report_115 smoke OK")
+    print("blob_file_report_115 smoke OK", flush=True)
