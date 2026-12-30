@@ -37,7 +37,7 @@ def trace(image, terminal, patches=None):
     script = {"open": [7] if terminal < 0 else [7, 19],
               "poll": [[-1, 4], [-1, 11], [-1, 12] if terminal < 0 else terminal]}
     row = e.run_case(rig, dict(name="retry", has=0, fd=e.UNINIT, len=0, race=None, script=script))
-    print("patched" if patches else "ELF", terminal, row[5], row[7], row[9])
+    print("patched" if patches else "ELF", terminal, row[5], row[7], row[9], flush=True)
     e.need(not row[5].startswith("halt:"), row[5])
     records = re.findall(r"poll\(\{fd=(-?\d+),events=(\d+),revents=(\d+)\},1,-1\)", row[9])
     closed = re.findall(r"close\((-?\d+)\)", row[9])
@@ -54,8 +54,8 @@ def main():
     image = x.load_image(expected=digest)
     insns, facts = e.static_facts(image)
     print("RE-001 #3906 Linux x86-64 #115", digest, "Python", sys.version.split()[0],
-          "Capstone", e.CAPSTONE)
-    print(facts["fde"], facts["bytes"], facts["instructions"], facts["body_sha256"])
+          "Capstone", e.CAPSTONE, flush=True)
+    print(facts["fde"], facts["bytes"], facts["instructions"], facts["body_sha256"], flush=True)
     caller = image.exact_fde(0x5bb9850)
     e.need(caller == (0x5bb9850, 0x5bb99ad), "caller FDE")
     site = 0x5bb987c
@@ -65,39 +65,39 @@ def main():
     e.need(call.bytes[:2] == b"\xff\x15" and slot == 0x64e22f8
            and image.relative()[slot] == e.ENTRY, "caller relocation")
     print([hex(v) for v in caller], hex(slot), "RELATIVE", hex(e.ENTRY),
-          "0x64e2320", facts["slots"]["0x64e2320"])
+          "0x64e2320", facts["slots"]["0x64e2320"], flush=True)
     for i in [call, *insns]:
         if (i.address == site or 0x1771ad9 <= i.address <= 0x1771b06
                 or 0x1771b7c <= i.address <= 0x1771bc1):
-            print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str)
+            print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
     target = [trace(image, t) for t in (0, 1, -1)]
     va = 0x1771b80
     e.need(image.blob[image.offset(va)] == 16, "retry LEA displacement")
     corrupt = trace(image, 0, {va: 12})
     e.need(corrupt != target[0], "missed corrupted retry pointer")
     e.need(corrupt == "TRACE 0 7,1,0/7,7,0/-3,9,65535 -3 0 19", "mutation signature")
-    print("rejected 0x1771b80 10->0c", corrupt)
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print("rejected 0x1771b80 10->0c", corrupt, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     for profile in ([], ["--release"]):
         cmd = ["cargo", "+1.95.0", "test", "--offline", "--locked", *profile,
                "--manifest-path", "src/node115-entropy-provider/Cargo.toml",
                "--", "--nocapture", "--test-threads=1"]
-        print(*cmd)
+        print(*cmd, flush=True)
         out = subprocess.check_output(cmd, text=True)
         for line in out.splitlines():
             if "test result:" in line or line.endswith(" ... ok"):
-                print(line)
+                print(line, flush=True)
         cmd = ["cargo", "+1.95.0", "run", "--offline", "--locked", *profile,
                "--manifest-path", "src/node115-entropy-provider/Cargo.toml",
                "--example", "poll_record"]
-        print(*cmd)
+        print(*cmd, flush=True)
         replay = subprocess.check_output(cmd, text=True)
-        print(replay, end="")
+        print(replay, end="", flush=True)
         e.need(re.findall("TRACE .*", replay) == target, "Rust/ELF mismatch")
         scalar = re.findall("SCALAR .*", replay)
         e.need(scalar == ["SCALAR 0 7,1,0/7,1,0/7,1,0 7 0 19"]
                and scalar[0][7:] != target[0][6:], "scalar control")
-    print("PASS three traces per profile and one rejected pointer mutation")
+    print("PASS three traces per profile and one rejected pointer mutation", flush=True)
 
 
 if __name__ == "__main__":
