@@ -1195,7 +1195,7 @@ def main(argv=()):
     regen_proc = subprocess.run(["objdump", "-d",
                                  "--start-address=0x63d4497",
                                  "--stop-address=0x63d463e", _path(BIN)],
-                                capture_output=True, text=True)
+                                capture_output=True, text=True, encoding="utf-8")
     if regen_proc.returncode != 0:
         raise ValueError("objdump regeneration failed: %s"
                          % regen_proc.stderr[:200])
