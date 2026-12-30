@@ -148,12 +148,12 @@ for s,sites in cases:
         observed.extend((origin,i.address,parent[j-1].mnemonic,parent[j-1].op_str)
                         for j,i in enumerate(parent) if i.mnemonic=="call" and i.op_str==hex(s))
     check(observed==sites,observed)
-    print(hex(s),len(body),[hex(p) for _,p,_,_ in sites])
+    print(hex(s),len(body),[hex(p) for _,p,_,_ in sites], flush=True)
     register(s,"first","row stride 0x90",[slot,slot],
              dict(sites=[p for _,p,_,_ in sites],arguments=sites,stride=0x90,pointer_offset=40))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
