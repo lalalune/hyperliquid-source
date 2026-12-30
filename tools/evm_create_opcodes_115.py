@@ -24,6 +24,30 @@ import json
 import pathlib
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1825,7 +1849,7 @@ def evaluate(image, ext, mach, sh, rows, resize_rows):
             rows.append("\t".join(str(x) for x in (
                 k, f"{addr:#x}", c["fam"], c["kind"], c["mode"], len(c["stack"]), c["spec"], c["gas"], got["gas"], tag(got["status"]),
                 got["stack_len"], got["words"], got["cost"], got["r190"], got["pend"][0], got["pend"][2],
-                ",".join(e[0] for e in got["events"]) or "-", digest(got)[:12], "yes" if ok else "NO")))
+                _join_fields_strict(e[0] for e in got["events"]) or "-", digest(got)[:12], "yes" if ok else "NO")))
     for k in range(N_RESIZE):
         c = make_resize_case(k)
         got = run_resize(sh, mach, c)
@@ -1839,7 +1863,7 @@ def evaluate(image, ext, mach, sh, rows, resize_rows):
         if k % STRIDE == 0:
             resize_rows.append("\t".join(str(x) for x in (
                 k, f"{RESIZE:#x}", c["words"], c["mem_words"], c["base"], c["gas"], got["gas"], tag(got["status"]),
-                got["words"], got["cost"], got["cell_len"], got["flag"] & M64, ",".join(e[0] for e in got["events"]) or "-",
+                got["words"], got["cost"], got["cell_len"], got["flag"] & M64, _join_fields_strict(e[0] for e in got["events"]) or "-",
                 digest(got)[:12], "yes" if ok else "NO")))
     return bad, real_main, real_resize, classes
 
