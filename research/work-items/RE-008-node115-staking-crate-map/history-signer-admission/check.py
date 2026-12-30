@@ -92,12 +92,12 @@ for label in ["first","repeat"]:
     code = subprocess.check_output(["objcopy","-O","binary","-j",section,obj,"/dev/stdout"])
     assert len(code) == int(size,16) != len(target)
     print(run("objdump","-r","-j",section,obj).strip())
-    (out/(label+".hex")).write_text(code.hex()+"\n")
+    (out/(label+".hex")).write_text(code.hex()+"\n", encoding="utf-8")
     bodies.append(dict(label="StakingView::contains_signer",address="0x3c3b2b0",artifact_sha256=digest,
         file=label+".hex",offset=0,size=len(code),source_sha256=sha(code),dependency=None,
         target_size=len(target),target_body_sha256=sha(target),raw_equal=code==target,
         comparison_mode="extent-mismatch"))
 assert bodies[0]["source_sha256"] == bodies[1]["source_sha256"]
 report = dict(bodies=bodies,actions=len(cases),counts=counts,output_sha256=sha(data.encode()),controls=len(pins))
-(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n")
+(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n", encoding="utf-8")
 print(report)
