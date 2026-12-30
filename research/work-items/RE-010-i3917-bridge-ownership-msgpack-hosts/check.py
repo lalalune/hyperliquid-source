@@ -162,11 +162,11 @@ def main():
     else: raise AssertionError('digest control accepted')
     packet=Path(__file__).resolve().parent
     if '--record' in sys.argv:
-        (packet/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
-        (packet/'selected-instructions.tsv').write_text('va\tbytes\tinstruction\n'+'\n'.join(rows)+'\n')
+        (packet/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+        (packet/'selected-instructions.tsv').write_text('va\tbytes\tinstruction\n'+'\n'.join(rows)+'\n', encoding="utf-8")
     else:
-        require(json.loads((packet/'observations.json').read_text())==result,'record replay')
-        require((packet/'selected-instructions.tsv').read_text()=='va\tbytes\tinstruction\n'+'\n'.join(rows)+'\n','raw replay')
+        require(json.loads((packet/'observations.json').read_text(encoding="utf-8"))==result,'record replay')
+        require((packet/'selected-instructions.tsv').read_text(encoding="utf-8")=='va\tbytes\tinstruction\n'+'\n'.join(rows)+'\n','raw replay')
     print(json.dumps({'hosts':3,'bytes':3*SIZE,'instructions':[x['instructions'] for x in result['hosts']],
                       'marker_checks':96,'caller_variant_checks':36,'nil_suffix_checks':18,'structural_controls':len(result['structural_mutations_detected']),
                       'boundary_controls':6,'digest_control':1,'result':'PASS'}))
