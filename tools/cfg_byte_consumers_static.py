@@ -696,14 +696,17 @@ def frames_for(path):
     out = subprocess.check_output(['readelf', '-wf', str(path)],
                                   text=True)
     lines = []
-    for role, (a, _b) in BODIES.items():
-        needle = 'pc=%016x..' % a
-        for line in out.splitlines():
-            if 'FDE' in line and needle in line:
-                lines.append(line.strip())
-                break
-        else:
-            raise ValueError('no FDE line for %s' % role)
+    for role, (a, b) in BODIES.items():
+        # Pin the full pc range exactly once: first-matching on the
+        # start alone let a duplicated FDE line (or one with a
+        # different end) pass, and frames.txt kept only the first.
+        needle = 'pc=%016x..%016x' % (a, b)
+        matches = [line.strip() for line in out.splitlines()
+                   if 'FDE' in line and needle in line]
+        if len(matches) != 1:
+            raise ValueError('expected one FDE line for %s, got %d'
+                             % (role, len(matches)))
+        lines.append(matches[0])
     return lines
 
 
