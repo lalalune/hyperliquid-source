@@ -181,7 +181,7 @@ def controls(im, data, code):
                     require(struct.unpack('<i', read(changed,table+index,4))[0] != expected, 'jump')
                     jumps += 1
                     changed.blob[pos] ^= 1
-    print(f'Checked 105 opcode mutations, {redirects} operand redirects and {jumps} table mutations.')
+    print(f'Checked 105 opcode mutations, {redirects} operand redirects and {jumps} table mutations.', flush=True)
 
 
 if __name__ == '__main__':
@@ -199,8 +199,8 @@ if __name__ == '__main__':
             path.write_text(contents)
         else:
             require(path.read_text() == contents, f'changed {filename}')
-    print('New',summarize([r['comparison'] for r in data['records']]))
-    print(dict(Counter(r['method'] for r in data['records'])))
-    print('Rechecked',dict(Counter(r['mode'] for r in data['rechecked'])))
-    print('Unbound handle candidates',len(data['unbound_handles']))
-    print('Unmatched inner polls',[(r['source_size'],r['end']-r['start']) for r in data['unmatched']])
+    print('New',summarize([r['comparison'] for r in data['records']]), flush=True)
+    print(dict(Counter(r['method'] for r in data['records'])), flush=True)
+    print('Rechecked',dict(Counter(r['mode'] for r in data['rechecked'])), flush=True)
+    print('Unbound handle candidates',len(data['unbound_handles']), flush=True)
+    print('Unmatched inner polls',[(r['source_size'],r['end']-r['start']) for r in data['unmatched']], flush=True)
