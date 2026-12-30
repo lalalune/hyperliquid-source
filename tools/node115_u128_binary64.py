@@ -139,7 +139,7 @@ def main():
     parser.add_argument('--build-dir', type=Path)
     args = parser.parse_args()
     result = build(args.build_dir) if args.build_dir else verify()
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2), flush=True)
 
 
 if __name__ == '__main__':
