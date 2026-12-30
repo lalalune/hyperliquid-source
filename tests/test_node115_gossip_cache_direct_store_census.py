@@ -64,6 +64,8 @@ class GossipCacheDirectStoreCensusTests(unittest.TestCase):
 
     def test_manifest_covers_packet_files(self):
         entries = {}
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-gossip-cache-direct-store-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'groups.tsv', 'objdump-candidates.txt', 'offline-log.txt', 'records.json', 'scan.py', 'sites.tsv'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             entries[name] = digest
