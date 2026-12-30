@@ -118,4 +118,4 @@ row = dict(id='node115-staking-sorted-rows-2d9e2f0', target='node115', component
            relocations=dict(path=evidence, pointer=['constructor', 'relocations']))
 for filename, data in [('candidate.json', row), ('evidence.json', dict(
         node_sha256=digest, constructor=record, drop_context=context, helper_hex=helper.hex()))]:
-    (out / filename).write_text(json.dumps(data, indent=2) + '\n')
+    (out / filename).write_text(json.dumps(data, indent=2) + '\n', encoding="utf-8")
