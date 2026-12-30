@@ -25,8 +25,8 @@ for addr, value in [(free, "635de30"), (0x64df4c0, "1680cab"), (0x64ee178, "_Unw
     assert value in line and ("JUMP_SLOT" if addr == 0x64ee178 else "RELATIVE") in line
     print(line)
 
-prefix = (aux/"aux.rs").read_text().split("#[no_mangle]")[0]
-source = prefix + (here/"owner.rs").read_text()
+prefix = (aux/"aux.rs").read_text(encoding="utf-8").split("#[no_mangle]")[0]
+source = prefix + (here/"owner.rs").read_text(encoding="utf-8")
 print("assembled Rust sha256", sha(source.encode()))
 
 
@@ -90,7 +90,7 @@ for root in map(Path, sys.argv[1:]):
     compiler = ("rustc", "+1.95.0", "--edition=2021", "--crate-type=bin", "-O",
                 "-Ccodegen-units=1", "--emit=obj", "-L", f"dependency={deps}",
                 "--extern", f"tikv_jemallocator={lib}")
-    src.write_text(source)
+    src.write_text(source, encoding="utf-8")
     run(*compiler, src, "-o", obj)
     symbols = run("readelf", "-sW", obj).splitlines()
     reloc = run("readelf", "-rW", obj)
@@ -103,10 +103,10 @@ for root in map(Path, sys.argv[1:]):
               [(178, 0x63f0a50, "_Unwind_Resume"), (184, 0x64df4c0, ".*16panic_in_cleanup")])
     runs.append((a,b))
     for before, after in [("std::collections", "hashbrown"), ("[u64; 3]", "[u64; 2]")]:
-        src.write_text(source.replace(before, after))
+        src.write_text(source.replace(before, after), encoding="utf-8")
         run(*compiler, "--extern", f"hashbrown={hb}", src, "-o", out/"negative.o")
         wrong = section(out/"negative.o", ".text.release", out)
         print("negative", after, len(wrong), sha(wrong), wrong.hex())
         assert wrong != a and len(wrong) == len(a)
-    src.write_text(source)
+    src.write_text(source, encoding="utf-8")
 assert len(runs) == 2 and runs[0] == runs[1]
