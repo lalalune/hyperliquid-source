@@ -2101,7 +2101,7 @@ def copy_differences(image, first, second):
     if [row.va - begin for row in rows] != [row.va - other for row in others]:
         raise EvidenceError("copies differ in instruction boundaries: %#x %#x" % (first, second))
     found = []
-    for row, peer in zip(rows, others):
+    for row, peer in zip(rows, others, strict=True):
         left, right = row_shape(row, begin, end), row_shape(peer, other, other_end)
         if left != right:
             found.append({"first": first, "second": second, "offset": row.va - begin, "left": " ".join(map(str, left)),
