@@ -587,7 +587,7 @@ def main():
         PACKET_DIR.mkdir(parents=True, exist_ok=True)
         for name, text in files.items():
             (PACKET_DIR / name).write_text(text)
-        print('generated', len(files), 'files in', PACKET_DIR)
+        print('generated', len(files), 'files in', PACKET_DIR, flush=True)
     else:
         bad = []
         for name, text in files.items():
@@ -595,9 +595,9 @@ def main():
             if not p.exists() or p.read_text() != text:
                 bad.append(name)
         if bad:
-            print('STALE:', ', '.join(sorted(bad)))
+            print('STALE:', ', '.join(sorted(bad)), flush=True)
             return 1
-        print('check ok:', len(files), 'files match regeneration')
+        print('check ok:', len(files), 'files match regeneration', flush=True)
     return 0
 
 
