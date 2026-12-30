@@ -108,7 +108,7 @@ for start, parent, pc, arg in [(0x2abc040, 0x2ae7fd0, 0x2aeaa3b, 0x200),
     records.append(dict(start=start, end=ends[start], registered=ident, branches=branches, parent=parent, call=pc, stack_offset=arg,
                         source_offset=source["offset"], source_body_sha256=sha(obj),
                         target_body_sha256=sha(body), relocations=rel, resolved=[0x5d02200, slot, relative[slot]], comparison=stats))
-    print(hex(start), hex(pc), hex(arg), stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"])
+    print(hex(start), hex(pc), hex(arg), stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"], flush=True)
 payload = encode(dict(records=records))
 if emit:
     evidence.write_bytes(payload)
