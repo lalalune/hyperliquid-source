@@ -165,10 +165,10 @@ if __name__ == "__main__":
         name, address, width = TYPES[option_type]
         registry = UNORDERED[address]
         print(f"type {option_type} {name} ({address}, "
-              f"{len(registry)} entries, field {width} byte(s))")
+              f"{len(registry)} entries, field {width} byte(s))", flush=True)
         for entry_name, value in registry.items():
             assert serialize(option_type, value) == entry_name
             assert parse(option_type, entry_name) == value
         print("  round-trip OK; unknown ->", parse(option_type, "kNope"),
-              "/", serialize(option_type, 0xFE))
-    print("usable compressions:", usable_compressions())
+              "/", serialize(option_type, 0xFE), flush=True)
+    print("usable compressions:", usable_compressions(), flush=True)
