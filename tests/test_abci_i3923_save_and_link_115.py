@@ -83,6 +83,8 @@ class TestAbciI3923SaveAndLink115(unittest.TestCase):
             self.assertTrue(len(dropped["non_relocation_difference_offsets"]) > 0)
 
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3923-state-save-and-link/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'compiled.json', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/src/lib.rs', 'probe/src/main.rs', 'save_link.py'])
         res = subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=PACKET_DIR,
