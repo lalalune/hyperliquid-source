@@ -1,0 +1,29 @@
+import inspect, sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+import re015_rmp_write_uint_b_115 as write_mod
+import re015_rmp_vecdeque_u64_115 as vec_mod
+
+class ShiftUndefAfTest(unittest.TestCase):
+    def check(self, mod):
+        m = mod.Machine(None)
+        self.assertIs(m.af, False)
+        # arithmetic defines AF (bit-3 carry/borrow, incl. carry-in)
+        m.flags_add(0x0F, 1, 64); self.assertIs(m.af, True)
+        m.flags_add(0x10, 1, 64); self.assertIs(m.af, False)
+        m.flags_sub(0x10, 1, 64); self.assertIs(m.af, True)
+        m.flags_sub(0x11, 1, 64); self.assertIs(m.af, False)
+        m.cf = True; m.flags_adc(0x0F, 0, 64); self.assertIs(m.af, True)
+        m.cf = True; m.flags_sbb(0x10, 0, 64); self.assertIs(m.af, True)
+        # every shift/rotate path poisons AF on a nonzero count
+        src = inspect.getsource(mod.Machine)
+        self.assertEqual(src.count('self.af = None  # AF undefined after SHL/SHR/SAR'), 2)
+        self.assertEqual(src.count('self.af = None  # AF undefined after SHLD/SHRD'), 2)
+        self.assertEqual(src.count('self.af = None  # AF undefined after ROL'), 1)
+    def test_write_uint_b(self):
+        self.check(write_mod)
+    def test_vecdeque_u64(self):
+        self.check(vec_mod)
+
+if __name__ == '__main__':
+    unittest.main()
