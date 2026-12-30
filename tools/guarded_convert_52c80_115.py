@@ -165,11 +165,16 @@ def guarded_convert(owner, memory, events=None):
     first = _exact(_owner_field(owner, "slot_0xb50"), "slot 0xb50") & MASK64
     end = _exact(_owner_field(owner, "slot_0xb68"), "slot 0xb68") & MASK64
     second = _exact(_owner_field(owner, "slot_0xb58"), "slot 0xb58") & MASK64
-    if events is not None:
-        events.append(("acquire", mutex))
+    # Resolve the selection loads before reporting the acquire,
+    # like the slot qwords above: a missing selection qword is a
+    # malformed model input, and reporting acquire first left an
+    # acquire trace with no matching release for a routine that
+    # never ran. The convert/release trace order is unchanged.
     if first == second:
         first = (_load(memory, (end - 8) & MASK64) + 0x200) & MASK64
     element_pointer = _load(memory, first - 24 & MASK64) & MASK64
+    if events is not None:
+        events.append(("acquire", mutex))
     try:
         result, target = predicate_value(memory, element_pointer)
     except _UnmappedAddress:
