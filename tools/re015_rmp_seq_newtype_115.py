@@ -19,6 +19,30 @@ import json
 import pathlib
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1854,7 +1878,7 @@ def family_scan(image, ext):
             status = "excluded: " + EXCLUDED[va]
         else:
             status = "other-shape"
-        rows.append((va, ext[va] - va, ",".join(f"{f}/{lay}" for f, lay in fams), len(calls), status))
+        rows.append((va, ext[va] - va, _join_fields_strict(f"{f}/{lay}" for f, lay in fams), len(calls), status))
     found = {r[0] for r in rows if r[4] == "modelled"}
     if found != set(BODIES):
         fail(f"family scan misses modelled bodies {sorted(map(hex, set(BODIES) - found))}")
@@ -2050,7 +2074,7 @@ def generate(out, per_body=PER_BODY):
         if c["k"] % 8 not in (0, 3):  # reserved name and a random name, every length/fault mix
             continue
         evs = got["events"]
-        short = ",".join(e[0][0] for e in evs[:12]) + ("+" + str(len(evs) - 12) if len(evs) > 12 else "")
+        short = _join_fields_strict(e[0][0] for e in evs[:12]) + ("+" + str(len(evs) - 12) if len(evs) > 12 else "")
         lines.append("\t".join([f"{c['body']:#x}", str(c["k"]), hexs(c["name"]), f"{c['n']:#x}", c["cfg"].hex(),
                                 "-" if c["fault"] is None else str(c["fault"]), "1" if c["oom"] else "0",
                                 str(c["room"]), hexs(c["prefix"]), str(len(got["out"])),
@@ -2070,7 +2094,7 @@ def generate(out, per_body=PER_BODY):
         lines.append("\t".join([f"{c['end']:#x}", c["layout"], str(c["k"]), f"{c['cap']:#x}", str(c["blen"]),
                                 f"{c['count']:#x}", "-" if c["fault"] is None else str(c["fault"]), str(len(got["out"])),
                                 hashlib.sha256(got["out"]).hexdigest()[:16], got["result"].hex(),
-                                ",".join(f"{e[0]}:{e[1]:#x}" for e in got["events"]) or "-"]))
+                                _join_fields_strict(f"{e[0]}:{e[1]:#x}" for e in got["events"]) or "-"]))
     (out / "end-cases-sample.tsv").write_text("\n".join(lines) + "\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
