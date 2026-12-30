@@ -24,12 +24,12 @@ def tags():
 
 def build(tmp, cases):
     (tmp/"collector.rs").write_bytes((HERE/"collector.rs").read_bytes())
-    (tmp/"tags.rs").write_text(tags())
-    (tmp/"cases.tsv").write_text(cases)
+    (tmp/"tags.rs").write_text(tags(), encoding="utf-8")
+    (tmp/"cases.tsv").write_text(cases, encoding="utf-8")
     (tmp/"test.rs").write_text('''fn main() {
         std::panic::set_hook(Box::new(|_| {}));
         assert_eq!(collector::run(include_str!("cases.tsv")), 537);
-    }''')
+    }''', encoding="utf-8")
     for flags in (["--crate-type=lib", "--emit=obj,link", "collector.rs"],
                   ["--extern", "collector=libcollector.rlib", "test.rs"]):
         subprocess.run([*RUST, *flags], cwd=tmp, check=True)
@@ -174,8 +174,8 @@ def main():
     for name, value in data.items():
         path = HERE/name
         if sys.argv[1:] == ["--write"]:
-            path.write_text(value)
-        require(value == path.read_text(), "stale " + name)
+            path.write_text(value, encoding="utf-8")
+        require(value == path.read_text(encoding="utf-8"), "stale " + name)
         print(name, sha(value.encode()))
 
 
