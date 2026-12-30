@@ -34,7 +34,7 @@ def body(elf, frames, offset, start, end):
         if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM:
             assert i.operands[0].imm in ins
     print(f"FDE {offset:#x} [{start:#x},{end:#x}) file={pos:#x} insns={len(ins)}",
-          hashlib.sha256(raw).hexdigest())
+          hashlib.sha256(raw).hexdigest(), flush=True)
     return ins
 
 
@@ -90,14 +90,14 @@ def target(elf):
     rela = next(r for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
                 if r["r_offset"] == slot)
     assert (rela["r_info"], rela["r_addend"]) == (8, 0x4f38640)
-    print(f"large path RELATIVE {slot:#x} -> {rela['r_addend']:#x}")
+    print(f"large path RELATIVE {slot:#x} -> {rela['r_addend']:#x}", flush=True)
     for lo, hi in [(0x23fde6b, 0x23fdea1), (0x23fe754, 0x23fe861),
                    (0x23fe905, 0x23fe92e), (0x23fe993, 0x23fe9a9),
                    (0x26cf370, 0x26cf383), (0x26cf3c7, 0x26cf3d0),
                    (0x26cf41b, 0x26cf425)]:
         for addr, i in (leaf if lo in leaf else code).items():
             if lo <= addr < hi:
-                print(f"{addr:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+                print(f"{addr:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
     for addr, expected in {
         0x23fe76b: "cmp rbx, 2", 0x23fe76f: "jae 0x23fe905",
         0x23fe905: "cmp rbx, 0x15", 0x23fe909: "jae 0x23fe993",
@@ -122,7 +122,7 @@ def target(elf):
     try:
         mapping({**code, addr: bad})
     except ValueError as error:
-        print("REJECT 23fe7d3 displacement 38->30", error)
+        print("REJECT 23fe7d3 displacement 38->30", error, flush=True)
     else:
         raise AssertionError("accepted corrupt vector load")
     return pairs, code[0x23fe905].operands[1].imm
@@ -162,14 +162,14 @@ def compare(pairs, cutoff):
         actual = subprocess.check_output([exe], input=inputs)
         assert actual == outputs
     print("352 cases including 16 declined; length/status + full storage equal",
-          len(actual), hashlib.sha256(actual).hexdigest())
+          len(actual), hashlib.sha256(actual).hexdigest(), flush=True)
 
 
-print("RE-001 #3906 python3 research/work-items/RE-001-node115-part-foundation-25-proof/verify.py")
+print("RE-001 #3906 python3 research/work-items/RE-001-node115-part-foundation-25-proof/verify.py", flush=True)
 print(platform.python_version(), cs.__version__, elftools.__version__,
-      subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+      subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
 with open("artifacts/node/115/hl-node", "rb") as stream:
     assert hashlib.file_digest(stream, "sha256").hexdigest() == SHA
-    print("node #115", SHA)
+    print("node #115", SHA, flush=True)
     stream.seek(0)
     compare(*target(ELFFile(stream)))
