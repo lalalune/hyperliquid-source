@@ -19,6 +19,15 @@ CALLS = dict(map=0x25e7670, array=0x25e7940, key=0x25e8750, hash=0x298c640,
              none=0x226a420, some=0x2270560)
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def compare(node, obj):
     ends = {r['start']: r['end'] for r in dispatch.eh_frame_records(node)[1]}
     check(ends[START] == END and ends[0x22eb000] == 0x22eb0fd, 'FDE extent')
@@ -69,7 +78,7 @@ def main():
             print('rejected', new, reason)
         else:
             raise ValueError('control passed')
-    check(report == json.loads((HERE / 'records.json').read_text()), 'records changed')
+    check(report == json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234), 'records changed')
     check(body == (HERE / 'bodies.bin').read_bytes(), 'object bytes changed')
     print('rebuild matches records and unmodified object body')
 
