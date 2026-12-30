@@ -689,12 +689,12 @@ def main(argv=None):
     if args.historical_node is not None:
         check_historical(args.historical_node.read_bytes())
     generate(data, args.out)
-    print('node 115 post-block result fingerprint evidence generated')
+    print('node 115 post-block result fingerprint evidence generated', flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as error:
-        print('abci_result_digest115: ' + str(error), file=sys.stderr)
+        print('abci_result_digest115: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
