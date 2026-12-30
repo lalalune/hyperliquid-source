@@ -381,7 +381,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print(f"daily={result['daily_calls']} static={result['static_names']} hourly={result['hourly_after_daily']}")
+    print(f"daily={result['daily_calls']} static={result['static_names']} hourly={result['hourly_after_daily']}", flush=True)
     return 0
 
 
