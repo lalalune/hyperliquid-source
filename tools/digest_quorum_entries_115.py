@@ -136,7 +136,12 @@ def bind(data, fdes):
     if type(fdes) not in (list, tuple):
         raise ValueError('fdes is not a list or tuple of records')
     for fde in fdes:
-        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
+        # An extent with start >= end spells no frame: it was
+        # handed to frame() as a record, so a degenerate or
+        # inverted FDE could bind evidence for a function
+        # range that contains nothing. Refuse it here, as
+        # the sibling frame_start check does.
+        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int or fde['start'] >= fde['end']:
             raise ValueError('fde record is not an exact start/end record')
     # bind accepts a tuple of records above, but frame() requires an
     # exact list: normalise here, or every tuple input was refused
