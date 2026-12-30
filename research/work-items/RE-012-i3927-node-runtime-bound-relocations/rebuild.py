@@ -98,7 +98,7 @@ def load_source_bytes(window: dict, repo_root: Path) -> bytearray:
     offset = src.get("offset", 0)
     length = src.get("length", window["end"] - window["start"])
     if enc == "hex":
-        raw = bytes.fromhex("".join(path.read_text().split()))
+        raw = bytes.fromhex("".join(path.read_text(encoding="utf-8").split()))
         return bytearray(raw[offset : offset + length])
     return bytearray(path.read_bytes()[offset : offset + length])
 
@@ -139,7 +139,7 @@ def build_packet(repo_root: Path = REPO_ROOT) -> tuple[dict, bytes]:
             raise ValueError(f"{wid} component mismatch: {w.get('component')}")
         ev_rel = w["evidence"]
         if ev_rel not in ev_cache:
-            ev_cache[ev_rel] = json.loads((repo_root / ev_rel).read_text())
+            ev_cache[ev_rel] = json.loads((repo_root / ev_rel).read_text(encoding="utf-8"))
         ev_recs = ev_cache[ev_rel].get("records") or []
         rec = next(
             (r for r in ev_recs if r["start"] == w["start"] and r["end"] == w["end"]),
