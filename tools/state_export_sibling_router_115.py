@@ -350,7 +350,7 @@ class Rig(cpu.Machine):
                 src = None if low is None or high is None else struct.pack("<QQ", low, high)
             dst = self.xmm[reg]
             self.xmm[reg] = None if dst is None or src is None else bytes(
-                0xFF if a == b else 0x00 for a, b in zip(dst, src))
+                0xFF if a == b else 0x00 for a, b in zip(dst, src, strict=True))
             return
         super().two_byte(insn, key, bits, rexr, here)
 
