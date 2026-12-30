@@ -103,8 +103,7 @@ def append_timestamp(value, now_seconds):
     # different dword through __and__ than its face value when the
     # low 32 bits are taken below.
     if type(now_seconds) is not int:
-        raise ValueError("timestamp must be an exact integer: %r"
-                         % (now_seconds,))
+        raise ValueError("timestamp must be an exact integer")
     if len(value) + TS_LEN > MAX_STRING_LEN:
         raise LengthError("basic_string::append")
     return value + struct.pack("<I", now_seconds & 0xFFFFFFFF)
