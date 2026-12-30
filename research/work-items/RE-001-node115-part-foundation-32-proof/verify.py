@@ -16,7 +16,7 @@ source = Path("src/node115-byte-prefix-step-projection/lib.rs")
 target = Path("artifacts/node/115/hl-node")
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 assert sha256(target.read_bytes()).hexdigest() == digest
-print("RE-001 #3906 node115", digest, "capstone", capstone.__version__)
+print("RE-001 #3906 node115", digest, "capstone", capstone.__version__, flush=True)
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 md.detail = True
 with target.open("rb") as stream:
@@ -42,7 +42,7 @@ with target.open("rb") as stream:
         raw = read(start, size)
         ins = decode(start, raw)
         assert sum(i.size for i in ins.values()) == size
-        print(f"FDE {fde:x} [{start:x},{end:x}) {len(ins)} instructions", sha256(raw).hexdigest())
+        print(f"FDE {fde:x} [{start:x},{end:x}) {len(ins)} instructions", sha256(raw).hexdigest(), flush=True)
         return ins
 
     caller = body(0xf71390, 0x534f7a0, 0x5350b9a)
@@ -56,7 +56,7 @@ with target.open("rb") as stream:
     def block(ins, start, end):
         while start < end:
             i = ins[start]
-            print(f"{start:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+            print(f"{start:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
             start += i.size
         assert start == end
 
@@ -75,7 +75,7 @@ with target.open("rb") as stream:
         store = caller[branch.address + branch.size]
         assert store.op_str.startswith("qword ptr [rbx], ")
         cases.append(f"{index}={store.operands[1].imm}")
-        print(f"selector {index} entry {entry.hex()} -> {site:x}")
+        print(f"selector {index} entry {entry.hex()} -> {site:x}", flush=True)
         block(caller, site, store.address + store.size + 5)
     assert len(set(c.split('=')[1] for c in cases)) == 4
     block(caller, 0x535048c, 0x53504a9)
@@ -94,7 +94,7 @@ with target.open("rb") as stream:
     changed = decode(0x5434bb0, bytes(bad))
     assert changed[0x5434c1f].op_str == "byte ptr [rdi + 2], dl"
     assert not empty_pair(changed)
-    print("rejected mutated output +2 source SIL -> DL")
+    print("rejected mutated output +2 source SIL -> DL", flush=True)
 
 with TemporaryDirectory(dir="work") as tmp:
     lib = Path(tmp) / "libprefix.rlib"
