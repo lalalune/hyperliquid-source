@@ -132,7 +132,7 @@ def main():
     check(len(exhibits) == 4, "4 exhibits in records")
 
     # 3. .rela.dyn node-slot resolution
-    rela_out = subprocess.run(["readelf", "-r", binary_path], capture_output=True, text=True).stdout
+    rela_out = subprocess.run(["readelf", "-r", binary_path], capture_output=True, text=True, encoding="utf-8").stdout
     rel = {}
     n_relative = 0
     for line in rela_out.splitlines():
@@ -163,7 +163,7 @@ def main():
 
     # 5. FDE bounds from readelf frames dump
     frames = subprocess.run(["readelf", "--debug-dump=frames", binary_path],
-                            capture_output=True, text=True).stdout
+                            capture_output=True, text=True, encoding="utf-8").stdout
     fdes = {}
     for line in frames.splitlines():
         m = re.search(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
@@ -267,7 +267,7 @@ def main():
     # (the worktree HEAD is origin/main; the packet dir itself is untracked).
     ls = subprocess.run(["git", "-C", root, "ls-tree", "HEAD",
                          "research/work-items/" + SLUG],
-                        capture_output=True, text=True).stdout.strip()
+                        capture_output=True, text=True, encoding="utf-8").stdout.strip()
     check(ls == "", "no slug collision in HEAD tree")
 
     print("VERIFIER OK: %d PASS, %d FAIL" % (passes, len(failures)))
