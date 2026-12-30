@@ -22,6 +22,15 @@ SOURCE = COMPONENT / 'lib.rs'
 CRATE = 'node115_quantity_preparation'
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(condition, message):
     # A non-bool condition (1, 'false') passed unchecked, and a
     # non-str message was accepted as the failure text.
@@ -63,7 +72,7 @@ def oracle(binary=native.TARGET):
     need(len(data) == 105896032 and digest(data) == native.SHA,
          'pinned node115 identity mismatch')
     record = native.analyze(data)
-    need(record == json.loads((native.PACKET/'records.json').read_text()),
+    need(record == json.loads((native.PACKET/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234),
          'accepted static records differ')
     parameters = native.parameters(data)
     lines = []
