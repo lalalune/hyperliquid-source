@@ -90,7 +90,7 @@ class Windows:
         body, ref, rel = body[at:at + size], w.get('relocations'), []
         if ref:
             if ref['path'] not in self.records:
-                self.records[ref['path']] = json.loads((ROOT / ref['path']).read_text())
+                self.records[ref['path']] = json.loads((ROOT / ref['path']).read_text(encoding="utf-8"))
             rel = self.records[ref['path']]
             for key in ref['pointer']:
                 rel = rel[key]
@@ -130,7 +130,7 @@ def main():
                  + byte_progress.load_registry(ROOT).get('data_windows', []) if not w['id'].startswith(PREFIX)]
     taken = Cover((w['address'], w['address'] + w['size']) for w in data_rows)
     old = [(int(a, 16), int(b)) for a, b, *_ in (x.split('\t') for x in lzma.open(OLD / 'equal-ranges.tsv.xz', 'rt'))]
-    builds = [line.split()[1] for line in (HERE / 'builds.txt').read_text().splitlines()]
+    builds = [line.split()[1] for line in (HERE / 'builds.txt').read_text(encoding="utf-8").splitlines()]
     rank = {re.sub(r'^RE-\d+-', '', '-'.join(Path(b).parts[2:-1]) if '/' in b else b): i for i, b in enumerate(builds)}
     content, summary = {}, []
     for path in sorted((ROOT / 'work/dobj/captures').glob('*.pickle'), key=lambda p: rank.get(p.stem, 1e9)):
@@ -255,7 +255,7 @@ def main():
         blob += body
     (HERE / 'data.bin').write_bytes(bytes(blob))
     doc = {'target_sha256': scan.SHA256, 'data_sha256': sha(blob), 'rejected': dict(reasons), 'records': records}
-    (HERE / 'records.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
     # result tables: equal bytes per kind before, with the alloc builds, and with all builds
     alloc = [k for tag, _, keys in summary if 'alloc' in tag or 'ring-rows' in tag or 'btree-search' in tag for k in keys]
     groups = {'before': Cover((a, a + n) for a, n in old),
@@ -274,7 +274,7 @@ def main():
             by_owner[names.pop()].update(values_)
     # the question of the issue: data that registered rust-alloc windows refer to (list of RE-002-node115-alloc-call-closure)
     asked = collections.Counter()
-    for line in (HERE.parent / 'RE-002-node115-alloc-call-closure/data-projection.tsv').read_text().splitlines()[2:]:
+    for line in (HERE.parent / 'RE-002-node115-alloc-call-closure/data-projection.tsv').read_text(encoding="utf-8").splitlines()[2:]:
         a, n = line.split('\t')[:2]
         a, n = int(a, 16), int(n)
         asked.update({'objects': 1, 'bytes': n, **{g: c.count(a, a + n) for g, c in groups.items()},
@@ -285,7 +285,7 @@ def main():
                'exclusive_owners': {k: dict(v) for k, v in sorted(by_owner.items(), key=lambda x: -x[1]['bytes'])},
                'builds': [{'tag': t, 'node_functions': n, 'equal_ranges': len(k), 'equal_bytes': sum(x[1] for x in k),
                            'registered_objects': sum(r['build'] == t for r in records)} for t, n, k in summary]}
-    (HERE / 'results.json').write_text(json.dumps(results, indent=1) + '\n')
+    (HERE / 'results.json').write_text(json.dumps(results, indent=1) + '\n', encoding="utf-8")
     total = collections.Counter()
     for v in table.values():
         total.update(v)
@@ -314,16 +314,16 @@ def shards(records, blob):
             w['dependency'] = r['dependency']
         groups[f"dep-{r['dependency']}-{r['component']}" if r['dependency'] else f"fp-{r['component']}"].append(w)
     path = ROOT / 'research/data-windows.json'
-    index = json.loads(path.read_text())
+    index = json.loads(path.read_text(encoding="utf-8"))
     index['shards'] = [s for s in index['shards'] if not s.endswith(TAIL)]
     for owner in sorted(groups):
         name = f'research/data-windows/{owner}{TAIL}'
         (ROOT / name).write_text(json.dumps({'schema_version': 1, 'windows': [], 'data_windows': groups[owner]},
-                                            separators=(',', ':'), ensure_ascii=False) + '\n')
+                                            separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
         index['shards'].append(name)
     for name in ('data.bin', 'records.json'):
         index['evidence_sha256'][f'{rel}/{name}'] = sha((HERE / name).read_bytes())
-    path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + '\n', encoding="utf-8")
     print(len(groups), 'shards')
 
 
