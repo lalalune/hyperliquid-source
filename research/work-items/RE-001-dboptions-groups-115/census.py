@@ -93,7 +93,7 @@ def main() -> None:
         "0x6099790\t0x6099790\t0x6099cad",
     ]
     (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n")
-    print(f"wrote callers.tsv ({len(sites)} sites), literals.tsv, frames.txt")
+    print(f"wrote callers.tsv ({len(sites)} sites), literals.tsv, frames.txt", flush=True)
 
 
 if __name__ == "__main__":
