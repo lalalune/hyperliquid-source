@@ -45,6 +45,27 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -227,7 +248,7 @@ def call_census(data):
 def loads(data, function, addr):
     _, entries = unwind_index(data)
     starts = [e['start'] for e in entries]
-    end = starts[starts.index(function) + 1]
+    end = starts[_search_strict(starts, 'index', function) + 1]
     code = read_va(data, function, end - function)
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         p = m.start()
