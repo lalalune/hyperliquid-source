@@ -60,7 +60,7 @@ def build(output):
     record = verify()
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
-    rustc = subprocess.check_output(['rustup', 'which', '--toolchain', '1.95.0', 'rustc'], text=True).strip()
+    rustc = subprocess.check_output(['rustup', 'which', '--toolchain', '1.95.0', 'rustc'], text=True, stdin=subprocess.DEVNULL).strip()
     original = (SOURCE / 'lib.rs').read_text()
     variants = [('original', original),
                 ('full-width-one', original.replace('tag as u32 == 1', 'tag == 1')),
@@ -78,8 +78,8 @@ def build(output):
         for opt in (('0', '3') if name == 'original' else ('3',)):
             executable = output / f'{name}-o{opt}'
             subprocess.run([rustc, '--edition=2021', '--test', '-D', 'warnings', '-C',
-                            f'opt-level={opt}', str(path), '-o', str(executable)], check=True)
-            result = subprocess.run([str(executable)], capture_output=True, text=True)
+                            f'opt-level={opt}', str(path), '-o', str(executable)], check=True, stdin=subprocess.DEVNULL)
+            result = subprocess.run([str(executable)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
             (output / f'{name}-o{opt}.log').write_text(result.stdout + result.stderr)
             if name == 'original':
                 if result.returncode:
@@ -92,7 +92,7 @@ def build(output):
     report = {'target_sha256': SHA, 'body_sha256': record['body_sha256'],
               'mapped_complete_fdes': len(record['windows']),
               'rust_source_sha256': hashlib.sha256((SOURCE / 'lib.rs').read_bytes()).hexdigest(),
-              'compiler': subprocess.check_output([rustc, '-vV'], text=True),
+              'compiler': subprocess.check_output([rustc, '-vV'], text=True, stdin=subprocess.DEVNULL),
               'runs': runs, 'compiled_controls': controls, 'captured_node_executed': False}
     (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
     return report
