@@ -24,6 +24,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -880,14 +902,14 @@ def main(argv=None):
             digest = hashlib.sha256(repr(expected).encode()).hexdigest()[:12]
             lines.append("%d\t%s\t%s:cap%d:len%d:body%s:%s" % (n, spec_text(spec), got[0], expected[2], expected[4],
                                                            expected[5][:8], digest))
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases.tsv").write_text(_join_lines_strict(lines) + "\n")
     (out / "outcomes.tsv").write_text("function\ttermination\treturn_word\tcases\n" + "".join(
         "%s\t%s\t%d\t%d\n" % (f, how, ret, c) for (f, how, ret), c in sorted(outcomes.items())))
     cov_lines = ["function\tstart\tbytes\tinstructions\texecuted\tunexecuted_runs"]
     for name, start, size, total, live, runs in coverage_rows(image, executed):
         cov_lines.append("%s\t%#x\t%d\t%d\t%d\t%s" % (name, start, size, total, live,
                          ",".join("%x-%x:%s" % (a, b, kind) for a, b, kind in runs) or "-"))
-    (out / "coverage.tsv").write_text("\n".join(cov_lines) + "\n")
+    (out / "coverage.tsv").write_text(_join_lines_strict(cov_lines) + "\n")
     controls = run_controls()
     detected = sum(1 for row in controls if row[2])
     equivalent = [row for row in controls if not row[2]]
