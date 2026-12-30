@@ -123,7 +123,13 @@ def numeric(value):
     require(isinstance(value, tuple) and all(isinstance(x, frozenset) for x in value), 'not a scalar constant')
     out = 0
     for i, terms in enumerate(value):
-        require(all(type(t) is int for t in terms), 'arithmetic on symbolic input')
+        # A lane is one byte, but any exact int term was
+        # folded in: {256} read back as 256 from a single
+        # lane and {-1} as -1, values no byte lane of the
+        # expression can hold and which then steered the
+        # address arithmetic built on numeric().
+        require(all(type(t) is int and 0 <= t <= 255 for t in terms),
+                'arithmetic on symbolic input')
         byte = 0
         for term in terms:
             byte ^= term
