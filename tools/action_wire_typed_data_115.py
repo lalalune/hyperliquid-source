@@ -969,7 +969,7 @@ def build(data):
         want = [f[0] for f in spec['fields'][1:]]
         spec['call_order_ok'] = (names == called) and (sorted(called) == sorted(want))
         lit_total += len(names)
-        lit_ok += sum(1 for a, b in zip(names, called) if a == b)
+        lit_ok += sum(1 for a, b in zip(names, called, strict=True) if a == b)
         specs.append(spec)
     cases = []
     matched = 0
