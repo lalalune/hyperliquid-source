@@ -417,7 +417,7 @@ def generate(data, out_dir):
 
 def main():
     payload = generate(BINARY.read_bytes(), PACKET)
-    print(json.dumps(payload["counts"], indent=1, sort_keys=True))
+    print(json.dumps(payload["counts"], indent=1, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
