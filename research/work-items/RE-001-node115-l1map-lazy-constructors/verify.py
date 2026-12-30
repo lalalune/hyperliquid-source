@@ -144,7 +144,7 @@ def verify(obj):
                     raise ValueError("accepted redirected operand")
             rejected += 1
         print(f"{start:#x} {len(raw)} bytes, {check['raw_equal_bytes']} equal, "
-              f"{len(rels)} operands, {rejected} single-byte controls rejected")
+              f"{len(rels)} operands, {rejected} single-byte controls rejected", flush=True)
         records.append(dict(id=f"node115-fp-foundation-lazy-{start:x}", start=start, end=start+len(raw),
                             target_body_sha256=sha(raw), source_body_sha256=sha(local),
                             source_offset=len(output), symbol_prefix=name.rsplit("17h", 1)[0], relocations=rels, comparison=check,
@@ -164,4 +164,4 @@ if __name__ == "__main__":
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, f"replay drift in {path.name}")
-        print(sha(data), path.name)
+        print(sha(data), path.name, flush=True)
