@@ -31,6 +31,41 @@ import re
 import struct
 import sys
 
+def _strict_load_and_close(loader, handle, *args, **kwargs):
+    """json.load from a just-opened handle and always close it.
+
+    ``json.load(open(path))`` never closes the file
+    deterministically: the handle is left to
+    refcounting/garbage collection, which Python does not
+    guarantee, and when the parse fails the retained traceback
+    keeps the handle -- and its fd -- alive past the error.
+    Closing in a finally makes the lifetime explicit on success
+    and failure alike; the parsed value is unchanged.
+    """
+    try:
+        return loader(handle, *args, **kwargs)
+    finally:
+        handle.close()
+
+
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
 FAILURES = []
 
 
@@ -210,9 +245,9 @@ def main():
     if not os.path.isfile(rec_path):
         print("FAIL: records.json missing at", rec_path)
         return 1
-    rec = json.load(open(rec_path))
+    rec = _strict_load_and_close(json.load, open(rec_path))
     bin_path = os.path.join(root, "artifacts/node/115/hl-node")
-    data = open(bin_path, "rb").read()
+    data = _strict_read_and_close(open(bin_path, "rb"), 'read')
 
     # 1. binary identity
     b = rec["binary"]
@@ -236,15 +271,15 @@ def main():
             continue
         s, e = r
         mine.append((s, e))
-        raw = open(os.path.join(pkt, name + ".hex"), "rb").read()
+        raw = _strict_read_and_close(open(os.path.join(pkt, name + ".hex"), "rb"), 'read')
         if len(raw) != e - s:
             fail(f"{name}: hex length {len(raw)} != {e - s}")
         elif raw != data[va_to_off(s):va_to_off(e)]:
             fail(f"{name}: hex bytes differ from binary slice")
         else:
             ok(f"{name}: hex bytes match binary")
-        odt = open(os.path.join(pkt, name + ".objdump.txt"),
-                   "r", errors="replace").read()
+        odt = _strict_read_and_close(open(os.path.join(pkt, name + ".objdump.txt"),
+                   "r", errors="replace"), 'read')
         sc = strict_count(odt)
         if sc != ex["strict"]:
             fail(f"{name}: strict count {sc} != {ex['strict']}")
@@ -390,7 +425,7 @@ def main():
             if os.path.realpath(rp) == own_real:
                 continue
             try:
-                obj = json.load(open(rp))
+                obj = _strict_load_and_close(json.load, open(rp))
             except Exception:
                 continue
             nrec += 1
