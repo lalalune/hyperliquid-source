@@ -18,6 +18,15 @@ ID = 'node115-risk-adl-slice-drop-3da3bd0'
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress as bp
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def module(name, path):
     spec = importlib.util.spec_from_file_location(name, ROOT / path)
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
@@ -96,7 +105,7 @@ def main():
         (HERE/'records.json').write_text(json.dumps(doc,indent=2)+'\n')
     else:
         check((HERE/'bodies.bin').read_bytes()==body,'committed body')
-        check(json.loads((HERE/'records.json').read_text())==doc,'committed records')
+        check(json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_218_2334)==doc,'committed records')
     print(json.dumps(doc,indent=2))
     print('PASS: two clean builds; six negative controls; one exact-FDE-bound relocation; no first-party credit')
 
