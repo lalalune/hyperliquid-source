@@ -723,7 +723,7 @@ def main():
     image = Image(BINARY.read_bytes())
     if args.compare_94:
         comparison = compare_historical(image, args.compare_94.read_bytes())
-        print(json.dumps(comparison, sort_keys=True))
+        print(json.dumps(comparison, sort_keys=True), flush=True)
     generate(image, args.out)
     return 0
 
@@ -732,5 +732,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (OSError, ValueError, struct.error) as exc:
-        print('tracker evidence:', str(exc), file=sys.stderr)
+        print('tracker evidence:', str(exc), file=sys.stderr, flush=True)
         raise SystemExit(1)
