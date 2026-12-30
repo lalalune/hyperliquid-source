@@ -44,6 +44,15 @@ RUST_FLAGS = [
 ]
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(cond, msg):
     if not cond:
         raise ValueError(msg)
@@ -296,7 +305,7 @@ def main(argv=None):
     else:
         committed_hex = (HERE / "rebuilt.hex").read_text().strip()
         check(committed_hex == b1.hex(), "committed rebuilt.hex differs from fresh rebuild")
-        committed_rec = json.loads((HERE / "records.json").read_text())
+        committed_rec = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
         check(committed_rec["copies"][0]["target_sha256"] == record["copies"][0]["target_sha256"], "target_sha256 drift")
         check(committed_rec["copies"][0]["relocations"] == record["copies"][0]["relocations"], "relocations drift")
         check(committed_rec["rebuilt"]["sha256"] == record["rebuilt"]["sha256"], "rebuilt sha256 drift")
