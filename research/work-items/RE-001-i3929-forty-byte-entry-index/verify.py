@@ -147,11 +147,11 @@ for s,expected,callers in rows:
     check(dec[129].op_str==hex(s+336) and dec[151].operands[1].imm==480 and dec[160].operands[1].imm==648,"row cursor")
     check([480+dec[i].disp for i in (176,208,217,256,281,294)]==[184,48,88,472,336,376],"four capacities and two gates")
     check(dec[368].operands[2].imm==648 and dec[401].op_str=="rax, 3" and dec[405].op_str=="rsi, [rax + rax*4]","separate allocation sizes")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
