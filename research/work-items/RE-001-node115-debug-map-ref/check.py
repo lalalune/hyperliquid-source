@@ -25,10 +25,10 @@ NAME = "<&M<Key16, Value24> as core::fmt::Debug>::fmt"
 
 def compile_case(out):
     out.mkdir()
-    src = (BASE/"mapfmt.rs").read_text()
+    src = (BASE/"mapfmt.rs").read_text(encoding="utf-8")
     src = src.replace("type Rounds =", "layout!(Key16: [u64;2], Value24: [u64;3]);\ntype Rounds =")
     src = src.replace("retain!(Ip,", "retain!(Key16, Value24, &M<Key16, Value24>),\n        retain!(Ip,")
-    (out/"mapfmt.rs").write_text(src)
+    (out/"mapfmt.rs").write_text(src, encoding="utf-8")
     build = probe["build"]
     build.__globals__.update(P=out, CASES=probe["CASES"]+[NAME])
     sym, body, refs = build(out)[NAME]
