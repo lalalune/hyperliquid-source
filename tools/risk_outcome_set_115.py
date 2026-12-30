@@ -24,6 +24,30 @@ import pathlib
 import struct
 import sys
 import time
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2481,7 +2505,7 @@ def generate(out, per_body=PER_BODY, per_rec=PER_REC, per_next=PER_NEXT):
     lines = ["copy_family\trecord_writer\tfde_end\tinstructions\twriter_calls\tkey_test_immediates\tuint\tstr\tnameAndDescription_helper\tnewtype_helper\ttuple_end"]
     for fam, r in sorted(recs.items()):
         F = FAMS[fam]
-        lines.append(f"{fam}\t{r['va']:#x}\t{r['end']:#x}\t{r['insns']}\t{r['calls']}\t{','.join(str(x) for x in r['cmps'])}\t{F['wu']:#x}\t{F['ws']:#x}\t"
+        lines.append(f"{fam}\t{r['va']:#x}\t{r['end']:#x}\t{r['insns']}\t{r['calls']}\t{_join_fields_strict(str(x) for x in r['cmps'])}\t{F['wu']:#x}\t{F['ws']:#x}\t"
                      f"{'inline' if F['nd'] is None else format(F['nd'], '#x')}\t{F['nt']:#x}\t{F['tend']:#x}")
     (out / "records.tsv").write_text("\n".join(lines) + "\n")
 
@@ -2501,7 +2525,7 @@ def generate(out, per_body=PER_BODY, per_rec=PER_REC, per_next=PER_NEXT):
             digest.update(got["out"] or b"")
             digest.update(got["result"])
             digest.update(repr(got["events"]).encode())
-            short = ",".join(e_[0] for e_ in got["events"][:10]) + ("+" + str(len(got["events"]) - 10) if len(got["events"]) > 10 else "")
+            short = _join_fields_strict(e_[0] for e_ in got["events"][:10]) + ("+" + str(len(got["events"]) - 10) if len(got["events"]) > 10 else "")
             step = SAMPLE_BODY if c["kind"] == "body" else SAMPLE_REC
             if c["k"] % step == 0:
                 unit = f"{c['body']:#x}" if c["kind"] == "body" else f"rec-{c['fam']}"
