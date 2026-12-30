@@ -825,7 +825,7 @@ def collect(data):
     for sample in samples:
         pieces = ascii_trim_split(sample, 32)
         split_rows.append({'input_hex': sample.hex(), 'count': len(pieces),
-                           'tokens_hex_json': json.dumps([x.hex() for x in pieces], separators=(',', ':'))})
+                           'tokens_hex_json': json.dumps([x.hex() for x in pieces], separators=(',', ':'), sort_keys=True)})
 
     nul_rows = []
     for length in range(nul_constants['maximum_short_length'] + 1):
