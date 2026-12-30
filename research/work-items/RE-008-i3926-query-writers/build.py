@@ -22,15 +22,15 @@ def specialize(p):
     """Extend both temporary traits while preserving serde_json Location lines."""
     core = p / "vendor/serde_core-1.0.229/src/ser/mod.rs"
     key = "    fn serialize_tuple(self, len: usize) -> Result<Self::SerializeTuple, Self::Error>;"
-    core.write_text(tools.replace_once(core.read_text(), key, key + "\n" + (HERE / "trait.rs").read_text()))
+    core.write_text(tools.replace_once(core.read_text(encoding="utf-8"), key, key + "\n" + (HERE / "trait.rs").read_text(encoding="utf-8")), encoding="utf-8")
     js = p / "vendor/serde_json-1.0.154/src/ser.rs"
-    lines = js.read_text().splitlines(keepends=True)
+    lines = js.read_text(encoding="utf-8").splitlines(keepends=True)
     if lines[61].strip() or lines[309].strip() or "self.serialize_seq(Some(len))" not in lines[307]:
         raise ValueError("unexpected serde_json source")
     lines[61] = 'include!("tagged.rs");\n'
     lines[309] = "    tagged_method!();\n"
     lines[409] = tools.replace_once(lines[409], "fn collect_str<T>", "#[inline(never)] fn collect_str<T>")
-    js.write_text("".join(lines))
+    js.write_text("".join(lines), encoding="utf-8")
     shutil.copyfile(HERE / "tagged.rs", js.with_name("tagged.rs"))
 
 
@@ -53,11 +53,11 @@ def compile_node(p, libs, dest, ordinary=False):
     source = dest / "src"
     shutil.copytree(p / "node/src", source)
     lib = source / "lib.rs"
-    lib.write_text(lib.read_text() + "\npub mod diag;\n")
+    lib.write_text(lib.read_text(encoding="utf-8") + "\npub mod diag;\n", encoding="utf-8")
     shutil.copyfile(HERE / "query.rs", source / "diag.rs")
-    main = (p / "hl/src/main.rs").read_text()
+    main = (p / "hl/src/main.rs").read_text(encoding="utf-8")
     (dest / "main.rs").write_text(tools.replace_once(
-        main, "fn main() {", "fn main() {\n    node::diag::retain();"))
+        main, "fn main() {", "fn main() {\n    node::diag::retain();"), encoding="utf-8")
     args = [*libs, "-Cdebuginfo=line-tables-only", "-Cllvm-args=-threads=1"]
     opts = ["--cfg", "ordinary"] if ordinary else []
     subprocess.run([*args, *opts, "--crate-name=node", "--crate-type=rlib", "-Ccodegen-units=8",
@@ -114,7 +114,7 @@ def decisions(src, args, dest, tests):
         print("\n".join(line for line in text.splitlines() if "begin_tagged" in line)[-4000:])
         raise ValueError(f"expected two distinct header inlinings, got {len(calls)}")
     path = dest / "decisions.log"
-    path.write_text("\n".join(calls) + "\n")
+    path.write_text("\n".join(calls) + "\n", encoding="utf-8")
     print("selected compiler decisions", len(calls))
     return path
 
