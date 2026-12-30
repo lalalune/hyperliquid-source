@@ -165,7 +165,7 @@ def resolve(rows, captured, start):
 
 
 def load_config():
-    return json.loads((PACKET / "packet.json").read_text())
+    return json.loads((PACKET / "packet.json").read_text(encoding="utf-8"))
 
 
 def make_records(config, target, funcs):
@@ -221,7 +221,7 @@ def document(config, records):
 
 
 def check_committed(config, target):
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     bodies = (PACKET / "bodies.bin").read_bytes()
     if doc["target"]["sha256"] != TARGET_SHA256 or doc["summary"] != summary(doc["records"]):
         raise SystemExit("records.json header or summary is inconsistent")
@@ -288,7 +288,7 @@ def main() -> int:
         bodies, records = make_records(config, target, functions(build(ROOT / config["crate"])))
         if args.write:
             (PACKET / "bodies.bin").write_bytes(bodies)
-            (PACKET / "records.json").write_text(json.dumps(document(config, records), indent=1) + "\n")
+            (PACKET / "records.json").write_text(json.dumps(document(config, records), indent=1) + "\n", encoding="utf-8")
     doc, committed, controls = check_committed(config, target)
     def plain(rows):
         # Symbol names carry build-path-dependent hashes; they are descriptive only.
