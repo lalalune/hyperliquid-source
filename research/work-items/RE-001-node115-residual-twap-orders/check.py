@@ -176,7 +176,7 @@ def check(root):
     assert (slot['r_info_type'], slot['r_addend']) == (8, 0x2eabb50)
     assert 0x2eabb50 in frames
     path = BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
-    rows = {r[0]: r for r in (line.split('\t') for line in path.read_text().splitlines())}
+    rows = {r[0]: r for r in (line.split('\t') for line in path.read_text(encoding="utf-8").splitlines())}
     for va, n, *_ in CASES:
         row = rows[hex(va)]
         assert not row[-1] and int(row[1], 16) == va+n == frames[va]['end']
