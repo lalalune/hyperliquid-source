@@ -506,6 +506,14 @@ def parse_u64(text):
     if i < len(text):
         shift = _PARSE_U64_SUFFIX_SHIFTS.get(text[i])
         if shift is not None:
+            # The digit loop already raises OverflowError on
+            # ERANGE, but the suffix shift masked back to 64
+            # bits: '16777216T' (2**24 << 40) parsed as 0 and
+            # a max-u64 '...K' as a small size, silently
+            # spelling a huge option value as a tiny one.
+            if value > (MASK64 >> shift):
+                raise OverflowError(
+                    "stoull: out_of_range (suffix shift overflow)")
             value = (value << shift) & MASK64
     return value
 
