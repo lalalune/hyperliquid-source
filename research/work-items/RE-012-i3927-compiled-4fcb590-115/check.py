@@ -10,7 +10,7 @@ import capstone as cs
 items = Path(sys.argv[1]) / 'research/work-items'
 base = runpy.run_path(str(items / 'RE-012-node115-profiled-locks-02/verify.py'))
 wave = items / 'RE-012-node115-node-runtime-profiled-locks-wave34'
-previous, = [m for m in json.loads((wave / 'model.json').read_text())['models']
+previous, = [m for m in json.loads((wave / 'model.json').read_text(encoding="utf-8"))['models']
              if '4fcb590' in m['symbol']]
 node = base['Node']()
 writer = 0x4fcb590
