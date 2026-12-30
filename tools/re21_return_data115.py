@@ -821,12 +821,12 @@ def main():
     summary=extract(data,args.out)
     if comparison is not None:
         summary['optional_legacy_check']=comparison
-    print(json.dumps(summary,sort_keys=True))
+    print(json.dumps(summary,sort_keys=True), flush=True)
 
 
 if __name__=='__main__':
     try:
         main()
     except (OSError,ValueError,struct.error,UnicodeError) as exc:
-        print('re21_return_data115: '+str(exc),file=sys.stderr)
+        print('re21_return_data115: '+str(exc),file=sys.stderr, flush=True)
         raise SystemExit(1)
