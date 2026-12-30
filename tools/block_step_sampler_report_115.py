@@ -347,7 +347,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print(f"collect_callers={len(result['collect']['direct_callers'])} "
-          f"btree_next_callers={len(result['collect']['btree_next_direct_callers'])}")
+          f"btree_next_callers={len(result['collect']['btree_next_direct_callers'])}", flush=True)
     return 0
 
 
