@@ -272,8 +272,18 @@ def set_payload_map(payload_map, payload_type):
     (7), discarding every return value.  Returns
     (new_payload_map, changed).
     """
-    new = (payload_map & 0xFFFFFFFFFFFFFFFF) | (1 << (payload_type & 63))
-    return new & 0xFFFFFFFFFFFFFFFF, new != payload_map
+    # Both operands are native words: the map is the u64 at
+    # the bts destination and the type its index register.
+    # A bool/float spelling must not alias either, and the
+    # changed flag compares the masked qword: a wide spelling
+    # of a map whose bit is already set ((1 << 64) | 48 for
+    # bit 4) reported a change because the masked result was
+    # compared against the unmasked input.
+    if type(payload_map) is not int or type(payload_type) is not int:
+        raise ValueError("payload map/type must be exact integers")
+    old = payload_map & 0xFFFFFFFFFFFFFFFF
+    new = old | (1 << (payload_type & 63))
+    return new, new != old
 
 
 def encode_varint32(value):
