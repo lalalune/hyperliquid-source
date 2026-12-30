@@ -160,6 +160,8 @@ class TestWave20SysrootMono115(unittest.TestCase):
         on_disk = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*')
                    if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(on_disk - {'MANIFEST.sha256'}, listed)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-wave20-sysroot-mono-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin_sm/Cargo.toml', 'harness/bin_sm/src/main.rs', 'harness/bt_ord_types.json', 'harness/bt_types.json', 'harness/build.sh', 'harness/gen_harness.py', 'harness/lib_sm/Cargo.toml', 'harness/lib_sm/src/btl.rs', 'harness/lib_sm/src/ctx.rs', 'harness/lib_sm/src/gen_bt.rs', 'harness/lib_sm/src/gen_ctx.rs', 'harness/lib_sm/src/gen_vd.rs', 'harness/lib_sm/src/lib.rs', 'harness/lib_sm/src/vdq.rs', 'harness/vd_types.json', 'licenses.json', 'windows.json'])
 
     def test_no_personal_paths(self):
         for p in PACKET.rglob('*'):
