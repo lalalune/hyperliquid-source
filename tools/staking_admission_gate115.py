@@ -728,7 +728,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -795,11 +795,13 @@ class Machine:
             result = (left - right - carry) & mask
             self.cf = left < right + carry
             self.of = bool((left ^ right) & (left ^ result) & SIGN[width])
+            self.af = (left & 0xF) < (right & 0xF) + carry
         else:
             total = left + right + carry
             result = total & mask
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
@@ -978,6 +980,8 @@ class Machine:
                 result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
             self.put(row.a, width, result)
             if count:
+                # AF is undefined after ROL/ROR (Intel SDM).
+                self.af = None
                 # CF is the last bit rotated; OF is defined for count 1.
                 # SF/ZF/PF are not affected by rotates.
                 self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
@@ -1060,6 +1064,8 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
+                # AF is undefined after SHL/SHR/SAR (Intel SDM).
+                self.af = None
                 self.set_logic(result, width)
                 # CF is the last bit shifted out; OF is defined for a count of 1.
                 if op == "shl":
@@ -1135,6 +1141,8 @@ class Machine:
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
+                # AF is undefined after SHLD/SHRD (Intel SDM).
+                self.af = None
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
