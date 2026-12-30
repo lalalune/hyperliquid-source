@@ -83,7 +83,7 @@ def compare_one(root, va):
     pair, = [x for x in source if 'replies..SpotInfo' in x[1].name and x[1]['st_size'] == length]
     body, refs = shared['extract'](*pair)
     good = lib['qualified']
-    row, = [line.split('\t') for line in ledger.read_text().splitlines() if line.startswith(hex(va)+'\t')]
+    row, = [line.split('\t') for line in ledger.read_text(encoding="utf-8").splitlines() if line.startswith(hex(va)+'\t')]
     assert not row[-1] and int(row[1], 16) == frames[va]['end'] == va+len(body)
     target = code(va)
     outer = decode(parent)
