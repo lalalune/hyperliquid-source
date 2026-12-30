@@ -42,7 +42,7 @@ def model(index, t1, t2, mask, z):
     for i in range(16):
         if mask >> i & 1: out.append(table[index[i] & 31])
         elif z: out.append(0)
-        else: out.append(index[i] & 0xFF)
+        else: out.append(t1[i] & 0xFF)
     return pack(out)
 
 class MaskedRegDestAbove15Vpermt2b(unittest.TestCase):
@@ -79,19 +79,19 @@ class MaskedRegDestAbove15Vpermt2b(unittest.TestCase):
         for mod in MODULES:
             with self.subTest(module=mod.__name__):
                 for mask in [0, 0xFFFF, 0xAAAA, 0x5555, 0x1234, 0x8001, 0x0F0F, 0xF0F0]:
-                    m = machine(mod, k={2: mask}, xmm={17: pack(INDEX), 3: pack(TABLE1), 4: pack(TABLE2)})
+                    m = machine(mod, k={2: mask}, xmm={17: pack(TABLE1), 3: pack(INDEX), 4: pack(TABLE2)})
                     m.step(dec(mod, [0x62, 0xE2, 0x65, 0x0A, 0x7D, 0xCC]))
                     self.assertEqual(m.xmm[17], model(INDEX, TABLE1, TABLE2, mask, 0), mask)
-                    m = machine(mod, k={2: mask}, xmm={17: pack(INDEX), 3: pack(TABLE1), 4: pack(TABLE2)})
+                    m = machine(mod, k={2: mask}, xmm={17: pack(TABLE1), 3: pack(INDEX), 4: pack(TABLE2)})
                     m.step(dec(mod, [0x62, 0xE2, 0x65, 0x8A, 0x7D, 0xCC]))
                     self.assertEqual(m.xmm[17], model(INDEX, TABLE1, TABLE2, mask, 1), mask)
                 m = machine(mod, k={2: 0xAAAA}, xmm={17: pack(INDEX), 4: pack(TABLE2)})
                 m.step(dec(mod, [0x62, 0xE2, 0x75, 0x02, 0x7D, 0xCC]))
                 self.assertEqual(m.xmm[17], model(INDEX, INDEX, TABLE2, 0xAAAA, 0))
-                m = machine(mod, k={2: 0x5555}, xmm={17: pack(INDEX), 3: pack(TABLE1)})
+                m = machine(mod, k={2: 0x5555}, xmm={17: pack(TABLE2), 3: pack(INDEX)})
                 m.step(dec(mod, [0x62, 0xA2, 0x65, 0x0A, 0x7D, 0xC9]))
-                self.assertEqual(m.xmm[17], model(INDEX, TABLE1, INDEX, 0x5555, 0))
-                m = machine(mod, k={5: 0x9AB3}, xmm={25: pack(INDEX), 8: pack(TABLE1), 9: pack(TABLE2)})
+                self.assertEqual(m.xmm[17], model(INDEX, TABLE2, TABLE2, 0x5555, 0))
+                m = machine(mod, k={5: 0x9AB3}, xmm={25: pack(TABLE1), 8: pack(INDEX), 9: pack(TABLE2)})
                 m.step(dec(mod, [0x62, 0x42, 0x3D, 0x8D, 0x7D, 0xC9]))
                 self.assertEqual(m.xmm[25], model(INDEX, TABLE1, TABLE2, 0x9AB3, 1))
 if __name__ == "__main__": unittest.main()
