@@ -349,7 +349,11 @@ def relocation_references(data, secs, islands):
     """RELATIVE and IRELATIVE relocations whose addend lies inside an island."""
     found, seen = [], set()
     for section in secs:
-        if section['type'] != SHT_RELA:
+        # Only allocated tables (.rela.dyn/.rela.plt) are applied by the
+        # loader. A non-allocated SHT_RELA section (debug/eh_frame
+        # relocations) never writes its slot, so its addend must not
+        # credit an island as entered or claim the slot.
+        if section['type'] != SHT_RELA or not section['flags'] & SHF_ALLOC:
             continue
         if section['size'] % 24:
             raise ValueError(f'{section["name"]} size is not a multiple of 24')
