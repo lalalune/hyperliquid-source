@@ -19,6 +19,30 @@ import re
 import struct
 import sys
 import types
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -1698,7 +1722,7 @@ def diff_rows(image):
                 kind = "call slot"
             else:
                 names = [name for name, position in LAYOUT_FIELDS if rel <= position < rel + first.size]
-                kind = "layout offset " + ",".join(names)
+                kind = "layout offset " + _join_fields_strict(names)
             rows.append([copy + 1, hex(rel), kind, a.hex(), b.hex()])
     return rows
 
