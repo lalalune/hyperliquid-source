@@ -36,11 +36,11 @@ def build(tests):
             shutil.copy(BASE/name, dest/name)
         for folder, sub in [(ep.EVM, "venue"), (ep.evm.SPOT, "lookup")]:
             shutil.copytree(folder/sub, root/folder.name/sub)
-        source = (BASE/"main.rs").read_text()
+        source = (BASE/"main.rs").read_text(encoding="utf-8")
         for old, new in [("0x7c0", "0x1330"), ("0x42ac", "0x4e1c")]:
             check(source.count(old) == (4 if old == "0x7c0" else 2), "layout sites")
             source = source.replace(old, new)
-        (dest/"main.rs").write_text(source)
+        (dest/"main.rs").write_text(source, encoding="utf-8")
         inputs = {str(p.relative_to(root)): sha(p.read_bytes())
                   for p in sorted(root.rglob("*")) if p.is_file()}
         env = dict(os.environ, CARGO_HOME=str(root/"home"),
