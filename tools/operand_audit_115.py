@@ -112,13 +112,13 @@ for f in sorted(set(objs)):
                 except AssertionError as e:
                     found.setdefault(w["id"], ("OPERAND MISMATCH", name, str(e)))
 for w in wins:
-    print(hex(w["start"]), w["end"] - w["start"], w["id"], *found.get(w["id"], ("no compiled function found",)))
+    print(hex(w["start"]), w["end"] - w["start"], w["id"], *found.get(w["id"], ("no compiled function found",)), flush=True)
 for a, b in sorted(set(PATHS))[:20]:
-    print("path prefix differs:", a, "->", b)
+    print("path prefix differs:", a, "->", b, flush=True)
 bad = [v for v in found.values() if v[0] != "ok"]
 loc = sum(1 for v in bad if v[2].startswith("LOCATION"))
 missing = len(wins) - len(found)
-print("windows", len(wins), "checked", len(found), "mismatches", len(bad), "of which panic-location file only", loc, "missing", missing)
+print("windows", len(wins), "checked", len(found), "mismatches", len(bad), "of which panic-location file only", loc, "missing", missing, flush=True)
 # A check whose verdict is only printed passes every caller that
 # reads the exit status: a mismatch, and a window no compiled
 # function was found for, are failures, not a clean audit.
