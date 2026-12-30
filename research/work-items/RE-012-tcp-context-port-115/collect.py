@@ -169,7 +169,7 @@ def collect(out):
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     authenticate(data)
     image = Image(data)
-    anchors = json.loads((PACKET / 'anchors.json').read_text())
+    anchors = json.loads((PACKET / 'anchors.json').read_text(encoding="utf-8"))
     rels = bindings(image, anchors)
     out.mkdir(parents=True, exist_ok=False)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
