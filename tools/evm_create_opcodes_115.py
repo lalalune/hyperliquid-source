@@ -1106,7 +1106,7 @@ def create_model(kind, fam, s, mut=frozenset()):
         if words > s["mem_words"]:
             r = resize_model(s, words, mut)
             if r != 0:
-                return fail_with(r) if isinstance(r, int) else r
+                return fail_with(r) if (isinstance(r, int) and not isinstance(r, bool)) else r
         if end > M64:
             return ("panic", msg["end"])
         s["flag"] += 1
@@ -1804,7 +1804,7 @@ def digest(obs):
 
 
 def tag(x):
-    return x if isinstance(x, str) else (STATUS_NAMES.get(x, f"{x:#x}") if isinstance(x, int) else f"{x[0]}@{x[1]:#x}")
+    return x if isinstance(x, str) else (STATUS_NAMES.get(x, f"{x:#x}") if (isinstance(x, int) and not isinstance(x, bool)) else f"{x[0]}@{x[1]:#x}")
 
 
 def evaluate(image, ext, mach, sh, rows, resize_rows):
