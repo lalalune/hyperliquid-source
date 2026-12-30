@@ -150,11 +150,21 @@ def format_levels(count, groups, out="", out_len=None):
     """
     if type(out) is not str:
         raise ValueError("out must be an exact str")
+    # The output is a native byte string: a lone surrogate has
+    # no UTF-8 spelling. It was only encoded on the out_len=None
+    # arm, so supplying out_len returned the surrogate verbatim
+    # in the formatted result; an out_len below the actual byte
+    # length likewise understated the append guard's starting
+    # length. Encode once and refuse both spellings.
+    try:
+        actual_len = len(out.encode("utf-8"))
+    except UnicodeEncodeError:
+        raise ValueError("out must be UTF-8 encodable") from None
     if out_len is None:
-        cur_len = len(out.encode("utf-8"))
+        cur_len = actual_len
     else:
-        if type(out_len) is not int or not (0 <= out_len <= MAX_STRING_SIZE):
-            raise ValueError("out_len must be an exact int in 0..MAX_STRING_SIZE")
+        if type(out_len) is not int or not (actual_len <= out_len <= MAX_STRING_SIZE):
+            raise ValueError("out_len must be an exact int in len(out)..MAX_STRING_SIZE")
         cur_len = out_len
     out, cur_len = _append_checked(out, cur_len, HEADER)
     # mov 0x778(%r14),%edi; test %edi,%edi; jle -- the bound is a
