@@ -42,13 +42,13 @@ def main(root):
     assert __debug__ and not (root/'a').samefile(root/'b')
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA == guard['DIGEST']
-    print('RE-001 #3906 node #115', v.SHA)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip())
+    print('RE-001 #3906 node #115', v.SHA, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip(), flush=True)
     print('Python', sys.version.split()[0], 'pyelftools', v.elftools.__version__,
-          'capstone', guard['capstone'].__version__)
+          'capstone', guard['capstone'].__version__, flush=True)
     objects, hashes = load(root/'a')
     assert len(objects) == 3 and load(root/'b')[1] == hashes
-    print('equal objects', hashes)
+    print('equal objects', hashes, flush=True)
     obj, fn = select(objects)
     name, code, reloc, section, _ = fn
     raw, rels = t.read(START, SIZE), fields(fn)
@@ -64,7 +64,7 @@ def main(root):
     assert p+17 not in refs and fixed == t.raw[q+12:q+4+v.i32(t.raw, q)]
     assert fixed[:5] == SIZE.to_bytes(4, 'little') + bytes(1)
     unwind = dict(object_cfi=fixed[5:].hex(), target_cfi=fixed[5:].hex(), object_lsda='', target_lsda='')
-    print('frame', frame, unwind)
+    print('frame', frame, unwind, flush=True)
     with Path('artifacts/node/115/hl-node').open('rb') as file:
         sec = v.ELFFile(file).get_section_by_name('.text')
         text, base = sec.data(), sec['sh_addr']
@@ -75,7 +75,7 @@ def main(root):
     assert [(r['start'], r['slots']) for r in twins] == [(START, [FREE, FREE, NEXT])]
     stats = v.compare(code, raw, rels)
     assert stats['relocation_qualified']
-    print(hex(START), SIZE, 'raw', stats['raw_equal_bytes'], 'incoming', sites)
+    print(hex(START), SIZE, 'raw', stats['raw_equal_bytes'], 'incoming', sites, flush=True)
     references = []
     for (x, k, sym, add), (off, kind, op, dest) in zip(reloc, [
             (0x1e, 9, 'ff15', FREE), (0x47, 9, 'ff25', FREE), (0xb7, 4, 'e8', NEXT)], strict=True):
@@ -93,7 +93,7 @@ def main(root):
             assert len(helper) == 1 and helper[0][-1] and helper[0][1:3] == (938, 938)
         assert resolved in t.fde
         references.append(dict(destination=dest, resolved=resolved, symbol=label, helpers=helper))
-        print(hex(x), k, hex(dest), hex(resolved), helper)
+        print(hex(x), k, hex(dest), hex(resolved), helper, flush=True)
 
     def accepts(buf):
         return (len(buf) == SIZE and v.compare(code, buf, rels)['relocation_qualified']
@@ -106,7 +106,7 @@ def main(root):
         bad = bytearray(raw)
         bad[i//8] ^= 1 << (i%8)
         assert not accepts(bytes(bad))
-    print('rejected shifts and length +/-1, bit mutations', SIZE*8)
+    print('rejected shifts and length +/-1, bit mutations', SIZE*8, flush=True)
     controls = {}
     for mode, pos, count in [('order', 0x88, 126), ('partition', 0x81, 116)]:
         alt, obj_hashes = load(root/mode)
@@ -118,7 +118,7 @@ def main(root):
         peers = guard['twins'](text, base, other[1], fields(other), frames)
         if mode == 'partition':
             assert {0x24b6d00, 0x2784530} <= {p['start'] for p in peers if p['slots'] == [FREE, FREE, NEXT]}
-        print(mode, len(diff), 'differences, second free field', hex(pos))
+        print(mode, len(diff), 'differences, second free field', hex(pos), flush=True)
         controls[mode] = dict(objects=obj_hashes, code=other[1].hex(), differences=diff,
                               relocations=fields(other), peers=peers)
     row = dict(start=START, end=START+SIZE, frame=frame, symbol=name, callers=sites,
@@ -129,7 +129,7 @@ def main(root):
         if '--write' in sys.argv:
             (PACKET/filename).write_bytes(data)
         assert (PACKET/filename).read_bytes() == data
-        print(filename, v.sha(data))
+        print(filename, v.sha(data), flush=True)
 
 
 if __name__ == '__main__':
