@@ -95,6 +95,13 @@ def _relative_relocations(data: bytes) -> dict[int, int]:
 
 
 def _rel32_target(data: bytes, site: int, opcode: bytes, length: int) -> int:
+    # The displacement is the last four bytes: a length other
+    # than len(opcode)+4 (or an empty opcode) read the rel32
+    # from the wrong offset and certified a target the named
+    # instruction does not encode.
+    _require(type(opcode) is bytes and bool(opcode)
+             and type(length) is int and length == len(opcode) + 4,
+             'rel32 length must be opcode plus four bytes')
     instruction = _read_va(data, site, length)
     _require(instruction[:len(opcode)] == opcode,
              f"unexpected opcode at {site:#x}: {instruction.hex()}")
