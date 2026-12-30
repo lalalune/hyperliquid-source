@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def read(name, folder=HERE):
-    return json.loads((folder/(name+".json")).read_text())
+    return json.loads((folder/(name+".json")).read_text(encoding="utf-8"))
 
 
 def reject(test, *args):
@@ -73,8 +73,8 @@ def main():
         raw = json.dumps(record, indent=2, sort_keys=True)+"\n"
         path = HERE/(key+".json")
         if args.record:
-            path.write_text(raw)
-        require(raw == path.read_text(), "changed " + key)
+            path.write_text(raw, encoding="utf-8")
+        require(raw == path.read_text(encoding="utf-8"), "changed " + key)
         print(key, digest(raw.encode()))
     print("PASS one forwarder, 9 direct code comparisons and 2 imports")
 
