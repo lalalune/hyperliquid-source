@@ -896,7 +896,7 @@ def compare_historical(current, historical):
         'protected_name_comparison': [
             {'name': x['text'], 'old_tag': x['index'], 'old_slot_va': hx(x['slot']),
              'current_tag': y['index'], 'current_slot_va': hx(y['slot'])}
-            for x, y in zip(old_names, new_names)],
+            for x, y in zip(old_names, new_names, strict=True)],
         'unprotected_neighbor': {'name': old_neighbor['text'],
                                  'old_tag': old_neighbor['index'], 'old_slot_va': hx(old_neighbor['slot']),
                                  'current_tag': new_neighbor['index'], 'current_slot_va': hx(new_neighbor['slot'])},
