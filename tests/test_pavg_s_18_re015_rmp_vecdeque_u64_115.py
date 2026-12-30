@@ -1,0 +1,39 @@
+import pathlib, sys, unittest
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import re015_rmp_vecdeque_u64_115 as target  # noqa: E402
+
+class FakeImage:
+    relative = {}
+    def __init__(self, code):
+        self._code = code
+    def code(self, va, n):
+        return (self._code + b"\x90" * n)[:n]
+    def section_of(self, at):
+        return (None, None)
+    def read(self, at, size):
+        return bytes(size)
+
+def run(code, regs, cf=False):
+    m = target.Machine(FakeImage(code))
+    for i, v in regs.items():
+        m.regs[i] = v
+    m.cf = cf
+    return m, m.step(0x1000)
+
+class ThemeTests(unittest.TestCase):
+    def test_pavgb_rounds_up(self):
+        m = target.Machine(FakeImage(b"\x66\x0f\xe0\xc1"))
+        m.xmm[0] = 10 | (0 << 8)
+        m.xmm[1] = 11 | (255 << 8)
+        m.step(0x1000)
+        self.assertEqual(m.xmm[0] & 0xFFFF, 11 | (128 << 8))
+    def test_pavgw_rounds_up(self):
+        m = target.Machine(FakeImage(b"\x66\x0f\xe3\xc1"))
+        m.xmm[0] = 100
+        m.xmm[1] = 101
+        m.step(0x1000)
+        self.assertEqual(m.xmm[0] & 0xFFFF, 101)
+
+if __name__ == "__main__":
+    unittest.main()
