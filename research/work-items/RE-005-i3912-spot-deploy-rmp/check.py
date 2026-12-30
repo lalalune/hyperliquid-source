@@ -240,7 +240,7 @@ def register(image, records):
     rows = [dict(rec, symbol=rec['instance']) for rec in records]
     require(R.register(image, rows) == (2, 12966), 'overlap or withdrawal')
     pins = {R.REL + '/' + f: R.digest((HERE / f).read_bytes()) for f in ('bodies.bin', 'comparison.json')}
-    existing = json.loads((ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
+    existing = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['evidence_sha256']
     replace_windows(ROOT, {}, existing | pins)
 
 
@@ -251,7 +251,7 @@ def main():
     parser.add_argument('--register', action='store_true')
     args = parser.parse_args()
     image = R.Image(R.NODE.read_bytes())
-    document = json.loads((HERE / 'comparison.json').read_text())
+    document = json.loads((HERE / 'comparison.json').read_text(encoding="utf-8"))
     data = (HERE / 'bodies.bin').read_bytes()
     print(REF, R.SHA)
     if args.build:
