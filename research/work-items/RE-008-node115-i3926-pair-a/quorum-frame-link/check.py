@@ -13,7 +13,7 @@ if not __debug__:
 print("RE-008 #3926", sys.version, elftools.__version__)
 w = Path(sys.argv[1])
 parent = Path(__file__).parent.parent
-doc = json.loads((parent/"records.json").read_text())
+doc = json.loads((parent/"records.json").read_text(encoding="utf-8"))
 sha = lambda data: hashlib.sha256(data).hexdigest()
 node = Path("artifacts/node/115/hl-node")
 digest = sha(node.read_bytes())
