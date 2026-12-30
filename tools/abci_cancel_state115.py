@@ -1030,7 +1030,7 @@ def main(argv=None):
     for name in sorted(files):
         (args.out / name).write_text(files[name], encoding='utf-8', newline='\n')
     if old_result is not None:
-        print(json_text(old_result), end='')
+        print(json_text(old_result), end='', flush=True)
     return 0
 
 
@@ -1038,5 +1038,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (OSError, ValueError, struct.error) as error:
-        print('abci_cancel_state115: ' + str(error), file=sys.stderr)
+        print('abci_cancel_state115: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
