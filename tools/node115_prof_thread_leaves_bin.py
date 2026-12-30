@@ -81,11 +81,11 @@ def main():
 
     def ok(msg):
         passes.append(msg)
-        print("PASS " + msg)
+        print("PASS " + msg, flush=True)
 
     def fail(msg):
         failures.append(msg)
-        print("FAIL " + msg)
+        print("FAIL " + msg, flush=True)
 
     data = open(binary, "rb").read()
 
@@ -329,7 +329,7 @@ def main():
         fail("leaf arithmetic %s" % rec["census"]["leaf_arithmetic"])
 
     print("RESULT: %s (%d PASS, %d FAIL)"
-          % ("PASS" if not failures else "FAIL", len(passes), len(failures)))
+          % ("PASS" if not failures else "FAIL", len(passes), len(failures)), flush=True)
     return 1 if failures else 0
 
 
