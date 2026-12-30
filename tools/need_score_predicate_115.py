@@ -181,6 +181,8 @@ def predicate(obj):
             # is equivalent and avoids lossy float conversion.
             meets_threshold = int.__ge__(score, 1)
         else:
-            meets_threshold = float.__ge__(score, SCORE_THRESHOLD)
+            # Pinned rodata threshold: a rebound global
+            # admitted scores below 1.0.
+            meets_threshold = float.__ge__(score, 1.0)
         if meets_threshold:
             return 1
