@@ -189,6 +189,20 @@ class Histogram:
         self.sum_sq = 0
         self.buckets = [0] * BUCKET_COUNT
 
+    def __getattribute__(self, name):
+        # A field deleted after construction is a malformed
+        # spelling like any other rewritten field: refuse
+        # with ValueError instead of crashing raw with
+        # AttributeError from whichever accessor reads it.
+        try:
+            return super().__getattribute__(name)
+        except AttributeError:
+            if name in ("min", "max", "count", "sum", "sum_sq",
+                        "buckets"):
+                raise ValueError(
+                    "histogram is missing field %r" % name) from None
+            raise
+
     def _buckets(self, name="bucket"):
         # The bucket array is fixed storage (inner+0x28, one
         # qword per boundary): a truncated list is not that
