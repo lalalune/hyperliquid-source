@@ -1427,7 +1427,7 @@ def main(argv=None):
     ap.add_argument('--out', required=True, type=Path)
     args = ap.parse_args(argv)
     summary, measure = generate(args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True), flush=True)
     if measure['cases_agree'] != measure['cases'] or measure['negative_detected'] != measure['negative_controls']:
         return 1
     return 0
