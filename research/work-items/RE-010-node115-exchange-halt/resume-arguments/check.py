@@ -15,9 +15,9 @@ root.mkdir()
 mode = Path("src/node115-base/src/build_mode.rs")
 (root/"build_mode.rs").write_bytes(mode.read_bytes())
 print(mode, once.sha(mode.read_bytes()))
-fragment = (src/"resume.rs").read_text().replace(
+fragment = (src/"resume.rs").read_text(encoding="utf-8").replace(
     "static LAZY_308: LazyLock<String> = LazyLock::new(String::new);",
-    (src/"resume_arguments.rs").read_text())
+    (src/"resume_arguments.rs").read_text(encoding="utf-8"))
 obj = once.build(fragment)
 cell, sections, links = once.trace(obj)
 print(cell)
@@ -79,13 +79,13 @@ assert [i.mnemonic for i in code if i.address in (0x5c87f3f, 0x5c87f44, 0x5c87f6
     "mov", "xchg", "call"]
 
 # Expose only the existing synthetic row constructor in a fresh process.
-text = (root/"hip3_check.rs").read_text().replace("#[cfg(test)]", "").replace(
+text = (root/"hip3_check.rs").read_text(encoding="utf-8").replace("#[cfg(test)]", "").replace(
     "fn row(", "pub(super) fn row(")
-text = text[:text.index("fn main()")]+(here/"cases.rs").read_text()
+text = text[:text.index("fn main()")]+(here/"cases.rs").read_text(encoding="utf-8")
 for old in [True, False]:
     case = root/"exercise.rs"
     case.write_text(text.replace("|| build_mode::argument_summary(std::env::args())",
-                                 "String::new") if old else text)
+                                 "String::new") if old else text, encoding="utf-8")
     print("exercise", once.sha(case.read_bytes()))
     binary = root/"owned"
     once.run(*once.flags, "--extern", f"ext={root}/libext.rlib", case, "-o", binary)
