@@ -743,7 +743,7 @@ def decode(image, va):
 
 
 class Machine:
-    """Interpreter for the decoded subset.  Flags kept: ZF, CF, SF and OF."""
+    """Interpreter for the decoded subset.  Flags kept: ZF, CF, SF, OF and AF."""
 
     def __init__(self, image, stubs, inline=()):
         self.image = _image(image)
@@ -755,6 +755,7 @@ class Machine:
         self.xmm = {n: 0 for n in range(16)}
         self.mem = {}
         self.zf = self.cf = self.sf = self.of = False
+        self.af = False
         self.calls = []
         self.trace = []
 
@@ -864,9 +865,12 @@ class Machine:
         for a, b in self.mem.items():
             _u64(a, 'scratch address')
             _int(b, 'scratch byte', 0, 255)
-        for flag in (self.zf, self.cf, self.sf, self.of):
+        for flag in (self.zf, self.sf, self.of):
             if type(flag) is not bool:
                 raise Reject('machine flag is not an exact bool: %r' % (flag,))
+        for flag in (self.cf, self.af):
+            if flag is not None and type(flag) is not bool:
+                raise Reject('machine flag is not an exact bool/None: %r' % (flag,))
         for rows in (self.calls, self.trace, self.entered):
             if type(rows) is not list:
                 raise Reject('machine log is not a list: %r' % (rows,))
@@ -891,25 +895,42 @@ class Machine:
                     a, b, dst = self.regs[ins.reg] & m, self.get(ins.rm, size), ('reg', ins.reg)
                 else:
                     a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
+                # AF: add/adc define the bit-3 carry, sub/cmp/sbb the
+                # bit-3 borrow (including carry-in); AND/OR/XOR/TEST
+                # leave AF undefined (Intel SDM: OF/CF cleared, SF/ZF/PF
+                # from the result), so poison it instead of keeping a
+                # stale value.
                 top = 1 << (8 * size - 1)
                 if op in ('add', 'adc'):
-                    r = a + b + (1 if op == 'adc' and self.cf else 0)
+                    if op == 'adc' and self.cf is None:
+                        self.af = None
+                        raise Reject('adc with undefined carry flag')
+                    carry = 1 if op == 'adc' and self.cf else 0
+                    r = a + b + carry
+                    self.af = (a & 0xF) + (b & 0xF) + carry > 0xF
                     self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & top))
                     self.put(dst, r, size)
                 elif op == 'sbb':
+                    if self.cf is None:
+                        self.af = None
+                        raise Reject('sbb with undefined carry flag')
                     carry = 1 if self.cf else 0
                     r = (a - b - carry) & m
+                    self.af = (a & 0xF) < (b & 0xF) + carry
                     self.setflags(r, size, a < b + carry, bool((a ^ b) & (a ^ r) & top))
                     self.put(dst, r, size)
                 elif op in ('sub', 'cmp'):
                     r = (a - b) & m
+                    self.af = (a & 0xF) < (b & 0xF)
                     self.setflags(r, size, a < b, bool((a ^ b) & (a ^ r) & top))
                     if op == 'sub':
                         self.put(dst, r, size)
                 elif op == 'test':
+                    self.af = None
                     self.setflags(a & b, size)
                 else:
                     r = {'xor': a ^ b, 'or': a | b, 'and': a & b}[op]
+                    self.af = None
                     self.setflags(r, size)
                     self.put(dst, r, size)
             elif op == 'shl':
@@ -917,6 +938,8 @@ class Machine:
                 n = ins.imm & (0x3f if size == 8 else 0x1f)
                 r = (a << n) & m
                 if n:
+                    # AF is undefined after a nonzero shift.
+                    self.af = None
                     cf = bool((a >> (8 * size - n)) & 1) if n <= 8 * size else False
                     of = bool((r >> (8 * size - 1)) & 1) != cf if n == 1 else False
                     self.setflags(r, size, cf, of)
@@ -938,6 +961,8 @@ class Machine:
                 full = sx(self.get(ins.rm, size), 8 * size) * ins.imm
                 r = full & m
                 ovf = full != sx(r, 8 * size)
+                # AF is undefined after imul.
+                self.af = None
                 self.setflags(r, size, ovf, ovf)
                 self.put(('reg', ins.reg), r, size)
             elif op == 'cmovs':
@@ -982,10 +1007,14 @@ class Machine:
             elif op == 'neg':
                 a = self.get(ins.rm, size)
                 r = (-a) & m
+                # neg is 0 - a: AF is the bit-3 borrow of that subtraction.
+                self.af = (a & 0xF) != 0
                 self.setflags(r, size, a != 0, a == (1 << (8 * size - 1)))
                 self.put(ins.rm, r, size)
             elif op == 'bt':
                 bit = self.regs[ins.reg] & (8 * size - 1)
+                # AF (with OF/SF/ZF/PF) is undefined after bt.
+                self.af = None
                 self.cf = bool((self.get(ins.rm, size) >> bit) & 1)
             elif op in ('inc', 'dec'):
                 a = self.get(ins.rm, size)
@@ -994,6 +1023,8 @@ class Machine:
                 self.sf = bool(r >> (8 * size - 1))
                 top = 1 << (8 * size - 1)
                 self.of = a == (top - 1 if op == 'inc' else top)
+                # inc/dec define AF from the bit-3 carry/borrow.
+                self.af = (a & 0xF) == (0xF if op == 'inc' else 0)
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
                 le = self.zf or (self.sf != self.of)
