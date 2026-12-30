@@ -149,7 +149,7 @@ def check_row(t, image, ledger, symbols, a):
         require((not good if q is None else good and dest(bad, a, q) != dest(raw, a, q)), "bit control")
     parents = xrefs(t, a)
     print(hex(a), n, stats["raw_equal_bytes"], "raw", stats["equal_non_relocation_bytes"], "stable",
-          len(fields), "fields", "calls", *(hex(s) for p in parents for s in p["sites"]))
+          len(fields), "fields", "calls", *(hex(s) for p in parents for s in p["sites"]), flush=True)
     return code, dict(start=a, end=a+n, unit=unit, layout=ty, symbol=name, object_sha256=sha(o.data),
                       target_body_sha256=sha(raw), target_hex=raw.hex(), source_body_sha256=sha(code),
                       relocations=masks, links=links, callers=parents, comparison=stats,
@@ -177,7 +177,7 @@ def build_delta(records, bodies_sha, census_sha):
 def main(first, second, write):
     t = Target()
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
-    print("RE-001 #3929 node115", SHA)
+    print("RE-001 #3929 node115", SHA, flush=True)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = {a: [b, n, lsda, owner] for a, b, n, lsda, _, owner in csv.reader(f, delimiter="\t")}
     builds = {unit: load(first, second, unit) for unit in sorted({v[0] for v in ROWS.values()})}
@@ -196,7 +196,7 @@ def main(first, second, write):
         require(n != len(target), "size control")
         controls.append(dict(start=a, target_size=len(target), source_size=n, symbol=sym, unit=unit,
                              source_hex=body.hex(), target_hex=target.hex()))
-        print("extent mismatch", hex(a), unit, n, "vs", len(target))
+        print("extent mismatch", hex(a), unit, n, "vs", len(target), flush=True)
     # Same stride and inner drop, but the vector alone has no address prefix.
     a = 0x3f32560
     sym, (o, sc, off, n) = select(builds["vmempool"], ROWS[0x3f2c9e0][1])
@@ -204,20 +204,20 @@ def main(first, second, write):
     target = t.read(a, n)
     require(n == t.fde[a]-a and not unwind.same_code(wrong, spans, target), "address prefix control")
     controls.append(dict(start=a, unit="vmempool", symbol=sym, source_hex=wrong.hex(), target_hex=target.hex()))
-    print("equal-size vector without address prefix rejected at", hex(a))
+    print("equal-size vector without address prefix rejected at", hex(a), flush=True)
     stats = dict(windows=len(records), bodies=len(offsets), source_bytes=len(blob),
                  target_bytes=sum(r["end"]-r["start"] for r in records),
                  raw=sum(r["comparison"]["raw_equal_bytes"] for r in records),
                  stable=sum(r["comparison"]["equal_non_relocation_bytes"] for r in records),
                  fields=sum(len(r["links"]) for r in records))
-    print(stats)
-    print("duplicate CGUs, CFI, LSDA, caller and operand checks passed, shifts and one-bit mutations rejected")
+    print(stats, flush=True)
+    print("duplicate CGUs, CFI, LSDA, caller and operand checks passed, shifts and one-bit mutations rejected", flush=True)
     doc = dict(target_sha256=SHA, summary=stats, records=records, controls=controls)
     for path, data in [(HERE/"bodies.bin", blob), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
-        print(sha(data), path.name)
+        print(sha(data), path.name, flush=True)
 
 
 if __name__ == "__main__":
