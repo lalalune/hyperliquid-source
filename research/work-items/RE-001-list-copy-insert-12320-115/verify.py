@@ -196,7 +196,7 @@ def check_model_tests():
         capture_output=True, text=True, check=True, cwd=ROOT).stdout
     if "checks pass" not in out:
         fail("model tests did not pass:\n%s" % out)
-    print(out.strip())
+    print(out.strip(), flush=True)
 
 
 def check_differential():
@@ -206,14 +206,14 @@ def check_differential():
     if probe.returncode != 0:
         print("differential skipped: unicorn not available to "
               "this python (run differential.py with a "
-              "unicorn-equipped python)")
+              "unicorn-equipped python)", flush=True)
         return
     out = subprocess.run(
         [sys.executable, str(PACKET / "differential.py")],
         capture_output=True, text=True, check=True, cwd=ROOT).stdout
     if "DIFFERENTIAL PASSED" not in out:
         fail("differential did not pass:\n%s" % out)
-    print(out.strip())
+    print(out.strip(), flush=True)
 
 
 def main():
@@ -226,7 +226,7 @@ def main():
     check_records()
     check_model_tests()
     check_differential()
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
