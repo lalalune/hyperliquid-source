@@ -144,7 +144,7 @@ if __name__ == "__main__":
     image = load_image()
     doc, code = verify(image, build)
     for row in doc["records"]:
-        print(f"{row['start']:#x} {row['end']-row['start']} bytes, {row['comparison']['raw_equal_bytes']} raw")
+        print(f"{row['start']:#x} {row['end']-row['start']} bytes, {row['comparison']['raw_equal_bytes']} raw", flush=True)
     image.blob = bytearray(image.blob)
     for address, failure in [(0x14c3b70, "cell"), (CELL+8, "initial state"), (VTABLE+8, "vtable layout"),
                              (0x464990, "setting"), (0x459718, "setting"), (0x154ce8a, "indirect call"),
@@ -161,7 +161,7 @@ if __name__ == "__main__":
             raise ValueError(f"accepted change at {address:#x}")
         finally:
             image.blob[pos] ^= 1
-    print("Rejected 12 corruptions of constants, code, state and call destinations.")
+    print("Rejected 12 corruptions of constants, code, state and call destinations.", flush=True)
     for filename, content in [("records.json", json.dumps(doc, indent=2) + "\n"),
                               ("rebuilt.hex", code.hex() + "\n")]:
         path = HERE / filename
