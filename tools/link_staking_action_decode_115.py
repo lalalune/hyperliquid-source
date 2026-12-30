@@ -192,7 +192,7 @@ def main(argv=None):
     p.add_argument('--binary', type=Path, default=TARGET)
     p.add_argument('--out', type=Path, default=ROOT/'research/work-items/link-staking-action-decode-115')
     a = p.parse_args(argv)
-    print(json.dumps(generate(a.binary, a.out), indent=2))
+    print(json.dumps(generate(a.binary, a.out), indent=2), flush=True)
 
 if __name__ == '__main__':
     main()
