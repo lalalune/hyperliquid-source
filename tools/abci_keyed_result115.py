@@ -12,6 +12,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -326,7 +346,7 @@ def _exact_section_rows(rows):
                 or type(row.get('name')) is not str:
             raise ValueError('invalid section rows')
         for key in ('type', 'flags', 'address', 'offset', 'size'):
-            if type(row.get(key)) is not int or row[key] < 0:
+            if type(_get_strict(row, key)) is not int or row[key] < 0:
                 raise ValueError('invalid section rows')
     return rows
 
@@ -473,8 +493,8 @@ def selected_fdes(data, sec_rows):
         raise ValueError('duplicate unwind start')
     selected = []
     for role, start, end, expected_hash in FDE_SPECS:
-        row = by_start.get(start)
-        record = by_fde.get(row['fde']) if row else None
+        row = _get_strict(by_start, start)
+        record = _get_strict(by_fde, row['fde']) if row else None
         if not record or record['start'] != start or record['end'] != end:
             raise ValueError('FDE/header mismatch: ' + role)
         if end > row['next_index_upper_bound']:
@@ -515,7 +535,7 @@ def descriptor_rows(data, sec_rows, relocs):
         for i in range(5):
             va = base + 8 * i
             value = struct.unpack_from('<Q', raw, 8 * i)[0]
-            rel = relocs.get(va)
+            rel = _get_strict(relocs, va)
             if rel:
                 typ, symbol, addend, off = rel
                 if typ != 8 or symbol != 0 or value != 0 or addend < 0:
@@ -537,7 +557,7 @@ def materializer_boundary(data, sec_rows, relocs):
     _exact_relocs(relocs)
     slot = 0x64e73a0
     raw = read_va(data, sec_rows, slot, 8)
-    rel = relocs.get(slot)
+    rel = _get_strict(relocs, slot)
     if raw != bytes(8) or not rel or rel[:3] != (8, 0, 0x3c13610):
         raise ValueError('materializer boundary relocation mismatch')
     return ('materializer', hex(slot), hex(file_offset(data, sec_rows, slot, 8)),
@@ -551,7 +571,7 @@ def location_row(data, sec_rows, relocs, loc=0x642d310, expected_line=460, expec
     _exact_relocs(relocs)
     raw = read_va(data, sec_rows, loc, 24)
     pointer, length, line, col = struct.unpack('<QQII', raw)
-    rel = relocs.get(loc)
+    rel = _get_strict(relocs, loc)
     if not rel or rel[0:2] != (8, 0) or pointer != 0:
         raise ValueError('missing Location path relocation')
     path_va = rel[2]
@@ -885,7 +905,7 @@ def compare_historical(old, current):
     def old_location(va, line, col):
         raw = read_va(old, old_sec, va, 24)
         ptr, length, got_line, got_col = struct.unpack('<QQII', raw)
-        rel = old_relocs.get(va)
+        rel = _get_strict(old_relocs, va)
         if ptr or length != 49 or (got_line, got_col) != (line, col) or not rel or rel[:2] != (8, 0):
             raise ValueError('historical Location record mismatch')
         if not read_va(old, old_sec, rel[2], length).endswith(b'l1/src/abci/state.rs'):
