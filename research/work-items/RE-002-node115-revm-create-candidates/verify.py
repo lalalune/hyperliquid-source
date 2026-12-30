@@ -43,6 +43,15 @@ BODIES = [
 MAX_DIFFERENCES = 40
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def label(kind, start, n):
     return ("revm-interpreter (41.0.0) instructions::contract::%s: pop value, offset and length, EIP-3860 initcode "
             "limit and gas when SHANGHAI is enabled, memory copy into Bytes, EIP-150 gas forwarding; unmatched "
@@ -269,7 +278,7 @@ def main():
         compiled = rebuild()
         (PACKET / "compiled.bin").write_bytes(b"".join(b for b, _ in compiled))
         (PACKET / "records.json").write_text(json.dumps(build_records(image, compiled), indent=2) + "\n")
-    recorded = json.loads((PACKET / "records.json").read_text())
+    recorded = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     compiled = load(recorded)
     if args.rebuild:
         require(rebuild() == compiled, "Rebuild differs from the committed bodies")
