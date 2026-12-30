@@ -645,7 +645,7 @@ def main():
     check((OUT / 'MANIFEST.sha256').read_text()
           == ''.join(manifest_lines()), 'MANIFEST.sha256 is stale')
     print(json.dumps({'packet': WORK_ITEM, 'matches': True},
-                     sort_keys=True))
+                     sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
