@@ -335,7 +335,7 @@ class Machine:
     def reset(self):
         self.regs = [0] * 16
         self.xmm = [0] * 16
-        self.zf = self.sf = self.cf = self.pf = False
+        self.zf = self.sf = self.cf = self.pf = self.af = False
         self.regions = []
         self.stubs = {}
         self.words = {}
@@ -435,6 +435,7 @@ class Machine:
     def flags_add(self, a, b, size):
         res = a + b
         self.cf = res >> size != 0
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
         res &= (1 << size) - 1
         hb = size - 1
         self.of = (a >> hb) == (b >> hb) and (res >> hb) != (a >> hb)
@@ -443,8 +444,10 @@ class Machine:
         return res
 
     def flags_adc(self, a, b, size):
-        res = a + b + (1 if self.cf else 0)
+        carry = 1 if self.cf else 0
+        res = a + b + carry
         self.cf = res >> size != 0
+        self.af = (a & 0xF) + (b & 0xF) + carry > 0xF
         res &= (1 << size) - 1
         hb = size - 1
         self.of = ((a >> hb) & 1) == ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
@@ -455,6 +458,7 @@ class Machine:
     def flags_sbb(self, a, b, size):
         cin = 1 if self.cf else 0
         self.cf = a < b + cin
+        self.af = (a & 0xF) < (b & 0xF) + cin
         res = (a - b - cin) & ((1 << size) - 1)
         hb = size - 1
         self.of = ((a >> hb) & 1) != ((b >> hb) & 1) and (res >> hb) != ((a >> hb) & 1)
@@ -464,6 +468,7 @@ class Machine:
 
     def flags_sub(self, a, b, size):
         self.cf = a < b
+        self.af = (a & 0xF) < (b & 0xF)
         res = (a - b) & ((1 << size) - 1)
         hb = size - 1
         self.of = (a >> hb) != (b >> hb) and (res >> hb) != (a >> hb)
@@ -651,6 +656,8 @@ class Machine:
                 rot = count % size
                 res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
                 if count:
+                    # AF is undefined after ROL (Intel SDM).
+                    self.af = None
                     self.cf = bool(res & 1)
                     self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
             elif kind in (4, 5, 7):
@@ -660,6 +667,8 @@ class Machine:
                     res = (a << count) & mask if kind == 4 else a >> count
                 if count:  # a zero count leaves every flag unchanged
                     self.flags_logic(res, size)
+                    # AF is undefined after SHL/SHR/SAR (Intel SDM).
+                    self.af = None
                     if kind == 4:
                         self.cf = bool(a >> (size - count) & 1) if count <= size else False
                     else:
@@ -850,6 +859,8 @@ class Machine:
                 fail(f"unsupported d3 form at {va:#x}")
             if count:
                 self.flags_logic(res, size)
+                # AF is undefined after SHL/SHR/SAR by CL (Intel SDM).
+                self.af = None
                 if kind == 4:
                     self.cf = bool(a >> (size - count) & 1) if count <= size else False
                 else:
@@ -920,6 +931,8 @@ class Machine:
             res = ((a << count) | (b >> (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                # AF is undefined after SHLD (Intel SDM).
+                self.af = None
                 self.cf = bool((a >> (64 - count)) & 1)
                 self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
