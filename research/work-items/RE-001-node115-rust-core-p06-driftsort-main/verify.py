@@ -108,7 +108,7 @@ def build_all():
             first, second = build_once(t1, name, cgu), build_once(t2, name, cgu)
             byte_progress.require(first[1][0] == second[1][0], f"two builds of {name} differ")
             built[name] = first
-            print(f"{name}: two builds equal, {len(first[1][0])} B, {first[0]}")
+            print(f"{name}: two builds equal, {len(first[1][0])} B, {first[0]}", flush=True)
     return built
 
 
@@ -152,8 +152,8 @@ def main():
             bad = bytearray(body)
             bad[at] ^= 0xff
             byte_progress.require(at in {o + i for o in offs for i in range(4)} or not masked_equal(bytes(bad), offs, tb), "control accepted")
-        print(f"{w['start']:#x} {w['length']} B {w['probe']} cgu{w['codegen_units']} raw equal {w['raw_equal_bytes']} references {[hex(x) for x in w['references']]}")
-    print("windows", c["window_count"], "bytes", c["total_bytes"], "raw equal", c["total_raw_equal_bytes"])
+        print(f"{w['start']:#x} {w['length']} B {w['probe']} cgu{w['codegen_units']} raw equal {w['raw_equal_bytes']} references {[hex(x) for x in w['references']]}", flush=True)
+    print("windows", c["window_count"], "bytes", c["total_bytes"], "raw equal", c["total_raw_equal_bytes"], flush=True)
 
 
 if __name__ == "__main__":
