@@ -444,7 +444,7 @@ def export(binary, output):
                 args = [exe, '-d', '--start-address=' + hex(start), '--stop-address=' + hex(end)]
                 args += ['-M', 'intel', '--insn-width=16'] if label == 'gnu' else ['--x86-asm-syntax=intel']
                 args.append(str(snapshot))
-                process = subprocess.run(args, capture_output=True)
+                process = subprocess.run(args, capture_output=True, stdin=subprocess.DEVNULL)
                 stdout = process.stdout.replace(str(snapshot).encode(), b'<authenticated-node115>')
                 stderr = process.stderr.replace(str(snapshot).encode(), b'<authenticated-node115>')
                 require(process.returncode == 0, f'{label} export failed: {stderr.decode(errors="replace")}')
