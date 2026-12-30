@@ -11,6 +11,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -673,7 +695,7 @@ def ref_model(name, kind, width, parts, p, a, b, k):
         return (a * inv2k(p, 1)) % p, None
     mul = {'mul_by_3': 3, 'mul_by_8': 8}
     for key, m in mul.items():
-        if name.startswith(key):
+        if _startswith_strict(name, key):
             if parts == 1:
                 return (a * m) % p, None
             a0, a1 = fp2_split(a, w)
