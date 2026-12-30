@@ -13,6 +13,8 @@ class DexRegistryOutcomeOwners115Test(unittest.TestCase):
         for digest, rel in lines:
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
         self.assertEqual({rel for _, rel in lines}, {"README.md", "decisions.json", "offline.log", "verify.py"})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-dex-registry-outcome-owners/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'decisions.json', 'offline.log', 'verify.py'])
 
     def test_moves_registered(self):
         rows = json.loads((PKT / "decisions.json").read_text())["rows"]
