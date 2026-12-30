@@ -30,7 +30,7 @@ def reject(fn):
     raise AssertionError('negative control accepted')
 
 def check(directory):
-    provenance=json.loads((HERE/'provenance.json').read_text())
+    provenance=json.loads((HERE/'provenance.json').read_text(encoding="utf-8"))
     for path,digest in provenance['inputs'].items(): assert sha((ROOT/path).read_bytes())==digest,path
     im=V['load_image'](); objects={}
     for path in sorted(directory.glob('rmprobe.rmprobe.*.o')):
@@ -112,7 +112,7 @@ def check(directory):
 if __name__=='__main__':
     result=check(Path(sys.argv[1])); out=json.dumps(result,indent=2,sort_keys=True)+'\n'
     if len(sys.argv)>2:
-        dst=Path(sys.argv[2]);assert dst.resolve().is_relative_to(ROOT/'work');dst.write_text(out)
-    else: assert result==json.loads((HERE/'observations.json').read_text())
+        dst=Path(sys.argv[2]);assert dst.resolve().is_relative_to(ROOT/'work');dst.write_text(out, encoding="utf-8")
+    else: assert result==json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
     print('PASS',json.dumps(result['controls'],sort_keys=True))
     print('collector: 641/641 bytes after 14 compiler relocations; four same-build bodies: 1954/1954')
