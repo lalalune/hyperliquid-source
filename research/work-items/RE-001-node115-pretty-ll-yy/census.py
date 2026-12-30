@@ -43,13 +43,13 @@ def build(test=False):
         shutil.copytree(vendor / "serde_json-1.0.154", tmp / "json")
         src = tmp / "json/src/ser.rs"
         assert sha(src.read_bytes()) == "f2b8cc0b97e30c49dbc58698fa22c14a7d56ea616cdb57b067835a59af49a75f"
-        lines = src.read_text().splitlines(keepends=True)
+        lines = src.read_text(encoding="utf-8").splitlines(keepends=True)
         for line in [189, 232]:
             assert lines[line-1].strip() == "#[inline]"
             lines[line-1] = "    #[inline(always)]\n"
         assert lines[2068].startswith("fn format_escaped_str<")
         lines.insert(2068, "#[inline(always)]\n")
-        src.write_text("".join(lines) + "\n" + (HERE / "add.rs").read_text())
+        src.write_text("".join(lines) + "\n" + (HERE / "add.rs").read_text(encoding="utf-8"), encoding="utf-8")
         cmd = ["cargo", "+1.95.0", "--config", 'source.crates-io.replace-with="vendored"',
                "--config", f'source.vendored.directory="{vendor}"']
         args = ["--offline", "--locked", "-j", "3", "--target", "x86_64-unknown-linux-gnu",
