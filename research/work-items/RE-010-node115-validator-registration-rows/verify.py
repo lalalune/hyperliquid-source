@@ -501,8 +501,8 @@ def main():
     if halted:
         raise Failure("baseline scenario halted: %s" % halted)
     if args.write:
-        ROWS.write_text(text)
-    elif ROWS.read_text() != text:
+        ROWS.write_text(text, encoding="utf-8")
+    elif ROWS.read_text(encoding="utf-8") != text:
         raise Failure("rows.tsv differs from the derived table")
     for name, va, value in CONTROLS:
         mutated = render(derive(image, {va: value}))
