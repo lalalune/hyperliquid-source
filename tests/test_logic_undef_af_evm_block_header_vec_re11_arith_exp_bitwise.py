@@ -15,10 +15,8 @@ CF are cleared, SF/ZF/PF are set from the result and AF is
 architecturally undefined (Intel SDM). Neither evaluator tracked AF
 at all, so AF was missing/stale as if defined. add/sub/cmp/adc/sbb
 define AF as the bit-3 carry/borrow, including carry-in; an
-undefined (None) CF poisons AF and adc/sbb with undefined CF are
-refused.
+adc/sbb with undefined (None) CF are refused without mutating AF.
 """
-import inspect
 import sys
 import unittest
 from pathlib import Path
@@ -40,7 +38,12 @@ def machine(cls):
 class LogicUndefAf(unittest.TestCase):
     def test_af_initialised(self):
         for cls in CLASSES:
-            self.assertIn("self.af = False", inspect.getsource(cls.reset))
+            m = cls.__new__(cls)
+            m.reset()
+            self.assertIs(m.af, False)
+            m.af = None
+            m.reset()
+            self.assertIs(m.af, False)
 
     def test_logic_poisons_af(self):
         for cls in CLASSES:
@@ -75,18 +78,20 @@ class LogicUndefAf(unittest.TestCase):
             m.flags_adc(0x0E, 1, 32)
             self.assertIs(m.af, False)
 
-    def test_undefined_cf_poisons_af_and_refuses_adc_sbb(self):
+    def test_undefined_cf_refuses_adc_sbb_without_mutating_af(self):
+        # A refused instruction never executed, so it must not mutate
+        # machine state: AF keeps its prior value on the fail path.
         for cls in CLASSES:
             m = machine(cls)
             m.cf = None
             with self.assertRaises(Exception):
                 m.flags_adc(1, 1, 32)
-            self.assertIsNone(m.af)
+            self.assertIs(m.af, False)
             m.af = True
             m.cf = None
             with self.assertRaises(Exception):
                 m.flags_sbb(1, 1, 32)
-            self.assertIsNone(m.af)
+            self.assertIs(m.af, True)
 
 
 if __name__ == "__main__":

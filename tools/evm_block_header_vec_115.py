@@ -452,7 +452,6 @@ class Machine:
 
     def flags_adc(self, a, b, size):
         if self.cf is None:
-            self.af = None
             fail('adc with undefined carry flag')
         self.af = (a & 0xF) + (b & 0xF) + (1 if self.cf else 0) > 0xF
         res = a + b + (1 if self.cf else 0)
@@ -466,7 +465,6 @@ class Machine:
 
     def flags_sbb(self, a, b, size):
         if self.cf is None:
-            self.af = None
             fail('sbb with undefined carry flag')
         self.af = (a & 0xF) < (b & 0xF) + (1 if self.cf else 0)
         cin = 1 if self.cf else 0
