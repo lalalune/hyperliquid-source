@@ -135,6 +135,31 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
@@ -701,7 +726,7 @@ def _va_to_off(va):
     import subprocess
     out = subprocess.check_output(
         ["readelf", "-lW", str(ROOT / "artifacts" / "node" / "115" / "hl-node")]).decode()
-    for line in out.splitlines():
+    for line in _split_ascii_lines(out):
         p = line.split()
         if p and p[0] == "LOAD":
             v, o, f = int(p[2], 16), int(p[1], 16), int(p[4], 16)
@@ -773,7 +798,7 @@ def _bindings_checks():
     by_start = {r["start"]: r for r in census}
     packet_census = json.load(open(PACKET / "census.json"))
     callers = {}
-    for row in open(PACKET / "callers.tsv").read().splitlines()[1:]:
+    for row in _split_ascii_lines(open(PACKET / "callers.tsv").read())[1:]:
         parts = row.split("\t")
         callers.setdefault(parts[0], []).append(parts)
 
