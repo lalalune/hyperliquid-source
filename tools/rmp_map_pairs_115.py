@@ -177,6 +177,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -299,6 +302,10 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f3a40, 0x0f3a41):
+        p = modrm(p)
+        form["imm"] = code[p]
+        p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1058,6 +1065,30 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f3a40, 0x0f3a41):  # dpps/dppd: imm8 high nibble multiplies lanes, low nibble broadcasts the sum
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            if op == 0x0f3a40:
+                av = [struct.unpack("<f", struct.pack("<I", (a >> (32 * i)) & 0xFFFFFFFF))[0] for i in range(4)]
+                bv = [struct.unpack("<f", struct.pack("<I", (b >> (32 * i)) & 0xFFFFFFFF))[0] for i in range(4)]
+                total = sum(av[i] * bv[i] for i in range(4) if (f["imm"] >> (4 + i)) & 1)
+                bits = struct.unpack("<I", struct.pack("<f", total))[0]
+                self.xmm[f["reg"]] = sum((bits if (f["imm"] >> i) & 1 else 0) << (32 * i) for i in range(4))
+            else:
+                av = [struct.unpack("<d", struct.pack("<Q", (a >> (64 * i)) & 0xFFFFFFFFFFFFFFFF))[0] for i in range(2)]
+                bv = [struct.unpack("<d", struct.pack("<Q", (b >> (64 * i)) & 0xFFFFFFFFFFFFFFFF))[0] for i in range(2)]
+                total = sum(av[i] * bv[i] for i in range(2) if (f["imm"] >> (4 + i)) & 1)
+                bits = struct.unpack("<Q", struct.pack("<d", total))[0]
+                self.xmm[f["reg"]] = sum((bits if (f["imm"] >> i) & 1 else 0) << (64 * i) for i in range(2))
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
