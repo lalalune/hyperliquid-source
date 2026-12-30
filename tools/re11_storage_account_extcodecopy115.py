@@ -4021,10 +4021,10 @@ def main(argv=None):
     try:
         s = generate(a.out, full=a.full)
     except ToolError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(f"error: {exc}", file=sys.stderr, flush=True)
         return 1
     print(json.dumps({k: s[k] for k in ("cases", "mismatches", "negative_controls", "negative_controls_detected")},
-                     sort_keys=True))
+                     sort_keys=True), flush=True)
     return 0
 
 
