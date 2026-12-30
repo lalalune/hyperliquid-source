@@ -284,7 +284,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     names = [v['type_name'] for v in result['variant_reader']['mapped_variants']]
-    print(f"pins={result['pins']} branches={len(result['branches'])} variants={names}")
+    print(f"pins={result['pins']} branches={len(result['branches'])} variants={names}", flush=True)
     return 0
 
 
