@@ -144,7 +144,7 @@ def main():
     report = extract(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    print(f"verified literal contexts={report['total_direct_calls']} keys={len(KEYS)}")
+    print(f"verified literal contexts={report['total_direct_calls']} keys={len(KEYS)}", flush=True)
 
 
 if __name__ == '__main__':
