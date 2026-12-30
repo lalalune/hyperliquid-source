@@ -544,7 +544,7 @@ def run_case(m, image, c, entry):
     base.put(tab, T_EXPBYTE, 8, c["per_byte"])
     stk = m.add_region(STK_AT, 32 * cap, stk0)
     before = {"int": bytes(it), "host": bytes(host), "tab": bytes(tab)}
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6] = INT_AT, HOST_AT
     got = {"stk0": stk0, "before": before}
