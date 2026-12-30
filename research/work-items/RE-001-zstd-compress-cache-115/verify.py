@@ -128,6 +128,7 @@ def main():
 
     # 2. Manifest.
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(os.path.join(HERE, "MANIFEST.sha256"), encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'apply-6211a10.objdump.txt', 'bounds-62117e0.objdump.txt', 'callers.tsv', 'census.py', 'create-cctx-6218920.objdump.txt', 'export_excerpts.py', 'factory-61c1c10.objdump.txt', 'factory-landing-61c1bee.objdump.txt', 'frames.txt', 'free-cdict-62187a0.objdump.txt', 'gen_records.py', 'range-check-62119e0.objdump.txt', 'records.json', 'refresh-5f041d0.objdump.txt', 'relocations.txt', 'reset-62188a0.objdump.txt', 'setparam-6212010.objdump.txt', 'verify.py']
     with open(os.path.join(HERE, "MANIFEST.sha256")) as fh:
         for line in fh:
             line = line.strip()
