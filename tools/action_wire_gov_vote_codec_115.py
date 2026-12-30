@@ -702,6 +702,11 @@ def unknown_fill_stub(machine, args):
 def arm(codec, tag):
     """Tag dispatch.  vote: a test/cmp chain, 0 -> yes, 1 -> no, every other
     byte -> abstain.  category: an unchecked jump table, only 0..3 defined."""
+    # The tag is a decoded byte: a negative (or bool) tag is
+    # not 0/1, but tag < 2 returned it verbatim and the caller
+    # then indexed the vote names with it from the end.
+    if type(tag) is not int or not 0 <= tag <= 255:
+        raise ValueError('tag %r is not a decoded byte' % (tag,))
     if codec == 'vote':
         return tag if tag < 2 else 2
     if not 0 <= tag < len(FIELD_NAMES):
