@@ -222,7 +222,7 @@ def main():
         f"OK: RE-001-node115-alt-indexmap-dupkey-visitors verified "
         f"windows={res['windows']} bytes={res['bytes']:,} raw_equal={res['raw_equal_bytes']:,} "
         f"fp_windows={res['fp_windows']} fp_bytes={res['fp_bytes']:,} controls={res['controls_rejected']}"
-    )
+    , flush=True)
 
 
 if __name__ == "__main__":
