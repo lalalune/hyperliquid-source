@@ -43,6 +43,15 @@ ANCHORS = {
 }
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def run(cmd, **kwargs):
     return subprocess.run(cmd, check=True, capture_output=True, text=True, **kwargs).stdout
 
@@ -278,7 +287,7 @@ def main():
         return re.sub(r"(?<=; finished in )[0-9]+\.[0-9]+(?=s\n\Z)", "<elapsed>", log)
 
     assert without_elapsed((HERE / "behavior.log").read_text()) == without_elapsed(behavior_output), "stale behavior.log"
-    assert json.loads((HERE / "records.json").read_text()) == result, "stale records.json"
+    assert json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_216_2234) == result, "stale records.json"
     print(json.dumps({
         "target_bytes": len(target),
         "candidate_bytes": len(code),
