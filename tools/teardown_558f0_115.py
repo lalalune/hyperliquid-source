@@ -43,7 +43,14 @@ def _ptr(value, name):
     # Anything else is refused rather than read blind: an int
     # subclass or float spelling of zero would otherwise pass as a
     # non-null pointer and run a phase the null field skips.
-    if value is None or type(value) is str:
+    if value is None:
+        return value
+    if type(value) is str:
+        # An opaque identifier token must identify something:
+        # the empty string named no allocation yet released
+        # and delete[]d as a live pointer on every phase.
+        if value == "":
+            raise ValueError("%s is not a pointer value" % name)
         return value
     if type(value) is int:
         masked = value & MASK64
