@@ -9,7 +9,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elftools.elf.elffile import ELFFile
 HERE = Path(__file__).resolve().parent
 def main():
-    doc = json.loads((HERE / 'windows.json').read_text())
+    doc = json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     img = (ROOT / doc['target']['path']).read_bytes()
     assert hashlib.sha256(img).hexdigest() == doc['target']['sha256']
     w, rec = doc['windows'][0], doc['records'][0]
