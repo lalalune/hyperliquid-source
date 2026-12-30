@@ -89,10 +89,10 @@ def tools_for_release(version):
 
 def cargo_job(work, cache, library, version, provision, *, opt_level="3"):
     (work / "src").mkdir(parents=True)
-    (work / "src/lib.rs").write_text(PROBE)
+    (work / "src/lib.rs").write_text(PROBE, encoding="utf-8")
     require(opt_level in {"0", "1", "2", "3", "s", "z"}, "unknown Cargo optimization level")
     setting = opt_level if opt_level.isdecimal() else f'"{opt_level}"'
-    (work / "Cargo.toml").write_text(MANIFEST.replace("opt-level = 3", f"opt-level = {setting}"))
+    (work / "Cargo.toml").write_text(MANIFEST.replace("opt-level = 3", f"opt-level = {setting}"), encoding="utf-8")
     cargo, rustc, compiler, cargo_version = tools_for_release(version)
     env = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR", "SYSTEMROOT") if key in os.environ}
     env.update(
@@ -212,7 +212,7 @@ def main():
                     binutils_versions={name: capture([path, "--version"]).splitlines()[0] for name, path in tools.items()},
                     source_archives={v: value[1] for v, value in RELEASES.items()}, builds=builds)
     args.output.mkdir(parents=True)
-    (args.output / "build-results.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    (args.output / "build-results.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
     (args.output / "umodti3.bin").write_bytes(bodies[0])
     (args.output / "control-1.94.1.bin").write_bytes(bodies[2])
 
