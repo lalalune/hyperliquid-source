@@ -753,6 +753,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = None  # tri-state: AF is undefined (None) after shifts/rotates/logic/mul/div
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -809,6 +810,7 @@ class Machine:
 
     def set_logic(self, result, width):
         self.cf = self.of = False
+        self.af = None  # AF is undefined after AND/OR/XOR/TEST and nonzero-count shifts (Intel SDM)
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
@@ -817,11 +819,13 @@ class Machine:
         mask = MASK[width]
         if subtract:
             result = (left - right - carry) & mask
+            self.af = (left & 0xF) < (right & 0xF) + carry  # borrow out of bit 3, incl. carry-in
             self.cf = left < right + carry
             self.of = bool((left ^ right) & (left ^ result) & SIGN[width])
         else:
             total = left + right + carry
             result = total & mask
+            self.af = ((left & 0xF) + (right & 0xF) + carry) > 0xF  # carry out of bit 3, incl. carry-in
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
@@ -882,6 +886,8 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
+            self.af = None  # AF is undefined after mul/imul/div/idiv (Intel SDM)
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
@@ -914,9 +920,9 @@ class Machine:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
             # Modelled status bits plus the reserved 1 and IF, the
-            # ordinary CPL3 image; AF/DF are not modelled in this copy
-            # and read as 0.
-            value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
+            # ordinary CPL3 image; an undefined AF reads as 0 and DF
+            # is not modelled in this copy.
+            value = (int(self.cf) | 1 << 1 | int(self.pf) << 2 | (1 << 4 if self.af else 0)
                      | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
                      | int(self.of) << 11)
             if width == 2:
@@ -932,9 +938,10 @@ class Machine:
                 raise Halt("unmodeled POPF trap flag at %#x" % row.va)
             self.regs[RSP] += width
             # Only the modelled status flags load; IF/IOPL/NT/VM
-            # cannot load at CPL3 and AF/DF are not modelled here.
+            # cannot load at CPL3 and DF is not modelled here.
             self.cf = bool(value & 0x001)
             self.pf = bool(value & 0x004)
+            self.af = bool(value & 0x010)
             self.zf = bool(value & 0x040)
             self.sf = bool(value & 0x080)
             self.of = bool(value & 0x800)
@@ -1023,6 +1030,7 @@ class Machine:
             result = (value >> count | value << (bits - count)) & MASK[width]
             self.put(row.a, width, result)
             if masked:  # CF is the last bit rotated; OF is defined for a count of 1
+                self.af = None  # AF is undefined after ROL/ROR (Intel SDM); count 0 keeps flags
                 self.cf = bool(result & SIGN[width])
                 self.of = self.cf != bool(result >> (bits - 2) & 1)
         elif op == "rol":
@@ -1033,6 +1041,7 @@ class Machine:
             result = (value << count | value >> (bits - count)) & MASK[width]
             self.put(row.a, width, result)
             if masked:  # CF is the last bit rotated; OF is defined for a count of 1
+                self.af = None  # AF is undefined after ROL/ROR (Intel SDM); count 0 keeps flags
                 self.cf = bool(result & 1)
                 self.of = bool(result & SIGN[width]) != self.cf
         elif op == "bt":
@@ -1187,6 +1196,7 @@ class Machine:
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             if count:
+                self.af = None  # AF is undefined after SHLD/SHRD (Intel SDM); count 0 keeps flags
                 high, low = self.get(row.a, width), self.get(row.b, width)
                 if op == "shld":
                     pair = high << bits | low
