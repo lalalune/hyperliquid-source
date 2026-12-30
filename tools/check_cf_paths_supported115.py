@@ -642,7 +642,7 @@ def write_cases():
                 group, case_id,
                 json.dumps(inputs, sort_keys=True),
                 json.dumps(expected, sort_keys=True)))
-    print("wrote %d cases to %s" % (len(all_rows), CASES))
+    print("wrote %d cases to %s" % (len(all_rows), CASES), flush=True)
 
 
 def verify_cases():
@@ -661,10 +661,10 @@ def verify_cases():
             mismatches += 1
             print("MISMATCH %s:\n  got %s\n  exp %s" % (
                 row["case_id"], json.dumps(got, sort_keys=True),
-                json.dumps(expected, sort_keys=True)))
+                json.dumps(expected, sort_keys=True)), flush=True)
             if mismatches >= 3:
                 break
-    print("verify: %d cases, %d mismatches" % (len(rows), mismatches))
+    print("verify: %d cases, %d mismatches" % (len(rows), mismatches), flush=True)
     return mismatches == 0 and len(rows) == 2400
 
 
@@ -987,9 +987,9 @@ def live_engine_check():
     failed = 0
     for name, ok, detail in legs:
         print("%s %s%s" % ("PASS" if ok else "FAIL", name,
-                           (" (%s)" % detail) if detail is not None else ""))
+                           (" (%s)" % detail) if detail is not None else ""), flush=True)
         failed += 0 if ok else 1
-    print("live: %d legs, %d failed" % (len(legs), failed))
+    print("live: %d legs, %d failed" % (len(legs), failed), flush=True)
     return failed == 0
 
 
@@ -1007,7 +1007,7 @@ def main(argv=None):
             return 1
     if not argv:
         print("usage: %s [--write-cases] [--verify-cases] [--live]"
-              % sys.argv[0])
+              % sys.argv[0], flush=True)
         return 2
     return 0
 
