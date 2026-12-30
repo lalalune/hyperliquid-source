@@ -274,6 +274,29 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x8F and pos == 1 and window[pos] & 31 >= 8:
+        # XOP prefix (8F, then inverted R/X/B plus a 5-bit map; maps
+        # below 8 are the legacy POP group). Only the AMD LWP forms
+        # are modeled: opcode 12, map 9 LLWPCB /0 and SLWPCB /1 on a
+        # register operand, map 10 LWPINS /0 and LWPVAL /1 with the
+        # first argument in the inverted vvvv field, an r/m second
+        # argument and a trailing imm32.
+        rex = (0 if window[pos] & 0x20 else 1) | (0 if window[pos] & 0x40 else 2)
+        xop_map, xop_byte = window[pos] & 31, window[pos + 1]
+        opcode = window[pos + 2]
+        pos += 3
+        if opcode == 0x12 and not xop_byte & 7:
+            reg, rm = modrm()
+            width = 8 if xop_byte & 0x80 else 4
+            if xop_map == 9 and reg & 7 in (0, 1) and rm[0] == "r":
+                return finish("llwpcb" if reg & 7 == 0 else "slwpcb",
+                              rm, w=width)
+            if xop_map == 10 and reg & 7 in (0, 1):
+                first = ("r", (~(xop_byte >> 3)) & 15)
+                value = immediate(4)
+                return finish("lwpins" if reg & 7 == 0 else "lwpval",
+                              first, rm, width, target=value & 0xFFFFFFFF)
+        raise EvidenceError("undecodable xop opcode at %#x" % va)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -847,6 +870,7 @@ class Machine:
         self.keep_rdx = False
         self.step_limit = STEP_LIMIT
         self.xmm_result = None
+        self.lwpcb = 0
 
     def read_code(self, va, count):
         offset = self.image.offset(va)
@@ -1514,6 +1538,23 @@ class Machine:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
             self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf", "af"))
+        elif op in ("llwpcb", "slwpcb", "lwpins", "lwpval"):
+            # AMD lightweight profiling: LLWPCB swaps the register
+            # with the LWPCB pointer (zero disables), SLWPCB reads
+            # it back. With profiling disabled LWPINS/LWPVAL are
+            # NOPs (LWPINS clears CF: no record, buffer not full);
+            # the enabled ring buffer is not modeled, so refuse it
+            # instead of dropping the event record.
+            if op == "llwpcb":
+                previous, self.lwpcb = self.lwpcb, self.get(row.a, width)
+                self.put(row.a, width, previous)
+            elif op == "slwpcb":
+                self.put(row.a, width, self.lwpcb)
+            elif self.lwpcb:
+                raise Halt("unmodeled enabled LWP ring buffer at %#x" % row.va)
+            elif op == "lwpins":
+                self.cf = False
+                self.unsupported_flags.discard("cf")
         elif op == "movsxd":
             # Source is a dword at 64-bit width, else the operand width
             # itself (word/dword); a 32-bit destination zero-extends via
