@@ -1027,7 +1027,7 @@ def write_cases():
                 group, case_id,
                 json.dumps(inputs, sort_keys=True),
                 json.dumps(expected, sort_keys=True)))
-    print("wrote %d cases to %s" % (len(all_rows), CASES))
+    print("wrote %d cases to %s" % (len(all_rows), CASES), flush=True)
 
 
 def _unjsonable(value):
@@ -1059,10 +1059,10 @@ def verify_cases():
             mismatches += 1
             print("MISMATCH %s:\n  got %s\n  exp %s" % (
                 row["case_id"], json.dumps(got, sort_keys=True),
-                json.dumps(expected, sort_keys=True)))
+                json.dumps(expected, sort_keys=True)), flush=True)
             if mismatches >= 3:
                 break
-    print("verify: %d cases, %d mismatches" % (len(rows), mismatches))
+    print("verify: %d cases, %d mismatches" % (len(rows), mismatches), flush=True)
     return mismatches == 0 and len(rows) == 2400
 
 
@@ -1426,16 +1426,16 @@ def main(argv=None):
         report = live_engine_check()
         for leg in report["legs"]:
             print("%s %s %s" % (
-                "PASS" if leg["ok"] else "FAIL", leg["name"], leg["detail"]))
+                "PASS" if leg["ok"] else "FAIL", leg["name"], leg["detail"]), flush=True)
         print("live: %s (%d/%d legs)" % (
             "OK" if report["ok"] else "FAILED",
-            sum(1 for l in report["legs"] if l["ok"]), len(report["legs"])))
+            sum(1 for l in report["legs"] if l["ok"]), len(report["legs"])), flush=True)
         ok = report["ok"] and ok
     if not args.gen_cases and not args.verify and not args.live:
         copied = copy_db_options(default_fields())
-        print("copy-of-defaults sha256: %s" % copied["image_sha256"])
-        print("fields: %d" % len(default_fields()))
-        print("callers: %d" % len(CALLERS))
+        print("copy-of-defaults sha256: %s" % copied["image_sha256"], flush=True)
+        print("fields: %d" % len(default_fields()), flush=True)
+        print("callers: %d" % len(CALLERS), flush=True)
     return 0 if ok else 1
 
 
