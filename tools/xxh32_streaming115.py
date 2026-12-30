@@ -907,13 +907,13 @@ def main(argv=None):
               f"{len(rows)} cases agree with the reference; "
               f"stream(b'abc', 0) = {state.digest():#010x}; "
               f"stream(b'123456789', 0) = "
-              f"{xxh32_reference(b'123456789', 0):#010x}")
+              f"{xxh32_reference(b'123456789', 0):#010x}", flush=True)
         if args.out is None:
             return 0
     result = generate(data, args.out)
     print(f"wrote packet to {args.out}: "
           f"{result['cases']['count']} cases, aggregate "
-          f"{result['cases']['aggregate_sha256'][:16]}...")
+          f"{result['cases']['aggregate_sha256'][:16]}...", flush=True)
     return 0
 
 
