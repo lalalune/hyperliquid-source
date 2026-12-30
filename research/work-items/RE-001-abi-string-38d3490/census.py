@@ -241,18 +241,18 @@ def main():
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, 'replay')
     row, = doc['records']
-    print('node115', abi.TARGET_SHA, 'two links', doc['text_sha256'])
+    print('node115', abi.TARGET_SHA, 'two links', doc['text_sha256'], flush=True)
     print('0x38bfdd7 -> 0x38d3490', hex(row['linked']), row['comparison']['raw_equal_bytes'],
-          'raw of 999', row['comparison']['non_relocation_bytes'], 'outside 20 fields')
-    print(row['rejected'], 'rejected per link, control', len(doc['control']['body'])//2)
+          'raw of 999', row['comparison']['non_relocation_bytes'], 'outside 20 fields', flush=True)
+    print(row['rejected'], 'rejected per link, control', len(doc['control']['body'])//2, flush=True)
     for f in row['relocations']:
-        print(hex(f['offset']), f['kind'], hex(f['target']), hex(f['linked']), f['role'])
+        print(hex(f['offset']), f['kind'], hex(f['target']), hex(f['linked']), f['role'], flush=True)
     for helper in doc['joined']:
         r = helper['comparison']
         print('joined', hex(helper['start']), hex(helper['linked']), r['raw_equal_bytes'],
-              'raw of', r['bytes'], r['non_relocation_bytes'], 'outside', len(helper['fields']), 'fields')
+              'raw of', r['bytes'], r['non_relocation_bytes'], 'outside', len(helper['fields']), 'fields', flush=True)
     for k, v in doc['helpers'].items():
-        print(hex(k), v['target_length'], v['source_length'], v.get('differences', 'extent'))
+        print(hex(k), v['target_length'], v['source_length'], v.get('differences', 'extent'), flush=True)
 
 
 if __name__ == '__main__':
