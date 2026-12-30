@@ -614,11 +614,11 @@ def main(argv=None):
         print(f"verified: {len(FUNCTIONS)} functions, "
               f"{len(WINDOWS)} windows, "
               f"{len(IMMEDIATES)} immediates, "
-              f"{len(TRANSFERS)} transfers")
+              f"{len(TRANSFERS)} transfers", flush=True)
         cases = generate_cases()
         rows = run_cases(cases)
         print(f"cases: {len(rows)} checked, 0 mismatches, "
-              f"aggregate {case_aggregate(rows)}")
+              f"aggregate {case_aggregate(rows)}", flush=True)
         return 0
     if args.out is not None:
         checked = generate(data, args.out)
@@ -629,7 +629,7 @@ def main(argv=None):
                      if name == 'bijective_hash2x64' else
                      'seed0_adapter_115.objdump.txt')
             (args.out / fname).write_text(text, encoding='utf-8')
-        print(f"packet written to {args.out}")
+        print(f"packet written to {args.out}", flush=True)
         return 0
     parser.print_help()
     return 2
