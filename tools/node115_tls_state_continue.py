@@ -51,19 +51,44 @@ def ok(msg):
     print("PASS:", msg)
 
 
+def _exact_int(value, name):
+    # A VA/site/target is a native integer: True aliased 1 (a
+    # negative file offset reading the binary tail), a float
+    # spelled the address, and a str/None crashed raw. Sibling
+    # fail/ok already refuse non-exact operands this way.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
 def va_to_off(va):
-    return va - 0x1000
+    return _exact_int(va, "va") - 0x1000
+
+
+def _range_endpoint(value):
+    # An endpoint is an exact int or exact hex text: bool is an
+    # int subclass (True spelled VA 1) and int(str(x), 16) coerced
+    # floats/objects through their text spelling.
+    if type(value) is int:
+        return value
+    if type(value) is str:
+        return int(value, 16)
+    raise ValueError("range endpoint must be exact int or hex text")
 
 
 def parse_range(s):
-    if isinstance(s, (list, tuple)) and len(s) == 2:
+    if type(s) in (list, tuple) and len(s) == 2:
         try:
-            a = s[0] if isinstance(s[0], int) else int(str(s[0]), 16)
-            b = s[1] if isinstance(s[1], int) else int(str(s[1]), 16)
+            return (_range_endpoint(s[0]), _range_endpoint(s[1]))
         except ValueError:
             return None
-        return (a, b)
-    if not isinstance(s, str):
+    if type(s) is not str:
         return None
     m = re.fullmatch(r"0x([0-9a-f]+)\.\.0x([0-9a-f]+)", s.strip())
     if not m:
@@ -76,13 +101,22 @@ STRICT_RE = re.compile(
 
 
 def strict_count(objdump_text):
+    if type(objdump_text) is not str:
+        raise ValueError("objdump_text must be exact text")
     return sum(1 for line in objdump_text.splitlines()
                if STRICT_RE.match(line))
 
 
 def check_e8_e9(data, site, opcode, target):
     """Verify bytes at site are opcode (0xE8 call / 0xE9 jmp) + rel32."""
+    _exact_data(data)
+    _exact_int(site, "site")
+    _exact_int(target, "target")
+    if type(opcode) is not int or not 0 <= opcode <= 0xFF:
+        raise ValueError("opcode must be an exact byte")
     off = va_to_off(site)
+    if off < 0 or off + 5 > len(data):
+        return False
     if data[off] != opcode:
         return False
     rel = struct.unpack("<i", data[off + 1:off + 5])[0]
@@ -96,7 +130,15 @@ def check_rip_ref(data, site, opcodes, target):
     (0x48, 0x8d) for lea; the modrm byte must be mod=00, rm=101.
     Returns True on match.
     """
+    _exact_data(data)
+    _exact_int(site, "site")
+    _exact_int(target, "target")
+    if type(opcodes) is not tuple or not opcodes or any(
+            type(b) is not int or not 0 <= b <= 0xFF for b in opcodes):
+        raise ValueError("opcodes must be an exact tuple of bytes")
     off = va_to_off(site)
+    if off < 0 or off + len(opcodes) + 5 > len(data):
+        return False
     for i, b in enumerate(opcodes):
         if data[off + i] != b:
             return False
@@ -124,6 +166,12 @@ def check_rip_store(data, site, target):
 
 def raw_call_scan(data, lo, hi, target):
     """Raw E8/E9 scan over the file window for VA range [lo, hi)."""
+    _exact_data(data)
+    _exact_int(lo, "lo")
+    _exact_int(hi, "hi")
+    _exact_int(target, "target")
+    if lo < 0x1000 or hi < lo or va_to_off(hi) > len(data):
+        raise ValueError("scan window must lie inside the binary")
     base_off = va_to_off(lo)
     buf = data[base_off:va_to_off(hi)]
     e8 = e9 = 0
@@ -142,11 +190,9 @@ def raw_call_scan(data, lo, hi, target):
 
 def parse_pair(a, b):
     try:
-        x = a if isinstance(a, int) else int(str(a), 16)
-        y = b if isinstance(b, int) else int(str(b), 16)
+        return (_range_endpoint(a), _range_endpoint(b))
     except ValueError:
         return None
-    return (x, y)
 
 
 def collect_exhibit_ranges(obj):
@@ -162,17 +208,21 @@ def collect_exhibit_ranges(obj):
       - windows as a list of dicts with 'start' + 'end'
     """
     out = []
-    if isinstance(obj, dict):
+    # Records come from JSON: exact containers only. A dict/list
+    # subclass spelled the exhibits through items()/iteration,
+    # and a malformed exhibits/windows value was silently read
+    # as no ranges, passing the disjointness check unchecked.
+    if type(obj) is dict:
         for key, val in obj.items():
             if key == "exhibits":
-                if isinstance(val, list):
+                if type(val) is list:
                     items = val
-                elif isinstance(val, dict):
+                elif type(val) is dict:
                     items = list(val.values())
                 else:
-                    items = []
+                    raise ValueError("exhibits must be an exact list/dict")
                 for item in items:
-                    if isinstance(item, dict):
+                    if type(item) is dict:
                         if "range" in item:
                             r = parse_range(item["range"])
                             if r:
@@ -182,9 +232,11 @@ def collect_exhibit_ranges(obj):
                             if r:
                                 out.append(r)
                     out.extend(collect_exhibit_ranges(item))
-            elif key == "windows" and isinstance(val, list):
+            elif key == "windows":
+                if type(val) is not list:
+                    raise ValueError("windows must be an exact list")
                 for item in val:
-                    if isinstance(item, dict) and \
+                    if type(item) is dict and \
                             "start" in item and "end" in item:
                         r = parse_pair(item["start"], item["end"])
                         if r:
@@ -192,13 +244,19 @@ def collect_exhibit_ranges(obj):
                     out.extend(collect_exhibit_ranges(item))
             else:
                 out.extend(collect_exhibit_ranges(val))
-    elif isinstance(obj, list):
+    elif type(obj) is list:
         for item in obj:
             out.extend(collect_exhibit_ranges(item))
+    elif obj is not None and type(obj) not in (str, int, float, bool):
+        raise ValueError("records node must be an exact JSON value")
     return out
 
 
 def overlaps(a, b):
+    for pair in (a, b):
+        if type(pair) not in (list, tuple) or len(pair) != 2 or any(
+                type(v) is not int for v in pair):
+            raise ValueError("range must be an exact pair of integers")
     return a[0] < b[1] and b[0] < a[1]
 
 
