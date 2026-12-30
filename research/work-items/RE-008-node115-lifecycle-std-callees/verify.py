@@ -40,6 +40,15 @@ WINDOWS = [
 GOT = {0x64DF4A0: 0x635DE30}
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def va_off(data, va):
     ph = struct.unpack_from("<Q", data, 0x20)[0]
     for i in range(struct.unpack_from("<H", data, 0x38)[0]):
@@ -148,7 +157,7 @@ def main():
     report["got_slots"] = {hex(k): {"relative": hex(v), "fde_end": hex(fdes[v]["end"])} for k, v in GOT.items()}
     if "--write" in sys.argv:
         (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
-    assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
+    assert json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334) == records, "records.json is stale"
     report["rustc"] = ver.splitlines()[0]
     print(json.dumps(report, indent=1))
     return 0
