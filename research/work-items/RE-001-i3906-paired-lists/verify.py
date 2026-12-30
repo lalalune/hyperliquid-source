@@ -137,12 +137,12 @@ for s, parent, pc, words, diff in [
     check(fields == rel and len(other) == len(body), words)
     check(compare(other, data(s), fields)["non_relocation_difference_offsets"] == diff, words)
     check(all(body[pos] == 2 and other[pos] == 3 for pos in diff), diff)
-    print(hex(pc), hex(s), "prefix", words * 8, "40-byte control", diff)
+    print(hex(pc), hex(s), "prefix", words * 8, "40-byte control", diff, flush=True)
     register(s, "first", f"paired lists after {words} words", [slot]*4 + [0x63f0a50],
              dict(parent=parent, call=pc, prefix_words=words))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
