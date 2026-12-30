@@ -89,6 +89,8 @@ class BorrowLendCodec115(unittest.TestCase):
             self.assertEqual((PACKET / name).read_bytes(), text.encode('ascii'), name)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-borrow-lend-codec-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'callees.tsv', 'functions.tsv', 'instructions.tsv', 'name-pool-refs.tsv', 'name-pools.tsv', 'negative-controls.tsv', 'paths.tsv', 'serializer-arms.tsv', 'serializer-cases.tsv', 'serializer-jump-tables.tsv', 'summary.json', 'visitor-cases.tsv', 'visitor-literals.tsv'])
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         names = sorted(n for _, n in rows)
         self.assertEqual(names, sorted(p.name for p in PACKET.iterdir() if p.name != 'MANIFEST.sha256'))
