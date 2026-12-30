@@ -27,6 +27,25 @@ destination byte, 0x970 bytes.
 """
 
 import struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 MEMBER_COUNTER = 0x918
 MEMBER_REMAINING = 0x930
@@ -48,7 +67,7 @@ COPIES = (
 def _load_qword(obj, offset):
     if type(obj) is not bytearray or type(offset) is not int or not 0 <= offset <= len(obj) - 8:
         raise ValueError("_load_qword requires an exact bytearray and in-range int offset")
-    return struct.unpack_from("<Q", obj, offset)[0]
+    return _unpack_from_strict("<Q", obj, offset)[0]
 
 
 def _store_qword(obj, offset, value):
