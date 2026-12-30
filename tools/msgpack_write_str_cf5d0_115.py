@@ -157,6 +157,13 @@ class Buffer:
         length = _exact(self.length, "length")
         if length < 0 or length > len(self.data):
             raise ValueError("buffer length outside its allocation")
+        # The descriptor invariant is length <= capacity with
+        # data exactly capacity bytes: a capacity mutated below
+        # length (or to a bool spelling) still returned the
+        # bytes past it, because capacity was never re-read.
+        capacity = _exact(self.capacity, "capacity")
+        if length > capacity:
+            raise ValueError("buffer length past its capacity")
         return bytes(self.data[:length])
 
 
