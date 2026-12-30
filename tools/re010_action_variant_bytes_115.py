@@ -884,7 +884,7 @@ def generate(out_dir):
     base = per_copy['A1']
     for mname in sorted(MUTANTS):
         fn = MUTANTS[mname]
-        bad = [(k, s) for (k, s), got in zip(cases, base) if fn(s, names_ref) != got]
+        bad = [(k, s) for (k, s), got in zip(cases, base, strict=True) if fn(s, names_ref) != got]
         killed = bool(bad)
         kill_total += killed
         first = f'{bad[0][0]}:{bad[0][1].hex()}' if bad else '-'
