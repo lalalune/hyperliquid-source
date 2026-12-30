@@ -960,6 +960,11 @@ class Machine:
 
     def run(self, entry, args, stack=()):
         self.df = False  # the ABI requires DF clear at entry
+        # XMM state is undefined at entry (no XMM arguments are
+        # modeled): poison it like the general registers, so a
+        # reused Machine cannot leak the previous run's XMM file
+        # into this entry.
+        self.xmm = [POISON | POISON << 64] * 16
         self.regs = [POISON] * 16
         for reg in CALLEE_SAVED:
             self.regs[reg] = 0x1111111111111100 + reg
