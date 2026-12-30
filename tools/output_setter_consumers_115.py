@@ -346,7 +346,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print('box offsets', result['result_path']['setter_offsets_in_box'], 'cases', result['parent_0x2cde430']['cases'])
+    print('box offsets', result['result_path']['setter_offsets_in_box'], 'cases', result['parent_0x2cde430']['cases'], flush=True)
     return 0
 
 
