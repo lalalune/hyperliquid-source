@@ -319,6 +319,14 @@ def format_row_bytes(label, metrics):
     if type(metrics) is not dict:
         raise ValueError("metrics must be an exact dict")
     metrics = dict(metrics)
+    # The documented map<int, double> carries keys 1..21 only.
+    # An extra key (0, 22, a str spelling) was silently ignored,
+    # so a row formatted from a wider or mis-keyed map looked
+    # exactly like the per-level row it was not. A missing key
+    # still raises KeyError from at() below, matching map::at.
+    if any(type(key) is not int or not 1 <= key <= 21
+           for key in metrics):
+        raise ValueError("metrics keys must be exact ints in 1..21")
 
     def at(key):
         # map<int, double> keys are exact ints: a bool/float key
