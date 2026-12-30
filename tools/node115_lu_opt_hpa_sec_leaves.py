@@ -1192,6 +1192,18 @@ def collect_ranges(node, out):
             if id(value) in seen:
                 raise ValueError("record is cyclic")
             seen.add(id(value))
+            try:
+                _walk_inner(value)
+            finally:
+                # Only containers on the current path are
+                # cyclic; a shared acyclic sub-record appearing
+                # in two places was rejected on its second
+                # visit because seen was never unwound.
+                seen.discard(id(value))
+            return
+        _walk_inner(value)
+
+    def _walk_inner(value):
         if type(value) is dict:
             for key in value:
                 if type(key) is not str:
