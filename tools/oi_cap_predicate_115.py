@@ -2614,7 +2614,7 @@ def main(argv=None):
     files = render(image, analyse(image))
     write_outputs(options.out, files)
     for name in sorted(files):
-        print(name, hashlib.sha256(files[name].encode()).hexdigest())
+        print(name, hashlib.sha256(files[name].encode()).hexdigest(), flush=True)
     return 0
 
 
