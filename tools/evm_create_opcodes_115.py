@@ -152,6 +152,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -250,6 +253,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0f38f6,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +780,24 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f38f6,):  # adcx (66) / adox (f3) / mulx (f2)
+            if f["f2"]:  # mulx rdx:reg, rm, rdx unsigned multiply
+                src = self.get(f["rm"], size, f, va)
+                prod = self.reg(2, size, f) * src
+                self.set_reg(f["reg"], size, prod, f)
+                self.regs[2] = (prod >> size) & ((1 << size) - 1)
+            elif f["p66"] or f["rep"]:
+                carry_in = self.cf if f["p66"] else getattr(self, "of", False)
+                a = self.reg(f["reg"], size, f)
+                b = self.get(f["rm"], size, f, va)
+                total = a + b + (1 if carry_in else 0)
+                self.set_reg(f["reg"], size, total, f)
+                if f["p66"]:
+                    self.cf = total >> size != 0
+                else:
+                    self.of = total >> size != 0
+            else:
+                fail(f"unsupported 0f38f6 form at {va:#x}")
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
