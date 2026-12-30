@@ -578,6 +578,17 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three == 0xF5 and opsize and not (rep or repne):
+                # WRUSSD/WRUSSQ (66 0F38 F5, CET shadow stack): write
+                # the source register to the shadow-stack memory
+                # destination; REX.W selects the 64-bit form. The
+                # destination is memory-only and no flags change, so
+                # in this model the stored value is exactly MOV's.
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("wruss register operand at %#x" % va)
+                return finish("wrussq" if wide else "wrussd", rm,
+                              ("r", reg), 8 if wide else 4)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1788,6 +1799,8 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("wrussd", "wrussq"):
+            self.put(row.a, row.width, self.get(row.b, row.width))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
