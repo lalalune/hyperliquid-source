@@ -43,7 +43,7 @@ def inspect(owner, start, size, expected):
           "instruction boundaries")
     raw = elf[shift + start:shift + start + size]
     verify_block(start, raw, expected)
-    print(hex(start), raw.hex())
+    print(hex(start), raw.hex(), flush=True)
     for pos in range(size):
         changed = bytearray(raw)
         changed[pos] ^= 1
@@ -109,4 +109,4 @@ def verify(owner, site, temp, work, inner, middle, i, o, m):
 
 
 if __name__ == "__main__":
-    print("rejected mutations", sum(verify(*case) for case in CASES))
+    print("rejected mutations", sum(verify(*case) for case in CASES), flush=True)
