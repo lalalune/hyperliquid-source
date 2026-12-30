@@ -107,5 +107,11 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
     result = _exact_int(
         selector(selector_obj, _signed32(index32), rec1, rec2),
         "selector result")
+    # The selector's pinned contract returns 0 or 1, which is
+    # what makes the xor a NOT: a result of 2 inverted to 3,
+    # a value neither arm of the wrapper can return, instead
+    # of refusing the malformed oracle result.
+    if result not in (0, 1):
+        raise ValueError("selector result must be 0 or 1")
     # 0x5ebd19b: `83 f0 01 xor $0x1,%eax` operates at 32-bit width and zero-extends into rax.
     return (result & MASK32) ^ 1
