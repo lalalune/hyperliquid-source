@@ -422,7 +422,7 @@ def main() -> int:
         if sha256_bytes(blob) != doc["bodies_sha256"]:
             raise RuntimeError("bodies.bin sha256 mismatch")
         result = evaluate_records(doc["records"], blob)
-        print(json.dumps(result, indent=2, sort_keys=False))
+        print(json.dumps(result, indent=2, sort_keys=False), flush=True)
         return 0
 
     with tempfile.TemporaryDirectory(prefix="s1f_w2_b1_") as d1:
@@ -440,8 +440,8 @@ def main() -> int:
         (PACKET_DIR / "bodies.bin").write_bytes(blob1)
         (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
         write_manifest()
-    print(json.dumps(doc["summary"], indent=2))
-    print("negative_controls:", json.dumps(doc["negative_controls"]))
+    print(json.dumps(doc["summary"], indent=2), flush=True)
+    print("negative_controls:", json.dumps(doc["negative_controls"]), flush=True)
     return 0
 
 
