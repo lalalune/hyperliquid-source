@@ -30,7 +30,7 @@ def link(tmp, path):
              "-e", ROOTS[0], *["-u"+n for n in ROOTS[1:]], "--Map=probe.map", "-Ttext="+hex(BASE), "-o", "probe"]
     (tmp/"libz.a").write_bytes(path.read_bytes())
     subprocess.run([lld, *flags, "libz.a"], cwd=tmp, check=True)
-    return ELFFile(BytesIO((tmp/"probe").read_bytes())), (tmp/"probe.map").read_text().splitlines()
+    return ELFFile(BytesIO((tmp/"probe").read_bytes())), (tmp/"probe.map").read_text(encoding="utf-8").splitlines()
 
 
 def matches(data, pattern, align, base):
