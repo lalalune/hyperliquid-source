@@ -346,7 +346,7 @@ def combine(crc1, crc2, len2):
 def census_targets():
     """Body SHA-256 targets for the two functions from the vendor census."""
     root = Path(__file__).resolve().parents[1]
-    census = json.loads((root / CENSUS_PATH).read_text())
+    census = json.loads((root / CENSUS_PATH).read_text(encoding="utf-8"))
     out = {}
     for record in census["records"]:
         if record["start"] in (0x61C21D0, 0x61C2600):
