@@ -46,6 +46,15 @@ WINDOWS = (
 EXPECTED_CASES = 49
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def _sha256(data: bytes) -> str:
     if type(data) is not bytes:
         raise ValueError('_sha256 requires exact bytes data')
@@ -120,7 +129,7 @@ def verify_cases(text: str) -> int:
 
 
 def verify_records() -> None:
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     if records["target_sha256"] != TARGET_SHA256:
         raise ValueError("wrong records target")
     selected = {(row["start"], row["end"]): row["sha256"] for row in records["windows"]}
