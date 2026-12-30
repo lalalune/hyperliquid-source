@@ -66,7 +66,7 @@ def main():
     assert rows.get(0x4D47154) == bytes.fromhex("cc")
     assert rows.get(0x4D471E4) == bytes.fromhex("cc")
     assert (0x4D470CF, 0x4D47154) not in by_start
-    print("verified 8 node115 sibling FDEs, call targets, terminal stores, and boundaries")
+    print("verified 8 node115 sibling FDEs, call targets, terminal stores, and boundaries", flush=True)
 
 
 if __name__ == "__main__":
