@@ -33,18 +33,18 @@ for pc, ins in sorted(m.cache.items()):
     if 0x2c4a13c <= pc <= 0x2c4a1ac or 0x2c4fbe4 <= pc <= 0x2c4fcad:
         print(hex(pc), m.read_code(pc, ins.size).hex(), ins.op)
 
-original = src.read_text()
+original = src.read_text(encoding="utf-8")
 body, main = original.split("fn main()", 1)
 main = main.replace("let payload = resume_coin(", "let input_address = coin.as_ptr().addr(); let payload = resume_coin(")
 main = main.replace("        if let Some(name) = payload {",
-                    (here/"observe.rs").read_text()+"        if let Some(name) = payload {")
+                    (here/"observe.rs").read_text(encoding="utf-8")+"        if let Some(name) = payload {")
 new = body[:body.index("        Err(error) => {", body.index("fn resume_coin("))]
 new += "        Err(error) => dispatch_lookup_error(output, error),\n    }\n}\n"
-new += (o.src/"resume_payload.rs").read_text()
+new += (o.src/"resume_payload.rs").read_text(encoding="utf-8")
 inputs = b"".join(cases)
 for variant, code in [("old", body), ("new", new),
                       ("wrong-length", new.replace("&name.len()", "&name.len().wrapping_add(1)"))]:
-    src.write_text(code+"fn main()"+main)
+    src.write_text(code+"fn main()"+main, encoding="utf-8")
     print(variant, o.sha(src.read_bytes()))
     exe = o.root/"observe"
     o.run(*parent["build"]["args"], "-L", o.root, "-o", exe)
