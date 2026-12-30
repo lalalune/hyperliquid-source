@@ -7,6 +7,28 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -411,7 +433,7 @@ def branch(data, sec, site, expected):
 
 def rip_target(data, sec, site, expected, prefix):
     raw = read_va(data,sec,site,len(prefix)+4,True)
-    if not raw.startswith(prefix):
+    if not _startswith_strict(raw, prefix):
         raise ValueError('RIP-relative instruction mismatch')
     target = site + len(raw) + struct.unpack_from('<i',raw,len(prefix))[0]
     if target != expected:
@@ -449,7 +471,7 @@ def field_rows(data,sec):
     for group,consumer,site,hexprefix,width in FIELD_SITES:
         prefix=bytes.fromhex(hexprefix)
         raw=read_va(data,sec,site,len(prefix)+width,True)
-        if not raw.startswith(prefix):
+        if not _startswith_strict(raw, prefix):
             raise ValueError('field instruction mismatch')
         value=int.from_bytes(raw[-width:],'little')
         _,off=file_offset(sec,site,len(raw),True)
@@ -483,7 +505,7 @@ def shaped_displacement(data, sec, site, prefix_hex, width, signed=False):
     if width not in (0,1):
         raise ValueError('unsupported selected displacement width')
     raw = read_va(data,sec,site,len(prefix)+width,True)
-    if not raw.startswith(prefix):
+    if not _startswith_strict(raw, prefix):
         raise ValueError('selected lane instruction mismatch')
     return 0 if width == 0 else int.from_bytes(raw[-1:], 'little', signed=signed)
 
