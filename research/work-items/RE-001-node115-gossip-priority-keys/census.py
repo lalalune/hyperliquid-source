@@ -38,7 +38,7 @@ def build(source):
         lib = temp / "libmodel.rlib"
         obj = temp / "keys.o"
         rust = temp / "keys.rs"
-        rust.write_text(source)
+        rust.write_text(source, encoding="utf-8")
         subprocess.run([*RUSTC, "--crate-name=model", "--crate-type=rlib", MODEL, "-o", lib], check=True)
         subprocess.run([*RUSTC, "--crate-type=lib", "--extern", f"model={lib}",
                         "--emit=obj", rust, "-o", obj], check=True)
@@ -108,7 +108,7 @@ def compare():
     frame = frames[START]
     require(frame["end"] == END and frame["section"] == ".text" and frame["lsda"] is None, "extent")
     sites = trace(node, frames)
-    source = (HERE / "keys.rs").read_text()
+    source = (HERE / "keys.rs").read_text(encoding="utf-8")
     first = build(source)
     require(first == build(source), "non-deterministic")
     body, name, cie, fde = first
@@ -159,15 +159,15 @@ def register():
     from register_census_delta import register as add
     add(HERE.resolve())
     path = Path("research/byte-windows.json")
-    reg = json.loads(path.read_text())
+    reg = json.loads(path.read_text(encoding="utf-8"))
     shard = Path("research/byte-windows/fp-node-runtime.json")
     require(str(shard) in reg["shards"], "missing node-runtime shard")
-    doc = json.loads(shard.read_text())
+    doc = json.loads(shard.read_text(encoding="utf-8"))
     row = reg["windows"].pop()
     require(row["id"] == WINDOW_PREFIX + "1839920", "unexpected delta")
     doc["windows"].append(row)
     for file, payload in [(shard, doc), (path, reg)]:
-        file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+        file.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
