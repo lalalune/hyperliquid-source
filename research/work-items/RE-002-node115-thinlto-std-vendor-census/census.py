@@ -96,7 +96,7 @@ def sysroot_dependency_bucket(crate_ident: str) -> str:
 
 
 def lock_versions(lock: Path):
-    text = Path(lock).read_text()
+    text = Path(lock).read_text(encoding="utf-8")
     out = {}
     for block in text.split('[[package]]')[1:]:
         name = re.search(r'^name = "([^"]+)"', block, re.M).group(1)
@@ -341,13 +341,13 @@ def generate(sysroot: Path, builds):
             'No first-party component credit, gate, or behavior claim; all windows are strictly dependency buckets (rust-std, rust-core, rust-alloc, compiler-builtins, vendored-crates).',
         ],
     }
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(out['summary']['by_dependency'], indent=1))
     print(f"TOTAL: {out['summary']['total_windows']} windows, {out['summary']['total_bytes']:,} B, {out['summary']['crates_matched']} crates")
 
 
 def verify():
-    census = json.loads((HERE / 'census.json').read_text())
+    census = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     data = (ROOT / TARGET).read_bytes()
     if sha(data) != census['target']['sha256']:
@@ -359,7 +359,7 @@ def verify():
     _, fdes, _ = fde_extents(data)
     fde_map = {(f['start'], f['end']) for f in fdes if f['section'] == '.text'}
 
-    licenses = json.loads((HERE / 'licenses.json').read_text())
+    licenses = json.loads((HERE / 'licenses.json').read_text(encoding="utf-8"))
     missing_lic = set(census['lock_packages']) - set(licenses)
     if missing_lic:
         raise AssertionError(f'missing license entries: {sorted(missing_lic)}')
