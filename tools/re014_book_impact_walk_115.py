@@ -1039,7 +1039,7 @@ def main(argv=None):
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
-        (out / name).write_text(text, newline="\n")
+        (out / name).write_text(text, newline="\n", encoding="utf-8")
     return 0
 
 
