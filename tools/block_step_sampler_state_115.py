@@ -187,6 +187,16 @@ def frame_starts(fdes):
     for f in fdes:
         if type(f) is not dict:
             raise ValueError('FDE extent must be an exact dict')
+        # Only exact str keys are the documented extent fields:
+        # a str-subclass key hash-equal to 'start'/'end' was
+        # found by f.get()/f[] below, so a respelled record
+        # supplied the extent the frame lookup then trusted,
+        # as the sibling abci_digest_check_115 field read
+        # already refuses.
+        for name in ('start', 'end'):
+            if not any(type(key) is str and key == name for key in f):
+                raise ValueError(
+                    'FDE extent is missing exact field %r' % name)
         _exact_va(f.get('start'), 'FDE start')
         _exact_va(f.get('end'), 'FDE end')
         if not f['start'] < f['end']:
