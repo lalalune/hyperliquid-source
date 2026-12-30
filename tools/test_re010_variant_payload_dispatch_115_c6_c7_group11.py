@@ -41,5 +41,18 @@ class TestGroup11C6C7RegExt(unittest.TestCase):
                 m.decode(_BufImg(bytes([0xc6, modrm, 0x2a])), 0x1000)
 
 
+
+    def test_rm_field_selects_destination(self):
+        ins = m.decode(_BufImg(bytes.fromhex("c7 c1 78 56 34 12")), 0x1000)
+        self.assertEqual((ins.op, ins.a, ins.b), ("mov", ("r", 1), ("i", 0x12345678)))
+        ins = m.decode(_BufImg(bytes.fromhex("c6 c2 2a")), 0x1000)
+        self.assertEqual((ins.op, ins.w, ins.a, ins.b), ("mov", 8, ("r", 2), ("i", 0x2a)))
+
+    def test_nonzero_ext_with_nonzero_rm_raises_fault(self):
+        for raw in ("c7 c9 78 56 34 12", "c6 d1 2a"):
+            with self.assertRaises(m.Fault):
+                m.decode(_BufImg(bytes.fromhex(raw)), 0x1000)
+
+
 if __name__ == "__main__":
     unittest.main()
