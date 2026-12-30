@@ -15,6 +15,15 @@ CFG = json.loads((PACKET / "targets.json").read_text())
 REL = PACKET.relative_to(ROOT).as_posix()
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 
@@ -221,7 +230,7 @@ def main():
     t = Target()
     if a.generate:
         generate(t)
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304)
     blob = (PACKET / "bodies.bin").read_bytes()
     n, total, raw = verify(t, doc, blob)
     lits, same = (sum(r[k] for r in doc["records"]) for k in ("literals", "callees_equal"))
