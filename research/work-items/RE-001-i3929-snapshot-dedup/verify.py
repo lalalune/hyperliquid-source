@@ -162,10 +162,10 @@ body, fields = funcs[other]
 diff = compare(body, data(s), fields)["non_relocation_difference_offsets"]
 check(diff == [10] and slots(data(s), s, fields) == expected, diff)
 register(s, name, "80-byte entry and pending Choice", expected, dict(sites=sites, control=diff))
-print(hex(s), "80 24", diff)
+print(hex(s), "80 24", diff, flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
