@@ -192,6 +192,23 @@ class Status:
     __slots__ = ("code", "subcode", "severity", "state")
 
     def __init__(self, code=0, subcode=0, severity=0, state=None):
+        # code/subcode/severity are the u8 fields at +0x0..+0x2
+        # and state is the NUL-terminated heap buffer: code 256
+        # was stored happily and only crashed raw in image(),
+        # and a state carrying an interior NUL spells a buffer
+        # whose C string ends before the modelled message does.
+        if any(type(v) is not int or not 0 <= v <= 255
+               for v in (code, subcode, severity)):
+            raise ValueError('Status code/subcode/severity are u8 fields')
+        if state is not None and (type(state) is not str
+                                  or '\x00' in state):
+            raise ValueError('Status state is a NUL-terminated message')
+        if state is not None:
+            try:
+                state.encode()
+            except UnicodeEncodeError:
+                raise ValueError(
+                    'Status state is a NUL-terminated message') from None
         self.code = code
         self.subcode = subcode
         self.severity = severity
@@ -276,6 +293,16 @@ def status_ctor(code, message, msg2="", subcode=0, severity=0,
     state_ is dead: state_ was zeroed before the read, so it
     never fires."""
     _require_fields('BadAlloc', 'Status')
+    # The ctor writes message/msg2 into the state buffer
+    # directly, bypassing the Status state check above.
+    if type(message) is not str or type(msg2) is not str \
+            or '\x00' in message or '\x00' in msg2:
+        raise ValueError('Status message is a NUL-terminated string')
+    try:
+        message.encode(); msg2.encode()
+    except UnicodeEncodeError:
+        raise ValueError(
+            'Status message is a NUL-terminated string') from None
     out = Status(code, subcode, severity, None)
     if not alloc_ok:
         err = BadAlloc()
