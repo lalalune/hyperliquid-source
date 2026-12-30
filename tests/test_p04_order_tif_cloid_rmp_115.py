@@ -38,6 +38,8 @@ class OrderTifCloidFieldTests(unittest.TestCase):
         raise ValueError(hex(vaddr))
 
     def test_records_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-p04-order-tif-cloid-rmp-fields/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'licenses.json', 'offline.log'])
         self.census.verify()
         for digest, rel in verify_packets.parse_manifest(PACKET / "MANIFEST.sha256"):
             self.assertEqual(self.census.sha((PACKET / rel).read_bytes()), digest, rel)
