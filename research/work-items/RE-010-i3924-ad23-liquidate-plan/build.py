@@ -27,11 +27,11 @@ SOURCES = ("resolver.rs", "handler.rs", "allocator.rs", "replay.rs")
 
 def stage(d, mutation=None):
     for name in SOURCES:
-        text = (HERE / name).read_text()
+        text = (HERE / name).read_text(encoding="utf-8")
         if mutation and name == "resolver.rs":
             check(text.count(mutation[0]) == 1, "nonunique source mutation")
             text = text.replace(*mutation)
-        (d / name).write_text(text)
+        (d / name).write_text(text, encoding="utf-8")
 
 
 def build(root, mutation=None):
@@ -61,7 +61,7 @@ def replay(root, vectors, mutation=None, failed=None):
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
         stage(d, mutation)
-        (d / "vectors.tsv").write_text(vectors)
+        (d / "vectors.tsv").write_text(vectors, encoding="utf-8")
         args = RUST + COMMON[:-1] + ["--test", "-o", "replay"] + REMAP + ["resolver.rs"]
         subprocess.run([s.format(source=d, sysroot=root) for s in args], cwd=d, check=True)
         cmd = ["./replay", "--nocapture", "--test-threads=1"]
