@@ -50,6 +50,14 @@ main() fails closed when the binary is absent instead of dying
 with a traceback. Importing this module mutates nothing and
 reads nothing.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import glob
 import hashlib
 import json
@@ -981,7 +989,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
                 raise ValueError("instruction overlong at %s" % p_addr)
             rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
                         p_mn, p_op)
-        shown = bytes.fromhex(byte_text.replace(" ", ""))
+        shown = strict_fromhex(byte_text.replace(" ", ""))
         if addr + len(shown) > stop:
             raise ValueError("instruction range escapes the excerpt")
         if claimed[addr - start:addr - start + len(shown)] != shown:
