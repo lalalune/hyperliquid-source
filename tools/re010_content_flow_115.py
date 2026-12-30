@@ -575,7 +575,7 @@ class Fn:
                 raise Fault(f'{start:#x}+{off:#x} is not the table lea')
             self.tables[name] = (lea_target(ins), n)
         if anchor is not None:
-            same = [a.raw == b.raw for a, b in zip(anchor.insns, self.insns) if a.op not in ('call', 'lea', 'callr')]
+            same = [a.raw == b.raw for a, b in zip(anchor.insns, self.insns, strict=True) if a.op not in ('call', 'lea', 'callr')]
             if len(anchor.insns) != len(self.insns) or not all(same):
                 raise Fault(f'{start:#x}: not a layout copy of {anchor.start:#x}')
             if {self.start + va - anchor.start: r for va, r in anchor.role.items()} != self.role:
