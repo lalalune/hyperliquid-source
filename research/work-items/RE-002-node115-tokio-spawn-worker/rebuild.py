@@ -44,7 +44,7 @@ def inputs(build, tmp):
 
 def compile_worker(inputs, tmp, count):
     tokio, worker = inputs
-    script = (WORKER / "build.sh").read_text()
+    script = (WORKER / "build.sh").read_text(encoding="utf-8")
     check(script.count("codegen-units=16") == 1, "driver options")
     script = script.replace("codegen-units=16", "codegen-units=" + str(count))
     subprocess.run(["bash", "-s", "--", tmp, tokio, tokio, worker], input=script, text=True, cwd=root, check=True)
