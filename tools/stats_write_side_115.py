@@ -511,6 +511,16 @@ class StatisticsImpl:
         delegate = self._delegate()
         if (self.enabled & 0xFF) <= 1:
             return
+        # Valid ids are 0..0x33 and the physical capacity is
+        # one slot wider (53 records), but an id past that
+        # indexed off the shard's record list and crashed raw
+        # with IndexError -- after _pick_shard had already
+        # advanced the fallback LCG seed, so the refused call
+        # still perturbed every later shard pick. Refuse
+        # before picking a shard.
+        if hid >= HISTOGRAM_CAPACITY:
+            raise ValueError(
+                "hist_id %d past physical histogram capacity" % hid)
         shard = self._pick_shard(cpu, seed)
         self.shards[shard].histograms[hid].record(value)
         if hid <= 0x33 and delegate is not None:
