@@ -73,7 +73,7 @@ def linked(cargo):
 def run(directory):
     im, u = image(), Probe(directory)
     rel = im.relative()
-    previous = json.loads((LINES/'records.json').read_text())
+    previous = json.loads((LINES/'records.json').read_text(encoding="utf-8"))
     require(previous['target_sha256'] == SHA256, 'prior target')
     known = {r['start']: r for r in previous['records'] + previous['supporting']}
     writers = u.writers()
@@ -128,9 +128,9 @@ if __name__ == '__main__':
     for name, content in [('records.json', json.dumps(report, indent=2)+'\n'),
                           ('rebuilt.hex', raw.hex()+'\n')]:
         if args.write:
-            (HERE/name).write_text(content)
+            (HERE/name).write_text(content, encoding="utf-8")
         else:
-            require((HERE/name).read_text() == content, name+' changed')
+            require((HERE/name).read_text(encoding="utf-8") == content, name+' changed')
     print(SHA256)
     for group in ('records', 'supporting', 'other'):
         for item in report[group]:
