@@ -172,7 +172,7 @@ def menu(base):
             cases[tag] = collect(path, full)
     out = dict(names=[json.loads(k) for k in NAMES], shapes=[json.loads(k) for k in SHAPES], builds=cases)
     data = json.dumps(out, separators=(",", ":")) + "\n"
-    (base/"links.json").write_text(data)
+    (base/"links.json").write_text(data, encoding="utf-8")
     print("links.json", sha256(data.encode()).hexdigest(), len(data), "bytes")
 
 
