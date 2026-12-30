@@ -417,6 +417,7 @@ class Machine:
         res &= (1 << size) - 1
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
+        self.af = None  # AF undefined after AND/OR/XOR/TEST (Intel SDM)
         return res
 
     def flags_add(self, a, b, size):

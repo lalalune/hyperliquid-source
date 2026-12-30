@@ -15,6 +15,14 @@ class ShiftUndefAfTest(unittest.TestCase):
         m.flags_sub(0x11, 1, 64); self.assertIs(m.af, False)
         m.cf = True; m.flags_adc(0x0F, 0, 64); self.assertIs(m.af, True)
         m.cf = True; m.flags_sbb(0x10, 0, 64); self.assertIs(m.af, True)
+        # reviewer vectors: ADC/SBB include carry-in, plain ADD ignores stale CF
+        m.cf = False; m.flags_adc(0x0F, 0x01, 64); self.assertIs(m.af, True)
+        m.cf = True; m.flags_sbb(0x10, 0x10, 64); self.assertIs(m.af, True)
+        m.cf = True; m.flags_sbb(0x11, 0x10, 64); self.assertIs(m.af, False)
+        m.cf = True; m.flags_add(0x0F, 0x00, 64); self.assertIs(m.af, False)
+        # logic ops poison AF instead of keeping the stale defined value
+        m.flags_add(0x0F, 1, 64); self.assertIs(m.af, True)
+        m.flags_logic(0x0F, 64); self.assertIsNone(m.af)
         # every shift/rotate path poisons AF on a nonzero count
         src = inspect.getsource(mod.Machine)
         self.assertEqual(src.count('self.af = None  # AF undefined after SHL/SHR/SAR'), shl_sites)
