@@ -2983,7 +2983,7 @@ def sibling_comparison(image, bodies, left, right):
     masks = []
     normal_a = bytearray()
     normal_b = bytearray()
-    for a, b in zip(first, second):
+    for a, b in zip(first, second, strict=True):
         if a.size != b.size or a.op != b.op:
             raise EvidenceError("sibling instruction layouts differ")
         bytes_a = bytearray(a.data)
