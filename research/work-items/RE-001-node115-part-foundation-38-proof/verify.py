@@ -14,7 +14,7 @@ packet = Path(__file__).resolve().parent
 target = Path("artifacts/node/115/hl-node")
 digest = hashlib.sha256(target.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("RE-001 #3906 node #115", digest, "capstone", capstone.__version__)
+print("RE-001 #3906 node #115", digest, "capstone", capstone.__version__, flush=True)
 elf = ELFFile(target.open("rb"))
 
 
@@ -46,7 +46,7 @@ for fde, start, length in [
         for i in body:
             if i.group(capstone.CS_GRP_JUMP) and i.operands[0].type == capstone.CS_OP_IMM:
                 assert i.operands[0].imm in boundaries
-    print(f"FDE {fde:x} {start:x}..{start+size:x} {size} bytes {len(body)} instructions")
+    print(f"FDE {fde:x} {start:x}..{start+size:x} {size} bytes {len(body)} instructions", flush=True)
 
 
 def rip(addr):
@@ -75,7 +75,7 @@ for a in (0x5c52055, 0x5c5227b, 0x5c56bbf, 0x5c56dde, 0x5c56e13, 0x5c56f56,
           0x5c56c5a, 0x5c56d11, 0x5c56d14, 0x5c56d18, 0x5c57215,
           0x5c57247, 0x5c57257, 0x5c57270):
     i = ins[a]
-    print(f"{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+    print(f"{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
 
 
 def immediate(a):
@@ -98,7 +98,7 @@ table[first:first+count] = [base + d for d, in struct.iter_unpack("<i", read(bas
 simple, unicode_arm = 0x5c56e10, 0x5c56e6c
 assert set(table) == {simple, unicode_arm, invalid}
 assert table.index(unicode_arm) == 117 and table.count(unicode_arm) == 1
-print("simple", [n for n, arm in enumerate(table) if arm == simple], "unicode", 117)
+print("simple", [n for n, arm in enumerate(table) if arm == simple], "unicode", 117, flush=True)
 digits = [struct.unpack("<256h", read(actual[rip(a)], 512)) for a in (0x5c57219, 0x5c57220)]
 assert all(all(d[c] >= 0 for c in b"0123456789abcdef") for d in digits)
 # The probe places four zeroes and a quote after each escape selector.
@@ -109,7 +109,7 @@ expected += [(immediate(0x5c57270), 7) if n < 0 else (0, 8)
 assert immediate(0x5c56e7c) == simple
 expected += [(0, 8)] * 2048
 rust = ["rustc", "+1.95.0", "--edition=2024", "-O"]
-print(subprocess.check_output(rust + ["-V"], text=True).strip())
+print(subprocess.check_output(rust + ["-V"], text=True).strip(), flush=True)
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     lib = Path(tmp) / "libscanner.rlib"
     probe = Path(tmp) / "probe"
@@ -122,7 +122,7 @@ results = [tuple(map(int, row.split())) for row in rows]
 assert len(results) == len(expected)
 for index, (got, want) in enumerate(zip(results, expected)):
     assert got == want, (index, got, want)
-print("PASS code/cursor", len(results), "256 escapes + 1024 digit substitutions + 2048 lone surrogates")
+print("PASS code/cursor", len(results), "256 escapes + 1024 digit substitutions + 2048 lone surrogates", flush=True)
 # Corrupt the 'n' displacement in a private copy of the actual jump table.
 bad = bytearray(read(base, count*4))
 struct.pack_into("<i", bad, 4*(110-first), invalid-base)
@@ -130,4 +130,4 @@ changed = [base + d for d, in struct.iter_unpack("<i", bad)]
 mismatch = [c for c, arm in enumerate(changed, first)
             if (arm == invalid) != (results[c][0] == 12)]
 assert mismatch == [110]
-print("REJECT mutated LF escape entry, mismatch selectors", mismatch)
+print("REJECT mutated LF escape entry, mismatch selectors", mismatch, flush=True)
