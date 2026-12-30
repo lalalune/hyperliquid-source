@@ -475,8 +475,8 @@ def check(write=False):
     text = tsv(results)
     path = HERE / "cases.tsv"
     if write:
-        path.write_text(text)
-    require(path.read_text() == text, "cases.tsv differs from the interpreted cases")
+        path.write_text(text, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == text, "cases.tsv differs from the interpreted cases")
     statuses = {}
     for case in CASES:
         statuses["%#x" % case[5]] = statuses.get("%#x" % case[5], 0) + 1
