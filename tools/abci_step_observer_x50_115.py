@@ -17,6 +17,17 @@ constructor 0x1548bb0 (slot 0x64e1020). This tool binds three things:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -303,7 +314,7 @@ def bind(data, fdes):
     if type(data) is not bytes or type(fdes) not in (list, tuple):
         raise ValueError('bind requires exact bytes data and list/tuple fdes')
     relocs = relocations(data)
-    reloc_at = {va: addend for va, info, addend in relocs if info & 0xffffffff == 8}
+    reloc_at = strict_dict_comp(((va), (addend)) for va, info, addend in (relocs) if (info & 0xffffffff == 8))
 
     # Part 1: vtable layout and the closure methods.
     _, raw_vtable = read_va(data, VTABLE, 48)
@@ -417,7 +428,7 @@ def bind(data, fdes):
         },
         'flag_setters': {
             'format_slot': {'va': hex(FORMAT_SLOT), 'target': hex(FORMAT)},
-            'templates': {hex(va): raw.hex() for va, raw in templates.items()},
+            'templates': strict_dict_comp(((hex(va)), (raw.hex())) for va, raw in (templates.items())),
             'sites': setters,
         },
         'flag_reads': {
