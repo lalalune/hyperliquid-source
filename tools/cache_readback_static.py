@@ -1749,7 +1749,7 @@ def main(argv=None):
     summary = records["summary"]
     print(f"owners={summary['owner_fdes']} "
           f"consumers={summary['consumers']} "
-          f"sites={summary['slot_reference_instructions']}")
+          f"sites={summary['slot_reference_instructions']}", flush=True)
     return 0
 
 if __name__ == "__main__":
