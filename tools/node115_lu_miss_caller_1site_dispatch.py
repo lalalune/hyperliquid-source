@@ -390,7 +390,7 @@ def check(label, ok, detail=""):
     else:
         FAIL += 1
         FAILURES.append(label + " :: " + detail)
-        print("FAIL: " + label + " :: " + detail)
+        print("FAIL: " + label + " :: " + detail, flush=True)
 
 
 def read(path):
@@ -819,7 +819,7 @@ def _priors_fingerprint(root, cand):
 
 def main(argv=()):
     if type(argv) not in (list, tuple) or argv:
-        print("usage: python3 tools/node115_" + NAME + ".py", file=sys.stderr)
+        print("usage: python3 tools/node115_" + NAME + ".py", file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     node = read(BIN)
@@ -1323,7 +1323,7 @@ def main(argv=()):
                 bad.append((m, p))
                 break
     check("disjointness NONE", not bad, str(bad[:3]))
-    print("priors scanned: %d" % len(priors))
+    print("priors scanned: %d" % len(priors), flush=True)
     # next candidate 0x6355900..0x63577e2 must itself be disjoint from priors
     nxt_bad = [p for p in priors
                if 0x6355900 < p[1] and p[0] < 0x63577E2]
@@ -1382,10 +1382,10 @@ def main(argv=()):
            NAME + ".objdump.txt", "records.json"],
           str(sorted(name for _h, name in entries)))
 
-    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
+    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL), flush=True)
     if FAILURES:
         for f in FAILURES:
-            print("FAILED: " + f)
+            print("FAILED: " + f, flush=True)
     return 1 if FAIL else 0
 
 
