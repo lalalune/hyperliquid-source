@@ -161,6 +161,7 @@ def validate_overlap(data):
                     "overlap packet %s net_new range is empty"
                     % work_item)
         total_bytes = registered = registered_bytes = 0
+        intervals = []
         for row in packet_rows:
             if type(row) is not dict:
                 raise ValueError(
@@ -189,6 +190,16 @@ def validate_overlap(data):
                     raise ValueError(
                         "overlap packet %s %s is not a boolean"
                         % (work_item, field))
+            # Rows in one packet are distinct windows: two rows
+            # whose extents overlap double-count the shared
+            # bytes in every summary below and can corroborate
+            # one interval twice, yet only exact repeats were
+            # refused.
+            if any(start < other_end and other_start < end
+                   for other_start, other_end in intervals):
+                raise ValueError(
+                    "overlap packet %s rows overlap" % work_item)
+            intervals.append((start, end))
             key = (work_item, start, end)
             if key in seen_rows:
                 raise ValueError("duplicate overlap row")
