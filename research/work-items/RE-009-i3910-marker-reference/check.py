@@ -38,11 +38,11 @@ POSITIONS = {
 
 
 def write(path, data):
-    path.write_text(json.dumps(data, indent=2) + "\n")
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
 def load(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def accepted(rows):
@@ -382,8 +382,8 @@ def main():
         result = capture(target, args.binary, folder, args.capture)
         if args.capture == "natural":
             verify_natural(target, old, result)
-            (folder / "fields.tsv").write_text(tabulate(old, result))
-            (folder / "disassembly.log").write_text(disassemble(target, result))
+            (folder / "fields.tsv").write_text(tabulate(old, result), encoding="utf-8")
+            (folder / "disassembly.log").write_text(disassemble(target, result), encoding="utf-8")
         elif args.capture == "untracked":
             verify_untracked(target, load(folder / "natural.json"), result)
         else:
@@ -392,8 +392,8 @@ def main():
         return
     report = load(folder / "natural.json")
     rules = verify_natural(target, old, report)
-    require((folder / "fields.tsv").read_text() == tabulate(old, report), "field table")
-    require((folder / "disassembly.log").read_text() == disassemble(target, report), "disassembly")
+    require((folder / "fields.tsv").read_text(encoding="utf-8") == tabulate(old, report), "field table")
+    require((folder / "disassembly.log").read_text(encoding="utf-8") == disassemble(target, report), "disassembly")
     print("Linux x86-64 #115", TARGET)
     print("Prior", verify.summary(old))
     print("Native probe", verify.summary(report["records"]))
