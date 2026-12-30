@@ -1212,12 +1212,12 @@ def compare(kind, got, exp):
     if gk != ep:
         return 'panic kind %s vs %s' % (gk, ep)
     if got['log'] != exp['log']:
-        for k, (a, b) in enumerate(zip(got['log'], exp['log'])):
+        for k, (a, b) in enumerate(zip(got['log'], exp['log'], strict=True)):
             if a != b:
                 return 'log row %d differs' % k
         return 'log length %d vs %d' % (len(got['log']), len(exp['log']))
     if ep is None:
-        if any(e is not None and g != e for g, e in zip(got['out'], exp['out'])):
+        if any(e is not None and g != e for g, e in zip(got['out'], exp['out'], strict=True)):
             return 'result words differ'
         if got['cap'] != exp['cap']:
             return 'capacity %d vs %d' % (got['cap'], exp['cap'])
