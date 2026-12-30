@@ -517,7 +517,7 @@ def main(argv):
         generate(analyze(TARGET.read_bytes()))
         return 0
     records = analyze(TARGET.read_bytes())
-    print(json.dumps(records, indent=1, sort_keys=True))
+    print(json.dumps(records, indent=1, sort_keys=True), flush=True)
     return 0
 
 
