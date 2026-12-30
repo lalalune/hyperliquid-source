@@ -37,6 +37,30 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1607,7 +1631,7 @@ def case_row(kind, ci, c):
                                      for i, x in enumerate(c['slice']))]
     v = c.get('visit')
     parts += ['-' if v is None else ':'.join('%x' % x for x in v[1:]) + ('E' if v[0] == 'err' else ''),
-              ','.join(map(str, c.get('throws', ()))) or '-',
+              _join_fields_strict(map(str, c.get('throws', ()))) or '-',
               ''.join(k[0] for k in ('alloc_ok',) if k in c) or '-']
     return parts
 
@@ -1615,7 +1639,7 @@ def case_row(kind, ci, c):
 def calls_text(calls):
     if type(calls) not in (list, tuple):
         raise ValueError('calls_text requires exact list/tuple calls')
-    return ';'.join(','.join(hx(x) if isinstance(x, int) and not isinstance(x, bool) else str(x) for x in rec)
+    return ';'.join(_join_fields_strict(hx(x) if isinstance(x, int) and not isinstance(x, bool) else str(x) for x in rec)
                     for rec in calls) or '-'
 
 
@@ -1741,7 +1765,7 @@ def generate(out_dir, data=None):
         for i in anchor.insns:
             if i.va in anchor.role:
                 o = i.va - anchor.start
-                tg = ','.join(hx(sorted(f.targets[anchor.role[i.va]])[0]) if len(f.targets[anchor.role[i.va]]) == 1
+                tg = _join_fields_strict(hx(sorted(f.targets[anchor.role[i.va]])[0]) if len(f.targets[anchor.role[i.va]]) == 1
                               else '*' for f in fns[kind])
                 site = anchor.site_of(i.va)
                 tsv['call_sites'].append('%s\t%s\t%s\t%s\t%s\t%s' % (
@@ -1768,7 +1792,7 @@ def generate(out_dir, data=None):
                     row = case_row(kind, idx, c)
                     tsv['cases'].append('\t'.join([kind, hx(fn.start), str(idx)] + row + [
                         got[0], got[1][:0x28].hex(), calls_text(got[2]),
-                        ','.join(hx(x) for x in got[3])]))
+                        _join_fields_strict(hx(x) for x in got[3])]))
     for kind in KINDS:
         anchor = fns[kind][0]
         hit, edges = covered[kind]
