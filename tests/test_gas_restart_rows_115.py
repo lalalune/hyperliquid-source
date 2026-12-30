@@ -30,6 +30,8 @@ class GasRestartRows(unittest.TestCase):
             names.add(name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(names, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-gas-restart-rows/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'harness/callee.rs', 'harness/jem.rs', 'harness/main.rs', 'harness/restart_rows.rs', 'offline.log', 'verify.py'])
 
     def test_windows_name_the_records(self):
         windows = {
