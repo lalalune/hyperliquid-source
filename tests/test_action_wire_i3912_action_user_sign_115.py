@@ -15,6 +15,8 @@ TEXT_VA, TEXT_OFF = 0x1419300, 0x1418300
 
 class TestActionWireI3912ActionUserSign115(unittest.TestCase):
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3912-action-user-sign/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'check.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/hooks/Cargo.toml', 'harness/hooks/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'records.json'])
         lines = [l for l in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
