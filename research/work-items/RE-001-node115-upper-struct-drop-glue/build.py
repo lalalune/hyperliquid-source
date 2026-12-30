@@ -87,7 +87,7 @@ def build():
             "built once with codegen-units 16 and once with codegen-units 1 (CARGO_PROFILE_RELEASE_CODEGEN_UNITS); "
             "bodies identical within a class are kept once",
             "bodies": recs}
-    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + "\n")
+    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     print("bodies", len(recs), "bytes", len(blob), "sha256", hashlib.sha256(blob).hexdigest())
 
 
@@ -95,7 +95,7 @@ def external_bindings():
     out = {}
     for needle, path in BINDING_SOURCES.items():
         vas = set()
-        for r in json.loads(Path(path).read_text())["records"]:
+        for r in json.loads(Path(path).read_text(encoding="utf-8"))["records"]:
             for d in r["relocation_destinations"]:
                 if needle in d["symbol"] and d["same_as_canonical"]:
                     vas.add(d["canonical_va"])
@@ -117,7 +117,7 @@ def match(register):
     text_va, text_off, text_size = 0x1419300, 0x1418300, 0x4fd7700
     mid = text_va + text_size // 2
     def rd(va, n): return B[text_off + va - text_va:text_off + va - text_va + n]
-    reg = json.loads(Path("research/byte-windows.json").read_text())
+    reg = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))
     node = [w for w in load_registry(".")["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
     iv = sorted((int(w["start"]), int(w["end"])) for w in node); ivs = [s for s, e in iv]
     by_start = {int(w["start"]): w for w in node}
@@ -127,7 +127,7 @@ def match(register):
     fdes = [(int(r["start_va"], 16), int(r["end_va"], 16)) for r in rows if r["section"] == ".text"]
     fde_starts = {s for s, e in fdes}
     blob = (HERE / "bodies.bin").read_bytes()
-    bodies = json.loads((HERE / "bodies.json").read_text())["bodies"]
+    bodies = json.loads((HERE / "bodies.json").read_text(encoding="utf-8"))["bodies"]
     binding = external_bindings()
     def dest(va, r):
         P = va + r["offset"]; v, = struct.unpack("<i", rd(P, 4)); return P + v - r["addend"]
@@ -188,7 +188,7 @@ def match(register):
     out = {"schema_version": 1, "work_item": "RE-001", "target": ELF, "target_sha256": SHA,
            "scope": "unregistered complete .text FDEs starting at or above the .text midpoint " + hex(mid),
            "summary": summary, "records": records, "rejected": rejected, "captured_binary_executed": False}
-    (HERE / "windows.json").write_text(json.dumps(out, indent=1) + "\n")
+    (HERE / "windows.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     if register:
         register_shard(reg, records, blob)
     print(json.dumps(summary, indent=1))
@@ -217,11 +217,11 @@ def register_shard(reg, records, blob):
                    "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
                    "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with exactly one compiled body",
                    "evidence": ev, "relocations": {"path": ev, "pointer": ["records", i, "relocations"]}})
-    Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + "\n")
+    Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     if SHARD not in reg["shards"]: reg["shards"].append(SHARD)
     reg["evidence_sha256"][ev] = hashlib.sha256((HERE / "windows.json").read_bytes()).hexdigest()
     reg["evidence_sha256"][str(HERE / "bodies.bin")] = hashlib.sha256(blob).hexdigest()
-    Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+    Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if "--build" in sys.argv: build()
