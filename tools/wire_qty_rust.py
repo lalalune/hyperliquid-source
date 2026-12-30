@@ -13,6 +13,61 @@ import shutil
 import subprocess
 
 import wire_qty_normal_form as native
+import tempfile
+
+
+def _atomic_write_text(path, data, **kwargs):
+    """Write text via a same-directory temp file + os.replace.
+
+    Path.write_text truncates the destination in place first, so a crash,
+    kill or disk-full mid-write destroys the previous evidence file and
+    leaves a partial one behind. This keeps the old file intact until the
+    new content is complete, then swaps it in atomically.
+    """
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", **kwargs) as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
+
+
+def _atomic_write_bytes(path, data):
+    """Bytes twin of _atomic_write_text (see its docstring)."""
+    fd, temporary = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return len(data)
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENT = ROOT / 'src/node115-quantity-preparation'
@@ -146,17 +201,17 @@ def build(binary, rustc, output, controls=False):
     paths = (SOURCE, FIXTURE, Path(__file__), rustc, Path(linker))
     before = [digest(path.read_bytes()) for path in paths]
     output.mkdir(parents=True)
-    (output/'inputs.txt').write_bytes(expected['inputs'])
-    (output/'policy-inputs.txt').write_bytes(expected['policy_inputs'])
-    (output/'driver.rs').write_text(DRIVER)
-    (output/'expected.tsv').write_bytes(expected['fixture'])
+    _atomic_write_bytes(output/'inputs.txt', expected['inputs'])
+    _atomic_write_bytes(output/'policy-inputs.txt', expected['policy_inputs'])
+    _atomic_write_text(output/'driver.rs', DRIVER)
+    _atomic_write_bytes(output/'expected.tsv', expected['fixture'])
     calls = []
 
     def execute(label, args, fail=False):
         process = subprocess.run(list(map(str, args)), cwd=ROOT, capture_output=True,
                                  stdin=subprocess.DEVNULL)
         for kind, raw in [('stdout', process.stdout), ('stderr', process.stderr)]:
-            (output/(label+'.'+kind)).write_bytes(raw)
+            _atomic_write_bytes(output/(label+'.'+kind), raw)
         calls.append({'label': label, 'exit': process.returncode,
                       'argv': [str(a).replace(str(output), '$OUTPUT').replace(str(ROOT), '$REPO')
                                .replace(str(rustc), '$RUSTC').replace(linker, '$LINKER') for a in args],
@@ -210,8 +265,8 @@ def build(binary, rustc, output, controls=False):
             folder = output/('source-'+name)
             folder.mkdir()
             path = folder/'lib.rs'
-            path.write_text(source.replace(old, new))
-            (folder/'target-vectors.tsv').write_bytes(expected['fixture'])
+            _atomic_write_text(path, source.replace(old, new))
+            _atomic_write_bytes(folder/'target-vectors.tsv', expected['fixture'])
             result, flags, built = compile_and_compare('mutant-'+name, path, 0)
             need(not result['matches'] and result['mismatches'] > 0 and result['output_lines'] == expected['count'],
                  'compiled Rust mutant escaped value comparator')
@@ -231,7 +286,7 @@ def build(binary, rustc, output, controls=False):
               'target_controls': target_controls(binary) if controls else [], 'commands': calls,
               'captured_program_executed_or_emulated': False,
               'limits': 'Pure scalar/observed-word projection only; no original type, ABI, formatter, runtime or byte equivalence.'}
-    (output/'RESULT.json').write_text(json.dumps(result, indent=2)+'\n')
+    _atomic_write_text(output/'RESULT.json', json.dumps(result, indent=2)+'\n')
     return result
 
 
