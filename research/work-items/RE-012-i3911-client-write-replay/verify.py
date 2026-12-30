@@ -46,6 +46,15 @@ FMT_STRING_DISPLAY = 0x59DBFB0  # rdi = &String: pad(ptr = [+8], len = [+0x10])
 FMT_LIMITED_STRING_DEBUG = 0x5829EA0  # 10,000-byte limited adapter over 0x4f0d8d0, <&String as Debug>
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Renderer(R.Run):
     def argument(self, ptr, fmt):
         mem = self.m.memory
@@ -263,7 +272,7 @@ def main():
     else:
         if (HERE / "vectors.tsv").read_text() != tsv:
             raise SystemExit("vectors.tsv differs from the replay")
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_214_2134)
         if retained["cases"] != json.loads(json.dumps(records)):
             raise SystemExit("records.json cases differ from the replay")
         if controls and retained["controls"] != controls:
