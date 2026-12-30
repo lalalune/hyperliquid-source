@@ -69,7 +69,11 @@ class SsoList:
         return len(self.data)
 
     def address_kind(self, i):
-        if type(i) is not int or i < 0:
+        # slot()/store() refuse an index past the end via
+        # _index, but address_kind only refused negatives:
+        # a 2-element container reported 'heap' storage for
+        # slot 100, a slot it does not hold at all.
+        if type(i) is not int or i < 0 or i >= len(self.data):
             raise IndexError("slot index out of range")
         return "inline" if i <= INLINE_CAPACITY - 1 else "heap"
 
