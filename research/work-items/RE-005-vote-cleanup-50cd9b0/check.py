@@ -291,12 +291,12 @@ def compare_builds(node, args, prefix):
         assert first[1] == second[1]
         fresh = [first[0], second[0]]
         if args.write:
-            out.write_text(json.dumps(fresh, indent=1) + "\n")
+            out.write_text(json.dumps(fresh, indent=1) + "\n", encoding="utf-8")
             object_path.write_bytes(first[1])
             linked_path.write_bytes(first[2]+second[2])
     else:
         assert not args.write
-    docs = json.loads(out.read_text())
+    docs = json.loads(out.read_text(encoding="utf-8"))
     raw = object_path.read_bytes()
     linked = linked_path.read_bytes()
     assert len(linked) == 2*SIZE and len(raw) == SIZE and len(docs) == 2
