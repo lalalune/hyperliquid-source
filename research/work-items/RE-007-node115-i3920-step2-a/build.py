@@ -43,27 +43,27 @@ def prepare(work):
         dest.parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(src, dest)
     lib = d / 'l/src/lib.rs'
-    lib.write_text(lib.read_text().split('pub fn exercise_all(')[0] + 'pub fn exercise_all(b:&[u8]) { dex::run(b); }\n')
+    lib.write_text(lib.read_text(encoding="utf-8").split('pub fn exercise_all(')[0] + 'pub fn exercise_all(b:&[u8]) { dex::run(b); }\n', encoding="utf-8")
     # The compile-only driver needs the allocator ABI, no native allocator build.
     shutil.copyfile(JEM, d / 'b/src/jem.rs')
     main = d / 'b/src/main.rs'
-    main.write_text('mod jem;\nfn main() {' + main.read_text().split('fn main() {')[1])
+    main.write_text('mod jem;\nfn main() {' + main.read_text(encoding="utf-8").split('fn main() {')[1], encoding="utf-8")
     b = d / 'b/Cargo.toml'
-    b.write_text(b.read_text().split('tikv-jemallocator')[0])
+    b.write_text(b.read_text(encoding="utf-8").split('tikv-jemallocator')[0], encoding="utf-8")
     excluded = {'tikv-jemallocator', 'tikv-jemalloc-sys', 'libc', 'cc', 'find-msvc-tools', 'shlex'}
     toml = d / 'Cargo.toml'
-    lines = [s for s in toml.read_text().splitlines(True) if s.split(' ')[0] not in excluded]
-    toml.write_text(''.join(lines).replace('../../../../src/', str(ROOT / 'src') + '/'))
+    lines = [s for s in toml.read_text(encoding="utf-8").splitlines(True) if s.split(' ')[0] not in excluded]
+    toml.write_text(''.join(lines).replace('../../../../src/', str(ROOT / 'src') + '/'), encoding="utf-8")
     lock = d / 'Cargo.lock'
-    entries = lock.read_text().replace(' "tikv-jemallocator",\n', '').split('[[package]]')
-    lock.write_text('[[package]]'.join(s for s in entries if not any(f'name = "{k}"' in s for k in excluded)))
+    entries = lock.read_text(encoding="utf-8").replace(' "tikv-jemallocator",\n', '').split('[[package]]')
+    lock.write_text('[[package]]'.join(s for s in entries if not any(f'name = "{k}"' in s for k in excluded)), encoding="utf-8")
     print('projected lock', digest(lock.read_bytes()))
     return d
 
 
 def cases(work, libs, env):
     check(digest(ORACLE.read_bytes()) == 'b68fc70d59678870c952b83f56f912f53e94b16ad5ef34b884cf3e439080f537', 'oracle')
-    rows = [r for r in ORACLE.read_text().splitlines() if r.startswith(('main-array4\t', 'main-map4\t', 'main-set-', 'um-oiset-'))]
+    rows = [r for r in ORACLE.read_text(encoding="utf-8").splitlines() if r.startswith(('main-array4\t', 'main-map4\t', 'main-set-', 'um-oiset-'))]
     check(len(rows) == 18, 'fixture count')
     cmd = ['rustc', '+1.95.0', '--edition=2021', '-Coverflow-checks=yes', '-Ccodegen-units=1',
            '-Ldependency=' + str(work / 'probe/target/release/deps'), str(HERE / 'cases.rs'), '-o', str(work / 'cases')]
@@ -84,15 +84,15 @@ def build(work):
     for k in ('RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER', 'RUSTFLAGS'):
         env.pop(k, None)
     dex = d / 'l/src/dex.rs'
-    original = dex.read_text()
+    original = dex.read_text(encoding="utf-8")
     key = '#[derive(De)]\npub enum MainOrHip3'
     check(original.count(key) == 1 and original.count('BTreeSet<usize>') == 2, 'projected source')
-    typed = original.replace(key, (HERE / 'perp.rs').read_text() + key).replace('BTreeSet<usize>', 'BTreeSet<Perp>')
+    typed = original.replace(key, (HERE / 'perp.rs').read_text(encoding="utf-8") + key).replace('BTreeSet<usize>', 'BTreeSet<Perp>')
     for group, units, source in [('plain', 24, original), ('lower', 24, typed), ('upper', 3, typed)]:
         out = work / group
         out.mkdir()
-        if dex.read_text() != source:
-            dex.write_text(source)
+        if dex.read_text(encoding="utf-8") != source:
+            dex.write_text(source, encoding="utf-8")
         linker = out / 'capture'
         shutil.copyfile(HERE / 'capture.sh', linker)
         linker.chmod(0o700)
@@ -113,7 +113,7 @@ def build(work):
         check(len(list(out.glob('*.o'))) == units, 'post-LTO capture')
         if group != 'plain':
             result = cases(work, libs, env)
-            (out / 'cases.log').write_text(result)
+            (out / 'cases.log').write_text(result, encoding="utf-8")
 
 
 if __name__ == '__main__':
