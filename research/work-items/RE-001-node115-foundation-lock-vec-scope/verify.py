@@ -85,7 +85,7 @@ def norm(code):
 
 def main():
     target = lock.Target()
-    print("node115", lock.SHA)
+    print("node115", lock.SHA, flush=True)
     bodies, tables = {}, {}
     for start, info in TWINS.items():
         fde = target.fdes[start]
@@ -105,23 +105,23 @@ def main():
             assert lea and lea[-1].address + lea[-1].size + lea[-1].disp == info["loc"]
             found.append(site)
         print(hex(start), "FDE", hex(start), hex(fde["end"]), "LSDA", hex(fde["lsda"]),
-              "callers", [hex(s) for s in found], "allow_rayon=0 location", location(target, info["loc"]))
+              "callers", [hex(s) for s in found], "allow_rayon=0 location", location(target, info["loc"]), flush=True)
         for at in RUN_AT:
             assert body[at] == 0xe8 and start + at + 5 + struct.unpack_from("<i", body, at + 1)[0] == info["run"]
         for at in DROP_AT:
             assert body[at] == 0xe8 and start + at + 5 + struct.unpack_from("<i", body, at + 1)[0] == ITEM_DROP
         print("  closure", hex(info["run"]), "at", [hex(a) for a in RUN_AT],
-              "element drop", hex(ITEM_DROP), "at", [hex(a) for a in DROP_AT])
+              "element drop", hex(ITEM_DROP), "at", [hex(a) for a in DROP_AT], flush=True)
     a, b = (bodies[s] for s in TWINS)
     diff = [i for i in range(SIZE) if a[i] != b[i]]
     fa, fb = fields(a, 0x4f122c0), fields(b, 0x4f152a0)
     assert fa == fb and set(diff) <= fa
     assert tables[0x4f122c0] == tables[0x4f152a0] and len(tables[0x4f122c0]) == 25
     print("twins: %d differing bytes, all inside %d rel32 field bytes; equal LSDA call-site tables (%d rows)"
-          % (len(diff), len(fa), len(tables[0x4f122c0])))
+          % (len(diff), len(fa), len(tables[0x4f122c0])), flush=True)
     # Element stride: cleanup frees capacity * 24 (shl 3; lea (rax,rax,2)) with align 8.
     assert a.count(bytes.fromhex("48c1e003488d3440")) == 2
-    print("env Vec<24-byte element> dealloc pattern present twice")
+    print("env Vec<24-byte element> dealloc pattern present twice", flush=True)
     if len(sys.argv) > 1:
         probe(Path(sys.argv[1]), target, a, tables[0x4f122c0])
         arc(Path(sys.argv[1]) / "arc", target)
@@ -131,23 +131,23 @@ def probe(directory, target, body, table):
     first = lock.extract(directory / "first")
     assert first == lock.extract(directory / "repeat")
     name, code, rows, lsda, data = first
-    print("probe", name, len(code), "bytes (target", len(body), ")")
+    print("probe", name, len(code), "bytes (target", len(body), ")", flush=True)
     src = callsites(lsda)
     same = [r == t for r, t in zip(src, table)]
     shifted = [(s, t) for s, t in zip(src, table) if s != t]
     assert len(src) == 25 and sum(same) == 18
     assert all(s[3] == t[3] for s, t in zip(src, table))
     print("LSDA rows equal", sum(same), "of 25; the rest differ only by landing pad or later offsets:",
-          [(hex(s[2]), hex(t[2])) for s, t in shifted])
+          [(hex(s[2]), hex(t[2])) for s, t in shifted], flush=True)
     x, y = norm(body), norm(code)
     sm = difflib.SequenceMatcher(None, [s for _, s in x], [s for _, s in y], autojunk=False)
     blocks = [op for op in sm.get_opcodes() if op[0] != "equal"]
     for tag, i1, i2, j1, j2 in blocks:
         print("residual", tag, "target", [f"{x[k][0]:#x} {x[k][1]}" for k in range(i1, i2)],
-              "probe", [f"{y[k][0]:#x} {y[k][1]}" for k in range(j1, j2)])
+              "probe", [f"{y[k][0]:#x} {y[k][1]}" for k in range(j1, j2)], flush=True)
     assert len(blocks) == 3 and x[blocks[0][1]][0] == 0x93b
     raw = sum(p == q for p, q in zip(code, body))
-    print("raw-equal bytes at equal offsets", raw, "of", len(code), "(offsets shift after the residual)")
+    print("raw-equal bytes at equal offsets", raw, "of", len(code), "(offsets shift after the residual)", flush=True)
 
 
 def residual(body, code):
@@ -158,7 +158,7 @@ def residual(body, code):
     for tag, i1, i2, j1, j2 in blocks:
         t = [f"{x[k][0]:#x} {x[k][1]}" for k in range(i1, i2)]
         p = [f"{y[k][0]:#x} {y[k][1]}" for k in range(j1, j2)]
-        print("residual", tag, "target", t, "probe", p)
+        print("residual", tag, "target", t, "probe", p, flush=True)
         out.append((tag, [x[k][1] for k in range(i1, i2)], [y[k][1] for k in range(j1, j2)], x[i1][0]))
     return out
 
@@ -169,12 +169,12 @@ def arc(directory, target):
     fde = target.fdes[start]
     assert fde["end"] - start == 2602
     name, code, rows, lsda, data = lock.extract(directory)
-    print("arc probe", name, len(code), "bytes; target", hex(start), fde["end"] - start)
+    print("arc probe", name, len(code), "bytes; target", hex(start), fde["end"] - start, flush=True)
     out = residual(target.body(start), code)
     assert out[0] == ("insert", [], ["mov rcx, r14"], 0x97d)
     assert out[1] == ("replace", ["mov rax, qword ptr [rip+X]", "dec qword ptr fs:[rax]"],
                       ["dec qword ptr fs:[rcx]"], 0x980)
-    print("same TLS-offset pad residual; remaining blocks are the Arc field offset and its GOT call")
+    print("same TLS-offset pad residual; remaining blocks are the Arc field offset and its GOT call", flush=True)
 
 
 if __name__ == "__main__":
