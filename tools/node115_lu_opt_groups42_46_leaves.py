@@ -73,7 +73,7 @@ def objdump_lines(start, end):
     out = subprocess.run(
         ["objdump", "-d", "--start-address=%#x" % start,
          "--stop-address=%#x" % end, BINARY],
-        capture_output=True, text=True, check=True).stdout.splitlines()
+        capture_output=True, text=True, check=True, encoding="utf-8").stdout.splitlines()
     # Strip the path-embedding header lines: blank lines + file-format line.
     return [l for l in out if l.strip() and "file format" not in l]
 
