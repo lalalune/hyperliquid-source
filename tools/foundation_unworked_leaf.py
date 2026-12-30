@@ -639,7 +639,7 @@ def _strict_equal(actual, expected, path="derived"):
     elif isinstance(expected, list):
         if len(actual) != len(expected):
             raise AssertionError(path + " length mismatch")
-        for index, (saved, derived) in enumerate(zip(actual, expected)):
+        for index, (saved, derived) in enumerate(zip(actual, expected, strict=True)):
             _strict_equal(saved, derived, "%s[%d]" % (path, index))
     elif actual != expected:
         raise AssertionError(
