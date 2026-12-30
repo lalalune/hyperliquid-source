@@ -32,7 +32,7 @@ for path in (source, base/'Cargo.lock', base/'src/daily_liner.rs'):
     print(sha(path.read_bytes()), path)
 for name in ('collector-key-input', 'collector-line'):
     sibling = packet.parent / name
-    assert run('python3', '-B', sibling/'check.py') == (sibling/'offline.log').read_text()
+    assert run('python3', '-B', sibling/'check.py') == (sibling/'offline.log').read_text(encoding="utf-8")
     print(name, 'FDE, instructions and controls reproduced')
 start = 0x5a71d90
 stop = 0x5a71e1d
@@ -117,6 +117,6 @@ record = dict(target_sha256=digest, component='foundation', dependency=None,
 for name, content in [('compiler.hex',raw.hex()+'\n'),
                       ('records.json',json.dumps(record,indent=2)+'\n')]:
     if sys.argv[1:] == ['--save']:
-        (packet/name).write_text(content)
+        (packet/name).write_text(content, encoding="utf-8")
     else:
-        assert (packet/name).read_text() == content
+        assert (packet/name).read_text(encoding="utf-8") == content
