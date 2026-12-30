@@ -7,7 +7,7 @@ assert __debug__
 w = Path(sys.argv[1])
 b = Path(sys.argv[2]).read_bytes()
 src = (w/'a/context').read_bytes()
-addr, length, *_ = (w/'symbol').read_text().split()
+addr, length, *_ = (w/'symbol').read_text(encoding="utf-8").split()
 start = int(addr, 16)
 va = 0x5cf3050
 pc = 0xfe6ca8 + 8
@@ -31,7 +31,7 @@ def relative(code, base, pos):
 
 
 slots = {}
-for row in (w/'slots').read_text().splitlines():
+for row in (w/'slots').read_text(encoding="utf-8").splitlines():
     a, _, kind, value = row.split()
     assert kind == 'R_X86_64_RELATIVE'
     slots[int(a, 16)] = int(value, 16)
@@ -43,7 +43,7 @@ for site, prefix, dst in [(0x2b3c9f1,'ff15',0x5cf2b50), (0x5cf2b81,'488b05',va),
     assert code.startswith(op) and slots[relative(code, site, len(op))] == dst
 
 rel = {}
-for line in (w/'rel').read_text().splitlines():
+for line in (w/'rel').read_text(encoding="utf-8").splitlines():
     fields = line.split()
     if len(fields) > 2 and fields[2] == 'R_X86_64_PC32':
         off = int(fields[0],16)-start
