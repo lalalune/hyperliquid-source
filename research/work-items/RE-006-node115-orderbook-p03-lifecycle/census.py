@@ -117,7 +117,7 @@ def build(tmp):
     run(base + FLAGS + ["--crate-name", "book", "--crate-type=rlib", "-C", "relocation-model=pie",
                         "-C", "codegen-units=" + UNITS, str(HERE / "book.rs"), "--out-dir", tmp])
     main_rs = Path(tmp) / "main.rs"
-    main_rs.write_text("fn main() { std::hint::black_box(book::KEEP); }" + chr(10))
+    main_rs.write_text("fn main() { std::hint::black_box(book::KEEP); }" + chr(10), encoding="utf-8")
     run(base + FLAGS + ["--crate-type=bin", "--extern", "book=" + tmp + "/libbook.rlib", "-L", "dependency=" + tmp,
                         "-C", "lto=thin", "-C", "save-temps", "--emit=obj,link",
                         "-C", "link-arg=-Wl,--unresolved-symbols=ignore-all", str(main_rs), "--out-dir", tmp])
@@ -166,7 +166,7 @@ def check(t, w, rels, bodies):
 
 def generate():
     t = Target()
-    names = json.loads((HERE / "functions.json").read_text())
+    names = json.loads((HERE / "functions.json").read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as tmp:
         built = build(tmp)
     windows, relocs, records, bodies = [], [], [], bytearray()
@@ -199,12 +199,12 @@ def generate():
                        "raw_equal_bytes": sum(r["raw_equal_bytes"] for r in records), "bodies_sha256": sha(bytes(bodies))},
            "windows": windows, "relocations": relocs, "records": records}
     (HERE / "bodies.bin").write_bytes(bytes(bodies))
-    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
     print("GENERATED %(windows)d windows, %(bytes)d B, %(raw_equal_bytes)d raw-equal" % doc["summary"])
 
 
 def load():
-    return json.loads((HERE / "windows.json").read_text()), (HERE / "bodies.bin").read_bytes()
+    return json.loads((HERE / "windows.json").read_text(encoding="utf-8")), (HERE / "bodies.bin").read_bytes()
 
 
 def verify(rebuild=False, quiet=False, t=None, doc=None, bodies=None):
@@ -224,7 +224,7 @@ def verify(rebuild=False, quiet=False, t=None, doc=None, bodies=None):
         if bad:
             raise ValueError("%s: %s" % (w["id"], bad))
     table, problems = bindings(t, doc["windows"], doc["relocations"])
-    if problems or table != json.loads((HERE / "bindings.json").read_text()):
+    if problems or table != json.loads((HERE / "bindings.json").read_text(encoding="utf-8")):
         raise ValueError("call or data bindings differ from bindings.json " + "; ".join(problems))
     if rebuild:
         with tempfile.TemporaryDirectory() as tmp:
