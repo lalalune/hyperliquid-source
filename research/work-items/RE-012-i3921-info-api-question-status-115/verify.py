@@ -37,6 +37,15 @@ CALLS = [("format_escaped_str_contents", 0x2ECABD0), ("write_u64", 0x2EE1EE0)]
 CALLS += [("do_reserve_and_handle", 0x2EF3770)] * 7
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -173,7 +182,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
-    saved = json.loads((HERE / "records.json").read_text())
+    saved = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
     obj = saved["object"]
     variant = None
     if args.rebuild:
