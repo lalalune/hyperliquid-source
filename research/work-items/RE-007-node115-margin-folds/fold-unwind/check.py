@@ -93,7 +93,7 @@ def run(a,b):
     target = Image(v.ROOT / v.NODE)
     require(v.digest(target.img) == v.SHA, "artifact")
     require(a.resolve() != b.resolve(), "two builds")
-    for p, sha in json.loads((parent/"records.json").read_text())["sources"].items():
+    for p, sha in json.loads((parent/"records.json").read_text(encoding="utf-8"))["sources"].items():
         require(v.digest((v.ROOT/p).read_bytes()) == sha, p)
     records = {}
     for build in (a,b):
