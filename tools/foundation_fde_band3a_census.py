@@ -646,7 +646,7 @@ def main():
     parser.add_argument('--target')
     arguments = parser.parse_args()
     actual = verify(arguments.packet, arguments.target)
-    print('ok fdes=%d first=%s..%s' % (len(actual), actual[0][0], actual[0][1]))
+    print('ok fdes=%d first=%s..%s' % (len(actual), actual[0][0], actual[0][1]), flush=True)
     return 0
 
 
