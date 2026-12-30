@@ -7,7 +7,7 @@ packet = Path(__file__).resolve().parent
 base = runpy.run_path(str(packet.parent/"argv-parser/check.py"))
 globals().update({k:base[k] for k in "sha native image rel prior lib struct json subprocess extents md windows dirs".split()})
 assert __debug__
-src = Path("src/net-utils/src/tcp/asynchronous.rs").read_text()
+src = Path("src/net-utils/src/tcp/asynchronous.rs").read_text(encoding="utf-8")
 start = src.index("static PROGRAM:")
 fragment = src[start:src.index("});",start)+3]
 probe = """use std::sync::LazyLock;
@@ -30,7 +30,7 @@ def build(d):
     alloc, = deps.glob("libtikv_jemallocator-*.rlib")
     with TemporaryDirectory() as tmp:
         t = Path(tmp)
-        (t/"label.rs").write_text(probe)
+        (t/"label.rs").write_text(probe, encoding="utf-8")
         subprocess.run(["rustc","+1.95.0","-O","-Clto=thin","-Csave-temps","-Coverflow-checks=yes",
                         "--edition=2021","-L",f"dependency={deps}","--extern",
                         f"tikv_jemallocator={alloc}","label.rs"],cwd=t,check=True)
