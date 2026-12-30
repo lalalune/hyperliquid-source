@@ -18,6 +18,15 @@ STRINGS = [(0x480C7E, b"Unable to send transaction."), (0x480C99, b"Invalid tran
 FMT_PIECE = (0x449BD5, b"Unexpected error (code=")
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def va_bytes(data, secs, va, n):
     for s in secs:
         if s["address"] and s["address"] <= va < s["address"] + s["size"]:
@@ -36,7 +45,7 @@ def rela_addend(data, secs, where):
 
 
 def relocs():
-    rec = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+    rec = json.loads((PACKET / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_218_2334)
     return rec["records"][0]["relocations"]
 
 
