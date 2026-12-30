@@ -374,6 +374,14 @@ def arena_init(mem, arena, rsi, rdx, rcx, hardware_concurrency):
 def round_up_to(value, unit):
     """The +0x938 rounding in 0x605dd90: ((value - 1) // unit + 1)
     * unit, applied only when 0 < unit < value."""
+    # The guard lives at the one call site, not here: a zero
+    # unit crashed raw with ZeroDivisionError, a negative
+    # unit rounded 10 down to 6, and bool/float spellings
+    # steered the division. A rounding unit is a positive
+    # exact int and the value a non-negative exact int.
+    if type(value) is not int or type(unit) is not int \
+            or value < 0 or unit <= 0:
+        raise ValueError("round_up_to requires value >= 0 and unit > 0")
     return ((value - 1) // unit + 1) * unit
 
 
