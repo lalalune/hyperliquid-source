@@ -240,6 +240,56 @@ upstream.
 
 import hashlib
 import json
+
+def _strict_json_unique_object(pairs):
+    """Refuse duplicate object keys (plain json.loads silently
+    keeps only the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse NaN/Infinity/-Infinity, which are not valid JSON
+    but plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (e.g. 1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite numbers,
+    so corrupted or hand-edited evidence cannot pass a check its
+    bytes should fail. Hook errors are re-raised as
+    json.JSONDecodeError so existing except clauses keep working;
+    normal documents parse identically to plain json.loads."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
+
+
+def _strict_json_load(fp):
+    """_strict_json_loads for a file object (json.load analogue)."""
+    return _strict_json_loads(fp.read())
+
 import random
 import struct
 import subprocess
@@ -1672,8 +1722,8 @@ def _hex_window(addr, size):
 def _replay_binding(row):
     """Verify one binding row against the node #115 binary / pinned
     source / model constants. Returns (ok, detail)."""
-    param = json.loads(row["param"])
-    expected = json.loads(row["expected"])
+    param = _strict_json_loads(row["param"])
+    expected = _strict_json_loads(row["expected"])
     kind = row["scenario"]
     key = param.get("key")
     value = expected.get("value")
@@ -1740,8 +1790,8 @@ def replay_case(row):
     Returns (ok, detail)."""
     if row["group"] == "bindings":
         return _replay_binding(row)
-    param = json.loads(row["param"])
-    expected = json.loads(row["expected"])
+    param = _strict_json_loads(row["param"])
+    expected = _strict_json_loads(row["expected"])
     actual = _run_scenario(param)
     return (actual == expected, "scenario replay")
 
@@ -1758,7 +1808,7 @@ def cases_tsv_rows(cases):
     rows = []
     full_block = {"buffered_path": 0, "direct_path": 0, "sequences": 0}
     for c in cases:
-        param = json.loads(c["param"])
+        param = _strict_json_loads(c["param"])
         skip = False
         if c["group"] in full_block:
             script = (param.get("read_script")
