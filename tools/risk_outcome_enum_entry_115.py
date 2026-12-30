@@ -319,7 +319,7 @@ class Rig:
                 slots.append(r.rm[4])
         if len(direct) != 10 or len(slots) != 4:
             raise Reject('entry 0x%x has %d direct and %d slot callees' % (entry, len(direct), len(slots)))
-        return rows, dict(zip(direct[:8], ENTRY_ROLES)), dict(zip(slots, SLOT_ROLES))
+        return rows, dict(zip(direct[:8], ENTRY_ROLES)), dict(zip(slots, SLOT_ROLES, strict=True))
 
     def null_roles(self, va):
         rows = base.linear(self.image, va, self.by_start[va]['end'])
