@@ -139,12 +139,12 @@ def verify(im,directory):
                          source_offset=len(raw),comparison=result,relocations=masks,bindings=edges,
                          controls=controls,unwind=unwind))
         raw.extend(body)
-    print(summarize([r['comparison'] for r in rows]))
+    print(summarize([r['comparison'] for r in rows]), flush=True)
     print(len(incoming),'calls,',sum(len(r['bindings']) for r in rows),'redirects,',
           sum(len(r['controls']) for r in rows),'mutations,',
-          sum(len(r['unwind']['table'])//2 for r in rows),'unwind bytes.')
+          sum(len(r['unwind']['table'])//2 for r in rows),'unwind bytes.', flush=True)
     for addr,r in gaps.items():
-        print('Excluded',addr,len(r['source_hex'])//2,'vs',r['target_size'])
+        print('Excluded',addr,len(r['source_hex'])//2,'vs',r['target_size'], flush=True)
     return dict(target_sha256=SHA256,records=rows,callers=incoming,excluded=gaps),raw
 
 
