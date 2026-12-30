@@ -283,6 +283,8 @@ class MoreRealBytes(unittest.TestCase):
 
 class Packet(unittest.TestCase):
     def test_measure_matches_summary_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-rmp-write-uint-b-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'allocator-slots.tsv', 'cases-sample.tsv', 'controls.tsv', 'coverage.tsv', 'equivalent-flips.txt', 'functions.tsv', 'measure.json', 'summary.json'])
         if not PACKET.exists():
             self.fail("packet folder missing")
         measure = json.loads((PACKET / "measure.json").read_text())
