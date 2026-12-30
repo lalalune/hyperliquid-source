@@ -188,7 +188,9 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     # source's low 64 bits.
     copies = [(int.__and__(_int_field(src, _need(result, src)),
                            MASK64), dst)
-              for src, dst in COPY_FIELDS]
+              for src, dst in (("f58", "f80"), ("f68", "f88"),
+                               ("f48", "f98"), ("f40", "f90"),
+                               ("f78", "fa0"))]  # pinned stores
     for value, dst in copies:
         elt[dst] = value
     return 1
