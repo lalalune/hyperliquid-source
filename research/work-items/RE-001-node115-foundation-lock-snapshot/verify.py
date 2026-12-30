@@ -98,7 +98,7 @@ def incoming(im, decoder, records):
         results.append(dict(caller=hex(a),call=hex(pc),scope=hex(dest),flag=flag,
                             setup=read(im,seq[0][0],pc+5-seq[0][0]).hex(),
                             location_ptr=hex(ptr),location=loc))
-    print(f"{len(results)} direct calls in {len(set(r['caller'] for r in results))} FDEs clear the worker exemption.")
+    print(f"{len(results)} direct calls in {len(set(r['caller'] for r in results))} FDEs clear the worker exemption.", flush=True)
     return results
 
 
@@ -245,10 +245,10 @@ def verify(im, directory):
     prior = json.loads((HERE.parent/'RE-001-node115-foundation-lock-scopes/records.json').read_text())
     before = {r['start'] for r in prior['records']}
     require(len(before)==58 and not before.intersection(r['start'] for r in records),'prior overlap')
-    print(f'{len(records)} additional scopes among {len(large)}, {len(support)-1} matching support bodies.')
-    print(summarize([r['comparison'] for r in records]))
-    print(f"{len(set(r['payload']['address'] for r in records))} distinct payload destinations.")
-    print('Collector 509/525 bytes, separate 525-byte acquisition rebuild matches.')
+    print(f'{len(records)} additional scopes among {len(large)}, {len(support)-1} matching support bodies.', flush=True)
+    print(summarize([r['comparison'] for r in records]), flush=True)
+    print(f"{len(set(r['payload']['address'] for r in records))} distinct payload destinations.", flush=True)
+    print('Collector 509/525 bytes, separate 525-byte acquisition rebuild matches.', flush=True)
     for row in records:
         a = row['start']
         raw = bytearray(read(im,a,row['end']-a))
@@ -261,7 +261,7 @@ def verify(im, directory):
             else:
                 raise ValueError('accepted a changed capacity bound')
             raw[pos+2] ^= 1
-    print(f'Rejected {len(records)*2} capacity bound mutations.')
+    print(f'Rejected {len(records)*2} capacity bound mutations.', flush=True)
     scope['controls'](im,records,code,decoder)
     return dict(target_sha256=SHA256,records=records,supporting=support,
                 incoming=incoming(im,decoder,records),candidates=candidates),code
