@@ -29,9 +29,9 @@ def main():
             payload = json.dumps(shard, indent=2)
         else:
             payload = json.dumps(shard, separators=(",", ":"))
-        path.write_text(payload + "\n")
+        path.write_text(payload + "\n", encoding="utf-8")
     doc["windows"] = [w for w in doc["windows"] if not w["id"].startswith(WINDOW_PREFIX)]
-    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n")
+    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
