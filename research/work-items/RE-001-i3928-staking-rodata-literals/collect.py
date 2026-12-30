@@ -22,7 +22,7 @@ CAPTURE = HERE.with_name("RE-002-i11364-staking-unwind-115") / "capture"
 sys.path.insert(0, str(HERE.with_name("RE-002-node115-unwind-comparison")))
 import compare  # noqa: E402
 
-BUILDS = json.loads((CAPTURE / "builds.json").read_text())
+BUILDS = json.loads((CAPTURE / "builds.json").read_text(encoding="utf-8"))
 
 
 def main():
@@ -30,7 +30,7 @@ def main():
     only = set(sys.argv[3:])
     out.mkdir(parents=True, exist_ok=True)
     table = out / "builds.tsv"
-    rows = dict(line.split("\t", 1) for line in table.read_text().splitlines()) if table.exists() else {}
+    rows = dict(line.split("\t", 1) for line in table.read_text(encoding="utf-8").splitlines()) if table.exists() else {}
     for k, (packet, commands) in enumerate(BUILDS.items(), 1):
         # builds.tsv is keyed by position k; only skip when the row still
         # names this packet. Inserting/reordering builds.json entries
@@ -82,7 +82,7 @@ def main():
                 (deps / f"{len(seen):05d}-{h[:12]}.o").write_bytes(blob)
         note = "; ".join(notes)
         rows[str(k)] = f"{packet}\t{len(seen)}\t{note}"
-        table.write_text("".join(f"{i}\t{rows[i]}\n" for i in sorted(rows, key=int)))
+        table.write_text("".join(f"{i}\t{rows[i]}\n" for i in sorted(rows, key=int)), encoding="utf-8")
         print(k, packet, len(seen), "; ".join(notes), round(time.time() - began), flush=True)
     shutil.rmtree(out / "scratch", ignore_errors=True)
 
