@@ -107,7 +107,25 @@ def verify_cases(text: str) -> int:
         raise ValueError("wrong case columns")
     rows = 0
     for row in reader:
-        values = [int(row[name]) for name in ("start", "end", "base", "index")]
+        # Each case row is exactly the six header fields, with
+        # plain ASCII decimal integers. Unchecked, an extra
+        # field was parked under DictReader's None key and
+        # silently ignored, a short row crashed raw with
+        # TypeError from int(None), and int() accepted '+1',
+        # ' 1 ', '1_000', and non-ASCII digit spellings the
+        # frozen TSV never spells.
+        if None in row or any(row[name] is None for name in
+                              ("start", "end", "base", "index",
+                               "result", "value")):
+            raise ValueError(f"case row must have exactly the "
+                             f"six fields: {row}")
+        cells = [row[name]
+                 for name in ("start", "end", "base", "index")]
+        if any(not cell or any(not "0" <= ch <= "9" for ch in cell)
+               for cell in cells):
+            raise ValueError(f"case integers must be plain "
+                             f"ASCII decimal: {row}")
+        values = [int(cell) for cell in cells]
         if any(value < 0 or value > MAX for value in values):
             raise ValueError(f"value outside u64: {row}")
         expected = evaluate(*values)
