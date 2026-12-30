@@ -145,11 +145,11 @@ for s,expected,callers in rows:
     check((factor*19)%(1<<64)==1 and dec[32].op_str=="r15, rax","exact division")
     check(dec[48].disp==24 and dec[52].op_str=="rbx, 0x98" and dec[117].disp==152,"two strides")
     check(dec[62].op_str=="0x3d5af10" and dec[127].op_str=="0x3d54d70","row helpers")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
