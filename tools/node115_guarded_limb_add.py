@@ -222,7 +222,7 @@ def main():
     manifest = ''.join(hashlib.sha256((args.out / name).read_bytes()).hexdigest()
                        + '  ' + name + '\n' for name in names)
     (args.out / 'MANIFEST.sha256').write_text(manifest)
-    print('Authenticated #115; regenerated packet')
+    print('Authenticated #115; regenerated packet', flush=True)
 
 
 if __name__ == '__main__':
