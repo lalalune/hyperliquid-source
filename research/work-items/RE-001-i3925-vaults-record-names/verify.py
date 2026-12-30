@@ -158,7 +158,7 @@ def verify(build):
         records.append(dict(start=hex(va), name=NAMES[n], size=n, unlinked=digest(raw),
                             placed=digest(placed), unlinked_equal=sum(x == y for x, y in zip(raw, target)),
                             bindings=[[off, kind, hex(dest)] for off, kind, dest in specs]))
-        print(hex(va), NAMES[n], n, "bytes equal,", len(specs), "shifted operands rejected")
+        print(hex(va), NAMES[n], n, "bytes equal,", len(specs), "shifted operands rejected", flush=True)
     return json.dumps(dict(target=SHA, windows=records), indent=2) + "\n"
 
 
