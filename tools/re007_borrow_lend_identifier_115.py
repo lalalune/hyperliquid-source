@@ -184,7 +184,7 @@ def body_roles(rows):
             keys.append(call_key(r))
     if len(keys) != len(ROLE_ORDER):
         raise Reject('body has %d distinct callees, expected %d' % (len(keys), len(ROLE_ORDER)))
-    return dict(zip(ROLE_ORDER, keys))
+    return dict(zip(ROLE_ORDER, keys, strict=True))
 
 
 def classify(text):
