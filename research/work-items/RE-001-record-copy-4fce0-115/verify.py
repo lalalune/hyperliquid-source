@@ -36,7 +36,7 @@ HSTART, HEND = 0x61CF610, 0x61CF64F
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -98,7 +98,7 @@ for name in ("main.txt", "helper.txt"):
         checked += 1
 if checked < 40:
     fail(f"too few instructions checked: {checked}")
-print(f"instruction bytes checked: {checked}")
+print(f"instruction bytes checked: {checked}", flush=True)
 
 # 5. FDE ranges.
 frames = subprocess.run(
@@ -165,4 +165,4 @@ out2 = mod.copy_record(
     tracker2)
 if out2 != {"dropped_old": "alloc0", "freed": []}:
     fail("dropped-old spot check failed")
-print("ALL CHECKS PASSED")
+print("ALL CHECKS PASSED", flush=True)
