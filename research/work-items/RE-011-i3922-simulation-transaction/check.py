@@ -62,7 +62,7 @@ def demangle(name):
 
 
 def manifest():
-    src = (DEPS / "Cargo.toml").read_text()
+    src = (DEPS / "Cargo.toml").read_text(encoding="utf-8")
     check(digest((DEPS / "Cargo.lock").read_bytes()) == LOCK, "Cargo.lock")
     check(src.count('features = ["serde"]') == 1, "journal harness")
     enabled = src.replace('features = ["serde"]', f'features = ["serde", {FEATURES}]').encode()
