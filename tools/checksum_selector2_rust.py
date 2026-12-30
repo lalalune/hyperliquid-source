@@ -3,6 +3,27 @@ from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -268,7 +289,7 @@ def verify(rustc,output):
         ('byte_rotate','rotate_left(11)','rotate_left(12)',b'a',0),
         ('length','value = value.wrapping_add(len as u32);','value = value;',b'abc',0))
     for _name,old,_new,_payload,_seed in mutation_controls:
-        if source.count(old)!=1:raise ValueError('Review changed Rust corruption controls')
+        if _search_strict(source, 'count', old)!=1:raise ValueError('Review changed Rust corruption controls')
     output.mkdir(parents=True,exist_ok=False)
     data=(ROOT/BINARY).read_bytes()
     native,original=native_record(data,output/'original.capstone.txt')
