@@ -306,7 +306,7 @@ def main():
                 if args.check:
                     raise SystemExit(f'Stale catalogue shard: {rel}; run make catalogue')
                 existing.unlink()
-    print('Catalogue and progress tables match pinned inputs.' if args.check else 'Catalogue and progress tables regenerated.')
+    print('Catalogue and progress tables match pinned inputs.' if args.check else 'Catalogue and progress tables regenerated.', flush=True)
 
 
 def implementation_inventory(root):
