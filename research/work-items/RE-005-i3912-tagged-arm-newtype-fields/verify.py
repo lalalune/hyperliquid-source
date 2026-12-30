@@ -135,6 +135,15 @@ CROSS_CHECK = [
 ]
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check_jump_table(node: bytes, sec: dict, spec: dict, table_va: int, want: list) -> list[dict]:
     """Each int32 entry (relative to the table) must land inside the FDE on a
     lea rsi,[rip+disp32] whose 1-byte literal is the expected variant string."""
@@ -446,7 +455,7 @@ def self_test(build_dir: Path | None = None) -> None:
     node, sec, frames, got_rel = load_node()
     tshift = sec[".text"]["offset"] - sec[".text"]["address"]
     rshift = sec[".rodata"]["offset"] - sec[".rodata"]["address"]
-    doc = json.loads((PACKET / "records.json").read_bytes())
+    doc = json.loads((PACKET / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_218_2334)
     rebuilt = (PACKET / "rebuilt.bin").read_bytes()
     assert doc["target_sha256"] == TARGET_SHA256
     assert sha256_bytes(rebuilt) == doc["rebuilt_sha256"]
