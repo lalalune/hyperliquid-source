@@ -1,0 +1,11 @@
+"""Regression: research/work-items/RE-001-dump-slot-method-names-115/verify.py must not false-pass on weakened manifest evidence."""
+import unittest
+from pathlib import Path
+TARGET = Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-dump-slot-method-names-115/verify.py'
+class ExactEvidenceTests(unittest.TestCase):
+    def test_exact_check_required(self):
+        src = TARGET.read_text(encoding="utf-8")
+        self.assertIn('assert sorted(line.split(None, 1)[1]', src)
+        self.assertIn("['README.md', 'callers.tsv', 'census.py', 'excerpts/autoroll-getinfologlevel-60552e0.objdump.txt', 'excerpts/autoroll-logheader-6057000.objdump.txt', 'excerpts/cache-base-getprintable-5d3f6c0.objdump.txt', 'excerpts/cache-charged-name-5db68c0.objdump.txt', 'excerpts/cache-lru-getprintable-5d3f210.objdump.txt', 'excerpts/cache-lru-name-5d3a950.objdump.txt', 'excerpts/cache-secondary-getprintable-5d42460.objdump.txt', 'excerpts/cache-secondary-name-5d42bb0.objdump.txt', 'excerpts/collector-compactondelete-create-61fb010.objdump.txt', 'excerpts/collector-compactondelete-name-61f9880.objdump.txt', 'excerpts/collector-compactondelete-tostring-61fb370.objdump.txt', 'excerpts/collector-tostring-base-60b1ea0.objdump.txt', 'excerpts/configurable-getoption-609d760.objdump.txt', 'excerpts/customizable-inner-5d2ca00.objdump.txt', 'excerpts/customizable-nickname-5d2ca10.objdump.txt', 'excerpts/dump-60b50c0.objdump.txt', 'excerpts/factory-bbt-getprintable-60da1f0.objdump.txt', 'excerpts/factory-bbt-name-60b1d90.objdump.txt', 'excerpts/factory-cuckoo-getprintable-615aca0.objdump.txt', 'excerpts/factory-plain-getprintable-6192d70.objdump.txt', 'excerpts/helper-5fceda0.objdump.txt', 'excerpts/helper-nolevel-5fceea0.objdump.txt', 'excerpts/host-5d954b0.objdump.txt', 'excerpts/logger-close-5fcc410.objdump.txt', 'excerpts/logger-closeimpl-5fceae0.objdump.txt', 'excerpts/logger-getinfologlevel-5fcc220.objdump.txt', 'excerpts/logger-logheader-5fcc200.objdump.txt', 'excerpts/logger-logv-5fce280.objdump.txt', 'excerpts/logger-logv-levelled-5fcd400.objdump.txt', 'excerpts/logger-logv-levelled-core-5fcd2c0.objdump.txt', 'excerpts/logger-setinfologlevel-5fcc230.objdump.txt', 'export_excerpts.py', 'frames.txt', 'gen_records.py', 'guards.tsv', 'records.json', 'verify.py', 'vtables.tsv']", src)
+if __name__ == "__main__":
+    unittest.main()
