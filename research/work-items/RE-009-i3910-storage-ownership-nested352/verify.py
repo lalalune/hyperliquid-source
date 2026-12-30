@@ -21,6 +21,15 @@ TABLE = 0x5ea3f0
 GROUPS = {0x230d0b0:[3], 0x230d0a2:[15], 0x230d088:[21,27,29,30],
           0x230d139:[31], 0x230d0ee:[34]}
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def read(data, secs, va, size):
     if size < 0: raise ValueError('negative size')
     found = [s for s in secs if s['type'] != 8 and s['address'] <= va
@@ -216,7 +225,7 @@ def main():
         (PACKET/'records.json').write_text(json.dumps(records,indent=2)+'\n')
         (PACKET/'instructions.tsv').write_text(raw)
     else:
-        assert records==json.loads((PACKET/'records.json').read_text())
+        assert records==json.loads((PACKET/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_213_2104)
         assert raw==(PACKET/'instructions.tsv').read_text()
     result=controls(records,targets)
     result.update(target_sha256=DIGEST,full_fdes=2,bytes=603,
