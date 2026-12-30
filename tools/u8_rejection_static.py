@@ -205,14 +205,14 @@ def generate(binary, output):
     with tempfile.TemporaryDirectory() as directory:
         snapshot = Path(directory) / 'node115.elf'
         snapshot.write_bytes(data)
-        frames = subprocess.check_output(['readelf', '-wf', str(snapshot)], text=True)
+        frames = subprocess.check_output(['readelf', '-wf', str(snapshot)], text=True, stdin=subprocess.DEVNULL)
         for name, (start, end) in RANGES.items():
             chosen = [l for l in frames.splitlines() if f'pc={start:016x}..{end:016x}' in l]
             if len(chosen) != 1:
                 raise ValueError('native rejection FDE confirmation failed')
             frame_lines.append(f'{name} {chosen[0]}')
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
-                                          f'--start-address={start:#x}', f'--stop-address={end:#x}', str(snapshot)], text=True)
+                                          f'--start-address={start:#x}', f'--stop-address={end:#x}', str(snapshot)], text=True, stdin=subprocess.DEVNULL)
             ins = decode_export(asm, start, end, read(data, start, end - start)[1])
             sites = {a for a in CONTROLS if start <= a < end} | {a for a in CALLS if start <= a < end}
             if not sites <= set(ins):
