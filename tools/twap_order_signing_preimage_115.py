@@ -242,7 +242,7 @@ def main() -> None:
     args = parser.parse_args()
     if not args.verify:
         parser.error("pass --verify to run the isolated offline instruction interpreter")
-    print(json.dumps(verify(), indent=2, sort_keys=True))
+    print(json.dumps(verify(), indent=2, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
