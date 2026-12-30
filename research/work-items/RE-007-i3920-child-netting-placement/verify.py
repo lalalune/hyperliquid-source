@@ -23,6 +23,15 @@ ROLES = {306: "node115-coll-w12-26dbd40", 1111: "node115-w20-sysroot-mono-2444c5
          1186: "node115-coll-w12-245e760", 1702: "node115-coll-w12-2476150"}
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, what):
     if not ok:
         raise ValueError(what)
@@ -146,5 +155,5 @@ def calculate(image):
 if __name__ == "__main__":
     body, report = calculate(uc.load_target())
     check(body == (HERE / "linked.bin").read_bytes(), "linked body")
-    check(report == json.loads((HERE / "records.json").read_bytes()), "report")
+    check(report == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_216_2234), "report")
     print("Child netting: 19 fields, 1645 -> 1720 raw-equal bytes")
