@@ -24,7 +24,7 @@ sys.path.insert(0, 'tools')
 from byte_progress import compare, load_registry, relaxation_bytes, TLS_RELAXATIONS  # noqa: E402
 from byte_windows_io import replace_windows  # noqa: E402
 
-CONFIG = json.loads(Path(__file__).with_name('config.json').read_text())
+CONFIG = json.loads(Path(__file__).with_name('config.json').read_text(encoding="utf-8"))
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd().resolve())
 ELF = 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -80,14 +80,14 @@ def prepare(probe=True, units=None):
             shutil.copytree(entry, srcdir / entry.name, ignore=shutil.ignore_patterns('target'))
         else:
             (srcdir / entry.name).symlink_to(entry.resolve())
-    worker = srcdir / 'node115-base/src/worker.rs'; text = worker.read_text()
+    worker = srcdir / 'node115-base/src/worker.rs'; text = worker.read_text(encoding="utf-8")
     assert text.count(ANCHOR) == 1
-    if probe: worker.write_text(text.replace(ANCHOR, (HERE / 'harness/base-probe.rs').read_text() + ANCHOR))
-    manifest = (HERE / 'harness/Cargo.toml.in').read_text().replace('@SRC@', str(srcdir))
+    if probe: worker.write_text(text.replace(ANCHOR, (HERE / 'harness/base-probe.rs').read_text(encoding="utf-8") + ANCHOR), encoding="utf-8")
+    manifest = (HERE / 'harness/Cargo.toml.in').read_text(encoding="utf-8").replace('@SRC@', str(srcdir))
     if units is not None:
         old = '[profile.release.package.hl_fsup]\ncodegen-units = 4\n'; assert manifest.count(old) == 1
         manifest = manifest.replace(old, '[profile.release.package.hl_fsup]\ncodegen-units = %d\n' % units)
-    (hdir / 'Cargo.toml').write_text(manifest)
+    (hdir / 'Cargo.toml').write_text(manifest, encoding="utf-8")
     shutil.copy(HERE / 'harness/Cargo.lock', hdir / 'Cargo.lock')
     shutil.copy(HERE / 'harness/src/main.rs', hdir / 'src/main.rs')
     shutil.copy('rust-toolchain.toml', hdir / 'rust-toolchain.toml')
@@ -122,7 +122,7 @@ def build():
     rustc = subprocess.run(['rustc', '-V'], capture_output=True, text=True).stdout.strip()
     meta = {'rustc': rustc, 'profile': 'release, opt-level 3, overflow-checks, ThinLTO, -C save-temps; codegen-units per binary %s'
             % ', '.join('%s=%d' % (b, u) for b, u in CONFIG['bins']), 'objects': len(objs), 'bodies': recs}
-    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + '\n')
+    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + '\n', encoding="utf-8")
     print('objects', len(objs), 'bodies', len(recs), 'bytes', len(blob),
           'roles', dict(Counter((r['role'], r['length']) for r in recs)))
 
@@ -220,7 +220,7 @@ def destinations(node, va, body):
 def match(register):
     node = Node()
     blob = (HERE / 'bodies.bin').read_bytes()
-    bodies = json.loads((HERE / 'bodies.json').read_text())['bodies']
+    bodies = json.loads((HERE / 'bodies.json').read_text(encoding="utf-8"))['bodies']
     lengths = {b['length'] for b in bodies}
     def src(b): return blob[b['offset']:b['offset'] + b['length']]
     reg = load_registry('.')
@@ -307,7 +307,7 @@ def match(register):
            'config': CONFIG, 'summary': summary, 'callee_conflicts': conflicts,
            'records': records, 'rejected': rejected, 'also_qualified_not_registered': also,
            'captured_binary_executed': False}
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n', encoding="utf-8")
     assert not conflicts, conflicts
     if register: write_registry(records, blob)
     print(json.dumps(summary, indent=1))
@@ -347,7 +347,7 @@ def row_for(i, r, blob):
 def write_registry(records, blob):
     ev = str(HERE / 'census.json')
     live = {w['id']: w for w in load_registry('.')['windows']}
-    index = json.loads(Path('research/byte-windows.json').read_text())
+    index = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
     pins = index['evidence_sha256']
     pins[ev] = hashlib.sha256((HERE / 'census.json').read_bytes()).hexdigest()
     pins[str(HERE / 'bodies.bin')] = hashlib.sha256(blob).hexdigest()
@@ -363,15 +363,15 @@ def write_registry(records, blob):
         else:
             new.append(row)
     if repl: replace_windows('.', repl, pins)
-    index = json.loads(Path('research/byte-windows.json').read_text())
+    index = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
     index['evidence_sha256'] = pins
     if new:
         shard = CONFIG['shard']
-        Path(shard).write_text(json.dumps({'schema_version': 1, 'windows': new}, separators=(',', ':'), ensure_ascii=False) + '\n')
+        Path(shard).write_text(json.dumps({'schema_version': 1, 'windows': new}, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
         if shard not in index['shards']: index['shards'].append(shard)
     elif CONFIG['shard'] in index['shards']:  # no new window left (registered meanwhile by another packet)
         index['shards'].remove(CONFIG['shard']); Path(CONFIG['shard']).unlink()
-    Path('research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
+    Path('research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     print('replaced', len(repl), 'new', len(new))
 
 
