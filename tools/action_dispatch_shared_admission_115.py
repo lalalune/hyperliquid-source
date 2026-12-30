@@ -200,7 +200,7 @@ def main():
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--table', type=Path, default=TABLE)
     args = parser.parse_args()
-    print(verify_records(args.binary.read_bytes(), load_rows(args.table)))
+    print(verify_records(args.binary.read_bytes(), load_rows(args.table)), flush=True)
 
 
 if __name__ == '__main__':
