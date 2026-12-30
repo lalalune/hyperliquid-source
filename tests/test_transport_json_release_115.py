@@ -22,6 +22,8 @@ class TransportJsonRelease(unittest.TestCase):
         cls.records = {r['start']: r for r in json.loads((PACKET / 'comparison.json').read_text())['records']}
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3911-transport-json-release/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'build.sh', 'comparison.json', 'compiled.json', 'cross/cargo', 'cross/fakear', 'cross/fakecc', 'cross/fakeld', 'cross/linux.toml', 'cross/rustc', 'harness/Cargo.lock', 'harness/Cargo.toml.in', 'offline.log', 'placed.bin', 'release.py'])
         listed = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         for digest, name in listed:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
