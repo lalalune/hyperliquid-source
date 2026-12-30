@@ -120,6 +120,15 @@ def serialize_map(entries, prefix="", delimiter="; ",
         if type(entry) is not dict or any(
                 type(key) is not str for key in entry):
             raise ValueError("entry must be an exact dict with exact str keys")
+        # The entry shape is the eight documented fields: an
+        # undocumented key (e.g. a misspelled field beside the
+        # real one) hid beside the record the serializer walks,
+        # so the entry was not the documented one. Absent
+        # documented fields stay sentinel-unread as before.
+        if set(entry) - {"verification", "flags", "type", "name",
+                         "value", "serialize_error",
+                         "rec_d9_bit0", "rec_d9_bit7"}:
+            raise ValueError("entry carries undocumented keys")
         # A missing field is a sentinel, not a KeyError: the exact
         # field checks in dispatch_full/emit_entry refuse it with
         # ValueError only on the arm that actually reads it, so a
