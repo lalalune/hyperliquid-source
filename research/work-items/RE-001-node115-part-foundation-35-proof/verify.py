@@ -42,7 +42,7 @@ def fde(elf, address, start, size):
     body = text.data()[pos:pos+size]
     ins = {x.address: x for x in md.disasm(body, start)}
     require(sum(x.size for x in ins.values()) == size, 'decode')
-    print(f'FDE {address:#x} [{start:#x},{start+size:#x}) {size} bytes')
+    print(f'FDE {address:#x} [{start:#x},{start+size:#x}) {size} bytes', flush=True)
     return body, ins
 
 
@@ -51,7 +51,7 @@ def rip(x):
 
 
 def show(x):
-    print(f'{x.address:x} {x.bytes.hex():18} {x.mnemonic} {x.op_str}'.rstrip())
+    print(f'{x.address:x} {x.bytes.hex():18} {x.mnemonic} {x.op_str}'.rstrip(), flush=True)
 
 
 def check(target, linked, constant):
@@ -62,7 +62,7 @@ def check(target, linked, constant):
 def main(tmp):
     raw = (ROOT/'artifacts/node/115/hl-node').read_bytes()
     require(hashlib.sha256(raw).hexdigest() == SHA, 'target')
-    print('node115', SHA, 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+    print('node115', SHA, 'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     elf = ELFFile(io.BytesIO(raw))
     target, leaf = fde(elf, 0x103d4b0, PC, 70)
     for x in leaf.values():
@@ -89,16 +89,16 @@ def main(tmp):
     require(call.mnemonic == 'call' and slot == 0x64e7460, 'slot')
     rel = struct.iter_unpack('<QQq', elf.get_section_by_name('.rela.dyn').data())
     require([(info, val) for addr, info, val in rel if addr == slot] == [(8, PC)], 'xref')
-    print(f'base {base:#x}=10.0 slot {slot:#x} R_X86_64_RELATIVE +{PC:#x}')
+    print(f'base {base:#x}=10.0 slot {slot:#x} R_X86_64_RELATIVE +{PC:#x}', flush=True)
     # All eight bits set, so every square contributes, low bit first.
     factor = result = 10.0
     for _ in range(7):
         factor *= factor
         result *= factor
-    print('scale 255', result.hex(), 'single rounding', float(10**255).hex())
+    print('scale 255', result.hex(), 'single rounding', float(10**255).hex(), flush=True)
     require(struct.pack('>d', result).hex() == '74e10cb132c2ff65', 'scale')
-    print(run('rustc', '+1.95.0', '-Vv').decode().strip())
-    print(run('ld', '--version').decode().splitlines()[0])
+    print(run('rustc', '+1.95.0', '-Vv').decode().strip(), flush=True)
+    print(run('ld', '--version').decode().splitlines()[0], flush=True)
     obj = tmp/'leaf.o'
     old = tmp/'lib.rs'
     old.write_bytes(run('git', 'show', BASE+':'+SRC))
@@ -108,12 +108,12 @@ def main(tmp):
         output = ELFFile(io.BytesIO(obj.read_bytes()))
         code, = [s for s in output.iter_sections()
                  if s.name.startswith('.text.') and 'powi_leaf' in s.name]
-        print('base' if source == old else 'current', len(code.data()), code.data().hex())
+        print('base' if source == old else 'current', len(code.data()), code.data().hex(), flush=True)
         if source == old:
             require(len(code.data()) == 74, 'baseline')
     reloc = output.get_section_by_name('.rela'+code.name)
     entries = [(r['r_offset'], r['r_info_type'], r['r_addend']) for r in reloc.iter_relocations()]
-    print('object relocations', entries)
+    print('object relocations', entries, flush=True)
     require(entries == [(25, 2, -4), (57, 2, -4)], 'PC32')
     script = tmp/'layout.ld'
     script.write_text('SECTIONS { .rodata 0x4592b0 : { *(.rodata*) } '
@@ -125,7 +125,7 @@ def main(tmp):
     seed = linked.get_section_by_name('.rodata').data()
     check(target, body, seed)
     require(seed == literal(ONE), 'target literal')
-    print('linked 70/70 unmasked', body.hex(), 'seed', seed.hex())
+    print('linked 70/70 unmasked', body.hex(), 'seed', seed.hex(), flush=True)
     for i, reason in ((0x25, 'code'), (0x39, 'code'), (None, 'literal')):
         bad, data = bytearray(target), bytearray(seed)
         if i is None:
@@ -136,7 +136,7 @@ def main(tmp):
             check(bad, body, data)
         except ValueError as error:
             require(str(error) == reason, 'wrong rejection')
-            print('rejected', reason, i)
+            print('rejected', reason, i, flush=True)
         else:
             raise ValueError('accepted mutation')
 
