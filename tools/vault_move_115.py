@@ -26,6 +26,27 @@ import json
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2476,7 +2497,7 @@ def sites(image, reached):
             if 0x70 <= op <= 0x7f:
                 rows.append((name, va, va, 1, "jcc"))
             elif 0x0f80 <= op <= 0x0f8f or 0x0f90 <= op <= 0x0f9f or 0x0f40 <= op <= 0x0f4f:
-                rows.append((name, va, va + raw.index(0x0f) + 1, 1, "cc"))
+                rows.append((name, va, va + _search_strict(raw, 'index', 0x0f) + 1, 1, "cc"))
             if f.get("imm") is not None and op not in (0xe8, 0xe9) and not 0x70 <= op <= 0x7f:
                 if f["op"] in (0x83, 0x81) and f["rm"][0] == "r" and f["rm"][1] == 4:
                     continue
