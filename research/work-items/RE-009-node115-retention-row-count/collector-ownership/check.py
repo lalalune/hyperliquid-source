@@ -10,7 +10,7 @@ from verify import Object, SHA256, at, compare, import_name, load_image, relativ
 im = load_image()
 a = 0x3d5dab0
 old = q.parent / "skip-fold"
-previous, *helpers = json.loads((old / "records.json").read_text())
+previous, *helpers = json.loads((old / "records.json").read_text(encoding="utf-8"))
 native = at(im, a, 486)
 require(im.exact_fde(a) == (a, a+486) and sha(native) == previous["target_body_sha256"], "collector FDE")
 require(previous["source_length"] == 478 and relative(im, 0x38c529f, b'\xe8') == a, "baseline")
@@ -83,5 +83,5 @@ record = dict(target_sha256=SHA256, address=hex(a), size=len(native), target_bod
               dependency="rust-alloc", label=label, raw_match=body == native, fields=fields, comparison=result)
 for file, text in [("compiler.hex", body.hex()), ("body.json", json.dumps(record, indent=2))]:
     if "--record" in sys.argv:
-        (q/file).write_text(text+"\n")
-    require((q/file).read_text() == text+"\n", "record drift")
+        (q/file).write_text(text+"\n", encoding="utf-8")
+    require((q/file).read_text(encoding="utf-8") == text+"\n", "record drift")
