@@ -1246,7 +1246,7 @@ def build_world(image, case, start):
     def drop_tag(m):
         seen.append("drop_tag")
 
-    by_pc = {va + (6 if kind == "slot" else 5): role for (va, _, kind), role in zip(sites, ROLES)}
+    by_pc = {va + (6 if kind == "slot" else 5): role for (va, _, kind), role in zip(sites, ROLES, strict=True)}
 
     def text_of(m):
         name = by_pc[m.pc]
@@ -1280,7 +1280,7 @@ def build_world(image, case, start):
              "copy_min": copy, "text_of_max": text_of,
              "panic_negative": panic_site, "reject_kind": reject_kind, "alloc_max": alloc,
              "copy_max": copy, "panic_alloc": panic_site}
-    for (address, target, _), role in zip(sites, ROLES):
+    for (address, target, _), role in zip(sites, ROLES, strict=True):
         machine.stubs[target] = table[role]
     return machine, seen
 
@@ -1684,7 +1684,7 @@ def diff_rows(image):
     rows = []
     sweeps = [sweep(image, start, start + GATE_SIZE) for start in GATES]
     for copy in (1, 2):
-        for first, other in zip(sweeps[0], sweeps[copy]):
+        for first, other in zip(sweeps[0], sweeps[copy], strict=True):
             a = bytes(data[first.off:first.off + first.size])
             b = bytes(data[other.off:other.off + other.size])
             if a == b:
