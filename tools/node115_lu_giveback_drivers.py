@@ -1692,7 +1692,7 @@ def check(name, ok, detail=""):
     if type(FAILURES) is not list:
         raise TypeError("FAILURES must be an exact list")
     print(("ok: " if ok else "FAIL: ") + name
-          + ((" " + detail) if detail else ""))
+          + ((" " + detail) if detail else ""), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -1848,7 +1848,7 @@ def _census(data, sections):
 
 def main():
     if type(FAILURES) is not list:
-        print("FAIL: identity reader: FAILURES is not exact")
+        print("FAIL: identity reader: FAILURES is not exact", flush=True)
         return 1
     del FAILURES[:]
     try:
@@ -2018,15 +2018,15 @@ def main():
         check("MANIFEST entries", count == 17, str(count))
         check("MANIFEST hashes match", True)
     except ValueError as exc:
-        print("FAIL: identity reader: %s" % exc)
+        print("FAIL: identity reader: %s" % exc, flush=True)
         return 1
 
     if FAILURES:
-        print("verifier: FAILED (%d)" % len(FAILURES))
+        print("verifier: FAILED (%d)" % len(FAILURES), flush=True)
         return 1
     print("verifier: all checks passed (%d exhibits, %d bytes, "
           "%d strict, census %d E8 sites, MANIFEST 17 entries)"
-          % (len(EXHIBITS), total_bytes, total_strict, len(CENSUS_E8)))
+          % (len(EXHIBITS), total_bytes, total_strict, len(CENSUS_E8)), flush=True)
     return 0
 
 
