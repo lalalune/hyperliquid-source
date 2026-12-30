@@ -2028,9 +2028,9 @@ def main(argv=None):
     try:
         summary = generate(args.out)
     except ToolError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(f"error: {exc}", file=sys.stderr, flush=True)
         return 1
-    print(json.dumps({k: v for k, v in summary.items() if k != "covered_instructions"}, sort_keys=True))
+    print(json.dumps({k: v for k, v in summary.items() if k != "covered_instructions"}, sort_keys=True), flush=True)
     nc = summary["negative_controls"]
     return 1 if summary["mismatches"] or nc["undetected"] else 0
 
