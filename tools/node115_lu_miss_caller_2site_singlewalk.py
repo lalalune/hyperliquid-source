@@ -91,7 +91,7 @@ def check(label, ok, detail=""):
     else:
         FAIL += 1
         FAILURES.append(label + " :: " + detail)
-        print("FAIL: " + label + " :: " + detail)
+        print("FAIL: " + label + " :: " + detail, flush=True)
 
 
 def read(path):
@@ -1435,7 +1435,7 @@ def main():
                 bad.append((m, p))
                 break
     check("disjointness NONE", not bad, str(bad[:3]))
-    print("priors scanned: %d" % len(priors))
+    print("priors scanned: %d" % len(priors), flush=True)
     # next candidate 0x63d3f0e..0x63d4048 must itself be disjoint from priors
     nxt_bad = [p for p in priors
                if 0x63D3F0E < p[1] and p[0] < 0x63D4048]
@@ -1492,10 +1492,10 @@ def main():
     check("MANIFEST entries 5", len(man.strip().splitlines()) == 5,
           str(len(man.strip().splitlines())))
 
-    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
+    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL), flush=True)
     if FAILURES:
         for f in FAILURES:
-            print("FAILED: " + f)
+            print("FAILED: " + f, flush=True)
     return 1 if FAIL else 0
 
 
