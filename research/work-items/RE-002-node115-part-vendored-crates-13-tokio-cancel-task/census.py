@@ -85,7 +85,7 @@ def main(argv):
             if "--write" in argv:
                 (HERE / name).write_bytes(raw)
             require((HERE / name).read_bytes() == raw, name + " is not reproduced")
-    doc = json.loads((HERE / "census.json").read_text())
+    doc = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     body = (HERE / "bodies.bin").read_bytes()
     r, = doc["records"]
     require(doc["target_sha256"] == SHA and sha(body) == r["source_body_sha256"], "committed digests")
@@ -105,14 +105,14 @@ def main(argv):
                       boundary_basis="Complete node #115 .text FDE and compiled STT_FUNC of equal size",
                       evidence=rel + "/census.json", relocations=dict(path=rel + "/census.json", pointer=["records", 0, "relocations"]))
         shard = ROOT / SHARD
-        rows = [w for w in json.loads(shard.read_text())["windows"] if w["id"] != WID] + [window]
+        rows = [w for w in json.loads(shard.read_text(encoding="utf-8"))["windows"] if w["id"] != WID] + [window]
         rows.sort(key=lambda w: w["start"])
-        shard.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(",", ":")) + "\n")
+        shard.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(",", ":")) + "\n", encoding="utf-8")
         path = ROOT / "research/byte-windows.json"
-        reg = json.loads(path.read_text())
+        reg = json.loads(path.read_text(encoding="utf-8"))
         for name in ("bodies.bin", "census.json"):
             reg["evidence_sha256"][rel + "/" + name] = sha((HERE / name).read_bytes())
-        path.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+        path.write_text(json.dumps(reg, separators=(",", ":")) + "\n", encoding="utf-8")
         print("registered", WID, "in", SHARD)
 
 
