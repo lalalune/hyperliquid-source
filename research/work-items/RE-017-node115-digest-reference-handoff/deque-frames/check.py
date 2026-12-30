@@ -33,7 +33,7 @@ def build():
         assert int(personality[0],16)==0 and personality[2:]==[
             'R_X86_64_64','0'*16,'rust_eh_personality','+','0']
         eh = section('.eh_frame')
-        symbols = probe['build'](source.read_text())
+        symbols = probe['build'](source.read_text(encoding="utf-8"))
         result = {}
         for a in frames:
             raw, name, calls = symbols[a]
