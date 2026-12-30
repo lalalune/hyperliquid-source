@@ -14,7 +14,7 @@ def object_trace(s):
     return [l for l in s.splitlines() if not l.startswith(('libbase.rlib ', 'libvote.rlib '))]
 
 
-assert object_trace(log.getvalue()) == object_trace((p/'quorum-selection-callees/trace.log').read_text())
+assert object_trace(log.getvalue()) == object_trace((p/'quorum-selection-callees/trace.log').read_text(encoding="utf-8"))
 ctx = b['old']['ctx']
 read, refs, index, h, disp, u32 = (ctx[k] for k in ('read','relocations','index','h','disp','u32'))
 print('RE-008 #3926',ctx['digest'])
