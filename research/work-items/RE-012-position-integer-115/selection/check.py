@@ -55,11 +55,11 @@ print(len(cases),digest(inputs),Counter(e if " " not in e else e.split()[-1] for
 with TemporaryDirectory() as tmp:
     path = Path(tmp)
     def check(level, old="", new=""):
-        code = source.read_text()
+        code = source.read_text(encoding="utf-8")
         if old:
             assert code.count(old) == 1
             code = code.replace(old,new)
-        (path/"selection.rs").write_text(code)
+        (path/"selection.rs").write_text(code, encoding="utf-8")
         flags = ["rustc","--edition=2021","-C",f"opt-level={level}"]
         run(flags+["--crate-type=lib","selection.rs"],cwd=tmp)
         run(flags+[packet/"driver.rs","--extern","selection=libselection.rlib"],cwd=tmp)
