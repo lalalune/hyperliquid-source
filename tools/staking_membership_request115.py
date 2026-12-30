@@ -10,6 +10,17 @@ binary is never executed. Standard library only.
 
     python3 tools/staking_membership_request115.py --out <dir>
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import collections
@@ -70,7 +81,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -111,7 +122,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -853,7 +864,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2312,7 +2323,7 @@ def range_controls(image):
 
 
 def body_rows(image):
-    return {name: decode_range(image, *image.exact_fde(entry)) for name, entry in BODIES}
+    return strict_dict_comp(((name), (decode_range(image, *image.exact_fde(entry)))) for name, entry in (BODIES))
 
 
 def round_robin_edits(by_kind):
@@ -2350,7 +2361,7 @@ def analyse(image, workers=WORKERS, limit=None):
         raise EvidenceError("%d mismatches, first %r" % (len(bad), bad[0]))
     result.update(groups=groups, scenarios=scenarios, reached=reached, steps=steps, bodies=bodies)
     subset = cases[::7]
-    by_body = {name: [case for case in subset if case["body"] == name] for name, _ in BODIES}
+    by_body = strict_dict_comp(((name), ([case for case in subset if case["body"] == name])) for name, _ in (BODIES))
     STATE.update(subset=subset, by_body=by_body, cache=Fwd(image).machine.cache)
     edit_jobs = []
     for name, entry in BODIES:
