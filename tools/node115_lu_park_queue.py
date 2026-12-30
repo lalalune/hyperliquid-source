@@ -964,7 +964,7 @@ def fail(msg):
     # so the failure record itself was malformed.
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -1796,7 +1796,7 @@ def main():
         fail("identity reader: %s" % exc)
     print("Verified node #115 lu.rs park-queue packet: park "
           "0x5bb42e0..0x5bb4663 (899B), futex wake-private x1, "
-          "xorshift 13/17/5 mod 10^6, 0 direct callers, 3 GOT sites")
+          "xorshift 13/17/5 mod 10^6, 0 direct callers, 3 GOT sites", flush=True)
 
 
 if __name__ == "__main__":
