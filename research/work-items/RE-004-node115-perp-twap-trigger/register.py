@@ -24,10 +24,10 @@ with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
     (stage / shard.parent).mkdir(parents=True)
     # Only shard the delta. Existing rows include a risk attribution in fp-assets.
     (stage / "research/byte-windows.json").write_text(json.dumps(
-        {"schema_version": 1, "shards": [], "windows": windows}))
+        {"schema_version": 1, "shards": [], "windows": windows}), encoding="utf-8")
     if shard_registry(stage)["shards"] != [str(shard)]:
         sys.exit("unexpected shard split")
     original = json.loads((ROOT / shard).read_bytes())
     original["windows"].extend(json.loads((stage / shard).read_bytes())["windows"])
-    (ROOT / shard).write_text(json.dumps(original, separators=(",", ":")) + "\n")
-index.write_text((json.dumps(doc, indent=2) if pretty else json.dumps(doc, separators=(",", ":"))) + "\n")
+    (ROOT / shard).write_text(json.dumps(original, separators=(",", ":")) + "\n", encoding="utf-8")
+index.write_text((json.dumps(doc, indent=2) if pretty else json.dumps(doc, separators=(",", ":"))) + "\n", encoding="utf-8")
