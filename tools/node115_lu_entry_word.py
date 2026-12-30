@@ -1583,7 +1583,7 @@ def fail(msg):
     if type(msg) is not str or any(
             0xD800 <= ord(c) <= 0xDFFF for c in msg):
         raise ValueError('fail requires exact str message')
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -1684,7 +1684,7 @@ def main():
         fail("identity reader: %s" % exc)
     print(f"Verified node #115 lu entry-word packet: helper 0x5bb6790..0x5bb68d9 "
           f"(329B, 104 instructions), census 2 E8 lookup / 3 GOT park / "
-          f"13 GOT helper / 44 GOT cleanup sites")
+          f"13 GOT helper / 44 GOT cleanup sites", flush=True)
 
 
 if __name__ == "__main__":
