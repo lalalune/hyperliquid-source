@@ -353,13 +353,13 @@ def main():
         if write:
             path.write_bytes(blob)
         require(path.read_bytes() == blob, "drift in %s" % path.relative_to(ROOT))
-    print("target", hex(START), hex(END), record["body_sha256"], "instructions", record["instructions"])
-    print("rel32 caller", record["rel32_callers"])
-    print("vectors", len(cases), " ".join("%s %d" % kv for kv in stats.items()), "model agreement all")
-    print("executed", len(reachable) - len(missed), "of", len(reachable), "non-unwinding instructions; missed", missed)
-    print("mutants caught", len(caught), "of", len(MUTANTS))
+    print("target", hex(START), hex(END), record["body_sha256"], "instructions", record["instructions"], flush=True)
+    print("rel32 caller", record["rel32_callers"], flush=True)
+    print("vectors", len(cases), " ".join("%s %d" % kv for kv in stats.items()), "model agreement all", flush=True)
+    print("executed", len(reachable) - len(missed), "of", len(reachable), "non-unwinding instructions; missed", missed, flush=True)
+    print("mutants caught", len(caught), "of", len(MUTANTS), flush=True)
     for c in caught:
-        print("  %-48s %d" % (c["mutant"], c["changed_vectors"]))
+        print("  %-48s %d" % (c["mutant"], c["changed_vectors"]), flush=True)
 
 
 if __name__ == "__main__":
