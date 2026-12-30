@@ -25,7 +25,7 @@ def records():
     if not (HERE / 'records.tsv').exists():
         return []
     blob, at, out = (HERE / 'fde.bin').read_bytes(), 0, []
-    for line in (HERE / 'records.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'records.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         address, size, function, cie, table, harness, component, dependency = line.split('\t')
         out.append((int(address, 16), blob[at:at + int(size)], int(function, 16), int(cie, 16),
                     None if table == '-' else int(table, 16), int(harness), (component, None if dependency == '-' else dependency)))
@@ -97,20 +97,20 @@ def write(rows):
     files, entries = outputs(rows)
     for name, value in files.items():
         (HERE / name).write_bytes(encoded(value))
-    (ROOT / SHARD).write_text(shard_text(entries))
-    index = json.loads((ROOT / INDEX).read_text())
+    (ROOT / SHARD).write_text(shard_text(entries), encoding="utf-8")
+    index = json.loads((ROOT / INDEX).read_text(encoding="utf-8"))
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in PINNED:
         index['evidence_sha256'][f'{PACKET}/{name}'] = sha(encoded(files[name]))
-    (ROOT / INDEX).write_text(json.dumps(index, indent=2) + '\n')
+    (ROOT / INDEX).write_text(json.dumps(index, indent=2) + '\n', encoding="utf-8")
     print(files['summary.json'])
 
 
 def results():
     """(harness, results) of frames.py by harness."""
     for path in sorted(frames.RESULTS.glob('*.json'), key=lambda p: int(p.stem)):
-        yield int(path.stem), json.loads(path.read_text())
+        yield int(path.stem), json.loads(path.read_text(encoding="utf-8"))
 
 
 def main(mode):
