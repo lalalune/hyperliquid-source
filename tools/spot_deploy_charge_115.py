@@ -57,8 +57,8 @@ OFFSETS_A = (0x51, 0x93, 0xc8, 0x142, 0x181, 0x1a4, 0x240, 0x2df, 0x2f5, 0x350, 
              0x767, 0x77e, 0x78b, 0x798, 0x81e, 0x8a9, 0x8bb, 0x8cb, 0x8f7)
 OFFSETS_BC = (0x51, 0x93, 0xc8, 0x142, 0x181, 0x1a4, 0x240, 0x2df, 0x2f5, 0x350, 0x387, 0x3a6, 0x41e, 0x5eb, 0x6ee,
               0x757, 0x76e, 0x77b, 0x788, 0x80e, 0x899, 0x8ab, 0x8bb, 0x8e7)
-SITE_MAP = {"A": dict(zip(OFFSETS_A, SITE_ORDER)), "B": dict(zip(OFFSETS_BC, SITE_ORDER)),
-            "C": dict(zip(OFFSETS_BC, SITE_ORDER))}
+SITE_MAP = {"A": dict(zip(OFFSETS_A, SITE_ORDER, strict=True)), "B": dict(zip(OFFSETS_BC, SITE_ORDER, strict=True)),
+            "C": dict(zip(OFFSETS_BC, SITE_ORDER, strict=True))}
 PANICS = ("panic_idx0", "panic_idx1", "panic_key", "panic_slot", "panic_row", "panic_none", "panic_debit1", "panic_debit2")
 LOC_REG = {"panic_idx0": cpu.RDX, "panic_idx1": cpu.RDX, "panic_key": cpu.RDI, "panic_slot": cpu.RDI,
            "panic_row": cpu.RDI, "panic_none": cpu.R8, "panic_debit1": cpu.R8, "panic_debit2": cpu.R8}
@@ -119,7 +119,7 @@ class Machine(cpu.Machine):
                     raise cpu.ToolError("unaligned m128 source at %#x" % at)
                 lo, hi = self.load(at, 8), self.load(at + 8, 8)
                 src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
-            self.xmm[reg] = None if dest is None or src is None else bytes(a & b for a, b in zip(dest, src))
+            self.xmm[reg] = None if dest is None or src is None else bytes(a & b for a, b in zip(dest, src, strict=True))
             return
         if len(key) == 2 and key[1] == 0xfd and insn.wide16 and not insn.rep:
             # 66 0F FD paddw: eight word lanes add with wraparound
@@ -141,7 +141,7 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = None
             else:
                 a, b = struct.unpack("<8H", dest), struct.unpack("<8H", src)
-                self.xmm[reg] = struct.pack("<8H", *[(x + y) & 0xFFFF for x, y in zip(a, b)])
+                self.xmm[reg] = struct.pack("<8H", *[(x + y) & 0xFFFF for x, y in zip(a, b, strict=True)])
             return
         if len(key) == 2 and key[1] == 0x76 and insn.wide16:
             # 66 0F 76 pcmpeqd: per-dword equality against any xmm/m128
@@ -163,7 +163,7 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = None
             else:
                 a, b = struct.unpack("<4I", dest), struct.unpack("<4I", src)
-                self.xmm[reg] = struct.pack("<4I", *[0xffffffff if x == y else 0 for x, y in zip(a, b)])
+                self.xmm[reg] = struct.pack("<4I", *[0xffffffff if x == y else 0 for x, y in zip(a, b, strict=True)])
             return
         if len(key) == 2 and key[1] == 0x2a and insn.rep == 0xf2:
             # F2 0F 2A cvtsi2sd reads r/m32, F2 REX.W 0F 2A reads r/m64;
