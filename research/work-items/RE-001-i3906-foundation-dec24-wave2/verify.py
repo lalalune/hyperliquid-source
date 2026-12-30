@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
-PLAN = json.loads((HERE / 'plan.json').read_text())
+PLAN = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
 SHARD = 'research/byte-windows/fp-foundation-3906-dec24-%s.json' % HERE.name.rsplit('-', 1)[1]
 FLAGS = ['--edition=2021', '--target=x86_64-unknown-linux-gnu', '-Copt-level=3', '-Coverflow-checks=yes', '-Awarnings']
 GOT_KINDS, CALL_KINDS = (9, 41, 42), (2, 4)
@@ -137,7 +137,7 @@ def compile_case(case, folder):
     env = {k: v for k, v in os.environ.items() if not k.startswith(('CARGO', 'RUSTFLAGS'))}
     env.update(CARGO_HOME=str(folder / 'empty-cargo-home'), CARGO_INCREMENTAL='0')
     (folder / 'empty-cargo-home').mkdir()
-    need('registry+' not in (HERE / 'harness/Cargo.lock').read_text(), 'registry dependency')
+    need('registry+' not in (HERE / 'harness/Cargo.lock').read_text(encoding="utf-8"), 'registry dependency')
     subprocess.run(['cargo', '+1.95.0', 'rustc', '-q', '--release', '--offline', '--locked', '-j4',
                     '--target=x86_64-unknown-linux-gnu', '--manifest-path', str(HERE / 'harness/Cargo.toml'),
                     '--target-dir', str(folder / 'target'), '--', '-Csave-temps', '-Clinker=true'],
@@ -241,7 +241,7 @@ def bind(target, start, row, found):
 
 def registry(cache=[]):
     if not cache:
-        cache.append(json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())['windows'])
+        cache.append(json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text(encoding="utf-8"))['windows'])
     return cache[0]
 
 
@@ -319,21 +319,21 @@ def register(bodies, document):
             'boundary_basis': 'Complete #115 FDE equal to one compiler function outside its checked operands',
             'evidence': REL + '/records.json',
             'relocations': {'path': REL + '/records.json', 'pointer': ['records', i, 'relocations']}})
-    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': windows}, indent=1) + '\n')
+    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': windows}, indent=1) + '\n', encoding="utf-8")
     for name, stale in PLAN.get('replaces', {}).items():  # retire the near miss this packet supersedes
         path = ROOT / name
         rows = json.loads(path.read_bytes())
         kept = [w for w in rows['windows'] if w['id'] != stale]
         if len(kept) != len(rows['windows']):
             rows['windows'] = kept
-            path.write_text(json.dumps(rows, separators=(',', ':'), ensure_ascii=False) + '\n')
+            path.write_text(json.dumps(rows, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
     path = ROOT / 'research/byte-windows.json'
     index = json.loads(path.read_bytes())
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in ('bodies.bin', 'records.json'):
         index['evidence_sha256']['%s/%s' % (REL, name)] = sha((HERE / name).read_bytes())
-    path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n', encoding="utf-8")
 
 
 def main():
