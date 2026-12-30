@@ -261,9 +261,9 @@ def main():
             probe = d/"probe"
             shutil.copytree(HERE/"probe", probe)
             base = probe/"base/src/lib.rs"
-            base.write_text(base.read_text().replace("../../../../", str(HERE.parent)+"/"))
+            base.write_text(base.read_text(encoding="utf-8").replace("../../../../", str(HERE.parent)+"/"), encoding="utf-8")
             src = probe/"exch/src/lib.rs"
-            src.write_text(src.read_text().replace("DELTA: usize = 0", f"DELTA: usize = {delta}"))
+            src.write_text(src.read_text(encoding="utf-8").replace("DELTA: usize = 0", f"DELTA: usize = {delta}"), encoding="utf-8")
             results[addr] = result = build(d/"a", probe)
             require(result == build(d/"b", probe), "two builds")
             print("two builds agree, DELTA", delta)
@@ -274,7 +274,7 @@ def main():
                 records.append(row)
         alt = Path(tmp)/"0/probe"
         manifest = alt/"Cargo.toml"
-        manifest.write_text(manifest.read_text().replace("units = 16", "units = 2"))
+        manifest.write_text(manifest.read_text(encoding="utf-8").replace("units = 16", "units = 2"), encoding="utf-8")
         result = build(Path(tmp)/"two", alt, True)
         require(result == build(Path(tmp)/"repeat", alt, True), "two-CGU repeat")
         control = cursor_control(im, rows, result, results[WIDE])
