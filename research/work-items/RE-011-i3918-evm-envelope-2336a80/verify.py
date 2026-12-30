@@ -18,6 +18,15 @@ CALLS = {k: dispatch.CALLS[k] for k in ('map', 'array', 'key')}
 CALLS.update(signature=0x298e800, **{k: dispatch.BODIES[k][0] for k in TAGS})
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def jump_table(node, obj, symbol, addr):
     # Each table relocation encodes a label relative to the table base.
     # R_X86_64_PC32 gives S + A - P, so A minus the slot offset is the
@@ -135,7 +144,7 @@ def main():
         print('rejected extra Legacy key in isolated table comparison:', exc)
     else:
         raise ValueError('table control passed')
-    check(report == json.loads((HERE / 'records.json').read_text()), 'records changed')
+    check(report == json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_218_2334), 'records changed')
     check(bodies == (HERE / 'bodies.bin').read_bytes(), 'object bytes changed')
     print('rebuild matches records and unmodified object bodies')
 
