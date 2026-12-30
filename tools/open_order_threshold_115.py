@@ -528,6 +528,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [[0, 0] for _ in range(16)]
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False  # tri-state: AF is undefined (None) after shifts
         self.stubs = {}
         self.real = {}
         self.got = {}
@@ -638,11 +639,13 @@ class Machine:
             c = self.cf if op == 'adc' else 0
             full = a + b + c
             res = full & mask
+            self.af = (a & 0xF) + (b & 0xF) + c > 0xF  # carry out of bit 3
             self.cf = full > mask
             self.of = bool((~(a ^ b) & (a ^ res)) >> (bits - 1) & 1)
         elif op in ('sub', 'sbb', 'cmp'):
             c = self.cf if op == 'sbb' else 0
             res = (a - b - c) & mask
+            self.af = (a & 0xF) < (b & 0xF) + c  # borrow into bit 4
             self.cf = a < b + c
             self.of = bool(((a ^ b) & (a ^ res)) >> (bits - 1) & 1)
         else:
@@ -925,6 +928,7 @@ class Machine:
                 self.wr(ops[0], signed(self.rd(ops[1]), 32))
             elif op in ('inc', 'dec'):
                 a = self.rd(ops[0])
+                self.af = (a & 0xF) == (0xF if op == 'inc' else 0)  # carry/borrow at bit 3
                 res = (a + (1 if op == 'inc' else -1)) & ((1 << ins.width) - 1)
                 self.of = a == ((1 << (ins.width - 1)) - 1 if op == 'inc' else 1 << (ins.width - 1))
                 self.nz(res, ins.width)
@@ -937,6 +941,8 @@ class Machine:
                 else:
                     res = (a << n if op == 'shl' else a >> n) & ((1 << ins.width) - 1)
                 if n:
+                    # AF is undefined after SHL/SHR/SAR (Intel SDM).
+                    self.af = None
                     if op == 'shl':
                         self.cf = bool(a >> (ins.width - n) & 1) if n <= ins.width else False
                     elif op == 'shr':
