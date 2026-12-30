@@ -974,7 +974,7 @@ def main() -> int:
         f"{s['total_bytes']} B ({s['raw_equal_bytes']} raw-equal), "
         f"categories={s['by_category']}"
         + (f", {neg}/{neg} negative controls rejected." if args.self_test else ".")
-    )
+    , flush=True)
     return 0
 
 
