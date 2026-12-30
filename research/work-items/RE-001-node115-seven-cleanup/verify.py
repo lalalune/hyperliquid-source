@@ -199,12 +199,12 @@ def run():
                             extended=row['extended'],near=row['near'],fields=fields,comparison=result,
                             qualified=compare(t,a,(obj,f)),frame=programs[a],
                             aliases=[base.demangle([ff[0] for _,ff in pairs]) for pairs in (first[a],second[a])]))
-        print(hex(a),len(body),len(refs),result['raw_equal_bytes'],result['non_relocation_bytes'],len(first[a]),len(second[a]))
+        print(hex(a),len(body),len(refs),result['raw_equal_bytes'],result['non_relocation_bytes'],len(first[a]),len(second[a]), flush=True)
     doc = dict(bridge_context=bridge(t,g,details,first,second),bindings=bindings(t,details,windows),target_sha256=base.SHA,inventory_sha256=sha(OLD.read_bytes()),crate='p05_json',
                windows=windows,details=details,windows_total=len(windows),source_bodies=len(offsets),
                bytes_total=sum(w['end']-w['start'] for w in windows),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows))
-    print(len(windows),len(offsets),doc['bytes_total'],doc['raw_equal_bytes'])
+    print(len(windows),len(offsets),doc['bytes_total'],doc['raw_equal_bytes'], flush=True)
     for name,data in [('census.json',(json.dumps(doc,indent=1,sort_keys=True)+'\n').encode()),('bodies.bin',pool)]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(data)
