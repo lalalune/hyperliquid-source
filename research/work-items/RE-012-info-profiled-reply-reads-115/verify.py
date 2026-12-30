@@ -42,6 +42,15 @@ SHARED = {k: v for k, v in base.DIRECT.items() if k != 0x3d48970}
 GOT = {k: v for k, v in base.GOT.items() if v[0] != 'sdallocx'}
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build(harness, target):
     from contextlib import ExitStack
     from elftools.elf.elffile import ELFFile
@@ -78,7 +87,7 @@ def measure(sources):
 
 
 def committed():
-    records = json.loads((HERE / 'records.json').read_text())
+    records = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
     body, sources, pos = (HERE / 'bodies.bin').read_bytes(), {}, 0
     for row in records['windows']:
         size = row['end'] - row['start']
