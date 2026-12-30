@@ -173,13 +173,13 @@ for s, got, helper, offset, size, count, tail in [
     other, = [b for k, (b, _) in funcs.items() if k != name and len(b) == 100]
     diff = compare(other, data(s), rel)["non_relocation_difference_offsets"]
     check(diff == [10, 30, 31, 77, 78], diff)
-    print(hex(s), len(refs), hex(tail), hex(helper), offset, size, diff)
+    print(hex(s), len(refs), hex(tail), hex(helper), offset, size, diff, flush=True)
     register(s, name, f"Arc payload +{offset} allocation {size}", [helper, slot, slot, 0x63f0a50],
              dict(got=got, references=refs, payload_offset=offset, allocation=size,
                   helper_sha256=sha(data(helper))))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
