@@ -200,8 +200,8 @@ def main():
                     evidence.append(f"{va:#x}\t{raw.hex()}\t{op}")
     for name, result in [("counts.tsv", rows), ("branches.tsv", "\n".join(evidence) + "\n")]:
         if sys.argv[1:] == ["--write"]:
-            (HERE / name).write_text(result)
-        require((HERE / name).read_text() == result, name)
+            (HERE / name).write_text(result, encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == result, name)
         print(name, len(result.splitlines()) - 1, "records verified")
     # Corrupt the extracted instruction views only.
     for code, va, wrong in (
