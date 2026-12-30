@@ -274,6 +274,36 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x8F and pos == 1 and window[pos] & 31 in (8, 9, 10):
+        # XOP prefix: 8F is POP r/m64 in legacy mode, but a second
+        # byte whose low five bits name XOP map 8, 9 or 10 makes it
+        # an XOP prefix (the POP forms with those ModRM bytes are
+        # the XOP encodings on XOP hardware). Other 8F bytes fall
+        # through to the legacy POP decode below. The inverted
+        # R/X/B bits and W fold into rex like VEX.
+        first, second = window[pos], window[pos + 1]
+        pos += 2
+        vex_map = first & 31
+        vex_r, vex_x, vex_b = first >> 7, first >> 6 & 1, first >> 5 & 1
+        vex_w = second >> 7
+        vex_v = ~second >> 3 & 15
+        vex_l, vex_pp = second >> 2 & 1, second & 3
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_map in (9, 10) and not vex_l and vex_pp == 0 and opcode == 0x12:
+            reg, rm = modrm()
+            if reg & 7 not in (0, 1):
+                raise EvidenceError("unsupported LWP group at %#x" % va)
+            if vex_map == 9:
+                if vex_v != 0:
+                    raise EvidenceError("LWP vvvv operand at %#x" % va)
+                return finish("vlwp", rm, w=8 if vex_w else 4,
+                              target=reg & 7)
+            value = immediate(4) & 0xFFFFFFFF
+            return finish("vlwp", ("r", vex_v), rm, 8 if vex_w else 4,
+                          target=value)
+        raise EvidenceError("undecodable XOP opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1821,8 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vlwp":
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
