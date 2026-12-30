@@ -196,7 +196,7 @@ def main() -> None:
         es, ee = enclosing(int(s, 16))
         assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
     (HERE / "frames.txt").write_text(
-        "\n".join("\t".join(r) for r in frame_rows) + "\n")
+        "\n".join("\t".join(r) for r in frame_rows) + "\n", encoding="utf-8")
 
     # Record packs: the GOT qwords the initializer loads for the records.
     # 0x458f68 holds 0x100000016 (type 22, verification 1); 0x4594e8 holds
@@ -233,7 +233,7 @@ def main() -> None:
             rows.append((f"{target:#x}", f"{site:#x}", "call",
                          f"{s:#x}..{e:#x}"))
     (HERE / "callers.tsv").write_text(
-        "\n".join("\t".join(r) for r in rows) + "\n")
+        "\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
 
     lit_rows = ["address\tliteral\tnote"]
     notes = {
@@ -245,7 +245,7 @@ def main() -> None:
     for addr, text in LITERALS.items():
         assert cstr(data, addr) == text, f"literal {addr:#x}"
         lit_rows.append(f"{addr:#x}\t{text.decode()}\t{notes[addr]}")
-    (HERE / "literals.tsv").write_text("\n".join(lit_rows) + "\n")
+    (HERE / "literals.tsv").write_text("\n".join(lit_rows) + "\n", encoding="utf-8")
 
     map_rows = ["map\tkey\tkey_literal\tinsert_site\tatexit_site\t"
                 "pack_record+0xa8\tflags_record+0xb0\tentries"]
@@ -255,7 +255,7 @@ def main() -> None:
         map_rows.append(
             f"{addr:#x}\t{key}\t{lit:#x}\t{insert:#x}\t{atexit:#x}\t"
             f"{pack:#x}\t{flags:#x}\t1")
-    (HERE / "maps.tsv").write_text("\n".join(map_rows) + "\n")
+    (HERE / "maps.tsv").write_text("\n".join(map_rows) + "\n", encoding="utf-8")
 
     print("wrote callers.tsv, literals.tsv, maps.tsv, frames.txt")
 
