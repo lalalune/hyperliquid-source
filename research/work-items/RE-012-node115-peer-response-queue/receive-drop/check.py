@@ -114,7 +114,7 @@ with tempfile.TemporaryDirectory() as folder:
     source = tmp/"read.rs"
     source.write_bytes(program)
     alternate = tmp/"negative.rs"
-    alternate.write_text(source.read_text().replace("#[inline(never)]","#[inline(always)]"))
+    alternate.write_text(source.read_text(encoding="utf-8").replace("#[inline(never)]","#[inline(always)]"), encoding="utf-8")
     for name,(raw,block) in build(tmp,alternate).items():
         print("external helper negative",name,len(raw),raw.hex())
         assert len(raw)!=bodies[name][1]-bodies[name][0]
@@ -124,8 +124,8 @@ with tempfile.TemporaryDirectory() as folder:
     for name,(raw,block) in first.items():
         record,placed = compare(name,raw,block)
         results.append(record)
-        (out/record["file"]).write_text(placed.hex()+"\n")
-    (out/"results.json").write_text(json.dumps(dict(target_sha256=digest,bodies=results),indent=2)+"\n")
+        (out/record["file"]).write_text(placed.hex()+"\n", encoding="utf-8")
+    (out/"results.json").write_text(json.dumps(dict(target_sha256=digest,bodies=results),indent=2)+"\n", encoding="utf-8")
     for flags in [[],["-O"]]:
         test = tmp/"test"
         run("rustc","--edition=2021","--test",source,*flags,"-o",test)
