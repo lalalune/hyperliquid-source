@@ -57,6 +57,15 @@ FUNCTIONS = [
 ]
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build(out):
     home = out / "cargo-home"
     home.mkdir(parents=True)
@@ -204,7 +213,7 @@ def assemble(node, windows, body):
 
 
 def stored():
-    record = json.loads((HERE / "records.json").read_bytes())["records"][0]
+    record = json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_215_2204)["records"][0]
     return {"code": (HERE / "bodies.bin").read_bytes(), "relocations": record["object_relocations"],
             "lsda": bytes.fromhex(record["lsda"])}
 
