@@ -22,6 +22,27 @@ import pathlib
 import struct
 import sys
 import tempfile
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1570,7 +1591,7 @@ def sample_rows(harness):
         case = Case(label, value=value, rec=rec)
         layout, before, after, events, _, panicked = harness.run(case)
         reply = after[ALLOCS - HEAP_BASE:ALLOCS - HEAP_BASE + REPLY_SIZE]
-        words = [int.from_bytes(reply[index * 32:index * 32 + 32], "big") for index in range(4)]
+        words = [_int_from_bytes_strict(reply[index * 32:index * 32 + 32], "big", _expected_width=(32)) for index in range(4)]
         rows.append((label,) + tuple(value) + tuple(rec) + tuple(words))
     return rows
 
@@ -1624,7 +1645,7 @@ def rust_vectors(harness, vectors=250):
             outcome = "code_fa" if form.startswith("code 0xfa") else "code_f1"
         reply = after[ALLOCS - HEAP_BASE:ALLOCS - HEAP_BASE + REPLY_SIZE] if outcome == "reply" else b""
         kind = "gas_reply_len" if case.reply_len != REPLY_SIZE else "vector" if case.name.startswith("vector") else case.name.split(":")[0].split(",")[0]
-        result = [str(int.from_bytes(reply[i * 32:i * 32 + 32], "big")) for i in range(4)] if reply else ["-"] * 4
+        result = [str(_int_from_bytes_strict(reply[i * 32:i * 32 + 32], "big", _expected_width=(32))) for i in range(4)] if reply else ["-"] * 4
         rows.append([kind.replace("\t", " "), case.input_len, case.gas, case.reply_len, int(ok), token if ok else "-", case.count, int(token_found),
                      int(entry_found)] + list(value) + list(rec) + [outcome, words[4] if reply else "-"] + result + [reply.hex() if reply else "-"])
     return rows
