@@ -9,4 +9,4 @@ lines = (p / "MANIFEST.sha256").read_text().splitlines()
 expected = [hashlib.sha256((p / n).read_bytes()).hexdigest() + "  " + n for n in names]
 if lines != expected or {x.name for x in p.iterdir()} != set(names) | {"MANIFEST.sha256"}:
     raise SystemExit("Packet whitelist or manifest mismatch")
-print("Packet whitelist and SHA-256 manifest OK")
+print("Packet whitelist and SHA-256 manifest OK", flush=True)
