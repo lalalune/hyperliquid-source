@@ -24,6 +24,8 @@ def load_verify():
 
 class TimedRecordingWrappersWave2Test(unittest.TestCase):
     def test_manifest_and_fresh_rebuild_match(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-timed-recording-wrappers-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'offline.log', 'rebuilt.hex', 'records.json', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 5)
