@@ -36,6 +36,15 @@ CONTROLS = [
 ]
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(c, m):
     if not c:
         raise SystemExit('FAIL: ' + m)
@@ -104,7 +113,7 @@ def compare(code, rel, tg):
 
 
 def check():
-    rec, = json.loads((HERE / 'records.json').read_text())['records']
+    rec, = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_215_2204)['records']
     tg, _, _ = load_target()
     code = (HERE / 'bodies.bin').read_bytes()[rec['source_offset']:rec['source_offset'] + len(tg)]
     need(hashlib.sha256(code).hexdigest() == rec['source_body_sha256'], 'body digest')
