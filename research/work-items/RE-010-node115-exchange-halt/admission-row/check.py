@@ -10,9 +10,9 @@ b = runpy.run_path(str(here.parent/"resume-pair/check.py"))
 p, o, root, src = (b[k] for k in ("p", "o", "root", "src"))
 ctx, d, x = p["ctx"], p["d"], p["x"]
 fragment = o.src/"admission_row.rs"
-observe = (here/"observe.rs").read_text()
+observe = (here/"observe.rs").read_text(encoding="utf-8")
 main = b["main"].replace("        let mut called = false;", observe+"        let mut called = false;")
-src.write_text(b["body"]+fragment.read_text()+main+b["probe"])
+src.write_text(b["body"]+fragment.read_text(encoding="utf-8")+main+b["probe"], encoding="utf-8")
 obj = root/"admit.o"
 o.run(*b["args"], "--emit=obj", "-o", obj)
 va = 0x2c66560
@@ -51,8 +51,8 @@ result = dict(address=hex(va), target_sha256=o.sha(o.data), target_size=len(targ
               source_sha256=o.sha(src.read_bytes()), fragment_sha256=o.sha(fragment.read_bytes()),
               compiler_hex="admit.hex", raw_sha256=o.sha(raw), raw_equal=False, raw_matching=matches,
               dependencies=deps, placement=bindings, placed_equal=True, placed_sha256=o.sha(placed))
-(root/"admit.hex").write_text(raw.hex()+"\n")
-(root/"admit.json").write_text(json.dumps(result, indent=2)+"\n")
+(root/"admit.hex").write_text(raw.hex()+"\n", encoding="utf-8")
+(root/"admit.json").write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8")
 
 replay = runpy.run_path(str(here/"oracle.py"))["replay"]
 records = replay(p)
