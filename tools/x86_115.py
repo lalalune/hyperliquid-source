@@ -408,6 +408,10 @@ def decode(read, va):
     if byte == 0xE9:
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
+    if byte == 0xDB and not opsize and not rep and not repne and not rex and 0xF0 <= window[pos] <= 0xF0 + 7:
+        index = window[pos] - 0xF0
+        pos += 1
+        return finish("fcomi", ("r", index), ("r", 0), 8)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -1522,6 +1526,22 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "fcomi":
+            stack = getattr(self, "x87_stack", None)
+            if not stack or len(stack) <= row.a[1]:
+                raise EvidenceError("fcomi with too few x87 stack entries")
+            left, right = stack[-1], stack[-1 - row.a[1]]
+            if left != left or right != right:
+                self.zf = self.pf = self.cf = True
+            elif left > right:
+                self.zf = self.pf = self.cf = False
+            elif left < right:
+                self.zf = self.pf = False
+                self.cf = True
+            else:
+                self.zf = True
+                self.pf = self.cf = False
+            self.of = self.sf = self.af = False
         else:
             self.step_vector(row, op)
         return row.next
