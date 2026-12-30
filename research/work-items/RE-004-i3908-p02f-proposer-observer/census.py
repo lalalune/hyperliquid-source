@@ -24,7 +24,7 @@ ROOT = next(p for p in HERE.parents if (p / "tools/byte_progress.py").is_file())
 REL = HERE.relative_to(ROOT).as_posix()
 TARGET = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-SPECS = json.loads((HERE / "specs.json").read_text())
+SPECS = json.loads((HERE / "specs.json").read_text(encoding="utf-8"))
 PREFIX = SPECS["prefix"]
 
 sys.path.insert(0, str(ROOT / "tools"))
@@ -190,11 +190,11 @@ def generate(deps):
     (HERE / "bodies.bin").write_bytes(bodies)
     doc = dict(schema_version=1, work_item=HERE.name, target_sha256=TARGET_SHA256, bodies_sha256=sha(bytes(bodies)),
                windows=windows, relocations=relocations)
-    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
 
 
 def load():
-    return json.loads((HERE / "windows.json").read_text()), (HERE / "bodies.bin").read_bytes()
+    return json.loads((HERE / "windows.json").read_text(encoding="utf-8")), (HERE / "bodies.bin").read_bytes()
 
 
 def verify(doc=None, bodies=None, quiet=False):
