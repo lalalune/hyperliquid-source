@@ -209,11 +209,11 @@ for s,parent,key,model,offset,value in rows:
         if other != name:
             diff = compare(alt,data(s),rel)["non_relocation_difference_offsets"]
             check(diff==[168],diff)
-    print(hex(s),key,offset,hex(value))
+    print(hex(s),key,offset,hex(value), flush=True)
     register(s,name,key,expected,dict(parent=parent,key=ptr,niche=offset,control=diff))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
