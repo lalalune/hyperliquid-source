@@ -279,13 +279,22 @@ def site_tails(copies, head_copy):
                         "copy entry")
             if set(entry) != {"w0", "tail", "prev", "next", "child"}:
                 raise ValueError("copy entry is missing documented fields")
-            _exact(_require(entry, "w0"), "w0 dword")
+            # The fields are a dword and three qwords: an exact
+            # int outside that range is a copy record nobody
+            # stored, and next/child at 2**64 masked down to
+            # the null link, ending the walk at a fabricated
+            # last node. Require each field in range.
+            if not 0 <= _exact(_require(entry, "w0"),
+                               "w0 dword") <= 0xFFFFFFFF:
+                raise ValueError("copy w0 is not a dword")
             tail_bytes = _require(entry, "tail")
             if type(tail_bytes) is not bytes or len(tail_bytes) != 16:
                 raise ValueError("copy tail must be exactly 16 bytes")
-            _exact(_require(entry, "prev"), "prev address")
-            _exact(_require(entry, "next"), "next address")
-            _exact(_require(entry, "child"), "child address")
+            for name in ("prev", "next", "child"):
+                if not 0 <= _exact(_require(entry, name),
+                                   name + " address") <= MASK64:
+                    raise ValueError(
+                        "copy %s is not a qword address" % name)
             link = _exact(_require(entry, field),
                           "%s address" % field) & MASK64
             if link == 0:
