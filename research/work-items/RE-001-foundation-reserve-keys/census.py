@@ -374,20 +374,20 @@ def main():
     check(blob.read_bytes() == body and report.read_bytes() == data, 'archive')
     if args.delta:
         args.delta.write_text(json.dumps(build_delta(records, sha(body), sha(data)), indent=2)+'\n')
-    print('RE-001 #3906 node #115', SHA)
+    print('RE-001 #3906 node #115', SHA, flush=True)
     for root in records:
-        print('collector', hex(root['start']), root['callers'])
+        print('collector', hex(root['start']), root['callers'], flush=True)
     for r in records + support:
         m = r['comparison']
         print(hex(r['start']), m['bytes'], 'raw', m['raw_equal_bytes'], 'outside fields',
               m['equal_non_relocation_bytes'], 'rejected', m['bytes']*8, 'flips, 4 bounds and',
-              len(r['relocations']), 'redirects')
-    print('state control differences', changes['wrong_offset']['non_relocation_difference_offsets'])
+              len(r['relocations']), 'redirects', flush=True)
+    print('state control differences', changes['wrong_offset']['non_relocation_difference_offsets'], flush=True)
     print('default and skipped classifier lengths',
-          changes['default']['source_bytes'], changes['skip_class']['source_bytes'])
-    print('local reserve differences', changes['local_reserve']['non_relocation_difference_offsets'])
-    print('bodies.bin', sha(body))
-    print('census.json', sha(data))
+          changes['default']['source_bytes'], changes['skip_class']['source_bytes'], flush=True)
+    print('local reserve differences', changes['local_reserve']['non_relocation_difference_offsets'], flush=True)
+    print('bodies.bin', sha(body), flush=True)
+    print('census.json', sha(data), flush=True)
 
 
 if __name__ == '__main__':
