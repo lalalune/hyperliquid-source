@@ -147,6 +147,7 @@ def main():
     if DIGEST not in digests:
         fail("digest not present in provenance/artifacts.json")
     # 2. manifest
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'bitset.txt', 'callers.tsv', 'census.py', 'cleanup_shared.txt', 'export_excerpts.py', 'frame_deliver.txt', 'framer.txt', 'frames.txt', 'gate.txt', 'jump_table.tsv', 'limit_check.txt', 'mismatch.txt', 'mismatch_cleanup.txt', 'records.json', 'relocations.txt', 'site-5d79107.txt', 'site-61b456a.txt', 'site-61b4739.txt', 'tag13.txt', 'varint.txt', 'verify.py']
     manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
     seen = {}
     for line in manifest:
