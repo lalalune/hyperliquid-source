@@ -101,6 +101,10 @@ def validate_imports(manifest):
     for item in manifest['files']:
         if (type(item) is not dict
                 or type(item.get('path')) is not str or not item['path']
+                or Path(item['path']).is_absolute()
+                or Path(item['path']).drive or Path(item['path']).anchor
+                or '..' in Path(item['path']).parts
+                or os.path.normpath(item['path']) == '.'
                 or type(item.get('sha256')) is not str
                 or not _SHA256.match(item['sha256'])
                 or type(item.get('size')) is not int or item['size'] < 0):
