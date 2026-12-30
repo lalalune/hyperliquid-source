@@ -30,6 +30,8 @@ class DeployedTokenClosure(unittest.TestCase):
             names.add(name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(names, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-deployed-token-closure/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'harness/deployed_tokens.rs', 'harness/fill.rs', 'harness/maps.rs', 'harness/sets.rs', 'offline.log', 'verify.py'])
 
     def test_windows_name_the_records(self):
         windows = {w['start']: w for w in json.loads(SHARD.read_text())['windows'] if str(PACKET.relative_to(ROOT)) in w['evidence']}
