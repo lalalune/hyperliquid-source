@@ -391,7 +391,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     w = result['writer_constructors']
-    print(f"daily={w['daily']['calls']} hourly={w['hourly']['calls']} shared={len(result['functions_calling_both'])}")
+    print(f"daily={w['daily']['calls']} hourly={w['hourly']['calls']} shared={len(result['functions_calling_both'])}", flush=True)
     return 0
 
 
