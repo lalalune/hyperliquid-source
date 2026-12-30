@@ -28,6 +28,8 @@ class BridgeReferencedData115(unittest.TestCase):
         cls.rows = json.loads(SHARD.read_text())["data_windows"]
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3917-bridge-referenced-data/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'build.log', 'build.sh', 'data.bin', 'data.py', 'destinations.json', 'event_type.rs', 'facts.json', 'facts.py', 'offline.log', 'sources.py', 'users.json', 'windows.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
