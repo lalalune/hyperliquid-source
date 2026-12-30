@@ -295,8 +295,28 @@ def dtor_actions(node):
     Returns a list of ("delete_array", ptr) / ("delete_sized", ptr, size)
     / ("vtable_call", slot, obj) actions."""
     actions = []
-    if not _is_null_qword(node.inner):
-        if not _is_null_qword(node.inner.bitmap):
+    # The inner slot holds an InnerNode or a null qword: any
+    # other spelling (a bare int pointer, a duck object, a
+    # deleted slot) crashed raw with AttributeError on
+    # .bitmap instead of refusing like the exact-node gate
+    # above, and a non-list bitmap was still reported as a
+    # delete_array of an array nobody stored.
+    try:
+        inner = node.inner
+    except AttributeError:
+        raise ValueError(
+            "dtor_actions requires an exact BitmapNode") from None
+    if not _is_null_qword(inner):
+        if type(inner) is not InnerNode:
+            raise ValueError("inner must be an exact InnerNode")
+        try:
+            bitmap = inner.bitmap
+        except AttributeError:
+            raise ValueError(
+                "inner is missing its bitmap") from None
+        if not _is_null_qword(bitmap) and type(bitmap) is not list:
+            raise ValueError("inner bitmap must be an exact list")
+        if not _is_null_qword(bitmap):
             actions.append(("delete_array", "inner+0x08"))
         actions.append(("delete_sized", "inner", INNER_SIZE))
     if _qword(node.arg18, "arg18") != 0:
