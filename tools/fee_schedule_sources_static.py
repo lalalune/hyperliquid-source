@@ -32,7 +32,7 @@ def match(data, va, template):
     parts = [template[i:i+2] for i in range(0, len(template), 2)]
     raw = code(data, va, len(parts))
     wild = bytearray()
-    for p, b in zip(parts, raw):
+    for p, b in zip(parts, raw, strict=True):
         if p == '..':
             wild.append(b)
         else:
