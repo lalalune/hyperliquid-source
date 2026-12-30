@@ -618,7 +618,7 @@ def verify(rebuild: bool = False, controls: bool = False, write: bool = False, q
                 f"non_reloc={res['equal_non_relocation_bytes']}/{res['non_relocation_bytes']} (100.00%), "
                 f"raw_equal={res['raw_equal_bytes']}/{res['bytes']}, relocs={len(relocs)}/{len(RELOC_SPECS)}, "
                 f"cfa=exact ({len(cfa_ops)} ops), NO-LSDA, indirect_callers={len(call_sites)}, controls_rejected={rejected}"
-            )
+            , flush=True)
         return res, len(call_sites), rejected
 
     data = node_path.read_bytes()
@@ -755,7 +755,7 @@ def verify(rebuild: bool = False, controls: bool = False, write: bool = False, q
             f"non_reloc={res['equal_non_relocation_bytes']}/{res['non_relocation_bytes']} (100.00%), "
             f"raw_equal={res['raw_equal_bytes']}/{res['bytes']}, relocs={len(relocs)}/{len(RELOC_SPECS)}, "
             f"cfa=exact ({len(cfa_ops)} ops), NO-LSDA, indirect_callers={len(call_sites)}, controls_rejected={rejected}"
-        )
+        , flush=True)
     return res, len(call_sites), rejected
 
 
