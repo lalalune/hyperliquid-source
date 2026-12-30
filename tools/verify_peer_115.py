@@ -174,10 +174,22 @@ def relative_relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
-        if sec['size'] % 24:
+        # The census is one RELATIVE writer per slot, from a
+        # whole table inside the image. Unchecked, a second
+        # entry for a slot already seen silently overwrote the
+        # first, so bind() judged the slot by whichever entry
+        # came last, and a section running past (or before) the
+        # image sliced short/empty without a word.
+        if type(sec.get('offset')) is not int \
+                or type(sec.get('size')) is not int \
+                or sec['offset'] < 0 or sec['size'] < 0 \
+                or sec['offset'] + sec['size'] > len(data) \
+                or sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                if va in rel:
+                    raise ValueError(f'duplicate RELATIVE slot {va:#x}')
                 rel[va] = addend
     return rel
 
