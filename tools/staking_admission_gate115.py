@@ -345,6 +345,73 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x9F == 0x93 and window[pos + 1] == 0x7D and window[pos + 2] & 0xF8 == 0x08 and window[pos + 2] & 7 and window[pos + 3] == 0x67 and window[pos + 4] >> 6 != 3:
+        # AVX512DQ vfpclassss
+        # (66 0F3A 67 W0), pp01,
+        # m-mmmm=03, masked
+        # memory-source form,
+        # k dest, writemask
+        # aaa=k1-k7, z=0 invalid
+        # otherwise, EVEX.128
+        # (L'L=00), b=0, imm8.
+        # P0 R=R'=1 (k dest),
+        # reserved bit 0, m-mmmm
+        # 0F3A, inverted X/B
+        # extend SIB index/base;
+        # P1 W=0, vvvv=1111 (no
+        # src1), U=1, pp=01; P2
+        # z=0, L'L=00, b=0, V'=1,
+        # aaa=k1-k7. Source is
+        # r/m m32 memory only
+        # (mod != 3, SIB/RIP-rel),
+        # disp8 scaled by 4,
+        # imm8 follows addressing.
+        # Unmasked, z, register
+        # source, b=1, L'L!=00,
+        # W/pp/U/vvvv/V'/R/R' or
+        # opcode mismatch, legacy
+        # or REX before EVEX fall
+        # through. cc packs aaa |
+        # imm8 << 8; row.width 4.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        base, index_gpr, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index_gpr = ((sib >> 3) & 7) | evex_x
+            if index_gpr == 4:
+                index_gpr = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index_gpr, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * 4
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index_gpr, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        cc = aaa | imm8 << 8
+        return finish("vfpclassss", ("k", reg), operand, 4, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -728,6 +795,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1422,6 +1490,48 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfpclassss":
+            # AVX512DQ scalar float32
+            # classification, masked
+            # memory-source form
+            # (row.cc packs aaa |
+            # imm8 << 8, row.width 4,
+            # b=0, EVEX.128, z=0).
+            # imm8 class bits: 0 QNaN,
+            # 1 +0, 2 -0, 3 +inf,
+            # 4 -inf, 5 denormal
+            # either sign, 6 negative
+            # finite (incl. negative
+            # denormal, also bit 5),
+            # 7 SNaN; positive finite
+            # matches none. Dest k =
+            # class-selected AND
+            # writemask bit 0, upper
+            # bits zeroed, old dest
+            # ignored; writemask read
+            # before dest write (alias
+            # allowed), native-verified.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            bits = self.memory.read(self.address(row.b), 4)
+            imm8 = row.cc >> 8 & 0xFF
+            sign = bits >> 31 & 1
+            exp = bits >> 23 & 0xFF
+            mant = bits & 0x7FFFFF
+            cls = 0
+            if exp == 0xFF and mant:
+                cls = 0x01 if mant & 0x400000 else 0x80
+            elif exp == 0xFF:
+                cls = 0x10 if sign else 0x08
+            elif not exp and not mant:
+                cls = 0x04 if sign else 0x02
+            else:
+                if not exp:
+                    cls |= 0x20
+                if sign:
+                    cls |= 0x40
+            result = 1 if cls & imm8 else 0
+            self.k[row.a[1]] = result & self.k[row.cc & 7] & 1
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
