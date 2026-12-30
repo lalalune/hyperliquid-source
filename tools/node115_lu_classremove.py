@@ -178,8 +178,13 @@ def _data(value, what="data"):
 
 
 def _text(value, what):
+    # A lone surrogate (e.g. from a JSON "\ud800" escape in a
+    # records/manifest exhibit) is an exact str and passed the
+    # printable check, then crashed raw with UnicodeEncodeError
+    # wherever the text was encoded, printed or hashed.
     if type(value) is not str or any(
             (ord(c) < 0x20 and c not in "\t\n") or ord(c) == 0x7F
+            or 0xD800 <= ord(c) <= 0xDFFF
             for c in value):
         raise ValueError("%s must be exact printable text" % what)
     return value
