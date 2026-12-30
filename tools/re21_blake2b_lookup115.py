@@ -10,6 +10,28 @@ import sys
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -359,7 +381,7 @@ def rel32_or_rel8(data, secs, va, prefix):
     else:
         raise ValueError('unsupported relative edge')
     raw, off, _ = read_va(data, secs, va, len(op) + n, executable=True)
-    if not raw.startswith(op):
+    if not _startswith_strict(raw, op):
         raise ValueError('unexpected relative opcode at ' + hex(va))
     delta = int.from_bytes(raw[len(op):], 'little', signed=True)
     target = va + len(raw) + delta
@@ -371,7 +393,7 @@ def rel32_or_rel8(data, secs, va, prefix):
 def rip_relative(data, secs, va, prefix):
     op = bytes.fromhex(prefix)
     raw, off, _ = read_va(data, secs, va, len(op) + 4, executable=True)
-    if not raw.startswith(op):
+    if not _startswith_strict(raw, op):
         raise ValueError('unexpected RIP opcode at ' + hex(va))
     target = va + len(raw) + int.from_bytes(raw[len(op):], 'little', signed=True)
     return {'site_va': hex(va), 'file_offset': hex(off), 'bytes': raw.hex(),
@@ -381,7 +403,7 @@ def rip_relative(data, secs, va, prefix):
 def movabs_immediate(data, secs, va, prefix, expected):
     op = bytes.fromhex(prefix)
     raw, off, _ = read_va(data, secs, va, len(op) + 8, executable=True)
-    if not raw.startswith(op):
+    if not _startswith_strict(raw, op):
         raise ValueError('unexpected immediate opcode at ' + hex(va))
     value = int.from_bytes(raw[len(op):], 'little')
     if value != expected:
@@ -438,7 +460,7 @@ def diagnostic_entry(data, secs, index):
     if not 0x2a6bc40 <= target < 0x2a6c35e:
         raise ValueError('diagnostic case outside selected FDE')
     code, code_off, _ = read_va(data, secs, target, 6, executable=True)
-    if not code.startswith(bytes.fromhex('41bc')):
+    if not _startswith_strict(code, bytes.fromhex('41bc')):
         raise ValueError('unexpected diagnostic length opcode')
     length = int.from_bytes(code[2:], 'little')
     if not 0 < length <= 128:
@@ -508,13 +530,13 @@ def copy_group(data, secs, name, start, end, stack_base, record_base, record_cou
     pos = start
     while pos < end:
         head, _, _ = read_va(data, secs, pos, min(4, end - pos), executable=True)
-        if head.startswith(bytes.fromhex('488b05')):
+        if _startswith_strict(head, bytes.fromhex('488b05')):
             load, stores, width = bytes.fromhex('488b05'), (bytes.fromhex('48898424'),), 8
-        elif head.startswith(bytes.fromhex('0f1005')):
+        elif _startswith_strict(head, bytes.fromhex('0f1005')):
             load = bytes.fromhex('0f1005')
             stores = (bytes.fromhex('0f118424'), bytes.fromhex('0f298424'))
             width = 16
-        elif head.startswith(bytes.fromhex('f30f6f05')):
+        elif _startswith_strict(head, bytes.fromhex('f30f6f05')):
             load = bytes.fromhex('f30f6f05')
             stores = (bytes.fromhex('f30f7f8424'), bytes.fromhex('660f7f8424'))
             width = 16
@@ -524,7 +546,7 @@ def copy_group(data, secs, name, start, end, stack_base, record_base, record_cou
         src = pos + len(raw_load) + int.from_bytes(raw_load[len(load):], 'little', signed=True)
         store_va = pos + len(raw_load)
         store_head, _, _ = read_va(data, secs, store_va, max(map(len, stores)), executable=True)
-        chosen = next((s for s in stores if store_head.startswith(s)), None)
+        chosen = next((s for s in stores if _startswith_strict(store_head, s)), None)
         if chosen is None:
             raise ValueError('unsupported copy store at ' + hex(store_va))
         raw_store, _, _ = read_va(data, secs, store_va, len(chosen) + 4, executable=True)
