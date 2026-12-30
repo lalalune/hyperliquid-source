@@ -24,6 +24,13 @@ START, END = 0x1692ca0, 0x1692fe9
 def reader(data):
     secs = sections(data)
     def read(address, size):
+        # A negative size passed the containment test and
+        # sliced data[offset:offset+size] from the buffer
+        # tail, returning bytes outside the requested read;
+        # bool/float spellings aliased a byte count too.
+        if type(address) is not int or type(size) is not int \
+                or address < 0 or size < 0:
+            raise ValueError('read requires exact non-negative address/size')
         candidates = [s for s in secs if s['type'] != 8 and s['address'] <= address and
                       address + size <= s['address'] + s['size']]
         if len(candidates) != 1:
