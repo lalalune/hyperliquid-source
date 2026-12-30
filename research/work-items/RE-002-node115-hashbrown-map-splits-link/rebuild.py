@@ -103,7 +103,7 @@ def resolve(p, args, facts):
     Y["archive"](args, HELPERS, STAMPS, facts)
     path = args.prior / HELPERS
     contents = json.loads((path / "records.json").read_bytes())
-    source = bytes.fromhex((path / "rebuilt.hex").read_text())
+    source = bytes.fromhex((path / "rebuilt.hex").read_text(encoding="utf-8"))
     all_rows = {r["start"]: r for r in contents["records"]+contents["rechecked"]}
     candidates = {v: r for v, r in all_rows.items() if "insert_recursing" in r["symbol"]}
     files = sorted(x for x in args.build.glob("map_probe-*.rcgu.o")
