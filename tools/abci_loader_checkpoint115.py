@@ -857,16 +857,16 @@ def main():
     files = collect(raw)  # Authenticate and validate before creating output.
     if args.historical_node is not None:
         historical = verify_historical(args.historical_node.read_bytes())
-        print(json.dumps(historical, sort_keys=True))
+        print(json.dumps(historical, sort_keys=True), flush=True)
     args.out.mkdir(parents=True, exist_ok=True)
     for name in sorted(files):
         (args.out / name).write_bytes(files[name])
-    print('generated ' + str(len(files)) + ' deterministic evidence files')
+    print('generated ' + str(len(files)) + ' deterministic evidence files', flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, struct.error) as exc:
-        print('abci_loader_checkpoint115: ' + str(exc), file=sys.stderr)
+        print('abci_loader_checkpoint115: ' + str(exc), file=sys.stderr, flush=True)
         raise SystemExit(1)
