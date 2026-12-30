@@ -1814,7 +1814,7 @@ def main():
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     s = generate(a.out)
-    print(json.dumps(s, sort_keys=True))
+    print(json.dumps(s, sort_keys=True), flush=True)
     return 0 if s['mismatches'] == 0 and s['negative_controls'] == s['negative_detected'] else 1
 
 
