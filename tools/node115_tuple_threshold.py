@@ -457,7 +457,7 @@ def collect(data):
            and all(h['mnemonic'] == 'call' for h in hits), 'Direct census changed')
     starts = sorted((f['start'], i) for i, f in enumerate(fdes))
     keys = [s for s, _ in starts]
-    for h, (a, b) in zip(hits, CONTEXTS):
+    for h, (a, b) in zip(hits, CONTEXTS, strict=True):
         k = bisect.bisect_right(keys, h['address']) - 1
         owner = fdes[starts[k][1]]
         demand(owner['start'] <= h['address'] and h['address'] + h['size'] <= owner['end'],
