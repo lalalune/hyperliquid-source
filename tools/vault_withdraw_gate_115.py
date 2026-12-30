@@ -1721,7 +1721,7 @@ def tree_inorder(shape):
 def memcmp_result(a, b):
     if type(a) not in (bytes, bytearray) or type(b) not in (bytes, bytearray):
         raise ValueError('memcmp_result requires exact bytes/bytearray operands')
-    for x, y in zip(a, b):
+    for x, y in zip(a, b, strict=True):
         if x != y:
             return (x - y) & MASK[4]
     return 0
