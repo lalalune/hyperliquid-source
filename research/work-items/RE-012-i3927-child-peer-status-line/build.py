@@ -22,7 +22,7 @@ def specialize(p):
     pair.specialize(p)
     core = p / "vendor/serde_core-1.0.229/src/ser/mod.rs"
     marker = "    fn collect_seq<I>"
-    core.write_text(tools.replace_once(core.read_text(), marker, "    #[inline(never)] fn collect_seq<I>"))
+    core.write_text(tools.replace_once(core.read_text(encoding="utf-8"), marker, "    #[inline(never)] fn collect_seq<I>"), encoding="utf-8")
 
 
 def libs(out, p, prefix):
@@ -34,14 +34,14 @@ def compile_node(p, args, dest, *, tests=False, flags=()):
     src = dest / "src"
     shutil.copytree(p / "node/src", src)
     lib = src / "lib.rs"
-    lib.write_text(lib.read_text() + "\npub mod diag;\n")
+    lib.write_text(lib.read_text(encoding="utf-8") + "\npub mod diag;\n", encoding="utf-8")
     shutil.copyfile(HERE / "report.rs", src / "diag.rs")
     if tests:
         shutil.copyfile(HERE / "check.rs", dest / "main.rs")
     else:
-        main = (p / "hl/src/main.rs").read_text()
+        main = (p / "hl/src/main.rs").read_text(encoding="utf-8")
         (dest / "main.rs").write_text(tools.replace_once(
-            main, "fn main() {", "fn main() {\n    node::diag::retain();"))
+            main, "fn main() {", "fn main() {\n    node::diag::retain();"), encoding="utf-8")
     cc = [*args, "-Cdebuginfo=line-tables-only", "-Cllvm-args=-threads=1"]
     subprocess.run([*cc, *flags, "--crate-name=node", "--crate-type=rlib", "-Ccodegen-units=5",
                     "-Clinker-plugin-lto", "src/lib.rs"], cwd=dest, check=True)
@@ -59,7 +59,7 @@ def replay(src, args, out):
     if len(remarks) != 1:
         raise ValueError(f"expected one label inlining, got {len(remarks)}")
     path = out / "decision.log"
-    path.write_text(remarks[0] + "\n")
+    path.write_text(remarks[0] + "\n", encoding="utf-8")
     dest = out / "live"
     q.link(src, args, dest, [f"-Cllvm-args=-cgscc-inline-replay={path}"])
     return dest
