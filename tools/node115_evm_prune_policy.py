@@ -539,7 +539,7 @@ def collect(im, out):
                           '' if operand is None else hex(operand),'' if target is None else hex(target)])
     write_tsv(out/'calls.tsv',['role','function','site_va','file_offset','raw_hex','kind','operand_va','resolved_target_va'],call_rows)
     exception_edges=[]
-    for (label,site,_,_),row in zip(CALLS,call_rows):
+    for (label,site,_,_),row in zip(CALLS,call_rows, strict=True):
         f=owner(frames,site)
         hits=[x for x in exceptions[f['name']] if x['start']<=site<x['end']]
         if len(hits)>1:
