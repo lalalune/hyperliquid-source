@@ -18,6 +18,8 @@ class SerializationVecKey32ArcDecode115Test(unittest.TestCase):
         ).stdout
 
     def test_manifest_and_records_shape(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-serialization-vec-key32-arc-decode/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'harness/key_arc40_patch.rs', 'harness/vec_decode_patch.rs', 'offline.log', 'rebuild.py', 'records.json'])
         mf = PACKET / 'MANIFEST.sha256'
         self.assertTrue(mf.is_file())
         for line in mf.read_text().splitlines():
