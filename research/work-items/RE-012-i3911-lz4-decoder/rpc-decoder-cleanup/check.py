@@ -11,7 +11,7 @@ root = Path(__file__).resolve().parents[1]
 with redirect_stdout(StringIO()) as log:
     g = runpy.run_path(str(root/'rpc-from-binding/check.py'))['g']
 node = g['node']
-doc = json.loads((root/'records.json').read_text())
+doc = json.loads((root/'records.json').read_text(encoding="utf-8"))
 rec, = doc['records']
 a = 0x477f8c0
 src = (root/'rebuilt.bin').read_bytes()
