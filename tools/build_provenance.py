@@ -456,7 +456,7 @@ def main():
         removed, added = diff(*(record(r) for r in args.diff))
         for sign, rows in (('-', removed), ('+', added)):
             for key, label, value in rows:
-                print(sign, key, label, value)
+                print(sign, key, label, value, flush=True)
         return
     stale = []
     for release in args.releases:
@@ -471,11 +471,11 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding='utf-8', newline='\n')
-            print('wrote', path.relative_to(ROOT))
+            print('wrote', path.relative_to(ROOT), flush=True)
     if stale:
         raise SystemExit('Stale provenance records: ' + ', '.join(stale) + '; run make provenance')
     if args.check:
-        print('Provenance records match the verified targets.')
+        print('Provenance records match the verified targets.', flush=True)
 
 
 if __name__ == '__main__':
