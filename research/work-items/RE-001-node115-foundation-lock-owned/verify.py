@@ -96,7 +96,7 @@ def incoming(im, decoder, records):
         results.append(dict(caller=hex(a),call=hex(pc),scope=hex(dest),flag=flag,
                             setup=read(im,seq[0][0],pc+5-seq[0][0]).hex(),
                             location_ptr=hex(ptr),location=loc))
-    print(f"{len(results)} direct calls in {len(set(r['caller'] for r in results))} FDEs clear the worker exemption.")
+    print(f"{len(results)} direct calls in {len(set(r['caller'] for r in results))} FDEs clear the worker exemption.", flush=True)
     return results
 
 
@@ -213,7 +213,7 @@ def build_rows(im, directory, sliced, code, pending, collector):
                             cleanup=cleanup(im,decoder,a,target,links)))
         code.extend(raw)
 
-    print(f"{directory.name} matched {len(records)} of {len(pending)} remaining scopes, {len(support)-1} matching support bodies.")
+    print(f"{directory.name} matched {len(records)} of {len(pending)} remaining scopes, {len(support)-1} matching support bodies.", flush=True)
     return records, support, candidates
 
 
@@ -262,8 +262,8 @@ def verify(im, directory):
         candidates[hex(r['start'])] = other[hex(r['start'])]
     require(Counter(r['end']-r['start'] for r in records) == {2493:12,2473:2,2395:1,2429:1},
             'owned scope counts')
-    print(summarize([r['comparison'] for r in records]))
-    print('Each collector 509/525 bytes, separate acquisition rebuilds checked.')
+    print(summarize([r['comparison'] for r in records]), flush=True)
+    print('Each collector 509/525 bytes, separate acquisition rebuilds checked.', flush=True)
     previous = HERE.parent/'RE-001-node115-foundation-lock-scopes/records.json'
     negative = json.loads(previous.read_text())['negative']
     require(set(negative)=={hex(r['start']) for r in records if r['start'] not in CLEANUP},'prior coverage')
@@ -282,7 +282,7 @@ def verify(im, directory):
         target[pos] ^= 1
         target[r['cleanup']['cleanup_offset']] ^= 1
         require(not compare(src,target,r['relocations'])['relocation_qualified'],'cleanup control')
-    print('Rechecked 12 prior negatives and rejected 16 flag and 16 cleanup changes.')
+    print('Rechecked 12 prior negatives and rejected 16 flag and 16 cleanup changes.', flush=True)
     scope['controls'](im,records,code,decoder)
     return dict(target_sha256=SHA256,records=records,supporting=dict(vector=helpers,slice=more),
                 incoming=incoming(im,decoder,records),candidates=candidates),code
