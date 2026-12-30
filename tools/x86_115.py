@@ -579,6 +579,13 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xA7 and window[pos] == 0xC0:
+            # XSTORE-RNG (VIA PadLock, 0F A7 C0): store random
+            # bytes to ES:DI, count/quality in EAX/EDX. An F3
+            # prefix is the REP form; other prefixes are ignored
+            # by the encoding. PadLock state is not modeled.
+            pos += 1
+            return finish("xstore-rng", w=8)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1260,6 +1267,10 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op == "xstore-rng":
+            # PadLock RNG state is not modeled, so refuse instead
+            # of inventing random bytes.
+            raise Halt("unmodeled xstore-rng at %#x" % row.va)
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
         elif op == "cbw":
