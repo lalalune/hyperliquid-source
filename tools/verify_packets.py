@@ -222,12 +222,12 @@ def verify(root):
         if packet_name(root, path) not in known:
             raise ValueError(f'No manifest lists the committed file {path.relative_to(root)}')
     print(f'Verified {checked} evidence-packet manifests and {total} entries '
-          f'({dangling} grandfathered rows reference no committed file).')
+          f'({dangling} grandfathered rows reference no committed file).', flush=True)
 
 
 if __name__ == '__main__':
     try:
         verify(ROOT)
     except (ValueError, OSError) as error:
-        print(f'verify_packets: {error}', file=sys.stderr)
+        print(f'verify_packets: {error}', file=sys.stderr, flush=True)
         sys.exit(1)
