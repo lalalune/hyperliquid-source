@@ -215,16 +215,16 @@ def windows(doc, cfg, rel):
 def register(here, doc, cfg):
     rel = here.relative_to(ROOT).as_posix()
     shard, path = ROOT / cfg["shard"], ROOT / "research/byte-windows.json"
-    registry = json.loads(path.read_text())
-    rows = json.loads(shard.read_text())["windows"] if shard.exists() else []
+    registry = json.loads(path.read_text(encoding="utf-8"))
+    rows = json.loads(shard.read_text(encoding="utf-8"))["windows"] if shard.exists() else []
     rows = [w for w in rows if not w["id"].startswith(cfg["prefix"])] + windows(doc, cfg, rel)
     rows.sort(key=lambda w: w["start"])
-    shard.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(",", ":")) + "\n")
+    shard.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(",", ":")) + "\n", encoding="utf-8")
     if cfg["shard"] not in registry["shards"]:
         registry["shards"].append(cfg["shard"])
     for name in ("bodies.bin", "census.json"):
         registry["evidence_sha256"][f"{rel}/{name}"] = digest((here / name).read_bytes())
-    path.write_text(json.dumps(registry, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(registry, separators=(",", ":")) + "\n", encoding="utf-8")
     print("registered", len(doc["records"]), "windows in", cfg["shard"])
 
 
@@ -238,9 +238,9 @@ def forks(src):
     sit beside hyper 0.14.29. Copy them out of the cargo registry and point hyper-tls at the hyper copy."""
     fetch = src.parent / "fetch"
     (fetch / "src").mkdir(parents=True, exist_ok=True)
-    (fetch / "src/lib.rs").write_text("")
+    (fetch / "src/lib.rs").write_text("", encoding="utf-8")
     deps = "".join("%s = \"=%s\"\n" % (name, version) for name, version, _ in FORKS)
-    (fetch / "Cargo.toml").write_text("[package]\nname = \"fetch\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[dependencies]\n" + deps)
+    (fetch / "Cargo.toml").write_text("[package]\nname = \"fetch\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[dependencies]\n" + deps, encoding="utf-8")
     manifest = ["--manifest-path", str(fetch / "Cargo.toml")]
     subprocess.run(["cargo", "+1.95.0", "fetch", "--quiet"] + manifest, check=True)
     meta = json.loads(subprocess.run(["cargo", "+1.95.0", "metadata", "--format-version", "1"] + manifest,
@@ -250,13 +250,13 @@ def forks(src):
         require(len(pkg) == 1, "registry source of %s %s" % (name, version))
         shutil.copytree(Path(pkg[0]["manifest_path"]).parent, src / dest)
     toml = src / "hyper-tls-fork/Cargo.toml"
-    text = toml.read_text()
+    text = toml.read_text(encoding="utf-8")
     require(TLS_DEP in text and TLS_DEV in text, "hyper-tls manifest")
     text = text.replace(TLS_DEP, "[dependencies.hyper]\npath = \"../hyper-fork\"")
     start = text.index(TLS_DEV)
     end = text.find("\n[", start + 1)
     text = text[:start] + (text[end + 1:] if end >= 0 else "")
-    toml.write_text(text)
+    toml.write_text(text, encoding="utf-8")
 
 
 def build(here, out, cfg):
@@ -284,7 +284,7 @@ def build(here, out, cfg):
 
 def run(here, argv):
     here = Path(here)
-    cfg = json.loads((here / "packet.json").read_text())
+    cfg = json.loads((here / "packet.json").read_text(encoding="utf-8"))
     if argv[:1] == ["--build"]:
         return build(here, argv[1], cfg)
     if argv[:1] == ["--write"]:
@@ -293,7 +293,7 @@ def run(here, argv):
         require(all(r == results[0] for r in results), "builds differ")
         blob, doc = results[0]
         (here / "bodies.bin").write_bytes(blob)
-        (here / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        (here / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
         print(len(results), "identical builds; excluded", doc["excluded"])
     doc = json.loads((here / "census.json").read_bytes())
     print("verified", json.dumps(verify(doc, (here / "bodies.bin").read_bytes(), cfg)))
