@@ -144,11 +144,11 @@ for s,parent,field in [(0x22fca20,0x2326b60,32),(0x2301050,0x2328510,48)]:
     check(dec[4].disp==field and dec[8].disp==dec[18].operands[1].imm==field+56,"layout")
     check(dec[12].mnemonic=="lock dec" and dec[16].op_str==hex(s+28),"count")
     check(dec[38].op_str==dec[49].op_str==hex(item),"vector")
-    print(hex(s),hex(parent),field,hex(slow),hex(item))
+    print(hex(s),hex(parent),field,hex(slow),hex(item), flush=True)
     register(s,name,f"field {field}",[slow,item,item,0x63f0a50,0x64df4c0],dict(caller=parent,offset=140,slow=targets[0]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
