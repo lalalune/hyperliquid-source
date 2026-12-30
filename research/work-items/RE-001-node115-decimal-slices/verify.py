@@ -88,7 +88,7 @@ def decode(im):
         ins = list(md.disasm(raw, a))
         assert sum(i.size for i in ins) == len(raw)
         code.update((i.address, i) for i in ins)
-        print(hex(a), hex(end), len(raw), digest(raw), name)
+        print(hex(a), hex(end), len(raw), digest(raw), name, flush=True)
 
     # Require a full scan of .text and instruction boundaries in these callers.
     hits = {base+m.start() for m in re.finditer(b"\xe8", text)
@@ -116,7 +116,7 @@ def decode(im):
             assert "cmp rax, 1" in seq and "cmp byte ptr [rdx], 0x2e" in seq
         else:
             assert "mov qword ptr [r12], rax" in seq and not any("[rsp + 0x28]" in s for s in seq)
-        print(hex(a), FILENAMES.get(a, symbols[parent]), " | ".join(seq))
+        print(hex(a), FILENAMES.get(a, symbols[parent]), " | ".join(seq), flush=True)
     for a, expected in [(0x61D0E56, "0fbe02"), (0x61D0E3C, "4883c201"),
                         (0x61D0E47, "488917"), (0x61D0E4D, "48894708"),
                         (0x5EEE3A3, "0fb68ab7000000"), (0x5EEE3AA, "4839f9"),
@@ -137,7 +137,7 @@ def check_names(im, code):
     slot, = (a for a, dst in im.relative().items() if dst == INIT)
     assert slot == 0x63F3930 and (slot-init["address"]) % 8 == 0
     assert init["address"] <= slot <= init["address"]+init["size"]-8
-    print("initializer", hex(slot), "->", hex(INIT))
+    print("initializer", hex(slot), "->", hex(INIT), flush=True)
     for idx, (a, value, uses) in enumerate(STRINGS):
         dest, literal = rip(a), rip(a+7)
         assert dest == 0x6505AC0 - idx * 32
@@ -150,7 +150,7 @@ def check_names(im, code):
         assert code[a+14].op_str == "rdi, "+reg
         assert code[a+17].mnemonic == "call" and code[a+17].operands[0].imm == CTOR
         assert all(rip(site) == dest for site in uses)
-        print(hex(a), value.decode(), hex(literal), "->", hex(dest), *(hex(s) for s in uses))
+        print(hex(a), value.decode(), hex(literal), "->", hex(dest), *(hex(s) for s in uses), flush=True)
 
     # Prefix checks encoded as overlapping immediates or adjacent comparisons.
     def imm(a, size):
@@ -190,9 +190,9 @@ def check_views(prior):
             wrong += (x, y, bytes(z)) != expected
             sums += old["keyed_group_sum"](view, 1, groups) != result
     if prior:
-        print("prior mismatches", wrong, "parser,", sums, "getter")
+        print("prior mismatches", wrong, "parser,", sums, "getter", flush=True)
         assert (wrong, sums) == (2560, 110)
-    print("65536 byte pairs match the public parser and the caller rule")
+    print("65536 byte pairs match the public parser and the caller rule", flush=True)
 
 
 if __name__ == "__main__":
