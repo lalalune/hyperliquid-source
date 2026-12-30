@@ -161,12 +161,12 @@ for name,s,caller,success,table,sites in [
           [(pc,"lea",f"rdi, [rsp + {disp:#x}]") for pc,disp in sites],s)
     direct = [pc for pc,d,k in calls if d==success]
     check(len(direct)==(3 if s in (0x486da50,0x1899500) else 2),caller)
-    print(name,hex(s),hex(success),hex(table),len(direct),offsets)
+    print(name,hex(s),hex(success),hex(table),len(direct),offsets, flush=True)
     register(s,name,"MessagePack result",[success,table,0x189e140 if s<0x2000000 else 0x48722a0,slot],
              dict(caller=caller,sites=sites,direct=direct,prior=prior["id"],table_offsets=offsets))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
