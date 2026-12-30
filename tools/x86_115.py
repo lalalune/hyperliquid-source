@@ -627,6 +627,13 @@ def decode(read, va):
             if immediate(1) != 0:
                 raise EvidenceError("unsupported compare predicate at %#x" % va)
             return finish("cmpeqsd", ("x", reg), rm, 8)
+        if two == 0xE6 and (opsize or rep or repne):
+            # 66 CVTTPD2DQ / F2 CVTPD2DQ / F3 CVTDQ2PD; the plain
+            # form is the MMX CVTPD2PI and stays undecodable.
+            reg, rm = modrm(True)
+            return finish("cvttpd2dq" if opsize else
+                          "cvtpd2dq" if repne else "cvtdq2pd",
+                          ("x", reg), rm, 16)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, 8)
@@ -1585,6 +1592,33 @@ class Machine:
                 self.put(row.a, 8, 1 << 63)
             else:
                 self.put(row.a, 8, int(value))
+        elif op in ("cvttpd2dq", "cvtpd2dq"):
+            # Two doubles become two dwords in the low half; the
+            # upper half zeroes. CVTPD2DQ rounds to nearest even
+            # (default MXCSR), CVTTPD2DQ truncates; NaN, infinity
+            # and out-of-range lanes give the indefinite 0x80000000.
+            source = self.vector(row.b)
+            value = 0
+            for index in (0, 1):
+                lane = to_float((source >> (64 * index)) & MASK[8])
+                if lane != lane or lane in (float("inf"), float("-inf")):
+                    converted = 0x80000000
+                else:
+                    rounded = round(lane) if op == "cvtpd2dq" else int(lane)
+                    converted = (rounded & MASK[4]
+                                 if -(1 << 31) <= rounded < 1 << 31
+                                 else 0x80000000)
+                value |= converted << (32 * index)
+            self.xmm[row.a[1]] = value
+        elif op == "cvtdq2pd":
+            # Only the low two dwords of the source are read.
+            source = self.low(row.b)
+            value = 0
+            for index in (0, 1):
+                lane = (source >> (32 * index)) & MASK[4]
+                lane -= 1 << 32 if lane & SIGN[4] else 0
+                value |= to_bits(float(lane)) << (64 * index)
+            self.xmm[row.a[1]] = value
         elif op == "cvtsi2sd":
             if not self.encoding_rex(row) & 8:
                 raise Halt("unmodeled 32-bit integer-to-float conversion")
