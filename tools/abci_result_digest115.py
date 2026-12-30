@@ -14,6 +14,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -522,7 +542,7 @@ def header_bytes(value, schema):
     if type(value) is not int or not 0 <= value < 1 << 32:
         raise ValueError('selected header domain is unsigned 32-bit')
     if type(schema) is not dict or any(
-            type(schema.get(key)) is not int for key in (
+            type(_get_strict(schema, key)) is not int for key in (
                 'array_small_limit_exclusive', 'array16_limit_exclusive',
                 'array_small_base', 'array16_marker', 'array32_marker')):
         raise ValueError('selected header domain is unsigned 32-bit')
