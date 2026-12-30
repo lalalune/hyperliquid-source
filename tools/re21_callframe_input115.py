@@ -415,7 +415,7 @@ def source_locations(data, sec):
     requests = [(name, descriptor, 8, None) for name, _, _, descriptor in SOURCE_REFERENCES]
     relocations = relocation_rows(data, sec, requests)
     rows = []
-    for (name, ref_va, prefix, desc_va), relocation in zip(SOURCE_REFERENCES, relocations):
+    for (name, ref_va, prefix, desc_va), relocation in zip(SOURCE_REFERENCES, relocations, strict=True):
         ref, target = rip_target(data, sec, ref_va, bytes.fromhex(prefix))
         if target != desc_va:
             raise ValueError('source descriptor reference mismatch')
