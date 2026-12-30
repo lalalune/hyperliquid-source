@@ -22,7 +22,7 @@ def compose(out, split):
     root = out / "src"
     shutil.copytree(ORIGINAL, root, ignore=shutil.ignore_patterns("target"))
     base = root / "base/src"
-    source = (base / "vault.rs").read_text()
+    source = (base / "vault.rs").read_text(encoding="utf-8")
     fields = """pub share: f64, pub deposited: u64, pub net: i64,
     pub mid: Time, pub last: Time,"""
     source = edit(source, "pub unread: [u64; 6],", fields)
@@ -30,9 +30,9 @@ def compose(out, split):
     source = edit(source, "use chrono::NaiveDateTime;", "pub type Time = [u32;3];")
     source = edit(source, "create_time: NaiveDateTime", "create_time: Time")
     source = source[:source.index("/// Pass-through")] + source[source.index("/// Text limit"):]
-    source += "\n" + (HERE / "deposit.rs").read_text()
+    source += "\n" + (HERE / "deposit.rs").read_text(encoding="utf-8")
     ctor = root / "l1/src/vault_new.rs"
-    s = edit(ctor.read_text(), "use chrono::NaiveDateTime;",
+    s = edit(ctor.read_text(encoding="utf-8"), "use chrono::NaiveDateTime;",
              "use hl_i3925_b2_base::vault::Time as NaiveDateTime;")
     s = edit(s, "leader, initial_usd, time", "leader, signed, time")
     if split:
@@ -40,14 +40,14 @@ def compose(out, split):
         source = edit(source, "Relationship::Tagged) && user", "Relationship::Tagged(0)) && user")
         source = edit(source, "Relationship::Tagged)", "Relationship::Tagged(_))")
         s = edit(s, "Relationship::Tagged", "Relationship::Tagged(0)")
-    ctor.write_text(s.replace("&Context", "&mut Context"))
-    (base / "vault.rs").write_text(source)
-    model = Path("src/vaults/src/deposit.rs").read_text()
+    ctor.write_text(s.replace("&Context", "&mut Context"), encoding="utf-8")
+    (base / "vault.rs").write_text(source, encoding="utf-8")
+    model = Path("src/vaults/src/deposit.rs").read_text(encoding="utf-8")
     sets = model[model.index("pub const PROTECTED_VAULT_SET_A"):model.index("/// Depositor record layout")]
-    helpers = RATIO.read_text().split("/// Control:")[0].replace("#![forbid(unsafe_code)]", "")
+    helpers = RATIO.read_text(encoding="utf-8").split("/// Control:")[0].replace("#![forbid(unsafe_code)]", "")
     helpers = edit(helpers, "#[inline(never)]", "#[track_caller]\n#[inline(never)]")
     (base / "helpers.rs").write_text(helpers + "\n" + sets.replace("Address;", "crate::User;")
-                                     + (HERE / "helpers.rs").read_text())
+                                     + (HERE / "helpers.rs").read_text(encoding="utf-8"), encoding="utf-8")
     shutil.copyfile(HERE / "vectors.rs", base / "vectors.rs")
     if hashlib.sha256(CASES.read_bytes()).hexdigest() != (
             "04dbd356568337008d62c0179f5b5b36e8a3ceddb69f5341da318b1d08de25d2"):
@@ -74,23 +74,23 @@ def two_units(out, separate=False, clamp=False):
     compose(out, False)
     if separate:
         module = out / "src/base/src/vault.rs"
-        s = edit(module.read_text(), "fn equity(v: &Vault, view: &View)",
+        s = edit(module.read_text(encoding="utf-8"), "fn equity(v: &Vault, view: &View)",
                  "fn equity(v: &Vault, view: &View, relation: &Relationship)")
         s = edit(s, "Parent(children) = &v.relationship", "Parent(children) = relation")
         module.write_text(edit(s, "let equity = equity(v, &view);",
-                               "let equity = equity(v, &view, &v.relationship);"))
+                               "let equity = equity(v, &view, &v.relationship);"), encoding="utf-8")
     if clamp:
         base = out / "src/base/src"
         module = base / "vault.rs"
-        s = module.read_text()
+        s = module.read_text(encoding="utf-8")
         start, end = s.index("fn position("), s.index("fn equity(")
         module.write_text(s[:start] + """fn position(product: f64) -> i64 {
     crate::finite_clamp(product, i64::MIN as f64, i64::MAX as f64) as i64
 }
 
-""" + s[end:])
+""" + s[end:], encoding="utf-8")
         prior = ITEMS / "RE-007-node115-vaults-identity-batch-5/harness/base/src/lib.rs"
-        code = prior.read_text()
+        code = prior.read_text(encoding="utf-8")
         with (base / "lib.rs").open("a") as f:
             f.write("\n" + code[code.index("pub fn finite_clamp"):])
     subprocess.run(["cargo", "+1.95.0", "rustc", "-j4", "--offline", "--locked", "--release",
