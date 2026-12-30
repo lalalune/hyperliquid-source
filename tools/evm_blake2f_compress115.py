@@ -363,6 +363,97 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 3 and window[pos + 1] & 0x80 and window[pos + 1] & 7 == 5 and not window[pos + 2] & 0x10 and window[pos + 2] & 7 and window[pos + 2] >> 5 & 3 == 0 and window[pos + 3] == 0x57 and window[pos + 4] >> 6 != 3:
+        # AVX512DQ vreducesd
+        # (66 0F3A 57 W1), pp01,
+        # m-mmmm=03, masked
+        # memory-source scalar
+        # form with dest above
+        # 15, writemask k1-k7
+        # merging or zeroing of
+        # lane 0 only, EVEX.128
+        # (L'L=00), b=0, imm8.
+        # P0 fixes EVEX.R'=0
+        # (dest 16-31) and
+        # m-mmmm 0F3A, inverted
+        # X/B extend SIB index
+        # and base, P1 W=1 U=1
+        # pp=01 with inverted
+        # EVEX.vvvv plus inverted
+        # EVEX.V' giving second
+        # source 0-31, P2 b=0,
+        # aaa=k1-k7, z either.
+        # Lane 0 is mem64
+        # float64 minus its
+        # value rounded to a
+        # multiple of 2^-M,
+        # M=imm8[7:4]: imm8[1:0]
+        # mode (nearest-even,
+        # floor, ceil, trunc)
+        # when imm8[2]=0, MXCSR
+        # mode (default nearest
+        # modelled) when set,
+        # imm8[3] SAE, no result
+        # change; dest bits
+        # 127:64 copy src1 bits
+        # 127:64 in all cases,
+        # bits above 128 zeroed.
+        # Source is r/m m64
+        # memory (mod != 3,
+        # SIB/RIP-rel), disp8
+        # scaled by 8, imm8
+        # follows addressing.
+        # Dest 0-15, unmasked,
+        # register source, b=1,
+        # L'L!=00, W/pp/U/m-mmmm
+        # or opcode mismatch,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # aaa | z << 3 | src1
+        # << 8 | imm8 << 16;
+        # row.width 8.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        src1 = (~(window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8) | 16
+        operand = None
+        base, index_gpr, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index_gpr = ((sib >> 3) & 7) | evex_x
+            if index_gpr == 4:
+                index_gpr = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index_gpr, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * 8
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index_gpr, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        cc = aaa | z << 3 | src1 << 8 | imm8 << 16
+        return finish("vreducesd", ("x", dest), operand, 8, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -780,7 +871,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -875,7 +968,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1418,6 +1511,138 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vreducesd":
+            # AVX512DQ scalar f64
+            # range reduction,
+            # masked mem-source
+            # form, dest above 15
+            # (row.cc packs aaa |
+            # z << 3 | src1 << 8 |
+            # imm8 << 16, width 8,
+            # b=0, EVEX.128).
+            # Result lane 0 is
+            # mem64 minus mem64
+            # rounded to a multiple
+            # of 2^-M, M=imm8[7:4];
+            # imm8[1:0] is the mode
+            # (nearest-even, floor,
+            # ceil, trunc) used
+            # when imm8[2]=0; when
+            # imm8[2]=1 the MXCSR
+            # mode applies (default
+            # nearest-even modelled,
+            # imm8[1:0] ignored);
+            # imm8[3] is SAE with no
+            # result change. The
+            # exact difference is
+            # rounded to f64 in the
+            # same mode, so an exact
+            # zero is -0 only in
+            # floor mode; NaN is
+            # quieted with sign and
+            # payload kept, inf
+            # gives +0 (native-
+            # verified). Writemask
+            # bit 0 only: masked-off
+            # lane 0 merges old or
+            # zeroes with z=1, mask
+            # bits above 0 ignored,
+            # dest bits 127:64 copy
+            # src1 bits 127:64 in
+            # all cases, bits above
+            # 128 zeroed. 32 vector
+            # regs, low 128 of
+            # self.zmm synced with
+            # self.xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src1 = row.cc >> 8 & 31
+            imm8 = row.cc >> 16 & 0xFF
+            mem_bits = self.memory.read(self.address(row.b), 8)
+            src_vec = (self.zmm[src1] & ~((1 << 128) - 1)) | self.xmm[src1]
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | self.xmm[row.a[1]]
+            if self.k[row.cc & 7] & 1:
+                sign = mem_bits >> 63 & 1
+                exp = mem_bits >> 52 & 0x7FF
+                mant = mem_bits & ((1 << 52) - 1)
+                mode = 0 if imm8 & 4 else imm8 & 3
+                frac = imm8 >> 4
+                if exp == 0x7FF and mant:
+                    bits = mem_bits | 1 << 51
+                elif exp == 0x7FF:
+                    bits = 0
+                else:
+                    if exp:
+                        sig = (1 << 52) | mant
+                        t = exp - 1023 - 52
+                    else:
+                        sig = mant
+                        t = -1074
+                    num = -sig if sign else sig
+                    shift = t + frac
+                    if shift >= 0:
+                        q = num << shift
+                    else:
+                        den = 1 << -shift
+                        q = num // den
+                        rem = num - q * den
+                        if mode == 2 and rem:
+                            q += 1
+                        elif mode == 3 and rem and sign:
+                            q += 1
+                        elif mode == 0 and (2 * rem > den or (2 * rem == den and q & 1)):
+                            q += 1
+                    s = min(t, -frac)
+                    diff = (num << (t - s)) - (q << (-frac - s))
+                    if not diff:
+                        bits = (1 << 63) if mode == 1 else 0
+                    else:
+                        dsign = 1 if diff < 0 else 0
+                        aval = abs(diff)
+                        e = aval.bit_length() - 1 + s
+                        up = (mode == 2 and not dsign) or (mode == 1 and dsign)
+                        down = mode == 3 or (mode == 2 and dsign) or (mode == 1 and not dsign)
+                        if e >= -1022:
+                            sh = s - (e - 52)
+                            if sh >= 0:
+                                mant53, rem, den = aval << sh, 0, 1
+                            else:
+                                den = 1 << -sh
+                                mant53 = aval // den
+                                rem = aval - mant53 * den
+                            if rem and (up or (not down and (2 * rem > den or (2 * rem == den and mant53 & 1)))):
+                                mant53 += 1
+                            if mant53 >> 53:
+                                mant53 >>= 1
+                                e += 1
+                            bits = dsign << 63 | (e + 1023) << 52 | mant53 & ((1 << 52) - 1)
+                        else:
+                            sh = s + 1074
+                            if sh >= 0:
+                                cand, rem, den = aval << sh, 0, 1
+                            else:
+                                den = 1 << -sh
+                                cand = aval // den
+                                rem = aval - cand * den
+                            if rem and (up or (not down and (2 * rem > den or (2 * rem == den and cand & 1)))):
+                                cand += 1
+                            if cand >= 1 << 52:
+                                bits = dsign << 63 | 1 << 52 | cand & ((1 << 52) - 1)
+                            else:
+                                bits = dsign << 63 | cand
+            elif row.cc & 8:
+                bits = 0
+            else:
+                bits = old & ((1 << 64) - 1)
+            result = bits | src_vec & ~((1 << 64) - 1) & ((1 << 128) - 1)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
