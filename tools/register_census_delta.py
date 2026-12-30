@@ -264,9 +264,9 @@ def register(packet):
             if len(rows) != len(doc["windows"]):
                 doc["windows"] = rows
                 payloads.append((shard_path, json.dumps(
-                    doc, separators=(",", ":"), allow_nan=False) + "\n"))
+                    doc, separators=(",", ":"), allow_nan=False, sort_keys=True) + "\n"))
         payloads.append((path, json.dumps(
-            registry, separators=(",", ":"), allow_nan=False) + "\n"))
+            registry, separators=(",", ":"), allow_nan=False, sort_keys=True) + "\n"))
     except (TypeError, ValueError) as error:
         _fail("census delta is not JSON-serializable registry data: %s"
               % error)
