@@ -144,7 +144,7 @@ def measure(directory, im, frames, earlier):
 def run(w):
     im = base['image']()
     frames = {r['start']:r for r in base['eh_frame_records'](im.blob,base['sections'](im.blob))[1]}
-    earlier = json.loads((P.parent/'records.json').read_text())['records']
+    earlier = json.loads((P.parent/'records.json').read_text(encoding="utf-8"))['records']
     slots = {0x64e4cb8:0x5a8e7c0, 0x64df4a0:0x635de30, 0x64e02e8:0x5c9b050, 0x64df4c0:0x1680cab}
     require(all(im.relative()[a] == b for a,b in slots.items()), 'GOT')
     base['unwind']['check_unwind_slots'](ELFFile(io.BytesIO(im.blob)),im.blob,im.relative())
@@ -168,8 +168,8 @@ if __name__ == '__main__':
     path = P/'records.json'
     raw = json.dumps(data, indent=2)+'\n'
     if args.write:
-        path.write_text(raw)
-    require(path.read_text() == raw, 'replay')
+        path.write_text(raw, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == raw, 'replay')
     print('Linux x86-64 #115',data['target_sha256'])
     for row in data['rows']:
         c = row['comparison']
