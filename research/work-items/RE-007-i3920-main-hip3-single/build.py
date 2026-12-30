@@ -25,7 +25,7 @@ def adapt_reader(reader):
     # RE-010-dex-hip3-json-link, here applied to 1.0.152. It has no separate
     # position_of_index call on the raw-buffer error path.
     path = reader / "src/read.rs"
-    s = path.read_text()
+    s = path.read_text(encoding="utf-8")
     start = s.index("    fn position_of_index(")
     stop = s.index("    fn skip_to_escape(", start)
     body = once(s[start:stop], "fn position_of_index(&self",
@@ -40,7 +40,7 @@ def adapt_reader(reader):
     pair = s[start:end].replace("<'de, R: Read<'de>>(", "<'de>(")
     pair = pair.replace("read: &mut R,", "read: &mut SliceRead<'de>,")
     pair = pair.replace("parse_escape", "parse_slice_escape").replace("parse_unicode_escape", "parse_slice_unicode_escape")
-    path.write_text(s[:start] + "#[inline(never)] " + pair + s[start:])
+    path.write_text(s[:start] + "#[inline(never)] " + pair + s[start:], encoding="utf-8")
 
 
 def build(dest, control):
@@ -58,25 +58,25 @@ def build(dest, control):
     # Core and JSON source probes use standard Cargo path overrides.
     for name in ("Cargo.toml", "l/Cargo.toml", "Cargo.lock"):
         path = harness / name
-        text = once(path.read_text(), "1.0.154", "1.0.152")
-        path.write_text(text.replace("../../../../src/", str(ROOT) + "/src/"))
+        text = once(path.read_text(encoding="utf-8"), "1.0.154", "1.0.152")
+        path.write_text(text.replace("../../../../src/", str(ROOT) + "/src/"), encoding="utf-8")
     path = harness / "b/Cargo.toml"
-    path.write_text(once(path.read_text(), 'tikv-jemallocator = "=0.6.0"',
-                         'tikv-jemallocator = { version = "=0.6.0", features = ["stats", "profiling"] }'))
+    path.write_text(once(path.read_text(encoding="utf-8"), 'tikv-jemallocator = "=0.6.0"',
+                         'tikv-jemallocator = { version = "=0.6.0", features = ["stats", "profiling"] }'), encoding="utf-8")
     path = harness / "l/src/dex.rs"
-    path.write_text(once(path.read_text(), "    run_json(b);", """    run_json(b);
+    path.write_text(once(path.read_text(encoding="utf-8"), "    run_json(b);", """    run_json(b);
     std::hint::black_box(core::ptr::drop_in_place::<serde_json::Error> as unsafe fn(*mut serde_json::Error));
     use serde_json::de::{SliceRead, Read};
     let mut raw = Vec::new();
-    drop(std::hint::black_box(SliceRead::new(b).parse_str_raw(&mut raw)));"""))
+    drop(std::hint::black_box(SliceRead::new(b).parse_str_raw(&mut raw)));"""), encoding="utf-8")
     path = core / "src/de/impls.rs"
-    path.write_text(once(path.read_text(), "(T), Box<T>, Box::new", "(T), Box<T>, decode_box")
-                    + "\n" + (HERE / "box.rs").read_text())
+    path.write_text(once(path.read_text(encoding="utf-8"), "(T), Box<T>, Box::new", "(T), Box<T>, decode_box")
+                    + "\n" + (HERE / "box.rs").read_text(encoding="utf-8"), encoding="utf-8")
     path = search / "src/arch/generic/memchr.rs"
-    path.write_text(once(path.read_text(), """    if idx >= haystack.len() {
+    path.write_text(once(path.read_text(encoding="utf-8"), """    if idx >= haystack.len() {
         core::hint::unreachable_unchecked();
     }
-""", ""))
+""", ""), encoding="utf-8")
     adapt_reader(reader)
     wrapper = dest / "compile.sh"
     shutil.copyfile(HERE / "compile.sh", wrapper)
