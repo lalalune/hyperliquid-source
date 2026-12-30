@@ -221,13 +221,17 @@ def render(result):
         if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
-            if id(value) in active:
+            # Deeply nested (acyclic) evidence recursed until
+            # RecursionError instead of refusing; bound the depth.
+            if id(value) in active or len(active) >= 100:
                 raise ValueError('render requires exact evidence values')
             for item in value:
                 check(item, active + (id(value),))
             return
         if type(value) is dict:
-            if id(value) in active:
+            # Deeply nested (acyclic) evidence recursed until
+            # RecursionError instead of refusing; bound the depth.
+            if id(value) in active or len(active) >= 100:
                 raise ValueError('render requires exact evidence values')
             for key, item in value.items():
                 if type(key) is not str:
