@@ -57,10 +57,10 @@ def main():
         capture_output=True, text=True, check=True).stdout
     relative = [line for line in relocations.splitlines()
                 if "5f77190" in line and "RELATIVE" in line]
-    print("direct calls:", [hex(c) for c in sorted(set(calls))])
-    print("tail jumps:", [hex(j) for j in sorted(set(jumps))])
-    print("stored qwords:", [hex(q) for q in qwords])
-    print("RELATIVE addends:", len(relative))
+    print("direct calls:", [hex(c) for c in sorted(set(calls))], flush=True)
+    print("tail jumps:", [hex(j) for j in sorted(set(jumps))], flush=True)
+    print("stored qwords:", [hex(q) for q in qwords], flush=True)
+    print("RELATIVE addends:", len(relative), flush=True)
     return 0
 
 
