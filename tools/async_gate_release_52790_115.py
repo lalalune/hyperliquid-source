@@ -10,6 +10,27 @@ import subprocess
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 
 def _require_fields(*names):
@@ -226,14 +247,14 @@ def produce(data=None):
     def direct_sites(target):
         found = []
         for op in (0xE8, 0xE9):
-            i = blob.find(bytes([op]))
+            i = _search_strict(blob, 'find', bytes([op]))
             while i != -1:
                 if i + 5 <= len(blob):
                     disp = struct.unpack_from('<i', blob, i + 1)[0]
                     va = tbase + i
                     if va + 5 + disp == target:
                         found.append((va, 'call' if op == 0xE8 else 'jmp'))
-                i = blob.find(bytes([op]), i + 1)
+                i = _search_strict(blob, 'find', bytes([op]), i + 1)
         return sorted(found)
 
     sites = direct_sites(START)
@@ -267,10 +288,10 @@ def produce(data=None):
         if s['type'] == 8 or s['size'] == 0:
             continue
         seg = data[s['offset']:s['offset'] + s['size']]
-        i = seg.find(needle)
+        i = _search_strict(seg, 'find', needle)
         while i != -1:
             stored.append(dict(section=s['name'], va=s['address'] + i))
-            i = seg.find(needle, i + 1)
+            i = _search_strict(seg, 'find', needle, i + 1)
     addend_refs = [slot for slot, _, addend in relocs if addend == START]
     if stored or addend_refs:
         raise ValueError('Stored or relocated reference to the gate appeared')
