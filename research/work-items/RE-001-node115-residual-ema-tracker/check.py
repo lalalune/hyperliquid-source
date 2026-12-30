@@ -71,7 +71,7 @@ def check(root):
         n = 547 if direct else 1208
         names = DIRECT if direct else BUFFER
         dests = dict(zip(dict.fromkeys(names), edges, strict=True))
-        row, = [line.split('\t') for line in ledger.read_text().splitlines() if line.startswith(hex(va)+'\t')]
+        row, = [line.split('\t') for line in ledger.read_text(encoding="utf-8").splitlines() if line.startswith(hex(va)+'\t')]
         assert not row[-1] and int(row[1], 16) == frames[va]['end'] == va+n
         pair, = [x for x in source if 'opt..EmaTracker' in x[1].name and x[1]['st_size'] == n]
         body, refs = shared['extract'](*pair)
