@@ -139,11 +139,11 @@ for k,(start,end) in enumerate(SLICES):
             assert (a,i.operands[0].imm) in edge_coverage[k] and (a,a+i.size) in edge_coverage[k]
 out=dict(target_sha256=SHA,functions=records,caller_slices=callers,fixtures=len(fixtures),decision_instruction_coverage=[len(s) for s in coverage],decision_edges=[[[hex(a),hex(b)] for a,b in sorted(s)] for s in edge_coverage],corruption_controls=controls)
 if '--write' in sys.argv:
-    (HERE/'observations.json').write_text(json.dumps(out,indent=2)+'\n')
-    (HERE/'cases.tsv').write_text('\n'.join(' '.join(map(str,x)) for x in fixtures)+'\n')
+    (HERE/'observations.json').write_text(json.dumps(out,indent=2)+'\n', encoding="utf-8")
+    (HERE/'cases.tsv').write_text('\n'.join(' '.join(map(str,x)) for x in fixtures)+'\n', encoding="utf-8")
 else:
-    assert out==json.loads((HERE/'observations.json').read_text())
-    assert fixtures==[list(map(int,x.split())) for x in (HERE/'cases.tsv').read_text().splitlines()]
+    assert out==json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
+    assert fixtures==[list(map(int,x.split())) for x in (HERE/'cases.tsv').read_text(encoding="utf-8").splitlines()]
 if '--rust' in sys.argv:
     work=ROOT/'work/worker46-followup';work.mkdir(parents=True,exist_ok=True)
     binary=work/'arena-index-model'
