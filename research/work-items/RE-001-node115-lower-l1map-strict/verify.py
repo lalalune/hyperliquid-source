@@ -121,7 +121,7 @@ for w in registry:
     references[b["offset"], dest[4], dest[9]].append(s)
 
 records, selected = [], []
-print("start end stride offset raw tail got old_tail reference decision")
+print("start end stride offset raw tail got old_tail reference decision", flush=True)
 for s in candidates:
     e = extents[s]
     b, dest, raw, data = checked(s)
@@ -137,7 +137,7 @@ for s in candidates:
         if old != prior[s]["differing_sites"][0].split("/")[-1] or int(old, 16) == dest[4]:
             raise ValueError("prior mismatch no longer reproduced")
     print(hex(s), hex(e), b["row_size"], b["offset"], raw, hex(dest[4]), hex(got),
-          old, hex(min(refs)) if refs else "-", "register" if refs else "hold")
+          old, hex(min(refs)) if refs else "-", "register" if refs else "hold", flush=True)
     if not refs:
         continue
     ref = by_id[owners[min(refs)]]
