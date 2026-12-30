@@ -161,14 +161,14 @@ if __name__ == "__main__":
     files = objects(first)
     require(not first.samefile(second) and files and files == objects(second), "repeat")
     body, doc = analyze(files)
-    print("node115", SHA, len(files), "identical objects")
+    print("node115", SHA, len(files), "identical objects", flush=True)
     for name, payload in [("bodies.bin",body),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
         path = HERE/name
         if sys.argv[3:] == ["--write"]:
             path.write_bytes(payload)
         require(path.read_bytes() == payload, name)
-        print(sha(payload), name)
+        print(sha(payload), name, flush=True)
     for r in doc["records"] + list(doc["support"].values()):
         m = r["comparison"]
         print(hex(r["start"]), m["bytes"], m["raw_equal_bytes"], "raw",
-              m["equal_non_relocation_bytes"], "stable", r["unwind"])
+              m["equal_non_relocation_bytes"], "stable", r["unwind"], flush=True)
