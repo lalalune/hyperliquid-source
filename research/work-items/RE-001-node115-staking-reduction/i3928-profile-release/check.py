@@ -10,7 +10,7 @@ here = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 with redirect_stdout(io.StringIO()) as output:
     chain = runpy.run_path(str(here.parent/'i3928-profile-output/chain.py'))
-old = (here.parent/'i3928-profile-output/offline.log').read_text()
+old = (here.parent/'i3928-profile-output/offline.log').read_text(encoding="utf-8")
 lines = output.getvalue().splitlines()
 assert lines[8:] == old.splitlines()[8:]
 print(*lines[:8], *lines[-10:], sep='\n')
