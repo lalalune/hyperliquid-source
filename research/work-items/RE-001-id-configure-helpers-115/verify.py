@@ -38,7 +38,7 @@ FAILURES = []
 
 
 def check(name, ok, detail=""):
-    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" -- {detail}" if detail and not ok else ""))
+    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" -- {detail}" if detail and not ok else ""), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -63,11 +63,11 @@ def main() -> int:
     for name, digest in listed.items():
         if sha256(HERE / name) != digest:
             ok = False
-            print(f"  manifest mismatch: {name}")
+            print(f"  manifest mismatch: {name}", flush=True)
     extra = {p.name for p in HERE.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"}
     if extra - set(listed):
         ok = False
-        print(f"  files missing from manifest: {sorted(extra - set(listed))}")
+        print(f"  files missing from manifest: {sorted(extra - set(listed))}", flush=True)
     check("manifest covers packet", ok)
 
     # 3. Excerpts regenerate byte-for-byte.
@@ -81,7 +81,7 @@ def main() -> int:
             cwd=ROOT, capture_output=True, text=True, check=True).stdout.replace("artifacts/node/115/hl-node", "work/hl-node-115.bin")
         if (HERE / name).read_text() != out:
             ok = False
-            print(f"  excerpt drift: {name}")
+            print(f"  excerpt drift: {name}", flush=True)
     check("excerpts byte-identical", ok)
 
     # 4. FDE identities.
@@ -109,7 +109,7 @@ def main() -> int:
         got = data[addr:addr + length].decode("latin-1")
         if got != text:
             ok = False
-            print(f"  literal mismatch at {addr_s}: {got!r} != {text!r}")
+            print(f"  literal mismatch at {addr_s}: {got!r} != {text!r}", flush=True)
     check("literals match binary", ok)
 
     # 6. Caller census reproduces.
@@ -122,7 +122,7 @@ def main() -> int:
                 if r and int(r.split("\t")[0], 16) == target]
         if got != want:
             ok = False
-            print(f"  census drift for {target:#x}: {got} != {want}")
+            print(f"  census drift for {target:#x}: {got} != {want}", flush=True)
     # Map-clear packet sites reproduce too.
     got_clear = census.call_sites(data, 0x5D5B300)
     want_clear = [int(r.split("\t")[2], 16)
@@ -130,11 +130,11 @@ def main() -> int:
                   if r and int(r.split("\t")[0], 16) == 0x5D5B300]
     if not set(want_clear) <= set(got_clear):
         ok = False
-        print(f"  map-clear sites not in binary scan: {want_clear}")
+        print(f"  map-clear sites not in binary scan: {want_clear}", flush=True)
     count_line = (HERE / "map-clear-count.txt").read_text().strip()
     if count_line != f"0x5d5b300 direct call sites binary-wide: {len(got_clear)}":
         ok = False
-        print(f"  map-clear count drift: {count_line}")
+        print(f"  map-clear count drift: {count_line}", flush=True)
     check("caller census reproduces", ok)
 
     # 6b. Slot-9 vtable rows reproduce.
@@ -153,7 +153,7 @@ def main() -> int:
         got = None if tgt_s in ("None", "") else int(tgt_s, 16)
         if got != want:
             ok = False
-            print(f"  slot-9 vtable drift {vt} slot {slot_s}: {got} != {want}")
+            print(f"  slot-9 vtable drift {vt} slot {slot_s}: {got} != {want}", flush=True)
     check("slot-9 vtable rows reproduce", ok)
 
     # 7. Semantic records only.
@@ -193,13 +193,13 @@ def main() -> int:
         off = vaddr - 0x1000  # .text file offset = vaddr - 0x1000
         if data[off:off + len(want)] != want:
             ok = False
-            print(f"  spot-byte mismatch at {vaddr:#x}")
+            print(f"  spot-byte mismatch at {vaddr:#x}", flush=True)
     check("spot bytes match binary", ok)
 
     if FAILURES:
-        print(f"FAILED: {len(FAILURES)} check(s)")
+        print(f"FAILED: {len(FAILURES)} check(s)", flush=True)
         return 1
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
