@@ -152,6 +152,8 @@ for _, _, scalar, *_ in m['CASES']:
         subprocess.run([sys.executable, "-B", "-c", program], cwd=ROOT, check=True)
 
     def test_manifests(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-i3907-codec-unwind-replay/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'call-sites.tsv', 'compiler.jsonl', 'earlier.py', 'frames.tsv', 'inputs.sha256', 'offline.log', 'owners.py', 'scope.tsv', 'scope_rows.py', 'verify.py'])
         for folder in (HERE, LIMBS):
             for line in (folder / "MANIFEST.sha256").read_text().splitlines():
                 digest, name = line.split(None, 1)
