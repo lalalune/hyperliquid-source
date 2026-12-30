@@ -21,6 +21,26 @@ import json
 import os
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -309,13 +329,13 @@ def run_arm(img, form, va, start, end, limit=64):
         if kind == 'set':
             regs[eff[1]] = eff[2]
         elif kind == 'mov':
-            regs[eff[1]] = regs.get(eff[2], ('undef', eff[2]))
+            regs[eff[1]] = _get_strict(regs, eff[2], ('undef', eff[2]))
         elif kind == 'slot':
-            slots[eff[1]] = regs.get(eff[2], ('undef', eff[2]))
+            slots[eff[1]] = _get_strict(regs, eff[2], ('undef', eff[2]))
         elif kind == 'slotimm':
             slots[eff[1]] = ('imm', eff[2])
         elif kind in ('add', 'load'):
-            v = regs.get(eff[1])
+            v = _get_strict(regs, eff[1])
             if not v or v[0] != 'self':
                 raise DecodeError('%s on a non-self register at %#x' % (kind, va))
             regs[eff[1] if kind == 'add' else eff[4]] = (
@@ -334,7 +354,7 @@ def run_arm(img, form, va, start, end, limit=64):
 
 
 def slice_text(img, slots, at):
-    ptr, size = slots.get(at), slots.get(at + 8)
+    ptr, size = _get_strict(slots, at), _get_strict(slots, at + 8)
     if not ptr or ptr[0] != 'addr' or not size or size[0] != 'imm' or not 0 < size[1] < 256:
         raise DecodeError('stack slot %#x is not a static string slice' % at)
     raw = img.read(ptr[1], size[1])
@@ -347,16 +367,16 @@ def normalize(img, call):
     """Turn the call-site state into the arm's observable meaning."""
     target, regs, slots = call
     order = ('rdi', 'rsi', 'rdx', 'rcx')
-    arrays = [r for r in order if regs.get(r, ('',))[0] == 'stack']
+    arrays = [r for r in order if _get_strict(regs, r, ('',))[0] == 'stack']
     if len(arrays) != 1:
         raise DecodeError('expected one stack array argument')
     base = regs[arrays[0]][1]
     names = tuple(slice_text(img, slots, base + 16 * k) for k in range(4))
-    if slots.get(base + 0x40) != ('ser',):
+    if _get_strict(slots, base + 0x40) != ('ser',):
         raise DecodeError('serializer handle not stored after the names')
-    payloads = [regs[r] for r in order if regs.get(r, ('',))[0] in ('self', 'load')]
+    payloads = [regs[r] for r in order if _get_strict(regs, r, ('',))[0] in ('self', 'load')]
     units = [(regs[a], regs[b]) for a, b in zip(order, order[1:])
-             if regs.get(a, ('',))[0] == 'addr' and regs.get(b, ('',))[0] == 'imm']
+             if _get_strict(regs, a, ('',))[0] == 'addr' and _get_strict(regs, b, ('',))[0] == 'imm']
     if bool(payloads) == bool(units) or len(units) > 1 or (
             len(payloads) > 1 and any(p[0] != 'load' for p in payloads)):
         raise DecodeError('expected one payload pointer, loaded payload words, or one unit name')
@@ -372,7 +392,7 @@ def normalize(img, call):
 
 
 def decode_copy(img, start):
-    fde = img.fdes.get(start)
+    fde = _get_strict(img.fdes, start)
     if fde is None:
         raise DecodeError('no FDE starts at %#x' % start)
     end = fde['end']
