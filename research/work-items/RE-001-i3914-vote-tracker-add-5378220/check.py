@@ -173,13 +173,13 @@ def main():
             src = directory / ('src%d' % k)
             shutil.copytree(HERE / 'harness', src)
             for file, a, b in edits:
-                text = (src / file).read_text()
+                text = (src / file).read_text(encoding="utf-8")
                 assert text.count(a) == 1, (name, a, text.count(a))
-                (src / file).write_text(text.replace(a, b))
+                (src / file).write_text(text.replace(a, b), encoding="utf-8")
             if name == 'edition 2024':
                 for file in src.rglob('*.rs'):
-                    text = file.read_text().replace('#[no_mangle]', '#[unsafe(no_mangle)]')
-                    file.write_text(re.sub(r'(?m)^(\s*)extern "C" \{', r'\1unsafe extern "C" {', text))
+                    text = file.read_text(encoding="utf-8").replace('#[no_mangle]', '#[unsafe(no_mangle)]')
+                    file.write_text(re.sub(r'(?m)^(\s*)extern "C" \{', r'\1unsafe extern "C" {', text), encoding="utf-8")
             defined = compile_harness(src, directory / ('out%d' % k))
             good = len(controls(target, defined))
             try:
@@ -208,10 +208,10 @@ def main():
             doc = {'schema_version': 1, 'packet': HERE.name, 'rustc': '1.95.0',
                    'target': {'path': 'artifacts/node/115/hl-node', 'sha256': hsa.NODE_SHA},
                    'records': [record], 'observations': observations(target)}
-            (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+            (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
         else:
             assert (HERE / 'body.bin').read_bytes() == code, 'rebuild differs'
-    doc = json.loads((HERE / 'records.json').read_text())
+    doc = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     record, code = doc['records'][0], (HERE / 'body.bin').read_bytes()
     assert record['target_body_sha256'] == hsa.sha(want) and record['source_body_sha256'] == hsa.sha(code)
     assert record['comparison'] == comparison(want, code), 'comparison differs'
