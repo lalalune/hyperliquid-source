@@ -30,7 +30,13 @@ _COMMIT = re.compile(r'[0-9a-f]{40}\Z')
 
 
 def git(root, path, *args, env=None):
-    env = dict(os.environ if env is None else env, GIT_OPTIONAL_LOCKS='0')
+    # A replace ref in the pinned source (refs/replace/<pinned> naming a
+    # different commit) makes status/read-tree compare against the
+    # replacement tree while rev-parse HEAD still reports the pinned
+    # commit, so substituted bytes verified as the pinned source. Read
+    # the real objects, never replacements.
+    env = dict(os.environ if env is None else env, GIT_OPTIONAL_LOCKS='0',
+               GIT_NO_REPLACE_OBJECTS='1')
     try:
         return subprocess.check_output(['git', '-C', str(root / path), *args], text=True, stderr=subprocess.DEVNULL, env=env, encoding='utf-8').strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
