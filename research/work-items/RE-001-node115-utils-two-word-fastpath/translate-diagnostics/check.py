@@ -183,11 +183,11 @@ for char in ("é","界","🙂"):
             cases.append((x+b" "+y,y==null,render(outer,b"STAMP",b"PROGRAM",
                           msg[:budget].decode(errors="ignore").encode()+marker)))
 cases.append((b"in.rmp "+null,True,render(outer,b"STAMP",b"PROGRAM",render(inner,b"in.rmp",null))))
-state=Path("src/node115-abci/src/state.rs").read_text()
+state=Path("src/node115-abci/src/state.rs").read_text(encoding="utf-8")
 limited=Path("src/node115-base/src/limited_display.rs")
 probe="""use std::path::Path;
 mod limited_display {
-"""+limited.read_text()+"\n}\nuse limited_display::LimitedDisplay;\n"
+"""+limited.read_text(encoding="utf-8")+"\n}\nuse limited_display::LimitedDisplay;\n"
 probe+="\n".join(l for l in state.splitlines() if l.startswith(("pub const CHECKPOINT_DEV_NULL_PATH:", "pub const CHECKPOINT_RMP_EXTENSION:")))
 probe+="\n"+state[state.index("pub enum CheckpointFormat"):state.index("\n}",state.index("pub fn classify_checkpoint_path"))+2]
 probe+=r"""
@@ -209,7 +209,7 @@ fn main() {
 print("source",sha(probe.encode()),"limited_display",sha(limited.read_bytes()))
 with TemporaryDirectory() as tmp:
     t=Path(tmp)
-    (t/"probe.rs").write_text(probe)
+    (t/"probe.rs").write_text(probe, encoding="utf-8")
     builds=[]
     for j in range(2):
         subprocess.run(["rustc","+1.95.0","-O","--edition=2021","--emit=obj,link","probe.rs"],cwd=t,check=True)
