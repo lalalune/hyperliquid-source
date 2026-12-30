@@ -28,10 +28,10 @@ def capture(root, label, units, cold, negative=False):
     with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
         wd = Path(tmp)
         if negative:
-            text = (root / BASE).read_text()
+            text = (root / BASE).read_text(encoding="utf-8")
             before = ".map_or_else(String::new, str::to_owned)"
             require(text.count(before) == 1, "unexpected conversion expression")
-            (wd / "probe.rs").write_text(text.replace(before, ".map(str::to_owned).unwrap_or_default()"))
+            (wd / "probe.rs").write_text(text.replace(before, ".map(str::to_owned).unwrap_or_default()"), encoding="utf-8")
         arg = "probe.rs" if negative else str(Path("../..") / src)
         cmd = ["rustc", "+1.95.0", "--edition", "2024", "-Cllvm-args=-import-instr-limit=100",
                "-O", "-Clto=thin", "-Coverflow-checks=yes", "--emit=link", "-Csave-temps",
