@@ -713,6 +713,12 @@ class ArenaGrow:
                 if (new_map_size >> 0x3D) == 0:
                     raise BadAlloc("bad_alloc")
                 raise BadArrayNewLength("bad_array_new_length")
+        # Validate the delete hook before allocating: it was
+        # first read after operator_new returned the fresh
+        # map, so a non-callable delete hook refused only
+        # after the allocation, leaking a map nothing then
+        # installed or deleted. Refuse before allocating.
+        _hook(_slot(self, "hooks"), "operator_delete")
         new_map = _qword(_hook(_slot(self, "hooks"), "operator_new")(
             alloc_bytes), "operator new result")
         self._fresh_allocation(new_map, alloc_bytes, "map")
