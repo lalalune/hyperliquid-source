@@ -10,7 +10,7 @@ import catalogue
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 with redirect_stdout(io.StringIO()) as log:
     import links as t
-assert log.getvalue() == Path(t.__file__).with_name('links.log').read_text()
+assert log.getvalue() == Path(t.__file__).with_name('links.log').read_text(encoding="utf-8")
 print('node115',sha256(t.data).hexdigest())
 r = json.loads(t.ev)['sources'][1793]
 assert 'ScheduleCancelAction' in r['symbol'] and r['symbol'].endswith('visit_bytes')
