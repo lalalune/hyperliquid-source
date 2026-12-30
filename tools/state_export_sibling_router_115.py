@@ -769,7 +769,7 @@ def run_all(out_dir=None, probe_step=11):
 
 def main(argv):
     if len(argv) != 3 or argv[1] != "--out":
-        print("usage: state_export_sibling_router_115.py --out <folder>", file=sys.stderr)
+        print("usage: state_export_sibling_router_115.py --out <folder>", file=sys.stderr, flush=True)
         return 2
     out = Path(argv[2])
     out.mkdir(parents=True, exist_ok=True)
@@ -799,7 +799,7 @@ def main(argv):
     (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     (out / "measure.json").write_text(json.dumps({"cases": total, "negative_controls": len(controls),
                                                   "negative_detected": len(detected)}, indent=1) + "\n")
-    print(json.dumps(summary))
+    print(json.dumps(summary), flush=True)
     return 0 if bad == 0 else 1
 
 
