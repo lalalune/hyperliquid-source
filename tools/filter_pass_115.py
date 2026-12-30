@@ -143,6 +143,13 @@ def _check_obj(obj):
             raise ValueError("%s must be an exact list" % name)
     if type(obj.elements) is not dict:
         raise ValueError("elements must be an exact dict")
+    # The inline scan array at obj+0xdb8 holds at most
+    # INLINE_SCAN_CAPACITY records; a scan_inline prefilled past
+    # it is state no append arm can produce, yet the pass ran on
+    # it and scan_records reported records from an inline array
+    # that cannot hold them. Refuse before any predicate call.
+    if len(obj.scan_inline) > INLINE_SCAN_CAPACITY:
+        raise ValueError("scan_inline past the inline scan capacity")
 
 
 def _grow_scan_heap(obj):
