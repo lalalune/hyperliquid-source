@@ -22,6 +22,8 @@ class StakingNewestEpochTests(unittest.TestCase):
         self.assertIn(run.stdout, (PACKET / "offline.log").read_text())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-i3928-staking-newest-epoch-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'base.rs', 'bodies.bin', 'offline.log', 'probe.rs', 'records.json', 'sweep.py', 'verify.py'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertGreaterEqual(len(lines), 7)
         for line in lines:
