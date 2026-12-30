@@ -25,6 +25,15 @@ GOT = {0x64df480: 0x6355830, 0x64df498: 0x141e264,
        0x64df4c0: 0x1680cab, 0x64e1360: 0x1681e80, 0x64e1368: 0x1681e60}
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(condition, message):
     if not condition:
         raise ValueError(message)
@@ -170,7 +179,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--rebuild', action='store_true')
     args = parser.parse_args()
-    records = json.loads((HERE / 'records.json').read_text())
+    records = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
     blob = (HERE / 'bodies.bin').read_bytes()
     if args.rebuild:
         with tempfile.TemporaryDirectory() as td:
