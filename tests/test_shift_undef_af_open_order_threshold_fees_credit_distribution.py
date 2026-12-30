@@ -17,7 +17,7 @@ class ShiftUndefAf(unittest.TestCase):
         R = ("r", 0, 64)
         # AF defined by add (0xF + 1 carries out of bit 3), poisoned by shl
         m = run([("mov", (R, ("i", 0xF))), ("add", (R, ("i", 1))), ("shl", (R, ("i", 1)))])
-        self.assertIs(m.af, False)
+        self.assertIsNone(m.af)  # AF undefined before any defining op
         m.run(0x1000); self.assertIsNone(m.af)
         # shr / sar poison too; sub redefines AF (borrow into bit 4)
         for op in ("shr", "sar"):
@@ -28,6 +28,10 @@ class ShiftUndefAf(unittest.TestCase):
         # zero-count shift keeps AF
         m = run([("mov", (R, ("i", 0xF))), ("add", (R, ("i", 1))), ("shl", (R, ("i", 0)))])
         m.run(0x1000); self.assertIs(m.af, True)
+        # logic ops + test poison AF (undefined per SDM)
+        for op in ("and", "or", "xor", "test"):
+            m = run([("mov", (R, ("i", 0xF))), ("add", (R, ("i", 1))), (op, (R, ("i", 0xFF)))])
+            m.run(0x1000); self.assertIsNone(m.af, op)
         # inc redefines AF after a shift poisoned it
         m = run([("mov", (R, ("i", 0x1F))), ("shl", (R, ("i", 1))), ("inc", (R,))])
         m.run(0x1000); self.assertIs(m.af, False)  # 0x3E inc: no bit-3 carry

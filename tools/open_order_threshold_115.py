@@ -528,7 +528,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [[0, 0] for _ in range(16)]
         self.cf = self.zf = self.sf = self.of = self.pf = False
-        self.af = False  # tri-state: AF is undefined (None) after shifts
+        self.af = None  # tri-state: AF undefined until an op defines it
         self.stubs = {}
         self.real = {}
         self.got = {}
@@ -650,6 +650,7 @@ class Machine:
             self.of = bool(((a ^ b) & (a ^ res)) >> (bits - 1) & 1)
         else:
             res = {'and': a & b, 'or': a | b, 'xor': a ^ b}[op]
+            self.af = None  # AF is undefined after AND/OR/XOR (Intel SDM)
             self.cf = self.of = False
         self.nz(res, bits)
         if op != 'cmp':
@@ -826,6 +827,7 @@ class Machine:
                 self.alu(op, ins)
             elif op == 'test':
                 res = self.rd(ops[0]) & self.rd(ops[1])
+                self.af = None  # AF is undefined after TEST (Intel SDM)
                 self.cf = self.of = False
                 self.nz(res, ins.width)
             elif op[0] == 'j' and op not in ('jmp', 'jmpr'):
@@ -885,10 +887,12 @@ class Machine:
                     self.regs[0] = self.regs[0] & ~0xffff | lo
                     self.regs[2] = self.regs[2] & ~0xffff | hi
                 self.cf = self.of = hi != 0
+                self.af = None  # AF undefined after MUL/IMUL (SDM)
             elif op == 'imul':
                 v = signed(self.rd(ops[1]), ins.width) * ops[2][1]
                 self.wr(ops[0], v)
                 self.cf = self.of = v != signed(v & ((1 << ins.width) - 1), ins.width)
+                self.af = None  # AF undefined after MUL/IMUL (SDM)
             elif op == 'imul1':
                 bits = ins.width
                 full = signed(self.rd(ops[0]), bits) * signed(
@@ -901,6 +905,7 @@ class Machine:
                 else:
                     self.regs[0], self.regs[2] = lo, hi
                 self.cf = self.of = full != signed(lo, bits)
+                self.af = None  # AF undefined after MUL/IMUL (SDM)
             elif op == 'not':
                 self.wr(ops[0], ~self.rd(ops[0]))
             elif op == 'cbw':
@@ -921,6 +926,7 @@ class Machine:
                 a = self.rd(ops[0])
                 res = -a & ((1 << ins.width) - 1)
                 self.cf = a != 0
+                self.af = (a & 0xF) != 0  # AF defined after NEG: borrow into bit 4
                 self.of = a == 1 << (ins.width - 1)
                 self.nz(res, ins.width)
                 self.wr(ops[0], res)
