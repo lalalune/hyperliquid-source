@@ -220,9 +220,38 @@ PINS = {
     0x2B90B12: '80bb8001000003',      # caller: cmp BYTE [rbx+0x180],3
 }
 
-STORE_MNEMS = {'mov', 'movq', 'movl', 'movw', 'movb', 'movups',
-               'movaps', 'movsd', 'cmpxchg', 'xchg', 'xadd',
-               'decq', 'incq', 'or'}
+_SETCC = {'set' + cc for cc in (
+    'a', 'ae', 'b', 'be', 'c', 'e', 'g', 'ge', 'l', 'le', 'na', 'nae',
+    'nb', 'nbe', 'nc', 'ne', 'ng', 'nge', 'nl', 'nle', 'no', 'np',
+    'ns', 'nz', 'o', 'p', 'pe', 'po', 's', 'z')}
+# AT&T spellings of every memory-writing form store_census claims to
+# census: plain/SSE/non-temporal mov stores, setcc byte stores, ALU and
+# shift read-modify-write forms (bare and all operand widths, so the
+# byte census's width-stripped base mnemonic also matches), inc/dec/
+# neg/not, bit-test-and-modify, the atomic exchange forms,
+# pop-to-memory, extractps/pextr, and the AVX vmov stores.
+# Read-only forms (cmp/test/bt, mov loads) stay out.
+STORE_MNEMS = _SETCC | {
+    'mov', 'movq', 'movl', 'movw', 'movb', 'movbe',
+    'movups', 'movaps', 'movupd', 'movapd', 'movdqa', 'movdqu',
+    'movsd', 'movss', 'movnti', 'movntps', 'movntpd', 'movntdq',
+    'movntq', 'movlps', 'movhps', 'movlpd', 'movhpd',
+    'cmpxchg', 'xchg', 'xadd', 'cmpxchg8b', 'cmpxchg16b',
+    'pop', 'popq', 'popw', 'extractps',
+    'pextrb', 'pextrw', 'pextrd', 'pextrq',
+    'vmovups', 'vmovaps', 'vmovupd', 'vmovapd', 'vmovdqa',
+    'vmovdqu', 'vmovsd', 'vmovss', 'vmovd', 'vmovq',
+    'vmovntps', 'vmovntpd', 'vmovntdq', 'vmovlps', 'vmovhps',
+    'vmovlpd', 'vmovhpd',
+} | {base + suffix
+     for base in ('add', 'adc', 'sub', 'sbb', 'and', 'or', 'xor',
+                  'inc', 'dec', 'neg', 'not', 'shl', 'shr', 'sar',
+                  'sal', 'rol', 'ror', 'rcl', 'rcr', 'cmpxchg',
+                  'xchg', 'xadd')
+     for suffix in ('', 'q', 'l', 'w', 'b')
+     } | {base + suffix
+          for base in ('bts', 'btr', 'btc')
+          for suffix in ('', 'q', 'l', 'w')}
 
 
 def check(condition, message):
@@ -387,10 +416,32 @@ def store_census(data, start, end, bases=None):
             rest = parts[1] if len(parts) > 1 else ''
         if mnem not in STORE_MNEMS or not rest:
             continue
-        operands = [o.strip() for o in rest.split(',')]
+        # Split on top-level commas only: a scaled-index destination
+        # such as 0x10(%rbx,%rcx,4) contains commas inside its
+        # parentheses and must stay one operand.
+        operands, depth, cur = [], 0, ''
+        for ch in rest:
+            if ch == '(':
+                depth += 1
+            elif ch == ')':
+                depth -= 1
+            if ch == ',' and depth == 0:
+                operands.append(cur.strip())
+                cur = ''
+            else:
+                cur += ch
+        if cur.strip():
+            operands.append(cur.strip())
         dst = operands[-1]
         if '(' not in dst and not dst.startswith('%fs:'):
-            continue
+            # xchg writes memory in either operand position:
+            # xchg 0x10(%rbx),%rax is the same store spelled
+            # memory-first.
+            if mnem.rstrip('bwlq') == 'xchg' and len(operands) == 2 \
+                    and '(' in operands[0]:
+                dst = operands[0]
+            else:
+                continue
         if dst.startswith('%fs:'):
             base, disp = 'fs', None
         else:
@@ -425,8 +476,22 @@ def access_census(data, start, end, disps, bases=None):
             sub = rest.split(None, 1)
             mnem = sub[0]
             rest = sub[1] if len(sub) > 1 else ''
-        operands = [o.strip() for o in rest.split(',')] if rest \
-            else []
+        # Top-level commas only, as in store_census: a scaled-index
+        # operand 0x10(%rbx,%rcx,4) is one operand, and it is the
+        # destination when it is the last one.
+        operands, depth, cur = [], 0, ''
+        for ch in rest:
+            if ch == '(':
+                depth += 1
+            elif ch == ')':
+                depth -= 1
+            if ch == ',' and depth == 0:
+                operands.append(cur.strip())
+                cur = ''
+            else:
+                cur += ch
+        if cur.strip():
+            operands.append(cur.strip())
         for m in re.finditer(r'([+-]?0x[0-9a-f]+)?\((%\w+)',
                              text):
             raw_disp, base = m.group(1), m.group(2)[1:]
@@ -435,9 +500,15 @@ def access_census(data, start, end, disps, bases=None):
                 continue
             if bases is not None and base not in bases:
                 continue
-            op_text = m.group(0) + ')'
+            # The matched disp(base) opens the destination operand;
+            # a scaled-index tail (,%rcx,4) follows it, so the old
+            # endswith(disp(base)+')') missed scaled-index stores.
             is_store = (mnem in STORE_MNEMS and bool(operands)
-                        and operands[-1].endswith(op_text))
+                        and (operands[-1].startswith(m.group(0))
+                             or (mnem.rstrip('bwlq') == 'xchg'
+                                 and len(operands) == 2
+                                 and operands[0].startswith(
+                                     m.group(0)))))
             found.append({'site': hex(va), 'base': base,
                           'disp': disp, 'mnem': mnem,
                           'store': is_store})
@@ -466,16 +537,46 @@ def byte_store_census(data, start, end):
             sub = rest.split(None, 1)
             mnem = sub[0]
             rest = sub[1] if len(sub) > 1 else ''
-        base_mnem = mnem.rstrip('bwlq')
+        # Strip at most one width suffix: rstrip('bwlq') also ate
+        # the final letter of setb/sal/shlb-style mnemonics, so
+        # those byte stores never matched STORE_MNEMS.
+        base_mnem = mnem
+        if base_mnem not in STORE_MNEMS and mnem[-1:] in 'bwlq':
+            base_mnem = mnem[:-1]
         if base_mnem not in STORE_MNEMS or not rest:
             continue
-        operands = [o.strip() for o in rest.split(',')]
+        # Split on top-level commas only: a scaled-index destination
+        # such as 0x10(%rbx,%rcx,4) contains commas inside its
+        # parentheses and must stay one operand.
+        operands, depth, cur = [], 0, ''
+        for ch in rest:
+            if ch == '(':
+                depth += 1
+            elif ch == ')':
+                depth -= 1
+            if ch == ',' and depth == 0:
+                operands.append(cur.strip())
+                cur = ''
+            else:
+                cur += ch
+        if cur.strip():
+            operands.append(cur.strip())
         dst = operands[-1]
+        src = operands[0]
         if '(' not in dst and not dst.startswith('%fs:'):
-            continue
-        is_byte = mnem.endswith('b')
-        if not is_byte and operands[0].startswith('%'):
-            is_byte = operands[0][1:] in BYTE_REGS
+            # Memory-first xchg spelling, as in store_census.
+            if mnem.rstrip('bwlq') == 'xchg' and len(operands) == 2 \
+                    and '(' in operands[0]:
+                dst, src = operands[0], operands[-1]
+            else:
+                continue
+        # setcc writes one byte and carries no width suffix.
+        # cmpxchg8b/16b end in 'b' but write 8/16 bytes.
+        is_byte = ((mnem.endswith('b')
+                    and mnem not in ('cmpxchg8b', 'cmpxchg16b'))
+                   or mnem in _SETCC)
+        if not is_byte and src.startswith('%'):
+            is_byte = src[1:] in BYTE_REGS
         if not is_byte:
             continue
         if dst.startswith('%fs:'):
