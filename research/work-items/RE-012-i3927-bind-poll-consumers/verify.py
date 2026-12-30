@@ -15,6 +15,15 @@ import unwind_compare_115 as uc
 A, B = 0x2a64130, 0x2b905a0
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, what):
     if not ok:
         raise ValueError(what)
@@ -142,5 +151,5 @@ def report():
 
 
 if __name__ == "__main__":
-    require(report() == json.loads((HERE / "records.json").read_bytes()), "report")
+    require(report() == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_219_0004), "report")
     print("B: 542 mnemonics, 79 direct branch destinations and 31 LSDA sites agree by ordinal; 18 residual instructions")
