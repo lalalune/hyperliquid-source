@@ -32,12 +32,12 @@ REFERENCES = {"price": (0x64e6ac8, 0x3be5790, 617), "check": (0x64e64a0, 0x3bf4f
 
 
 def build(flags, strict=False):
-    src = (HERE / "admission.rs").read_text()
+    src = (HERE / "admission.rs").read_text(encoding="utf-8")
     if strict:
         require(src.count("amount > max") == 1, "control")
         src = src.replace("amount > max", "amount >= max")
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as folder:
-        Path(folder, "admission.rs").write_text(src)
+        Path(folder, "admission.rs").write_text(src, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", *FLAGS, *flags, "admission.rs"], cwd=folder, check=True)
         objects = [p.read_bytes() for p in Path(folder).glob("admission.admission.*.rcgu.o")]
     matches = []
@@ -167,7 +167,7 @@ def main(write):
     bodies, census = HERE / "bodies.bin", HERE / "census.json"
     if write:
         bodies.write_bytes(archive)
-        census.write_text(json.dumps(doc, indent=2)+"\n")
+        census.write_text(json.dumps(doc, indent=2)+"\n", encoding="utf-8")
     require(bodies.read_bytes() == archive and json.loads(census.read_bytes()) == doc, "archive")
 
 
