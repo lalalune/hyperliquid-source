@@ -223,7 +223,7 @@ def main():
         inputs = {str(p): digest(p.read_bytes()) for p in sorted(probe.rglob("*"))
                   if p.suffix in {".rs", ".toml", ".lock"} and "target" not in p.parts}
         builds[label] = dict(elf=elf, sha256=digest(blob), inputs=inputs)
-        print(f"{label} two identical ELFs {digest(blob)}")
+        print(f"{label} two identical ELFs {digest(blob)}", flush=True)
     controls = 0
     for va, (label, sym, owner, call) in CASES.items():
         path, im = probes[label]
@@ -257,7 +257,7 @@ def main():
         rows.append(entry)
         print(f"{va:#x} {addr:#x} FDE {a['fde']:#x} {16+len(a['cfa'])} B "
               f"LSDA {a['lsda_va']:#x} {len(a['lsda'])} B equal {frame_digest(b)} "
-              f"candidates {placement['candidates']}")
+              f"candidates {placement['candidates']}", flush=True)
 
     # Preserve the actual callee from each add build. One is an existing positive
     # control. The other has an equal-sized table with a different cleanup range.
@@ -288,7 +288,7 @@ def main():
                           compiled=capture(im, path, b), target=capture(target, NODE, a),
                           compiled_sites=b["sites"], target_sites=a["sites"]))
         print(f"{label} in-build quorum {dest:#x} -> {callee:#x} lengths {b['range']}/{a['range']} "
-              f"differences {diff}")
+              f"differences {diff}", flush=True)
     metrics = dict(windows=len(rows), unique_symbols=len({r["unwind"]["symbol"] for r in rows}),
                    sites=sum(len(r["sites"]) for r in rows),
                    action_sites=sum(len(r["target"]["actions"]) for r in rows),
@@ -301,14 +301,14 @@ def main():
     counts = [len(r["placement"]["candidates"]) for r in rows]
     metrics.update(unique_lsda_placements=counts.count(1), wrong_placements_rejected=sum(counts)-len(rows),
                    fde_placed_equal=metrics["fde_bytes"], cie_placed_equal=32)
-    print(json.dumps(metrics, sort_keys=True))
+    print(json.dumps(metrics, sort_keys=True), flush=True)
     packet = dict(target_sha256=SHA, builds=builds, metrics=metrics, windows=rows, joins=joins)
     data = json.dumps(packet, indent=1) + "\n"
     path = HERE / "records.json"
     if opt.write:
         path.write_text(data)
     require(path.read_text() == data, "record drift")
-    print("PASS complete frames, action/specification bytes, cleanup slots, resume imports, 7 validated unwind records and controls")
+    print("PASS complete frames, action/specification bytes, cleanup slots, resume imports, 7 validated unwind records and controls", flush=True)
 
 
 if __name__ == "__main__":
