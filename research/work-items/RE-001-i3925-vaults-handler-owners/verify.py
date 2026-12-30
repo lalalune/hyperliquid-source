@@ -111,9 +111,9 @@ def hand_off(node, handler, wrapper, body, code=None):
 
 def main():
     node, bad = Node(), []
-    say = lambda ok, text: (print(('ok   ' if ok else 'FAIL ') + text), None if ok else bad.append(text))  # noqa: E731
+    say = lambda ok, text: (print(('ok   ' if ok else 'FAIL ') + text, flush=True), None if ok else bad.append(text))  # noqa: E731
     hx = lambda s: ' '.join('%#x' % x for x in sorted(s))  # noqa: E731
-    print('1. createVault: the closure that the handler makes has a line of ' + FILE)
+    print('1. createVault: the closure that the handler makes has a line of ' + FILE, flush=True)
     users, slots = node.users([w for c in COPIES for w in c[1:3]])
     for h, w, b, _, _ in COPIES:
         say(hand_off(node, h, w, b) is None, '%#x passes its state (rsi) and a record of its frame to %#x, which passes both to %#x (two calls); the record holds the creator' % (h, w, b))
@@ -122,7 +122,7 @@ def main():
         say(len(users[b]) == 2 and all(inside(w, x) for x in users[b]) and not slots[b], '%#x has one user in #115, %#x' % (b, w))
         say((FILE, 154, 63) in node.lines(b, node.flow(b)), '%#x holds %s:154:63' % (b, FILE))
         say(not node.offsets(node.flow(h), 'rsi') - node.offsets(node.flow(b), 'rdx'), '%#x uses no offset of the state that %#x does not use: %s' % (h, b, hx(node.offsets(node.flow(h), 'rsi'))))
-    print('2. distribution: the same state is the receiver, and it is used after the vault has been changed')
+    print('2. distribution: the same state is the receiver, and it is used after the vault has been changed', flush=True)
     for (_, _, b, d, t), count in zip(COPIES, (9, 14, 14)):
         f, g = node.flow(d), node.flow(t)
         own = node.offsets(f, 'rsi')
@@ -135,17 +135,17 @@ def main():
         (at, _), = node.calls(g, MODIFY)
         later = after(g, at)
         say(not any(v[0] == 'rsi' for a, (v, _, _) in g.uses.items() if a in later), 'the tag-52 lookup %#x uses nothing of the state after Vault::modify' % t)
-    print('3. the address function')
+    print('3. the address function', flush=True)
     f = node.flow(ADDRESS)
     say(node.offsets(f, 'rsi') == {0, 16} and node.offsets(f, 'rdx') == {8, 0x18, 0x20, 0x30, 0x38, 0x40}, '%#x reads a 20-byte key (rsi) and all fields of the request (rdx) but the fee tag; no state and no vault' % ADDRESS)
     say(all([(r['rsi'], r['rdx']) for _, r in node.calls(node.flow(h), ADDRESS)] == [(('rdx', 0), ('rcx', 0))] for h, *_ in COPIES), 'the three handlers pass their second and third argument, not the state')
-    print('4. the holding value')
+    print('4. the holding value', flush=True)
     f, g = node.flow(HOLDING), node.flow(AMOUNT)
     say(node.offsets(f, 'rsi') == node.offsets(f, 'r8') == {0, 8, 16, 24}, '%#x reads two maps, rsi and r8; no other state' % HOLDING)
     (at, r), = node.calls(g, HOLDING)
     say(r['r8'] == ('*rdi+0x10', 0x58) and [x['rdi'] for _, x in node.calls(g, USER_ROW)] == [('*rdi+0x10', 0)],
         'the caller passes the map at +0x58 of the object whose user row %#x looks up; nothing of a Vault' % USER_ROW)
-    print('controls')
+    print('controls', flush=True)
     h, w, b = COPIES[0][:3]
     code = node.code(h)
     (at, _), = node.calls(node.flow(h), w)
@@ -157,7 +157,7 @@ def main():
     say(bool(node.offsets(node.flow(COPIES[1][3]), 'rsi') - node.offsets(node.flow(COPIES[2][2]), 'rdx')), 'refused: the state offsets of the other layout')
     rows = list(csv.DictReader((HERE / 'decisions.tsv').open(), delimiter='\t'))
     say(all(int(r['bytes']) == node.end[int(r['start'], 16)] - int(r['start'], 16) for r in rows) and len(rows) == 8, 'decisions.tsv: 8 functions with the extents of their frame records, %d bytes' % sum(int(r['bytes']) for r in rows))
-    print('%d failures' % len(bad))
+    print('%d failures' % len(bad), flush=True)
     return bool(bad)
 
 
