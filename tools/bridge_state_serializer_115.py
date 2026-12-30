@@ -1066,15 +1066,15 @@ def main(argv=None):
     try:
         result = build(data)
     except Reject as exc:
-        print('rejected: %s' % exc, file=sys.stderr)
+        print('rejected: %s' % exc, file=sys.stderr, flush=True)
         return 1
     s = result['summary']
     if not s['reconstruction_matches_all'] or not s['all_negative_controls_caught']:
-        print('reconstruction or negative controls failed', file=sys.stderr)
-        print(json.dumps(s, indent=1, sort_keys=True), file=sys.stderr)
+        print('reconstruction or negative controls failed', file=sys.stderr, flush=True)
+        print(json.dumps(s, indent=1, sort_keys=True), file=sys.stderr, flush=True)
         for c in result['controls']:
             if c[3] == 0:
-                print('not caught:', c, file=sys.stderr)
+                print('not caught:', c, file=sys.stderr, flush=True)
         return 1
     out = Path(args.out)
     if not out.is_absolute():
@@ -1083,7 +1083,7 @@ def main(argv=None):
     for name, text in render(result).items():
         (out / name).write_text(text, encoding='ascii', newline='\n')
     print('cases %d/%d, controls caught %d/%d' % (s['matches'], s['cases'], s['negative_detected'],
-                                                s['negative_controls']))
+                                                s['negative_controls']), flush=True)
     return 0
 
 
