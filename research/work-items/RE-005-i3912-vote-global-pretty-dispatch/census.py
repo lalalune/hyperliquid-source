@@ -443,8 +443,8 @@ if __name__ == "__main__":
         verify(node, data, doc)
         if args.save:
             blob.write_bytes(data)
-            census.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True)+"\n")
-        assert blob.read_bytes() == data and json.loads(census.read_text()) == doc
+            census.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True)+"\n", encoding="utf-8")
+        assert blob.read_bytes() == data and json.loads(census.read_text(encoding="utf-8")) == doc
     else:
         assert not args.save
-        verify(node, blob.read_bytes(), json.loads(census.read_text()))
+        verify(node, blob.read_bytes(), json.loads(census.read_text(encoding="utf-8")))
