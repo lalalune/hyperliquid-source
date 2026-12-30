@@ -45,7 +45,7 @@ def body(elf, start, size, fde, cie):
     raw = elf.stream.read(size)
     ins = list(MD.disasm(raw, start))
     require(ins[-1].address + ins[-1].size == start + size, "decode extent")
-    print(f"FDE {fde:#x} [{start:#x},{start+size:#x}) {len(ins)} instructions {sha(raw)}")
+    print(f"FDE {fde:#x} [{start:#x},{start+size:#x}) {len(ins)} instructions {sha(raw)}", flush=True)
     return raw, ins
 
 
@@ -86,13 +86,13 @@ jae {start+0xd8:#x}""".splitlines()
 
 def dump(ins):
     for i in ins:
-        print(f"{i.address:x} {i.bytes.hex():18} {i.mnemonic} {i.op_str}".rstrip())
+        print(f"{i.address:x} {i.bytes.hex():18} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 
 
 def inspect():
     binary = Path("artifacts/node/115/hl-node").read_bytes()
     require(sha(binary) == DIGEST, "target")
-    print("RE-001 #3906 node #115", DIGEST, "capstone", capstone.__version__, "elftools", elftools.__version__)
+    print("RE-001 #3906 node #115", DIGEST, "capstone", capstone.__version__, "elftools", elftools.__version__, flush=True)
     elf = ELFFile(io.BytesIO(binary))
     for leaf, fde in [(0x29fc880, 0xd78350), (0x4fb12f0, 0xf3b5c0)]:
         raw, ins = body(elf, leaf, 49, fde, 0xca6ed8)
@@ -110,8 +110,8 @@ def inspect():
         require(all(i.address in by_va for i in seq), "instruction boundary")
         require(by_va[start-5].mnemonic == "call", "entry after call")
         require({start+0xaa, start+0xd8} <= by_va.keys(), "successor")
-        print(f"call {seq[7].address:#x} -> {leaf:#x} fall {start+0xaa:#x} taken {start+0xd8:#x}")
-        print(window.hex())
+        print(f"call {seq[7].address:#x} -> {leaf:#x} fall {start+0xaa:#x} taken {start+0xd8:#x}", flush=True)
+        print(window.hex(), flush=True)
         if base == 0x2a1dd50:
             dump(seq)
         # Corrupt a real branch after authentication, keeping both successors intact.
@@ -121,7 +121,7 @@ def inspect():
             decision(bytes(mutant), start, leaf)
         except ValueError as err:
             require("jb expected jae" in str(err), "wrong rejection")
-            print("rejected", err)
+            print("rejected", err, flush=True)
         else:
             raise ValueError("inverted comparison accepted")
 
@@ -148,8 +148,8 @@ def compare():
                     cases.append(" ".join(map(str, row)))
                     expected.append(" ".join(map(str, [int(candidate >= limit)] + limbs(total))))
     rust = ["rustc", "+1.95.0"]
-    print("selected_sum.rs", sha(SOURCE.with_name("selected_sum.rs").read_bytes()))
-    print(subprocess.check_output(rust + ["-V"], text=True).strip(), "lib.rs", sha(SOURCE.read_bytes()))
+    print("selected_sum.rs", sha(SOURCE.with_name("selected_sum.rs").read_bytes()), flush=True)
+    print(subprocess.check_output(rust + ["-V"], text=True).strip(), "lib.rs", sha(SOURCE.read_bytes()), flush=True)
     flags = ["--edition=2021", "-O", "-C", "overflow-checks=yes"]
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         lib = Path(tmp) / "libnode115_limb_add_family.rlib"
@@ -162,7 +162,7 @@ def compare():
     for row, want, got in zip(cases, expected, result.splitlines(), strict=True):
         require(want == got, f"{row}: {want} != {got}")
     print(len(cases), "Rust decision + scratch matches, taken", sum(v.startswith("1 ") for v in expected),
-          "output sha256", sha(result.encode()))
+          "output sha256", sha(result.encode()), flush=True)
 
 
 if __name__ == "__main__":
