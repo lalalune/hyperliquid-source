@@ -108,4 +108,4 @@ def run_getter(getter, outer):
 if __name__ == "__main__":
     assert run_getter(getter_a, {"member788": {"sub30": {"entries": []}}}) == (1, 0)
     assert run_getter(getter_b, {"member788": {"sub30": {"entries": []}}}) == (1, 0)
-    print("twin_entry_sum_getters_115 smoke OK")
+    print("twin_entry_sum_getters_115 smoke OK", flush=True)
