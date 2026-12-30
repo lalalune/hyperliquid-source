@@ -32,7 +32,7 @@ DROP = r'drop_in_place.*6result6Result.*8SmallMap'
 CALLEE = r'8BTreeMap.*4Drop4drop|9vec_deque8VecDeque.*4Drop4drop'
 
 _ns = {'__name__': 'helpers'}
-exec(compile(HELPERS.read_text().split(chr(10) + 'if ')[0], str(HELPERS), 'exec'), _ns)
+exec(compile(HELPERS.read_text(encoding="utf-8").split(chr(10) + 'if ')[0], str(HELPERS), 'exec'), _ns)
 obj_functions, Image = _ns['obj_functions'], _ns['Image']
 
 
@@ -86,7 +86,7 @@ def generate():
     for k, v in models():
         lines.append('    model::<%s, %s>();' % (k, v))
     lines.append('}')
-    (HERE / 'harness/src/main.rs').write_text(chr(10).join(lines) + chr(10))
+    (HERE / 'harness/src/main.rs').write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
     print('models', len(models()))
 
 
@@ -120,7 +120,7 @@ def build():
     (HERE / 'bodies.bin').write_bytes(blob)
     rustc = subprocess.run(['rustc', '+1.95.0', '-V'], capture_output=True, text=True).stdout.strip()
     meta = {'rustc': rustc, 'recipe': 'harness/ cargo +1.95.0 rustc --release (opt-level 3, overflow-checks, ThinLTO, codegen-units 16, v0 mangling), value and drop_by_reference builds', 'bodies': recs}
-    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + chr(10))
+    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + chr(10), encoding="utf-8")
     print('bodies', len(recs), 'drops', sum(r['role'] == 'drop' for r in recs), 'bytes', len(blob))
 
 
@@ -130,7 +130,7 @@ def setup():
     rows = csv.DictReader(open('work/index/node-115-fde.tsv'), delimiter=chr(9))
     fdes = {int(r['start_va'], 16): int(r['end_va'], 16) for r in rows if r['section'] == '.text'}
     blob = (HERE / 'bodies.bin').read_bytes()
-    bodies = json.loads((HERE / 'bodies.json').read_text())['bodies']
+    bodies = json.loads((HERE / 'bodies.json').read_text(encoding="utf-8"))['bodies']
     return img, fdes, blob, bodies
 
 
@@ -182,7 +182,7 @@ def checker(img, fdes, blob, bodies):
 def match(register):
     img, fdes, blob, bodies = setup()
     body, check = checker(img, fdes, blob, bodies)
-    reg = json.loads(Path('research/byte-windows.json').read_text())
+    reg = json.loads(Path('research/byte-windows.json').read_text(encoding="utf-8"))
     node = [w for w in load_registry('.')['windows'] if w['target'] == 'node115' and not w['id'].startswith(PREFIX)]
     iv = sorted((w['start'], w['end']) for w in node); ivs = [s for s, e in iv]
     def covering(s, e):
@@ -232,7 +232,7 @@ def match(register):
     out = {'schema_version': 1, 'work_item': 'RE-001', 'target': ELF, 'target_sha256': SHA, 'canonicals': CANONS,
            'fixed_destinations': {bd: {k: [hex(x) for x in v] for k, v in bv.items()} for bd, bv in bindings.items()}, 'summary': summary, 'records': records,
            'already_registered_controls': controls, 'rejected': rejected, 'captured_binary_executed': False}
-    (HERE / 'windows.json').write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / 'windows.json').write_text(json.dumps(out, indent=1) + chr(10), encoding="utf-8")
     if register: write_shard(reg, records, blob)
     print(json.dumps(summary, indent=1))
     for k, v in sorted(rejected.items()): print('rejected', k, v)
@@ -252,11 +252,11 @@ def write_shard(reg, records, blob):
                    'source_kind': 'rustc 1.95.0 compiler object (layout-equivalent model build)',
                    'boundary_basis': 'Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body',
                    'evidence': ev, 'relocations': {'path': ev, 'pointer': ['records', i, 'relocations']}})
-    Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':'), ensure_ascii=False) + chr(10))
+    Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':'), ensure_ascii=False) + chr(10), encoding="utf-8")
     if SHARD not in reg['shards']: reg['shards'].append(SHARD)
     reg['evidence_sha256'][str(HERE / 'windows.json')] = hashlib.sha256((HERE / 'windows.json').read_bytes()).hexdigest()
     reg['evidence_sha256'][str(HERE / 'bodies.bin')] = hashlib.sha256(blob).hexdigest()
-    Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + chr(10))
+    Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + chr(10), encoding="utf-8")
 
 
 if '--generate' in sys.argv: generate()
