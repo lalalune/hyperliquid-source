@@ -11,7 +11,7 @@ here = Path(__file__).resolve().parent
 prior = here.parent/'active-round-pair'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     pair = runpy.run_path(str(prior/'check.py'))
-assert log.getvalue() == (prior/'offline.log').read_text()
+assert log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8")
 out = pair['out']
 node = pair['node']
 print('RE-008 #3928 #115',pair['r']['DIGEST'])
@@ -82,7 +82,7 @@ for name,original,old,new in [
     ('writer',pair['write'],'key < this.active','key <= this.active'),
     ('writer',pair['write'],'this.active = this.next','this.active = round')]:
     assert original.count(old)==1
-    (out/'mut.rs').write_text(original.replace(old,new))
+    (out/'mut.rs').write_text(original.replace(old,new), encoding="utf-8")
     flags = [f.replace('units=16','units=4') if name=='reader' else f for f in pair['w']['FLAGS']]
     if name=='reader':
         flags.append('-Cllvm-args=--inline-threshold=75')
