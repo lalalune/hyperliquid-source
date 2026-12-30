@@ -497,7 +497,7 @@ def main(argv=None):
         out = ROOT / "research" / "work-items" / \
             "re-002-node115-zstd-stream-destructors-115" / "cases.tsv"
         rows = cases_tsv_rows()
-        with open(out, "w") as fh:
+        with open(out, "w", encoding="utf-8") as fh:
             fh.write("id\tfamily\tctx\tsequence\texpected_outcome\t"
                      "delete_size\tvptr\tgroup\n")
             for r in rows:
