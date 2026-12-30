@@ -107,7 +107,7 @@ for label, offset in [("multiply",0x4d),("saturation",0x76),("decode",0x13b)]:
 (out/"body.bin").write_bytes(source)
 report = dict(target_sha256=digest, target_hex=target.hex(), source_hex=source.hex(),
               object_relocations=rows, comparison_mode="extent-mismatch")
-(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n")
+(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n", encoding="utf-8")
 base = "research/work-items/"+packet.name+"/"
 row = dict(id="node115-re004-wire-asset-46aae30",component="assets",target="node115",
            label="Asset to u32 wire number, unequal round-trip codegen (0x46aae30)",
@@ -116,4 +116,4 @@ row = dict(id="node115-re004-wire-asset-46aae30",component="assets",target="node
            boundary_basis="Complete node .text FDE and unequal complete Rust STT_FUNC",
            source=dict(path=base+"body.bin",encoding="binary",offset=0,length=len(source),
                        body_sha256=sha(source)))
-(out/"candidate.json").write_text(json.dumps(dict(windows=[row]),indent=2)+"\n")
+(out/"candidate.json").write_text(json.dumps(dict(windows=[row]),indent=2)+"\n", encoding="utf-8")
