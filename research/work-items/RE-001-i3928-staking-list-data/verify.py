@@ -48,8 +48,8 @@ def main():
     counts = check(doc, blob, node, rel)
     results = json.loads((HERE / 'results.json').read_text())
     checks.require((results['records'], results['bytes'], results['pointer_slots']) == (counts['objects'], counts['bytes'], counts['slots']), 'results.json')
-    print('OK', json.dumps(counts))
-    print('controls refused', controls(doc, blob, node, rel), 'of 6')
+    print('OK', json.dumps(counts), flush=True)
+    print('controls refused', controls(doc, blob, node, rel), 'of 6', flush=True)
 
 
 if __name__ == '__main__':
