@@ -107,39 +107,39 @@ def build_probe():
 def main():
     image = load_image(ROOT / "artifacts/node/115/hl-node", SHA)
     fact, tinsns = target_facts(image)
-    print("target", SHA)
+    print("target", SHA, flush=True)
     print("0x24e5f90..0x24e61af: %d B, %d instructions, sha256 %s" % (fact["size"], fact["instructions"],
-                                                                       fact["sha256"]))
+                                                                       fact["sha256"]), flush=True)
     print("target facts: key copies at 0x24e6016 and 0x24e6097, grow via GOT 0x64e4d30 -> 0x43bc600 (20 B, align 1),"
-          " sdallocx via GOT 0x64df4a0 with flags 0")
+          " sdallocx via GOT 0x64df4a0 with flags 0", flush=True)
     rec_path = HERE / "records.json"
     if "--build" not in sys.argv:
         rec = json.loads(rec_path.read_text())
         require(rec["target"] == fact, "records.json target facts are current")
-        print("OK (target only; --build compares the probe)")
+        print("OK (target only; --build compares the probe)", flush=True)
         return
     body, pinsns, name = build_probe()
     a, b = norm(tinsns), norm(pinsns)
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
     equal = sum(o[2] - o[1] for o in sm.get_opcodes() if o[0] == "equal")
     hunks = [dict(op=o[0], target=a[o[1]:o[2]], probe=b[o[3]:o[4]]) for o in sm.get_opcodes() if o[0] != "equal"]
-    print("probe %s: %d B, %d instructions, sha256 %s" % (name, len(body), len(pinsns), digest(body)))
+    print("probe %s: %d B, %d instructions, sha256 %s" % (name, len(body), len(pinsns), digest(body)), flush=True)
     print("masked instruction text equal: %d of %d target instructions; %d differing hunks" % (equal, len(a),
-                                                                                              len(hunks)))
+                                                                                              len(hunks)), flush=True)
     for h in hunks:
-        print("  %-7s %s  =>  %s" % (h["op"], " ; ".join(h["target"]), " ; ".join(h["probe"])))
+        print("  %-7s %s  =>  %s" % (h["op"], " ; ".join(h["target"]), " ; ".join(h["probe"])), flush=True)
     rec = dict(target=fact, probe=dict(size=len(body), instructions=len(pinsns), sha256=digest(body),
                                        equal_instructions=equal, hunks=hunks),
                byte_identical=body == bytes(image.blob[image.offset(FN):image.offset(END)]))
     out = json.dumps(rec, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         rec_path.write_text(out)
-        print("records written")
+        print("records written", flush=True)
     else:
         require(rec_path.read_text() == out, "records.json matches this build")
-        print("records match")
+        print("records match", flush=True)
     require(not rec["byte_identical"], "recorded as not identical")
-    print("OK")
+    print("OK", flush=True)
 
 
 if __name__ == "__main__":
