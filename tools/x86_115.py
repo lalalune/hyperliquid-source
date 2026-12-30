@@ -459,6 +459,20 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte == 0xC4 and not (opsize or rep or repne) and not rex:
+        # VPDPWSUD/VPDPWSUDS (AVX-VNNI-INT16, VEX3 m-mmmm=2,
+        # pp=10, W=0, L=0, opcode D2/D3): the destination is
+        # the ModRM reg field, the first source is VEX.vvvv
+        # (inverted) and the second source is the r/m operand.
+        # The VEX R/X/B bits (inverted) play the REX role.
+        vex2, vex3, opcode = window[pos], window[pos + 1], window[pos + 2]
+        if vex2 & 31 != 2 or vex3 & 0x87 != 2 or opcode not in (0xD2, 0xD3):
+            raise EvidenceError("undecodable vex3 opcode at %#x" % va)
+        pos += 3
+        rex = ((~vex2 & 0x80) >> 5) | ((~vex2 & 0x40) >> 5) | ((~vex2 & 0x20) >> 5)
+        reg, rm = modrm(True)
+        return finish("vpdpwsuds" if opcode == 0xD3 else "vpdpwsud",
+                      ("x", reg), rm, 16, cc=(~vex3 >> 3) & 15)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1788,6 +1802,27 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("vpdpwsud", "vpdpwsuds"):
+            # Word dot product: each dword lane accumulates the
+            # products of the two word pairs from the first source
+            # (VEX.vvvv, in cc; signed words) and the second
+            # source (unsigned words). The plain form wraps modulo
+            # 2^32; the S form saturates to the signed dword range.
+            first, second = self.xmm[row.cc], self.vector(row.b)
+            result = 0
+            for lane in range(4):
+                total = (self.xmm[row.a[1]] >> (32 * lane)) & 0xFFFFFFFF
+                total -= (total >> 31) << 32
+                for half in range(2):
+                    shift = 32 * lane + 16 * half
+                    a = (first >> shift) & 0xFFFF
+                    b = (second >> shift) & 0xFFFF
+                    a -= (a >> 15) << 16
+                    total += a * b
+                if op == "vpdpwsuds":
+                    total = max(-(1 << 31), min((1 << 31) - 1, total))
+                result |= (total & 0xFFFFFFFF) << (32 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
