@@ -56,6 +56,8 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
         self.records = json.loads((PACKET / "records.json").read_text())
 
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'buffered_deposit_vote.o.bin', 'buffered_deposit_votes_struct.o.bin', 'buffered_vote.o.bin', 'buffered_votes_h256.o.bin', 'buffered_votes_sig.o.bin', 'buffered_votes_struct.o.bin', 'buffered_votes_unit.o.bin', 'deposit_row136.o.bin', 'deposit_vote.o.bin', 'deposit_votes_struct.o.bin', 'hsc_policy.o.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml.in', 'probe/base/Cargo.toml', 'probe/base/l1_map.control.rs', 'probe/base/src/l1_map.rs', 'probe/base/src/lib.rs', 'probe/lib.rs', 'probe/main.rs', 'records.json', 'register.py', 'validator_set_row48_a.o.bin', 'validator_set_row48_b.o.bin', 'validator_set_votes_sig.o.bin', 'validator_set_votes_unit.o.bin', 'verify.py', 'withdrawal_row104_a.o.bin', 'withdrawal_row104_b.o.bin', 'withdrawal_vote.o.bin', 'withdrawal_votes_h256.o.bin', 'withdrawal_votes_struct.o.bin'])
         rows = parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertGreaterEqual(len(rows), 14)
         for digest, rel in rows:
