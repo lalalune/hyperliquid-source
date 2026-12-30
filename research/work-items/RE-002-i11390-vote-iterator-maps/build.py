@@ -34,7 +34,7 @@ def stage(out, mode):
         # Preserve both representations and comparison order. Put the
         # out-of-line boundary around iterator equality instead of tree next.
         path = out / ORDERING / "src/l1_map.rs"
-        src = path.read_text()
+        src = path.read_text(encoding="utf-8")
         begin = src.index("#[inline(never)]\nfn next_large")
         end = src.index("impl<'a, K, V> Iterator for Entries", begin)
         src = change(src[:begin] + src[end:], "next_large(e)", "e.next()")
@@ -44,20 +44,20 @@ def stage(out, mode):
 fn equal<K: PartialEq, V: PartialEq>(a: Iter<'_, K, V>, b: Iter<'_, K, V>) -> bool {
     a.eq(b)
 }
-""")
+""", encoding="utf-8")
     if mode in ("scalar", "byte"):
         # Only TT.s changes. Other uses of Index, in particular the token
         # and outcome indices, keep their original types.
         path = out / ORDERING / "src/action.rs"
         row = "s: UnvalidatedMap<Index, UnvalidatedReferenceOracleConfigChange>"
         key = "ReferenceOracleScalar" if mode == "scalar" else "u8"
-        src = change(path.read_text(), row, row.replace("Index", key))
+        src = change(path.read_text(encoding="utf-8"), row, row.replace("Index", key))
         if mode == "scalar":
             src += """
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ReferenceOracleScalar { UsdtUsdcPx, NativePx }
 """
-        path.write_text(src)
+        path.write_text(src, encoding="utf-8")
 
 
 def build(out):
