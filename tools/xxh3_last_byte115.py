@@ -715,13 +715,13 @@ def main(argv=None):
         print(f"verified: helper {checked['body_hashes']['helper'][:16]}...; "
               f"{len(rows)} cases agree with the reference; "
               f"arm(b'abc', 0xff) = "
-              f"{checksum_mulmix_arm(b'abc', 0xff):#010x}")
+              f"{checksum_mulmix_arm(b'abc', 0xff):#010x}", flush=True)
         if args.out is None:
             return 0
     result = generate(data, args.out)
     print(f"wrote packet to {args.out}: "
           f"{result['cases']['count']} cases, aggregate "
-          f"{result['cases']['aggregate_sha256'][:16]}...")
+          f"{result['cases']['aggregate_sha256'][:16]}...", flush=True)
     return 0
 
 
