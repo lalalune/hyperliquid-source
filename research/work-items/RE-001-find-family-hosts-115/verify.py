@@ -47,7 +47,7 @@ FAILURES = []
 
 
 def check(name, ok, detail=""):
-    print("%-4s %s %s" % ("PASS" if ok else "FAIL", name, detail))
+    print("%-4s %s %s" % ("PASS" if ok else "FAIL", name, detail), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -368,9 +368,9 @@ def main():
     check_model_constants()
     check_model_tests()
     if FAILURES:
-        print("FAILED: %s" % ", ".join(FAILURES))
+        print("FAILED: %s" % ", ".join(FAILURES), flush=True)
         return 1
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
