@@ -274,6 +274,22 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0xC4 and not (opsize or rep or repne or rex):
+        # VEX-encoded CMPccXADD (VEX.128.66.0F38 E0-EF): the only VEX
+        # form decoded here. ModRM.reg is the compare/return register,
+        # VEX.vvvv the addend register, the destination is memory;
+        # cc carries the condition, target the addend register.
+        vex2, vex3, opcode = window[pos], window[pos + 1], window[pos + 2]
+        if vex2 & 0x1F != 2 or vex3 & 3 != 1 or vex3 & 4 or not 0xE0 <= opcode <= 0xEF:
+            raise EvidenceError("undecodable vex opcode at %#x" % va)
+        rex = 0x40 | ((vex3 >> 4) & 8) | (((~vex2) >> 5) & 7)
+        pos += 3
+        reg, rm = modrm()
+        if rm[0] != "m":
+            raise EvidenceError("cmpccxadd register operand at %#x" % va)
+        return finish("cmpccxadd", rm, ("r", reg),
+                      8 if vex3 & 0x80 else 4,
+                      cc=opcode & 0xF, target=(~(vex3 >> 3)) & 0xF)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1041,6 +1057,16 @@ class Machine:
                 self.put(row.a, width, self.get(row.b, width))
             else:
                 self.put(("r", RAX), width, current)
+        elif op == "cmpccxadd":
+            # Flags exactly as CMP memory, reg1; when the condition
+            # holds the addend register (target) is added to memory,
+            # and reg1 always receives the old memory value.
+            old, source = self.get(row.a, width), self.get(row.b, width)
+            addend = self.regs[row.target] & MASK[width]
+            self.add_sub(old, source, 0, width, True)
+            if self.condition(row.cc):
+                self.put(row.a, width, old + addend)
+            self.put(row.b, width, old)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
