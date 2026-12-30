@@ -46,6 +46,27 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
@@ -186,7 +207,7 @@ def call_census(data, targets):
     by_va = {va: role for role, va in targets.items()}
     found = {role: [] for role in targets}
     for opcode in (b'\xe8', b'\xe9'):
-        idx = blob.find(opcode)
+        idx = _search_strict(blob, 'find', opcode)
         while idx != -1:
             site = base + idx
             tgt = site + 5 + struct.unpack_from('<i', blob, idx + 1)[0]
@@ -198,7 +219,7 @@ def call_census(data, targets):
                                           'kind': 'call' if opcode == b'\xe8' else 'jump',
                                           'owner': role,
                                           'owner_start': hex(own) if own else None})
-            idx = blob.find(opcode, idx + 1)
+            idx = _search_strict(blob, 'find', opcode, idx + 1)
     return found
 
 
@@ -218,7 +239,7 @@ def slot_census(data, slot):
 
     found = []
     for opcode, kind in ((b'\xff\x15', 'call'), (b'\xff\x25', 'jump')):
-        idx = blob.find(opcode)
+        idx = _search_strict(blob, 'find', opcode)
         while idx != -1:
             site = base + idx
             if site + 6 + struct.unpack_from('<i', blob, idx + 2)[0] == slot:
@@ -227,7 +248,7 @@ def slot_census(data, slot):
                              if rng[0] == own), None)
                 found.append({'site': hex(site), 'kind': kind, 'owner': role,
                               'owner_start': hex(own) if own else None})
-            idx = blob.find(opcode, idx + 1)
+            idx = _search_strict(blob, 'find', opcode, idx + 1)
     return sorted(found, key=lambda r: int(r['site'], 16))
 
 
@@ -246,18 +267,18 @@ def store_census32(body, base, base_rm, disps):
             for modrm in modrms:
                 for disp in disps:
                     pat = prefix + opcode + bytes([modrm]) + struct.pack('<i', disp)
-                    idx = body.find(pat)
+                    idx = _search_strict(body, 'find', pat)
                     while idx != -1:
                         raw.append((idx, len(pat)))
-                        idx = body.find(pat, idx + 1)
+                        idx = _search_strict(body, 'find', pat, idx + 1)
         for opcode in (b'\x0f\x11', b'\x0f\x29'):
             for modrm in modrms:
                 for disp in disps:
                     pat = prefix + opcode + bytes([modrm]) + struct.pack('<i', disp)
-                    idx = body.find(pat)
+                    idx = _search_strict(body, 'find', pat)
                     while idx != -1:
                         raw.append((idx, len(pat)))
-                        idx = body.find(pat, idx + 1)
+                        idx = _search_strict(body, 'find', pat, idx + 1)
     # The same instruction matches once per prefix variant (with and
     # without its REX byte); keep the longest match at each start and
     # drop matches that begin inside an already-kept match.
@@ -518,14 +539,14 @@ def analyze(data):
     require(spec_writes == [0x564d725, 0x564d72c], 'spec builder record store census changed')
     ctor_writes = store_census32(bodies['record_constructor'], CTOR[0], 7, (0x80, 0x90, 0xa0))
     require(ctor_writes == [0x163a4d0, 0x163a4db, 0x163a4e6], 'constructor store census changed')
-    require(abody.count(bytes.fromhex('4088ab90000000')) == 1, 'apply byte store is not unique')
-    require(refs['gb_b2'].count(bytes.fromhex('48898ba0000000')) == 1, 'B2 +0xa0 store is not unique')
-    require(refs['gb_b2'].count(bytes.fromhex('4088bbe8010000')) == 1, 'B2 +0x1e8 store is not unique')
-    require(refs['gb_b3'].count(bytes.fromhex('4188bde8010000')) == 1, 'B3 +0x1e8 store is not unique')
+    require(_search_strict(abody, 'count', bytes.fromhex('4088ab90000000')) == 1, 'apply byte store is not unique')
+    require(_search_strict(refs['gb_b2'], 'count', bytes.fromhex('48898ba0000000')) == 1, 'B2 +0xa0 store is not unique')
+    require(_search_strict(refs['gb_b2'], 'count', bytes.fromhex('4088bbe8010000')) == 1, 'B2 +0x1e8 store is not unique')
+    require(_search_strict(refs['gb_b3'], 'count', bytes.fromhex('4188bde8010000')) == 1, 'B3 +0x1e8 store is not unique')
 
     # --- trail 2 negative: the +0xbd5 displacement bytes ---
-    z_bd5 = zbody.count(bytes.fromhex('d50b0000'))
-    b4_bd5 = refs['gb_b4'].count(bytes.fromhex('d50b0000'))
+    z_bd5 = _search_strict(zbody, 'count', bytes.fromhex('d50b0000'))
+    b4_bd5 = _search_strict(refs['gb_b4'], 'count', bytes.fromhex('d50b0000'))
     require(z_bd5 == 0, 'Z body gained a 0xbd5 displacement occurrence')
     require(b4_bd5 == 3, 'B4 body 0xbd5 occurrence count changed')
 
