@@ -3,6 +3,56 @@
 import argparse
 import hashlib
 import json
+
+def _strict_json_unique_object(pairs):
+    """Refuse duplicate object keys (plain json.loads silently
+    keeps only the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse NaN/Infinity/-Infinity, which are not valid JSON
+    but plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (e.g. 1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite numbers,
+    so corrupted or hand-edited evidence cannot pass a check its
+    bytes should fail. Hook errors are re-raised as
+    json.JSONDecodeError so existing except clauses keep working;
+    normal documents parse identically to plain json.loads."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
+
+
+def _strict_json_load(fp):
+    """_strict_json_loads for a file object (json.load analogue)."""
+    return _strict_json_loads(fp.read())
+
 from pathlib import Path
 import re
 import struct
@@ -112,13 +162,13 @@ def verify(data, packet=PACKET):
     total=0
     for label,start,end,_ in FUNCTIONS:
         expected=decoded(data,secs,start,end)
-        stored=json.loads((packet/(label+".capstone.json")).read_text())
+        stored=_strict_json_loads((packet/(label+".capstone.json")).read_text())
         if stored!=expected: raise ValueError("Capstone rows changed: "+label)
         native=gnu_rows((packet/(label+".objdump")).read_text(encoding="utf-8"))
         if native!=[(int(r["address"],16),r["bytes"]) for r in expected]:
             raise ValueError("Independent GNU partition mismatch: "+label)
         total+=len(expected)
-    recorded=json.loads((packet/"records.json").read_text())
+    recorded=_strict_json_loads((packet/"records.json").read_text())
     if (recorded["targetSha256"]!=TARGET or recorded["relocations"]!=slots
         or recorded["directCalls"]!=[[hex(a),hex(t)] for a,t in CALLS]
         or recorded["sourceBase"]!="05bc2de303c05525b71e7e257426e741bc66a390"
