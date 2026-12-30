@@ -73,6 +73,15 @@ VALUE_FIXED = {
 def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed requires exact bytes data, int va and str expect')
+    # An empty/whitespace expectation spells zero bytes:
+    # read_va(..., 0) == b"" == bytes.fromhex("") always,
+    # so the instruction check silently checked nothing
+    # and passed at any VA. A trailing-space spelling
+    # ("aa ") likewise slipped past the len//2 width.
+    # Require a non-empty, even-length, hex-only spelling.
+    if not expect or len(expect) % 2 or any(
+            c not in "0123456789abcdefABCDEF" for c in expect):
+        raise ValueError('fixed requires a non-empty hex expectation')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
