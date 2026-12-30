@@ -86,14 +86,25 @@ def _exact_field(record, name):
 def _check_fdes(fdes):
     if type(fdes) not in (list, tuple):
         raise ValueError('fdes is not a list or tuple of records')
+    starts = set()
     for fde in fdes:
         if type(fde) is not dict:
             raise ValueError('fde record is not an exact start/end record')
-        _exact_va(_exact_field(fde, 'start'), 'fde start')
+        start = _exact_va(_exact_field(fde, 'start'), 'fde start')
         # end is exclusive, so the one-past-the-top spelling is legal.
         end = _exact_field(fde, 'end')
         if type(end) is not int or not 0 <= end <= MASK64 + 1:
             raise ValueError('fde end is not an exact qword bound')
+        # An extent is [start, end): an inverted or empty one
+        # contains no address, and a duplicate start makes
+        # function_of's bisect and string_ties' ends dict
+        # silently keep whichever record came last instead of
+        # the frame evidence being refused as ambiguous.
+        if end <= start:
+            raise ValueError('fde extent is empty or inverted')
+        if start in starts:
+            raise ValueError('duplicate fde start')
+        starts.add(start)
     return fdes
 
 
