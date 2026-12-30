@@ -114,13 +114,13 @@ def main():
     from verify import imports, rel32_callers
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
-    print(HERE, 'Linux x86-64 node #115', SHA)
-    print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
+    print(HERE, 'Linux x86-64 node #115', SHA, flush=True)
+    print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip(), flush=True)
     base = Path('src/node115-base/src/l1_map.rs')
-    print(base, sha(base.read_bytes()))
+    print(base, sha(base.read_bytes()), flush=True)
     imp, _ = imports(image)
-    print(imp[hex(A)], imp[hex(U)])
+    print(imp[hex(A)], imp[hex(U)], flush=True)
     elf = ELFFile(io.BytesIO(image))
 
     def read(addr, n):
@@ -139,20 +139,20 @@ def main():
             assert (folder / 'test.rs').read_bytes() == (HERE / (unit+'.rs')).read_bytes()
             assert (folder / 'allocator.rs').read_bytes() == (HERE / 'allocator.rs').read_bytes()
             builds.append(extract(folder, dests))
-            print(unit, 'object body', sha(builds[-1][0]))
+            print(unit, 'object body', sha(builds[-1][0]), flush=True)
         assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve() and builds[0] == builds[1]
         code, fields, symbol, names, lsda, cie, fde, sizes = builds[0]
         frame = by_start[a]
         assert frame['end'] == end and frame['lsda'] and frame['section'] == '.text'
         target = read(a, end-a)
-        print(hex(a), hex(end), symbol, 'FDE', hex(frame['fde']), 'LSDA', hex(frame['lsda']))
+        print(hex(a), hex(end), symbol, 'FDE', hex(frame['fde']), 'LSDA', hex(frame['lsda']), flush=True)
         tf = read(frame['fde'], 4 + int.from_bytes(read(frame['fde'], 4), 'little'))
         tc = read(frame['cie'], len(cie))
         assert tc[:19] == cie[:19] and tc[23:] == cie[23:] and tc[18] == 0x9b
         assert tf[12:17] == fde[12:17] and tf[16] == 4
         assert tf[21:].rstrip(b'\0') == fde[21:].rstrip(b'\0')
         assert read(frame['lsda'], len(lsda)) == lsda
-        print('CIE', tc.hex(), cie.hex(), 'FDE', tf.hex(), fde.hex(), 'LSDA', lsda.hex())
+        print('CIE', tc.hex(), cie.hex(), 'FDE', tf.hex(), fde.hex(), 'LSDA', lsda.hex(), flush=True)
         assert compare(a, target, code, fields, dests)
         assert not compare(a, target[:-1], code, fields, dests)
         assert not compare(a, target+b'\x00', code, fields, dests)
@@ -162,7 +162,7 @@ def main():
             assert not compare(a, bad, code, fields, dests)
         raw = sum(x == y for x, y in zip(target, code))
         print('raw', raw, '/', len(code), 'outside fields equal', len(code)-4*len(fields),
-              'rejected short, long and', len(code), 'single-byte mutations')
+              'rejected short, long and', len(code), 'single-byte mutations', flush=True)
         assert rel32_callers(image, a) == calls
         for call in calls:
             parent, = [f for f in frames if f['start'] <= call < f['end']]
@@ -170,12 +170,12 @@ def main():
             inst = list(decoder.disasm(read(start, call+5-start), start))[-1]
             assert inst.address == call and inst.mnemonic == 'call' and inst.bytes[0] == 0xe8
             assert destination(inst.bytes, call, 1) == a
-            print('caller', hex(start), 'site', hex(call), inst.bytes.hex())
+            print('caller', hex(start), 'site', hex(call), inst.bytes.hex(), flush=True)
         for f, d, name in zip(fields, dests, names):
             if d not in (A, U):
                 assert by_start[d]['section'] == '.text'
             print('+%#x kind %d -> %#x' % (f['offset'], f['kind'], d), name,
-                  'source/target sizes', sizes.get(name), by_start[d]['end']-d if d in by_start else None)
+                  'source/target sizes', sizes.get(name), by_start[d]['end']-d if d in by_start else None, flush=True)
         records.append(dict(start=a, end=end, method='entry '+unit, symbol=symbol, raw_equal=raw,
                             source_offset=len(blob), source_body_sha256=sha(code),
                             target_body_sha256=sha(target), relocations=fields, destinations=dests,
@@ -186,7 +186,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
