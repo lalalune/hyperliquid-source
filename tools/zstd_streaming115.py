@@ -654,7 +654,7 @@ def main(argv=None):
         return 1
     if args.write_cases:
         rows = case_ledger(generate_cases())
-        with open(args.write_cases, "w") as fh:
+        with open(args.write_cases, "w", encoding="utf-8") as fh:
             fh.write("case_id\top\tinput_sha256_16\tinput_len_or_type\t"
                      "max_output_len_or_side\tmode\toutcome\t"
                      "produced\tverdict\n")
