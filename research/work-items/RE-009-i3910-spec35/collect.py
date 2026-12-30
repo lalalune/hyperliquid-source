@@ -18,7 +18,7 @@ FROM = '_ZN5alloc3vec16in_place_collect18from_iter_in_place'
 
 
 def write(folder, name, value):
-    (folder / name).write_text(json.dumps(value, separators=(',', ':'))+'\n')
+    (folder / name).write_text(json.dumps(value, separators=(',', ':'))+'\n', encoding="utf-8")
 
 
 def negative(folder, image, edge, linked):
