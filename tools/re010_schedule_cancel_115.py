@@ -18,6 +18,28 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -328,7 +350,7 @@ def decode_rip(site, raw, prefix):
     # read_va hands over bytearray instructions, as decode_control accepts.
     if type(site) is not int or type(raw) not in (bytes, bytearray) or type(prefix) is not bytes:
         raise ValueError('decode_rip requires exact int site, exact bytes/bytearray raw and exact bytes prefix')
-    if len(raw) != len(prefix) + 4 or not raw.startswith(prefix):
+    if len(raw) != len(prefix) + 4 or not _startswith_strict(raw, prefix):
         raise ValueError('unexpected RIP-relative instruction')
     return site + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
 
@@ -343,7 +365,7 @@ def check_direct_call(site, raw, expected):
 def decode_immediate(data, secs, site, prefix, fmt):
     width = struct.calcsize(fmt)
     raw = read_va(data, secs, site, len(prefix) + width, executable=True)
-    if not raw.startswith(prefix):
+    if not _startswith_strict(raw, prefix):
         raise ValueError('unexpected immediate instruction')
     return struct.unpack_from(fmt, raw, len(prefix))[0], raw
 
