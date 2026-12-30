@@ -21,6 +21,27 @@ import multiprocessing
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -121,7 +142,7 @@ class Image:
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/"):
             if marker in path:
-                path = path[path.rindex(marker) + 1:]
+                path = path[_search_strict(path, 'rindex', marker) + 1:]
                 break
         return path, line, column
 
@@ -1985,11 +2006,11 @@ def body_text(image, entry):
     """Address and length of the unknown-reference message, read from the 0xee arm: mov word [rbx],0xee; lea rax,[rip+d]; ...; mov [rbx+0x10],imm32."""
     start, end = image.exact_fde(entry)
     code = bytes(image.blob[image.offset(start):image.offset(start) + end - start])
-    at = code.find(bytes.fromhex("66c703ee00"))
+    at = _search_strict(code, 'find', bytes.fromhex("66c703ee00"))
     if at < 0 or code[at + 5:at + 8] != bytes.fromhex("488d05"):
         raise EvidenceError("unknown-reference arm not found in body %#x" % entry)
     pointer = start + at + 12 + struct.unpack_from("<i", code, at + 8)[0]
-    store = code.find(bytes.fromhex("48c74310"), at)
+    store = _search_strict(code, 'find', bytes.fromhex("48c74310"), at)
     return pointer, struct.unpack_from("<I", code, store + 4)[0]
 
 
