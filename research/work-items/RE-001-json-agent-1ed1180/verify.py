@@ -248,15 +248,15 @@ def main():
     assert roots[0] != roots[1]
     doc, pool = build(t, frame, roots[0])
     assert (doc, pool) == build(t, frame, roots[1])
-    print('node115', c.SHA, 'transparent', doc['transparent'])
+    print('node115', c.SHA, 'transparent', doc['transparent'], flush=True)
     for key in ('lower', 'upper', 'control'):
         r = doc[key]
         if key != 'control':
             print(key, r['bytes'], 'raw', r['raw_equal_bytes'], 'outside fields',
-                  r['non_relocation_bytes'], 'LSDA', len(r['unwind']['lsda_hex'])//2)
+                  r['non_relocation_bytes'], 'LSDA', len(r['unwind']['lsda_hex'])//2, flush=True)
         for dst, h in doc[key]['helpers'].items():
             print(key, dst, h['source_size'], h['target_size'], h.get('non_relocation_bytes'),
-                  len(h['source_fields']), len(h['target_sites']))
+                  len(h['source_fields']), len(h['target_sites']), flush=True)
     for name, data in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(data)
