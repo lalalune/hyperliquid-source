@@ -70,7 +70,7 @@ def generate():
         n = params(size, off)[1]
         lines.append("    keep::<E<%d>>(); // second caller of drop_in_place::<E<%d>>" % (n, n))
     lines.append("}")
-    (HERE / "harness/probe.rs").write_text(chr(10).join(lines) + chr(10))
+    (HERE / "harness/probe.rs").write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
 
 
 def compile_probe(units):
@@ -81,7 +81,7 @@ def compile_probe(units):
              "-C", "save-temps", "--out-dir", str(out), "-L", "dependency=" + str(out)]
     subprocess.run(["rustc", "+1.95.0", "--crate-name", "probe", *flags, "--crate-type", "rlib", "-C", "relocation-model=pic",
                     "-C", "embed-bitcode=yes", str(HERE / "harness/probe.rs")], check=True)
-    (out / "driver.rs").write_text("fn main() { probe::run() }" + chr(10))
+    (out / "driver.rs").write_text("fn main() { probe::run() }" + chr(10), encoding="utf-8")
     subprocess.run(["rustc", "+1.95.0", "--crate-name", "driver", *flags, "-C", "lto=thin",
                     "--extern", "probe=" + str(out / "libprobe.rlib"), str(out / "driver.rs")], check=True)
     fns = {}
@@ -113,7 +113,7 @@ def build(units=16, write=True):
     rustc = subprocess.run(["rustc", "+1.95.0", "-V"], capture_output=True, text=True).stdout.strip()
     meta = {"rustc": rustc, "recipe": "probe: rlib, pic, embed-bitcode, opt-level 3, overflow-checks, codegen-units 16, save-temps; "
             "driver: same flags plus -C lto=thin; bodies from the post-ThinLTO probe object", "bodies": recs}
-    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + chr(10))
+    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + chr(10), encoding="utf-8")
     print("bodies", len(recs), "bytes", len(blob), "lengths", sorted({r["length"] for r in recs}))
 
 
@@ -123,7 +123,7 @@ def fdes():
 
 
 def load_bodies():
-    return (HERE / "bodies.bin").read_bytes(), json.loads((HERE / "bodies.json").read_text())["bodies"]
+    return (HERE / "bodies.bin").read_bytes(), json.loads((HERE / "bodies.json").read_text(encoding="utf-8"))["bodies"]
 
 
 def family(img, allf, body, rels):
@@ -156,7 +156,7 @@ def match(register):
     B = Path(ELF).read_bytes()
     assert hashlib.sha256(B).hexdigest() == SHA
     img = base.Image(B)
-    reg = json.loads(Path("research/byte-windows.json").read_text())
+    reg = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))
     node = [w for w in load_registry(".")["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
     at = {w["start"]: w["id"] for w in node}
     iv = sorted((w["start"], w["end"]) for w in node)
@@ -212,7 +212,7 @@ def match(register):
     out = {"schema_version": 1, "work_item": "RE-001", "target": ELF, "target_sha256": SHA, "fixed_destinations": binding,
            "summary": summary, "records": records, "already_registered_controls": controls, "rejected": rejected,
            "captured_binary_executed": False}
-    (HERE / "windows.json").write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / "windows.json").write_text(json.dumps(out, indent=1) + chr(10), encoding="utf-8")
     if register:
         ev = str(HERE / "windows.json")
         ws = []
@@ -229,12 +229,12 @@ def match(register):
                        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
                        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same element size and drop offset",
                        "evidence": ev, "relocations": {"path": ev, "pointer": ["records", i, "relocations"]}})
-        Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + chr(10))
+        Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + chr(10), encoding="utf-8")
         if SHARD not in reg["shards"]:
             reg["shards"].append(SHARD)
         reg["evidence_sha256"][ev] = hashlib.sha256((HERE / "windows.json").read_bytes()).hexdigest()
         reg["evidence_sha256"][str(HERE / "bodies.bin")] = hashlib.sha256(blob).hexdigest()
-        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + chr(10))
+        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + chr(10), encoding="utf-8")
     print(json.dumps(summary, indent=1))
 
 
