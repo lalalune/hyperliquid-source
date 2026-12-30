@@ -102,7 +102,7 @@ EXPECTED_CENSUS = {
 
 
 def fail(msg):
-    print("FAIL: %s" % msg, file=sys.stderr)
+    print("FAIL: %s" % msg, file=sys.stderr, flush=True)
     return 1
 
 
@@ -110,14 +110,14 @@ def main():
     data = BINARY.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         return fail("binary digest mismatch")
-    print("digest ok")
+    print("digest ok", flush=True)
     manifest = (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines()
     for line in manifest:
         digest, name = line.split("  ", 1)
         blob = (PACKET_DIR / name).read_bytes()
         if hashlib.sha256(blob).hexdigest() != digest:
             return fail("manifest mismatch for %s" % name)
-    print("manifest ok")
+    print("manifest ok", flush=True)
     for start, stop, name in WINDOWS:
         proc = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % start,
@@ -127,18 +127,18 @@ def main():
             return fail("objdump failed for %s" % name)
         if proc.stdout != (PACKET_DIR / name).read_text():
             return fail("excerpt regeneration mismatch for %s" % name)
-    print("excerpts ok")
+    print("excerpts ok", flush=True)
     for addr, hexbytes in {**SAMPLES, **GATE_SAMPLES}.items():
         raw = bytes.fromhex(hexbytes)
         off = addr - 0x1000
         if data[off:off + len(raw)] != raw:
             return fail("raw byte mismatch at %#x" % addr)
-    print("sampled bytes ok")
+    print("sampled bytes ok", flush=True)
     frames = (PACKET_DIR / "frames.txt").read_text()
     for expected in EXPECTED_FRAMES:
         if expected not in frames:
             return fail("missing frame %s" % expected)
-    print("frames ok")
+    print("frames ok", flush=True)
     proc = subprocess.run(
         [sys.executable, str(PACKET_DIR / "census.py")],
         capture_output=True, text=True)
@@ -148,17 +148,17 @@ def main():
     for target, expected in EXPECTED_CENSUS.items():
         if census.get(target) != expected:
             return fail("census mismatch for %s: %r" % (target, census.get(target)))
-    print("census ok")
+    print("census ok", flush=True)
     proc = subprocess.run(
         [sys.executable,
          str(REPO_ROOT / "tests" / "test_plain_field_getters_115.py")],
         capture_output=True, text=True)
     if proc.returncode != 0:
-        print(proc.stdout)
-        print(proc.stderr, file=sys.stderr)
+        print(proc.stdout, flush=True)
+        print(proc.stderr, file=sys.stderr, flush=True)
         return fail("model tests failed")
-    print("model tests ok")
-    print("ALL CHECKS PASSED")
+    print("model tests ok", flush=True)
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
