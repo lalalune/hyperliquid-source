@@ -27,7 +27,7 @@ CHECKS = []
 
 def check(name, ok, detail=""):
     CHECKS.append((name, bool(ok), detail))
-    print(f"{'PASS' if ok else 'FAIL'}  {name}  {detail}")
+    print(f"{'PASS' if ok else 'FAIL'}  {name}  {detail}", flush=True)
     return bool(ok)
 
 
@@ -222,7 +222,7 @@ def main() -> int:
                 f"{result.testsRun} run, {len(result.failures)} failures, "
                 f"{len(result.errors)} errors")
 
-    print(f"\n{sum(1 for _, p, _ in CHECKS if p)}/{len(CHECKS)} checks passed")
+    print(f"\n{sum(1 for _, p, _ in CHECKS if p)}/{len(CHECKS)} checks passed", flush=True)
     return 0 if ok else 1
 
 
