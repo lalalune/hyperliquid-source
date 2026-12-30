@@ -19,6 +19,31 @@ import json
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1775,7 +1800,7 @@ def body_facts(image, ext, va):
     if want_hdr is not None and hdr != want_hdr:
         fail(f"body {va:#x} header writer {hdr:#x} is not {want_hdr:#x}")
     if gots != [MALLOC_GOT, ALLOC_ERROR_GOT, FREE_GOT, COUNT_PANIC_GOT]:
-        fail(f"body {va:#x} .got calls {[hex(g) for g in gots]}")
+        fail(f"body {va:#x} .got calls {[_hex_strict(g) for g in gots]}")
     imms = [f.get("imm") for _, f in insns if f.get("imm") is not None]
     adds = {f["imm"] for _, f in insns if f["op"] in (0x81, 0x83) and f["reg"] & 7 == 0 and f["rm"][0] == "r"}
     strides = sorted(a for a in adds if a > 0 and -a in adds)
