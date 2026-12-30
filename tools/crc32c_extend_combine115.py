@@ -53,6 +53,15 @@ from pathlib import Path
 POLY = 0x82F63B78
 MASK32 = 0xFFFFFFFF
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def _exact(value, name, mask=(1 << 64) - 1):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
@@ -346,7 +355,7 @@ def combine(crc1, crc2, len2):
 def census_targets():
     """Body SHA-256 targets for the two functions from the vendor census."""
     root = Path(__file__).resolve().parents[1]
-    census = json.loads((root / CENSUS_PATH).read_text())
+    census = json.loads((root / CENSUS_PATH).read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     out = {}
     for record in census["records"]:
         if record["start"] in (0x61C21D0, 0x61C2600):
