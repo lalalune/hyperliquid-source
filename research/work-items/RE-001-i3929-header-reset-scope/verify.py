@@ -147,11 +147,11 @@ for s,expected,callers in rows:
     check(dec[11].op_str=="qword ptr [rdi], 8" and dec[18].op_str=="qword ptr [rdi + 8], 0","reset")
     check(dec[26].disp==96 and dec[62].disp==104 and dec[71].disp==112,"payload")
     check(dec[107].op_str=="rax" and dec[109].disp==dec[165].disp==8,"dynamic drop")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
