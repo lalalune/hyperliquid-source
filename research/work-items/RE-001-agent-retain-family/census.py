@@ -295,16 +295,16 @@ def main():
         if args.write:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, "record drift")
-    print(SHA, "two builds agree", text)
+    print(SHA, "two builds agree", text, flush=True)
     for rec in records:
         for item in (rec, rec["nested"]):
             m = item["comparison"]
             print(hex(item["start"]), m["raw_equal_bytes"], "/", m["bytes"], "raw,",
                   m["equal_non_relocation_bytes"], "/", m["non_relocation_bytes"], "outside fields",
-                  item.get("controls", {}))
+                  item.get("controls", {}), flush=True)
     print("IndexMap 2.7.1 vs 2.10.0 wrappers", sum(v["raw_equal_bytes"] for v in doc["peer"].values()),
-          "raw,", sum(v["equal_non_relocation_bytes"] for v in doc["peer"].values()), "outside fields")
-    print("reserve_rehash", records[0]["relocations"][2])
+          "raw,", sum(v["equal_non_relocation_bytes"] for v in doc["peer"].values()), "outside fields", flush=True)
+    print("reserve_rehash", records[0]["relocations"][2], flush=True)
 
 
 if __name__ == "__main__":
