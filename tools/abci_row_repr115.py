@@ -14,6 +14,28 @@ import struct
 
 import elf_index
 import fde_extents
+def _endswith_strict(value, suffix, *args):
+    """endswith() that refuses an empty computed suffix.
+
+    value.endswith(suffix) with a computed suffix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".endswith("") is True, so a suffix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the suffix was
+    produced. Reject an empty suffix; a non-empty suffix (including
+    a tuple of non-empty suffixes and the optional start/end slice
+    arguments) delegates unchanged to value.endswith.
+    """
+    suffixes = suffix if isinstance(suffix, tuple) else (suffix,)
+    if not suffixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in suffixes):
+        raise ValueError(
+            "endswith suffix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.endswith(suffix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -821,7 +843,7 @@ def location(data, sections, relocs, va, line, column):
     target = _canonical_hex(relocs[va].get('addend'))
     path = read_va(data, sections, target, length)
     suffix = b'l1/src/abci/state.rs'
-    require(path.endswith(suffix), 'unexpected Location source suffix')
+    require(_endswith_strict(path, suffix), 'unexpected Location source suffix')
     _, file_offset = mapping(sections, va, 24)
     _, string_offset = mapping(sections, target, length)
     return {'record_va': hex(va), 'record_file_offset': hex(file_offset),
