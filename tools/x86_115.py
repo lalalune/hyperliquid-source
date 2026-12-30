@@ -459,6 +459,12 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if (byte == 0xD9 and not opsize and not rep and not repne and not rex
+            and 0xE8 <= window[pos] <= 0xED):
+        x87_name = ("fld1", "fldl2t", "fldl2e", "fldpi",
+                    "fldlg2", "fldln2")[window[pos] - 0xE8]
+        pos += 1
+        return finish(x87_name)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1528,12 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("fld1", "fldl2t", "fldl2e", "fldpi", "fldlg2", "fldln2"):
+            constant = {"fld1": 1.0, "fldl2t": math.log2(10.0),
+                        "fldl2e": math.log2(math.e), "fldpi": math.pi,
+                        "fldlg2": math.log10(2.0),
+                        "fldln2": math.log(2.0)}[op]
+            self.st = [constant] + getattr(self, "st", [])
         else:
             self.step_vector(row, op)
         return row.next
