@@ -14,6 +14,8 @@ DEPENDENCY_STARTS = {0x2D0E8B0, 0x2D0E980, 0x2D0EA50, 0x2D0F2E0, 0x2D0F5A0}
 
 class TestJsonrpseeServerGlue115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-jsonrpsee-server-glue/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/filler.rs', 'harness/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'records.json', 'targets.json', 'verify.py'])
         rows = [line.split(None, 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
         self.assertGreaterEqual(len(rows), 10)
         for digest, name in rows:
