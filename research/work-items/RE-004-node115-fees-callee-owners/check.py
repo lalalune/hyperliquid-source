@@ -50,7 +50,7 @@ def derive():
     image = own.Image(data)
     fde_map = dict(own.load_fdes(data))
     union = [int(r["start_va"], 16) for r in csv.DictReader(
-        (INVENTORY / "inventory.tsv").read_text().splitlines(), delimiter="\t")]
+        (INVENTORY / "inventory.tsv").read_text(encoding="utf-8").splitlines(), delimiter="\t")]
     union_set = set(union)
     registered = {w["start"] for w in byte_progress.load_registry(ROOT)["windows"]
                   if w["target"] == "node115"}
@@ -100,8 +100,8 @@ def main():
     text = json.dumps(result, indent=1) + "\n"
     path = HERE / "records.json"
     if args.write:
-        path.write_text(text)
-    elif not path.exists() or path.read_text() != text:
+        path.write_text(text, encoding="utf-8")
+    elif not path.exists() or path.read_text(encoding="utf-8") != text:
         raise SystemExit("records.json differs (the registry may have grown: rerun with --write)")
 
 
