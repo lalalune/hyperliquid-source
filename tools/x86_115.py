@@ -579,6 +579,15 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xA6 and window[pos] in (0xC0, 0xC8, 0xD0):
+            # MONTMUL / XSHA1 / XSHA256 (VIA PadLock, F3 0F A6
+            # C0/C8/D0): Montgomery multiply and SHA-1/SHA-256
+            # over DS:SI -> ES:DI. The F3 prefix is conventional;
+            # the plain form decodes the same.
+            name = {0xC0: "montmul", 0xC8: "xsha1",
+                    0xD0: "xsha256"}[window[pos]]
+            pos += 1
+            return finish(name, w=8)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1260,6 +1269,10 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op in ("montmul", "xsha1", "xsha256"):
+            # PadLock hash/multiply state is not modeled, so
+            # refuse instead of inventing a digest.
+            raise Halt("unmodeled %s at %#x" % (op, row.va))
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
         elif op == "cbw":
