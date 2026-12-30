@@ -841,7 +841,7 @@ def refresh_ownership(root=ROOT):
     validate_ownership_snapshot(result)
     path = root / "research/questions/ownership-snapshot.json"
     path.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    print(f"Fetched read-only GitHub ownership context for {len(issues)} issues and {len(pulls)} pull requests.")
+    print(f"Fetched read-only GitHub ownership context for {len(issues)} issues and {len(pulls)} pull requests.", flush=True)
 
 
 def read_ownership_snapshot(root):
@@ -1141,9 +1141,9 @@ def main():
             questions = load_questions(ROOT)
             _, res_freshness = reservation_state(ROOT, {q["question_id"] for q in questions})
             _, snap_freshness = snapshot_state(ROOT)
-            print(f"Reservation status: {res_freshness}. Ownership context: {snap_freshness}.")
+            print(f"Reservation status: {res_freshness}. Ownership context: {snap_freshness}.", flush=True)
         elif args.context:
-            print(render_task_context(args.context, ROOT), end="")
+            print(render_task_context(args.context, ROOT), end="", flush=True)
         else:
             questions = load_questions()
             overlaps = find_binary_overlaps(questions)
@@ -1151,9 +1151,9 @@ def main():
             print(
                 f"Validated {len(questions)} node #115 checkpoint/replay questions, "
                 f"dependency graph, {len(overlaps)} binary overlap(s), and {len(contradictions)} open contradiction(s)."
-            )
+            , flush=True)
     except (ValueError, subprocess.CalledProcessError, FileNotFoundError) as error:
-        print(f"question registry: {error}", file=sys.stderr)
+        print(f"question registry: {error}", file=sys.stderr, flush=True)
         raise SystemExit(1)
 
 
