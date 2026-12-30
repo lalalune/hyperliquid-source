@@ -269,7 +269,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print('tracked read callers=%s' % result['tracked_read']['direct_callers'])
+    print('tracked read callers=%s' % result['tracked_read']['direct_callers'], flush=True)
     return 0
 
 
