@@ -239,10 +239,10 @@ def main():
     rustc_ver = subprocess.check_output(RUSTC + ["-V"], text=True).strip()
     need(rustc_ver.startswith("rustc 1.95.0 "), "unexpected rustc: " + rustc_ver)
     test_summary = run_tests()
-    print("tests", test_summary)
+    print("tests", test_summary, flush=True)
     one, two = build(), build()
     need(one == two, "two clean builds differ")
-    print(f"2 independent builds identical ({len(one)} B object, sha256={sha(one)[:16]})")
+    print(f"2 independent builds identical ({len(one)} B object, sha256={sha(one)[:16]})", flush=True)
 
     name, code, rel, lsda, unwind = extract_obj(one)
     frame = node.fde(VA)
@@ -335,9 +335,9 @@ def main():
         negative_controls=dict(non_reloc_bit_flips_rejected=rejected, dropped_relocations_rejected=True),
     )
 
-    print(f"MATCH {VA:#x}..{END_VA:#x} ({len(code)} B): non_reloc={got['equal_non_relocation_bytes']}/{got['non_relocation_bytes']} (100.00%), raw_eq={got['raw_equal_bytes']}/{len(code)}, relocs={len(rel)}/{len(rel)}, CFI={len(unwind)}/{len(target_unwind)} B exact, NO-LSDA, bit_flip_controls={rejected}/{got['non_relocation_bytes']} rejected")
+    print(f"MATCH {VA:#x}..{END_VA:#x} ({len(code)} B): non_reloc={got['equal_non_relocation_bytes']}/{got['non_relocation_bytes']} (100.00%), raw_eq={got['raw_equal_bytes']}/{len(code)}, relocs={len(rel)}/{len(rel)}, CFI={len(unwind)}/{len(target_unwind)} B exact, NO-LSDA, bit_flip_controls={rejected}/{got['non_relocation_bytes']} rejected", flush=True)
     for r in rel_records:
-        print(f"  reloc +{r['offset']:#05x} kind={r['kind']} dest={r['target_destination']:#x} {r['check']}")
+        print(f"  reloc +{r['offset']:#05x} kind={r['kind']} dest={r['target_destination']:#x} {r['check']}", flush=True)
 
     inputs = sorted(p for p in (HERE / "harness").rglob("*") if p.is_file())
     doc = (
@@ -361,7 +361,7 @@ def main():
         if "--write" in sys.argv:
             (HERE / fname).write_bytes(payload)
         need((HERE / fname).read_bytes() == payload, fname + " not reproduced")
-    print("packet reproduced")
+    print("packet reproduced", flush=True)
 
 
 if __name__ == "__main__":
