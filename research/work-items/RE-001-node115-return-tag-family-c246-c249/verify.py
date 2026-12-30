@@ -27,5 +27,5 @@ def main():
             if read(va, len(bytes.fromhex(f[key]))).hex() != f[key]: die(f["id"]+" "+key+" mismatch")
     c = rec["families"][1]
     if read(int(c["constant_load"],16), len(bytes.fromhex(c["constant_load_bytes"]))).hex() != c["constant_load_bytes"]: die("c247 constant mismatch")
-    print(json.dumps({"target_sha256":SHA,"families_verified":4,"captured_code_executed_or_emulated":False}, indent=2))
+    print(json.dumps({"target_sha256":SHA,"families_verified":4,"captured_code_executed_or_emulated":False}, indent=2), flush=True)
 if __name__ == "__main__": main()
