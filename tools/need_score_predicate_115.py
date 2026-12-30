@@ -93,6 +93,13 @@ def need_sum(first, second, base):
 
 
 def _field(obj, key):
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to the field name was found
+    # by obj[key], so the predicate read a key that is not
+    # the field. Dict subclasses stay readable (the scan
+    # traces their reloads); only the key spelling is pinned.
+    if not any(type(k) is str and k == key for k in dict.keys(obj)):
+        raise ValueError("missing object field: %s" % key)
     try:
         return obj[key]
     except KeyError as exc:
@@ -118,10 +125,7 @@ def predicate(obj):
     """The whole 0x5dbd6d0 predicate; returns 1 or 0."""
     if not isinstance(obj, dict):
         raise ValueError("obj must be a dict")
-    try:
-        needs = obj["needs"]
-    except KeyError as exc:
-        raise ValueError("missing object field: %s" % exc.args[0])
+    needs = _field(obj, "needs")
     # needs is the five need ranges in instruction order: a dict
     # would iterate its keys, a str/bytes its characters/byte
     # values, none of which are ranges.
@@ -156,10 +160,7 @@ def predicate(obj):
             return 0
         # The signed branch at 0x5dbd794 returns to the base load
         # at 0x5dbd770 for every admitted index.
-        try:
-            scores = obj["scores"]
-        except KeyError as exc:
-            raise ValueError("missing object field: %s" % exc.args[0])
+        scores = _field(obj, "scores")
         # scores is the double array at [obj+0xf38]: bytes would
         # be scanned as byte values (b"\x01" meets the 1.0
         # threshold), a dict by integer key and a str by
