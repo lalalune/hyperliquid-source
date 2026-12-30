@@ -213,11 +213,11 @@ for key, parent, site, offset, s, expected in [
     other = control.read_bytes(), funcs[keys[key]][1]
     check(other[0][28] == 4, "data")
     check(compare(other[0], data(s), other[1])["non_relocation_difference_offsets"] == [28], key)
-    print(key, len(key), hex(offset))
+    print(key, len(key), hex(offset), flush=True)
     register(s, keys[key], key, expected, dict(parent=parent, call=site, value=offset, swap=[28]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
