@@ -275,7 +275,7 @@ def main():
     if args.builds:
         for build in args.builds:
             require(compiler.encoded(capture(build)) == raw, "fresh peer compiler export")
-        print("Two clean Rust builds agree with compiler.json")
+        print("Two clean Rust builds agree with compiler.json", flush=True)
     products = replay(load_target(), loads_evidence(raw))
     if args.output:
         args.output.mkdir()
@@ -284,13 +284,13 @@ def main():
             (args.output / name).write_bytes(blob)
         else:
             require((HERE / name).read_bytes() == blob, "replay " + name)
-        print(digest(blob), name)
+        print(digest(blob), name, flush=True)
     row = loads_evidence(products["records.json"])["records"][0]
     score = row["before_placement"]
     print(f"{START:#x} raw {score['raw_equal_bytes']}/{score['bytes']}, "
           f"fixed {score['equal_non_relocation_bytes']}/{score['non_relocation_bytes']}, "
-          f"placed {row['placed']['raw_equal_bytes']}/{score['bytes']}")
-    print("Three direct caller edges, 24 references, all unwind bytes, data and both controls passed")
+          f"placed {row['placed']['raw_equal_bytes']}/{score['bytes']}", flush=True)
+    print("Three direct caller edges, 24 references, all unwind bytes, data and both controls passed", flush=True)
 
 
 if __name__ == "__main__":
