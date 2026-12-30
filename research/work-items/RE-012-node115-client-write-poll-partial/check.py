@@ -104,10 +104,10 @@ def main():
     poll = "connect" if "--connect" in sys.argv else "write" if "--poll-write" in sys.argv else "frame"
     result = compare(pathlib.Path(sys.argv[1]).resolve(), poll, "--diff" in sys.argv)
     path = HERE / "records.json"
-    records = json.loads(path.read_text()) if path.exists() else {}
+    records = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     if "--write" in sys.argv:
         records[poll] = result
-        path.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
+        path.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(result))
     if records.get(poll) != result:
         raise SystemExit("result differs from records.json")
