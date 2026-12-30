@@ -23,8 +23,8 @@ data = Path("artifacts/node/115/hl-node").read_bytes()
 assert sha(data) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 src = Path("src/revm-precompile/src/lib.rs")
 assert sha(src.read_bytes()) == "5936843fc63e4c484b0275bf09dd10f4dd3278ec337310d0598ea6eab342c881"
-print("node115", sha(data), "lib.rs", sha(src.read_bytes()))
-print("capstone", cs.__version__, "pyelftools", elftools.__version__)
+print("node115", sha(data), "lib.rs", sha(src.read_bytes()), flush=True)
+print("capstone", cs.__version__, "pyelftools", elftools.__version__, flush=True)
 elf = ELFFile(io.BytesIO(data))
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
@@ -53,7 +53,7 @@ code = {}
 for start, end in ends.items():
     assert [r["end"] for r in fdes if r["start"] == start] == [end]
     body = read(start, end-start)
-    print("FDE", hex(start), hex(end), sha(body))
+    print("FDE", hex(start), hex(end), sha(body), flush=True)
     ins = decode(body, start)
     for i in ins.values():
         if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM:
@@ -68,7 +68,7 @@ assert sha(target) == "0fec8879be7329b53d3d9375412820c8e5f0e1813b665f4c185f66a8b
 diff = [k for k, (a, b) in enumerate(zip(candidate, target)) if a != b]
 assert diff == [67, 68, 69] and rip(code[0x5be6ac0]) == 0x64bfa00
 print("converter source", sha(candidate), "raw differences", diff,
-      "PC32", candidate[67:71].hex(), target[67:71].hex())
+      "PC32", candidate[67:71].hex(), target[67:71].hex(), flush=True)
 
 rela = elf.get_section_by_name(".rela.dyn")
 slots = {0x64e7138: 0x46a0eb0, 0x64c0588: 0x5c3b440, 0x64e7150: 0x5be6a80,
@@ -84,7 +84,7 @@ for va, info, add in struct.iter_unpack("<QQq", rela.data()):
             found[va] = elf.get_section(rela["sh_link"]).get_symbol(info >> 32).name
 assert found == slots
 for va, dest in slots.items():
-    print(hex(va), "RELATIVE " + hex(dest) if isinstance(dest, int) else "GLOB_DAT " + dest)
+    print(hex(va), "RELATIVE " + hex(dest) if isinstance(dest, int) else "GLOB_DAT " + dest, flush=True)
 for site, slot in [(0x2a6ab70, 0x64e7138), (0x2a6b697, 0x64e7150),
                    (0x5c3b495, 0x64df480), (0x5c3b4ac, 0x64df508), (0x5c3b527, 0x64df498)]:
     assert code[site].mnemonic == "call" and rip(code[site]) == slot
@@ -93,7 +93,7 @@ assert key == bytes(19) + b"\x04"
 selector = [i for a, i in code.items() if 0x46a0eb0 <= a < 0x46a0fa1]
 keys = [i.operands[1].imm >> 24 for i in selector if i.mnemonic == "xor" and i.op_str.startswith("rax,")]
 assert keys == [1, 5, 6, 7, 8, 9, 10] and key[-1] not in keys
-print("selector", keys, "ordinary descriptor", key.hex())
+print("selector", keys, "ordinary descriptor", key.hex(), flush=True)
 
 
 def check_bridge(ins):
@@ -126,7 +126,7 @@ for a in (0x5c3b509, 0x2a6ada0, 0x5be6b06):
         check_bridge(code | decode(bytes(bad), a))
     except AssertionError as exc:
         assert str(exc) == hex(a)
-        print("rejected", hex(a), bad.hex())
+        print("rejected", hex(a), bad.hex(), flush=True)
     else:
         raise AssertionError("accepted corruption")
 
@@ -138,7 +138,7 @@ for lo, hi in [(0x2a6ab64, 0x2a6ab7b), (0x2a6ac4e, 0x2a6ac87), (0x2a6c383, 0x2a6
                (0x5be6c9a, 0x5be6cf9)]:
     while lo < hi:
         i = code[lo]
-        print(f"{lo:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+        print(f"{lo:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
         lo += i.size
 
 # Decode the two reachable callback tags, the router shortcuts and the
@@ -160,7 +160,7 @@ bias = imm(0x5be6a91)
 assert fail == bias + code[0x5be6b29].disp
 assert fail <= bias + code[0x5be6aa2].disp < ok and (ok + bias) & mask == 0
 out_of_gas, success = imm(0x5be6b30), imm(0x5be6c9d)
-print("callback => interpreter", hex(fail), hex(out_of_gas), hex(ok), hex(success))
+print("callback => interpreter", hex(fail), hex(out_of_gas), hex(ok), hex(success), flush=True)
 assert code[0x5c3b45d].op_str == "r13, [rax + rax*2]"
 assert code[0x5c3b465].op_str == "r13, rcx"
 cases = []
@@ -200,7 +200,7 @@ fn main() {
 }
 """
 rust = ["rustc", "+1.95.0"]
-print(subprocess.check_output(rust + ["-V"], text=True).strip())
+print(subprocess.check_output(rust + ["-V"], text=True).strip(), flush=True)
 rust += ["--edition=2024", "-O", "-C", "overflow-checks=yes", "-C", "codegen-units=1"]
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     d = Path(tmp)
@@ -212,7 +212,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     section = obj.get_section(sym["st_shndx"])
     raw = section.data()
     assert len(raw) == sym["st_size"]
-    print("run_identity_frame", len(raw), sha(raw), raw.hex())
+    print("run_identity_frame", len(raw), sha(raw), raw.hex(), flush=True)
     rel = obj.get_section_by_name(".rela" + section.name)
     symbols = obj.get_section(rel["sh_link"])
     for r in rel.iter_relocations():
@@ -220,10 +220,10 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         helper, = [h for h in ("memcmp", "memcpy", "___rust_alloc", "handle_error",
                                "___rust_no_alloc_shim_is_unstable_v2") if name.endswith(h)]
         assert r["r_info_type"] == 9
-        print("GOTPCREL", r["r_offset"], helper, r["r_addend"])
+        print("GOTPCREL", r["r_offset"], helper, r["r_addend"], flush=True)
     subprocess.run(rust + ["--extern", f"revm_precompile={d}/librevm_precompile.rlib",
                            "-", "-o", d / "test"], text=True, check=True,
                    input=driver.replace("KEY", str(list(key))).replace("SUCCESS", str(success)))
     vectors = "".join(" ".join(map(str, row)) + "\n" for row in cases)
     subprocess.run([d / "test"], input=vectors, text=True, check=True)
-    print("PASS", len(cases), "vectors", sha(vectors.encode()), "x 7 registries")
+    print("PASS", len(cases), "vectors", sha(vectors.encode()), "x 7 registries", flush=True)
