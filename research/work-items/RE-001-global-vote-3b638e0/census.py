@@ -154,7 +154,7 @@ def unwind(unit, sym, image, frame):
     size = 4 + struct.unpack("<I", image.read(frame["fde"], 4, ".eh_frame"))[0]
     dst = image.read(frame["fde"], size, ".eh_frame")
     extra = n-size
-    print(hex(frame["start"]), "object and ELF FDE lengths", n, size)
+    print(hex(frame["start"]), "object and ELF FDE lengths", n, size, flush=True)
     require(extra == 0 and len(src) == n, "FDE lengths")
     require(src[12:17] == dst[12:17] == struct.pack("<IB", sym["st_size"], 4), "range and augmentation")
     require(src[21:] == dst[21:] + bytes(extra), "CFI and trailing DW_CFA_nop")
@@ -254,13 +254,13 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(body))
+    print(model.SHA, "two builds", digest(body), flush=True)
     row, = rows
     print(hex(START), hex(END), "FDE", hex(row["unwind"]["fde"]), "raw", row["raw_equal"], "/", len(body),
-          "outside", row["outside"], "LSDA", len(row["unwind"]["lsda_bytes"])//2, "control", control["length"])
+          "outside", row["outside"], "LSDA", len(row["unwind"]["lsda_bytes"])//2, "control", control["length"], flush=True)
     for addr, h in row["helpers"].items():
-        print(addr, h["object_length"], "vs", h["end"]-h["start"], "equal outside fields", h["same_outside"])
-    print("PASS cases, parents, operands, CFI, LSDA, flips, shifts, lengths, Rust control")
+        print(addr, h["object_length"], "vs", h["end"]-h["start"], "equal outside fields", h["same_outside"], flush=True)
+    print("PASS cases, parents, operands, CFI, LSDA, flips, shifts, lengths, Rust control", flush=True)
 
 
 if __name__ == "__main__":
