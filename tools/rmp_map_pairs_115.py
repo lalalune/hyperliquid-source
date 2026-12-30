@@ -299,6 +299,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f01,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1058,6 +1060,34 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f01,):  # group 7 system forms selected by modrm reg/rm
+            kind, rm = f["reg"] & 7, f["rm"]
+            if rm[0] != "r":
+                fail(f"unsupported 0f01 form at {va:#x}")
+            sub = rm[1] & 7
+            if kind == 7 and sub == 0:  # swapgs
+                self.gs_base, self.kernel_gs_base = (getattr(self, "kernel_gs_base", 0),
+                                                     getattr(self, "gs_base", 0))
+            elif kind == 7 and sub == 1:  # rdtscp: edx:eax = TSC, ecx = aux
+                self.regs[0] = self.regs[2] = self.regs[1] = 0
+            elif kind == 1 and sub in (0, 1, 2, 3):  # monitor/mwait/clac/stac
+                if sub == 2:
+                    self.ac = False
+                elif sub == 3:
+                    self.ac = True
+            elif kind == 2 and sub in (0, 1):  # xgetbv/xsetbv (xcr0 in ecx)
+                if sub == 0:
+                    val = getattr(self, "xcr0", 1)
+                    self.regs[0] = val & 0xFFFFFFFF
+                    self.regs[2] = (val >> 32) & 0xFFFFFFFF
+                else:
+                    self.xcr0 = (self.regs[0] & 0xFFFFFFFF) | ((self.regs[2] & 0xFFFFFFFF) << 32)
+            elif kind == 7 and sub == 4:  # clzero: zero the 64-byte line at rax
+                self.store(self.regs[0] & ~63 & M64, 64, 0)
+            elif kind == 7 and sub == 5:  # rdpru: edx:eax = 0 for ecx selector
+                self.regs[0] = self.regs[2] = 0
+            else:
+                fail(f"unsupported 0f01 form at {va:#x}")
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
