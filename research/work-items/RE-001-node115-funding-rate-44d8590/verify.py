@@ -555,7 +555,7 @@ def verify(rebuild: bool = False, controls: bool = False, write: bool = False, q
                 f"raw_equal={res['raw_equal_bytes']}/{res['bytes']}, relocs={len(relocs)}/23, "
                 f"cfa=exact ({TARGET_CFA_OPS_COUNT} ops, 63/63 B), NO-LSDA, rodata=11/11, "
                 f"indirect_callers={len(indirect_calls)}, controls_rejected={rejected}"
-            )
+            , flush=True)
         return res, len(indirect_calls), rejected
 
     data = node_path.read_bytes()
@@ -695,7 +695,7 @@ def verify(rebuild: bool = False, controls: bool = False, write: bool = False, q
             f"raw_equal={res['raw_equal_bytes']}/{res['bytes']}, relocs={len(relocs)}/23, "
             f"cfa=exact ({TARGET_CFA_OPS_COUNT} ops, 63/63 B), NO-LSDA, rodata=11/11, "
             f"indirect_callers={len(indirect_calls)}, controls_rejected={rejected}"
-        )
+        , flush=True)
     return res, len(indirect_calls), rejected
 
 
