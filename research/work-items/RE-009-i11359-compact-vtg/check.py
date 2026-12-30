@@ -21,7 +21,7 @@ def load(name):
 
 m = load("tracker-map-traversal")
 img = m.Image()
-records = json.loads((m.HERE / "records.json").read_text())
+records = json.loads((m.HERE / "records.json").read_text(encoding="utf-8"))
 for va in (0x4da1ba0, 0x4d9ead0, 0x4da1f60, 0x3c56810, 0x3c5f2f0, 0x3c67a00):
     other = va in m.OTHERS
     fields, dispatch, loop = m.analyse(img, va, m.OTHER_RUNNER if other else m.RUNNER)
@@ -38,7 +38,7 @@ print(f"0x4da3220..{end:#x} register variant, stride 32")
 del img
 
 v = load("vtg-record-root")
-saved = json.loads((v.HERE / "records.json").read_text())
+saved = json.loads((v.HERE / "records.json").read_text(encoding="utf-8"))
 st = v.Static()
 assert v.sha(st.img.blob) == v.SHA256
 static = v.static_records(st)
@@ -53,7 +53,7 @@ p.TRAVERSAL_EMULATION = records["emulation"]
 st = p.Static()
 assert p.sha(st.img.blob) == p.SHA256
 rows, descriptors, beyond = p.build_table(st)
-assert p.arms_tsv(rows) == (p.HERE / "arms.tsv").read_text()
+assert p.arms_tsv(rows) == (p.HERE / "arms.tsv").read_text(encoding="utf-8")
 mapped = [r for r in rows if all(f[3] != "unmapped" for f in r["fields"])]
 assert len(mapped) == 80
 print(f"{len(rows)} static P arms, {len(mapped)} use mapped descriptors")
