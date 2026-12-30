@@ -51,6 +51,15 @@ PARKER_VTABLE = 0x64C6EF8
 BSS_ADDR = 0x64FFE50
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok: bool, msg: str) -> None:
     if not ok:
         raise ValueError(f"FAIL: {msg}")
@@ -413,7 +422,7 @@ def main() -> int:
         print("WROTE records.json")
 
     if args.check or args.self_test:
-        comm = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+        comm = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_213_2104)
         check(audit == comm, "recomputed audit differs from committed records.json")
         p = audit["pillars"]
         c_msg = ""
