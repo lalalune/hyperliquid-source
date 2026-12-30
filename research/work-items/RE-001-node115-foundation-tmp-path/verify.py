@@ -218,4 +218,4 @@ if __name__ == "__main__":
     else:
         require(not args.write, "--write requires --build")
         facts = json.loads(path.read_bytes())
-    print(json.dumps(verify(image, facts), indent=2))
+    print(json.dumps(verify(image, facts), indent=2), flush=True)
