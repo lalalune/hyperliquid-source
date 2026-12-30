@@ -262,7 +262,7 @@ def predict(p, work):
             check(str(error) == "held out", "unexpected read failure")
         else:
             raise ValueError("test body available as peer")
-    print("rejected all three test bodies as witnesses")
+    print("rejected all three test bodies as witnesses", flush=True)
     types = type_checks(p)
     maps = bindings(p)
     bodies, log = [], []
@@ -344,7 +344,7 @@ def compare(root, work, elf, bodies, result, wrong):
         diff = [i for i, (u, v) in enumerate(zip(src, actual, strict=True)) if u != v]
         after = [i for i, (u, v) in enumerate(zip(placed, actual, strict=True)) if u != v]
         print(f"{a:#x} {len(src)-len(diff)}/{len(src)} -> {len(src)-len(after)}/{len(src)} "
-              f"fields={len(row['fields'])} raw mismatches after={after} sha256={sha(placed)}")
+              f"fields={len(row['fields'])} raw mismatches after={after} sha256={sha(placed)}", flush=True)
         check(placed == actual, "whole-body comparison")
         s = scope[a]
         path = "research/byte-windows/" + s["file"]
@@ -391,18 +391,18 @@ def compare(root, work, elf, bodies, result, wrong):
                 delta = [j for j in range(n) if bad[j] != actual[j]]
                 check(delta, "accepted wrong destination")
                 row["wrong_choices"].append([i, hex(x), delta])
-        print("  prior same-body offsets", row["prior_self"], "wrong choices rejected", row["wrong_choices"])
+        print("  prior same-body offsets", row["prior_self"], "wrong choices rejected", row["wrong_choices"], flush=True)
     check([len(x["prior_self"]) for x in result["records"]] == [2, 2, 5], "prior scope")
     published = rows(work / "RE-001-node115-ownership-rules/types.tsv")
     for k, step in (("UserAndUsd", "T4"), ("UserAndNonce", "T3")):
         t, = (x for x in published if x["type"] == k)
         check((t["owner"], t["step"], t["strength"]) == ("bridge", step, "probable"), k)
-        print(f"R1 {k} bridge probable ({step})")
+        print(f"R1 {k} bridge probable ({step})", flush=True)
     n = sum(len(b) for _, b in bodies)
     count = sum(len(x["fields"]) for x in result["records"])
     different = sum(len(x["raw_differences_before"]) for x in result["records"])
     print(f"{len(bodies)}/3 exact, {n-different} -> {n}/{n} bytes, {count}/46 disjoint, "
-          f"{4*count} field byte controls, {len(wrong)} wrong choices rejected")
+          f"{4*count} field byte controls, {len(wrong)} wrong choices rejected", flush=True)
 
 
 def main():
@@ -412,9 +412,9 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     work = root / "research/work-items"
-    print("RE-001 #3917 bridge writers | Linux x86-64 node #115 |", TARGET)
-    print('python3 -B research/work-items/RE-001-node115-bridge-writers-dec27/verify.py --root "$ROOT"')
-    print("Python", platform.python_version(), "Capstone", capstone.__version__, "pyelftools", elftools.__version__)
+    print("RE-001 #3917 bridge writers | Linux x86-64 node #115 |", TARGET, flush=True)
+    print('python3 -B research/work-items/RE-001-node115-bridge-writers-dec27/verify.py --root "$ROOT"', flush=True)
+    print("Python", platform.python_version(), "Capstone", capstone.__version__, "pyelftools", elftools.__version__, flush=True)
     with (root / NODE).open("rb") as f:
         check(hashlib.file_digest(f, "sha256").hexdigest() == TARGET, "node digest")
         f.seek(0)
@@ -426,8 +426,8 @@ def main():
         output = b"".join(body for _, body in bodies)
         count = sum(len(field["via"]) for row in result["records"] for field in row["fields"])
         print("test windows blocked during prediction,", len(peers.ins), "separate FDEs decoded,",
-              count, "witness references")
-        print("before comparison placed.bin", sha(output))
+              count, "witness references", flush=True)
+        print("before comparison placed.bin", sha(output), flush=True)
         compare(root, work, elf, bodies, result, wrong)
     files = {"placed.bin": output, "records.json": (json.dumps(result, separators=(",", ":"))+"\n").encode()}
     for name, data in files.items():
