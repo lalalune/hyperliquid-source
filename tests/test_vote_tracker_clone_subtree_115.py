@@ -44,6 +44,8 @@ class VoteTrackerCloneSubtree(unittest.TestCase):
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
         self.assertEqual(set(rows), files)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-vote-tracker-clone-subtree/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'cases.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/agents.rs', 'harness/src/book.rs', 'harness/src/bridge.rs', 'harness/src/exch.rs', 'harness/src/exchange.rs', 'harness/src/locus.rs', 'harness/src/main.rs', 'harness/src/misc.rs', 'harness/src/oracle_hip3.rs', 'harness/src/records.rs', 'harness/src/small.rs', 'harness/src/spot_evm.rs', 'harness/src/trackers.rs', 'harness/src/votes.rs', 'offline.log', 'records.json', 'verify.py'])
         for name, digest in rows.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
