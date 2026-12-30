@@ -12,6 +12,8 @@ D = ROOT / 'research/work-items/RE-011-i3922-forward-query'
 
 class ForwardQuery115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-forward-query/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'build.sh', 'compiler.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'object.bin', 'offline.log', 'records.json', 'unit.py', 'verify.py', 'witness.json'])
         manifest = (D / 'MANIFEST.sha256').read_text().splitlines()
         self.assertGreaterEqual(len(manifest), 10)
         for line in manifest:
