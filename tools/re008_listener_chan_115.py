@@ -2159,9 +2159,9 @@ def build(out):
 
 def main(argv):
     if len(argv) != 3 or argv[1] != "--out":
-        print("usage: re008_listener_chan_115.py --out <dir>")
+        print("usage: re008_listener_chan_115.py --out <dir>", flush=True)
         return 2
-    print(json.dumps(build(argv[2]), sort_keys=True))
+    print(json.dumps(build(argv[2]), sort_keys=True), flush=True)
     return 0
 
 
