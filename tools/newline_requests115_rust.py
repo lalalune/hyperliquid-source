@@ -127,7 +127,7 @@ def native_record(data):
 def reference(data,initial,actions,alignment):
  fail=next((i for i,a in enumerate(actions) if a[0]),None);mutations={str(i):a[2] for i,a in enumerate(actions) if a[1]}
  calls,final,status,flags=oracle.abstract_trace(data,initial,fail,alignment,mutations);result=[status,final,len(calls)]
- for call,flag in zip(calls,flags):
+ for call,flag in zip(calls,flags, strict=True):
   if call=='indent':result.append([1,0x20202020,4,flag])
   else:
    _,start,end=call.split(':');result.append([0,int(start),int(end)-int(start),flag])
