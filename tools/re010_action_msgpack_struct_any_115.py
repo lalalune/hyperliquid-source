@@ -1281,9 +1281,9 @@ def main():
     args = ap.parse_args()
     s, bad = generate(args.out)
     for b in bad[:5]:
-        print('mismatch', b[0], b[1], b[2], file=sys.stderr)
+        print('mismatch', b[0], b[1], b[2], file=sys.stderr, flush=True)
     print(json.dumps({k: s[k] for k in ('cases', 'mismatches', 'covered_instructions', 'uncovered_residue_C1',
-                                        'model_mutants_killed', 'image_mutants_killed')}, sort_keys=True))
+                                        'model_mutants_killed', 'image_mutants_killed')}, sort_keys=True), flush=True)
     return 0 if s['mismatches'] == 0 else 1
 
 
