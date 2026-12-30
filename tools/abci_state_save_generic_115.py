@@ -1054,9 +1054,9 @@ def main(argv=None):
     try:
         s = generate(args.out)
     except Fail as err:
-        print(f"error: {err}", file=sys.stderr)
+        print(f"error: {err}", file=sys.stderr, flush=True)
         return 1
-    print(json.dumps({"mismatches": s["mismatches"], "mutants": s["mutants"], "measure": s["measure"]}))
+    print(json.dumps({"mismatches": s["mismatches"], "mutants": s["mutants"], "measure": s["measure"]}), flush=True)
     good = (s["mismatches"] == 0 and s["mutants"]["survived"] == 0
             and s["measure"]["negative_controls"] == s["measure"]["negative_detected"])
     return 0 if good else 2
