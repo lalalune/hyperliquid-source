@@ -173,7 +173,7 @@ def compare(args):
     inputs["wave3"] = digest(args.wave3_lock.read_bytes())
     inputs["manifest"] = digest(args.wave3_lock.with_name("Cargo.toml").read_bytes())
     require(inputs["wave3"]==W3_LOCK and inputs["manifest"]==W3_MANIFEST,"wave 3 scratch inputs")
-    pkg, = [p for p in tomllib.loads(args.wave3_lock.read_text())["package"] if p["name"]=="ruint"]
+    pkg, = [p for p in tomllib.loads(args.wave3_lock.read_text(encoding="utf-8"))["package"] if p["name"]=="ruint"]
     require(pkg["version"]=="1.20.0" and pkg["checksum"]==D["CRATE"],"wave 3 package")
     image = (ROOT/"artifacts/node/115/hl-node").read_bytes()
     require(digest(image)==TARGET,"node #115 digest")
