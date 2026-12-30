@@ -170,6 +170,144 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+
+def lane_values(value, size, total=64):
+    mask = (1 << (8 * size)) - 1
+    return [(value >> (8 * size * i)) & mask for i in range(total // size)]
+
+
+def pack_lanes(values, size):
+    mask = (1 << (8 * size)) - 1
+    return sum((v & mask) << (8 * size * i) for i, v in enumerate(values))
+
+
+def signed_lane(value, size):
+    bits = 8 * size
+    return value - (1 << bits) if value >> (bits - 1) & 1 else value
+
+
+def vec_read(machine, reg, total):
+    if total <= 16:
+        return machine.xmm[reg] & ((1 << (8 * total)) - 1)
+    ymm = getattr(machine, "ymm", {})
+    if total == 32:
+        return ymm.get(reg, machine.xmm[reg]) & ((1 << 256) - 1)
+    zmm = getattr(machine, "zmm", {})
+    return zmm.get(reg, ymm.get(reg, machine.xmm[reg]))
+
+
+def vec_write(machine, reg, total, value):
+    """Write a vector register; narrower EVEX writes zero the upper
+    bits, and lazy ymm/zmm state stays in sync with the xmm low half."""
+    value &= (1 << (8 * total)) - 1
+    if not hasattr(machine, "ymm"):
+        machine.ymm = {}
+    if not hasattr(machine, "zmm"):
+        machine.zmm = {}
+    machine.xmm[reg] = value & ((1 << 128) - 1)
+    machine.ymm[reg] = value & ((1 << 256) - 1)
+    machine.zmm[reg] = value
+    return value
+
+
+def src_read(machine, operand, total):
+    if operand[0] == "x":
+        return vec_read(machine, operand[1], total)
+    return machine.memory.read(machine.address(operand), total)
+
+
+def masked_merge(machine, reg, total, value, mask, lane_size, zeroing):
+    if not hasattr(machine, "kregs"):
+        machine.kregs = [0] * 8
+    old = vec_read(machine, reg, total)
+    lanes = lane_values(value, lane_size, total)
+    old_lanes = lane_values(old, lane_size, total)
+    bits = machine.kregs[mask] if mask else (1 << len(lanes)) - 1
+    out = [lanes[i] if bits >> i & 1 else (0 if zeroing else old_lanes[i])
+           for i in range(len(lanes))]
+    return vec_write(machine, reg, total, pack_lanes(out, lane_size))
+
+
+def fp_lane_value(bits, size):
+    if size == 4:
+        return struct.unpack("<f", struct.pack("<I", bits & 0xFFFFFFFF))[0]
+    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+
+
+def fp_lane_bits(value, size):
+    if size == 4:
+        return struct.unpack("<I", struct.pack("<f", value))[0]
+    return struct.unpack("<Q", struct.pack("<d", value))[0]
+
+
+def f16_value(bits):
+    sign = -1.0 if bits >> 15 & 1 else 1.0
+    exp = bits >> 10 & 31
+    frac = bits & 1023
+    if exp == 31:
+        return math.copysign(math.inf, sign) if not frac else math.nan
+    if exp == 0:
+        return sign * frac / 1024.0 * 2 ** -14
+    return sign * (1 + frac / 1024.0) * 2 ** (exp - 15)
+
+
+def f16_bits(value):
+    if value != value:
+        return 0x7E00
+    sign = 0x8000 if math.copysign(1.0, value) < 0 else 0
+    if math.isinf(value):
+        return sign | 0x7C00
+    if value == 0:
+        return sign
+    mant, exp = math.frexp(abs(value))
+    # value = mant * 2**exp with mant in [0.5, 1); normal form is
+    # (1 + frac/1024) * 2**(e - 15).
+    e = exp + 14
+    if e >= 31:
+        return sign | 0x7C00
+    if e <= 0:
+        frac = round(abs(value) / 2 ** -24)
+        return sign | min(frac, 1023) if frac < 1024 else sign | 0x0400
+    frac = round((mant * 2 - 1) * 1024)
+    if frac == 1024:
+        frac, e = 0, e + 1
+        if e >= 31:
+            return sign | 0x7C00
+    return sign | e << 10 | frac
+
+
+def bf16_value(bits):
+    return struct.unpack("<f", struct.pack("<I", (bits & 0xFFFF) << 16))[0]
+
+
+def bf16_bits(value):
+    bits = struct.unpack("<I", struct.pack("<f", value))[0]
+    if value != value:
+        return 0x7FC0
+    # Round to nearest even on the dropped low 16 bits.
+    rounded = bits + 0x7FFF + (bits >> 16 & 1)
+    return rounded >> 16 & 0xFFFF
+
+
+def saturate(value, size, signed_out, signed_in=True):
+    bits = 8 * size
+    if signed_out:
+        return max(-(1 << (bits - 1)), min((1 << (bits - 1)) - 1, value))
+    return max(0, min((1 << bits) - 1, value))
+
+
+def float_to_int(value, size, signed, truncate):
+    bits = 8 * size
+    lo = -(1 << (bits - 1)) if signed else 0
+    hi = (1 << (bits - 1)) - 1 if signed else (1 << bits) - 1
+    if value != value:
+        return lo if signed else hi
+    rounded = math.trunc(value) if truncate else round(value)
+    if rounded < lo or rounded > hi:
+        return lo if signed else hi
+    return rounded
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +412,35 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the
+        # 256-bit (LL=01b) forms below with
+        # registers below xmm16 are decoded; broadcast/SAE or a
+        # register at or above xmm16 (the inverted R' and V' bits)
+        # stays undecodable. Bits 3:2 of the first payload byte are
+        # the extension selector (01b here).
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        evex_ext = p0 >> 2 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        evex_mask = p2 & 7
+        if evex_ext != 1 or p2 >> 5 & 3 != 1 or p2 & 7 or p2 >> 7 or p2 >> 4 & 1 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if vex_v == 0 and ((vex_map == 1 and opcode in (0x5A, 0x5B, 0x79, 0x7A, 0x7B, 0x7D, 0x1D)) or (vex_map == 2 and opcode == 0x13)):
+            reg, rm = modrm(True)
+            return finish("vevex256fp16cvt", ("x", reg), rm, 32, cc=vex_v,
+                          target=opcode | vex_pp << 8 | vex_w << 10 | vex_map << 12)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1958,61 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vevex256fp16cvt":
+            src2 = src_read(self, row.b, 32)
+            opcode = row.target & 0xFF
+            pp = row.target >> 8 & 3
+            w = row.target >> 10 & 1
+            emap = row.target >> 12 & 3
+            halves_in = lane_values(src2, 2, 16)
+            if emap == 2:  # VCVTPH2PSX ymm, xmm
+                out = [fp_lane_bits(f16_value(v), 4) for v in halves_in[:8]]
+                vec_write(self, row.a[1], 32, pack_lanes(out, 4))
+            elif opcode == 0x1D:  # VCVTPS2PHX xmm, ymm
+                out = [f16_bits(fp_lane_value(v, 4))
+                       for v in lane_values(src2, 4, 32)]
+                vec_write(self, row.a[1], 16, pack_lanes(out, 2))
+            elif opcode == 0x5A and pp == 0:  # VCVTPH2PD ymm, xmm
+                out = [fp_lane_bits(f16_value(v), 8) for v in halves_in[:4]]
+                vec_write(self, row.a[1], 32, pack_lanes(out, 8))
+            elif opcode == 0x5A:  # VCVTPD2PH xmm, ymm
+                out = [f16_bits(fp_lane_value(v, 8))
+                       for v in lane_values(src2, 8, 32)]
+                vec_write(self, row.a[1], 16, pack_lanes(out, 2))
+            elif opcode == 0x7D:  # word conversions, ymm <-> ymm
+                values = lane_values(src2, 2, 32)
+                if pp == 1:
+                    out = [float_to_int(f16_value(v), 2, True, False)
+                           for v in values]
+                elif pp == 0:
+                    out = [float_to_int(f16_value(v), 2, False, False)
+                           for v in values]
+                elif pp == 2:
+                    out = [f16_bits(float(signed_lane(v, 2))) for v in values]
+                else:
+                    out = [f16_bits(float(v)) for v in values]
+                vec_write(self, row.a[1], 32, pack_lanes(out, 2))
+            elif (opcode == 0x5B and pp == 1 or opcode == 0x79 and pp in (0, 1) or opcode == 0x7B) and not w:
+                # PH -> DQ/UDQ (ymm, xmm) or QQ/UQQ (ymm, xmm)
+                size = 8 if opcode == 0x7B or (opcode == 0x79 and pp == 1) else 4
+                signed = opcode in (0x5B, 0x7B)
+                count = 32 // size
+                out = [float_to_int(f16_value(v), size, signed, False)
+                       for v in halves_in[:count]]
+                vec_write(self, row.a[1], 32, pack_lanes(out, size))
+            else:
+                # DQ/UDQ/QQ/UQQ -> PH (xmm, ymm)
+                size = 8 if w or opcode == 0x7A and pp == 3 and w else 4
+                if opcode == 0x5B and w:
+                    size, signed = 8, True
+                elif opcode == 0x7A:
+                    size, signed = (8, False) if w else (4, False)
+                else:
+                    size, signed = 4, True
+                values = lane_values(src2, size, 32)
+                out = [f16_bits(float(signed_lane(v, size) if signed else v))
+                       for v in values]
+                vec_write(self, row.a[1], 16, pack_lanes(out, 2))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
