@@ -153,7 +153,7 @@ def admit_target(raw, output=None):
                     direct.append({'site_va': site, 'kind': mnemonic, 'caller_fde': parent,
                                    'caller_body_sha256': sha(caller)})
                     if output:
-                        (output / f'caller-{parent["start"]:x}.txt').write_text(instruction_text(decoded))
+                        (output / f'caller-{parent["start"]:x}.txt').write_text(instruction_text(decoded), encoding="utf-8")
                 pos += 1
         relocations, slots, counts = [], [], {}
         for section in elf.iter_sections():
@@ -174,7 +174,7 @@ def admit_target(raw, output=None):
                      'relocation_addends_naming_entry': slots, 'relocation_counts': counts})
         bodies.append(body)
         if output:
-            (output / f'target-{va:x}.txt').write_text(instruction_text(ins))
+            (output / f'target-{va:x}.txt').write_text(instruction_text(ins), encoding="utf-8")
     require(bodies[0] == bodies[1], 'Two target bodies differ')
     return bodies, {'target_sha256': TARGET_SHA, 'target_bytes': len(raw),
                     'fde_count': len(fdes), 'text_scan_bytes': len(text_bytes), 'functions': rows,
@@ -232,7 +232,7 @@ def main():
         require(process.returncode == 0, 'Compilation failed: ' + label)
         obj = (directory / 'probe.o').read_bytes(); body, metadata = object_body(obj)
         (directory / 'code.bin').write_bytes(body)
-        (args.output / (label + '.txt')).write_text(instruction_text(disassemble(body, 0)))
+        (args.output / (label + '.txt')).write_text(instruction_text(disassemble(body, 0)), encoding="utf-8")
         objects.append(obj)
         rows.append({'variant': label, 'command': command, 'exit': process.returncode,
                      'translation_unit_sha256': sha(code), **metadata,
@@ -277,7 +277,7 @@ def main():
                                     'admission_error': source_error, 'compiler_invoked': False},
               'truncation_control': compare(bodies[0], bodies[0][:-1]),
               'captured_or_compiled_code_executed': False, 'progress_gate_requested': False}
-    (args.output / 'record.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
+    (args.output / 'record.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding="utf-8")
     print(json.dumps({'target_functions': 2, 'raw_equal_bytes_each': SIZE,
                       'fresh_identical_builds': 2, 'negative_builds': 2,
                       'full_target_corruptions_rejected': 2}))
