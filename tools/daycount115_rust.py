@@ -238,4 +238,4 @@ if __name__=='__main__':
     args=parser.parse_args();record=verify(args.rustc,args.out_dir)
     print(json.dumps(dict(cases=record['cases'],mismatches=record['mismatches'],
                          own_object_reproducible=record['own_object_reproducible'],
-                         controls_rejected=all(c['rejected'] for c in record['source_controls']))))
+                         controls_rejected=all(c['rejected'] for c in record['source_controls']))), flush=True)
