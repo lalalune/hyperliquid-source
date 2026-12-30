@@ -159,7 +159,7 @@ def main():
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(rendered, encoding='utf-8')
     else:
-        print(rendered, end='')
+        print(rendered, end='', flush=True)
 
 
 if __name__ == '__main__':
