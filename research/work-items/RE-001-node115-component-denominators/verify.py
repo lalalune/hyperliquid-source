@@ -643,7 +643,7 @@ def main():
         # Note: byte-windows.json grows monotonically as new windows land on main,
         # so direct_location_fdes and total panic locations are binary invariants, while
         # byte_window_first_party_fdes is >= snapshot baseline.
-        print(f"Recomputed live FDE/CFG census: {fresh['global_partition']['assigned_first_party_disjoint_fdes']} disjoint first-party FDEs across 23 components.")
+        print(f"Recomputed live FDE/CFG census: {fresh['global_partition']['assigned_first_party_disjoint_fdes']} disjoint first-party FDEs across 23 components.", flush=True)
 
     gp = record["global_partition"]
     print(
@@ -653,7 +653,7 @@ def main():
         f"{gp['known_dependency_and_sysroot_fdes']} dependency/sysroot FDEs, "
         f"{gp['residual_unattributed_total_fdes']} residual FDEs; "
         f"{len(controls)}/4 negative controls rejected."
-    )
+    , flush=True)
 
 
 if __name__ == "__main__":
