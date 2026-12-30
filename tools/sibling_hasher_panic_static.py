@@ -303,6 +303,12 @@ def _relocations(secs, data):
     out = {}
     for offset in range(rela['offset'], rela['offset'] + rela['size'], 24):
         r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, offset)
+        # One slot, one entry: a duplicated relocation
+        # slot silently overwrote the first entry here,
+        # so conflicting .rela.dyn evidence passed as
+        # a single binding. Refuse duplicates.
+        if r_offset in out:
+            raise ValueError('duplicate relocation slot: %#x' % r_offset)
         out[r_offset] = (r_info & 0xffffffff, r_addend, r_info >> 32)
     return out
 
