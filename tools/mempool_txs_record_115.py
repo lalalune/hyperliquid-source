@@ -110,6 +110,11 @@ REFERENCES = (
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    # A negative size still satisfied va + size <= section end,
+    # so the slice below silently returned bytes ending before
+    # the requested address instead of refusing the read.
+    if size < 0:
+        raise ValueError('read requires a non-negative size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
