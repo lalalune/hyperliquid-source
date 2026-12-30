@@ -172,4 +172,4 @@ if __name__ == "__main__":
     require(records[-2]["collector_symbols"] == records[-1]["collector_symbols"], "callee drift")
     report = dict(target_sha256=uw.SHA256, records=records)
     encoded = json.dumps(report, default=bytes.hex, indent=2) + "\n"
-    require(encoded == Path(__file__).with_name("records.json").read_text(), "record drift")
+    require(encoded == Path(__file__).with_name("records.json").read_text(encoding="utf-8"), "record drift")
