@@ -1547,7 +1547,7 @@ class Machine:
             # source words. Clear
             # mask bit merges old
             # dest lane, or zero
-            # ({z}); bits above 256
+            # ({{z}}); bits above 256
             # zeroed. Writemask, old
             # dest and both sources
             # read before dest write
