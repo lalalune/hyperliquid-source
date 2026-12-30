@@ -17,7 +17,7 @@ spec = importlib.util.spec_from_file_location("alt_state_census", HERE.parent / 
 shared = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(shared)
 shared.HERE = HERE
-PLAN = json.loads((HERE / "plan.json").read_text())
+PLAN = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
 STARTS = {int(a, 16) for a in PLAN["starts"]}
 base = shared.candidates
 CALLER, CALLER_SITE = 0x17023B0, 0x17023E6   # jsonrpsee ErrorObject::owned::<serde_json::Value> (evm-rpc write forwarder)
@@ -46,11 +46,11 @@ def context_check(t, start):
 def write(objdir):
     shared.write(objdir)
     path = HERE / "census.json"
-    doc = json.loads(path.read_text())
+    doc = json.loads(path.read_text(encoding="utf-8"))
     t = shared.Target()
     for w in doc["windows"]:
         w["context_check"] = context_check(t, w["start"])
-    path.write_text(json.dumps(doc, separators=(",", ":")) + chr(10))
+    path.write_text(json.dumps(doc, separators=(",", ":")) + chr(10), encoding="utf-8")
 
 
 def verify(objdir=None):
