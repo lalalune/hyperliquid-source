@@ -79,7 +79,8 @@ def numeric_projection(p,s,n):
     if type(p) is not dict or any(
             type(p.get(name)) not in (int, float)
             or not math.isfinite(p[name])
-            for name in ('divisor', 'cap')) or p['divisor'] == 0:
+            for name in ('divisor', 'cap')) or p['divisor'] <= 0 \
+            or p['cap'] < 0:
         raise ValueError('outside finite projection')
     s,n=corrected_pair(s,n,p.get('second_correction'))
     value=max(0.0,float(s)+float(n)/p['divisor'])
