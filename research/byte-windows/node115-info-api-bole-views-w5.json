@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3921-bole-reserve-view-2f0f3b0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 49345456,
+      "end": 49346874,
+      "label": "BOLE ReserveView builder (l1/src/spot_meta.rs, 0x2f0f3b0)",
+      "target_body_sha256": "2f5fe82fbc64267cdc17936d2556d8453b92cc54a3353e95535ef93ab11453ed",
+      "source": {
+        "path": "research/work-items/RE-001-node115-info-api-bole-views-w5/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1418,
+        "body_sha256": "0d83452f03930bc967b190c3a316e469501886c34c9a1e5f06ab2892bc7738ba"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equal to one rustc 1.95.0 ThinLTO STT_FUNC outside 34 verified RELA fields; exact .eh_frame CFA/CIE match, no LSDA",
+      "evidence": "research/work-items/RE-001-node115-info-api-bole-views-w5/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-info-api-bole-views-w5/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "ec0ab0a8ad0f18c9",
+        "fde_bytes": 80,
+        "lsda_bytes": 0,
+        "evidence": "research/work-items/RE-001-node115-info-api-bole-views-w5/census.json",
+        "symbol": "_ZN5hl_l112reserve_view17bole_reserve_view17h1ecf4952179ff92eE"
+      }
+    },
+    {
+      "id": "node115-i3921-bole-user-max-2c61630",
+      "component": "info-api",
+      "target": "node115",
+      "start": 46536240,
+      "end": 46537129,
+      "label": "BOLE user max-over-reserves summary (0x2c61630)",
+      "target_body_sha256": "01aa27c6c5dce203795800f0831f4d30e2cbdb72cdbdc2ac244a2225ae927390",
+      "source": {
+        "path": "research/work-items/RE-001-node115-info-api-bole-views-w5/bodies.bin",
+        "encoding": "binary",
+        "offset": 1418,
+        "length": 889,
+        "body_sha256": "247ecc90059575d27783c7ff05f62224acd116c804971a197bed07a18eb9b05d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equal to one rustc 1.95.0 ThinLTO STT_FUNC outside 9 verified RELA fields; exact .eh_frame CFA/CIE and 45 B LSDA match",
+      "evidence": "research/work-items/RE-001-node115-info-api-bole-views-w5/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-info-api-bole-views-w5/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "87b15c03e5265165",
+        "fde_bytes": 84,
+        "lsda_bytes": 45,
+        "evidence": "research/work-items/RE-001-node115-info-api-bole-views-w5/census.json",
+        "symbol": "_ZN6hl_bin8user_max13bole_user_max17h31c227b6170c424cE"
+      }
+    }
+  ]
+}

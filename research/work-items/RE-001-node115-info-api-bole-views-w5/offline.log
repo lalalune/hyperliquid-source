@@ -1,0 +1,10 @@
+$ .venv/bin/python3 -B research/work-items/RE-001-node115-info-api-bole-views-w5/verify.py --rebuild --self-test
+cargo test --offline --locked: 2 tests ok
+dual clean offline builds: 44 byte-identical .rcgu.o objects
+0x2f0f3b0 bole-reserve-view: 1418 B, non-reloc 1282/1282 (0 diffs), 34 relocs verified, unwind=equal, LSDA=none
+0x2c61630 bole-user-max: 889 B, non-reloc 853/853 (0 diffs), 9 relocs verified, unwind=equal, LSDA=45 B exact (section 48 B exact)
+dual offline rebuild reproduced saved bodies.bin and census.json byte-for-byte
+saved 0x2f0f3b0 bole-reserve-view: 1418 B, non-reloc 1282/1282 (0 diffs), 34 relocs verified, unwind=equal, LSDA=none
+saved 0x2c61630 bole-user-max: 889 B, non-reloc 853/853 (0 diffs), 9 relocs verified, unwind=equal, LSDA=45 B exact
+self-test negative controls passed: 2135 non-reloc bit-flips rejected, relocation corruption rejected, CFA/LSDA corruption rejected, manifest corruption rejected
+OK
