@@ -38,6 +38,30 @@ from fde_extents import fde_extents
 from freeze_snapshot_115 import (RELATIVE, SHA256, TARGET, direct_calls, fixed, frame, read_va,
                                  relative_relocations, rip_target)
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 PACKET = ROOT / 'research/work-items/RE-008-slow-abci-apply-block-115'
 WRAPPER, RUNNER, BODY, STEP = 0x4e47900, 0x4f152a0, 0x4fcac10, 0x59ec200
 RECORDER = (0x4770c90, 0x4770f33)
@@ -209,7 +233,7 @@ def generate(binary=TARGET, output=PACKET):
     _, fdes, _ = fde_extents(data)
     result = bind(data, fdes)
     if output is not None:
-        output.mkdir(parents=True, exist_ok=True)
+        _strict_mkdir(output, parents=True)
         (output / 'evidence.json').write_bytes(render(result))
     return result
 
