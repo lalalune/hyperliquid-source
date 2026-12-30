@@ -37,7 +37,7 @@ assert existing in ([], [row]), existing
 if sys.argv[1:] == ["--apply"]:
     shard = Path(SHARD)
     if not shard.exists():
-        shard.write_text(json.dumps(dict(schema_version=1, windows=[]), separators=(",", ":")) + "\n")
+        shard.write_text(json.dumps(dict(schema_version=1, windows=[]), separators=(",", ":")) + "\n", encoding="utf-8")
     idx = json.loads(Path(INDEX).read_text(encoding="utf-8"))
     if SHARD not in idx["shards"]:
         idx["shards"].append(SHARD)
