@@ -322,7 +322,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print('shifted offsets %d, range %s' % (result['shifted_offsets_count'], result['shifted_offset_range_a']))
+    print('shifted offsets %d, range %s' % (result['shifted_offsets_count'], result['shifted_offset_range_a']), flush=True)
     return 0
 
 
