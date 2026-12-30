@@ -33,6 +33,30 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1075,7 +1099,7 @@ def build_cases():
 
 def fmt(v):
     if isinstance(v, tuple):
-        return '(' + ','.join(fmt(x) for x in v) + ')'
+        return '(' + _join_fields_strict(fmt(x) for x in v) + ')'
     if isinstance(v, int):
         return hex(v) if v > 9 else str(v)
     if v is None:
@@ -1168,7 +1192,7 @@ def generate(out_dir, data=None):
                                 hashlib.sha256(raw).hexdigest(), hex(c.marker_va), hex(c.ext_va),
                                 hex(c.lsda or 0), ','.join(hex(p) for p in pads)]
                                + [hex(c.by_role[r]) for r in ROLES]
-                               + [','.join(f'{s:#x}={SLOTS[s][0]}->{c.slot_targets[s]:#x}' for s in sorted(c.slots))]))
+                               + [_join_fields_strict(f'{s:#x}={SLOTS[s][0]}->{c.slot_targets[s]:#x}' for s in sorted(c.slots))]))
     (out / 'copies.tsv').write_text('\n'.join(lines) + '\n')
 
     # tables.tsv: marker tag -> arm (offset from function start), per copy ------
