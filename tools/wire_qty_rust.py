@@ -139,7 +139,7 @@ def build(binary, rustc, output, controls=False):
     expected = oracle(binary)
     need(FIXTURE.read_bytes() == expected['fixture'], 'frozen fixture differs')
     rustc = Path(rustc).absolute()
-    version = subprocess.check_output([str(rustc), '-vV'], text=True)
+    version = subprocess.check_output([str(rustc), '-vV'], text=True, stdin=subprocess.DEVNULL)
     need(version.startswith('rustc 1.94.1 '), 'repository research compiler must be Rust 1.94.1')
     linker = os.environ.get('RECONSTRUCTION_LINKER') or shutil.which('cc')
     need(linker is not None, 'host linker driver required')
@@ -223,7 +223,7 @@ def build(binary, rustc, output, controls=False):
     data = Path(binary).read_bytes()
     need(digest(data) == native.SHA, 'target changed during comparison')
     result = {'status': 'PASS', 'target_sha256': native.SHA, 'compiler': version,
-              'host_linker_version': subprocess.check_output([linker, '--version'], text=True),
+              'host_linker_version': subprocess.check_output([linker, '--version'], text=True, stdin=subprocess.DEVNULL),
               'sdkroot': os.environ.get('SDKROOT'),
               'source_compiler_linker_sha256': before, 'case_count': expected['count'],
               'expected_sha256': expected['fixture_sha256'], 'profiles': profiles,
