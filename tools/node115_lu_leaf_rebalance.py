@@ -2039,7 +2039,7 @@ def verify(root, packet_dir, binary_path):
                  "condition": "root count == 0"},
         "second_counter": {"offset": "+0xe4",
                            "meaning": "child index in parent"},
-    }, indent=2))
+    }, indent=2), flush=True)
     return 0
 
 
@@ -2057,10 +2057,10 @@ def main():
             fail("MANIFEST count %d != 8" % count)
         return result
     except AssertionError as exc:
-        print("FAIL: %s" % exc, file=sys.stderr)
+        print("FAIL: %s" % exc, file=sys.stderr, flush=True)
         return 1
     except ValueError as exc:
-        print("FAIL: identity reader %s" % exc, file=sys.stderr)
+        print("FAIL: identity reader %s" % exc, file=sys.stderr, flush=True)
         return 1
 
 
