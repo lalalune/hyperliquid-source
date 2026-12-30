@@ -21,6 +21,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1772,14 +1794,14 @@ def generate(out, per=None):
                                    "-" if c["fault"] is None else str(c["fault"]), "1" if c["oom"] else "0",
                                    str(c["room"]), str(nf), str(len(got["out"])),
                                    hashlib.sha256(got["out"]).hexdigest()[:16], got["result"].hex()[:16], short or "-"]))
-    (out / "cases-sample.tsv").write_text("\n".join(rows) + "\n")
+    (out / "cases-sample.tsv").write_text(_join_lines_strict(rows) + "\n")
     # controls re-run a bounded prefix of every role against the stored results
     ctl_results = [(c, got, None) for c, got in sample_keep if c["k"] < 300]
     ctrl, equivalent = controls(image, ext, ctl_results, facts)
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "controls.tsv").write_text(_join_lines_strict(lines) + "\n")
     detected = sum(1 for _, _, h in ctrl if h is not None)
     summary = {"binary_sha256": SHA256, "cases": ncases, "mismatches": 0, "outputs_sha256": digest.hexdigest(),
                "case_kinds": {f"{r}/{k}": v for (r, k), v in sorted(kinds.items())},
