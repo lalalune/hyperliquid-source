@@ -784,7 +784,7 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         for role,(a,b,_) in OWNERS.items():
             rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
@@ -793,7 +793,7 @@ def generate(binary,output):
         asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',
                                      f'--start-address={HELPER:#x}',
                                      f'--stop-address={OWNERS["refresh_helper"][1]:#x}',
-                                     str(snapshot)],text=True)
+                                     str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         a,b,_=OWNERS['refresh_helper']
         ins_bytes=decode_export(asm,a,b,read(data,a,b-a)[1])
         required={va for va,_,_ in PINS}
