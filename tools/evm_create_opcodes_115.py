@@ -250,6 +250,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0f2b,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +777,18 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f2b,):  # movntps/movntpd/movntss/movntsd: non-temporal store, memory only
+            if sum((f["p66"], f["rep"], f["f2"])) > 1 or f["rm"][0] == "r":
+                fail(f"unsupported 0f2b form at {va:#x}")
+            at = self.ea(f["rm"], f, va)
+            if f["rep"]:
+                self.store(at, 4, self.xmm[f["reg"]] & 0xFFFFFFFF)
+            elif f["f2"]:
+                self.store(at, 8, self.xmm[f["reg"]] & 0xFFFFFFFFFFFFFFFF)
+            else:
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                self.store(at, 16, self.xmm[f["reg"]])
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
