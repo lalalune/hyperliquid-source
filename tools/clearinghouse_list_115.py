@@ -276,7 +276,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     locs = result['locations']
-    print('refs', {k: v['lea_refs'] for k, v in locs.items()})
+    print('refs', {k: v['lea_refs'] for k, v in locs.items()}, flush=True)
     return 0
 
 
