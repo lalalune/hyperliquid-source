@@ -191,7 +191,7 @@ def main():
         regen = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % hex(s),
              "--stop-address=%s" % hex(en), binary],
-            capture_output=True, text=True).stdout.splitlines()
+            capture_output=True, text=True, encoding="utf-8").stdout.splitlines()
         check(strip_header(regen) == strip_header(lines),
               "%s: objdump regeneration differs" % name)
         claimed.append((s, en))
