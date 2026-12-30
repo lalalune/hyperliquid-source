@@ -158,8 +158,8 @@ def main():
         raise SystemExit("another node binary")
     text = json.dumps(report(data), indent=1) + "\n"
     if "--write" in sys.argv[1:]:
-        (HERE / "census.json").write_text(text)
-    elif (HERE / "census.json").read_text() != text:
+        (HERE / "census.json").write_text(text, encoding="utf-8")
+    elif (HERE / "census.json").read_text(encoding="utf-8") != text:
         raise SystemExit("census.json differs")
     print("census.json holds")
 
