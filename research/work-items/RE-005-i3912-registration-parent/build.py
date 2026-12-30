@@ -13,10 +13,10 @@ if mode not in ('raw', 'wrapped', 'opaque', 'forced'):
 
 def change(name, before, after):
     path = root/name
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     if text.count(before) != 1:
         raise ValueError(before)
-    path.write_text(text.replace(before, after))
+    path.write_text(text.replace(before, after), encoding="utf-8")
 
 
 with tempfile.TemporaryDirectory(dir='work') as tmp:
