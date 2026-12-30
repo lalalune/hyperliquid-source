@@ -394,6 +394,52 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (vex_map == 3 and vex_pp == 1 and not vex_l
+                and vex_op in (0x20, 0x22, 0x14, 0x16)
+                and (vex_op in (0x20, 0x22) or vex_v == 15)
+                and (vex_op in (0x22, 0x16) or not vex_w)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            if vex_op in (0x20, 0x22):
+                reg, rm = modrm()
+                value = immediate(1) & 0xFF
+                name = ("vpinsrb" if vex_op == 0x20
+                        else "vpinsrq" if vex_w else "vpinsrd")
+                return finish(name, ("x", reg), rm, 16,
+                              cc=vex_v, target=value)
+            reg, rm = modrm()
+            value = immediate(1) & 0xFF
+            name = ("vpextrb" if vex_op == 0x14
+                    else "vpextrq" if vex_w else "vpextrd")
+            return finish(name, rm, ("x", reg), 8, target=value)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex:
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        vex_pp = window[pos] & 3
+        vex_op = window[pos + 1]
+        if vex_pp == 1 and not vex_l and vex_op in (0xC4, 0xC5) and (
+                vex_op == 0xC4 or vex_v == 15):
+            rex = 4 if not window[pos] & 0x80 else 0
+            pos += 2
+            if vex_op == 0xC4:
+                reg, rm = modrm()
+                value = immediate(1) & 0xFF
+                return finish("vpinsrw", ("x", reg), rm, 16,
+                              cc=vex_v, target=value)
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("vpextrw memory operand at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish("vpextrw", ("r", reg), rm, 8, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1222,6 +1268,20 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vpinsrb", "vpinsrd", "vpinsrq", "vpinsrw"):
+            size = {"vpinsrb": 1, "vpinsrw": 2,
+                    "vpinsrd": 4, "vpinsrq": 8}[op]
+            lane = row.target & (16 // size - 1)
+            result = self.xmm[row.cc]
+            result = (result & ~(MASK[size] << (8 * size * lane))
+                      | self.get(row.b, size) << (8 * size * lane))
+            self.xmm[row.a[1]] = result
+        elif op in ("vpextrb", "vpextrd", "vpextrq", "vpextrw"):
+            size = {"vpextrb": 1, "vpextrw": 2,
+                    "vpextrd": 4, "vpextrq": 8}[op]
+            lane = row.target & (16 // size - 1)
+            value = (self.xmm[row.b[1]] >> (8 * size * lane)) & MASK[size]
+            self.put(row.a, size, value)
         else:
             self.step_vector(row, op)
         return row.next
