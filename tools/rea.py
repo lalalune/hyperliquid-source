@@ -192,7 +192,7 @@ def find_node():
         candidates += _nvm_node_candidates()
     for item in dict.fromkeys(c for c in candidates if c):
         try:
-            result = subprocess.run([item, '--version'], capture_output=True, text=True, timeout=5, encoding='utf-8')
+            result = subprocess.run([item, '--version'], capture_output=True, text=True, timeout=5, encoding='utf-8', stdin=subprocess.DEVNULL)
             if result.returncode == 0 and supported_node(result.stdout):
                 return Path(item).resolve()
         except (OSError, subprocess.TimeoutExpired):
@@ -208,7 +208,7 @@ def find_java_home(java):
         # resolver without dumping potentially private JVM properties.
         try:
             result = subprocess.run(['/usr/libexec/java_home'], capture_output=True,
-                                    text=True, timeout=5, encoding='utf-8')
+                                    text=True, timeout=5, encoding='utf-8', stdin=subprocess.DEVNULL)
         except (OSError, subprocess.TimeoutExpired):
             return None
         if result.returncode or not result.stdout.strip():
@@ -290,7 +290,7 @@ def run_install(node, env, windows=None):
     npm = npm_shim(node, 'nt' if windows else 'posix')
     command = [str(npm), 'ci', '--ignore-scripts', '--no-audit', '--no-fund']
     if windows:
-        return subprocess.run(command, env=env).returncode
+        return subprocess.run(command, env=env, stdin=subprocess.DEVNULL).returncode
     os.execvpe(command[0], command, env)
     return None
 
