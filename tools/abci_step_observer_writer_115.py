@@ -227,8 +227,12 @@ def relocations(data):
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                if va in rel or va in glob:
+                    raise ValueError('duplicate relocation slot: %#x' % va)
                 rel[va] = addend
             elif info & 0xffffffff == 6:
+                if va in rel or va in glob:
+                    raise ValueError('duplicate relocation slot: %#x' % va)
                 glob[va] = info >> 32
     return rel, glob
 
