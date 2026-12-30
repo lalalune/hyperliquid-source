@@ -318,7 +318,7 @@ def static_records(data, by_offset):
             'cell file bytes are not all zero')
     require(state == 3, 'once state file value is not INCOMPLETE(3)')
     require(tail == 0, 'dword after the once state is not zero')
-    touching = {hex(k): (v[0], hex(v[1]) if isinstance(v[1], int)
+    touching = {hex(k): (v[0], hex(v[1]) if (isinstance(v[1], int) and not isinstance(v[1], bool))
                          else v[1])
                 for k, v in by_offset.items()
                 if CELL <= k < RANGE_HI}
@@ -366,7 +366,7 @@ def slot_records(data, by_offset):
     wake = by_offset[0x64e06b8]
     out[hex(0x64e06b8)] = {'kind': wake[0],
                            'target': (hex(wake[1])
-                                      if isinstance(wake[1], int)
+                                      if (isinstance(wake[1], int) and not isinstance(wake[1], bool))
                                       else wake[1]),
                            'role': 'futex wake slot called by the '
                                    'sys once body'}
@@ -459,7 +459,7 @@ def init_fn_calls(data, by_offset):
             slot = va + 6 + struct.unpack('<i', raw[2:6])[0]
             kind, val = by_offset.get(slot, (None, None))
             slots.append({'site': hex(va), 'slot': hex(slot),
-                          'target': (hex(val) if isinstance(val, int)
+                          'target': (hex(val) if (isinstance(val, int) and not isinstance(val, bool))
                                      else val)})
     targets = {r['target'] for r in rel32}
     slot_targets = {s['target'] for s in slots}
