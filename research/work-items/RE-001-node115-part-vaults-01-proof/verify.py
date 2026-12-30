@@ -19,7 +19,7 @@ data = Path("artifacts/node/115/hl-node").read_bytes()
 assert hashlib.sha256(data).hexdigest() == digest
 elf = ELFFile(io.BytesIO(data))
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
-print(digest, sys.version.split()[0], cs.__version__, elftools.__version__)
+print(digest, sys.version.split()[0], cs.__version__, elftools.__version__, flush=True)
 text = elf.get_section_by_name(".text")
 eh = elf.get_section_by_name(".eh_frame")
 
@@ -41,7 +41,7 @@ def body(fde, start, end):
     assert fde + 8 + rel == start and start + size == end
     ins = {i.address: i for i in md.disasm(read(text, start, size), start)}
     assert sum(i.size for i in ins.values()) == size
-    print("FDE", hex(fde), hex(start), hex(end), size, len(ins))
+    print("FDE", hex(fde), hex(start), hex(end), size, len(ins), flush=True)
     return ins
 
 
@@ -55,7 +55,7 @@ def show(ins, start, end):
     while start < end:
         i = ins[start]
         line = (i.mnemonic + " " + i.op_str).strip()
-        print(hex(start), i.bytes.hex(), line)
+        print(hex(start), i.bytes.hex(), line, flush=True)
         lines.append(line)
         start += i.size
     assert start == end
@@ -67,7 +67,7 @@ slot = call.address + call.size + struct.unpack("<i", call.bytes[2:])[0]
 assert call.bytes[:2] == b"\xff\x15" and slot == 0x64e7bb0
 rels = struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
 assert [(typ, dest) for addr, typ, dest in rels if addr == slot] == [(8, 0x44ae810)]
-print("RELATIVE", hex(slot), "-> 0x44ae810")
+print("RELATIVE", hex(slot), "-> 0x44ae810", flush=True)
 xref = show(caller, 0x44ae58e, 0x44ae5ce)
 assert xref[:2] == ["lea rdi, [rsp + 0x180]", "lea rsi, [rsp + 0xc8]"]
 assert xref[-4:] == ["mov rax, qword ptr [rsp + 0x180]",
@@ -98,9 +98,9 @@ def compare(machine):
         native = read(text, site, 41)
         diff = [(k, a, b) for k, (a, b) in enumerate(zip(native, machine[:41])) if a != b]
         assert diff == [(3, 3, 2), (7, 141, 142), (19, 67, 66), (24, 149, 150)], diff
-        print(hex(site), "37/41 raw; offset,target,built", diff)
+        print(hex(site), "37/41 raw; offset,target,built", diff, flush=True)
     assert machine[91:104] == read(text, 0x44aef30, 13)
-    print("0x44aef30 13/13 raw")
+    print("0x44aef30 13/13 raw", flush=True)
 
 
 def vectors(exe):
@@ -136,13 +136,13 @@ def vectors(exe):
                 expected.extend(out)
     result = subprocess.check_output([exe], input=requests)
     assert result == expected
-    print("pass,16,17", counts, "total", sum(counts), hashlib.sha256(result).hexdigest())
+    print("pass,16,17", counts, "total", sum(counts), hashlib.sha256(result).hexdigest(), flush=True)
 
 
 Path("work").mkdir(exist_ok=True)
 with TemporaryDirectory(dir="work") as tmp:
     rust = ["rustc", "+1.95.0", "--edition=2021", "-O"]
-    print(subprocess.check_output(rust[:2] + ["--version"], text=True).strip())
+    print(subprocess.check_output(rust[:2] + ["--version"], text=True).strip(), flush=True)
     lib = Path(tmp) / "libguards.rlib"
     obj = Path(tmp) / "guards.o"
     exe = Path(tmp) / "probe"
@@ -153,7 +153,7 @@ with TemporaryDirectory(dir="work") as tmp:
     built = ELFFile(io.BytesIO(obj.read_bytes()))
     section, = [s for s in built.iter_sections() if "apply_prelude" in s.name and s.name.startswith(".text.")]
     code = section.data()
-    print(section.name, code.hex())
+    print(section.name, code.hex(), flush=True)
     show({i.address: i for i in md.disasm(code, 0)}, 0, len(code))
     compare(code)
     corrupt = bytearray(code)
@@ -161,7 +161,7 @@ with TemporaryDirectory(dir="work") as tmp:
     try:
         compare(corrupt)
     except AssertionError as error:
-        print("rejected corrupt tail displacement", error)
+        print("rejected corrupt tail displacement", error, flush=True)
     else:
         raise AssertionError("accepted corrupt object")
     vectors(exe)
