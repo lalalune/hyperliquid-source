@@ -85,6 +85,14 @@ _EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fd7, 0x0ff4: 0x0fef}  # sam
 
 
 def decode(code, va):
+    # The code window is exact bytes and va an exact qword address:
+    # a bytearray/list spelling was indexed as the instruction
+    # stream, a str crashed raw, and True/float va aliased an
+    # address in the mandatory-prefix failure messages. Sibling
+    # _check_int/_check_bytes guards refuse these spellings.
+    if type(code) is not bytes or not code:
+        raise ValueError("decode code must be non-empty exact bytes")
+    _check_int(va, "decode va")
     p = 0
     while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64):
         p += 1
@@ -774,6 +782,7 @@ def make_case(rng, op, addr, table):
 
 def gen_cases(rng, op, addr, table, count):
     """Generate count valid cases (the model must be able to reach the access, else retry)."""
+    _check_int(count, "gen_cases count")
     made, tries = [], 0
     while len(made) < count and tries < count * 40:
         tries += 1
@@ -824,6 +833,18 @@ def result_text(res):
 
 
 def cases_of(addr, op, table, tag="main", scale=1.0):
+    # addr/op seed the case RNG and name the handler: True aliased
+    # address/opcode 1, a float crashed raw on the :x format, a
+    # str-subclass tag spelled the seed, and a bool/str/negative
+    # scale silently sized the case count through int() coercion.
+    _check_int(addr, "cases_of addr")
+    _check_int(op, "cases_of op", 0, 255)
+    if type(table) is not str or table not in {name for name, _ in TABLES}:
+        raise ValueError("cases_of table must be a modelled handler table")
+    if type(tag) is not str:
+        raise ValueError("cases_of tag must be exact text")
+    if type(scale) not in (int, float) or not 0 < scale < float("inf"):
+        raise ValueError("cases_of scale must be a positive exact number")
     rng = random.Random(f"{tag}:{addr:x}:{op:x}")
     return gen_cases(rng, op, addr, table, max(1, int(count_for(op) * scale)))
 
@@ -865,6 +886,16 @@ SWAPS = ((0x60, 0x61), (0x80, 0x81), (0x90, 0x91), (0x51, 0x52), (0x50, 0x5b), (
 
 
 def handler_of(rows, op, table_pref):
+    # op is the opcode byte and table_pref the table-name
+    # preference list: True/0x60.0 aliased an opcode, and a plain
+    # string table_pref matched by substring ("B" in "B1"), so a
+    # one-letter table name selected a handler it never named.
+    _check_int(op, "handler_of op", 0, 255)
+    if type(rows) not in (list, tuple):
+        raise ValueError("handler_of rows must be an exact list/tuple")
+    if type(table_pref) not in (list, tuple) or any(
+            type(name) is not str for name in table_pref):
+        raise ValueError("handler_of table_pref must be exact table names")
     for addr, size, slots, calls in rows:
         for table, o in slots:
             if o == op and table in table_pref:
