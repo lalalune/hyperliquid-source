@@ -1416,7 +1416,7 @@ def sl_static_evidence(image):
         if got != [{"slot": f"{slot:#x}", "target": f"{target:#x}"}] * 2:
             fail(f"load calls changed: {calls}")
     twin = []
-    for (va, fa), (vb, fb) in zip(decoded[SL_HANDLER], decoded[SL_TWIN]):
+    for (va, fa), (vb, fb) in zip(decoded[SL_HANDLER], decoded[SL_TWIN], strict=True):
         if vb - SL_TWIN != va - SL_HANDLER or (fa is None) != (fb is None):
             fail(f"twin instruction boundaries differ at {vb:#x}")
         if fa is None or fa["bytes"] == fb["bytes"]:
@@ -1954,7 +1954,7 @@ def ar_run_case(m, c):
     out = m.add_region(AR_OUT_AT, AR_OUT_SIZE, c["out_fill"])
     ab = m.add_region(AR_ADDR_AT, AR_ADDR_SIZE, c["addr"] + bytes(AR_ADDR_SIZE - 20))
     fixed = [bytes(r) for r in (host, par, acct, crec, ab)]
-    for k, v in zip(AR_SAVED_REGS, AR_SAVED):
+    for k, v in zip(AR_SAVED_REGS, AR_SAVED, strict=True):
         m.regs[k] = v
     if c["op"] == AR_LOADER_OP:
         m.regs[7], m.regs[6], m.regs[2], m.regs[1], m.regs[8] = (AR_OUT_AT, AR_INTERP_AT + AR_I_GASREC, AR_HOST_AT, AR_ADDR_AT,
@@ -3451,7 +3451,7 @@ def ec_run_case(m, c):
     mo = m.add_region(EC_MEMOBJ_AT, EC_MEMOBJ_SIZE, ec_memobj_bytes(c, c["flag"]))
     mem = m.add_region(EC_MEM_AT, EC_MEM_SIZE, c["mem"])
     fixed = [bytes(r) for r in (host, par, acct, stk, vt, code0, clone)]
-    for k, v in zip(EC_SAVED_REGS, EC_SAVED):
+    for k, v in zip(EC_SAVED_REGS, EC_SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6] = EC_INTERP_AT, EC_HOST_AT
     try:
