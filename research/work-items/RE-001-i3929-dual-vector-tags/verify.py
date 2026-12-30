@@ -141,11 +141,11 @@ check(dec[69].mnemonic=="jo" and dec[69].op_str==hex(s+122),"tree")
 check(dec[71].op_str=="rax, 0x8000000000000001","empty")
 check(dec[84].op_str==dec[93].op_str==hex(s+243),"skip")
 check(dec[230].op_str==hex(step),"step")
-print(hex(s),hex(parent),hex(step))
+print(hex(s),hex(parent),hex(step), flush=True)
 register(s,name,"16-byte vectors and 32-byte tagged storage",[free,free,free,step],dict(caller=parent,offset=1617))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
