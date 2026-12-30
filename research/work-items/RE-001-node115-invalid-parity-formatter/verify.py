@@ -57,7 +57,7 @@ mutated[0x14c25a0-start+1] ^= 1
 try:
     verify_window(mutated)
 except ValueError as exc:
-    print(f"changed call displacement rejected: {exc}")
+    print(f"changed call displacement rejected: {exc}", flush=True)
 else:
     raise RuntimeError("corruption control failed")
 
@@ -74,5 +74,5 @@ for address, literal in {
 }.items():
     if read(address, len(literal)) != literal:
         raise ValueError(f"literal mismatch at {address:#x}")
-print(f"{len(window)} bytes, {len(rows)} instruction rows, {len(calls)} calls, 5 literal slices")
-print(f"body sha256 {sha256(window).hexdigest()}")
+print(f"{len(window)} bytes, {len(rows)} instruction rows, {len(calls)} calls, 5 literal slices", flush=True)
+print(f"body sha256 {sha256(window).hexdigest()}", flush=True)
