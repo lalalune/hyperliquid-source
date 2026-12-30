@@ -91,7 +91,7 @@ def parse_instructions(text):
 
 
 def fail(msg):
-    print("FAIL:", msg)
+    print("FAIL:", msg, flush=True)
     sys.exit(1)
 
 
@@ -155,7 +155,7 @@ def main():
     spots = rng.sample(sorted(excerpt_instrs), 3)
     for va in spots:
         check_sample(va, excerpt_instrs[va])
-    print("gate spots checked:", ", ".join(hex(v) for v in spots))
+    print("gate spots checked:", ", ".join(hex(v) for v in spots), flush=True)
 
     # 5. Frames.
     frames = subprocess.run(
@@ -337,7 +337,7 @@ def main():
     if "Statistics" not in json.dumps(records):
         fail("Statistics attribution missing from records.json")
 
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
