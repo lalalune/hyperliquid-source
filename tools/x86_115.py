@@ -462,6 +462,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x7F and not opsize and not rep and not repne and not wide:
+            reg, rm = modrm(True)
+            return finish("movqmmstore", rm, ("x", reg & 7), 8)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1522,6 +1525,11 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op == "movqmmstore":
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~0xFFFFFFFFFFFFFFFF) | (self.xmm[row.b[1]] & 0xFFFFFFFFFFFFFFFF)
+            else:
+                self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & 0xFFFFFFFFFFFFFFFF)
         else:
             self.step_vector(row, op)
         return row.next
