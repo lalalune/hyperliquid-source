@@ -1087,7 +1087,7 @@ def main():
     args = ap.parse_args()
     files = generate(TARGET.read_bytes())
     if args.legacy is not None:
-        print(json.dumps(legacy_check(args.legacy.read_bytes()), sort_keys=True))
+        print(json.dumps(legacy_check(args.legacy.read_bytes()), sort_keys=True), flush=True)
     args.out.mkdir(parents=True, exist_ok=True)
     for name in sorted(files):
         (args.out / name).write_bytes(files[name])
@@ -1097,5 +1097,5 @@ if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as error:
-        print('re21_preflight115: ' + str(error), file=sys.stderr)
+        print('re21_preflight115: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
