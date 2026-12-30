@@ -326,6 +326,14 @@ def apply(options, name, value):
         return ("OK", False, "verification 4: accepted and ignored")
     if type_ == 18:  # enum via the mid-helper std::functions
         names = ENUM_MAPS[enum_map]
+        # The option text is a string: an unhashable value
+        # crashed raw on the dict membership test (and a
+        # non-text scalar on int(value, 0)) instead of
+        # returning the error status every unknown enum
+        # spelling gets, with nothing stored.
+        if type(value) is not str:
+            return (f"Error parsing: {name}={value}", False,
+                    "unknown enum name")
         if value in names:
             _store_offset(_map_fields(options, map_name), offset, names[value])
             return ("OK", True, f"enum {value}={names[value]}")
