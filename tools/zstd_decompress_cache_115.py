@@ -255,7 +255,15 @@ def claim(table, cpu, seed_state, create):
             raise ValueError("create must be callable")
         entry.claim = None
         if _is_null_pointer(entry.obj):
-            entry.obj = create()
+            # A null factory result is no DCtx at all: storing
+            # it as the shared slot object (marker owned) handed
+            # every later claimer a private fallback while the
+            # slot claimed to own a context teardown skips.
+            created = create()
+            if _is_null_pointer(created):
+                entry.claim = entry
+                raise ValueError("create returned a null DCtx")
+            entry.obj = created
             entry.marker = MARKER_OWNED
         out_obj, out_index = entry.obj, index
     else:
@@ -264,7 +272,10 @@ def claim(table, cpu, seed_state, create):
         if out_obj is None:
             if not callable(create):
                 raise ValueError("create must be callable")
-            out_obj, out_index = create(), -1
+            created = create()
+            if _is_null_pointer(created):
+                raise ValueError("create returned a null DCtx")
+            out_obj, out_index = created, -1
     return out_obj, out_index
 
 
@@ -344,13 +355,16 @@ def make_holder(kind, arg_a, arg_b, create):
         return None
     if not callable(create):
         raise ValueError("create must be callable")
+    dctx = create()
+    if _is_null_pointer(dctx):
+        raise ValueError("create returned a null DCtx")
     return {
         "size": 0x38,
         "vtable": FACTORY_VTABLE,
         "kind_byte": KIND_ZSTD,
         "field_c": _dword(arg_a),
         "field_10": _qword(arg_b, "field +0x10"),
-        "dctx": create(),
+        "dctx": dctx,
         "field_20": 0,
         "field_28": 0,
         "field_30": 0,
