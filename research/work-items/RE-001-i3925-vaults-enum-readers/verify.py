@@ -171,5 +171,5 @@ if __name__ == "__main__":
     require(data == bytes.fromhex(source.read_text()), "compiled bodies changed")
     require(result == json.loads(records.read_text()), "record mismatch")
     for row in result["windows"]:
-        print(row["start"], row["unplaced_equal"], "->", row["placed_equal"], "/", row["bytes"])
-    print("Rejected mutations:", result["negative_controls"])
+        print(row["start"], row["unplaced_equal"], "->", row["placed_equal"], "/", row["bytes"], flush=True)
+    print("Rejected mutations:", result["negative_controls"], flush=True)
