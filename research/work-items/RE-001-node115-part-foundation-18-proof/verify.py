@@ -35,7 +35,7 @@ def digest(data):
 
 def inspect(data):
     need(digest(data) == SHA, "wrong node")
-    print("RE-001 #3906 Linux AMD64 #115", SHA, "capstone", cs.__version__)
+    print("RE-001 #3906 Linux AMD64 #115", SHA, "capstone", cs.__version__, flush=True)
     secs = sections(data)
     _, frames = eh_frame_records(data, secs)
 
@@ -53,7 +53,7 @@ def inspect(data):
         need((frame["start"], frame["end"]) == (start, start + size), "FDE")
         body = read(start, size)
         print("FDE", hex(frame["fde"]), "CIE", hex(frame["cie"]),
-              hex(start), hex(start + size), digest(body))
+              hex(start), hex(start + size), digest(body), flush=True)
         if start == NOW:
             continue
         ins = {i.address: i for i in md.disasm(body, start)}
@@ -73,13 +73,13 @@ def inspect(data):
                 todo.append(pc + i.size)
         need(seen == set(ins), "unreached instruction")
         for pc, i in ins.items():
-            print(f"{pc:x} {bytes(i.bytes).hex():18} {i.mnemonic} {i.op_str}".rstrip())
+            print(f"{pc:x} {bytes(i.bytes).hex():18} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
             for op in i.operands:
                 if op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP:
                     va = pc + i.size + op.mem.disp
                     if start == CALLER or pc == 0x5c842ac:
                         refs[pc] = read(va, op.size)
-                        print(f"  -> {va:x} {refs[pc].hex()}")
+                        print(f"  -> {va:x} {refs[pc].hex()}", flush=True)
         if start == CALLER:
             calls = {pc: i.operands[0].imm for pc, i in ins.items() if i.mnemonic == "call"}
             need(calls == {0x1564301: NOW, 0x1564324: SUB}, "caller xrefs")
@@ -119,8 +119,8 @@ def compare(refs):
     inputs = "".join(" ".join(map(str, row)) + "\n" for row in rows).encode()
     bits = [expected(row, refs) for row in rows]
     rust = ["rustc", "+1.95.0"]
-    print(subprocess.check_output(rust + ["-V"]).decode().strip(), "lib", digest(SRC.read_bytes()))
-    print("elapsed", digest(SRC.with_name("elapsed.rs").read_bytes()))
+    print(subprocess.check_output(rust + ["-V"]).decode().strip(), "lib", digest(SRC.read_bytes()), flush=True)
+    print("elapsed", digest(SRC.with_name("elapsed.rs").read_bytes()), flush=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         lib = Path(tmp) / "libelapsed.rlib"
         probe = Path(tmp) / "probe"
@@ -133,10 +133,10 @@ def compare(refs):
             raw = subprocess.check_output([probe], input=inputs)
             actual = raw.decode().splitlines()
             need(actual == bits, "caller discrepancy")
-            print("opt", opt, "bit-exact cases", len(bits), "output", digest(raw))
+            print("opt", opt, "bit-exact cases", len(bits), "output", digest(raw), flush=True)
     for row in [(0, 0, -1, 999999999), (0, 0, 0, 1), (2**53+1, 999999999, 0, 0),
                 (2**63-1, 999999999, -2**63, 0)]:
-        print(row, actual[rows.index(row)])
+        print(row, actual[rows.index(row)], flush=True)
     # Corrupt a copy of each actual operand after authentication. Compare
     # again to the same compiled outputs without an identity check shortcut.
     for pc, byte in [(0x1564373, 6), (0x1564358, 4)]:
@@ -146,7 +146,7 @@ def compare(refs):
         changed[pc] = bytes(damaged)
         count = sum(expected(row, changed) != got for row, got in zip(rows, actual))
         need(count > 0, "undetected damaged operand")
-        print("rejected", hex(pc), damaged.hex(), "mismatches", count)
+        print("rejected", hex(pc), damaged.hex(), "mismatches", count, flush=True)
 
 
 if __name__ == "__main__":
