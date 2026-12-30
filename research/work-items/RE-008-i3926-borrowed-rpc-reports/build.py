@@ -20,8 +20,8 @@ q, tools = pair.q, pair.q.tools
 
 def model():
     """Reuse the range encoder and error schema without their extra roots."""
-    query = (pair.PREV / "query.rs").read_text()
-    error = (ERRORS / "diag.rs").read_text()
+    query = (pair.PREV / "query.rs").read_text(encoding="utf-8")
+    error = (ERRORS / "diag.rs").read_text(encoding="utf-8")
     prefix = query[:query.index("#[repr(transparent)]")]
     small = query[query.index("// Retain a second"):query.index("pub fn retain()")]
     # Keep the schema, tagging and variant order. Both widths use the
@@ -29,7 +29,7 @@ def model():
     types = error[error.index("use std::net::Ipv4Addr;"):error.index("use base::records::Writer;")]
     types = tools.replace_once(types, "#[derive(Serialize)]\npub struct Round(pub u64);", "")
     types = types.replace("Key<20>", "Short").replace("Key<32>", "Wide")
-    return "\n".join((prefix, small, types, (HERE / "report.rs").read_text()))
+    return "\n".join((prefix, small, types, (HERE / "report.rs").read_text(encoding="utf-8")))
 
 
 def specialize(p):
@@ -37,21 +37,21 @@ def specialize(p):
     pair.specialize(p)
     core = p / "vendor/serde_core-1.0.229/src/ser"
     api = core / "mod.rs"
-    api.write_text(tools.replace_once(api.read_text(), (PAIR / "trait.rs").read_text(),
-                                      (HERE / "trait.rs").read_text()))
+    api.write_text(tools.replace_once(api.read_text(encoding="utf-8"), (PAIR / "trait.rs").read_text(encoding="utf-8"),
+                                      (HERE / "trait.rs").read_text(encoding="utf-8")), encoding="utf-8")
     net = core / "impls.rs"
-    text = net.read_text()
+    text = net.read_text(encoding="utf-8")
     for name in ("SocketAddr", "SocketAddrV4", "SocketAddrV6"):
         mark = "impl Serialize for net::" + name + " {"
         text = tools.replace_once(text, mark, mark + " #[inline(always)]")
-    net.write_text(text)
+    net.write_text(text, encoding="utf-8")
     js = p / "vendor/serde_json-1.0.154/src/ser.rs"
-    lines = js.read_text().splitlines(keepends=True)
+    lines = js.read_text(encoding="utf-8").splitlines(keepends=True)
     for n, mark in ((140, "fn serialize_u64("), (1653, "fn write_u64<")):
         if lines[n].strip() != "#[inline]" or mark not in lines[n+1]:
             raise ValueError("formatter source drift")
         lines[n] = "    #[inline(always)]\n"
-    js.write_text("".join(lines))
+    js.write_text("".join(lines), encoding="utf-8")
     shutil.copyfile(HERE / "tagged.rs", js.with_name("tagged.rs"))
 
 
@@ -66,14 +66,14 @@ def compile_node(p, libs, dest, *, tests, ordinary=False):
     src = dest / "src"
     shutil.copytree(p / "node/src", src)
     lib = src / "lib.rs"
-    lib.write_text(lib.read_text()+"\npub mod diag;\n")
-    (src / "diag.rs").write_text(model())
+    lib.write_text(lib.read_text(encoding="utf-8")+"\npub mod diag;\n", encoding="utf-8")
+    (src / "diag.rs").write_text(model(), encoding="utf-8")
     if tests:
         shutil.copyfile(HERE / "check.rs", dest / "main.rs")
     else:
-        main = (p / "hl/src/main.rs").read_text()
+        main = (p / "hl/src/main.rs").read_text(encoding="utf-8")
         (dest / "main.rs").write_text(tools.replace_once(
-            main, "fn main() {", "fn main() {\n    node::diag::retain();"))
+            main, "fn main() {", "fn main() {\n    node::diag::retain();"), encoding="utf-8")
     args = [*libs, "-Cdebuginfo=line-tables-only", "-Cllvm-args=-threads=1",
             "-Cllvm-args=-dse-memoryssa-walklimit=256"]
     flags = ["--cfg", "ordinary"] if ordinary else []
@@ -98,7 +98,7 @@ def replay(src, args):
                 helper.endswith(("12begin_tagged", "4text", "17extend_from_slice"))]
     print("selected", len(selected), "inlinings for", len(owners), "writers")
     profile = src / "decisions.log"
-    profile.write_text("\n".join(selected) + "\n")
+    profile.write_text("\n".join(selected) + "\n", encoding="utf-8")
     dest = src / "live"
     q.link(src, args, dest, [f"-Cllvm-args=-cgscc-inline-replay={profile}"])
     return dest
