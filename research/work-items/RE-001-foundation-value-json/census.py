@@ -88,7 +88,7 @@ def unwind(obj, fn, t, frame):
     assert cfi == actual, (cfi.hex(), actual.hex())
     lsda = frame["lsda"]
     assert table and table == t.raw[lsda:lsda+len(table)]
-    print("CFI", cfi.hex(), "LSDA", len(table), table.hex())
+    print("CFI", cfi.hex(), "LSDA", len(table), table.hex(), flush=True)
     return cfi.hex(), table.hex()
 
 
@@ -98,7 +98,7 @@ def check_data(t, obj, other, s, va):
         j, off, size = other.referent(sym, 0)
         data = other.bytes(j)[off:off+size]
         assert size and data == t.read(va, size)
-        print(hex(va), "format", data.hex())
+        print(hex(va), "format", data.hex(), flush=True)
         return
     j, off, _ = obj.referent(s, 0)
     assert off == 0
@@ -115,7 +115,7 @@ def check_data(t, obj, other, s, va):
         assert b == t.read(va, 32) and at == 24 and "8Expected3fmt" in sym.name
         assert t.rel[va+24] == {0x6420058: 0x5c4f180, 0x6426750: 0x292caf0}[va]
         assert t.rel[va+24] in t.fde
-        print(hex(va), "Expected vtable", b.hex(), hex(t.rel[va+24]), sym.name)
+        print(hex(va), "Expected vtable", b.hex(), hex(t.rel[va+24]), sym.name, flush=True)
     else:
         assert at == 0
         suffix, line, actual, col = {
@@ -129,7 +129,7 @@ def check_data(t, obj, other, s, va):
         filename = obj.bytes(sym["st_shndx"])[sym["st_value"]:][:length]
         assert filename.rstrip(b"\0").endswith(b"/src/" + suffix)
         assert t.read(t.rel[va], n).rstrip(b"\0").endswith(b"/src/" + suffix)
-        print(hex(va), suffix.decode(), "source/target lines", l, tl, "column", c, "paths differ")
+        print(hex(va), suffix.decode(), "source/target lines", l, tl, "column", c, "paths differ", flush=True)
 
 
 def unit(root, n):
@@ -142,8 +142,8 @@ def main(first, second):
     assert __debug__ and Path(first).resolve() != Path(second).resolve()
     t = state.Target()
     assert sha(t.raw) == SHA
-    print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0])
-    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     frames = {f["start"]: f for f in eh_frame_records(t.raw)[1]}
     for slot, addr in GOT.items():
         assert t.rel[slot] == addr and addr in frames
@@ -158,7 +158,7 @@ def main(first, second):
     for n in ("00", "11"):
         p, q = unit(first, n), unit(second, n)
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-        print("two equal objects", n, sha(p.read_bytes()))
+        print("two equal objects", n, sha(p.read_bytes()), flush=True)
     obj, other = state.Obj(unit(first, "00")), state.Obj(unit(first, "11"))
     cases = {}
     for a, size in SIZES.items():
@@ -170,16 +170,16 @@ def main(first, second):
         size = len(code)
         assert frames[a]["end"] == t.fde[a] == a+size
         assert t.sec[".text"][0] <= a < a+size <= t.sec[".text"][0]+t.sec[".text"][2]
-        print(hex(a), frames[a], name)
+        print(hex(a), frames[a], name, flush=True)
         for caller, call in CALLS[a]:
             assert caller <= call <= frames[caller]["end"]-5
             ins = t.read(call, 5)
             assert ins[0] == 0xe8 and call+5+i32(ins, 1) == a
-            print("caller", hex(caller), hex(call), ins.hex())
+            print("caller", hex(caller), hex(call), ins.hex(), flush=True)
         cfi, lsda = unwind(obj, cases[a], t, frames[a])
         counts, bad, _ = state.operand_check(t, obj, cases[a], a)
         assert not bad, bad
-        print(counts)
+        print(counts, flush=True)
         target = t.read(a, size)
         rels, refs = [], []
         for (x, k, sym, add), va in zip(fields, EDGES[a], strict=True):
@@ -197,7 +197,7 @@ def main(first, second):
                 assert label == "_Unwind_Resume"
             if va in (0x2d71b70, 0x2d7c2b0):
                 assert "5L1Map" in label and ("7Addressu" if va == 0x2d71b70 else "9Validatoru") in label
-            print(hex(x), k, add, hex(va), hex(resolved), label)
+            print(hex(x), k, add, hex(va), hex(resolved), label, flush=True)
             rels.append(dict(offset=x, width=4, kind=k, addend=add))
             refs.append(dict(symbol=label, destination=va, resolved=resolved))
         spans = list(zip([0]+[x+4 for x, *_ in fields], [x for x, *_ in fields]+[size]))
@@ -215,7 +215,7 @@ def main(first, second):
             masks = {o+j for o, *_ in alt[2] for j in range(4)}
             misses = sum(u != v and i not in masks for i, (u, v) in enumerate(zip(alt[1], target)))
             assert misses == 234
-            print("same-length control", alt[0], sha(alt[1]), misses, "different outside its fields")
+            print("same-length control", alt[0], sha(alt[1]), misses, "different outside its fields", flush=True)
             x = fields[3][0]
             wrong = bytearray(target)
             struct.pack_into("<i", wrong, x, EDGES[a][4]-a-x-4)
@@ -228,7 +228,7 @@ def main(first, second):
             assert not matches(corrupt)
         stats = compare(code, target, rels)
         assert stats["relocation_qualified"]
-        print("Rejected alternate edge, shift, length +/-1 and", 8*size, "bit flips", stats)
+        print("Rejected alternate edge, shift, length +/-1 and", 8*size, "bit flips", stats, flush=True)
         records.append(dict(start=a, end=a+size, frame=frames[a], callers=CALLS[a], symbol=name,
                             source_offset=len(bodies), source_body_sha256=sha(code),
                             target_body_sha256=sha(target), relocations=rels, references=refs,
@@ -239,7 +239,7 @@ def main(first, second):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == "__main__":
