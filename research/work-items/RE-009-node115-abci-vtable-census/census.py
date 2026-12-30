@@ -68,14 +68,14 @@ def main():
     if '--seeds' in sys.argv:
         reg = registry()
         seeds = sorted(s for s, (c, d) in reg.items() if c == 'abci' and not d)
-        (HERE / 'seeds.txt').write_text(''.join('%#x\n' % s for s in seeds))
+        (HERE / 'seeds.txt').write_text(''.join('%#x\n' % s for s in seeds), encoding="utf-8")
         print('seeds', len(seeds))
         return
-    seeds = {int(x, 16) for x in (HERE / 'seeds.txt').read_text().split()}
+    seeds = {int(x, 16) for x in (HERE / 'seeds.txt').read_text(encoding="utf-8").split()}
     rows = [t for t in tables(img) if seeds & set(t[4] + [t[1]])]
     elf = ['%#x\t%#x\t%d\t%d\t%s' % (va, d, sz, al, ','.join('%#x' % m for m in ms)) for va, d, sz, al, ms in rows]
     if '--check' in sys.argv:
-        have = [l.split('\t')[:5] for l in (HERE / 'tables.tsv').read_text().splitlines()[1:]]
+        have = [l.split('\t')[:5] for l in (HERE / 'tables.tsv').read_text(encoding="utf-8").splitlines()[1:]]
         want = [l.split('\t') for l in elf]
         print('tables', len(want), 'equal' if have == want else 'DIFFER')
         sys.exit(0 if have == want else 1)
@@ -92,11 +92,11 @@ def main():
         for f in slots:
             if f not in reg:
                 missing.setdefault(f, []).append(va)
-    (HERE / 'tables.tsv').write_text('\n'.join(lines) + '\n')
+    (HERE / 'tables.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8")
     t = ['start\tbytes\ttables\tfirst_table']
     for f in sorted(missing, key=lambda f: (-len(missing[f]), f)):
         t.append('%#x\t%d\t%d\t%#x' % (f, img.fde_ends[f] - f, len(missing[f]), min(missing[f])))
-    (HERE / 'targets.tsv').write_text('\n'.join(t) + '\n')
+    (HERE / 'targets.tsv').write_text('\n'.join(t) + '\n', encoding="utf-8")
     print('seeds', len(seeds))
     print('tables with an abci slot', len(rows))
     print('tables with every drop and method slot compared', full)
