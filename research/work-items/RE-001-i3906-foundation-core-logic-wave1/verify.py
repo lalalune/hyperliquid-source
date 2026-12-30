@@ -302,7 +302,7 @@ def main() -> int:
         if args.write:
             (PACKET_DIR / "bodies.bin").write_bytes(b1)
             (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps(doc, indent=2))
+        print(json.dumps(doc, indent=2), flush=True)
         return 0
 
     bodies = (PACKET_DIR / "bodies.bin").read_bytes()
@@ -310,7 +310,7 @@ def main() -> int:
     doc = verify_records(bodies, committed["records"], run_controls=True)
     if doc["bodies_sha256"] != committed["bodies_sha256"]:
         raise RuntimeError("Committed bodies_sha256 mismatch")
-    print(json.dumps(doc, indent=2))
+    print(json.dumps(doc, indent=2), flush=True)
     return 0
 
 
