@@ -84,10 +84,10 @@ def replace_once(source, old, new):
 
 def prepare(tmp, trial):
     # Apply inlining attributes in the isolated build directory only.
-    source = replace_once(MAP.read_text(), "    pub fn entry(", "    #[inline(always)]\n    pub fn entry(")
+    source = replace_once(MAP.read_text(encoding="utf-8"), "    pub fn entry(", "    #[inline(always)]\n    pub fn entry(")
     source = replace_once(source, "    pub fn or_default(", "    #[inline(never)]\n    pub fn or_default(")
-    (tmp / "l1_map.rs").write_text(source)
-    source = (HERE / "preflight.rs").read_text()
+    (tmp / "l1_map.rs").write_text(source, encoding="utf-8")
+    source = (HERE / "preflight.rs").read_text(encoding="utf-8")
     if trial == "inline_key":
         source = replace_once(source, "let key = &req.effective;\n        touch(&mut checks.history, key,",
                               "touch(&mut checks.history, &req.effective,")
@@ -95,7 +95,7 @@ def prepare(tmp, trial):
         source = replace_once(source, ".unwrap_or(0.4)", ".unwrap_or(0.5)")
     else:
         require(trial is None, "unknown trial")
-    (tmp / "preflight.rs").write_text(source)
+    (tmp / "preflight.rs").write_text(source, encoding="utf-8")
     for name in ("details.rs", "cases.rs"):
         (tmp / name).write_bytes((HERE / name).read_bytes())
     subprocess.run(RUSTC + FLAGS + ["--crate-type=rlib", "details.rs"], cwd=tmp, check=True)
