@@ -2021,7 +2021,7 @@ def twin_differences(image):
     sb, eb, rb = twin_rows(image, 1)
     if len(ra) != len(rb):
         out.append((-1, 0, 0, "instruction count", len(ra), len(rb)))
-    for index, (x, y) in enumerate(zip(ra, rb)):
+    for index, (x, y) in enumerate(zip(ra, rb, strict=True)):
         if shape(x, sa) != shape(y, sb):
             out.append((index, hex(x.va), hex(y.va), x.op, shape(x, sa)[1:], shape(y, sb)[1:]))
         elif x.op == "call" and x.target != y.target:
