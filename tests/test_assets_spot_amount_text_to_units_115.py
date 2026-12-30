@@ -25,6 +25,8 @@ class SpotAmountTextToUnits115(unittest.TestCase):
         cls.machine = cls.mod.build_machine(cls.image)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-i3908-spot-amount-text-to-units/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'balances.tsv', 'emulate.py', 'offline.log', 'summary.json', 'vectors.tsv', 'verify.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
