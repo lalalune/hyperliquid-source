@@ -28,6 +28,15 @@ UNIT = '-Ccodegen-units=1'
 HASH = r'17h[0-9a-f]{16}E'
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def attributes(ir):
     """Resolve each generic destructor from its concrete drop_in_place caller."""
     def edge(caller, callee):
@@ -267,7 +276,7 @@ def main():
         doc, body = rebuild(args.build.resolve())
         refs = bindings(doc, node)
     else:
-        doc = json.loads((HERE / 'records.json').read_bytes())
+        doc = json.loads((HERE / 'records.json').read_bytes(), object_pairs_hook=_strict_object_pairs_216_2234)
         refs = json.loads((HERE / 'bindings.json').read_bytes())
         body = (HERE / 'body.bin').read_bytes()
     linked = validate(doc, body, refs, node)
