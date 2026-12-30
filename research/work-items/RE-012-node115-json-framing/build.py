@@ -14,7 +14,7 @@ from build import bodies
 
 
 def sources(out, control):
-    source = (ROOT/'src/node115-base/src/daily_liner.rs').read_text()
+    source = (ROOT/'src/node115-base/src/daily_liner.rs').read_text(encoding="utf-8")
     start = source.index('        #[inline(never)]', source.index('    pub fn write_text_line'))
     end = source.index('        self.write_with(', start)
     frame = textwrap.dedent(source[start:end]).replace('fn write_frame', 'pub fn write_frame')
@@ -33,17 +33,17 @@ def sources(out, control):
         frame = frame.replace("text.push('\\n');", 'text.push_str("\\n");')
     if control == 'cr':
         frame = frame.replace("text.push('\\n');", "text.push('\\r');")
-    (out/'frame.rs').write_text(frame)
+    (out/'frame.rs').write_text(frame, encoding="utf-8")
     (out/'logs.rs').write_text(key+'''
 #[inline(always)]
 fn write<T: Serialize>(writer: &mut RecordWriter, time: &NaiveDateTime, line: &(NaiveDateTime,T)) {
     crate::daily_liner::write_frame(writer, time, '''+expr+''')
 }
-''')
+''', encoding="utf-8")
 
 
 def build(messages, out, control):
-    artifacts = [r for r in map(json.loads, messages.read_text().splitlines())
+    artifacts = [r for r in map(json.loads, messages.read_text(encoding="utf-8").splitlines())
                  if r['reason'] == 'compiler-artifact']
     out.mkdir()
     out = out.resolve()
