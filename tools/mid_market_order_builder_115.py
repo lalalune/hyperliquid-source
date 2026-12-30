@@ -23,6 +23,28 @@ import math
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2377,38 +2399,38 @@ def render(evidence):
     for item in evidence["functions"]:
         rows.append("\t".join((item["role"], "%#x" % item["start"], "%#x" % item["end"], str(item["size"]),
                                str(item["instructions"]), str(item["executed"]), item["sha256"])))
-    files["functions.tsv"] = "\n".join(rows) + "\n"
+    files["functions.tsv"] = _join_lines_strict(rows) + "\n"
     rows = ["first\tsecond\toffset\tfirst_row\tsecond_row"]
     for item in evidence["differences"]:
         rows.append("\t".join(("%#x" % item["first"], "%#x" % item["second"], "%#x" % item["offset"], item["left"], item["right"])))
-    files["copy_differences.tsv"] = "\n".join(rows) + "\n"
+    files["copy_differences.tsv"] = _join_lines_strict(rows) + "\n"
     rows = ["target\tcall_site\topcode\tcaller_fde"]
     for item in evidence["calls"]:
         rows.append("\t".join(("%#x" % item["target"], "%#x" % item["site"], "%#x" % item["opcode"], "%#x" % item["fde"])))
-    files["callers.tsv"] = "\n".join(rows) + "\n"
+    files["callers.tsv"] = _join_lines_strict(rows) + "\n"
     rows = ["fde_start\tfactors_loaded"]
     for start, values in sorted(evidence["factor_loads"].items()):
         rows.append("%#x\t%s" % (start, ",".join(repr(v) for v in values)))
-    files["factor_loads.tsv"] = "\n".join(rows) + "\n"
+    files["factor_loads.tsv"] = _join_lines_strict(rows) + "\n"
     rows = ["offset\tsize\tvalue"]
     for offset, size, rule in RECORD_MAP:
         rows.append("%#x\t%#x\t%s" % (offset, size, rule))
-    files["order_record.tsv"] = "\n".join(rows) + "\n"
+    files["order_record.tsv"] = _join_lines_strict(rows) + "\n"
     rows = ["copy\tbuilder\tlabel\tbid\task\tside\tasset\tdecimals\tmarkets\tmarket_dex\tassets\tdate\toutcome\tlimit"]
     for copy, case, outcome, limit in evidence["case_rows"]:
         rows.append("\t".join((str(copy), "%#x" % BUILDERS[copy], case.label, "%#x" % case.bid, "%#x" % case.ask,
                                "%#x" % case.side, str(case.asset), str(case.decimals), str(case.markets), str(case.market_dex),
                                str(case.assets), date_text(case.date), outcome, limit)))
-    files["builder_cases.tsv"] = "\n".join(rows) + "\n"
+    files["builder_cases.tsv"] = _join_lines_strict(rows) + "\n"
     rows = ["helper\tlabel\tasset\tprice\tdecimals\tassets\tmarket_dex\tresult"]
     for helper, row, expected in evidence["tick_rows"]:
         result = str(expected["tick"]) if "tick" in expected else "%s %#x" % expected["stop"]
         rows.append("\t".join(("%#x" % helper, row[0], str(row[1]), str(row[2]), str(row[3]), str(row[4]), str(row[5]), result)))
-    files["tick_cases.tsv"] = "\n".join(rows) + "\n"
+    files["tick_cases.tsv"] = _join_lines_strict(rows) + "\n"
     rows = ["name\tmeaning\tcases_caught\tfirst_caught"]
     for item in evidence["negatives"]:
         rows.append("\t".join((item["name"], item["meaning"], str(item["caught"]), item["first"])))
-    files["negative_controls.tsv"] = "\n".join(rows) + "\n"
+    files["negative_controls.tsv"] = _join_lines_strict(rows) + "\n"
     rows = ["function\tva\tkind\tresult\tfirst_detecting_case\tnote"]
     for item in evidence["mutations"]:
         note = ""
@@ -2417,7 +2439,7 @@ def render(evidence):
         elif item["result"] == "unreached":
             note = next((reason for low, high, reason in UNREACHED_GROUPS if low <= item["va"] <= high), "")
         rows.append("\t".join(("%#x" % item["function"], "%#x" % item["va"], item["kind"], item["result"], item["by"], note)))
-    files["mutations.tsv"] = "\n".join(rows) + "\n"
+    files["mutations.tsv"] = _join_lines_strict(rows) + "\n"
     summary = {key: 0 for key in ("killed", "survived", "unreached")}
     for item in evidence["mutations"]:
         summary[item["result"]] += 1
