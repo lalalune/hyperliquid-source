@@ -170,6 +170,77 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def lane_values(value, size, total=16):
+    mask = (1 << (8 * size)) - 1
+    return [(value >> (8 * size * i)) & mask for i in range(total // size)]
+
+
+def pack_lanes(values, size):
+    mask = (1 << (8 * size)) - 1
+    return sum((v & mask) << (8 * size * i) for i, v in enumerate(values))
+
+
+def fp_lane_value(bits, size):
+    if size == 2:
+        return struct.unpack("<e", struct.pack("<H", bits & 0xFFFF))[0]
+    if size == 4:
+        return struct.unpack("<f", struct.pack("<I", bits & 0xFFFFFFFF))[0]
+    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+
+
+def fp_lane_bits(value, size):
+    if size == 2:
+        return struct.unpack("<H", struct.pack("<e", value))[0]
+    if size == 4:
+        return struct.unpack("<I", struct.pack("<f", value))[0]
+    return struct.unpack("<Q", struct.pack("<d", value))[0]
+
+
+def fp_is_nan(bits, size):
+    prec = {2: 11, 4: 24, 8: 53}[size]
+    bias = {2: 15, 4: 127, 8: 1023}[size]
+    return (bits >> (prec - 1) & (2 * bias + 1)) == 2 * bias + 1 and bits & ((1 << (prec - 1)) - 1)
+
+
+def approx_lane(bits, size, rsqrt):
+    """VRCP14/VRSQRT14 lane: the exact value is inside the 2^-14
+    relative-error bound the instruction guarantees; NaN is quieted,
+    a negative rsqrt input gives the indefinite QNaN."""
+    prec = {4: 24, 8: 53}[size]
+    sign = bits >> (8 * size - 1) & 1
+    if fp_is_nan(bits, size):
+        return bits | (1 << (prec - 2))
+    value = fp_lane_value(bits, size)
+    if rsqrt and value < 0:
+        return 0xFFC00000 if size == 4 else INDEFINITE
+    if value == 0:
+        return fp_lane_bits(math.copysign(math.inf, -1.0 if sign else 1.0), size)
+    if math.isinf(value):
+        return sign << (8 * size - 1)
+    return fp_lane_bits(1.0 / math.sqrt(value) if rsqrt else 1.0 / value, size)
+
+
+def reduce_lane(bits, size, imm):
+    """VREDUCE lane: dest = src - ROUND(2^M * src) * 2^-M with
+    M = imm8[7:4]; rounding from imm8[1:0] when imm8[2] is set,
+    else round-to-nearest-even (the MXCSR default this model uses)."""
+    prec = {4: 24, 8: 53}[size]
+    if fp_is_nan(bits, size):
+        return bits | (1 << (prec - 2))
+    value = fp_lane_value(bits, size)
+    if math.isinf(value):
+        return 0xFFC00000 if size == 4 else INDEFINITE
+    scale = 2.0 ** (imm >> 4)
+    scaled = value * scale
+    if imm >> 2 & 1:
+        mode = imm & 3
+        rounded = (round(scaled) if mode == 0 else math.floor(scaled) if mode == 1
+                   else math.ceil(scaled) if mode == 2 else math.trunc(scaled))
+    else:
+        rounded = round(scaled)
+    return fp_lane_bits(value - rounded / scale, size)
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +345,61 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the 256-bit
+        # forms with registers below xmm16 are decoded; an opmask
+        # is required (gather/scatter completion mask),
+        # broadcast/SAE, or a register at or above xmm16 (the
+        # inverted R' and V' bits) stays undecodable. Bits 3:2 of
+        # the first payload byte are the extension selector
+        # (00b here; 01b is the FP16 extension).
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        evex_ext = p0 >> 2 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        evex_mask = p2 & 7
+        if p2 >> 5 & 3 != 1 or not p2 & 7 or p2 >> 7 or p2 >> 4 & 1 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if evex_ext == 0 and vex_map == 2 and vex_pp == 1 and opcode in (0x92, 0x93) and vex_v == 0:
+            # VSIB addressing: the SIB index field names a vector
+            # register of signed indices, not a general register, so
+            # the ModRM/SIB pair is parsed here instead of via
+            # modrm(). The disp8 is scaled by the element size.
+            mod_rm = window[pos]
+            pos += 1
+            mod, reg, rm = mod_rm >> 6, ((mod_rm >> 3) & 7) | ((rex & 4) << 1), mod_rm & 7
+            if mod == 3 or rm != 4:
+                raise EvidenceError("gather/scatter without VSIB addressing at %#x" % va)
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | ((rex & 2) << 2)
+            base_reg = (sib & 7) | ((rex & 1) << 3)
+            disp = 0
+            if mod == 0 and sib & 7 == 5:
+                base_reg = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            elif mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * (8 if vex_w else 4)
+                pos += 1
+            elif mod == 2:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            return finish("vevex256gatherfp", ("x", reg),
+                          ("m", base_reg, None, scale, disp, False), 32,
+                          cc=index, target=opcode | vex_w << 10 | evex_mask << 16)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1917,37 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vevex256gatherfp":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = {}
+            if not hasattr(self, "kregs"):
+                self.kregs = [0] * 8
+            opcode = row.target & 0xFF
+            wide = row.target >> 10 & 1
+            mask_reg = row.target >> 16
+            index_size = 8 if opcode & 1 else 4
+            elem = 8 if wide else 4
+            count = 32 // max(index_size, elem)
+            indices = ymm.get(row.cc, self.xmm[row.cc])
+            mask = self.kregs[mask_reg]
+            result = ymm.get(row.a[1], self.xmm[row.a[1]])
+            if count * elem < 32:
+                result &= (1 << (8 * count * elem)) - 1
+            base_addr = self.address(row.b)
+            for lane in range(count):
+                if not mask >> lane & 1:
+                    continue
+                raw = indices >> (8 * index_size * lane) & MASK[index_size]
+                signed = raw - (1 << (8 * index_size)) if raw & SIGN[index_size] else raw
+                addr = (base_addr + signed * row.b[3]) & MASK[8]
+                value = self.memory.read(addr, elem)
+                shift = 8 * elem * lane
+                result = result & ~(((1 << (8 * elem)) - 1) << shift) | value << shift
+            if 32 == 32 and count * elem > 16:
+                ymm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            self.kregs[mask_reg] = 0
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
