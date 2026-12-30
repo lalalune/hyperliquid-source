@@ -156,12 +156,12 @@ for count in range(1, 258):
     check(list(serial) == split, count)
 expected = [0x5bbd780, 0x64e4e70, worker, replace, 0x7a160f, 0x646f068, 0x64df6b8]
 check([int(x["destination"], 16) for x in row["relocations"]] == expected, "targets")
-print("counts", 1, 257, "field", 32, "step", 112)
-print("worker", hex(worker), "serial", hex(replace))
+print("counts", 1, 257, "field", 32, "step", 112, flush=True)
+print("worker", hex(worker), "serial", hex(replace), flush=True)
 register(s, name, "per-user callback", expected, dict(flow=flow, stack=pairs, caller=caller))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
