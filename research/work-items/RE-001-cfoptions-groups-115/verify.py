@@ -88,7 +88,7 @@ failures = []
 
 
 def check(name, ok, detail=""):
-    print(("PASS " if ok else "FAIL ") + name + (f" ({detail})" if detail else ""))
+    print(("PASS " if ok else "FAIL ") + name + (f" ({detail})" if detail else ""), flush=True)
     if not ok:
         failures.append(name)
 
@@ -147,7 +147,7 @@ def main() -> int:
         digest, name = line.split(None, 1)
         if sha256_file(HERE / name) != digest:
             ok = False
-            print(f"  manifest mismatch: {name}")
+            print(f"  manifest mismatch: {name}", flush=True)
     check("MANIFEST.sha256", ok, f"{len(manifest)} files")
 
     # 3. excerpt regeneration
@@ -159,7 +159,7 @@ def main() -> int:
             cwd=ROOT, text=True).replace("artifacts/node/115/hl-node", "work/hl-node-115.bin")
         if (HERE / name).read_text() != out:
             ok = False
-            print(f"  excerpt mismatch: {name}")
+            print(f"  excerpt mismatch: {name}", flush=True)
     check("excerpts regenerate byte-for-byte", ok, f"{len(FUNCS)} files")
 
     # 4. FDE ranges
@@ -175,7 +175,7 @@ def main() -> int:
     for va, want in SPOTS.items():
         if data[va - VA_TO_OFF:va - VA_TO_OFF + len(want)] != want:
             ok = False
-            print(f"  spot mismatch: {va:#x}")
+            print(f"  spot mismatch: {va:#x}", flush=True)
     check("raw-binary spot bytes", ok, f"{len(SPOTS)} sites")
 
     # 6. caller census (count + exact site set vs callers.tsv)
@@ -191,7 +191,7 @@ def main() -> int:
         got = sorted(lea_sites(data, target))
         if got != want:
             ok = False
-            print(f"  lea mismatch: {target:#x} got {[hex(s) for s in got]}")
+            print(f"  lea mismatch: {target:#x} got {[hex(s) for s in got]}", flush=True)
     check("lea censuses", ok, f"{len(LEA)} targets")
 
     # 8. literals in .rodata (fixed-length slices: these are literal
@@ -200,7 +200,7 @@ def main() -> int:
     for va, want in LITERALS.items():
         if data[va:va + len(want)] != want:
             ok = False
-            print(f"  literal mismatch: {va:#x}")
+            print(f"  literal mismatch: {va:#x}", flush=True)
     check("literals", ok, f"{len(LITERALS)} strings")
 
     # 9. semantic-only records, full digest
@@ -220,7 +220,7 @@ def main() -> int:
     last = r.stdout.replace("artifacts/node/115/hl-node", "work/hl-node-115.bin").strip().splitlines()[-1] if r.stdout.replace("artifacts/node/115/hl-node", "work/hl-node-115.bin").strip() else ""
     check("model tests", r.returncode == 0, last)
 
-    print(f"\n{len(failures)} failures" if failures else "\nALL CHECKS PASSED")
+    print(f"\n{len(failures)} failures" if failures else "\nALL CHECKS PASSED", flush=True)
     return 1 if failures else 0
 
 
