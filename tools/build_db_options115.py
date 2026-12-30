@@ -797,7 +797,7 @@ def reparse_copy_map(bin_path):
         ["objdump", "-d",
          "--start-address=0x%x" % FDE_START,
          "--stop-address=0x%x" % FDE_END,
-         str(bin_path)], text=True)
+         str(bin_path)], text=True, encoding="utf-8")
     insns = []
     for line in out.splitlines():
         m = re.match(r"\s*[0-9a-f]+:\t[0-9a-f ]+\t(\S+)\s*(.*)$", line)
