@@ -310,7 +310,7 @@ def controls(im, records, source):
                 else:
                     raise ValueError('accepted wrong TLS opcode')
                 target[pos-2] ^= 1
-    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects and TLS rewrites.')
+    print(f'Checked {len(SITES)} context changes, {len(records)} opcodes, {count} redirects and TLS rewrites.', flush=True)
 
 
 if __name__ == '__main__':
@@ -322,7 +322,7 @@ if __name__ == '__main__':
     doc, data = verify(image, args.directory)
     for record in doc['records']:
         metrics = record['comparison']
-        print(f"{record['start']:#x} {record['method']} {metrics['raw_equal_bytes']}/{metrics['bytes']} raw")
+        print(f"{record['start']:#x} {record['method']} {metrics['raw_equal_bytes']}/{metrics['bytes']} raw", flush=True)
     controls(image, doc['records'], data)
     for filename, content in [('records.json', json.dumps(doc, indent=2)+'\n'), ('rebuilt.hex', data.hex()+'\n')]:
         if args.save:
