@@ -105,10 +105,10 @@ def compare(packet, unit, deps, inputs, expected, controls):
                 run(args+["--crate-type=rlib", "--crate-name", name, f, "-o", lib])
                 args += ["--extern", f"{name}={lib}"]
             for old, new in [("", "")]+(controls if opt == "3" else []):
-                code = unit.read_text()
+                code = unit.read_text(encoding="utf-8")
                 assert not old or code.count(old) == 1, old
                 file = out/unit.name
-                file.write_text(code.replace(old, new))
+                file.write_text(code.replace(old, new), encoding="utf-8")
                 lib = out/f"lib{unit.stem}.rlib"
                 run(args+["--crate-type=rlib", file, "-o", lib])
                 run(args+["--extern", f"{unit.stem}={lib}", packet/"driver.rs", "-o", out/"driver"])
