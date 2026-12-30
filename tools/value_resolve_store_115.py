@@ -72,9 +72,14 @@ def _exact(value, name, mask):
     return value & mask
 
 
+# The four hash seeds are captured at definition time: rebinding
+# the module SEED_* constants afterwards must not change the
+# seeds the hash fold is pinned to call with.
 def resolve_and_store(host_width, out, value=None, first=b"",
                       second=b"", byte_input=0, qword_input=0,
-                      hash_fn=None, calls=None):
+                      hash_fn=None, calls=None,
+                      _seeds=(SEED_FIRST, SEED_SECOND, SEED_BYTE,
+                              SEED_QWORD)):
     """Resolve the value and store it truncated by host_width.
 
     out is a mutable bytearray of at least 8 bytes; only the stored
@@ -122,10 +127,10 @@ def resolve_and_store(host_width, out, value=None, first=b"",
                 calls.append((data, seed))
             return _exact(hash_fn(data, seed), "hash result", MASK64)
         resolved = (
-            call(first, SEED_FIRST)
-            ^ call(second, SEED_SECOND)
-            ^ call(bytes([byte_value]), SEED_BYTE)
-            ^ call(qword_value.to_bytes(8, "little"), SEED_QWORD)
+            call(first, _seeds[0])
+            ^ call(second, _seeds[1])
+            ^ call(bytes([byte_value]), _seeds[2])
+            ^ call(qword_value.to_bytes(8, "little"), _seeds[3])
         )
     if nbytes is None:
         return False, resolved
