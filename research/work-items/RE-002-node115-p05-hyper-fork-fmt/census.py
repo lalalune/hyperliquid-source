@@ -55,7 +55,7 @@ def record(dirs):
     (HERE / "bodies.bin").write_bytes(blob)
     doc = {"target_sha256": TARGET, "bodies_sha256": sha(blob), "records": rows}
     doc["totals"] = check(doc, blob, img)
-    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     windows = [{"id": r["id"], "label": WANTED[r["start"]][0],
         "component": WANTED[r["start"]][1], "dependency": WANTED[r["start"]][2], "target": "node115", "start": r["start"], "end": r["end"],
         "target_body_sha256": r["target_body_sha256"],
@@ -64,7 +64,7 @@ def record(dirs):
         "source_kind": "rustc 1.95.0 ThinLTO build of crates.io hyper 0.14.16 with the recovered node patch (hyper codegen-units 1), h2 0.3.26, tokio 1.53.1",
         "boundary_basis": "Complete node 115 .text FDE and complete post-ThinLTO compiler function", "evidence": NAME + "/census.json",
         "relocations": {"path": NAME + "/census.json", "pointer": ["records", i, "relocations"]}} for i, r in enumerate(rows)]
-    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":")) + "\n")
+    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":")) + "\n", encoding="utf-8")
     print("recorded", doc["totals"])
 
 def check(doc, blob, img=None):
@@ -87,7 +87,7 @@ def check(doc, blob, img=None):
             "relocations": sum(len(r["relocations"]) for r in doc["records"])}
 
 def load():
-    return json.loads((HERE / "census.json").read_text()), (HERE / "bodies.bin").read_bytes()
+    return json.loads((HERE / "census.json").read_text(encoding="utf-8")), (HERE / "bodies.bin").read_bytes()
 
 def verify(doc=None, blob=None):
     if doc is None: doc, blob = load()
