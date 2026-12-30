@@ -149,6 +149,6 @@ def collect(d,native=False):
  return {'target_sha256':SHA,'target_bytes':len(d),'base':'8fd8db680ec4bfef40996e5616bce3d5156d0b86','owners':owners,'obligations':pins,'calls':calls,'branches':branches,'rip_references':rip,'source_locations':locations,'relocations':[rels[k] for k in sorted(rels)],'captured_execution':False},exports
 if __name__=='__main__':
  out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=False);r,es=collect(TARGET.read_bytes(),True)
- (out/'evidence.json').write_text(dump(r))
- for n,s in es.items():(out/n).write_text(s)
+ (out/'evidence.json').write_text(dump(r), encoding="utf-8")
+ for n,s in es.items():(out/n).write_text(s, encoding="utf-8")
  print(dump({'bytes':sum(x['bytes'] for x in r['owners']),'instructions':sum(x['instructions'] for x in r['owners']),'obligations':len(PINS)}))
