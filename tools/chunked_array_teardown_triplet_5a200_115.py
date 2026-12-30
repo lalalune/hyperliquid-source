@@ -52,6 +52,11 @@ def visited_slot_count(slot_start_index, slot_bound_index):
     if type(slot_start_index) is not int or \
             type(slot_bound_index) is not int:
         raise ValueError("slot indices must be exact integers")
+    # The cursor/bound comparison is unsigned over qwords: a
+    # negative index spelling wraps to a huge cursor above the
+    # bound (zero visited), not to slots before index zero.
+    slot_start_index &= MASK64
+    slot_bound_index &= MASK64
     return max(0, slot_bound_index - slot_start_index + 1)
 
 
