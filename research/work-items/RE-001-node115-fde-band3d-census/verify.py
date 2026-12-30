@@ -331,7 +331,7 @@ def self_test():
             pass
         else:
             raise AssertionError('tampered evidence passed the corruption control')
-    print('verified clean packet and rejected a re-manifested evidence mutation')
+    print('verified clean packet and rejected a re-manifested evidence mutation', flush=True)
 
 
 def main():
@@ -347,7 +347,7 @@ def main():
     else:
         evidence = verify()
         print('verified target, %d complete FDE extents, and %d control-transfer references' %
-              (evidence['fde_count'], evidence['control_transfer_count']))
+              (evidence['fde_count'], evidence['control_transfer_count']), flush=True)
 
 
 if __name__ == '__main__':
