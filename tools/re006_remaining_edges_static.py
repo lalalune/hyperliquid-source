@@ -33,6 +33,27 @@ import struct
 import sys
 import tempfile
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -634,7 +655,7 @@ def analyze(data):
                          else 'unknown')] += 1
             if flag == 'register':
                 register_sites.append(a)
-            i = addrs.index(a)
+            i = _search_strict(addrs, 'index', a)
             post = [rows[x][1] for x in addrs[i + 1:i + 5]]
             if any('cmov' in t for t in post[:3]):
                 subset_2608_rule += 1
@@ -674,8 +695,8 @@ def analyze(data):
                 'flag': flag,
                 'dst': dst,
                 'post_cmov': [rows[x][1] for x in
-                              addrs[addrs.index(cx) + 1:
-                                    addrs.index(cx) + 5]],
+                              addrs[_search_strict(addrs, 'index', cx) + 1:
+                                    _search_strict(addrs, 'index', cx) + 5]],
             }
             wtexts = [_norm(rows[x][1]) for x in window[:cmov_at]]
             if mnem == 'cmovne' and dst == 'rax':
@@ -737,7 +758,7 @@ def analyze(data):
             # first read of the destination after the cmov
             names = _ALIASES.get(dst, (dst,))
             first_use = None
-            ci = addrs.index(cx)
+            ci = _search_strict(addrs, 'index', cx)
             for x in addrs[ci + 1:ci + 9]:
                 t = rows[x][1]
                 if any(re.search(r'%' + n + r'\b', t) for n in names):
