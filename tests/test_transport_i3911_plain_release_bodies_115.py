@@ -19,6 +19,8 @@ class TransportPlainReleaseBodies(unittest.TestCase):
             self.assertEqual(sha((PACKET / name).read_bytes()), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3911-transport-plain-release-bodies/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.py', 'cases.json', 'compiled/channels.json', 'compiled/greeting.json', 'compiled/peer.json', 'compiled/polls.json', 'offline.log', 'placed.bin', 'records.json', 'register.py', 'rows.json', 'verify.py'])
 
     def test_the_four_harnesses_are_used_as_they_are(self):
         text = (PACKET / 'build.py').read_text()
