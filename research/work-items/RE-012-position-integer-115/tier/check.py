@@ -57,9 +57,9 @@ with TemporaryDirectory() as tmp:
                         ("[24]","[23]"),("row.divisor","row.row[31]"),("else {\n        exposure","else {\n        exposure.saturating_sub(1)")]:
             if opt=="0" and old:
                 continue
-            code=unit.read_text()
+            code=unit.read_text(encoding="utf-8")
             assert not old or code.count(old)==1
-            (out/"tier.rs").write_text(code.replace(old,new))
+            (out/"tier.rs").write_text(code.replace(old,new), encoding="utf-8")
             run(args+["--crate-type=rlib",out/"tier.rs","-o",out/"libtier.rlib"])
             run(args+["--extern",f"tier={out}/libtier.rlib",here/"driver.rs","-o",out/"driver"])
             actual=list(map(int,run([out/"driver"],input=data).split()))
