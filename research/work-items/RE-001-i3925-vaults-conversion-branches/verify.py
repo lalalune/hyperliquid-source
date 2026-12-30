@@ -52,7 +52,7 @@ def main():
     witnesses = {0x36949d9: 'e8321aec00', 0x3694acb: 'e8e06cec00', 0x3694b3d: 'ff15b5afe402', 0x44a9687: 'e894b21eff', 0x3694b87: 'c6430102'}
     for va, expected in witnesses.items():
         assert read(va, len(expected)//2).hex() == expected
-    print('Target digest, four FDE extents and five pinned call/branch witnesses PASS')
+    print('Target digest, four FDE extents and five pinned call/branch witnesses PASS', flush=True)
     target = read(0x3694920, 649)
     fixture = ROOT / 'src/node115-vault-weight-update/tests/extra_term_vectors.tsv'
     assert sha(fixture.read_bytes()) == '08017a5c520c12078c9b6bb051872fdaf30f2f1958f3d4211e8524a55c962d8b'
@@ -97,8 +97,8 @@ def main():
             env = dict(os.environ, CARGO_TARGET_DIR=str(temp/'mutants'/label))
             run(['cargo', '+1.95.0', 'test', '--offline', '--locked', '--manifest-path', str(copy/'Cargo.toml'), '--no-run'], env=env)
             run(['cargo', '+1.95.0', 'test', '--offline', '--locked', '--manifest-path', str(copy/'Cargo.toml'), '--test', 'vectors'], env=env, success=False)
-            print('Negative control rejected:', label)
-    print('PASS: two clean deterministic builds; 6849 cases each; 3 compiled negative controls rejected; 617/649 extent mismatch preserved; no registered window')
+            print('Negative control rejected:', label, flush=True)
+    print('PASS: two clean deterministic builds; 6849 cases each; 3 compiled negative controls rejected; 617/649 extent mismatch preserved; no registered window', flush=True)
 
 
 if __name__ == '__main__':
