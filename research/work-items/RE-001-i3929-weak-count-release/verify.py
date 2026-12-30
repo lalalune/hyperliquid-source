@@ -142,11 +142,11 @@ for start in (163,214):
     check(op.mnemonic=="lock dec" and op.disp==8,"count")
     check(dec[start+13].op_str=="esi, 0x38","allocation")
 check(dec[195].mnemonic=="jmp" and dec[237].mnemonic=="call","releases")
-print(hex(s),hex(slot),hex(step))
+print(hex(s),hex(slot),hex(step), flush=True)
 register(s,name,"weak count at +8",[free,step,free,free,0x63f0a50],dict(dynamic_slot=slot))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
