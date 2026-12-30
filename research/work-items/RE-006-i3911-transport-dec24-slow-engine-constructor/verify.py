@@ -33,6 +33,15 @@ LEA_RDX, LEA_RSI, LEA_RDI, MOVSD = b"\x48\x8d\x15", b"\x48\x8d\x35", b"\x48\x8d\
 RESUME, LOCK_SITE, UNWRAP_SITE = 0x63f0a50, 0x64ab898, 0x64a3eb8
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def got(symbol, slot, opcode=CALL_GOT):
     return (symbol, GOTPCREL, slot, opcode)
 
@@ -242,7 +251,7 @@ def self_test(nat, body, refs, literals):
 
 
 def load():
-    data = json.loads((HERE / "records.json").read_text())
+    data = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_213_2104)
     body = bytes.fromhex((HERE / "rebuilt.hex").read_text())
     rec, = data["records"]
     require(data["target_sha256"] == SHA256 and sha(body) == rec["source_body_sha256"], "stored body")
