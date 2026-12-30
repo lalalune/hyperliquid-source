@@ -18,6 +18,8 @@ class UnwindSweepAbciList115(unittest.TestCase):
         cls.body = [line.split("\t") for line in (PACKET / "results.tsv").read_text().splitlines()[1:]]
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11364-unwind-sweep-abci-list/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'abci_hash_base_crate.rs', 'capture.py', 'compiled.jsonl', 'crates.tsv', 'host/cargo', 'host/ld', 'host/linux-cc', 'host/patch', 'host/rustc', 'host/rustfmt', 'host/rustup', 'host/sed', 'host/taskset', 'offline.log', 'recipes.tsv', 'results.tsv', 'verify.py'])
         listed = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual(set(listed), files - {"MANIFEST.sha256"})
