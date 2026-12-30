@@ -568,7 +568,7 @@ def main():
         need((PACKET / "verification.json").read_text() == rendered, "verification.json drift")
     print(json.dumps({"policy_rows": len(policy_reference) - 1, "tls_rows": len(reference) - 1, "ends": ends,
                       "executed": coverage, "controls": {k: [v["tls_rows_changed"], v["policy_rows_changed"]]
-                                                         for k, v in controls.items()}}, sort_keys=True))
+                                                         for k, v in controls.items()}}, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
