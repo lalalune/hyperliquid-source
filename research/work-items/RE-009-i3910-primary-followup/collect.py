@@ -87,7 +87,7 @@ def main():
     dst.mkdir()
 
     def save(name, data):
-        (dst/(name+".json")).write_text(json.dumps(data, separators=(",", ":"))+"\n")
+        (dst/(name+".json")).write_text(json.dumps(data, separators=(",", ":"))+"\n", encoding="utf-8")
 
     modes = ["fixed", "generic", "original"]
     for mode in modes:
