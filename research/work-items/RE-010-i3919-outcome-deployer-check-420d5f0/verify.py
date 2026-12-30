@@ -50,6 +50,15 @@ RUSTC_FLAGS = [
 ]
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -420,7 +429,7 @@ def verify_all(write_outputs: bool) -> dict:
         (HERE / "records.json").write_text(json.dumps(payload, indent=2) + "\n")
     else:
         require((HERE / "bodies.bin").read_bytes() == placed_body, "checked-in bodies.bin mismatch")
-        saved = json.loads((HERE / "records.json").read_text())
+        saved = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304)
         require(saved["bodies_sha256"] == payload["bodies_sha256"], "records.json bodies_sha256 mismatch")
         require(saved["records"] == payload["records"], "records.json records mismatch")
 
