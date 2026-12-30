@@ -62,6 +62,11 @@ def relocations(data, all_sections):
     for offset in range(section['offset'], section['offset'] + section['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, offset)
         if slot in EXPECTED_RELOCATIONS:
+            # A second entry for the same slot silently
+            # overwrote the first, so a table carrying both a
+            # wrong and a right relocation certified as unique.
+            require(slot not in found,
+                    f'duplicate relocation at {slot:#x}')
             found[slot] = (info & 0xffffffff, info >> 32, addend)
     for slot, expected in EXPECTED_RELOCATIONS.items():
         require(found.get(slot) == expected,
