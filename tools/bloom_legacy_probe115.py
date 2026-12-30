@@ -17,6 +17,26 @@ import pathlib
 import random
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -85,7 +105,7 @@ class Machine(base.Machine):
         super().__init__(image, code_override)
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -544,7 +564,7 @@ def evaluate(image, override=None, mut=(), counts=(1800, 3600, 2400, 2400), stop
 
     def record(kind, ok, steps, line):
         res["cases"] += 1
-        res["steps"][kind] = res["steps"].get(kind, 0) + steps
+        res["steps"][kind] = _get_strict(res["steps"], kind, 0) + steps
         if not ok:
             res["mismatches"] += 1
         if sample is not None and len(lines[kind]) < sample:
@@ -705,7 +725,7 @@ def generate(out):
     rows = function_rows(image)
     listing, targets = static_rows(image, rows)
     for name in ("single", "multi", "addkey"):
-        if HASH not in targets.get(name, set()):
+        if HASH not in _get_strict(targets, name, set()):
             fail(f"{name} does not call the hash entry")
     if GROW not in targets["addkey"]:
         fail("addkey does not call the grow callee")
