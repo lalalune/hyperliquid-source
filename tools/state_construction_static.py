@@ -75,6 +75,27 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-state-construction'
@@ -350,9 +371,9 @@ def ctor_bulk_b_semantics(data):
     require(call_target(body, 0x339, base) ==
             OWNERS['fwd_bulk_b_high'][0],
             f'{role} downward call target changed')
-    require(body.count(bytes.fromhex('48894c2418')) == 1,
+    require(_search_strict(body, 'count', bytes.fromhex('48894c2418')) == 1,
             f'{role} mode slot stored more than once')
-    require(body.count(bytes.fromhex('4c89442420')) == 1,
+    require(_search_strict(body, 'count', bytes.fromhex('4c89442420')) == 1,
             f'{role} limit slot stored more than once')
     return {'state': 'rsp+0x18', 'call_site': hex(base + 0x339),
             'downward_target': hex(OWNERS['fwd_bulk_b_high'][0]),
@@ -1021,14 +1042,14 @@ def census(data):
         i = body.find(b'\xe8', i + 1)
     lea_refs = {name: [] for name in targets.values()}
     for pat in (b'\x48\x8d', b'\x4c\x8d'):
-        j = body.find(pat)
+        j = _search_strict(body, 'find', pat)
         while j != -1:
             if j + 7 <= size:
                 tgt = base + j + 7 + struct.unpack_from(
                     '<i', body, j + 3)[0]
                 if tgt in targets:
                     lea_refs[targets[tgt]].append(hex(base + j))
-            j = body.find(pat, j + 1)
+            j = _search_strict(body, 'find', pat, j + 1)
     lea_refs = {k: sorted(set(v)) for k, v in lea_refs.items()}
     return calls, lea_refs, containing
 
