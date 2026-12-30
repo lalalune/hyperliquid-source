@@ -244,7 +244,7 @@ def main():
                   source_hashes={p: digest((HERE / "probe" / p).read_bytes())
                                  for p in ("Cargo.lock", "Cargo.toml", "src/main.rs", "src/lib.rs")})
     result["mutations_rejected"] = mutations(result)
-    print(result["byte_comparison"], "rejected", result["mutations_rejected"])
+    print(result["byte_comparison"], "rejected", result["mutations_rejected"], flush=True)
     body = bytes.fromhex(result["compiled_hex"])
     result["text_sha256"] = digest(Elf(first).table(".text"))
     binary = HERE / "body.bin"
