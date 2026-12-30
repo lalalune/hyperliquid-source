@@ -79,6 +79,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -581,7 +601,7 @@ def trace_f2_instance(data, secs, insns, fde):
             f"counter variant construction changed: {counter_leas}")
 
     # The round-count gate: test esi,esi; je zero-round path.
-    gate = by_va.get(0x5BBA1BC)
+    gate = _get_strict(by_va, 0x5BBA1BC)
     if gate is None or gate.mnemonic != "test" \
             or gate.operands != "esi,esi":
         raise ValueError("round-count gate changed")
@@ -598,7 +618,7 @@ def trace_f2_instance(data, secs, insns, fde):
     # The round loop: head, dec esi immediately before the back
     # edge, and the rotation/shuffle census inside it.
     loop_insns = [i for i in insns if LOOP_HEAD <= i.va <= LOOP_BACK]
-    dec = by_va.get(0x5BBA691)
+    dec = _get_strict(by_va, 0x5BBA691)
     if dec is None or dec.mnemonic != "dec" \
             or dec.operands != "esi":
         raise ValueError("loop counter decrement changed")
@@ -624,7 +644,7 @@ def trace_f2_instance(data, secs, insns, fde):
         if i.mnemonic == "pshufd":
             ops = split_operands(i.operands)
             imm = parse_operand(ops[-1])[1]
-            pshufd_imms[hx(imm)] = pshufd_imms.get(hx(imm), 0) + 1
+            pshufd_imms[hx(imm)] = _get_strict(pshufd_imms, hx(imm), 0) + 1
     if set(pshufd_imms) != {"0x39", "0x4e", "0x93"}:
         raise ValueError(f"loop lane rotations changed: {pshufd_imms}")
     rotations = {
@@ -647,7 +667,7 @@ def trace_f2_instance(data, secs, insns, fde):
     # Post-loop: the sigma row is added into the four a-rows
     # (feed-forward for the constant row, whose original is the
     # sigma constant itself), then control joins the epilogue.
-    sigma_add = by_va.get(0x5BBA699)
+    sigma_add = _get_strict(by_va, 0x5BBA699)
     if sigma_add is None or sigma_add.mnemonic != "movdqa" \
             or sigma_add.comment_target() != SIGMA_VA:
         raise ValueError("post-loop sigma load changed")
@@ -659,7 +679,7 @@ def trace_f2_instance(data, secs, insns, fde):
     # Zero-round path: its first instruction loads the doubled
     # sigma (2 * sigma per word) -- the constant row's feed-
     # forward sum precomputed, so the path needs no add.
-    zero_first = by_va.get(ZERO_PATH)
+    zero_first = _get_strict(by_va, ZERO_PATH)
     if zero_first is None or zero_first.mnemonic != "movdqa" \
             or zero_first.comment_target() != DOUBLE_SIGMA_VA:
         raise ValueError("zero-round doubled-sigma load changed")
@@ -854,7 +874,7 @@ def dispatcher_analysis(insns):
     own inline SSE2 form of the same computation.
     """
     by_va = {i.va: i for i in insns}
-    slot_load = by_va.get(0x5BBA80D)
+    slot_load = _get_strict(by_va, 0x5BBA80D)
     if slot_load is None or slot_load.comment_target() != 0x64DFA60:
         raise ValueError("dispatcher feature-slot load changed")
     refresh_calls = [hx(i.va) for i in insns if i.mnemonic == "call"
@@ -954,14 +974,14 @@ def direct_transfer_census(data, secs, snapshot, ranges, target):
     dis_cache = {}
     for kind in ("call", "jmp"):
         for va in raw[kind]:
-            fde = fde_of.get(va)
+            fde = _get_strict(fde_of, va)
             if fde is None:
                 raise ValueError(
                     f"direct transfer candidate {va:#x} is in no FDE")
             if fde not in dis_cache:
                 _t, dinsns = disassemble(snapshot, fde[0], fde[1])
                 dis_cache[fde] = {i.va: i for i in dinsns}
-            insn = dis_cache[fde].get(va)
+            insn = _get_strict(dis_cache[fde], va)
             if insn is None or insn.mnemonic != kind:
                 continue        # byte hit inside another instruction
             ops = split_operands(insn.operands)
@@ -1075,7 +1095,7 @@ def analyse(data):
                 clear = seq["clear_arm"]
                 region_insns = []
                 for start in clear["blocks"]:
-                    block = block_by_start.get(int(start, 16))
+                    block = _get_strict(block_by_start, int(start, 16))
                     if block is None:
                         raise ValueError(
                             f"clear block {start} not rebuilt in "
