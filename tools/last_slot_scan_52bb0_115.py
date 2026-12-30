@@ -100,6 +100,15 @@ def last_slot_scan(count, entries, first, second):
     if idx <= 0:
         return count, events
     entries = _exact_entries(entries)
+    # The fallbacks are foreign calls: one that clears or
+    # rewrites the caller's list/dict mid-scan changed the
+    # table the remaining indices read (or stranded the scan
+    # on a missing index). Snapshot the table before the loop;
+    # tuples are already immutable.
+    if type(entries) is list:
+        entries = list(entries)
+    elif type(entries) is dict:
+        entries = dict(entries)
     while True:
         # A sparse dict keyed by True/1.0 hash-equals index 1
         # without being it, and a missing index crashes with a
