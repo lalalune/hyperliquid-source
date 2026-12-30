@@ -78,7 +78,7 @@ failures = []
 
 
 def check(ok, label):
-    print(("  ok  " if ok else " FAIL ") + label)
+    print(("  ok  " if ok else " FAIL ") + label, flush=True)
     if not ok:
         failures.append(label)
 
@@ -105,7 +105,7 @@ def insn_at(text, addr):
 
 
 def main():
-    print("== 1. artifact digest ==")
+    print("== 1. artifact digest ==", flush=True)
     prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
     entry = next((f for f in prov["files"]
                   if f["path"] == "artifacts/node/115/hl-node"), None)
@@ -114,7 +114,7 @@ def main():
     check(digest == ARTIFACT_SHA256, "provenance digest matches packet")
     check(sha256(BIN) == ARTIFACT_SHA256, "binary sha256 matches packet")
 
-    print("== 2. manifest ==")
+    print("== 2. manifest ==", flush=True)
     manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
     listed = {}
     for line in manifest:
@@ -128,12 +128,12 @@ def main():
         - {"MANIFEST.sha256"}
     check(not extra, f"no unlisted packet files ({sorted(extra)})")
 
-    print("== 3. excerpt regeneration ==")
+    print("== 3. excerpt regeneration ==", flush=True)
     for name, start, stop in export_excerpts.WINDOWS:
         fresh = objdump(start, stop)
         check((HERE / name).read_text() == fresh, f"regenerate {name}")
 
-    print("== 4. census reproduction ==")
+    print("== 4. census reproduction ==", flush=True)
     import census as census_mod
     import census_21b
     import gen_records
@@ -150,7 +150,7 @@ def main():
     check((HERE / "records.json").read_bytes() == before,
           "records.json reproduces")
 
-    print("== 5. seeded random gate spots ==")
+    print("== 5. seeded random gate spots ==", flush=True)
     data = BIN.read_bytes()
     lines = []
     for name, _s, _e in export_excerpts.WINDOWS:
@@ -174,7 +174,7 @@ def main():
         check(raw == hexbytes,
               f"gate spot 0x{addr:x} ({name}) vs raw binary")
 
-    print("== 6. FDE ranges ==")
+    print("== 6. FDE ranges ==", flush=True)
     frames = subprocess.run(
         ["readelf", "--debug-dump=frames-interp", "work/hl-node-115.bin"],
         cwd=ROOT, capture_output=True, text=True, check=True,
@@ -186,7 +186,7 @@ def main():
         check((int(start, 16), int(stop, 16)) in fdes,
               f"FDE {name} {start}..{stop}")
 
-    print("== 7. cited instructions ==")
+    print("== 7. cited instructions ==", flush=True)
     windows = {}
     for name, start, stop in export_excerpts.WINDOWS:
         windows[name] = objdump(start, stop)
@@ -196,7 +196,7 @@ def main():
         ok = bool(m) and expected in m.group(3)
         check(ok, f"cited 0x{int(addr, 16):x}: {expected}")
 
-    print("== 8. model vs records.json ==")
+    print("== 8. model vs records.json ==", flush=True)
     rec = json.loads((HERE / "records.json").read_text())
     check(len(rec["map"]) == len(model.MAP) == 92, "92 map entries")
     mismatch = [
@@ -221,7 +221,7 @@ def main():
     check(rec["padding_21b"]["struct_field_uses"] == 5,
           "5 struct-field uses")
 
-    print("== 9. model tests ==")
+    print("== 9. model tests ==", flush=True)
     res = subprocess.run(
         [sys.executable, "-m", "pytest",
          "tests/test_optiontypeinfo_map_115.py", "-q"],
@@ -232,13 +232,13 @@ def main():
     check(res.returncode == 0,
           "pytest tests/test_optiontypeinfo_map_115.py: " + tail)
 
-    print()
+    print(flush=True)
     if failures:
-        print(f"FAILED: {len(failures)} check(s)")
+        print(f"FAILED: {len(failures)} check(s)", flush=True)
         for f in failures:
-            print("  - " + f)
+            print("  - " + f, flush=True)
         return 1
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
