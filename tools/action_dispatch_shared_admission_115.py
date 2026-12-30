@@ -6,6 +6,28 @@ import hashlib
 from pathlib import Path
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -94,11 +116,11 @@ def verify_marker(data, text, site, expected, marker):
         raise EvidenceError(f'{marker} marker bytes differ at {site:#x}')
     if marker == '0x120 store':
         opcodes = expected[1:] if expected[0] & 0xf0 == 0x40 else expected
-        if not opcodes.startswith(bytes.fromhex('66c7')) or b'\x20\x01' not in opcodes:
+        if not _startswith_strict(opcodes, bytes.fromhex('66c7')) or b'\x20\x01' not in opcodes:
             raise EvidenceError(f'not a pinned 16-bit 0x120 immediate at {site:#x}')
     elif marker == '0x0f tag':
         opcodes = expected[1:] if expected[0] & 0xf0 == 0x40 else expected
-        if not opcodes.startswith(bytes.fromhex('c6')) or not opcodes.endswith(b'\x0f'):
+        if not _startswith_strict(opcodes, bytes.fromhex('c6')) or not opcodes.endswith(b'\x0f'):
             raise EvidenceError(f'not a pinned byte 0x0f immediate at {site:#x}')
     else:
         raise EvidenceError(f'unknown marker kind {marker!r}')
