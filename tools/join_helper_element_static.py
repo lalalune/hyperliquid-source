@@ -645,14 +645,24 @@ def _split_ops(text):
     return parts[0], ops
 
 
+_KNOWN_MNEMS = {'mov', 'movabs', 'lea', 'add', 'sub', 'xor', 'or', 'and',
+                'shl', 'shr', 'sar', 'neg', 'not', 'inc', 'dec', 'imul',
+                'call', 'cmp', 'test', 'jmp', 'je', 'jne', 'ja', 'jae',
+                'jb', 'jbe', 'jg', 'jge', 'jl', 'jle', 'jo', 'jno', 'js',
+                'jns', 'jnp', 'jp', 'ret', 'nop', 'push', 'leave'}
+
+
 def _census_fde(data, secs, start, end):
     """Store census over one FDE with the linear provenance tracker.
 
     Taint bits per 64-bit register: B0 = value data-dependent on an
     imul $0xb0 result in this body; B8 = same for imul $0xb8.
     Propagation: mov/movabs copies the source register's taint, lea
-    unions its base/index taints, add/sub union the source register
-    into the destination's, an imul $0xb0/$0xb8 sets the bit on its
+    unions its base/index taints, add/sub and and/or/xor union the
+    source register into the destination's (except xor/sub of a
+    register with itself and and $0x0, which are exactly 0), shifts
+    and unary neg/not/inc/dec keep the destination's taint, an
+    imul $0xb0/$0xb8 sets the bit on its
     destination, any other register write clears, and a call clears
     the caller-saved registers (callee-saved registers keep taint:
     the ABI preserves them). A store is element-derived when its
@@ -667,7 +677,14 @@ def _census_fde(data, secs, start, end):
     for a in sorted(rows):
         text = rows[a][1]
         mnem, ops = _split_ops(text)
-        base_mnem = mnem.rstrip('bwlq')
+        # Strip one AT&T width suffix only when the result is a known
+        # mnemonic: rstrip('bwlq') would mangle imul->imu, shl->sh and
+        # call->ca, so taint was never seeded and caller-saved
+        # registers were never cleared.
+        base_mnem = mnem
+        if mnem not in _KNOWN_MNEMS and mnem and mnem[-1] in 'bwlq' \
+                and mnem[:-1] in _KNOWN_MNEMS:
+            base_mnem = mnem[:-1]
         if ops:
             dest = ops[-1]
             pm = _parse_mem(dest)
@@ -690,7 +707,7 @@ def _census_fde(data, secs, start, end):
             continue
         if base_mnem in ('mov', 'movabs', 'lea', 'add', 'sub', 'xor', 'or',
                          'and', 'shl', 'shr', 'sar', 'neg', 'not', 'inc', 'dec'):
-            if base_mnem == 'xor' and len(ops) == 2 and ops[0] == ops[1]:
+            if base_mnem in ('xor', 'sub') and len(ops) == 2 and ops[0] == ops[1]:
                 dst = _reg_of(ops[1])
                 if dst:
                     taint[dst] = set()
@@ -714,6 +731,19 @@ def _census_fde(data, secs, start, end):
                         newt = set(taint.get(dst, set()))
                         if src:
                             newt |= taint.get(src, set())
+                    elif base_mnem in ('and', 'or', 'xor') and len(ops) == 2:
+                        # Bitwise ops still derive from the destination
+                        # (and $0x0 is the one spelling that severs it).
+                        if not (base_mnem == 'and' and ops[0] == '$0x0'):
+                            src = _reg_of(ops[0])
+                            newt = set(taint.get(dst, set()))
+                            if src:
+                                newt |= taint.get(src, set())
+                    elif base_mnem in ('shl', 'shr', 'sar', 'neg', 'not',
+                                       'inc', 'dec'):
+                        # A shifted/negated element address is still
+                        # element-derived; only the value changes.
+                        newt = set(taint.get(dst, set()))
                     taint[dst] = newt
             continue
         if base_mnem == 'call':
