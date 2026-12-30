@@ -43,13 +43,13 @@ def compile_fresh(deps, root):
     for path, pin in PINS.items():
         check(digest((W5 / path).read_bytes()) == pin, "W5 source " + path)
     libs = []
-    for name, need in tomllib.loads((W5 / "Cargo.toml").read_text())["dependencies"].items():
+    for name, need in tomllib.loads((W5 / "Cargo.toml").read_text(encoding="utf-8"))["dependencies"].items():
         version = (need if isinstance(need, str) else need["version"]).lstrip("=")
         label = name.replace("-", "_")
         candidates = sorted(deps.glob("lib" + label + "-*.rlib"))
         if len(candidates) > 1:
             candidates = [f for f in candidates if "/" + name + "-" + version + "/" in
-                          (deps / (f.stem[3:] + ".d")).read_text()[:1024]]
+                          (deps / (f.stem[3:] + ".d")).read_text(encoding="utf-8")[:1024]]
         lib, = candidates
         libs.extend(["--extern", f"{label}={lib}"])
     subprocess.run(["rustc", "+1.95.0", "--crate-name", W5.name, "--crate-type=bin", "--edition=2021",
