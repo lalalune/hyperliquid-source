@@ -20,8 +20,8 @@ out.mkdir(exist_ok=True, parents=True)
 with binary.open("rb") as f:
     digest = hashlib.file_digest(f, "sha256").hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("node115", digest, "lib.rs", sha(source.read_bytes()))
-print(platform.python_version(), "capstone", cs.__version__, "elftools", elftools.__version__)
+print("node115", digest, "lib.rs", sha(source.read_bytes()), flush=True)
+print(platform.python_version(), "capstone", cs.__version__, "elftools", elftools.__version__, flush=True)
 f = binary.open("rb")
 elf = ELFFile(f)
 eh = elf.get_section_by_name(".eh_frame")
@@ -47,13 +47,13 @@ def body(off, start, end):
     data = read(start, size)
     ins = {i.address: i for i in md.disasm(data, start)}
     assert sum(i.size for i in ins.values()) == size
-    print(f"FDE file {off:x} {raw.hex()} [{start:x},{end:x})", len(ins), sha(data))
+    print(f"FDE file {off:x} {raw.hex()} [{start:x},{end:x})", len(ins), sha(data), flush=True)
     return ins
 
 
 def dump(ins):
     for i in ins:
-        print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+        print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 
 
 leaf = body(0xcb4348, 0x152e360, 0x152e3d2)
@@ -94,7 +94,7 @@ for pc, expected in [(0x159aa09, (0x159aa1e, 0x159aa70, 0x159aa30, 0x159aa60)),
     base = pc + i.size + i.operands[1].mem.disp
     raw = read(base, 16)
     entries = decode(base, raw)
-    print(f"table {base:x}", raw.hex(), *map(hex, entries))
+    print(f"table {base:x}", raw.hex(), *map(hex, entries), flush=True)
     assert entries == expected and all(a in fold for a in entries)
     tables.append(entries)
 f.close()
@@ -142,7 +142,7 @@ for tag in range(4):
                         cases.append((lhs, rhs, head, count, [record, pad]))
 
 rust = ["rustc", "+1.95.0"]
-print(subprocess.check_output(rust + ["-V"], text=True).strip())
+print(subprocess.check_output(rust + ["-V"], text=True).strip(), flush=True)
 rlib = out / "libprojection.rlib"
 subprocess.run(rust + ["--edition=2021", "-O", "--crate-name=projection",
                        "--crate-type=rlib", str(source), "-o", str(rlib)], check=True)
@@ -169,7 +169,7 @@ for case, got in zip(cases, actual):
     expected = model(*case, tables)
     assert got == expected, (case, got, expected)
     changed += got != model(*case, corrupt)
-print("Rust matches", len(actual), "input SHA256", sha(inputs))
-print(collections.Counter(v.split("(")[0] if v.startswith("Ok") else v for v in actual))
-print("mutant second table tag 0/1 swap mismatches", changed)
+print("Rust matches", len(actual), "input SHA256", sha(inputs), flush=True)
+print(collections.Counter(v.split("(")[0] if v.startswith("Ok") else v for v in actual), flush=True)
+print("mutant second table tag 0/1 swap mismatches", changed, flush=True)
 assert changed > 0
