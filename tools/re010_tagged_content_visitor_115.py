@@ -30,6 +30,30 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1233,7 +1257,7 @@ def generate(out_dir, data=None, huge=True):
         both = sum(1 for j in js if (j, True) in edges and (j, False) in edges)
         per[f.start] = dict(form=f.form, mismatches=len(bad), insns=len(f.insns),
                             insns_covered=len(insns), jcc=len(js), jcc_both_ways=both)
-        roles = ','.join('%s=%x' % (k, v) for k, v in sorted(f.targets.items()))
+        roles = _join_fields_strict('%s=%x' % (k, v) for k, v in sorted(f.targets.items()))
         rows.append('\t'.join([hx(f.start), f.form, hx(f.start), hx(f.end), str(f.end - f.start), str(len(f.insns)),
                                hx(f.lsda), str(len(f.sites)), roles]))
         if True:
@@ -1258,7 +1282,7 @@ def generate(out_dir, data=None, huge=True):
         if len(calls) > 200:
             calls = calls[:100] + f'..({len(r[2])} calls, {h16(repr(r[2]).encode())})'
         cl.append('\t'.join([str(c['id']), c['form'], hx(c['n']), str(c['name_len']), str(c['ok_word']),
-                             str(int(c.get('alloc_ok', True))), ','.join(map(str, c.get('throws', ()))) or '-',
+                             str(int(c.get('alloc_ok', True))), _join_fields_strict(map(str, c.get('throws', ()))) or '-',
                              ev or '-', r[0], r[1], calls or '-', hx(r[3]), r[4] or '-']))
     # wrong reconstructions
     mt = ['kind\tname\tresult']
