@@ -65,7 +65,9 @@ _ZERO_ROW = re.compile(r'^([0-9a-f]{8}) ZERO terminator$')
 _OBJDUMP_ROW = re.compile(r'^ *([0-9a-f]+):\t([^\t]*)(?:\t([^\t]*))?$')
 _SYMBOL_ROW = re.compile(r'^([0-9a-f]{16}) <([^<>]+)>:$')
 _MANIFEST_ROW = re.compile(r'^([0-9a-f]{64})  (\S+)$')
-_DIGEST = re.compile(r'^[0-9a-f]{64}$')
+# \Z, not $: $ also matches before a trailing newline, so a
+# 64-hex digest plus '\n' passed the exact shape check.
+_DIGEST = re.compile(r'\A[0-9a-f]{64}\Z')
 
 
 def _is_int(value):
