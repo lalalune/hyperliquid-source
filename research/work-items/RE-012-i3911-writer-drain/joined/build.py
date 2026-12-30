@@ -10,13 +10,13 @@ WORK = Path.cwd()/'work/joined-3911'
 
 
 def sources():
-    location = (PARENT/'location/src/lib.rs').read_text()
+    location = (PARENT/'location/src/lib.rs').read_text(encoding="utf-8")
     key = PARENT.parent/'RE-012-i3911-delay-table/location/src/lib.rs'
-    stream = (key.read_text() + '\n' + (HERE/'stream.rs').read_text()
+    stream = (key.read_text(encoding="utf-8") + '\n' + (HERE/'stream.rs').read_text(encoding="utf-8")
               + location[location.index('pub mod inner'):])
-    drain = (PARENT/'src/lib.rs').read_text().split('#[cfg(test)]')[0]
+    drain = (PARENT/'src/lib.rs').read_text(encoding="utf-8").split('#[cfg(test)]')[0]
     drain = (drain[:drain.index('#[inline(never)]\nfn write(')]
-             + (HERE/'event.rs').read_text()
+             + (HERE/'event.rs').read_text(encoding="utf-8")
              + drain[drain.index('#[inline(never)]\npub fn drain'):])
     drain = drain.replace('pub total:', 'pub total_seconds:').replace('pub max:', 'pub max_seconds:')
     drain = drain.replace('pub gate: [u64; 4]', 'pub gate: node115_base::cadence::FlushGate')
@@ -54,7 +54,7 @@ def build(label, work=WORK, variant=None, pie=False, units=16, stream_variant=No
 
     def compile_unit(name, source, units, extern, binary=False):
         path = out/(name+'.rs')
-        path.write_text(source)
+        path.write_text(source, encoding="utf-8")
         args = ['rustc', '+1.95.0', '--edition=2021', '--crate-name', name, '-Copt-level=3',
                 '-Coverflow-checks=yes', '-Ccodegen-units='+str(units), '-Clink-arg=-Wl,--emit-relocs']
         args += ['--remap-path-prefix', str(out)+'=joined-3911']
@@ -77,7 +77,7 @@ def build(label, work=WORK, variant=None, pie=False, units=16, stream_variant=No
 
     compile_unit('location', stream, 2, ['node115_base', 'chrono'])
     compile_unit('report_rows', report, units, ['node115_base', 'chrono', 'serde', 'serde_json', 'location'])
-    driver = (PARENT/'src/main.rs').read_text()
+    driver = (PARENT/'src/main.rs').read_text(encoding="utf-8")
     if driver_variant:
         driver = driver_variant(driver)
     compile_unit('report_driver', driver, 16,
