@@ -85,7 +85,7 @@ for pc, offset in zip(range(0x4975210, 0x4975234, 9), (2, 0, 1, 3)):
     op = ins[pc]
     check(op.mnemonic == "lea" and op.address + op.size + op.disp == 0x90e59e + offset, pc)
 check(elf[ro+0x90e59e:ro+0x90e5a2] == b"onvl", "keys")
-print("0x47d4cd0 UserState onvl 19 operands 647 mutations")
+print("0x47d4cd0 UserState onvl 19 operands 647 mutations", flush=True)
 
 ident = "node115-user-state-reader-47d4cd0"
 check(not any(w["target"] == "node115" and s < w["end"] and w["start"] < ends[s]
