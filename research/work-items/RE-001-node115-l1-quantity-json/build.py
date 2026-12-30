@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 p=Path('research/work-items/RE-010-i3925-vaults-ntl-json/build.sh')
-s=p.read_text()
+s=p.read_text(encoding="utf-8")
 kind=sys.argv[1]
 name, priv, macro, first, second={
   'size':('Sz','SzPriv','unsigned','269de40|4217050','269d730|4216900'),
