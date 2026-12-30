@@ -562,12 +562,12 @@ def main():
     args = parser.parse_args()
     record, _ = generate(args.binary, args.out)
     print(f"Bound {record['window']['start']:#x}: {record['window']['size']} bytes, "
-          f"{len(record['instructions'])} instructions; static only")
+          f"{len(record['instructions'])} instructions; static only", flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as error:
-        print(f'finite-ratio-clamp: {error}', file=sys.stderr)
+        print(f'finite-ratio-clamp: {error}', file=sys.stderr, flush=True)
         raise SystemExit(1)
