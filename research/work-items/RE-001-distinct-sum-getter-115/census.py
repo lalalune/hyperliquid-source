@@ -75,7 +75,7 @@ def main():
             "qword_hits_whole_file": whole_file,
             "relative_addend_hits": rela_hits,
         }
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(json.dumps(result, indent=2, sort_keys=True), flush=True)
     return 0
 
 
