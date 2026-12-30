@@ -29,7 +29,7 @@ def sha(blob):
 
 def inputs():
     hashes = {}
-    for line in (BASE / 'MANIFEST.sha256').read_text().splitlines():
+    for line in (BASE / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         digest, name = line.split()
         if name == 'reproduce.py' or name.startswith('harness/'):
             assert sha((BASE / name).read_bytes()) == digest
@@ -49,13 +49,13 @@ def copy_inputs(directory):
 
 
 def library(label):
-    text = (BASE / 'harness/mylib/src/lib.rs').read_text()
+    text = (BASE / 'harness/mylib/src/lib.rs').read_text(encoding="utf-8")
     assert text.count(old.OLD) == 1
     if label == 'base':
         return text
     if label == 'then':
         return text.replace(old.OLD, old.BOOL_THEN)
-    return text[:text.rindex('    #[inline(never)]')] + (P / 'filtered.rs').read_text() + '}\n'
+    return text[:text.rindex('    #[inline(never)]')] + (P / 'filtered.rs').read_text(encoding="utf-8") + '}\n'
 
 
 def build():
@@ -72,7 +72,7 @@ def build():
     for label in ('first', 'second', 'base', 'then'):
         with tempfile.TemporaryDirectory(dir=W) as temp:
             h = copy_inputs(temp)
-            (h / 'mylib/src/lib.rs').write_text(library(label))
+            (h / 'mylib/src/lib.rs').write_text(library(label), encoding="utf-8")
             env = dict(os.environ, JEMALLOC_OVERRIDE=override, CARGO_TARGET_DIR=str(h / 'target'))
             subprocess.run(CMD, cwd=h, check=True, env=env)
             objs = (h / 'target/release/deps').glob('mybin-*.mybin.*.rcgu.o')
@@ -90,11 +90,11 @@ def native(cases):
     """Replace harness-only return stubs in a separate synthetic test build."""
     with tempfile.TemporaryDirectory(dir=W) as temp:
         h = copy_inputs(temp)
-        (h / 'mylib/src/lib.rs').write_text(library('first'))
+        (h / 'mylib/src/lib.rs').write_text(library('first'), encoding="utf-8")
         (h / 'mylib/examples').mkdir()
         shutil.copyfile(P / 'fixtures.rs', h / 'mylib/examples/fixtures.rs')
         model = h / 'myerr/src/lib.rs'
-        text = model.read_text()
+        text = model.read_text(encoding="utf-8")
         for before, after in [
             ('black_box((self, &user, dex));\n            1',
              'black_box((self, &user, dex));\n            -37'),
@@ -106,7 +106,7 @@ def native(cases):
         ]:
             assert text.count(before) == 1
             text = text.replace(before, after)
-        model.write_text(text)
+        model.write_text(text, encoding="utf-8")
         cmd = 'cargo +1.95.0 build -q -j1 --locked --offline -p mylib --example fixtures'.split()
         print('+', *cmd, flush=True)
         subprocess.run(cmd, cwd=h, env=dict(os.environ, CARGO_TARGET_DIR=str(h / 'target')), check=True)
