@@ -184,7 +184,7 @@ def main():
         m = r["comparison"]
         summary = (f"{m['raw_equal_bytes']} raw, {len(m['non_relocation_difference_offsets'])} non-relocation differences"
                    if m else f"rebuilt size {r['source_size']}")
-        print(f"{r['start']:#x} {r['end']-r['start']} bytes: {summary}")
+        print(f"{r['start']:#x} {r['end']-r['start']} bytes: {summary}", flush=True)
     for name, content in {"records.json": json.dumps(results, indent=2)+"\n", "rebuilt.hex": body.hex()+"\n"}.items():
         if args.save:
             (HERE / name).write_text(content)
@@ -200,7 +200,7 @@ def main():
                 verify(args.deps, image)
             except ValueError as err:
                 require(msg in str(err), "wrong control failure")
-                print(f"Rejected mutation at {va:#x}: {err}")
+                print(f"Rejected mutation at {va:#x}: {err}", flush=True)
             else:
                 raise ValueError(f"missed mutation at {va:#x}")
             finally:
