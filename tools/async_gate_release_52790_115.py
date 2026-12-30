@@ -10,6 +10,25 @@ import subprocess
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 
 def _require_fields(*names):
@@ -193,7 +212,7 @@ def produce(data=None):
     if shim_decoded.get(0x1680caf) != ('lea', 'rdi, [rip - 0x12122f9]'):
         raise ValueError('Cleanup shim string LEA changed')
     lea = shim[2]
-    disp = struct.unpack_from('<i', lea.bytes, len(lea.bytes) - 4)[0]
+    disp = _unpack_from_strict('<i', lea.bytes, len(lea.bytes) - 4)[0]
     if lea.address + lea.size + disp != PANIC_STRING_VA:
         raise ValueError('Cleanup shim does not load the pinned string')
     raw, string_offset = read(PANIC_STRING_VA, len(PANIC_STRING))
@@ -212,7 +231,7 @@ def produce(data=None):
             '<QQq', data[relaplt['offset']:relaplt['offset'] + relaplt['size']]):
         if r_off == RESUME_SLOT:
             sym = r_info >> 32
-            name_off = struct.unpack_from('<I', data, dynsym['offset'] + sym * 24)[0]
+            name_off = _unpack_from_strict('<I', data, dynsym['offset'] + sym * 24)[0]
             end = data.index(b'\0', dynstr['offset'] + name_off)
             resume_name = data[dynstr['offset'] + name_off:end].decode()
     if resume_name != '_Unwind_Resume':
@@ -229,7 +248,7 @@ def produce(data=None):
             i = blob.find(bytes([op]))
             while i != -1:
                 if i + 5 <= len(blob):
-                    disp = struct.unpack_from('<i', blob, i + 1)[0]
+                    disp = _unpack_from_strict('<i', blob, i + 1)[0]
                     va = tbase + i
                     if va + 5 + disp == target:
                         found.append((va, 'call' if op == 0xE8 else 'jmp'))
