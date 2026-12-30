@@ -29,6 +29,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -107,7 +127,7 @@ class Insn:
 
     def __init__(self, **kw):
         for k in self.__slots__:
-            setattr(self, k, kw.get(k))
+            setattr(self, k, _get_strict(kw, k))
 
 
 JCC8 = {0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0x7e: 'jle', 0x7f: 'jg',
@@ -454,11 +474,11 @@ class Machine:
             m = (1 << (8 * size)) - 1
             if op in ('add', 'adc', 'sbb', 'sub', 'cmp', 'xor', 'or', 'and', 'test'):
                 if ins.ext == 'imm':
-                    a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
-                    a, b, dst = self.regs[ins.reg] & m, self.get(ins.rm, size), ('reg', ins.reg)
+                    a, b, dst = self.regs[ins.reg] & m, _get_strict(self, ins.rm, size), ('reg', ins.reg)
                 else:
-                    a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 top = 1 << (8 * size - 1)
                 if op in ('add', 'adc'):
                     r = a + b + (1 if op == 'adc' and self.cf else 0)
@@ -484,7 +504,7 @@ class Machine:
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
                 elif ins.ext == 'to_reg':
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
             elif op == 'movimm':
@@ -493,13 +513,13 @@ class Machine:
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
                 if size == 8:
-                    self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                    self.regs[ins.reg] = u64(sx(_get_strict(self, ins.rm, 4), 32))
                 else:
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 1), size)
             elif op == 'movzx16':
-                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 2), size)
             elif op == 'movdqa_load':
                 if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
                     raise Reject('unaligned movdqa load at 0x%x' % pc)
@@ -512,7 +532,7 @@ class Machine:
                 else:
                     self.store(self.ea(ins.rm), self.xmm[ins.reg], 16)
             elif op == 'movd':
-                self.xmm[ins.reg] = self.get(ins.rm, ins.size)
+                self.xmm[ins.reg] = _get_strict(self, ins.rm, ins.size)
             elif op == 'pcmpeqb':
                 a, b = self.xmm[ins.reg], self.xget(ins.rm)
                 r = 0
@@ -526,7 +546,7 @@ class Machine:
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
             elif op in ('shl', 'shr', 'rol'):
-                a, n = self.get(ins.rm, size), ins.imm & (63 if size == 8 else 31)
+                a, n = _get_strict(self, ins.rm, size), ins.imm & (63 if size == 8 else 31)
                 bits = 8 * size
                 if op == 'rol':
                     rot = n % bits
@@ -558,7 +578,7 @@ class Machine:
             elif op == 'bswap':
                 self.put(('reg', ins.reg), int.from_bytes((self.regs[ins.reg] & m).to_bytes(size, 'little'), 'big'), size)
             elif op == 'cmov':
-                src = self.get(ins.rm, size)
+                src = _get_strict(self, ins.rm, size)
                 if self.cc(ins.imm):
                     self.put(('reg', ins.reg), src, size)
                 elif size == 4:
@@ -566,7 +586,7 @@ class Machine:
             elif op == 'setcc':
                 self.put(ins.rm, 1 if self.cc(ins.imm) else 0, 1)
             elif op in ('inc', 'dec'):
-                a = self.get(ins.rm, size)
+                a = _get_strict(self, ins.rm, size)
                 r = (a + (1 if op == 'inc' else -1)) & m
                 top = 1 << (8 * size - 1)
                 self.of = a == (top - 1 if op == 'inc' else top)
@@ -580,7 +600,7 @@ class Machine:
             elif op == 'jmp':
                 nxt = ins.target
             elif op == 'jmpind':
-                nxt = self.get(ins.rm, 8)
+                nxt = _get_strict(self, ins.rm, 8)
             elif op == 'push':
                 # PUSH rSP pushes the value from before the decrement;
                 # 66h (without REX.W) pushes a two-byte slot.
@@ -905,8 +925,8 @@ def _pinned(name, expected):
     # OUT_BYTES the observed result width: rebound, the
     # reconstruction spelled another wire record or
     # result head; deleted, they crashed raw.
-    if type(globals().get(name)) is not type(expected) or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not type(expected) or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned value" % name)
 
 
