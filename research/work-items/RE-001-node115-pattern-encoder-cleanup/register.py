@@ -17,8 +17,8 @@ if sys.argv[1:]:
         path = ROOT / ("research/byte-windows/dep-"+w["dependency"]+"-01.json")
         owner = json.loads(path.read_bytes())
         owner["windows"].append(w)
-        path.write_text(json.dumps(owner, separators=(",", ":"))+"\n")
-    index.write_text(json.dumps(reg, separators=(",", ":"))+"\n")
+        path.write_text(json.dumps(owner, separators=(",", ":"))+"\n", encoding="utf-8")
+    index.write_text(json.dumps(reg, separators=(",", ":"))+"\n", encoding="utf-8")
 
 reg = json.loads(index.read_bytes())
 require(delta["evidence_sha256"].items() <= reg["evidence_sha256"].items(), "pins")
