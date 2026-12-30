@@ -220,11 +220,11 @@ for s, label, key, ptr, writer, parents, off in rows:
     other = rows[1][0] if key == b"pma" else rows[0][0]
     diff = compare(body, data(other), fields)["non_relocation_difference_offsets"]
     check(diff == [28], diff)
-    print(hex(s), key.decode(), hex(writer), len(parents))
+    print(hex(s), key.decode(), hex(writer), len(parents), flush=True)
     register(s, name, key.decode(), expected, dict(parents=parents, offset=off, control=diff))
 print("compared", len(records), "registered", len(selected), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
