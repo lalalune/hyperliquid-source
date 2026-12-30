@@ -235,7 +235,7 @@ def main():
             path.write_bytes(value)
         require(path.read_bytes() == value, fname + " drift")
     print(json.dumps(dict(function=final, relocations=len(rows), shifts_rejected=shifts,
-                          jump_table_equal=True, negative_control=control), indent=1))
+                          jump_table_equal=True, negative_control=control), indent=1), flush=True)
 
 
 if __name__ == "__main__":
