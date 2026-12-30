@@ -52,5 +52,5 @@ same = sum(a == b for r in doc["records"] for _, a, b in r["site_values"])
 sites = sum(len(r["site_values"]) for r in doc["records"])
 print("records", len(doc["records"]), "bytes", sum(r["bytes"] for r in doc["records"]),
       "raw_equal", sum(r["raw_equal"] for r in doc["records"]),
-      "sites", sites, "same_resolved", same, "controls rejected", fails, "/", tried)
-print("sibling self-checks passed", len(doc["records"]))
+      "sites", sites, "same_resolved", same, "controls rejected", fails, "/", tried, flush=True)
+print("sibling self-checks passed", len(doc["records"]), flush=True)
