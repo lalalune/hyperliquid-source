@@ -116,7 +116,7 @@ def location_refs(data, text, start, relocations, locs):
 
 def occupied_intervals():
     """Sorted node115 registry intervals plus a running maximum of their ends (handles nesting)."""
-    reg = json.loads((ROOT / 'research' / 'byte-windows.json').read_text())
+    reg = json.loads((ROOT / 'research' / 'byte-windows.json').read_text(encoding="utf-8"))
     # Pre-Wave-20 baseline: sibling Wave-20 packets are de-duplicated by
     # RE-001-node115-wave20-consolidation, which owns cross-packet overlap.
     iv = sorted((w['start'], w['end']) for w in reg['windows'] if w.get('target') == 'node115'
@@ -263,7 +263,7 @@ def generate():
         'windows': windows,
         'records': records,
     }
-    WINDOWS.write_text(json.dumps(doc, indent=1) + '\n')
+    WINDOWS.write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print(f"generated {len(windows)} windows, {doc['summary']['bytes']} B, {len(body_off)} unique bodies")
 
 
@@ -272,7 +272,7 @@ def verify(rebuild: bool = False) -> dict:
     fdes = text_fdes(data)
     locs = l1_map_locations(data, secs)
     occ = occupied_intervals()
-    doc = json.loads(WINDOWS.read_text())
+    doc = json.loads(WINDOWS.read_text(encoding="utf-8"))
     blob = BODIES.read_bytes()
     assert doc['bodies']['sha256'] == sha(blob) and doc['bodies']['size'] == len(blob), 'bodies.bin digest'
     t_va, t_off = text['address'], text['offset']
