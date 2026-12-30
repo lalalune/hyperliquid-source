@@ -8,7 +8,7 @@ def deps(out,p):
     target = out/"deps"
     config=(p/"Cargo.toml")
     import tomllib
-    for pkg in tomllib.loads((p/"Cargo.lock").read_text())["package"]:
+    for pkg in tomllib.loads((p/"Cargo.lock").read_text(encoding="utf-8"))["package"]:
         if "source" in pkg:
             name=pkg["name"]+"-"+pkg["version"]
             path=next(Path("src").glob("*/vendor/"+name)).resolve()
@@ -18,7 +18,7 @@ def deps(out,p):
     return target/"release/deps"
 m.tools.deps=deps
 source=m.model().replace("fn retain() {","fn retain() { black_box(reject_local as *const ()); black_box(reject_remote as *const ());").replace("node_ip: Ipv4Addr","node_ip: NodeIp")
-m.model=lambda: source+(here/"pair.rs").read_text()
+m.model=lambda: source+(here/"pair.rs").read_text(encoding="utf-8")
 
 def build(out):
     p = m.q.stream.prepare(out)
@@ -41,7 +41,7 @@ def build(out):
     chosen = [line for line in default if any("inlined into '"+w+"'" in line for w in writers)
               and not ("extend_from_slice" in line and "end_array" in line)]
     profile = s/"selection"
-    profile.write_text("\n".join(chosen + labels)+"\n")
+    profile.write_text("\n".join(chosen + labels)+"\n", encoding="utf-8")
     print("inline decisions", len(chosen), "plus headers", len(labels))
     trace("live", [f"-Cllvm-args=-cgscc-inline-replay={profile} -cgscc-inline-replay-fallback=NeverInline"])
     return s/"live"
