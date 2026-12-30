@@ -59,6 +59,27 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -451,7 +472,7 @@ def transfer_census(data):
     wanted = {v: k for k, v in CENSUS_TARGETS.items()}
     found = {name: {'calls': [], 'jmps': []} for name in CENSUS_TARGETS}
     for opcode, kind in ((b'\xe8', 'calls'), (b'\xe9', 'jmps')):
-        i = raw.find(opcode)
+        i = _search_strict(raw, 'find', opcode)
         while i != -1:
             if i + 5 <= len(raw):
                 rel = struct.unpack_from('<i', raw, i + 1)[0]
@@ -465,7 +486,7 @@ def transfer_census(data):
                             owner = [hex(f['start']), hex(f['end'])]
                     found[wanted[target]][kind].append(
                         {'site': hex(base + i), 'owner_fde': owner})
-            i = raw.find(opcode, i + 1)
+            i = _search_strict(raw, 'find', opcode, i + 1)
     return {name: {'target': hex(CENSUS_TARGETS[name]),
                    'call_sites': [r['site'] for r in rows['calls']],
                    'call_rows': rows['calls'],
