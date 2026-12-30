@@ -241,7 +241,7 @@ def main():
         blob, doc = write(funcs, target)
         (HERE / "bodies.bin").write_bytes(blob)
         (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-        print(f"WROTE {len(doc['records'])} records, {len(blob)} B")
+        print(f"WROTE {len(doc['records'])} records, {len(blob)} B", flush=True)
     blob = (HERE / "bodies.bin").read_bytes()
     doc = json.loads((HERE / "records.json").read_text())
     if args.rebuild:
@@ -250,15 +250,15 @@ def main():
             src = blob[rec["source_offset"]:rec["source_offset"] + rec["length"]]
             want = (src, rec["relocations"], rec["symbols"], rec["call_sites"])
             check(got == want, f"rebuilt {rec['start']:x} differs from committed evidence")
-        print("PASS (REBUILD): rebuilt objects equal committed bodies, fields, symbols and LSDA rows")
+        print("PASS (REBUILD): rebuilt objects equal committed bodies, fields, symbols and LSDA rows", flush=True)
     s = validate(blob, doc, target)
     print(f"PASS: {s['windows']}/{s['windows']} windows relocation-qualified, {s['bytes']} B, "
           f"{s['raw_equal_bytes']} B raw-equal, {s['relocations']} relocation fields, "
           f"{s['symbols']} symbols to {s['destinations']} destinations one-to-one, "
-          "LSDA call sites equal, 0 non-reloc diffs")
+          "LSDA call sites equal, 0 non-reloc diffs", flush=True)
     if args.self_test:
         ctrls = negative_controls(blob, doc, target)
-        print(f"PASS (SELF-TEST): {len(ctrls)}/5 negative controls rejected: {', '.join(ctrls)}")
+        print(f"PASS (SELF-TEST): {len(ctrls)}/5 negative controls rejected: {', '.join(ctrls)}", flush=True)
 
 
 if __name__ == "__main__":
