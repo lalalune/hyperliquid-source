@@ -569,7 +569,7 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     summary, neg, det = generate(Path(args.out))
-    print(json.dumps(summary, sort_keys=True), neg, det)
+    print(json.dumps(summary, sort_keys=True), neg, det, flush=True)
     return 0
 
 
