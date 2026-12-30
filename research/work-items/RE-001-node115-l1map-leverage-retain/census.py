@@ -58,12 +58,12 @@ def ring_data(elf, tab, ops):
 
 def build(d, outlined, tail=False, tests=False):
     d.mkdir()
-    base = SPOT.read_text()
+    base = SPOT.read_text(encoding="utf-8")
     methods = base[base.index("impl<K:"):base.index("#[unsafe(no_mangle)]")]
-    (d/"entry.rs").write_text((HERE/"leverage.rs").read_text().replace("// MAP_METHODS", methods))
-    (d/"meta.rs").write_text(ASSETS.read_text().replace("pub enum Leverage", "#[derive(PartialEq)]\npub enum Leverage"))
+    (d/"entry.rs").write_text((HERE/"leverage.rs").read_text(encoding="utf-8").replace("// MAP_METHODS", methods), encoding="utf-8")
+    (d/"meta.rs").write_text(ASSETS.read_text(encoding="utf-8").replace("pub enum Leverage", "#[derive(PartialEq)]\npub enum Leverage"), encoding="utf-8")
     (d/"l1_map.rs").write_bytes(a.BASE.read_bytes())
-    (d/"jem.rs").write_text((a.CLEAN/"cleanup.rs").read_text().split("mod jem {\n")[1].split("\n}\n")[0])
+    (d/"jem.rs").write_text((a.CLEAN/"cleanup.rs").read_text(encoding="utf-8").split("mod jem {\n")[1].split("\n}\n")[0], encoding="utf-8")
     args = a.v.RUST + ["--crate-name=entry", "entry.rs"]
     if tests:
         subprocess.run(args+["--test", "-o", "tests"], cwd=d, check=True)
