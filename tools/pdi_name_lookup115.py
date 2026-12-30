@@ -479,7 +479,9 @@ def run_body(insns, fx, slot_roles):
     regs[RDX] = fx.suffix_len
     regs[RCX] = CTX_VA
     regs[RSP] = STACK_TOP - 8
-    flags = {'ZF': 0, 'SF': 0, 'CF': 0, 'OF': 0}
+    # AF tracked too: undefined after AND/OR/XOR/TEST (Intel SDM),
+    # poisoned to None by flags_logic; add/sub/cmp/inc define it.
+    flags = {'ZF': 0, 'SF': 0, 'CF': 0, 'OF': 0, 'AF': 0}
     trace = []
     heap_next = [HEAP_VA]
     by_va = {ins.va: ins for ins in insns}
@@ -517,6 +519,7 @@ def run_body(insns, fx, slot_roles):
         flags['SF'] = (result >> (bits - 1)) & 1
         flags['CF'] = int((a & mask) < (b & mask))
         flags['OF'] = int((((a ^ b) & (a ^ result)) >> (bits - 1)) & 1)
+        flags['AF'] = int((a & 0xF) < (b & 0xF))
 
     def flags_logic(result, bits):
         mask = (1 << bits) - 1
@@ -525,6 +528,7 @@ def run_body(insns, fx, slot_roles):
         flags['SF'] = (result >> (bits - 1)) & 1
         flags['CF'] = 0
         flags['OF'] = 0
+        flags['AF'] = None
 
     steps = 0
     while True:
@@ -560,6 +564,7 @@ def run_body(insns, fx, slot_roles):
             flags_logic(result, bits)
             flags['CF'] = int(raw > mask)
             flags['OF'] = int((((~(old ^ rhs)) & (old ^ result)) >> (bits - 1)) & 1)
+            flags['AF'] = int((old & 0xF) + (rhs & 0xF) > 0xF)
             write_op(a, result, w)
         elif op == 'sub':
             old = read_op(a, w)
@@ -589,12 +594,14 @@ def run_body(insns, fx, slot_roles):
             flags_logic(result, bits)
             flags['CF'] = cf
             flags['OF'] = int(old == (1 << (bits - 1)) - 1)
+            flags['AF'] = int((old & 0xF) == 0xF)
             write_op(a, result, w)
         elif op == 'mulq':
             product = regs[RAX] * mem.u64(addr_of(a))
             regs[RAX] = product & M64
             regs[RDX] = product >> 64
             flags['OF'] = flags['CF'] = int(product > M64)
+            flags['AF'] = None
         elif op in ('jo', 'jb', 'je', 'jne', 'jns', 'jmp'):
             taken = {'jo': flags['OF'], 'jb': flags['CF'], 'je': flags['ZF'],
                      'jne': 1 - flags['ZF'], 'jns': 1 - flags['SF'],
