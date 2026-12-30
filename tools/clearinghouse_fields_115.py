@@ -193,12 +193,55 @@ def _refuse_surrogate_text(value, active=()):
             _refuse_surrogate_text(item, active)
 
 
+def _check_json_values(result):
+    # bind() builds the packet from exact dict/str/int/bool
+    # only. json.dumps alone silently coerces int/bool keys
+    # to strings ("1"/"true"), accepts tuples and subclasses
+    # as if they were the stored shapes, emits the invalid
+    # JSON literals NaN/Infinity for non-finite floats, and
+    # crashes raw with TypeError on bytes. Refuse anything
+    # but the exact JSON shapes (finite exact float and
+    # exact list included), iteratively so deep nesting
+    # cannot recurse, and refuse cycles on the current path
+    # while still allowing a shared acyclic sub-record.
+    stack = [(result, False)]
+    active = set()
+    while stack:
+        value, exiting = stack.pop()
+        if exiting:
+            active.discard(id(value))
+            continue
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError("result must not contain a cycle")
+            active.add(id(value))
+            stack.append((value, True))
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError("result keys must be exact strings")
+                stack.append((item, False))
+        elif type(value) is list:
+            if id(value) in active:
+                raise ValueError("result must not contain a cycle")
+            active.add(id(value))
+            stack.append((value, True))
+            for item in value:
+                stack.append((item, False))
+        elif type(value) is float:
+            if value != value or value in (float("inf"), float("-inf")):
+                raise ValueError("result floats must be finite")
+        elif type(value) not in (str, int, bool, type(None)):
+            raise ValueError("result values must be exact JSON values")
+
+
+
 def render(result):
     _refuse_surrogate_text(result)
     # The evidence packet is a plain dict; a dict subclass, list or
     # str would render silently as a packet no bind() produced.
     if type(result) is not dict:
         raise ValueError('result must be an exact dict')
+    _check_json_values(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
