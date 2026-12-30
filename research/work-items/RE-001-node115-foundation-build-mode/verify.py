@@ -134,8 +134,8 @@ def verify(image, directory):
         code.extend(source)
     source_size = len(init_obj.functions[init][0])
     target_size = image.exact_fde(INIT)[1] - INIT
-    print("Accessor and four previously registered callees or readers verified.")
-    print("Initializer (excluded), compiler and target lengths", source_size, target_size)
+    print("Accessor and four previously registered callees or readers verified.", flush=True)
+    print("Initializer (excluded), compiler and target lengths", source_size, target_size, flush=True)
     return dict(target_sha256=SHA256, records=rows, rechecked=checks,
                 initializer=dict(address=INIT, source_size=source_size, target_size=target_size,
                                  source_trim_offsets=refs, target_trim_calls=[0x1568e9c, 0x15695bb])), code
@@ -157,7 +157,7 @@ def controls(image):
             require(str(error) == failure, "wrong rejection")
         else:
             raise ValueError("accepted mutation")
-    print("Rejected opcodes, both trim redirects, bitmap, initializer and Once dispatch mutations.")
+    print("Rejected opcodes, both trim redirects, bitmap, initializer and Once dispatch mutations.", flush=True)
 
 
 if __name__ == "__main__":
