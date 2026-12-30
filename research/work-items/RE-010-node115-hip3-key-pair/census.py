@@ -51,18 +51,18 @@ def fields(elf, sc):
 
 def build(deps, count=2, central=False):
     lib, = deps.glob("libtikv_jemallocator-*.rlib")
-    source = SOURCE.read_text()
+    source = SOURCE.read_text(encoding="utf-8")
     first = source.index("#[derive")
     last = source.index("/// Stand-in", first)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         out = Path(tmp)
-        (out/"types.rs").write_text(source[first:last] + "pub fn order(keys:&mut [Key]) { keys.sort() }\n")
+        (out/"types.rs").write_text(source[first:last] + "pub fn order(keys:&mut [Key]) { keys.sort() }\n", encoding="utf-8")
         probe = source[:first] + "use types::{Key, Market};\n" + source[last:]
         take = "black_box(BTreeSet::<Key>::from_iter::<std::array::IntoIter<Key," + str(count) + ">> as *const ());"
         if central:
             probe = probe[:probe.index("/// Stand-in")] + "fn main() {}\n"
             probe = probe.replace("{Key, Market}", "Key").replace("{BTreeMap, BTreeSet}", "BTreeSet")
-        (out/"keys.rs").write_text(probe.replace("fn main() {", "fn main() {\n    " + take))
+        (out/"keys.rs").write_text(probe.replace("fn main() {", "fn main() {\n    " + take), encoding="utf-8")
         rustc = ["rustc", "+1.95.0", *FLAGS]
         subprocess.run([*rustc, *TYPES, "types.rs"], cwd=out, check=True,
                        env=dict(os.environ, RUSTC_BOOTSTRAP="1"))
