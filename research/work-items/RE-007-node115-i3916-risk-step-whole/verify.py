@@ -87,8 +87,8 @@ def main():
         kinds.update(reached)
         kinds["all four"] += len(reached) == 4
     if "--write" in sys.argv:
-        VECTORS.write_text("\n".join(expected.values()) + "\n")
-    check(VECTORS.read_text().splitlines() == list(expected.values()), "%d calls equal vectors.txt: %s" % (len(todo), dict(sorted(kinds.items()))))
+        VECTORS.write_text("\n".join(expected.values()) + "\n", encoding="utf-8")
+    check(VECTORS.read_text(encoding="utf-8").splitlines() == list(expected.values()), "%d calls equal vectors.txt: %s" % (len(todo), dict(sorted(kinds.items()))))
     low, high = image.exact_fde(ENTRY)
     whole = x.decode_range(image, low, high)
     print("%#x: %d of %d instructions reached" % (ENTRY, sum(r.va in first_use for r in whole), len(whole)), flush=True)
