@@ -25,7 +25,7 @@ def walk(o, acc):
 
 def symbol(packet, start, rel=None):
     if isinstance(rel, dict) and rel.get("pointer"):
-        o = json.loads((ROOT / rel["path"]).read_text())
+        o = json.loads((ROOT / rel["path"]).read_text(encoding="utf-8"))
         for k in rel["pointer"][:-1]:
             o = o[k]
         for v in o.values():
@@ -34,7 +34,7 @@ def symbol(packet, start, rel=None):
     keys = {start, hex(start), str(start)}
     for f in sorted((ROOT / "research/work-items" / packet).glob("*.json")):
         acc = []
-        walk(json.loads(f.read_text()), acc)
+        walk(json.loads(f.read_text(encoding="utf-8")), acc)
         for o in acc:
             if any(v in keys for v in o.values() if isinstance(v, (int, str)) and not isinstance(v, bool)):
                 for v in o.values():
@@ -55,13 +55,13 @@ def load(path, name):
 def registry():
     out = {}
     for f in sorted((ROOT / "research/byte-windows").glob("*.json")):
-        for w in json.loads(f.read_text()).get("windows", []):
+        for w in json.loads(f.read_text(encoding="utf-8")).get("windows", []):
             out.setdefault(w["id"], []).append((f.name, w))
     return out
 
 
 def main():
-    spec = json.loads((PACKET / "owners.json").read_text())
+    spec = json.loads((PACKET / "owners.json").read_text(encoding="utf-8"))
     reg = registry()
     bad = 0
     for r in spec["corrections"]:
@@ -79,19 +79,19 @@ def main():
         print("OK  " if ok else "FAIL", hex(w["start"]), w["end"] - w["start"], w.get("dependency"), f, (sym or "")[:100])
     g = ROOT / "research/work-items/RE-001-foundation-global-vote-iterator"
     census = load(g / "census.py", "gv_census")
-    rows = json.loads((g / "census.json").read_text())["records"]
+    rows = json.loads((g / "census.json").read_text(encoding="utf-8"))["records"]
     for w in census.build_delta(rows, "", "")["windows"]:
         ok = w["dependency"] == reg[w["id"]][0][1]["dependency"] and w["label"] == reg[w["id"]][0][1]["label"]
         bad += not ok
         print("writer census.py", w["id"], w["dependency"], "agree" if ok else "DISAGREE")
     s = ROOT / "research/work-items/RE-001-node115-foundation-smallmap-content-wave5"
-    src = (s / "rebuild.py").read_text()
+    src = (s / "rebuild.py").read_text(encoding="utf-8")
     ns = {}
     body = src[src.index("def classify"):src.index("def registered_starts")]
     exec("from __future__ import annotations\n" + body, ns)
     by_start = {w["start"]: w for hits in reg.values() for _, w in hits}
     n = 0
-    for rec in json.loads((s / "records.json").read_text())["records"]:
+    for rec in json.loads((s / "records.json").read_text(encoding="utf-8"))["records"]:
         comp, dep, label = ns["classify"](rec["symbol"])
         w = by_start.get(int(rec["start"]))
         if dep is None or w is None or w.get("id", "").find("smallmap-content-w5") < 0:
