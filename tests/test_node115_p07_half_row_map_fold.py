@@ -19,6 +19,8 @@ class HalfRowMapFold(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         present = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(listed | {'MANIFEST.sha256'}, present)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-p07-half-row-map-fold/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'offline.log', 'raw_equal.py', 'rebuild.py', 'records.json', 'register.py', 'rust-toolchain.toml', 'src/bin/half_row_fold.rs'])
 
     def test_records(self):
         data = json.loads((PACKET / 'records.json').read_text())
