@@ -1,3 +1,24 @@
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 
 # --- Pinned addresses (node #115) -------------------------------------
@@ -686,7 +707,7 @@ def parse_options(name, ctx_map):
             # The extraction failure is copied into out via
             # 0x60b7ac0 (a move of the 6-byte status + string).
             return status
-        ctx_map.index(key).set(value)
+        _search_strict(ctx_map, 'index', key).set(value)
         cursor = cursor_out[0]
         if cursor == -1:
             return Status.ok()
@@ -2817,8 +2838,8 @@ def _merge_driver_merge_and_finish(value, out, new_table,
     == 0 -> keep out; else zero out. The new table is
     cleared either way."""
     for clone in list(new_table._nodes()):
-        if arg7_map.find(clone.key) is None:
-            arg7_map.index(clone.key).set(clone.value)
+        if _search_strict(arg7_map, 'find', clone.key) is None:
+            _search_strict(arg7_map, 'index', clone.key).set(clone.value)
     new_table.clear()
     if (value.code & 0xFF) != 0:
         return Status.ok()
