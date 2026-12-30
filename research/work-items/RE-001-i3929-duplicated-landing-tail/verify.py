@@ -188,9 +188,9 @@ for s,expected,callers in rows:
     check(dec[7].disp==5280 and dec[23].disp==5272 and dec[39].disp==5266,"selectors")
     check(dec[165].disp==dec[187].disp==5265,"clear")
     check(dec[226].op_str==dec[248].op_str==dec[285].op_str==hex(expected[4]),"landing tails")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
-print("registered",len(records),0,0,"unmatched extent",292,304)
+print("registered",len(records),0,0,"unmatched extent",292,304, flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
