@@ -57,7 +57,7 @@ def node_reader():
 
 def locate(packet, start):
     """Pointer to the record, the record, its compiled body file and offset."""
-    doc = json.loads((ROOT / ITEMS / packet / "records.json").read_text())
+    doc = json.loads((ROOT / ITEMS / packet / "records.json").read_text(encoding="utf-8"))
     if "records" in doc:
         at = 0
         for i, r in enumerate(doc["records"]):
@@ -107,15 +107,15 @@ MOVED = ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows
 
 def dump(path, doc, compact):
     text = json.dumps(doc, separators=(",", ":")) if compact else json.dumps(doc, indent=2)
-    path.write_text(text + "\n")
+    path.write_text(text + "\n", encoding="utf-8")
 
 
 def main():
     write = "--write" in sys.argv
     read = node_reader()
-    index = json.loads(INDEX.read_text())
-    dcopy = json.loads(DCOPY.read_text())
-    evm = json.loads(EVM.read_text())
+    index = json.loads(INDEX.read_text(encoding="utf-8"))
+    dcopy = json.loads(DCOPY.read_text(encoding="utf-8"))
+    evm = json.loads(EVM.read_text(encoding="utf-8"))
     have = set(w["id"] for w in index["windows"])
     keep, replaced = [], dict()
     for w in dcopy["windows"]:
