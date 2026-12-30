@@ -100,7 +100,20 @@ def _exact_tag(value):
 def _exact_str(value, name):
     if type(value) is not str:
         raise ValueError("%s must be exact text" % name)
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("%s must be valid UTF-8 text" % name) \
+            from None
     return value
+
+
+def _byte_len(value, name="string"):
+    # The builder's inline threshold and the heap delete size
+    # are byte counts: len() counts characters, so a string of
+    # eight 2-byte characters (16 bytes) read as inline and a
+    # heap string's dispose size came out short.
+    return len(_exact_str(value, name).encode("utf-8"))
 
 
 
@@ -152,8 +165,8 @@ class Node:
         # heap buffer, so their dispose is a no-op; heap strings
         # free length + 1 bytes. The builder stores at most 15
         # bytes inline.
-        self.stra_inline = len(stra) <= 15
-        self.strb_inline = len(strb) <= 15
+        self.stra_inline = _byte_len(stra, "string A") <= 15
+        self.strb_inline = _byte_len(strb, "string B") <= 15
 
     def __repr__(self):
         return "Node(%r)" % (self.label,)
@@ -173,10 +186,12 @@ def _dispose(node, events):
     """Dispose one node's strings, B first then A (binary order)."""
     if not _field(node, "strb_inline"):
         events.append(("dispose", _field(node, "label"), "B",
-                       len(_field(node, "strb")) + 1))
+                       _byte_len(_field(node, "strb"),
+                                 "string B") + 1))
     if not _field(node, "stra_inline"):
         events.append(("dispose", _field(node, "label"), "A",
-                       len(_field(node, "stra")) + 1))
+                       _byte_len(_field(node, "stra"),
+                                 "string A") + 1))
 
 
 def _build(node, src):
@@ -187,9 +202,9 @@ def _build(node, src):
     strb = _exact_str(_field(src, "strb"), "string B")
     _exact_tag(_field(src, "tag"))
     node.stra = stra
-    node.stra_inline = len(stra) <= 15
+    node.stra_inline = _byte_len(stra, "string A") <= 15
     node.strb = strb
-    node.strb_inline = len(strb) <= 15
+    node.strb_inline = _byte_len(strb, "string B") <= 15
 
 
 def _pop(pool):
