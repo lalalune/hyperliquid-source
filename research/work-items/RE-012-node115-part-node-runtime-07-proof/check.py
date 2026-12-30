@@ -81,7 +81,7 @@ assert ins[0x2b14636].op_str == "xmmword ptr [r14 + 0x60], xmm0"
 msg = data(relative(ins[0x5cf1f6e]), ins[0x5cf1f7c].operands[1].imm)
 assert msg == b"overflow when adding duration to instant"
 print(msg.decode())
-rows = Path(sys.argv[1]).read_text().splitlines()
+rows = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
 assert len(rows) == len(set(rows)) == 3072
 limit = 2**63 - 1
 
