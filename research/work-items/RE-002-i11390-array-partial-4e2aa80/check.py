@@ -41,8 +41,8 @@ def stable(name):
 def compile_probe(threshold, units=2):
     with TemporaryDirectory() as tmp:
         out = Path(tmp)
-        text = (HERE / "probe.rs").read_text() + "\nmod jem_shim {\n" + SHIM.read_text() + "\n}\n"
-        (out / "app.rs").write_text(text)
+        text = (HERE / "probe.rs").read_text(encoding="utf-8") + "\nmod jem_shim {\n" + SHIM.read_text(encoding="utf-8") + "\n}\n"
+        (out / "app.rs").write_text(text, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", "--edition=2021", "--target=x86_64-unknown-linux-gnu",
                         "-Copt-level=3", "-Coverflow-checks=yes", "-Csymbol-mangling-version=v0",
                         "--crate-type=cdylib", "--crate-name=app", "--emit=obj", f"-Ccodegen-units={units}",
@@ -236,7 +236,7 @@ def main():
             (HERE/filename).write_bytes(data)
         require((HERE/filename).read_bytes() == data, filename)
     if args.capture:
-        (HERE/"window.json").write_text(json.dumps(register(code, outer), indent=2)+"\n")
+        (HERE/"window.json").write_text(json.dumps(register(code, outer), indent=2)+"\n", encoding="utf-8")
     else:
         require(json.loads(Path(SHARD).read_bytes()) == register(code, outer), "registry")
     print(SHA256)
