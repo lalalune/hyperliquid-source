@@ -152,12 +152,12 @@ for j in range(7):
     bad[j] = 190 if cases[j] != 190 else 155
     check(bad != [table+x-s for x in struct.unpack_from("<7i", elf, ro+table)], j)
 expected = [table, 0x3025e80, free, free, 0x63f0a50, panic]
-print(hex(s), hex(table), len(calls), cases)
+print(hex(s), hex(table), len(calls), cases, flush=True)
 register(s, name, "768 byte stride, indirect slot +32", expected,
          dict(parent=parent, calls=calls, cases=cases))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
