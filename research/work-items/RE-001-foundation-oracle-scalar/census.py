@@ -71,14 +71,14 @@ def trace(t, frames):
         assert caller <= site <= frames[caller]["end"]-5 and callee in frames
         raw = t.read(site, 5)
         assert raw[0] == 0xe8 and site+5+v.i32(raw, 1) == callee
-        print(hex(caller), hex(site), raw.hex(), hex(callee))
+        print(hex(caller), hex(site), raw.hex(), hex(callee), flush=True)
 
     def lea(site, dest, expected):
         raw = t.read(site, 7)
         assert raw[:2] == bytes.fromhex("488d") and raw[2] & 0xc7 == 5
         assert site+7+v.i32(raw, 3) == dest
         assert t.read(dest, len(expected)) == expected
-        print(hex(site), raw.hex(), hex(dest), expected)
+        print(hex(site), raw.hex(), hex(dest), expected, flush=True)
 
     for site in (0x21011a0, 0x20624e5, 0x1ecb594):
         lea(site, 0x6440168, bytes(8))
@@ -93,7 +93,7 @@ def trace(t, frames):
             addr = base + 16*i
             assert t.read(addr+8, 8) == struct.pack("<Q", len(key))
             assert t.read(t.rel[addr], len(key)) == key
-            print(hex(addr), hex(t.rel[addr]), key)
+            print(hex(addr), hex(t.rel[addr]), key, flush=True)
     for site in (0x27c1b66, 0x27c3706):
         bound = struct.pack("<I", (1 << 20)//56)
         assert t.read(site, 16) == bytes.fromhex("4881fa")+bound+b"\xbb"+bound+bytes.fromhex("480f42da")
@@ -114,7 +114,7 @@ def data(t, obj, sym, dest):
         ptr, size, line, column = struct.unpack("<QQII", location)
         assert (ptr, line, column) == (0, 1641, 21)
         assert path[:size].endswith(b"/src/private/de.rs")
-        print(label, "serde src/private/de.rs", line, column)
+        print(label, "serde src/private/de.rs", line, column, flush=True)
 
 
 def visitor(objects, codec):
@@ -130,8 +130,8 @@ def main(first, second, control):
     assert __debug__ and len({Path(x).resolve() for x in (first, second, control)}) == 3
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0])
-    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     with Path("artifacts/node/115/hl-node").open("rb") as file:
         elf = v.ELFFile(file)
@@ -139,7 +139,7 @@ def main(first, second, control):
             r, = [r for r in elf.get_section_by_name(sec).iter_relocations() if r["r_offset"] == slot]
             assert r["r_info_type"] == kind and r["r_addend"] == 0
             assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name
-            print(hex(slot), name, kind)
+            print(hex(slot), name, kind, flush=True)
     objects = []
     for i in range(8):
         def unit(root):
@@ -147,12 +147,12 @@ def main(first, second, control):
             return path
         p, q = unit(first), unit(second)
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-        print("equal objects", i, v.sha(p.read_bytes()))
+        print("equal objects", i, v.sha(p.read_bytes()), flush=True)
         objects.append(v.state.Obj(p))
     p, q = [next(Path(root).glob("map_rows_bin.alt_state_decode-*.alt_state_decode.*-cgu.12.rcgu.o.rcgu.o"))
             for root in (first, second)]
     assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-    print("equal state objects", v.sha(p.read_bytes()))
+    print("equal state objects", v.sha(p.read_bytes()), flush=True)
     objects.append(v.state.Obj(p))
     controls = [v.state.Obj(path) for path in sorted(Path(control).glob(
         "map_rows_bin.map_rows.map_rows.*-cgu.*.rcgu.o.rcgu.o"))]
@@ -166,7 +166,7 @@ def main(first, second, control):
         n = frames[a]["end"] - a
         assert len(other[1]) == size != n
         print("extent mismatch", units, codec, hex(a), size, n,
-              v.sha(other[1]), v.sha(t.read(a, n)), other[0])
+              v.sha(other[1]), v.sha(t.read(a, n)), other[0], flush=True)
     trace(t, frames)
     records, bodies, bindings = [], b"", {}
     # The direct MessagePack map was registered earlier, so use it as a holdout.
@@ -179,7 +179,7 @@ def main(first, second, control):
     result = v.compare(fn[1], t.read(a, 968), rel)
     assert result["relocation_qualified"]
     assert v.sha(fn[1]) == "fcc51305f363bc6a60166fb3874b1ed984e7386383a327f90b8ddf77e7360fa0"
-    print("registered control", hex(a), v.sha(fn[1]), result)
+    print("registered control", hex(a), v.sha(fn[1]), result, flush=True)
     for a in PLAN:
         marker, caller, site, edges = PLAN[a]
         obj, fn = visitor(objects, marker)
@@ -188,12 +188,12 @@ def main(first, second, control):
         assert caller <= site <= frames[caller]["end"]-5
         b = t.read(site, 5)
         assert b[0] == 0xe8 and site+5+v.i32(b, 1) == a
-        print(hex(caller), hex(site), b.hex())
+        print(hex(caller), hex(site), b.hex(), flush=True)
         assert frames[a]["end"] == t.fde[a] == a+n
         cfi, lsda = v.unwind(obj, fn, t, frames[a])
         counts, errors, _ = v.state.operand_check(t, obj, fn, a)
         assert not errors, errors
-        print(counts)
+        print(counts, flush=True)
         target = t.read(a, n)
         rels, refs = [], []
         for (x, k, s, add), dest in zip(fields, edges, strict=True):
@@ -222,8 +222,8 @@ def main(first, second, control):
                 assert not s.name and label.startswith(".text.") and "drop_in_place" in label
             if dest in PLAN:
                 assert label == visitor(objects, PLAN[dest][0])[1][0]
-            print("child unit, source size, target size, qualified", helpers)
-            print(hex(x), k, add, hex(dest), hex(resolved), label)
+            print("child unit, source size, target size, qualified", helpers, flush=True)
+            print(hex(x), k, add, hex(dest), hex(resolved), label, flush=True)
             refs.append(dict(symbol=label, destination=dest, resolved=resolved, helpers=helpers))
             rels.append(dict(offset=x, width=4, kind=k, addend=add))
         spans = list(zip([0]+[x+4 for x, *_ in fields], [x for x, *_ in fields]+[n]))
@@ -242,8 +242,8 @@ def main(first, second, control):
         for p in TWINS.get(a, []):
             other = [p+x+4+v.i32(t.read(p+x, 4), 0) for x, *_ in fields]
             assert other[0] != edges[0] and other[3] != edges[3]
-            print("rejected twin", hex(p), [hex(d) for d in other])
-        print("same layout", [hex(p) for p in same_layout], "with all destinations", [hex(p) for p in exact])
+            print("rejected twin", hex(p), [hex(d) for d in other], flush=True)
+        print("same layout", [hex(p) for p in same_layout], "with all destinations", [hex(p) for p in exact], flush=True)
         x = fields[0][0]
         wrong = bytearray(target)
         struct.pack_into("<i", wrong, x, 0x1d75560-a-x-4)
@@ -254,7 +254,7 @@ def main(first, second, control):
             assert not matches(bad)
         stats = v.compare(code, target, rels)
         assert stats["relocation_qualified"]
-        print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats)
+        print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats, flush=True)
         records.append(dict(start=a, end=a+n, frame=frames[a], callers=[[caller, site]], symbol=name,
                             source_offset=len(bodies), source_body_sha256=v.sha(code),
                             target_body_sha256=v.sha(target), relocations=rels, references=refs,
@@ -266,7 +266,7 @@ def main(first, second, control):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == "__main__":
