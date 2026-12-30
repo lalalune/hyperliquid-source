@@ -13,6 +13,8 @@ SHARD = 'research/data-windows/transport-named-data.json'
 
 class NamedData(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-transport-named-data/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'compiled.bin', 'harness/lz4-locations/Cargo.lock', 'harness/lz4-locations/Cargo.toml', 'harness/lz4-locations/main.rs', 'harnesses.py', 'named.py', 'offline.log', 'owners.py', 'records.json', 'verify.py'])
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
