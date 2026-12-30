@@ -17,7 +17,7 @@ TRACK = "18remove_kv_tracking17h"
 
 
 def inputs(root, deps, overlay, resolver, fixed):
-    selected = set((HERE / "input-ids.txt").read_text().splitlines())
+    selected = set((HERE / "input-ids.txt").read_text(encoding="utf-8").splitlines())
     earlier = {i for i in selected if not i.startswith("node115-coll-w12-")}
     files, archived, sources = P["inputs"](root, deps, overlay, earlier)
     wanted = defaultdict(list)
