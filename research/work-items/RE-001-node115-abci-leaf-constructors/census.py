@@ -156,7 +156,7 @@ def analyze(data, objects):
     copies = twins(text,base,body,masks,frames)
     check([c for c in copies if c["slots"] == SLOTS] ==
           [dict(start=a,slots=SLOTS) for a in REGISTER], "strict twin census")
-    print("matched FDEs",len(copies),"strict",len(REGISTER),"one object body")
+    print("matched FDEs",len(copies),"strict",len(REGISTER),"one object body", flush=True)
     records = []
     for va, (desc, size, align, visit, entry, jump) in DESCRIPTORS.items():
         frame, row = index[va],rows[va]
@@ -208,7 +208,7 @@ def analyze(data, objects):
             reject(unwind,reason,elf,sym,frame,damaged)
             damaged[at] ^= 1
         print(hex(va),metrics["raw_equal_bytes"],"/ 552 raw, 516 outside nine RELA,",
-              len(record["incoming_relative_slots"]), "relative slots")
+              len(record["incoming_relative_slots"]), "relative slots", flush=True)
     return records,body
 
 
@@ -253,8 +253,8 @@ if __name__ == "__main__":
     elf, sym = select(build(lib,True))
     negative = elf.get_section(sym["st_shndx"]).data()
     check(len(negative) == 492,"control length")
-    print("RE-001 #115",DIGEST,"two identical builds,",len(objects),"objects")
-    print("bit flips, redirects, truncation, CFI and LSDA corruption rejected. Box::new control:",len(negative),"bytes")
+    print("RE-001 #115",DIGEST,"two identical builds,",len(objects),"objects", flush=True)
+    print("bit flips, redirects, truncation, CFI and LSDA corruption rejected. Box::new control:",len(negative),"bytes", flush=True)
     files = [HERE/"probe.rs",HELPERS,ROOT/"src/node115-db/src/snapshot_root.rs",HARNESS/"Cargo.lock",HARNESS/"Cargo.toml",LEDGER]
     doc = dict(target_sha256=DIGEST,cargo=CARGO,rustflags=FLAGS,rustc=RUST,compiler=version,builds=2,
                control=dict(flags="--cfg control",length=len(negative),sha256=sha(negative)),
