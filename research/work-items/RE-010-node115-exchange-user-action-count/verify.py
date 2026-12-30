@@ -25,6 +25,15 @@ SPEC.loader.exec_module(base)
 BUILD = ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked"]
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def constants(obj):
     """Read-only data without relocations, by section name."""
     shoff = struct.unpack_from("<Q", obj, 40)[0]
@@ -75,6 +84,6 @@ def check_constants(image, records):
 
 if __name__ == "__main__":
     base.build, base.FLAGS = build, BUILD
-    rows = json.loads((PACKET / "records.json").read_text())["records"] if "--write" not in sys.argv else []
+    rows = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304)["records"] if "--write" not in sys.argv else []
     print("equal_constants:", check_constants(base.Image(), rows)) if rows else None
     base.main(PACKET, "harness")
