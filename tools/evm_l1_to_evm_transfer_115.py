@@ -1593,7 +1593,7 @@ def run_case(m, c):
     st = m.add_region(ST_AT, ST_SIZE, bytes(c["st"]))
     out = m.add_region(OUT_AT, 0x18, b"\x5a" * 0x18)
     inputs = (bytes(creg), bytes(serreg))
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     body, kind = c["body"], KIND_OF[c["body"]]
     if kind in ("vec", "ser"):
@@ -1643,7 +1643,7 @@ def compare(c, want, got):
         return "machine"
     if got["st"] != bytes(c["st"]):
         return "inputs"
-    if len(calls) != len(got["calls"]) or not all(match_call(w, g) for w, g in zip(calls, got["calls"])):
+    if len(calls) != len(got["calls"]) or not all(match_call(w, g) for w, g in zip(calls, got["calls"], strict=True)):
         return "calls"
     if got["len"] != ln or got["buf"] != c["prefix"] + data or any(got["tail"]):
         return "bytes"
