@@ -15,7 +15,7 @@ edges={0x1ed17f0:0x1e363c0,0x1ed1b05:0x1e363c0,0x1e36482:0x2b52620,
 ranges=[(0x1e36440,0x1e364ae),(0x2b52696,0x2b52785),(0x1dd6acb,0x1dd6b2a),
         (0x1dd6b89,0x1dd6c0c),(0x2b6bffb,0x2b6c007),(0x2b6c146,0x2b6c16a),
         (0x26f4fd5,0x26f5013),(0x26f51bf,0x26f524b)]
-for line in Path('work/main-map-fdes').read_text().splitlines():
+for line in Path('work/main-map-fdes').read_text(encoding="utf-8").splitlines():
     a,b=[int(x,16) for x in line.split('pc=')[1].split('..')]
     raw=elf[a-4096:b-4096]
     print(line,b-a,sha(raw))
