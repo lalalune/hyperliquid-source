@@ -22,7 +22,7 @@ START = 0x5b06790
 
 
 def objects():
-    text = SOURCE.read_text()
+    text = SOURCE.read_text(encoding="utf-8")
     first, cut, _ = text.partition('from map_probe_symbols import')
     plain = 'windows = [w for w in load_registry(".")["windows"] if w["target"] == "node115"]'
     last.require(bool(cut) and first.count(plain) == 1 and first.count('["obj_functions"]') == 1, 'the build part of the harness packet')
@@ -43,8 +43,8 @@ def main():
     row = last.record(objects(), last.uc.load_target(), START, 'cme')
     line = json.dumps(row, separators=(',', ':')) + '\n'
     if '--write' in sys.argv:
-        (HERE / 'compiled.jsonl').write_text(line)
-    last.require((HERE / 'compiled.jsonl').read_text() == line, 'compiled.jsonl is not reproduced')
+        (HERE / 'compiled.jsonl').write_text(line, encoding="utf-8")
+    last.require((HERE / 'compiled.jsonl').read_text(encoding="utf-8") == line, 'compiled.jsonl is not reproduced')
     print('built 1 harness; reproduced compiled.jsonl')
 
 
