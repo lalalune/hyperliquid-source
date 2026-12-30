@@ -30,7 +30,7 @@ def expected_tags(words):
 def build(words, td):
     d = Path(td)
     shutil.copytree(HERE / "candidate", d / "p")
-    (d / "p/src/tags.rs").write_text(expected_tags(words))
+    (d / "p/src/tags.rs").write_text(expected_tags(words), encoding="utf-8")
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-q"], cwd=d / "p", check=True,
                    env=dict(os.environ, CARGO_TARGET_DIR=str(d / "t"), RUSTFLAGS="--cap-lints=allow"))
     (d / "x").mkdir()
@@ -103,7 +103,7 @@ def main():
     if hashlib.sha256(E.BLOB).hexdigest() != E.SHA:
         raise SystemExit("wrong ELF")
     E.segs()
-    if (HERE / "candidate/src/tags.rs").read_text() != expected_tags(14):
+    if (HERE / "candidate/src/tags.rs").read_text(encoding="utf-8") != expected_tags(14):
         raise SystemExit("candidate/src/tags.rs differs from the error-drop gen.py model with E0([u64; 14])")
     print("ELF", E.SHA)
     print("rustc", E.sh("rustc", "+1.95.0", "--version").strip())
@@ -129,7 +129,7 @@ def main():
     if "--write" in sys.argv:
         (HERE / "bodies.bin").write_bytes(bytes(bodies))
         (HERE / "records.json").write_text(json.dumps(dict(target=str(E.ELF.relative_to(ROOT)), sha256=E.SHA, source="bodies.bin",
-                                                           records=records), indent=1) + chr(10))
+                                                           records=records), indent=1) + chr(10), encoding="utf-8")
     else:
         assert (HERE / "bodies.bin").read_bytes() == bytes(bodies), "bodies.bin differs from this build"
         print("bodies.bin equals the rebuilt bodies (%d bytes)" % len(bodies))
