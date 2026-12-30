@@ -351,8 +351,8 @@ def write(objdir):
     (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
     for key in sorted({(w['component'], w['dependency'] or '') for w in windows}):
         ws = [w for w in windows if (w['component'], w['dependency'] or '') == key]
-        print(key, len(ws), sum(w['end'] - w['start'] for w in ws))
-    print('windows', len(windows), 'bytes', total, dict(rejected))
+        print(key, len(ws), sum(w['end'] - w['start'] for w in ws), flush=True)
+    print('windows', len(windows), 'bytes', total, dict(rejected), flush=True)
 
 
 def register():
@@ -401,7 +401,7 @@ def register():
         index['evidence_sha256'][f'{rel}/{name}'] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
     index['evidence_sha256'] = dict(sorted(index['evidence_sha256'].items()))
     dump(index_path, index)
-    print('registered', shard_rel, len(rows), 'windows')
+    print('registered', shard_rel, len(rows), 'windows', flush=True)
 
 
 def verify(objdir=None):
@@ -447,4 +447,4 @@ if __name__ == '__main__':
         register()
     if a.verify:
         d = verify(a.rebuild)
-        print('verified', d['windows_total'], 'windows', d['bytes_total'], 'bytes', d['raw_equal_bytes'], 'raw-equal')
+        print('verified', d['windows_total'], 'windows', d['bytes_total'], 'bytes', d['raw_equal_bytes'], 'raw-equal', flush=True)
