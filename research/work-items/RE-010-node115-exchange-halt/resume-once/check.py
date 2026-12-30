@@ -15,13 +15,13 @@ flags = "rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes -Crelocation-mode
 def build(fragment):
     deps = root/"target/release/deps"
     deps.mkdir(parents=True)
-    ext = (base/"ext.rs").read_text().replace("[u64; 2]", "std::collections::BTreeSet<usize>").replace("0x4d8", "0x4e0")
-    text = (base/"hip3_check.rs").read_text()
+    ext = (base/"ext.rs").read_text(encoding="utf-8").replace("[u64; 2]", "std::collections::BTreeSet<usize>").replace("0x4d8", "0x4e0")
+    text = (base/"hip3_check.rs").read_text(encoding="utf-8")
     start = text.index("#[inline(never)]\npub fn check_4c8")
     text = text[:start]+fragment+"\n"+text[text.index("#[repr(u16)]", start):]
     print(*flags)
     for name, content in [("ext.rs", ext), ("hip3_check.rs", text)]:
-        (root/name).write_text(content)
+        (root/name).write_text(content, encoding="utf-8")
         print(name, sha(content.encode()))
     run(*flags, "--crate-type=rlib", root/"ext.rs", "-o", root/"libext.rlib")
     obj = deps/"coll_lib-once.o"
@@ -122,5 +122,5 @@ def trace(obj):
 
 
 if __name__ == "__main__":
-    cell, _, _ = trace(build((src/"resume.rs").read_text()))
+    cell, _, _ = trace(build((src/"resume.rs").read_text(encoding="utf-8")))
     assert cell[0][2].endswith("String3new")
