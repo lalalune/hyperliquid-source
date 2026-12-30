@@ -173,12 +173,12 @@ for s, got, helper, length, stride, alignment, count in [
         check(values == [value], (reg, values))
     check([i.mnemonic for i in ops if i.mnemonic.startswith("cmov")] ==
           (["cmovae"] if length == 100 else ["cmovne"]), s)
-    print(hex(s), stride, alignment, hex(got), len(refs), hex(helper), entry["id"])
+    print(hex(s), stride, alignment, hex(got), len(refs), hex(helper), entry["id"], flush=True)
     register(s, name, f"stride {stride}, alignment {alignment}", [helper, slot],
              dict(got=got, references=refs, stride=stride, alignment=alignment, helper=entry["id"]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
