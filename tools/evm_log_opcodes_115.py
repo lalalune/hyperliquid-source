@@ -311,6 +311,30 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xc4, 0xc5):  # VEX prefix: vcmppd-xmm-c5-c2
+        if op == 0xc5:
+            v = code[p]; p += 1
+            rex = 4 if not v & 0x80 else 0
+            form["vvvv"] = (~(v >> 3)) & 15
+            form["vl"] = (v >> 2) & 1
+            form["vpp"] = v & 3
+            form["vm"] = 1
+            form["vw"] = 0
+        else:
+            v, w = code[p], code[p + 1]; p += 2
+            rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+                   | (1 if not v & 0x20 else 0))
+            form["vm"] = v & 31
+            form["vw"] = (w >> 7) & 1
+            form["vvvv"] = (~(w >> 3)) & 15
+            form["vl"] = (w >> 2) & 1
+            form["vpp"] = w & 3
+        form["rex"] = rex
+        form["vop"] = code[p]; p += 1
+        if form["vop"] not in (0xc2,) or form["vm"] != 1 or form["vpp"] != 1:
+            fail(f"unsupported VEX form {form['vop']:#x} at {va:#x}")
+        p = modrm(p)
+        form["imm"] = code[p]; p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -980,6 +1004,16 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xc4, 0xc5):  # vcmppd-xmm-c5-c2
+            if f["vl"]:
+                fail(f"unsupported VEX.L form {f['vop']:#x} at {va:#x}")
+            rm = f["rm"]
+            b = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            a = self.xmm[f["vvvv"]]
+            xs = struct.unpack("<2d", a.to_bytes(16, "little"))
+            ys = struct.unpack("<2d", b.to_bytes(16, "little"))
+            pred = f["imm"] & 7
+            self.xmm[f["reg"]] = sum((18446744073709551615 if ((pred == 0 and (x == y)) or (pred == 1 and (x < y)) or (pred == 2 and (x <= y)) or (pred == 3 and (x != x or y != y)) or (pred == 4 and (x != y)) or (pred == 5 and (not x < y)) or (pred == 6 and (not x <= y)) or (pred == 7 and (x == x and y == y))) else 0) << (64 * i) for i, (x, y) in enumerate(zip(xs, ys)))
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
