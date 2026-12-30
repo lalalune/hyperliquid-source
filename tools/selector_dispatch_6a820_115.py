@@ -100,7 +100,9 @@ def _build(smallest):
     if length > len(data):
         raise ValueError("slice length exceeds the supplied data")
     built = data[:length]
-    footer = ((FOOTER_PACKED << 8) | FOOTER_TAG) & MASK64
+    # Pinned footer qword/tag: rebound globals built a
+    # foreign key for the find oracle.
+    footer = ((0x00FFFFFFFFFFFFFF << 8) | 0x16) & ((1 << 64) - 1)
     if 8 > STRING_MAX - len(built):
         raise LengthError("footer above builder capacity")
     return built + footer.to_bytes(8, "little")
