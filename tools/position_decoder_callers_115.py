@@ -112,8 +112,16 @@ MATCHER_BYTES = (
 
 
 def read_va(data, va, size):
-    if type(va) is not int or type(size) is not int:
-        raise ValueError('read_va requires exact int va/size')
+    # A read is a non-empty run of exact image bytes. Unchecked,
+    # a negative size made the section test pass and the slice
+    # data[off:off+size] returned most of the image instead of
+    # refusing, a zero size returned an empty pin, and str or
+    # bytearray data returned text/a mutable alias of the image
+    # where callers compare pinned instruction bytes.
+    if type(data) is not bytes or type(va) is not int \
+            or type(size) is not int or va < 0 or size <= 0:
+        raise ValueError('read_va requires exact bytes data, '
+                         'a non-negative va and a positive size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
