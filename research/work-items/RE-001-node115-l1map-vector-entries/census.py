@@ -71,10 +71,10 @@ def build(d, address, control=False, tests=False):
     (d/"l1_map.rs").write_bytes(BASE.read_bytes())
     (d/"entry.rs").write_bytes((HERE/MODELS[address]).read_bytes())
     if address == NESTED:
-        keys = KEYS.read_text()
-        (d/"keys.rs").write_text(keys[keys.index("/// Inner"):keys.index("pub enum L1Map")])
-    jem = (CLEAN/"cleanup.rs").read_text().split("mod jem {\n")[1].split("\n}\n")[0]
-    (d/"jem.rs").write_text(jem+"\n")
+        keys = KEYS.read_text(encoding="utf-8")
+        (d/"keys.rs").write_text(keys[keys.index("/// Inner"):keys.index("pub enum L1Map")], encoding="utf-8")
+    jem = (CLEAN/"cleanup.rs").read_text(encoding="utf-8").split("mod jem {\n")[1].split("\n}\n")[0]
+    (d/"jem.rs").write_text(jem+"\n", encoding="utf-8")
 
     args = v.RUST+["--crate-name=entry", "entry.rs"]
     if control:
