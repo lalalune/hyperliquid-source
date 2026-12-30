@@ -188,7 +188,7 @@ def check_controls(image, build, rows):
             require(str(err) == message, 'unexpected control failure')
         else:
             raise ValueError('accepted redirected operand')
-    print('Rejected changed opcode, same-length message substitution and redirected panic slot.')
+    print('Rejected changed opcode, same-length message substitution and redirected panic slot.', flush=True)
 
 
 def main():
@@ -203,7 +203,7 @@ def main():
     build = Build(args.object.read_bytes())
     rows = verify(image, build, args.wave20)
     counts = Counter(len(r['candidates']) for r in rows)
-    print(f'Matched {len(rows)-counts[0]}/{len(rows)} integrated entry windows; candidates per window: {dict(sorted(counts.items()))}')
+    print(f'Matched {len(rows)-counts[0]}/{len(rows)} integrated entry windows; candidates per window: {dict(sorted(counts.items()))}', flush=True)
     if args.summary_only:
         return
     require(counts[0] == 0, 'entry window missing')
@@ -218,7 +218,7 @@ def main():
                 results = [c['bindings'][i].get('relocation_qualified', False) for c in r['candidates']]
                 calls['all' if all(results) else 'some' if any(results) else 'none'] += 1
                 unique_targets.add(b['destination'])
-    print(f'Direct helper sites with matching target body (across witnesses): {dict(calls)}; {len(unique_targets)} distinct destinations')
+    print(f'Direct helper sites with matching target body (across witnesses): {dict(calls)}; {len(unique_targets)} distinct destinations', flush=True)
     content = json.dumps(dict(target_sha256=SHA256, windows=rows), indent=2) + '\n'
     path = HERE / ('wave20.json' if args.wave20 else 'bindings.json')
     if args.save:
