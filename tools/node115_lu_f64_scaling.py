@@ -2596,18 +2596,18 @@ def main():
         if count != 11:
             raise ValueError("MANIFEST count %d != 11" % count)
     except (ValueError, AssertionError, OSError) as exc:
-        print("FAIL: %s" % exc, file=sys.stderr)
+        print("FAIL: %s" % exc, file=sys.stderr, flush=True)
         return 1
     owners = ', '.join(
         f"{o['role']} {o['start']}..{o['end']} ({o['bytes']}B)"
         for o in record['owners'])
-    print(f'Verified node #115 lu.rs conversion packet: {owners}')
+    print(f'Verified node #115 lu.rs conversion packet: {owners}', flush=True)
     print(f"Dispatch tables: {len(record['dispatch_tables'])} x 4 "
           f"entries; location records: "
           f"{len(record['location_records'])}; skeleton family: "
           f"{len(record['skeleton_family'])} members, "
           f"{sum(m['e8_calls'] for m in record['skeleton_family'])} "
-          f"direct calls")
+          f"direct calls", flush=True)
     return 0
 
 
