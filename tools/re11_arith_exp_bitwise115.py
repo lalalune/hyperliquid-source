@@ -28,6 +28,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -3033,7 +3055,7 @@ def generate(out, full=False):
                          "case_rows_sha256": hashlib.sha256("".join(x + "\n" for x in fam_lines).encode()).hexdigest(),
                          "negative_controls": {"total": len(fc), "detected": sum(r[3] for r in fc)}}
     ctl += input_controls(image)
-    full_text = "\n".join(full_lines) + "\n"
+    full_text = _join_lines_strict(full_lines) + "\n"
     if full:
         (out / "cases-full.tsv").write_text(full_text)
     (out / "cases-sample.tsv").write_text("\n".join(sample) + "\n")
