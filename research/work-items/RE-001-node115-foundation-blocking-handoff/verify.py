@@ -209,7 +209,7 @@ def controls(im, rows, extra, code):
         require(link['destination'] == table, 'wrong task table')
         for slot in link['slots']:
             require(slot['address'] == im.relative()[table+slot['offset']], 'method')
-    print(f'{len(rows)+len(extra)} opcode changes, {redirects} redirects, 98 method addresses checked.')
+    print(f'{len(rows)+len(extra)} opcode changes, {redirects} redirects, 98 method addresses checked.', flush=True)
 
 
 def verify(im, directory, tasks):
@@ -248,7 +248,7 @@ def verify(im, directory, tasks):
         rows[a] = dict(row, comparison=metrics)
     require([r['start'] for r in extra] == [0x2b1f600, 0x2b18580], 'supplemental paths')
     controls(im, rows, extra, code)
-    print(f'{len(TABLES)} worker handoffs, {len(SLOTS)} shared methods, two supplemental only.')
+    print(f'{len(TABLES)} worker handoffs, {len(SLOTS)} shared methods, two supplemental only.', flush=True)
     registry = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
     old = {w["start"]: w for w in registry["windows"] if w["target"] == "node115"
            and w["evidence"] != str((HERE / "records.json").relative_to(HERE.parents[2]))}
@@ -260,7 +260,7 @@ def verify(im, directory, tasks):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.", flush=True)
     return dict(target_sha256=SHA256, records=records, rechecked=rechecked, supplemental=extra, callers=edges), code
 
 
