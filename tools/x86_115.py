@@ -957,6 +957,10 @@ class Machine:
             self.regs[RDX] = POISON
         self.xmm = [POISON | POISON << 64] * 16
         self.unsupported_flags.update(("cf", "of", "zf", "sf", "pf", "af"))
+        # The ABI requires DF clear on return from a callee, so a
+        # hook that set it must not leak it to the caller's string
+        # instructions.
+        self.df = False
 
     def run(self, entry, args, stack=()):
         self.df = False  # the ABI requires DF clear at entry
