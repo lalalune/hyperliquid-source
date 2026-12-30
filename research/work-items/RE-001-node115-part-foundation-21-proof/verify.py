@@ -34,7 +34,7 @@ class Image:
         path = ROOT / "artifacts/node/115/hl-node"
         self.data = path.read_bytes()
         assert hashlib.sha256(self.data).hexdigest() == SHA
-        print("RE-001 #3906 Linux x86-64 #115", SHA, "capstone", capstone.__version__)
+        print("RE-001 #3906 Linux x86-64 #115", SHA, "capstone", capstone.__version__, flush=True)
         with path.open("rb") as f:
             elf = ELFFile(f)
             text = elf.get_section_by_name(".text")
@@ -53,7 +53,7 @@ class Image:
             assert ins[-1].mnemonic == "ret" and ins[-1].address + ins[-1].size == hi
             self.starts[n] = {i.address for i in ins}
             assert [i.address for i in ins if i.mnemonic == "call"] == ([call] if call else [])
-            print(f"FDE {fde:#x} [{lo:#x},{hi:#x}) {extent}B {len(ins)} instructions")
+            print(f"FDE {fde:#x} [{lo:#x},{hi:#x}) {extent}B {len(ins)} instructions", flush=True)
             for i in ins:
                 a = i.address
                 d = cpu.decode(self.data, a - bias, a)
@@ -67,7 +67,7 @@ class Image:
                                       0x47174c2, 0x45927a1, 0x459289b, 0x45928c0,
                                       0x4592912, 0x4592918, 0x459293f, 0x459295d,
                                       0x459296d, 0x4592971):
-                    print(f"{a:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+                    print(f"{a:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
 
     def fetch(self, a):
         return self.code[a]
@@ -134,7 +134,7 @@ def main():
             cases.append(f"{a} {b} {data.hex()}\n")
             answers.append(f"{result:016x}")
             if a == 1 and n in (8, 16, 20, 255, 256, 257):
-                print(f"seeds=1,2 n={n} RAX={result:#018x}")
+                print(f"seeds=1,2 n={n} RAX={result:#018x}", flush=True)
     baseline_count = len(cases)
     for n in (16, 20):
         for bit in range(8*n):
@@ -144,11 +144,11 @@ def main():
             cases.append(f"0 0 {data.hex()}\n")
             answers.append(f"{result:016x}")
     for n, starts in image.starts.items():
-        print(f"visited {OWNERS[n][0]:#x} {len(starts & seen)}/{len(starts)}")
-    print("RAX stream sha256", hashlib.sha256("\n".join(answers).encode()).hexdigest())
+        print(f"visited {OWNERS[n][0]:#x} {len(starts & seen)}/{len(starts)}", flush=True)
+    print("RAX stream sha256", hashlib.sha256("\n".join(answers).encode()).hexdigest(), flush=True)
     crate = ROOT / "src/node115-u64-key-hash"
     rust = ["rustc", "+1.95.0"]
-    print(subprocess.check_output(rust + ["-V"], text=True).strip())
+    print(subprocess.check_output(rust + ["-V"], text=True).strip(), flush=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         lib = Path(tmp) / "libhash.rlib"
         exe = Path(tmp) / "driver"
@@ -172,7 +172,7 @@ def main():
             assert len(changed) == len(expected) == 4
             assert all(x != y for x, y in zip(changed, expected))
             print(f"opt{opt} {len(got)} matches (300 native-length, {len(got)-300} synthetic), "
-                  f"4/4 corrupt tails rejected, first {expected[0]} -> {changed[0]}")
+                  f"4/4 corrupt tails rejected, first {expected[0]} -> {changed[0]}", flush=True)
 
 
 if __name__ == "__main__":
