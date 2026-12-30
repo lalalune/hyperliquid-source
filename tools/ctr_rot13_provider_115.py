@@ -32,6 +32,28 @@ released, vtable reset to 0x64d3430 (rocksdb::Configurable), the
 option-groups vector destroyed element by element, then the object
 freed (sized delete, 0x30 bytes).
 """
+def _endswith_strict(value, suffix, *args):
+    """endswith() that refuses an empty computed suffix.
+
+    value.endswith(suffix) with a computed suffix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".endswith("") is True, so a suffix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the suffix was
+    produced. Reject an empty suffix; a non-empty suffix (including
+    a tuple of non-empty suffixes and the optional start/end slice
+    arguments) delegates unchanged to value.endswith.
+    """
+    suffixes = suffix if isinstance(suffix, tuple) else (suffix,)
+    if not suffixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in suffixes):
+        raise ValueError(
+            "endswith suffix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.endswith(suffix, *args)
+
+
 
 DEFAULT_BLOCK_SIZE = 32
 TEST_SUFFIX = "://test"
@@ -305,7 +327,7 @@ def ends_with_test(spec):
     # empty holder for one that did.
     if type(spec) is not str:
         raise ValueError("spec must be exact text")
-    return spec.endswith(TEST_SUFFIX)
+    return _endswith_strict(spec, TEST_SUFFIX)
 
 
 def create_provider_ctr(spec, out_slot):
