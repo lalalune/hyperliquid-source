@@ -177,6 +177,7 @@ def check_digest(data):
 
 
 def check_manifest():
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'canonical.txt', 'census.py', 'export_excerpts.py', 'frames.txt', 'hash32.txt', 'hash_resolve.txt', 'key_validate.txt', 'main.txt', 'map_find_or_insert.txt', 'once_helper.txt', 'once_pred.txt', 'record_move.txt', 'records.json', 'release.txt', 'relocations.txt', 'resolver.txt', 'status_builder.txt', 'varint_encode.txt', 'verify.py']
     lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
     seen = set()
     for line in lines:
