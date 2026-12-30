@@ -88,9 +88,25 @@ def parse_rela(data):
 
 
 def runtime_value(data, rela, va):
+    # va is a virtual address at or above the 0x2000 load base,
+    # read as an exact qword from the exact image bytes or the
+    # relocation map parse_rela built (exact int slot keys).
+    # Unchecked, a va below the base sliced from the image tail
+    # (negative offsets wrap) and returned unrelated bytes, a
+    # bool/float va aliased the integer relocation slot it
+    # equals, and a truncated image crashed raw in struct.
+    if type(data) is not bytes or type(rela) is not dict \
+            or type(va) is not int or va < 0x2000 \
+            or any(type(slot) is not int for slot in rela):
+        raise ValueError("runtime_value requires exact bytes, "
+                         "an exact-int-keyed rela map, and a "
+                         "va at or above the load base")
     if va in rela:
         return rela[va]
-    return struct.unpack("<Q", data[va - 0x2000: va - 0x2000 + 8])[0]
+    offset = va - 0x2000
+    if offset + 8 > len(data):
+        raise ValueError("runtime_value va outside the image")
+    return struct.unpack("<Q", data[offset:offset + 8])[0]
 
 
 def strict_count(objdump_path):
