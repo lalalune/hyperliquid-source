@@ -1702,7 +1702,7 @@ def memcmp_result(left, right):
         raise ValueError("memcmp operands must be bytes")
     if len(left) != len(right):
         raise ValueError("memcmp operands must have equal length")
-    for a, b in zip(left, right):
+    for a, b in zip(left, right, strict=True):
         if a != b:
             return (a - b) & MASK[4]
     return 0
