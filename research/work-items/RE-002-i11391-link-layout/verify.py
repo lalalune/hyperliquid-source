@@ -20,6 +20,7 @@ def main(argv):
     if subprocess.run([sys.executable, "-B", str(HERE / "link_compare.py"), *roots]).returncode:
         print("FAILED: link_compare.py")
         return 1
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'link-layout.json', 'link_build.sh', 'link_compare.py', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
         if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != digest:
