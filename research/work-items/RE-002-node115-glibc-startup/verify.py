@@ -145,9 +145,9 @@ def main():
     args = cli.parse_args()
     data = report(args.cache, args.keyring, args.fetch, args.node)
     if args.output:
-        args.output.write_text(json.dumps(data, indent=2) + '\n')
+        args.output.write_text(json.dumps(data, indent=2) + '\n', encoding="utf-8")
     else:
-        require(json.loads((HERE / 'result.json').read_text()) == data, 'Retained comparison differs')
+        require(json.loads((HERE / 'result.json').read_text(encoding="utf-8")) == data, 'Retained comparison differs')
         print('Verified six startup objects from two signed releases against the #115 entry extent.')
 
 
