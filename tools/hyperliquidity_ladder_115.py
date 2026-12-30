@@ -205,7 +205,7 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = bytes(16)
                 return
             src = self.x128(operand)
-            self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src))
+            self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src, strict=True))
             return
         if two == 0x28 and mand == 0x66:
             operand = self.operand(insn)
@@ -231,9 +231,9 @@ class Machine(cpu.Machine):
             if dest is None or src is None:
                 self.xmm[reg] = None
             elif two == 0xEB:
-                self.xmm[reg] = bytes(a | b for a, b in zip(dest, src))
+                self.xmm[reg] = bytes(a | b for a, b in zip(dest, src, strict=True))
             else:  # PANDN: (not dest) and src, dest is first operand
-                self.xmm[reg] = bytes((~a & 0xFF) & b for a, b in zip(dest, src))
+                self.xmm[reg] = bytes((~a & 0xFF) & b for a, b in zip(dest, src, strict=True))
             return
         super().two_byte(insn, key, bits, rexr, here)
 
