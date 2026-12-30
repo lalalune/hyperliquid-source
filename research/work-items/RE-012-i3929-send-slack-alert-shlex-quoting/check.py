@@ -130,7 +130,7 @@ def main() -> int:
         fde = image.exact_fde(start)
         if not fde or (fde[0], fde[1]) != (start, end):
             sys.exit(f"FDE {start:#x}..{end:#x}: {fde}")
-    shard = json.loads(WINDOW_SHARD.read_text())
+    shard = json.loads(WINDOW_SHARD.read_text(encoding="utf-8"))
     windows = shard["windows"] if isinstance(shard, dict) else shard
     (window,) = [w for w in windows if w["id"] == WINDOW_ID]
     body = bytes(data[at(window["start"]) : at(window["end"])])
