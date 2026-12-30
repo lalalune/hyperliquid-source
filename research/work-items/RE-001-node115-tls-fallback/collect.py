@@ -407,8 +407,8 @@ def main():
     packet=Path(__file__).resolve().parent;actual=collect(args.root,packet)
     file=packet/'records.json'
     if args.check:
-        expected=json.loads(file.read_text());expected['capstone_version']=actual['capstone_version']
+        expected=json.loads(file.read_text(encoding="utf-8"));expected['capstone_version']=actual['capstone_version']
         if actual!=expected:raise ValueError('Evidence record drift')
         print('Verified 288 new + 608 context bytes, five FDEs, every native partition, all retained bindings and two LSDA call-site maps')
-    else:file.write_text(json.dumps(actual,indent=2,sort_keys=True)+'\n')
+    else:file.write_text(json.dumps(actual,indent=2,sort_keys=True)+'\n', encoding="utf-8")
 if __name__=='__main__':main()
