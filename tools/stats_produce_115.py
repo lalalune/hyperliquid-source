@@ -134,6 +134,14 @@ def ticker_sum(shards, shard_bits, ticker):
     dicts {ticker: count}; missing entries count as 0."""
     if type(shard_bits) is not int or shard_bits < 0:
         raise ValueError("shard_bits must be an exact non-negative integer")
+    # The sum walks exactly 2**(shard_bits & 0x3f) shard dicts: a
+    # shorter shards list crashed raw with IndexError part-way
+    # through the sum, extra shards were silently ignored, and a
+    # non-dict shard crashed raw on .items(). Refuse any shape
+    # that is not exactly that many exact dicts, up front.
+    if type(shards) is not list or len(shards) != 1 << (shard_bits & 0x3F) \
+            or any(type(shard) is not dict for shard in shards):
+        raise ValueError("shards must be exactly 2**shard_bits dicts")
     # 0x6070434: mov %esi,%esi zero-extends the uint32_t ticker id.
     ticker = _exact(ticker, "ticker", 0xFFFFFFFF)
     total = 0
