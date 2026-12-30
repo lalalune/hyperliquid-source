@@ -285,7 +285,14 @@ def window_hashes(data, secs):
     out = {}
     for label, start, end in WINDOWS:
         off = file_offset(secs, start, end - start)
-        out[label] = hashlib.sha256(data[off:off + (end - start)]).hexdigest()
+        raw = data[off:off + (end - start)]
+        # file_offset only proves the window lies inside a section
+        # record; a short image sliced to fewer bytes (or none)
+        # and that short slice was hashed as if it were the
+        # window. Refuse a window the image does not contain.
+        if len(raw) != end - start:
+            raise ValueError(f'window {label} is truncated in the image')
+        out[label] = hashlib.sha256(raw).hexdigest()
     return out
 
 
@@ -295,7 +302,10 @@ def body_hash(data, secs, start, end):
     if end < start:
         raise ValueError(f'body range end {end:#x} before start {start:#x}')
     off = file_offset(secs, start, end - start)
-    return hashlib.sha256(data[off:off + (end - start)]).hexdigest()
+    raw = data[off:off + (end - start)]
+    if len(raw) != end - start:
+        raise ValueError('body range is truncated in the image')
+    return hashlib.sha256(raw).hexdigest()
 
 
 def fde_extent(data, start):
