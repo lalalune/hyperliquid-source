@@ -186,7 +186,7 @@ def controls(image, one, many):
             require(str(error) == reason, "unexpected rejection " + str(error))
         else:
             raise ValueError("accepted " + reason)
-    print("Rejected opcode, mode, predicate, both templates, output formatter, dispatch and TypeId mutations.")
+    print("Rejected opcode, mode, predicate, both templates, output formatter, dispatch and TypeId mutations.", flush=True)
 
 
 if __name__ == "__main__":
@@ -200,7 +200,7 @@ if __name__ == "__main__":
     doc, code = verify(image, one, many)
     for row in doc["records"] + doc["rechecked"]:
         print(hex(row["start"]), row["comparison"]["raw_equal_bytes"], "raw of",
-              row["end"]-row["start"], "bytes,", len(row["relocations"]), "relocations")
+              row["end"]-row["start"], "bytes,", len(row["relocations"]), "relocations", flush=True)
     controls(image, one, many)
     for filename, content in [("records.json", json.dumps(doc, indent=2) + "\n"),
                               ("rebuilt.hex", code.hex() + "\n")]:
