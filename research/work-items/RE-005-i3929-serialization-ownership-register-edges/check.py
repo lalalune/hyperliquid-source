@@ -9,7 +9,7 @@ P=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/'tools'))
 from fde_extents import eh_frame_records
 DIGEST='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-BOUNDS=json.loads((P/'bounds.json').read_text())
+BOUNDS=json.loads((P/'bounds.json').read_text(encoding="utf-8"))
 MD=cs.Cs(cs.CS_ARCH_X86,cs.CS_MODE_64); MD.detail=True
 # Expected register-call bindings, independently checked against target CFG.
 EXPECTED={0x4fb788b:('slot',0x64df508),0x4fb78fb:('slot',0x64df508),
@@ -150,8 +150,8 @@ def main():
  straight_states,_=flow(straight);assert straight_states[0x1009]['r12']==frozenset({('slot',0x1009)})
  report['controls_rejected']=controls;report['branch_bypass_control']='pass'
  text=json.dumps(report,indent=2,sort_keys=True)+'\n'; excerpt='\n'.join(raw)+'\n'
- if args.write:(P/'observations.json').write_text(text);(P/'selected-instructions.tsv').write_text(excerpt)
- else:assert (P/'observations.json').read_text()==text;assert (P/'selected-instructions.tsv').read_text()==excerpt
+ if args.write:(P/'observations.json').write_text(text, encoding="utf-8");(P/'selected-instructions.tsv').write_text(excerpt, encoding="utf-8")
+ else:assert (P/'observations.json').read_text(encoding="utf-8")==text;assert (P/'selected-instructions.tsv').read_text(encoding="utf-8")==excerpt
  print(f'PASS: {report["fde_count"]} FDEs / {report["fde_bytes"]} bytes; 12 register edges, 5 caller bindings; 1 cleanup edge left open; 6 semantic/extent mutations rejected; branch bypass rejected')
  print('Static analysis only; no target execution, masks, source-byte identity or full-scope gate claim.')
 if __name__=='__main__':main()
