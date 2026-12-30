@@ -133,7 +133,7 @@ scope = rel[0]["symbol"].removeprefix(".text.")
 check(scope in funcs and scope.endswith("5scope"), scope)
 check(compare(alt, data(0x2502740), fields)["non_relocation_difference_offsets"] == [9], "column")
 check((body[9], alt[9]) == (16, 20), "field")
-print("line +16 vs column +20 at byte 9")
+print("line +16 vs column +20 at byte 9", flush=True)
 caller = 0x2a2cb70
 ops = {i.address: i for i in decoder.disasm(data(caller), caller)}
 site = ops[0x2a2d8dd]
@@ -158,7 +158,7 @@ register(0x2502740, name, "EVM store file and line", [0x29b30c0],
               control_sha256=sha(alt), control_offset=9))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
