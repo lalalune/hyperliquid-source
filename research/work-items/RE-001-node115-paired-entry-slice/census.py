@@ -362,8 +362,8 @@ if __name__ == "__main__":
         blob += body
         results.append(record)
         print(variant or "positive", hex(VA), record["raw_equal_bytes"], "/", len(body),
-              "raw equal, non-field differences", record["non_relocation_difference_offsets"])
-    print("incoming", [(hex(r["caller"]), hex(r["site"])) for r in results[0]["callers"]])
+              "raw equal, non-field differences", record["non_relocation_difference_offsets"], flush=True)
+    print("incoming", [(hex(r["caller"]), hex(r["site"])) for r in results[0]["callers"]], flush=True)
     probes = {}
     for tag, va, command in [("pair", PAIR, PAIR_BUILD), ("single", SINGLE, ITER_BUILD),
                              ("long", PAIR, PAIR_BUILD+" --cfg long")]:
@@ -375,7 +375,7 @@ if __name__ == "__main__":
         probes[tag] = record
         blob += body
         print(tag, hex(va), record["raw_equal_bytes"], "/", len(body), "raw equal, non-field differences",
-              record["non_relocation_difference_offsets"])
+              record["non_relocation_difference_offsets"], flush=True)
     files = [HERE/"probe.rs", HARNESS/"Cargo.lock", HARNESS/"Cargo.toml"]
     doc = dict(target_sha256=DIGEST, cargo=CARGO, compiler=version, builds=2,
                inputs={str(f.relative_to(ROOT)):sha(f.read_bytes()) for f in files},
@@ -387,8 +387,8 @@ if __name__ == "__main__":
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
-    print("RE-001 #115", DIGEST, "two identical builds per probe")
-    print("Slice and iterator mutations, redirects, truncation, CFI, twin and width checks passed")
+    print("RE-001 #115", DIGEST, "two identical builds per probe", flush=True)
+    print("Slice and iterator mutations, redirects, truncation, CFI, twin and width checks passed", flush=True)
     if args.register:
         from register_census_delta import register
         register(HERE)
