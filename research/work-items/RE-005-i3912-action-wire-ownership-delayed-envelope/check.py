@@ -157,8 +157,8 @@ def main():
     im=Image(data);result=collect(im)
     path=PACKET/'observations.json'
     if '--write' in sys.argv:
-        path.write_text(json.dumps(result,indent=2)+'\n')
-    else:need(result==json.loads(path.read_text()),'saved observation mismatch')
+        path.write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    else:need(result==json.loads(path.read_text(encoding="utf-8")),'saved observation mismatch')
     print('PASS: authenticated FDEs, schema tables, instruction ranges, call edges and key switch')
     print(f"{len(result['fdes'])} bounded bodies; {len(result['instructions'])} selected instructions; {len(result['direct_xrefs'])} direct caller edges")
     # Controls test the semantic/structural layer with the global digest check
