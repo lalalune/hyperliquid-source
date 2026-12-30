@@ -72,7 +72,7 @@ def main():
         print("%s: direct_calls=%s tail_jumps=%s qword_file_offsets=%s "
               "relative_reloc_offsets=%s"
               % (name, [hex(c) for c in calls], [hex(t) for t in tails],
-                 [hex(q) for q in qwords], [hex(r) for r in rela]))
+                 [hex(q) for q in qwords], [hex(r) for r in rela]), flush=True)
 
 
 if __name__ == "__main__":
