@@ -822,12 +822,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
-    print(json.dumps(generate(TARGET.read_bytes(), args.out), sort_keys=True))
+    print(json.dumps(generate(TARGET.read_bytes(), args.out), sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, struct.error, UnicodeError) as error:
-        print('node115_eth_call_path: ' + str(error), file=sys.stderr)
+        print('node115_eth_call_path: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
