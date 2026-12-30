@@ -35,7 +35,7 @@ def pack(vals):
 def model(a_vals, b_vals, mask):
     result = 0
     for i, (a, b) in enumerate(zip(a_vals, b_vals)):
-        if (~a & 0xFFFFFFFF) & b != 0:
+        if a & b == 0:
             result |= 1 << i
     return result & mask & 0xFF
 
