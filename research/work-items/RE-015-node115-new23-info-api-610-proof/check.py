@@ -21,7 +21,7 @@ md = Cs(CS_ARCH_X86, CS_MODE_64)
 md.detail = True
 V = 0x294ef80
 index = {}
-for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for line in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     a, _, size, _, fde, *_ = line.split()
     index[int(a, 16)] = int(size), int(fde, 16)
 
