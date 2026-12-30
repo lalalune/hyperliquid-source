@@ -27,13 +27,13 @@ def build(folder, name, keep_io=False):
         if name != "global-votes":
             raise ValueError("the IO probe requires global-votes")
         src = path / "l/src/lib.rs"
-        text = src.read_text()
+        text = src.read_text(encoding="utf-8")
         start = "#[inline(never)]\npub fn exercise_all(b: &[u8]) {"
         if text.count(start) != 1:
             raise ValueError("exercise entry")
-        visitor = (HERE / "keep_io.rs").read_text()
+        visitor = (HERE / "keep_io.rs").read_text(encoding="utf-8")
         use = "\n    let _ = std::hint::black_box(rmp_serde::Deserializer::from_read_ref(b).deserialize_any(KeepIo));"
-        src.write_text(text.replace(start, visitor + start + use))
+        src.write_text(text.replace(start, visitor + start + use), encoding="utf-8")
     vendor = {"serde_core": VENDOR / "serde_core-1.0.229"}
     if name == "global-votes":
         vendor["rmp-serde"] = VENDOR / "rmp-serde-1.3.0"
@@ -43,13 +43,13 @@ def build(folder, name, keep_io=False):
     else:
         vendor["serde_json"] = JSON
         for file in path.rglob("Cargo.toml"):
-            text = file.read_text().replace(str(VENDOR / "serde_json-1.0.154"), str(JSON))
-            file.write_text(text.replace('"=1.0.154"', '"=1.0.152"'))
+            text = file.read_text(encoding="utf-8").replace(str(VENDOR / "serde_json-1.0.154"), str(JSON))
+            file.write_text(text.replace('"=1.0.154"', '"=1.0.152"'), encoding="utf-8")
         lock = path / "Cargo.lock"
         old = 'name = "serde_json"\nversion = "1.0.154"'
-        if lock.read_text().count(old) != 1:
+        if lock.read_text(encoding="utf-8").count(old) != 1:
             raise ValueError("expected the vendored JSON lock entry")
-        lock.write_text(lock.read_text().replace(old, old.replace("154", "152")))
+        lock.write_text(lock.read_text(encoding="utf-8").replace(old, old.replace("154", "152")), encoding="utf-8")
     target = path / "target"
     flags = ["-C", "linker=" + str(NAMES / "keep.sh"), "--cap-lints", "allow",
              "--remap-path-prefix=" + str(Path.home()) + "=~"]
