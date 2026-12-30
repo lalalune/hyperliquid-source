@@ -645,7 +645,7 @@ def build(data):
     table_target(data, secs, nested_table, 0, 0x2c4d909)
     table_target(data, secs, nested_table, 3, 0x2c4dd6b)
     expected_arms = (0x2c479ad, 0x2c48325, 0x2c492d1)
-    for table, expected in zip(dispatch_tables, expected_arms):
+    for table, expected in zip(dispatch_tables, expected_arms, strict=True):
         table_target(data, secs, table, 17, expected)
     first_limit = at(data, secs, 0x2c479be, 1)[0]
     second_limit = at(data, secs, 0x2c49344, 1)[0]
