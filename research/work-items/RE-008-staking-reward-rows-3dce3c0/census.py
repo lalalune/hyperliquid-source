@@ -71,15 +71,15 @@ def build_delta(records, bodies_sha, census_sha):
 def build(up, down, test=False):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         path = Path(tmp)
-        (path/"bridge.rs").write_text(up)
+        (path/"bridge.rs").write_text(up, encoding="utf-8")
         subprocess.run(UP, cwd=path, check=True)
         if test:
             source = down.split("use std::alloc")[0].rstrip().removesuffix("}")
-            source += (HERE/"bounds.rs").read_text() + "\n}\nfn main(){staking::bounds()}\n"
-            (path/"test.rs").write_text(source)
+            source += (HERE/"bounds.rs").read_text(encoding="utf-8") + "\n}\nfn main(){staking::bounds()}\n"
+            (path/"test.rs").write_text(source, encoding="utf-8")
             subprocess.run(RUST+["--extern", "bridge=libbridge.rlib", "test.rs"], cwd=path, check=True)
             return subprocess.check_output(["./test"], cwd=path, text=True).strip()
-        (path/"probe.rs").write_text(down)
+        (path/"probe.rs").write_text(down, encoding="utf-8")
         subprocess.run(DOWN, cwd=path, check=True)
         funcs, tables = {}, []
         for f in sorted(path.glob("lib.*.rcgu.o")):
@@ -241,7 +241,7 @@ def main():
               elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name, "import")
     check(frames[0x422c320]["end"] == 0x422c95f and
           node.read(0x422c7fc, 5) == b"\xe8"+struct.pack("<i", MAP-0x422c801), "outer")
-    up, down = [(HERE/k).read_text() for k in ("bridge.rs", "probe.rs")]
+    up, down = [(HERE/k).read_text(encoding="utf-8") for k in ("bridge.rs", "probe.rs")]
     result = run(node, frames, build(up, down))
     check(result == run(node, frames, build(up, down)), "repeatability")
     matches, gaps, data = result
