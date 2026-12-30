@@ -146,8 +146,8 @@ v.SOURCE_CONTROLS = [(NAME, a, b) for a, b in [
 def objects(_, source):
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
-        (folder / "p.rs").write_text(source)
-        (folder / "fin.rs").write_text("pub extern crate p;\n")
+        (folder / "p.rs").write_text(source, encoding="utf-8")
+        (folder / "fin.rs").write_text("pub extern crate p;\n", encoding="utf-8")
         for args in (LIBRARY + ["p.rs", "-o", "libp.rlib"],
                      FINAL + ["--extern", "p=libp.rlib", "fin.rs", "-o", "lib.so"]):
             subprocess.run(["rustc", "+1.95.0", *COMMON, *args], cwd=folder, check=True,
@@ -157,7 +157,7 @@ def objects(_, source):
 
 def built(name):
     """The function, its frame and the bodies it calls; a call inside the object stays inside it."""
-    source = (HERE / name).read_text() if isinstance(name, str) else name[1]
+    source = (HERE / name).read_text(encoding="utf-8") if isinstance(name, str) else name[1]
     group = objects(SOURCE, source)
     o = next(o for o in group if any(s[0] == NAME and s[1] == 2 and s[2] for s in o.symbols))
     code, relocations = o.function(NAME)
