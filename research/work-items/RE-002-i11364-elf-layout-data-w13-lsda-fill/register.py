@@ -96,8 +96,8 @@ class Registered:
 
 
 def other_docs():
-    index = json.loads((ROOT / 'research/data-windows.json').read_text())
-    return [index] + [json.loads((ROOT / s).read_text()) for s in index.get('shards', []) if s != SHARD]
+    index = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
+    return [index] + [json.loads((ROOT / s).read_text(encoding="utf-8")) for s in index.get('shards', []) if s != SHARD]
 
 
 class Context:
@@ -196,7 +196,7 @@ def verify(row, ctx):
 
 def recorded_owners(ctx, rows):
     """Give each function the owner its committed fill has, where a recorded later move explains the difference."""
-    fills = {w['address']: w for w in json.loads((ROOT / SHARD).read_text())['data_windows']}
+    fills = {w['address']: w for w in json.loads((ROOT / SHARD).read_text(encoding="utf-8"))['data_windows']}
     before = defaultdict(set)
     with (HERE.parent / 'RE-001-node115-function-owners/moved-windows.tsv').open() as moves:
         for move in csv.DictReader(moves, delimiter='\t'):
@@ -245,14 +245,14 @@ def build(ctx, rows):
 
 def read_committed():
     out = []
-    for line in (HERE / 'records.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'records.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         va, size, table, start = line.split('\t')
         out.append((int(va, 16), int(size), int(table, 16), int(start, 16)))
     return out
 
 
 def index_doc():
-    doc = json.loads((ROOT / 'research/data-windows.json').read_text())
+    doc = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     if SHARD not in doc['shards']:
         doc['shards'].append(SHARD)
     for name in ('records.tsv', 'fill.bin'):
@@ -321,19 +321,19 @@ def main():
         for name, blob in files.items():
             if name != 'summary.json':  # input_rows and left_out describe the import's candidate set
                 unwind.require((HERE / name).read_bytes() == blob, f'{name} differs')
-        committed = json.loads((HERE / 'summary.json').read_text())
+        committed = json.loads((HERE / 'summary.json').read_text(encoding="utf-8"))
         unwind.require(all(committed[k] == summary[k] for k in ('fills', 'windows', 'bytes', 'sizes', 'owners')),
                        'summary.json counts differ')
-        unwind.require((ROOT / SHARD).read_text() == shard, f'{SHARD} differs')
-        unwind.require(json.loads(index_doc()) == json.loads((ROOT / 'research/data-windows.json').read_text()),
+        unwind.require((ROOT / SHARD).read_text(encoding="utf-8") == shard, f'{SHARD} differs')
+        unwind.require(json.loads(index_doc()) == json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8")),
                        'research/data-windows.json shard list or pins differ')
         print(f'{len(rows)} committed fills verified against the node; files, shard and pins reproduce')
         return
     files, shard = build(ctx, candidates(ctx))
     for name, blob in files.items():
         (HERE / name).write_bytes(blob)
-    (ROOT / SHARD).write_text(shard)
-    (ROOT / 'research/data-windows.json').write_text(index_doc())
+    (ROOT / SHARD).write_text(shard, encoding="utf-8")
+    (ROOT / 'research/data-windows.json').write_text(index_doc(), encoding="utf-8")
     print(files['summary.json'].decode(), end='')
 
 
