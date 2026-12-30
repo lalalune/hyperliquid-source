@@ -204,7 +204,7 @@ def rebuild(packet, image, spec, source):
         one, two = (build(packet / source, Path(d)) for d in (a, b))
     names = sorted(set(s["symbol"] for s in spec))
     require(all(one[n] == two[n] for n in names), "builds differ")
-    print("rebuilt twice with identical bodies:", len(names), "distinct functions")
+    print("rebuilt twice with identical bodies:", len(names), "distinct functions", flush=True)
     bodies, at, records = b"", dict(), []
     for s in spec:
         body, rows = one[s["symbol"]]
@@ -233,8 +233,8 @@ def main(packet, source="probe.rs"):
     records = json.loads((packet / "records.json").read_text())["records"]
     require([(s["start"], s["symbol"]) for s in spec] == [(hex(r["start"]), r["symbol"]) for r in records], "spec")
     for key, value in check(packet, image, records, (packet / "bodies.bin").read_bytes()).items():
-        print(key + ":", value)
-    print("PASS")
+        print(key + ":", value, flush=True)
+    print("PASS", flush=True)
 
 
 if __name__ == "__main__":
