@@ -1459,7 +1459,7 @@ def run_case(m, c, rows):
     fam, layout = BODIES[c["body"]] if c["kind"] == "body" else CHAINS[c["chain"]]
     sreg, buf, ring = serializer_regions(m, c, layout)
     out = m.add_region(OUT_AT, 0x18, b"\x5a" * 0x18)
-    for kk, v in zip(SAVED_REGS, SAVED):
+    for kk, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[kk] = v
     heap = m.add_region(HEAP_AT, HEAP_SIZE, c.get("hbytes", b""))
     extra = {}
