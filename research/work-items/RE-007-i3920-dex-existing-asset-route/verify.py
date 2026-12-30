@@ -417,9 +417,9 @@ def main():
     if args.self_test:
         self_test(rows)
     if args.write:
-        ORACLE.write_text(text)
+        ORACLE.write_text(text, encoding="utf-8")
     elif args.check:
-        if ORACLE.read_text() != text:
+        if ORACLE.read_text(encoding="utf-8") != text:
             raise SystemExit("oracle.tsv differs from the #115 run")
     else:
         sys.stdout.write(text)
