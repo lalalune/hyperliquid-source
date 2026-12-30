@@ -443,7 +443,7 @@ def toolchain_identity(node_data, libdir):
     manifest = Path(libdir).parents[1] / 'multirust-channel-manifest.toml'
     pkg = {}
     if manifest.exists():
-        text = manifest.read_text()
+        text = manifest.read_text(encoding="utf-8")
         for comp in ('rust-std', 'rustc'):
             m = re.search(r'\[pkg\.%s\.target\.x86_64-unknown-linux-gnu\]\navailable = true\nurl = "([^"]+)"\nhash = "([0-9a-f]{64})"' % comp, text)
             if m:
@@ -468,19 +468,19 @@ def run(lib195, lib194=None):
     if sha(node_data) != TARGET_SHA256:
         raise SystemExit('node #115 digest changed')
     node = Node(node_data)
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     own = 'research/work-items/' + HERE.name + '/'
     others = [w for w in registry['windows'] if w['target'] == 'node115' and not w['source']['path'].startswith(own)]
     registered = sorted((w['start'], w['end']) for w in others)
     reg_ids = {w['start']: w for w in registry['windows'] if w['target'] == 'node115'}
-    census = json.loads((ROOT / CENSUS).read_text())
+    census = json.loads((ROOT / CENSUS).read_text(encoding="utf-8"))
     objects, defs, inputs = load_sysroot(lib195)
     linker = Linker(node, objects, defs)
     index = candidates_by_length(objects)
 
     subjects = [{'start': r['start'], 'end': r['end'], 'label_symbol': r['symbol'], 'origin': 'std-census'}
                 for r in census['records']]
-    legacy = json.loads((ROOT / LEGACY).read_text())['bodies'][0]
+    legacy = json.loads((ROOT / LEGACY).read_text(encoding="utf-8"))['bodies'][0]
     legacy_record = next(r for r in census['records'] if r['start'] == 0x167d950)
     legacy_check = {'window_start': 0x167d950, 'rustc_1_94_1_symbol': legacy['source_symbol']['name'],
                     'rustc_1_94_1_body_sha256': legacy['comparison']['official_sha256'],
@@ -670,7 +670,7 @@ def run(lib195, lib194=None):
 def main():
     out = HERE / 'identity.json'
     if sys.argv[1:] == ['--check']:
-        saved = json.loads(out.read_text())
+        saved = json.loads(out.read_text(encoding="utf-8"))
         lib = None
         import subprocess
         sysroot = subprocess.run(['rustc', '+1.95.0', '--print', 'sysroot'], capture_output=True, text=True).stdout.strip()
@@ -686,7 +686,7 @@ def main():
         return
     result = run(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
     (HERE / 'bodies.bin').write_bytes(result.pop('_blob'))
-    out.write_text(json.dumps(result, indent=1, default=str) + '\n')
+    out.write_text(json.dumps(result, indent=1, default=str) + '\n', encoding="utf-8")
     print(json.dumps(result['summary'], indent=1))
     if 'control_rustc_1_94_1' in result:
         print(json.dumps(result['control_rustc_1_94_1']['summary'], indent=1))
