@@ -351,6 +351,7 @@ def verify_cases(path=CASES):
     rows = gen_cases()
     by_id = {r[1]: r for r in rows}
     mismatches = []
+    seen = set()
     with open(path) as fh:
         header = fh.readline()
         assert header.startswith("group\tcase_id\t"), header
@@ -362,9 +363,20 @@ def verify_cases(path=CASES):
             if case_id not in by_id:
                 mismatches.append((case_id, "unknown case id"))
                 continue
+            # Only rows present were judged, so a cases file
+            # truncated to a prefix (or with a row repeated in
+            # place of a missing one) verified clean against
+            # the 300 generated cases it never contained.
+            # Require every generated case exactly once.
+            if case_id in seen:
+                mismatches.append((case_id, "duplicate case id"))
+                continue
+            seen.add(case_id)
             got = run_case(inputs)
             if got != expected:
                 mismatches.append((case_id, f"got {got} want {expected}"))
+    for case_id in sorted(set(by_id) - seen):
+        mismatches.append((case_id, "missing case id"))
     if mismatches:
         for m in mismatches[:10]:
             print("MISMATCH", m, file=sys.stderr)
