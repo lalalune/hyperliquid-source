@@ -361,7 +361,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     c = result['counts']
-    print('framers=%d time=%d bare=%d tied=%d' % (c['framers'], c['time_writer'], c['bare'], c['tied']))
+    print('framers=%d time=%d bare=%d tied=%d' % (c['framers'], c['time_writer'], c['bare'], c['tied']), flush=True)
     return 0
 
 
