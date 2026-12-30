@@ -360,7 +360,14 @@ def capacity_after_growth(capacity, minimum=4):
     if type(capacity) is not int or type(minimum) is not int \
             or not 0 <= capacity <= MASK64 or minimum != 4:
         raise ValueError('invalid growth inputs')
-    doubled = (capacity * 2) & MASK64
+    # Doubling at u64 width wraps for capacity >= 2**63:
+    # the wrapped word fell under the minimum arm and the
+    # helper returned 4, a growth result far below the old
+    # capacity. model_growth already calls that domain
+    # invalid; refuse it here so no caller can publish it.
+    if capacity > MASK64 // 2:
+        raise ValueError('growth doubling wraps the u64 capacity')
+    doubled = capacity * 2
     return doubled if doubled >= minimum + 1 else minimum
 
 
