@@ -15,7 +15,7 @@ def build(out):
     model = out / 'model'
     shutil.copytree(BASE, model, ignore=shutil.ignore_patterns('target'))
     manifest = model / 'Cargo.toml'
-    manifest.write_text(manifest.read_text().replace('../../../../', str(ROOT) + '/'))
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace('../../../../', str(ROOT) + '/'), encoding="utf-8")
     src = model / 'node/src'
     for name in ('connections.rs', 'profiled_mutex.rs', 'main.rs'):
         shutil.copyfile(HERE / name, src / name)
