@@ -98,7 +98,7 @@ check(doc["negative"] == [[162,166]], "OutcomeSpec")
 loc = sec[".data.rel.ro"]["offset"] - sec[".data.rel.ro"]["address"]
 for address, line, column in [(0x64459b0, 2489, 9), (0x6445938, 169, 43)]:
     check(struct.unpack_from("<QQII", elf, loc + address) == (0,69,line,column), address)
-print("0x1898120 four calls 192-byte buckets 248 mutations")
+print("0x1898120 four calls 192-byte buckets 248 mutations", flush=True)
 
 ident = "node115-settled-result-1898120"
 check(not any(w["target"] == "node115" and s < w["end"] and w["start"] < ends[s]
