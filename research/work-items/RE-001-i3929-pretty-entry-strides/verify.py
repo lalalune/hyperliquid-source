@@ -148,12 +148,12 @@ for n, (s, outer, load, site, key, callback, power) in enumerate([
                 span = first*stride
                 recovered = (span >> power)*inverse % (1 << 64)
                 check(recovered == first and span+(count-first)*stride == count*stride, cap)
-    print(key, stride, hex(callback), differences)
+    print(key, stride, hex(callback), differences, flush=True)
     register(s, name, key, expected, dict(outer=outer, site=site, key_address=addr, callback=callback,
              stride=stride, inverse=inverse, swapped_differences=differences))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
