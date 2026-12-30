@@ -304,7 +304,7 @@ def check(root):
         for a in {addr, EARLY.get(addr, addr)}:
             assert list(elf.address_offsets(a)) == [a]
     path = BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
-    rows = {r[0]: r for r in (line.split('\t') for line in path.read_text().splitlines())}
+    rows = {r[0]: r for r in (line.split('\t') for line in path.read_text(encoding="utf-8").splitlines())}
     records, blob = [], b''
     assert data[0x7c1933:0x7c1935] == b'0x'
     assert data[0x7db8e6:0x7db8e6+40] == b'internal error: entered unreachable code'
