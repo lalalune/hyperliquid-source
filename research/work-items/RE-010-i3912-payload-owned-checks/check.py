@@ -80,7 +80,7 @@ def compile_one(code):
         args += ["--extern", f"{name}={lib}"]
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         path = Path(tmp)
-        (path/"owned.rs").write_text(code)
+        (path/"owned.rs").write_text(code, encoding="utf-8")
         (path/"text.rs").write_bytes((HERE/"text.rs").read_bytes())
         subprocess.run(RUST+TEXT+["text.rs"], cwd=path, check=True)
         subprocess.run(RUST+args+FLAGS+["--extern", "text=libtext.rlib", "owned.rs"],
@@ -209,6 +209,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     for filename, text in run().items():
         if args.write:
-            (HERE / filename).write_text(text)
-        require((HERE / filename).read_text() == text, "stale " + filename)
+            (HERE / filename).write_text(text, encoding="utf-8")
+        require((HERE / filename).read_text(encoding="utf-8") == text, "stale " + filename)
         print(filename, sha(text.encode()))
