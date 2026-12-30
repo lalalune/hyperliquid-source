@@ -64,7 +64,7 @@ def _is_null_qword(value):
     # token: False/P(0) hash-equal the null qword yet read as live
     # (the exact-int test misses them), so the callback subtracted
     # on a null [inner]. Refuse them like the other qword fields.
-    if isinstance(value, int) and type(value) is not int:
+    if (isinstance(value, int) and not isinstance(value, bool)) and type(value) is not int:
         raise ValueError("pointer qword is not an exact integer: %r"
                          % (value,))
     return value is None or (type(value) is int
