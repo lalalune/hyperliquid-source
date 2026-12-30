@@ -39,7 +39,7 @@ def compile_search(d, text):
         sec = elf.get_section(comp["st_shndx"])
         require(comp["st_size"] == sec.data_size and not comp["st_value"], "comparator extent")
         require(sec.data_size != 2603, "unexpected comparator extent")
-        print("open comparator", sec.data_size, c.digest(sec.data()), "target", 2603)
+        print("open comparator", sec.data_size, c.digest(sec.data()), "target", 2603, flush=True)
         return func
 
 
@@ -73,13 +73,13 @@ def links(im, rows):
         for site, target in edges.items():
             op = ins[site]
             require(op.bytes[0] == 232 and op.op_str == hex(target), "wrong callee")
-            print(hex(start), hex(site), op.bytes.hex(), hex(target))
+            print(hex(start), hex(site), op.bytes.hex(), hex(target), flush=True)
             regions[hex(site)] = op.bytes.hex()
     def pin(a, expected):
         data = bytes.fromhex(expected)
         require(raw(a, len(data)) == data, "layout or order at "+hex(a))
         regions[hex(a)] = expected
-        print(hex(a), expected)
+        print(hex(a), expected, flush=True)
 
     pin(0x36918d9, "488d9c24d0000000bab00000004889df4c89ceff1516dce402488dbc24580300004c89e64889da")
     pin(0x3691905, "498d4515483984245803000075254c8ba424600300004d85e40f8419020000488b84247003000048c1e0074901c4")
@@ -128,7 +128,7 @@ def main():
     print("RE-001 #3906 node115", c.TARGET, "capstone", capstone.__version__, flush=True)
     subprocess.run(["rustc", "+1.95.0", "-Vv"], check=True)
     for path in (HERE/"search.rs", COMMON):
-        print(path.relative_to(ROOT), c.digest(path.read_bytes()))
+        print(path.relative_to(ROOT), c.digest(path.read_bytes()), flush=True)
     rows = {r["start"]: r for r in c.eh_frame_records(im.blob)[1]}
     refs = links(im, rows)
     text = (HERE/"search.rs").read_text()
@@ -142,7 +142,7 @@ def main():
         prefix = text.split("#[cfg(test)]")[0]
         shifted = prefix.replace("[u8; 143]", "[u8; 207]").replace("[u64; 16]", "[u64; 8]")
         require(compile_search(d, shifted)[1] == func[1], "equal stride, different key split")
-        print("same-stride control: 240 + 64 emits identical unplaced search")
+        print("same-stride control: 240 + 64 emits identical unplaced search", flush=True)
         reverse = compile_search(d, text.replace("compare(key, k)", "compare(k, key)"))
         wide = compile_search(d, text.replace("pub [u64; 16]", "pub [u64; 17]"))
     mask = {i for off, *_ in func[2] for i in range(off, off+4)}
@@ -153,7 +153,7 @@ def main():
         p = im.offset(a)
         if all(i in mask or im.blob[p+i] == x for i, x in enumerate(func[1])):
             matches.append(hex(a))
-    print("equal outside fields", matches)
+    print("equal outside fields", matches, flush=True)
     require(matches == ["0x24c7fa0", "0x4555d80", "0x57fa7e0"], "copies")
     alternatives = []
     for a, dest in [(0x24c7fa0, 0x24a8b30), (0x57fa7e0, 0x57d5580)]:
@@ -161,12 +161,12 @@ def main():
         refs_alt = [a+off+4+struct.unpack_from("<i", im.blob, p+off)[0] for off, *_ in func[2]]
         require(im.blob[p:p+433] != bytes.fromhex(record["target_hex"]), "different placed bytes")
         require(refs_alt == [dest]*5 and dest in rows and dest != CMP, "different comparator")
-        print("uncounted", hex(a), "five calls to", hex(dest))
+        print("uncounted", hex(a), "five calls to", hex(dest), flush=True)
         alternatives.append(dict(row=rows[a], comparator=rows[dest], destinations=refs_alt))
     controls = {}
     for name, alt in [("reverse", reverse), ("wide", wide)]:
         changed = [i for i, (x, y) in enumerate(zip(func[1], alt[1])) if x != y]
-        print(name, len(alt[1]), len(changed), changed[:20])
+        print(name, len(alt[1]), len(changed), changed[:20], flush=True)
         require(len(alt[1]) == 433 and alt[2] == func[2] and not mask.intersection(changed), "same operands")
         require(len(changed) == 19 if name == "reverse" else changed == [135, 191, 224, 282, 335, 369],
                 "control")
