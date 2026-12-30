@@ -102,12 +102,12 @@ def main():
             else:
                 rejected.append(site)
         print("routine %#x: direct calls: %s"
-              % (target, sorted("%#x" % c for c in found["call"])))
+              % (target, sorted("%#x" % c for c in found["call"])), flush=True)
         print("routine %#x: tail jumps: %s"
-              % (target, sorted("%#x" % j for j in found["jmp"])))
+              % (target, sorted("%#x" % j for j in found["jmp"])), flush=True)
         if rejected:
             print("routine %#x: rejected candidates: %s"
-                  % (target, sorted("%#x" % r for r in rejected)))
+                  % (target, sorted("%#x" % r for r in rejected)), flush=True)
         # Stored qwords: report the raw file offset of every 8-byte
         # window equal to the routine address.
         qwords = []
@@ -115,7 +115,7 @@ def main():
             if struct.unpack_from("<Q", data, off)[0] == target:
                 qwords.append(off)
         print("routine %#x: stored qwords (file offsets): %s"
-              % (target, ["%#x" % q for q in qwords]))
+              % (target, ["%#x" % q for q in qwords]), flush=True)
         # True instruction starts from one linear disassembly of the
         # routine range; split lines are accumulated as verify.py does.
         dump = subprocess.run(
@@ -162,13 +162,13 @@ def main():
                         or not (ROUTINE_START <= dest_value < ROUTINE_STOP)):
                     internal["jmp"].add(address)
         print("routine %#x: internal calls: %s"
-              % (target, sorted("%#x" % c for c in internal["call"])))
+              % (target, sorted("%#x" % c for c in internal["call"])), flush=True)
         print("routine %#x: internal tail jumps: %s"
-              % (target, sorted("%#x" % j for j in internal["jmp"])))
+              % (target, sorted("%#x" % j for j in internal["jmp"])), flush=True)
         print("routine %#x: internal indirect calls: %s"
-              % (target, sorted("%#x" % c for c in internal["icall"])))
+              % (target, sorted("%#x" % c for c in internal["icall"])), flush=True)
         print("routine %#x: internal indirect tail jumps: %s"
-              % (target, sorted("%#x" % j for j in internal["ijmp"])))
+              % (target, sorted("%#x" % j for j in internal["ijmp"])), flush=True)
     text = subprocess.run(["readelf", "-r", str(BINARY)],
                           capture_output=True, text=True,
                           check=True).stdout
@@ -178,7 +178,7 @@ def main():
             if ("%x" % target) in line and "RELATIVE" in line:
                 slots.append(line.split()[0])
         print("routine %#x: RELATIVE addends: %d, slots: %s"
-              % (target, len(slots), ["0x%s" % s.lstrip("0") for s in slots]))
+              % (target, len(slots), ["0x%s" % s.lstrip("0") for s in slots]), flush=True)
 
 
 if __name__ == "__main__":
