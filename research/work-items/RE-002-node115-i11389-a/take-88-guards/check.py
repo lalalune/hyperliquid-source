@@ -45,7 +45,7 @@ def build(src):
     return (code,rel),linked[1:]
 
 
-src = (here/'take.rs').read_text()
+src = (here/'take.rs').read_text(encoding="utf-8")
 probe, guards = build(src)
 assert build(src) == (probe, guards)
 fixed = h['compare'](body(0x2eea5d0,308),*probe)
