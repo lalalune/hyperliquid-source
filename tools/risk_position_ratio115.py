@@ -699,6 +699,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = False  # tri-state: AF is undefined (None) after shifts
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -760,11 +761,13 @@ class Machine:
         mask = MASK[width]
         if subtract:
             result = (left - right - carry) & mask
+            self.af = (left & 0xF) < (right & 0xF) + carry  # borrow into bit 4
             self.cf = left < right + carry
             self.of = bool((left ^ right) & (left ^ result) & SIGN[width])
         else:
             total = left + right + carry
             result = total & mask
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF  # carry out of bit 3
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
@@ -962,6 +965,8 @@ class Machine:
             if count:
                 bits = 8 * width
                 self.set_logic(result, width)
+                # AF is undefined after SHL/SHR/SAR (Intel SDM).
+                self.af = None
                 if op == "shl":
                     self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
                 elif count <= bits:
