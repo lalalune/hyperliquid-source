@@ -680,15 +680,15 @@ def main():
     check(facts)
     corruption_controls(blob, facts, context)
     print('target {} bytes {} sha256 {}'.format(
-        target, len(blob), facts['target_sha256']))
+        target, len(blob), facts['target_sha256']), flush=True)
     print('band 0x{:x}..0x{:x} holds {} FDEs'.format(
-        BAND_LO, BAND_HI, facts['band_fde_count']))
+        BAND_LO, BAND_HI, facts['band_fde_count']), flush=True)
     print('chosen pc=0x{:x}..0x{:x} bytes={} file_offset=0x{:x} sha256={}'.format(
         facts['chosen']['start'], facts['chosen']['end'], facts['chosen']['bytes'],
-        facts['chosen']['file_offset'], facts['chosen']['sha256']))
-    print('frames row: {}'.format(facts['frames_line']))
-    print('head bytes: {}'.format(facts['head_hex']))
-    print('largest-fde-band1b checker OK')
+        facts['chosen']['file_offset'], facts['chosen']['sha256']), flush=True)
+    print('frames row: {}'.format(facts['frames_line']), flush=True)
+    print('head bytes: {}'.format(facts['head_hex']), flush=True)
+    print('largest-fde-band1b checker OK', flush=True)
     return 0
 
 
