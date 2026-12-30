@@ -223,6 +223,12 @@ def destroy_vector(records, outer_buffer_size):
     outer_size = _qword("outer_buffer_size", outer_buffer_size)
     if type(records) is not list:
         raise ValueError("records must be an exact list")
+    # The outer span is [holder+0x10]-[holder+0x00], the
+    # capacity the 0x300-byte records live in: a span shorter
+    # than the records walked destroys records outside the
+    # buffer it then sized-deletes, a vector no holder spells.
+    if outer_size < len(records) * RECORD_STRIDE:
+        raise ValueError("outer buffer span shorter than its records")
     # Census before destroying anything: one record dict models
     # one 0x300-byte slot, so the same record filed twice would
     # run all thirteen phases (and every free in them) twice;
