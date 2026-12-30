@@ -18,6 +18,7 @@ class RawEqualWave10(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
+        self.assertEqual(sorted(name for _, name in rows), ['README.md', 'offline.log', 'placed.bin', 'records.json', 'rule.json', 'verify.py'])
 
     def test_read_fields_are_only_the_three_that_the_readme_names(self):
         windows = json.loads((PACKET / 'records.json').read_text())
