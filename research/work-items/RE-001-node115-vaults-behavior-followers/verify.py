@@ -981,7 +981,7 @@ def main():
         raise x.EvidenceError("verification.json differs")
     for name, info in sections.items():
         print("%s: %d rows, %d/%d insns, %d controls" % (
-            name, info["rows"]["count"], info["executed"], info["instructions"], len(info["controls"])))
+            name, info["rows"]["count"], info["executed"], info["instructions"], len(info["controls"])), flush=True)
 
 
 if __name__ == "__main__":
