@@ -38,14 +38,14 @@ if __name__ == '__main__':
     import subprocess
     out = Path('work/stamp-3911/split-unified-a')
     deps = target/'release/deps'
-    cases = (HERE.parent/'frame/cases.rs').read_text()
+    cases = (HERE.parent/'frame/cases.rs').read_text(encoding="utf-8")
     for literal in ['0.75', '0.5']:
         token = '_seconds: '+literal+','
         assert cases.count(token) == 1
         cases = cases.replace(token, '_seconds: Seconds('+literal+'),')
     src = out/'tests.rs'
-    src.write_text((out/'report_rows.rs').read_text() + '\n' + cases +
-                   '\n' + (HERE.parent/'seconds/cases.rs').read_text())
+    src.write_text((out/'report_rows.rs').read_text(encoding="utf-8") + '\n' + cases +
+                   '\n' + (HERE.parent/'seconds/cases.rs').read_text(encoding="utf-8"), encoding="utf-8")
     args = ['rustc', '+1.95.0', '--edition=2021', '--test', '-Copt-level=3',
             '-Coverflow-checks=yes', '-L', 'dependency='+str(deps),
             '--extern', 'location='+str(out/'liblocation.rlib')]
