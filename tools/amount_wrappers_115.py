@@ -720,7 +720,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', required=True)
     args = parser.parse_args(argv)
-    print(run(args.out))
+    print(run(args.out), flush=True)
 
 
 if __name__ == '__main__':
