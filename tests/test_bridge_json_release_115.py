@@ -21,6 +21,8 @@ class BridgeJsonRelease(unittest.TestCase):
         cls.doc = json.loads((PACKET / 'comparison.json').read_text())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3917-bridge-json-release/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'comparison.json', 'compiled.json', 'cross/cargo', 'cross/env.sh', 'cross/fakear', 'cross/fakecc', 'cross/fakeld', 'cross/linux.toml', 'cross/rustc', 'last.sh', 'match.py', 'offline.log', 'placed.bin', 'release.py', 'release.tsv', 'run.sh', 'stage.py', 'steps-unwind.tsv', 'steps.tsv', 'unwind.jsonl', 'unwind.tsv', 'windows.txt'])
         listed = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         for digest, name in listed:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
