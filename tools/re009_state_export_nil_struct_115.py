@@ -26,6 +26,25 @@ import hashlib
 import json
 import pathlib
 import sys
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1002,7 +1021,7 @@ def generate(out):
             elif hit == "unreached":
                 f.write(f"{kind}\t{mut}\t-\t-\tunreached\n")
             else:
-                f.write(f"{kind}\t{mut}\t{hit[0]}\t{hit[1]}\t{hit[2][:60].replace(chr(9), ' ')}\n")
+                f.write(f"{kind}\t{mut}\t{hit[0]}\t{hit[1]}\t{_replace_strict(hit[2][:60], chr(9), ' ')}\n")
     live = [r for r in crow if r[2] != "unreached"]
     detected = sum(1 for r in live if r[2] is not None)
     summary = {"binary_sha256": SHA256, "cases": len(cases), "mismatches": 0, "all_case_rows_sha256": digest.hexdigest(),
