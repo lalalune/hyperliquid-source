@@ -2651,7 +2651,7 @@ def main():
     measure = {"cases": r["total"] + p["total"], "negative_controls": r["negative"] + p["negative"], "negative_detected": r["found"] + p["found"],
                "equivalent": len(r["equivalent"]) + len(p["equivalent"])}
     (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
