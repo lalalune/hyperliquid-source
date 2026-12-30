@@ -283,21 +283,21 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, 'replay')
-    print('node115', doc['target_sha256'], 'two links', doc['text_sha256'])
-    print('0x38d382c -> 0x452a890, borrowing control', len(doc['control']['body'])//2)
+    print('node115', doc['target_sha256'], 'two links', doc['text_sha256'], flush=True)
+    print('0x38d382c -> 0x452a890, borrowing control', len(doc['control']['body'])//2, flush=True)
     for row in [r, doc['cleanup']]:
         c = row['comparison']
         print(hex(row['start']), hex(row['linked']), c['raw_equal_bytes'], 'raw of', c['bytes'],
-              c['non_relocation_bytes'], 'outside', len(row['relocations']), 'fields', row['rejected'])
+              c['non_relocation_bytes'], 'outside', len(row['relocations']), 'fields', row['rejected'], flush=True)
     joint = doc['integrated']
     print('joined decoder', hex(joint['decoder']['linked']), 'payload', hex(joint['records'][0]['linked']),
-          'tuple error length', joint['decoder']['error_length'])
+          'tuple error length', joint['decoder']['error_length'], flush=True)
     for item in joint['chain']:
         result = item['comparison']
         print('joint', hex(item['start']), hex(item['linked']), result['raw_equal_bytes'],
-              'raw of', result['bytes'], result['non_relocation_bytes'], 'outside', len(item['fields']), 'fields')
+              'raw of', result['bytes'], result['non_relocation_bytes'], 'outside', len(item['fields']), 'fields', flush=True)
     for f in r['relocations']:
-        print(hex(f['offset']), f['kind'], hex(f['target']), hex(f['linked']), f.get('literal', f['symbol']) or 'boxed payload drop')
+        print(hex(f['offset']), f['kind'], hex(f['target']), hex(f['linked']), f.get('literal', f['symbol']) or 'boxed payload drop', flush=True)
 
 
 if __name__ == '__main__':
