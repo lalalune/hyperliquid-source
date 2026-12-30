@@ -505,7 +505,7 @@ def generate(out):
     files = {}
 
     def w(name):
-        f = open(out / name, "w", newline="\n")
+        f = open(out / name, "w", newline="\n", encoding="utf-8")
         files[name] = f
         return f
 
@@ -553,10 +553,10 @@ def generate(out):
         "cases": n,
         "mismatches": bad,
     }
-    with open(out / "summary.json", "w", newline="\n") as g:
+    with open(out / "summary.json", "w", newline="\n", encoding="utf-8") as g:
         json.dump(summary, g, indent=2, sort_keys=True)
         g.write("\n")
-    with open(out / "measure.json", "w", newline="\n") as g:
+    with open(out / "measure.json", "w", newline="\n", encoding="utf-8") as g:
         json.dump({"cases": n, "negative_controls": neg, "negative_detected": det}, g, indent=2)
         g.write("\n")
     for f in files.values():
