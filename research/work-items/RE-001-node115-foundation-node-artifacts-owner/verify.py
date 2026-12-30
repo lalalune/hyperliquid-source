@@ -130,7 +130,7 @@ def main():
     summary = {"target_sha256": tro.SHA, "candidates": len(rows), "owner": TARGET,
                "verdicts": {k: {"windows": v[0], "bytes": v[1]} for k, v in sorted(size.items())}}
     (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    print(json.dumps(summary))
+    print(json.dumps(summary), flush=True)
     if "--apply" in sys.argv:
         touched, moved, table = set(), [], []
         for (p, i), w in todo:
@@ -145,7 +145,7 @@ def main():
             with (ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv").open("a") as fh:
                 fh.write("".join(table))
             (PACKET / "moved.tsv").write_text("window_id\tstart_va\tcomponent\n" + "".join(moved))
-        print("rewrote", len(touched), "shards; moved", len(moved))
+        print("rewrote", len(touched), "shards; moved", len(moved), flush=True)
 
 
 if __name__ == "__main__":
