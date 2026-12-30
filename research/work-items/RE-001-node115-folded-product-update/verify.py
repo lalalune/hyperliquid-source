@@ -34,7 +34,7 @@ def verify():
         producer.generate(producer.TARGET, Path(tmp))
         if (Path(tmp) / 'records.json').read_bytes() != (PACKET / 'records.json').read_bytes():
             raise ValueError('record differs from authenticated target')
-    print('Packet whitelist and regenerated record verified')
+    print('Packet whitelist and regenerated record verified', flush=True)
 
 
 if __name__ == '__main__':
