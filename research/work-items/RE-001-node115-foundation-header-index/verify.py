@@ -49,8 +49,8 @@ def scan(src, target, va, seen):
     c, l = metadata(src, pc)
     tc, tl = metadata(target, va)
     assert l == tl and c.rstrip(b"\0") == tc.rstrip(b"\0")
-    print(hex(va), hex(va+len(b)), hex(pc), src.functions[pc][0], arc.digest(a))
-    print("FDE", hex(target.frames[va]["fde"]), "CFI target/source", tc.hex(), c.hex(), "LSDA", l.hex())
+    print(hex(va), hex(va+len(b)), hex(pc), src.functions[pc][0], arc.digest(a), flush=True)
+    print("FDE", hex(target.frames[va]["fde"]), "CFI target/source", tc.hex(), c.hex(), "LSDA", l.hex(), flush=True)
     mask, rels, bindings = set(), [], []
     assert set(FIELDS[va]) == {addr-pc for addr in src.fields if pc <= addr < pc+len(a)}
     for off, (tag, dest, ref) in FIELDS[va].items():
@@ -70,7 +70,7 @@ def scan(src, target, va, seen):
             assert value in src.frames and dest in target.frames
             name = name or src.functions[value][0]
         assert tag in name
-        print("field", off, kind, add, name, hex(value), hex(dest), hex(ref) if ref else "-")
+        print("field", off, kind, add, name, hex(value), hex(dest), hex(ref) if ref else "-", flush=True)
         rels.append(dict(offset=off, width=4, kind=kind, addend=add))
         bindings.append(dict(symbol=name, source=value, target=dest, relative_addend=ref))
         mask.update(range(off, off+4))
@@ -85,7 +85,7 @@ def scan(src, target, va, seen):
         bad[i] ^= 1
         assert not accepts(bad)
     raw = sum(x == y for x, y in zip(a, b))
-    print("raw", raw, "of", len(a), "outside", len(a)-len(mask), "flips rejected", len(a))
+    print("raw", raw, "of", len(a), "outside", len(a)-len(mask), "flips rejected", len(a), flush=True)
     return a, dict(start=va, end=va+len(a), source_body_sha256=arc.digest(a),
                    target_body_sha256=arc.digest(b), raw_equal_bytes=raw,
                    unmasked_equal_bytes=len(a)-len(mask), relocations=rels, bindings=bindings)
@@ -96,13 +96,13 @@ def main():
         raise SystemExit("Use verify.py [--register] with assertions enabled")
     target = arc.Image(arc.prior.target_data())
     assert arc.digest(target.data) == arc.SHA
-    print("RE-001 #3906 node #115", arc.SHA, "pyelftools", arc.elftools.__version__)
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print("RE-001 #3906 node #115", arc.SHA, "pyelftools", arc.elftools.__version__, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     caller = 0x5a8e320
     body = target.body(caller)
     assert body[7:12] == bytes.fromhex("488d7b18e8")
     assert arc.destination(body, caller, 12) == INDEX
-    print("caller", hex(caller+11), body[7:16].hex(), hex(INDEX))
+    print("caller", hex(caller+11), body[7:16].hex(), hex(INDEX), flush=True)
     subprocess.run(["bash", str(HERE / "build.sh")], check=True)
     arc.OUT = Path("work/re001-header-index")
     src, repeat, plain = map(arc.Build, ("first", "repeat", "plain"))
@@ -113,7 +113,7 @@ def main():
 
     assert index(src) == index(repeat)
     sizes = [len(img.body(index(img))) for img in (plain, src)]
-    print("Index without/with retained tree iterator", sizes)
+    print("Index without/with retained tree iterator", sizes, flush=True)
     assert sizes == [140, 226]
     seen = {INDEX: index(src)}
     binary, ev = HERE / "bodies.bin", HERE / "windows.json"
@@ -139,7 +139,7 @@ def main():
         bodies.extend(a)
         records.append(rec)
     for _, dest, _ in (A, B, NEXT):
-        print("unmatched helper", hex(dest), "source/target", len(src.body(seen[dest])), len(target.body(dest)))
+        print("unmatched helper", hex(dest), "source/target", len(src.body(seen[dest])), len(target.body(dest)), flush=True)
     result = dict(target_sha256=arc.SHA, windows=records, registered_controls=controls)
     files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: bytes(bodies)}
     registry = arc.load()
@@ -147,7 +147,7 @@ def main():
     for r in controls:
         w, = [w for w in valid if w["start"] == r["start"]]
         assert w["end"] == r["end"] and w["target_body_sha256"] == r["target_body_sha256"]
-        print("already counted", hex(r["start"]), w["id"])
+        print("already counted", hex(r["start"]), w["id"], flush=True)
     overlaps = [w for w in valid if any(w["start"] < r["end"] and w["end"] > r["start"] for r in rows)]
     pins = {str(k): arc.digest(v) for k, v in files.items()}
     if "--register" in sys.argv:
@@ -160,7 +160,7 @@ def main():
         assert all(path.read_bytes() == data for path, data in files.items())
         assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
     print("three rust-core FDEs", len(bodies), "raw", sum(r["raw_equal_bytes"] for r in records),
-          "outside", sum(r["unmasked_equal_bytes"] for r in records))
+          "outside", sum(r["unmasked_equal_bytes"] for r in records), flush=True)
 
 
 if __name__ == "__main__":
