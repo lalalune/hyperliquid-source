@@ -1,0 +1,26 @@
+import pathlib, sys, unittest
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import evm_tx_rmp_structs_115 as target  # noqa: E402
+
+class FakeImage:
+    relative = {}
+    def __init__(self, code):
+        self._code = code
+    def code(self, va, n):
+        return (self._code + b"\x90" * n)[:n]
+    def section_of(self, at):
+        return (None, None)
+    def read(self, at, size):
+        return bytes(size)
+
+class ThemeTests(unittest.TestCase):
+    def test_vpunpckhbw_xmm(self):
+        m = target.Machine(FakeImage(b"\xc4\xe1\x69\x68\xc1"))
+        m.xmm[2] = 0x61605f5e5d5c5b5a4dfe0180c80aff00
+        m.xmm[1] = 0x625f605d5e5b5c594dff007fc90afe01
+        m.step(0x1000)
+        self.assertEqual(m.xmm[0], 0x62615f60605f5d5e5e5d5b5c5c5b595a)
+
+if __name__ == "__main__":
+    unittest.main()
