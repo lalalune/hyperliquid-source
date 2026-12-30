@@ -18,4 +18,4 @@ for address, instruction in ((0x50e7cd3, 'c6005b'), (0x50e7d22, 'c604302c'),
                              (0x50e7f11, 'c604305d'), (0x50e7f3c, 'c604315d'),
                              (0x50e7f8a, '41c604040a')):
     fixed(data, address, instruction)
-print(f"wire key {read_va(data, key, 2)!r} at {key:#x}; dotted-address call and 7 frame stores matched")
+print(f"wire key {read_va(data, key, 2)!r} at {key:#x}; dotted-address call and 7 frame stores matched", flush=True)
