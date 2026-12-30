@@ -227,14 +227,14 @@ def main():
         lsda = r["node"]["lsda"]
         sites = len(lsda["call_sites"]) if lsda else 0
         eq = " ".join(f"{k}={v}" for k, v in r["equal"].items())
-        print(f"{r["start"]} {r["size"]:4} {r["pool"]:9} {r["component"]} extent={r["registered_extent"]} {eq} sites={sites}")
+        print(f"{r["start"]} {r["size"]:4} {r["pool"]:9} {r["component"]} extent={r["registered_extent"]} {eq} sites={sites}", flush=True)
     good = sum(all(r["equal"].values()) for r in rows)
-    print(f"{good}/{len(rows)} records equal in CIE, CFA instructions and exception table")
+    print(f"{good}/{len(rows)} records equal in CIE, CFA instructions and exception table", flush=True)
 
 
 if __name__ == "__main__":
     try:
         main()
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
-        print(f"verify: {error}", file=sys.stderr)
+        print(f"verify: {error}", file=sys.stderr, flush=True)
         sys.exit(1)
