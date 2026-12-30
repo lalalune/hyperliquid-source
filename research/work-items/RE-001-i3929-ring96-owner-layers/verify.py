@@ -158,11 +158,11 @@ for s,step,item,marker,callers in rows:
     if not outer:
         other,rel = next((b,r) for b,r in funcs.values() if len(b)==327 and b!=body)
         check(not compare(other,data(s),rel)["relocation_qualified"],"owner")
-    print(hex(s),hex(step),hex(item),marker,len(callers))
+    print(hex(s),hex(step),hex(item),marker,len(callers), flush=True)
     register(s,name,f"{marker} via {step:#x}",expected,dict(callers=callers,marker=marker))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
