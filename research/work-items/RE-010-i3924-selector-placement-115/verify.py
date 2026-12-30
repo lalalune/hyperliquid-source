@@ -18,6 +18,15 @@ START, END = 0x262bc00, 0x262c27b
 OTHER = 0x25e3c50
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, why):
     if not ok:
         raise ValueError(why)
@@ -132,5 +141,5 @@ def calculate(image):
 if __name__ == "__main__":
     linked, audit = calculate(uc.load_target())
     check(linked == (HERE / "linked.bin").read_bytes(), "stored placement")
-    check(audit == json.loads((HERE / "records.json").read_bytes()), "stored evidence")
+    check(audit == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_217_2304), "stored evidence")
     print("RE-010 selector: 1617 -> 1659 raw-equal bytes; 10 peer fields, one shared-location iterator")
