@@ -95,18 +95,29 @@ class Machine(base.Machine):
             self.cache[va] = form
         return form
 
+    def reset(self):
+        super().reset()
+        self.af = False  # tri-state: AF is undefined (None) after shifts/rotates
+
     def flags_logic(self, res, size):
         res = super().flags_logic(res, size)
         self.of = False
         return res
 
     def flags_add(self, a, b, size):
+        self.af = ((a & 0xF) + (b & 0xF)) > 0xF  # carry out of bit 3
         res = super().flags_add(a, b, size)
         sa, sb, sr = a >> (size - 1), b >> (size - 1), res >> (size - 1)
         self.of = sa == sb and sa != sr
         return res
 
+    def flags_sbb(self, a, b, size):
+        cin = 1 if self.cf else 0
+        self.af = (a & 0xF) < (b & 0xF) + cin  # borrow into bit 4
+        return super().flags_sbb(a, b, size)
+
     def flags_sub(self, a, b, size):
+        self.af = (a & 0xF) < (b & 0xF)
         res = super().flags_sub(a, b, size)
         sa, sb, sr = a >> (size - 1), b >> (size - 1), res >> (size - 1)
         self.of = sa != sb and sa != sr
@@ -125,6 +136,12 @@ class Machine(base.Machine):
     def step(self, va):
         f = self.fetch(va)
         op, size, nxt = f["op"], f["size"], (va + f["len"]) & M64
+        if op in (0xc1, 0xd1):
+            count = (f["imm"] if op == 0xc1 else 1) & (63 if size == 64 else 31)
+            nxt2 = super().step(va)
+            if count:
+                self.af = None  # AF undefined after SHL/SHR/SAR/ROL
+            return nxt2
         if op == 0xfa1e or op == 0x0f18:
             return nxt
         if op == 0xf5:
@@ -149,6 +166,7 @@ class Machine(base.Machine):
                 fail(f"unsupported shift-by-cl form at {va:#x}")
             if count:
                 self.flags_logic(res, size)
+                self.af = None  # AF undefined after SHL/SHR/SAR
                 if kind == 4:
                     self.cf = bool(a >> (size - count) & 1) if count <= size else False
                 else:
