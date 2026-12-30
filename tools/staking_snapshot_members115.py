@@ -1940,7 +1940,7 @@ def memcmp_stub(machine):
     left = machine.memory.bytes_at(machine.regs[RDI], machine.regs[RDX])
     right = machine.memory.bytes_at(machine.regs[RSI], machine.regs[RDX])
     result = 0
-    for a, b in zip(left, right):
+    for a, b in zip(left, right, strict=True):
         if a != b:
             result = a - b
             break
