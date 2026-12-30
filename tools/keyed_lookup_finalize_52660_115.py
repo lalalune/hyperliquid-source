@@ -256,6 +256,12 @@ def finalize_6c680(node, value1, value2, hooks):
             raise ValueError("node fields must be an exact dict")
         node_fields[FLAG_OFFSET] = 0
         return 0
+    # The flag store below needs an exact dict: validating it
+    # only after the lookup meant a malformed fields slot ran
+    # the aux/payload callees and wrote the matched field
+    # before refusing. Refuse before any callee runs.
+    if type(_field(node, "fields", "Node")) is not dict:
+        raise ValueError("node fields must be an exact dict")
     result = lookup_52660(key, value1, value2, node, hooks)
     node_fields = _field(node, "fields", "Node")
     if type(node_fields) is not dict:
