@@ -342,10 +342,10 @@ if __name__ == '__main__':
         if args.build:
             records = stable(collect(args.build[control], control))
             if args.write:
-                path.write_text(json.dumps(records, sort_keys=True, separators=(',', ':'))+'\n')
-            assert records == json.loads(path.read_text())
+                path.write_text(json.dumps(records, sort_keys=True, separators=(',', ':'))+'\n', encoding="utf-8")
+            assert records == json.loads(path.read_text(encoding="utf-8"))
         print(mode)
-        saved = json.loads(path.read_text())
+        saved = json.loads(path.read_text(encoding="utf-8"))
         check(saved, control)
         if not control:
             controls(saved)
