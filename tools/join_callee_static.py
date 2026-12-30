@@ -179,6 +179,12 @@ def _rela_entries(data, secs):
             continue
         blob = _section_bytes(data, secs, sec['address'],
                               sec['address'] + sec['size'])
+        # A section whose size is not a whole number of
+        # 24-byte entries had its trailing partial entry
+        # silently dropped, so the census certified a
+        # truncated relocation table as complete.
+        if len(blob) % 24:
+            raise AssertionError('truncated RELA entry in section')
         for off in range(0, len(blob) - 23, 24):
             r_offset, r_info, r_addend = struct.unpack_from('<QQq', blob, off)
             entries.append((r_offset, r_info & 0xFFFFFFFF, r_info >> 32,
