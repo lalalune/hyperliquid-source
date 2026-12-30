@@ -91,8 +91,8 @@ def main():
                              target_range=[LOW, HIGH], probe_range=[lo, hi],
                              raw_equal=len(source), interval_sha256=digest(source)), indent=2) + '\n'
     if args.write:
-        path.write_text(report)
-    require(path.read_text() == report, 'record drift')
+        path.write_text(report, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == report, 'record drift')
 
 
 if __name__ == '__main__':
