@@ -106,7 +106,17 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
         # and prepare has run, leaving a partial window behind.
         if type(counter) is not int:
             raise ValueError("holder must carry an integer counter")
-        if not callable(prepare):
+        # callable() only checks the slot exists: a prepare whose
+        # metaclass __call__ property raises on access passed this
+        # gate and leaked raw after the first element was zeroed.
+        # Probe __call__ contained, before the guard acquire.
+        try:
+            ok = callable(prepare)
+            if ok:
+                prepare.__call__
+        except Exception:
+            ok = False
+        if not ok:
             raise ValueError("prepare must be callable")
         # Every element the walk will visit is an exact dict,
         # checked before the guard is acquired so a malformed
