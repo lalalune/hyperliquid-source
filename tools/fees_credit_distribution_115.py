@@ -1936,11 +1936,11 @@ def main(argv=None):
         data = args.binary.read_bytes()
         result, img, insns, rows, ctl = analyse(data)
     except (EvidenceError, Unmodelled, OSError) as exc:
-        print(f'error: {exc}', file=sys.stderr)
+        print(f'error: {exc}', file=sys.stderr, flush=True)
         return 1
     write(args.out, result, img, insns, rows, ctl)
     print(json.dumps({'vectors': result['evaluation']['vectors'], 'instructions': result['instructions'],
-                      'controls': result['controls']}, sort_keys=True))
+                      'controls': result['controls']}, sort_keys=True), flush=True)
     return 0
 
 
