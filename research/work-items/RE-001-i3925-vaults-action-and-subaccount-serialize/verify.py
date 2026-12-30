@@ -632,7 +632,7 @@ def main() -> None:
                 bodies2, records2 = match_all_targets(cands2, blob, fde_map)
             assert bodies1 == bodies2, "Non-deterministic bodies.bin across double build"
             assert [r["relocations"] for r in records1] == [r["relocations"] for r in records2]
-            print(f"DOUBLE-BUILD DETERMINISM PASS: bodies.bin sha256={sha256_bytes(bodies1)}")
+            print(f"DOUBLE-BUILD DETERMINISM PASS: bodies.bin sha256={sha256_bytes(bodies1)}", flush=True)
 
         neg = run_negative_controls(bodies1, records1, blob)
         payload = {
@@ -719,7 +719,7 @@ def main() -> None:
         f"{len(records)}/22 vaults FDEs, {tot_b:,} B total, {raw_b:,} raw-equal B, "
         f"{nonrel_b:,}/{tot_b - rel_b:,} non-reloc B equal (100.00%), {rel_n} relocs ({rel_b} B), "
         f"0 non-reloc diffs, negative_controls={neg}{stage_summary}"
-    )
+    , flush=True)
 
 
 if __name__ == "__main__":
