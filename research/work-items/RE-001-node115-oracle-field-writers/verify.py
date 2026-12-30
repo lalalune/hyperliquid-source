@@ -126,7 +126,7 @@ def find(t, code, w, va, end):
             try:
                 info = inspect(t, code, va, rows)
             except ValueError as e:
-                print("rejected:", e)
+                print("rejected:", e, flush=True)
                 continue
             if best is None or len(info["callees_other"]) < len(best[3]["callees_other"]):
                 best = (name, body, rows, info)
@@ -226,18 +226,18 @@ def main():
     n, total, raw = verify(t, doc, blob)
     lits, same = (sum(r[k] for r in doc["records"]) for k in ("literals", "callees_equal"))
     print(f"PASS windows={n} bytes={total} raw_equal={raw} differences_outside_relocations=0 "
-          f"literals_equal={lits} callees_equal={same}")
+          f"literals_equal={lits} callees_equal={same}", flush=True)
     others = set()
     for r in doc["records"]:
         size = r["end"] - r["start"]
         print(hex(r["start"]), f"bytes={size}", "raw=%d relocations=%d literals=%d callees_equal=%d callees_other=%d" % (
-            r["raw_equal_bytes"], len(r["relocations"]), r["literals"], r["callees_equal"], len(r["callees_other"])))
+            r["raw_equal_bytes"], len(r["relocations"]), r["literals"], r["callees_equal"], len(r["callees_other"])), flush=True)
         others |= {(c[1], c[2], str(c[3]), str(c[4])) for c in r["callees_other"]}
     for c in sorted(others):
-        print("callee not shown equal (symbol, target, compiled sizes, target size):", *c)
+        print("callee not shown equal (symbol, target, compiled sizes, target size):", *c, flush=True)
     if a.self_test:
         bad, tried = controls(t, doc, blob)
-        print(f"controls rejected={bad}/{tried}")
+        print(f"controls rejected={bad}/{tried}", flush=True)
         if bad != tried:
             raise SystemExit("a control was accepted")
     if a.rebuild:
@@ -246,7 +246,7 @@ def main():
             body = blob[r["body_offset"]:r["body_offset"] + r["end"] - r["start"]]
             if not any(b == body and norm(q) == norm(r["relocations"]) for v in code.values() for b, q in v):
                 raise SystemExit("rebuild did not reproduce " + r["id"])
-        print(f"rebuild reproduced {n}/{n} bodies")
+        print(f"rebuild reproduced {n}/{n} bodies", flush=True)
 
 
 if __name__ == "__main__":
