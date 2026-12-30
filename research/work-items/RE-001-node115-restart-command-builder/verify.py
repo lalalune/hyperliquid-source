@@ -196,9 +196,9 @@ def main():
             if '--write' in sys.argv:
                 (HERE / name).write_bytes(data)
             need((HERE / name).read_bytes() == data, name + ' not reproduced')
-        print('two builds in new target folders give the saved bodies.bin and census.json')
+        print('two builds in new target folders give the saved bodies.bin and census.json', flush=True)
     doc = json.loads((HERE / 'census.json').read_text())
-    print('\n'.join(check(node, doc, (HERE / 'bodies.bin').read_bytes())))
+    print('\n'.join(check(node, doc, (HERE / 'bodies.bin').read_bytes())), flush=True)
 
 
 if __name__ == '__main__':
