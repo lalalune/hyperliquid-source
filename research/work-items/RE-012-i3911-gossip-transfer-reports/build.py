@@ -21,9 +21,9 @@ def specialize(p):
     # Reuse the clocked IPv4 setup, replacing only its private tuple methods.
     pair.specialize(p)
     core = p / "vendor/serde_core-1.0.229/src/ser/mod.rs"
-    methods = tools.replace_once(core.read_text(), (PAIR / "trait.rs").read_text(),
-                                 (HERE / "trait.rs").read_text())
-    core.write_text(methods)
+    methods = tools.replace_once(core.read_text(encoding="utf-8"), (PAIR / "trait.rs").read_text(encoding="utf-8"),
+                                 (HERE / "trait.rs").read_text(encoding="utf-8"))
+    core.write_text(methods, encoding="utf-8")
     shutil.copyfile(HERE / "tagged.rs", p / "vendor/serde_json-1.0.154/src/tagged.rs")
 
 
@@ -37,14 +37,14 @@ def compile_node(p, args, dest, *, tests, ordinary=False):
     src = dest / "src"
     shutil.copytree(p / "node/src", src)
     lib = src / "lib.rs"
-    lib.write_text(lib.read_text() + "\npub mod diag;\n")
+    lib.write_text(lib.read_text(encoding="utf-8") + "\npub mod diag;\n", encoding="utf-8")
     shutil.copyfile(HERE / "gossip.rs", src / "diag.rs")
     if tests:
         shutil.copyfile(HERE / "check.rs", dest / "main.rs")
     else:
-        text = (p / "hl/src/main.rs").read_text()
+        text = (p / "hl/src/main.rs").read_text(encoding="utf-8")
         text = tools.replace_once(text, "fn main() {", "fn main() {\n    node::diag::retain();")
-        (dest / "main.rs").write_text(text)
+        (dest / "main.rs").write_text(text, encoding="utf-8")
     options = [*args, "-Cdebuginfo=line-tables-only", "-Cllvm-args=-threads=1"]
     extra = ["--cfg", "ordinary"] if ordinary else []
     subprocess.run([*options, *extra, "--crate-name=node", "--crate-type=rlib", "-Ccodegen-units=8",
@@ -78,7 +78,7 @@ def optimized(src, args, out):
     selected = [line for helper, name, line in primary if name in owners and
                 helper.endswith(("12begin_tagged", "4text", "17extend_from_slice", "18format_escaped_str"))]
     first = out / "first.log"
-    first.write_text("\n".join(selected) + "\n")
+    first.write_text("\n".join(selected) + "\n", encoding="utf-8")
     second = trace(src, args, out / "strings", 200, 200, first)
     strings = [(name, line) for helper, name, line in second
                if name in owners and helper.endswith("18format_escaped_str")]
@@ -86,7 +86,7 @@ def optimized(src, args, out):
         raise ValueError("expected two error text decisions")
     print("labels", len(owners), "first choices", len(selected), "terminal strings", len(strings))
     profile = out / "profile.log"
-    profile.write_text(first.read_text() + "".join(line+"\n" for _, line in strings))
+    profile.write_text(first.read_text(encoding="utf-8") + "".join(line+"\n" for _, line in strings), encoding="utf-8")
     dest = out / "live"
     q.link(src, args, dest, [f"-Cllvm-args=-cgscc-inline-replay={profile}"])
     return dest
