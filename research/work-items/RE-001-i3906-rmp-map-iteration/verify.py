@@ -157,13 +157,13 @@ for mode,s,caller,tree,table,sites in [
              if i.mnemonic=="call" and i.op_str==hex(s)]
     check(calls==[(pc,"lea","rdi, [rsp + "+(hex(d) if d>9 else str(d))+"]")
                   for pc,d in zip(sites,disps,strict=True)],calls)
-    print(mode or "base",hex(s),hex(tree),len(calls),offsets)
+    print(mode or "base",hex(s),hex(tree),len(calls),offsets, flush=True)
     io = 0x189e140 if s<0x2000000 else 0x48722a0
     register(s,"first",mode or "base",[table,io,slot,slot,tree],
              dict(caller=caller,sites=sites,disps=disps,prior=prior["id"],table_offsets=offsets))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
