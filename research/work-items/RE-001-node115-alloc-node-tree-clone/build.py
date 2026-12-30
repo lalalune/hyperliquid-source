@@ -86,7 +86,7 @@ def build(units=0, write=True):
     rustc = subprocess.run(["rustc", "+1.95.0", "-V"], capture_output=True, text=True).stdout.strip()
     meta = dict(rustc=rustc, recipe="cargo build --release --locked of probe/ (bin, jemalloc, thin LTO, overflow-checks, opt-level 3, codegen-units 16), "
                 "RUSTFLAGS -C save-temps (legacy mangling); post-ThinLTO objects of the bin", bodies=recs)
-    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + chr(10))
+    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + chr(10), encoding="utf-8")
     print("bodies", len(recs), "bytes", len(blob), "lengths", {r["key"]: r["length"] for r in recs})
 
 
@@ -113,7 +113,7 @@ def match(register):
     B = Path(ELF).read_bytes()
     assert hashlib.sha256(B).hexdigest() == SHA
     img = base.Image(B)
-    reg = json.loads(Path("research/byte-windows.json").read_text())
+    reg = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))
     node = [w for w in load_registry(".")["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
     at = {w["start"]: w["id"] for w in node}
     iv = sorted((w["start"], w["end"]) for w in node)
@@ -126,7 +126,7 @@ def match(register):
     allf = fdes()
     fde_starts = {s for s, e in allf}
     blob = (HERE / "bodies.bin").read_bytes()
-    bodies = {b["key"]: b for b in json.loads((HERE / "bodies.json").read_text())["bodies"]}
+    bodies = {b["key"]: b for b in json.loads((HERE / "bodies.json").read_text(encoding="utf-8"))["bodies"]}
     records, controls, anchors = [], [], {}
     for p in PROBES:
         b = bodies[p["key"]]
@@ -168,7 +168,7 @@ def match(register):
            "probes": [{k: (hex(v) if k == "anchor" else v) for k, v in p.items()} for p in PROBES],
            "summary": summary, "records": records, "already_registered_controls": controls,
            "captured_binary_executed": False}
-    (HERE / "windows.json").write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / "windows.json").write_text(json.dumps(out, indent=1) + chr(10), encoding="utf-8")
     if register:
         write_shard(reg, records, blob)
     print(json.dumps(summary, indent=1))
@@ -189,12 +189,12 @@ def write_shard(reg, records, blob):
                    "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness; one body per shape, compared with every byte-identical copy)",
                    "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body",
                    "evidence": ev, "relocations": {"path": ev, "pointer": ["records", i, "relocations"]}})
-    Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + chr(10))
+    Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + chr(10), encoding="utf-8")
     if SHARD not in reg["shards"]:
         reg["shards"].append(SHARD)
     reg["evidence_sha256"][ev] = hashlib.sha256((HERE / "windows.json").read_bytes()).hexdigest()
     reg["evidence_sha256"][str(HERE / "bodies.bin")] = hashlib.sha256(blob).hexdigest()
-    Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + chr(10))
+    Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + chr(10), encoding="utf-8")
 
 
 if "--build" in sys.argv:
