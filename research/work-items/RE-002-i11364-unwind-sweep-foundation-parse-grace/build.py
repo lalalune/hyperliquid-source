@@ -34,13 +34,13 @@ def main(out):
         path = alt if name == "primitive_types" else deps
         lib, = path.glob(f"lib{name}-*.rlib")
         args.extend(["--extern", name+"="+str(lib)])
-    source = (DATE/"src/main.rs").read_text()
-    addr = (ADDR/"probe.rs").read_text().replace("//!", "//")
+    source = (DATE/"src/main.rs").read_text(encoding="utf-8")
+    addr = (ADDR/"probe.rs").read_text(encoding="utf-8").replace("//!", "//")
     display = "src/node115-base/src/limited_display.rs"
     addr = addr.replace("../../../"+display, str(HERE.parents[2]/display))
     before, after = source.split("pub mod date {")
-    (out/"main.rs").write_text(before+"pub mod date {\n"+addr+after)
-    (out/"tests.rs").write_text('include!("main.rs");\n'+(HERE/"boundaries.rs").read_text())
+    (out/"main.rs").write_text(before+"pub mod date {\n"+addr+after, encoding="utf-8")
+    (out/"tests.rs").write_text('include!("main.rs");\n'+(HERE/"boundaries.rs").read_text(encoding="utf-8"), encoding="utf-8")
     run(out, [*args, "--test", "tests.rs", "-o", "tests"])
     run(out, ["./tests", "--test-threads=1"])
     run(out, [*args, *FLAGS, "main.rs"])
