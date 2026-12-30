@@ -199,6 +199,8 @@ class DecimalScaleTest(unittest.TestCase):
         self.assertEqual(measure["instructions_reached"], measure["instructions_total"])
 
     def test_manifest_lists_every_file(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/risk-asset-decimal-scale-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.tsv', 'cases-sample.tsv', 'constants.tsv', 'controls.tsv', 'measure.json', 'panic-locations.tsv', 'survivors.tsv'])
         listed = {}
         for line in (WORK / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
