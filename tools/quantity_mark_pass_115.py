@@ -85,6 +85,12 @@ def u64_cast(x):
     if type(x) not in (int, float):
         raise ValueError('u64_cast requires exact numeric x')
     """The saturating f64 -> u64 sequence of the pass for x >= 0 or NaN-free input (see model)."""
+    # The modelled cast saturates: a negative input came
+    # back negative (int(-1.5) == -1, not a u64 at all) and
+    # NaN crashed raw in int() instead of saturating to the
+    # low end the way the native sequence clamps.
+    if x != x or x <= 0:
+        return 0
     return M64 if x > SATURATE else int(x)
 
 
