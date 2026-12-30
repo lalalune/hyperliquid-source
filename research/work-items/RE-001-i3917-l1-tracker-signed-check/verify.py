@@ -169,7 +169,7 @@ def registry_check(report, before):
         require((w['start'], w['end'], w['component']) == (rec['start'], rec['end'], 'l1-shared')
                 and w.get('dependency') is None and orig['source']['body_sha256'] == rec['source_body_sha256']
                 and w['target_body_sha256'] == rec['target_sha256'], 'registration drift')
-    print('Registry check passed', 'before' if before else 'after', 'registration')
+    print('Registry check passed', 'before' if before else 'after', 'registration', flush=True)
 
 
 def stable(text):
@@ -201,13 +201,13 @@ def main(argv=None):
         if args.write:
             path.write_bytes(content)
         require(path.read_bytes() == content, path.name + ' drift')
-    print(report['compiler'], 'two clean offline locked builds agree')
+    print(report['compiler'], 'two clean offline locked builds agree', flush=True)
     r = report['records'][0]
     c = r['comparison']
     print(hex(r['start']), str(c['raw_equal_bytes']) + '/' + str(c['bytes']), 'raw',
           str(c['equal_non_relocation_bytes']) + '/' + str(c['non_relocation_bytes']), 'outside RELA',
           r['flips_rejected'], 'flips,', r['omissions_rejected'], 'omissions,',
-          r['redirects_rejected'], 'redirects rejected')
+          r['redirects_rejected'], 'redirects rejected', flush=True)
 
 
 if __name__ == "__main__":
