@@ -88,7 +88,7 @@ def run(store_unwind, driver=False):
     prepare(driver)
     (WORK / "local").mkdir(exist_ok=True)
     wrapper = WORK / "attrs.sh"
-    wrapper.write_text(WRAPPER)
+    wrapper.write_text(WRAPPER, encoding="utf-8")
     wrapper.chmod(0o755)
     env = dict(os.environ, CARGO_HOME=str(WORK / "local"), TMPDIR=str(WORK / "local"),
                CARGO_TARGET_DIR=str(WORK / "out"), CARGO_NET_OFFLINE="true", CARGO_BUILD_JOBS="1",
