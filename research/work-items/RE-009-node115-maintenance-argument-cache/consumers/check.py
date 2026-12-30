@@ -52,7 +52,7 @@ ranges = {
     0x141e264: [], 0x141e251: [], 0x5c827a0: [],
 }
 ins = {}
-for row in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
+for row in Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     start, end = (int(x, 16) for x in row.split()[:2])
     if start not in ranges:
         continue
