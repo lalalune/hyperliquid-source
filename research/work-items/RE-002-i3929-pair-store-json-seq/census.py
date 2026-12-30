@@ -192,7 +192,7 @@ def generate(deps):
            'raw_equal_bytes': sum(r['raw_equal_bytes'] for r in records),
            'unique_bodies': len(offsets), 'bodies_sha256': sha(bodies),
            'callee_rows': dict(sorted(states.items())), 'records': records}
-    (HERE / 'census.json').write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / 'census.json').write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
     print({k: doc[k] for k in ('window_count', 'total_bytes', 'raw_equal_bytes', 'unique_bodies', 'callee_rows')})
 
 
@@ -214,7 +214,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 def verify(rebuild=False):
     node = Node()
-    doc = json.loads((HERE / 'census.json').read_text())
+    doc = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     assert sha(bodies) == doc['bodies_sha256']
     built = None
