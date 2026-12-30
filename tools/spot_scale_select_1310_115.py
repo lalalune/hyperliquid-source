@@ -264,6 +264,21 @@ HELPER_ANCHORS = {
 }
 
 
+
+def _relative_map_218_2334(rows):
+    # One slot, one target: building this map by dict comprehension
+    # silently kept the last addend when .rela.dyn carried two
+    # R_X86_64_RELATIVE entries for the same slot, so conflicting
+    # relocation evidence passed as a single binding.
+    out = {}
+    for slot, info, addend in rows:
+        if info != 8:
+            continue
+        if slot in out:
+            raise ValueError('duplicate relative relocation slot: %#x' % slot)
+        out[slot] = addend
+    return out
+
 def _anchors(body, start, anchors, label):
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, start))
     if sum(i.size for i in instructions) != len(body):
@@ -527,7 +542,7 @@ def produce(data=None):
 
     rela = secmap['.rela.dyn']
     relocs = list(struct.iter_unpack('<QQq', data[rela['offset']:rela['offset'] + rela['size']]))
-    relmap = {slot: addend for slot, info, addend in relocs if info == 8}
+    relmap = _relative_map_218_2334(relocs)
 
     def relocation_at(va):
         found = [dict(offset=slot, info=info, addend=addend)
