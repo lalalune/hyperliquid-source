@@ -54,7 +54,7 @@ def main():
     b = target.read_bytes()
     check(digest(b) == pin, "target")
     print(pin, run("rustc", "+1.95.0", "--version").strip())
-    w = {x["start"]: x for x in json.loads(Path("research/byte-windows.json").read_text())["windows"]
+    w = {x["start"]: x for x in json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))["windows"]
          if x["start"] in (reader, writer, spawn, *helpers)}
     extents(w)
     def native(a):
@@ -104,7 +104,7 @@ def main():
     for a, (raw, fields) in data.items():
         family = "std-census" if a == writer else "thinlto-std-vendor-census"
         census = home/("RE-002-node115-"+family)/"census.json"
-        row, = [x for x in json.loads(census.read_text())["records"] if x["start"] == a]
+        row, = [x for x in json.loads(census.read_text(encoding="utf-8"))["records"] if x["start"] == a]
         check(digest(raw) == row["source_body_sha256"], "compiler")
         expected = native(a)
         print(hex(a), "compiler", raw.hex())
@@ -121,7 +121,7 @@ def main():
         prior = raw
         if a == reader:
             old = home/"RE-002-node115-thinlto-constant-references"
-            rec = json.loads((old/"linked-comparison.json").read_text())["records"][108]
+            rec = json.loads((old/"linked-comparison.json").read_text(encoding="utf-8"))["records"][108]
             i = rec["source_offset"]
             prior = (old/"linked-code.bin").read_bytes()[i:i+len(raw)]
             check(digest(prior) == rec["source_body_sha256"], "prior")
