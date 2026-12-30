@@ -419,7 +419,7 @@ def main():
     if not args.emit:
         saved = (HERE/"offline.log").read_bytes()
         require(report.encode() == saved, "log replay")
-    print(report,end="")
+    print(report,end="", flush=True)
 
 
 if __name__ == "__main__":
