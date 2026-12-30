@@ -317,10 +317,10 @@ def register(delta, shards):
         owner = json.loads((ROOT/name).read_bytes())
         owner["windows"] = [w for w in owner["windows"] if not w["id"].startswith(prefix())]
         owner["windows"] += [w for w in delta["windows"] if w["dependency"] == dep]
-        (ROOT/name).write_text(json.dumps(owner, separators=(",", ":")) + "\n")
+        (ROOT/name).write_text(json.dumps(owner, separators=(",", ":")) + "\n", encoding="utf-8")
     require({w["dependency"] for w in delta["windows"]} <= set(shards), "dependency shard")
     reg["evidence_sha256"].update(delta["evidence_sha256"])
-    index.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+    index.write_text(json.dumps(reg, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def main(packet=HERE):
