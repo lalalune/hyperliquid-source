@@ -219,8 +219,8 @@ def main():
         check((record, source) == build(), 'two builds differ')
         print('Two fresh offline builds agree on the function, fields and callee hashes.')
     else:
-        record = json.loads(path.read_text())
-        source = bytes.fromhex(body_path.read_text())
+        record = json.loads(path.read_text(encoding="utf-8"))
+        source = bytes.fromhex(body_path.read_text(encoding="utf-8"))
     blob = v.NODE.read_bytes()
     check(sha(blob) == v.SHA, 'node digest')
     fdes = {r['start']: r['end'] for r in v.eh_frame_records(blob)[1]}
@@ -234,9 +234,9 @@ def main():
     print('Rejected mutations:', controls(record, source, target))
     text = json.dumps(record, indent=2) + '\n'
     if args.write:
-        path.write_text(text)
-        body_path.write_text(source.hex() + '\n')
-    check(text == path.read_text() and source.hex() + '\n' == body_path.read_text(), 'packet drift')
+        path.write_text(text, encoding="utf-8")
+        body_path.write_text(source.hex() + '\n', encoding="utf-8")
+    check(text == path.read_text(encoding="utf-8") and source.hex() + '\n' == body_path.read_text(encoding="utf-8"), 'packet drift')
 
 
 if __name__ == '__main__':
