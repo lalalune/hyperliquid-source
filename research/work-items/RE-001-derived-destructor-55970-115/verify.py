@@ -65,7 +65,7 @@ EXPECTED_RELOCS = {
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -112,7 +112,7 @@ def main():
             if data[va - 0x1000: va - 0x1000 + len(raw)] != raw:
                 fail(f"{name}: bytes mismatch at 0x{va:x}")
             total += 1
-    print(f"excerpt instruction lines verified byte-for-byte: {total}")
+    print(f"excerpt instruction lines verified byte-for-byte: {total}", flush=True)
     # 5. FDE lines present in fresh readelf output
     frames = subprocess.run(["readelf", "--debug-dump=frames", str(BIN)],
                             capture_output=True, text=True, check=True).stdout
@@ -187,8 +187,8 @@ def main():
     tests = [getattr(tmod, n) for n in dir(tmod) if n.startswith("test_")]
     for fn in tests:
         fn()
-    print(f"model tests passed: {len(tests)}")
-    print("ALL CHECKS PASSED")
+    print(f"model tests passed: {len(tests)}", flush=True)
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
