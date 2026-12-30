@@ -221,7 +221,15 @@ def _exact_evidence(value, _active=None):
         raise ValueError('render requires exact evidence values')
 
 
+_PINNED_JSON = json
+_PINNED_EXACT_EVIDENCE = _exact_evidence
+
+
 def render(result):
+    # Renderer/validator are pinned: rebound, foreign
+    # evidence was emitted unvalidated.
+    if globals().get('json') is not _PINNED_JSON or globals().get('_exact_evidence') is not _PINNED_EXACT_EVIDENCE:
+        raise ValueError('render helpers are not pinned')
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
     try:
