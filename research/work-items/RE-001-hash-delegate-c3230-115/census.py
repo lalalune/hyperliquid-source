@@ -30,8 +30,8 @@ def main(path="work/hl-node-115.bin"):
             va = TEXT_OFF + i + 0x1000
             if va + 5 + rel == TARGET:
                 (calls if op == 0xE8 else tails).append(hex(va))
-    print("direct calls:", " ".join(calls) if calls else "(none)")
-    print("tail jumps:", " ".join(tails) if tails else "(none)")
+    print("direct calls:", " ".join(calls) if calls else "(none)", flush=True)
+    print("tail jumps:", " ".join(tails) if tails else "(none)", flush=True)
     pat = struct.pack("<Q", TARGET)
     hits, start = [], 0
     while True:
@@ -40,13 +40,13 @@ def main(path="work/hl-node-115.bin"):
             break
         hits.append(hex(j))
         start = j + 1
-    print("qword hits (file offsets):", " ".join(hits) if hits else "(none)")
+    print("qword hits (file offsets):", " ".join(hits) if hits else "(none)", flush=True)
     slots = []
     for k in range(RELA_SIZE // 24):
         ro, info, add = struct.unpack_from("<QQq", data, RELA_OFF + k * 24)
         if (info & 0xFFFFFFFF) == 8 and add == TARGET:
             slots.append(hex(ro))
-    print("RELATIVE slots:", " ".join(slots) if slots else "(none)")
+    print("RELATIVE slots:", " ".join(slots) if slots else "(none)", flush=True)
     return 0
 
 
