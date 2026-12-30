@@ -1511,7 +1511,7 @@ def _bin_path():
 
 def _va_to_off(va):
     out = subprocess.check_output(["readelf", "-lW", str(_bin_path())]
-                                  ).decode()
+                                  , stdin=subprocess.DEVNULL).decode()
     for line in out.splitlines():
         p = line.split()
         if p and p[0] == "LOAD":
