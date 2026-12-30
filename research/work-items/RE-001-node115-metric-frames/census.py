@@ -300,16 +300,16 @@ def main():
     edge = doc['helpers']['0x14cac50']['bindings'][1]
     assert edge['symbol'] == grow['symbol'] and edge['destination'] == grow['start']
     grow['symbol'] = edge['symbol'] = re.sub(r'\.llvm\.\d+$', '', grow['symbol'])
-    print('node 115', SHA)
+    print('node 115', SHA, flush=True)
     for r in [*doc['records'], *doc['helpers'].values()]:
         print(hex(r['start']), r['end']-r['start'], 'raw', r['raw_equal'], 'fixed', r['fixed'],
-              'checked', len(r['bindings']))
+              'checked', len(r['bindings']), flush=True)
     for va, v in doc['different_extents'].items():
-        print(va, 'probe', v['size'], 'target', v['target_size'])
-    print('Two builds agree. Three symbols, two unplaced shapes, three serializer targets.')
-    print('CFI and 28 LSDA bytes per writer agree. Four CGUs give 378 each.')
-    print('Direct Sample differs at', doc['direct_sample_differences'])
-    print('One flip per byte, truncation, extension and wrong serializer controls rejected.')
+        print(va, 'probe', v['size'], 'target', v['target_size'], flush=True)
+    print('Two builds agree. Three symbols, two unplaced shapes, three serializer targets.', flush=True)
+    print('CFI and 28 LSDA bytes per writer agree. Four CGUs give 378 each.', flush=True)
+    print('Direct Sample differs at', doc['direct_sample_differences'], flush=True)
+    print('One flip per byte, truncation, extension and wrong serializer controls rejected.', flush=True)
     for name, data in [('bodies.bin', blob), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(data)
