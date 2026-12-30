@@ -28,8 +28,8 @@ def raw(img, start):
 
 
 def inputs(img):
-    parent = json.loads((BASE / "records.json").read_text())
-    peers = json.loads((WALLET / "comparison.json").read_text())
+    parent = json.loads((BASE / "records.json").read_text(encoding="utf-8"))
+    peers = json.loads((WALLET / "comparison.json").read_text(encoding="utf-8"))
     require(parent["target_sha256"] == peers["target_sha256"] == model.SHA256, "input digests")
     dispatch, = parent["records"]
     require(dispatch["start"] == 0x36c2050 and
@@ -66,7 +66,7 @@ def inputs(img):
 
 
 def source(rows, reverse):
-    code = (HERE / "typed.rs").read_text()
+    code = (HERE / "typed.rs").read_text(encoding="utf-8")
     for r in rows:
         mode, i = r["mode"], r["index"]
         if reverse:
@@ -232,6 +232,6 @@ def run():
 if __name__ == "__main__":
     for name, text in run().items():
         if sys.argv[1:] == ["--write"]:
-            (HERE / name).write_text(text)
-        require((HERE / name).read_text() == text, "stale " + name)
+            (HERE / name).write_text(text, encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == text, "stale " + name)
         print(name, sha(text.encode()))
