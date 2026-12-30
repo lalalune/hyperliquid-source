@@ -450,7 +450,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print('flag_stores=%d sleep=%s' % (len(result['flag']['flag_byte_stores']),
-                                       result['inner_future']['poll_fn_location']))
+                                       result['inner_future']['poll_fn_location']), flush=True)
     return 0
 
 
