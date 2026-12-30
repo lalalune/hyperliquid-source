@@ -1591,7 +1591,7 @@ def run_case(m, c):
     st = m.add_region(ST_AT, ST_SIZE, bytes(c["st"]))
     out = m.add_region(OUT_AT, 0x18, b"\x5a" * 0x18)
     names = m.add_region(NAME_AT, 0x40, c.get("name", "").encode())
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     if c["body"] == HEAD:
         m.regs[7], m.regs[6], m.regs[2] = OUT_AT, ST_AT, VEC_AT
@@ -1645,7 +1645,7 @@ def compare(c, want, got):
         return "machine"
     if got["st"] != bytes(c["st"]) or got["vec"][0x18:] != bytes(c["ser"][0x18:0x20]):
         return "inputs"
-    if len(calls) != len(got["calls"]) or not all(match_call(w, g) for w, g in zip(calls, got["calls"])):
+    if len(calls) != len(got["calls"]) or not all(match_call(w, g) for w, g in zip(calls, got["calls"], strict=True)):
         return "calls"
     if got["len"] != ln or got["buf"] != c["prefix"] + data or any(got["tail"]):
         return "bytes"
