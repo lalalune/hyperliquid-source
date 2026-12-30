@@ -1267,7 +1267,7 @@ def run_case(m, c):
     inb = m.add_region(IN_AT, IN_SIZE, c["in"])
     out = m.add_region(OUT_AT, OUT_SIZE + OUT_SLACK, c["out"])
     vec = m.add_region(VEC_AT, 0x18, c["vec"])
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6], m.regs[2], m.regs[1] = OUT_AT, IN_AT, VEC_AT, c["ctx"]
     m.run(BODY, limit=5000)
