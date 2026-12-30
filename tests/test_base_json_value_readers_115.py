@@ -22,6 +22,8 @@ class BaseJsonValueReaders115(unittest.TestCase):
         return self.blob[r["source_offset"]:r["source_offset"] + r["end"] - r["start"]]
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-base-json-value-readers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/alloc_dep/Cargo.toml', 'harness/alloc_dep/src/lib.rs', 'harness/build.rs', 'harness/gc/Cargo.toml', 'harness/gc/src/lib.rs', 'harness/src/api_secrets.rs', 'harness/src/artifacts.rs', 'harness/src/company.rs', 'harness/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'records.json', 'targets.json', 'verify.py'])
         listed = set()
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
