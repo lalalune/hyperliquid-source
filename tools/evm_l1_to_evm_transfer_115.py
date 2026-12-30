@@ -32,6 +32,30 @@ import json
 import pathlib
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2010,7 +2034,7 @@ def generate(out, scale=1.0):
         insns = sweep(image, va, ext[va])
         hit = sum(1 for v, _ in insns if v in reached)
         r = rows[va]
-        flags = ",".join(f"+{o:#x}=={i}" for _, o, i in r["flags"]) or "-"
+        flags = _join_fields_strict(f"+{o:#x}=={i}" for _, o, i in r["flags"]) or "-"
         texts = ",".join([n for _, _, n in r["names"]] + [f"imm:{n}" for _, n in r["inline"]]) or "-"
         lines.append(f"{va:#x}\t{BODY_NAME[va]}\t{r['end']:#x}\t{r['size']}\t{r['insns']}\t{hit}\t{flags}\t{texts}")
         for v, f in insns:
@@ -2047,7 +2071,7 @@ def generate(out, scale=1.0):
             continue
         seq = KIND_OF[c["body"]] == "seq"
         variant = "-" if not seq else ("inner" if c["comp_w0"] == NICHE else "vec")
-        itin = "-" if not seq else ",".join(f"{(v - ST_AT) // RECORD}" for v in c["iter"])
+        itin = "-" if not seq else _join_fields_strict(f"{(v - ST_AT) // RECORD}" for v in c["iter"])
         res = "panic" if got["panic"] is not None else got["result"].hex()
         rows_out.append(f"{c['body']:#x}\t{c['k']}\t{c['flag']:#x}\t{c['fault']}\t{len(c['prefix'])}\t{c['cap']}\t"
                         f"{c['extra']}\t{variant}\t{c.get('count', '-')}\t{itin}\t{got['len']}\t{u(got['vec'], 0, 8)}\t"
