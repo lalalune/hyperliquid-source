@@ -444,7 +444,7 @@ def main():
     print(json.dumps({'primary_bytes': report['primary_bytes'], 'bodies': len(report['bodies']),
         'total_bytes': sum(r['bytes'] for r in report['bodies']),
         'instructions': sum(r['instructions'] for r in report['bodies']),
-        'captured_binary_executed': False}, sort_keys=True))
+        'captured_binary_executed': False}, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
