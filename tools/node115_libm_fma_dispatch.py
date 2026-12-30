@@ -9,6 +9,28 @@ import struct
 from pathlib import Path
 
 from elf_index import sections
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,7 +73,7 @@ def _read_va(data: bytes, address: int, size: int) -> bytes:
 
 def _rel32_target(data: bytes, address: int, opcode: bytes, length: int) -> int:
     ins = _read_va(data, address, length)
-    _require(ins.startswith(opcode), f"unexpected opcode at {address:#x}")
+    _require(_startswith_strict(ins, opcode), f"unexpected opcode at {address:#x}")
     displacement = struct.unpack_from("<i", ins, length - 4)[0]
     return address + length + displacement
 
@@ -161,7 +183,7 @@ def analyze(data: bytes) -> dict:
              "FMA3 output bit no longer derives from leaf 1 ECX bit 12")
     _require(_read_va(data, 0x63F07D5, 5) == bytes.fromhex("b801000080"),
              "extended feature query no longer selects leaf 0x80000001")
-    _require(_read_va(data, 0x63F07E4, 10).startswith(bytes.fromhex("f7c10000010041")),
+    _require(_startswith_strict(_read_va(data, 0x63F07E4, 10), bytes.fromhex("f7c10000010041")),
              "FMA4 feature test changed")
     _require(_read_va(data, 0x63F0894, 0x36) == bytes.fromhex(
         "4881f263414d444809ca741c4489f148ba4879676f6e47656e"
@@ -172,7 +194,7 @@ def analyze(data: bytes) -> dict:
     fma4 = _read_va(data, FMA4_ENTRY, 7)
     _require(fma3 == bytes.fromhex("c4e2f1a9c2c3"), "FMA3 entry bytes changed")
     _require(fma4 == bytes.fromhex("c4e3f96bc210c3"), "FMA4 entry bytes changed")
-    _require(bodies["fma_fallback"].startswith(bytes.fromhex("41574156")),
+    _require(_startswith_strict(bodies["fma_fallback"], bytes.fromhex("41574156")),
              "fallback FDE bytes changed")
 
     return {
