@@ -297,10 +297,19 @@ _STORE_BASES = {'mov', 'add', 'sub', 'and', 'or', 'xor', 'inc', 'dec',
                 'sar', 'rol', 'ror', 'imul'}
 
 
+# Unary read-modify-write forms: the single operand is both source
+# and destination, so incq (%rax) stores even though it has no
+# second operand. (One-operand imul is absent on purpose: it only
+# reads its memory operand into rdx:rax.)
+_UNARY_RMW = {'inc', 'dec', 'neg', 'not', 'shl', 'shr', 'sar', 'rol', 'ror'}
+
+
 def _is_store(text):
     mnem, ops = _split_ops(text)
     base = mnem[:-1] if mnem and mnem[-1] in 'bwlq' else mnem
-    if base not in _STORE_BASES or len(ops) < 2:
+    if base not in _STORE_BASES or not ops:
+        return False
+    if len(ops) < 2 and base not in _UNARY_RMW:
         return False
     return '(' in ops[-1] and not ops[-1].startswith('%')
 

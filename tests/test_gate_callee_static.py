@@ -119,5 +119,33 @@ class GateCalleePacketTests(unittest.TestCase):
             packet.analyze(_flip(self.data, off + 50))
 
 
+class StoreCensusTests(unittest.TestCase):
+    """Unary RMW rows are stores, not memory reads."""
+
+    def test_unary_rmw_memory_operand_is_a_store(self):
+        for text in ('incq (%rax)', 'decq 0x10(%rbx)', 'negq (%rcx)',
+                     'notl (%rdx)', 'shlq (%rax)', 'rorq 0x8(%rsp)'):
+            self.assertTrue(packet._is_store(text), text)
+
+    def test_register_and_read_only_forms_are_not_stores(self):
+        for text in ('inc %rax', 'neg %rcx', 'imulq (%rax)',
+                     'cmpq $0x1,(%rax)', 'mov (%rax),%rbx'):
+            self.assertFalse(packet._is_store(text), text)
+
+    def test_two_operand_stores_unchanged(self):
+        self.assertTrue(packet._is_store('mov %rax,(%rbx)'))
+        self.assertTrue(packet._is_store('addq $0x1,(%rax)'))
+
+    def test_census_places_unary_rmw_under_stores_not_reads(self):
+        rows = {0x1000: ('', 'incq (%rax)'),
+                0x1003: ('', 'mov %rax,(%rbx)'),
+                0x1006: ('', 'mov (%rcx),%rdx')}
+        self.assertEqual(packet._stores(rows),
+                         [['0x1000', 'incq (%rax)'],
+                          ['0x1003', 'mov %rax,(%rbx)']])
+        self.assertEqual(packet._mem_reads(rows),
+                         [['0x1006', 'mov (%rcx),%rdx']])
+
+
 if __name__ == '__main__':
     unittest.main()
