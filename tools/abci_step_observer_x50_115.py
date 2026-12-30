@@ -26,6 +26,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -310,7 +330,7 @@ def bind(data, fdes):
     size, align = struct.unpack_from('<QQ', raw_vtable, 8)
     slots = {VTABLE: DROP, VTABLE + 0x18: CALL_ONCE, VTABLE + 0x20: CALL, VTABLE + 0x28: CALL}
     for va, target in slots.items():
-        if reloc_at.get(va) != target:
+        if _get_strict(reloc_at, va) != target:
             raise ValueError(f'vtable slot {va:#x} changed')
     if (size, align) != (0x10, 8):
         raise ValueError('closure size or alignment changed')
@@ -332,7 +352,7 @@ def bind(data, fdes):
         raise ValueError('builder caller FDE changed')
 
     # Part 2: the five setters and their observer names.
-    if reloc_at.get(FORMAT_SLOT) != FORMAT or reloc_at.get(CTOR_SLOT) != CTOR:
+    if _get_strict(reloc_at, FORMAT_SLOT) != FORMAT or _get_strict(reloc_at, CTOR_SLOT) != CTOR:
         raise ValueError('format or constructor slot changed')
     one = struct.unpack('<d', read_va(data, ONE, 8)[1])[0]
     if one != 1.0:
@@ -382,7 +402,7 @@ def bind(data, fdes):
     for va, prefix, length, expect in READ_REFERENCES:
         if rip_target(data, va, prefix, length) != expect:
             raise ValueError(f'reference at {va:#x} changed')
-    if reloc_at.get(RECORD_SINK_SLOT) != RECORD_SINK:
+    if _get_strict(reloc_at, RECORD_SINK_SLOT) != RECORD_SINK:
         raise ValueError('record sink slot changed')
     _, live = read_va(data, R15_LIVE[0], R15_LIVE[1] - R15_LIVE[0])
     if writes_r15(live):
