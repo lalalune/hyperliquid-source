@@ -422,18 +422,18 @@ def main():
     for name, p in report["probe"].items():
         print("probe %s %s..%s: %d B, %d RELA fields (%d B), %d non-relocation differences, %d distinct call targets"
               % (name, p["start"], p["end"], p["bytes"], p["relocation_fields"], p["relocation_bytes"],
-                 p["non_relocation_differences"], p["distinct_call_targets"]))
+                 p["non_relocation_differences"], p["distinct_call_targets"]), flush=True)
     for key in ("control_no_adapter", "control_inlined_writers", "control_outlined_writers"):
         for name, c in report[key].items():
             print("%s %s: %d B, %d RELA fields, %d non-relocation differences, first at %s"
-                  % (key, name, c["bytes"], c["relocation_fields"], c["non_relocation_differences"], c["first_difference"]))
+                  % (key, name, c["bytes"], c["relocation_fields"], c["non_relocation_differences"], c["first_difference"]), flush=True)
     for name, p in report["probe"].items():
         for r in p["relocations"]:
-            print("  %s +0x%04x t%d %s -> %s  %s" % (name, r["offset"], r["type"], r["destination"], r["check"], r["symbol"][:110]))
+            print("  %s +0x%04x t%d %s -> %s  %s" % (name, r["offset"], r["type"], r["destination"], r["check"], r["symbol"][:110]), flush=True)
     for name, c in report["call_chain"].items():
-        print("chain %s: collect_seq %s calls %s at %s" % (name, c["collect_seq"], c["calls"], c["at"]))
+        print("chain %s: collect_seq %s calls %s at %s" % (name, c["collect_seq"], c["calls"], c["at"]), flush=True)
     for name, d in sorted(report["own_collect_seq"].items()):
-        print("own collect_seq %s -> %s" % (name, d))
+        print("own collect_seq %s -> %s" % (name, d), flush=True)
 
 
 if __name__ == "__main__":
