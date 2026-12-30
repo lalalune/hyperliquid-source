@@ -283,6 +283,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f1c, 0x0f0d):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -753,6 +755,9 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0x0f1c, 0x0f0d) and f["rm"][0] == "m":
+            # cldemote/prefetchw: cache hint only, address still validated
+            self.ea(f["rm"], f, va)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
