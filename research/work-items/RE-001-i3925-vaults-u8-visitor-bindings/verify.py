@@ -180,9 +180,9 @@ class Witnesses:
                 and (line, column) == (1096, 17), "panic source")
         self.read(self.got, slot, 8)
         self.code(self.rel[slot], 25)
-        print("witnesses", " ".join(f"{r['start']:#x}->{s[0]:#x}" for r, s in zip(siblings, refs)))
+        print("witnesses", " ".join(f"{r['start']:#x}->{s[0]:#x}" for r, s in zip(siblings, refs)), flush=True)
         print(f"Expected={vt:#x}->{method:#x} invalid_length={length:#x} "
-              f"value.rs:1096:17={location:#x} slot={slot:#x}->{self.rel[slot]:#x}")
+              f"value.rs:1096:17={location:#x} slot={slot:#x}->{self.rel[slot]:#x}", flush=True)
         return [s[0] for s in refs], dict(v=vt, l=length, p=location, g=slot), pc(error, length, 80)
 
 
@@ -213,7 +213,7 @@ class Witnesses:
         reader = one(callees)
         self.code(reader)
         print(f"reader={address:#x} call={address+site:#x}->{visitor:#x} "
-              f"{len(literals)}x {addr:#x}={value.decode()} reader={reader:#x}")
+              f"{len(literals)}x {addr:#x}={value.decode()} reader={reader:#x}", flush=True)
         return value
 
     def amount(self, band, sink, value):
@@ -248,7 +248,7 @@ class Witnesses:
                 self.read(self.rodata, pc(m, method, 14), len(text)) == text,
                 "newtype expecting")
         print("byte callers", *(hex(a) for a, _ in edges),
-              f"{value.decode()}={chosen:#x} vtable={vt:#x}->{method:#x} shared_sink={sink:#x}")
+              f"{value.decode()}={chosen:#x} vtable={vt:#x}->{method:#x} shared_sink={sink:#x}", flush=True)
         return chosen
 
     def predict(self, rows):
@@ -257,7 +257,7 @@ class Witnesses:
         for name in VAULTS:
             options[name] = sorted(a for a in self.rel if self.descriptor(a, label(name).encode()))
             require(len(options[name]) == 5, "all string descriptors")
-            print(name, "candidates", *(hex(a) for a in options[name]))
+            print(name, "candidates", *(hex(a) for a in options[name]), flush=True)
         plans = []
         for band in range(3):
             siblings = [groups[name][band] for name in NEIGHBORS]
@@ -283,14 +283,14 @@ class Witnesses:
                 if k == 0:
                     struct.pack_into("<i", prior, 124, amounts[1] - 4 - (address+124))
                 print(f"{name} {address:#x} FDE={self.frames[address]['fde']:#x}",
-                      *(f"{offset}:{role}={refs[role]:#x}" for offset, role in zip(ops, ROLES[k])))
+                      *(f"{offset}:{role}={refs[role]:#x}" for offset, role in zip(ops, ROLES[k])), flush=True)
                 plans.append((address, body, bytes(predicted), tuple(ops), bytes(prior)))
         return plans
 
 
 def main():
     binary = checked(Path("artifacts/node/115/hl-node"), NODE)
-    print("Linux x86-64 #115", NODE)
+    print("Linux x86-64 #115", NODE, flush=True)
     rows = json.loads(checked(CENSUS / "windows.json", INDEX))["records"]
     bodies = checked(CENSUS / "bodies.bin", BODIES)
     targets = {r["start"]: r for name in VAULTS for r in group(rows, name)}
@@ -303,8 +303,8 @@ def main():
         masked[a-base:b-base] = bytes(b-a)
     plans = Witnesses(masked, held, bodies).predict(rows)
     require(sorted((a, a+len(p)) for a, _, p, _, _ in plans) == held, "plan coverage")
-    print("frozen predicted bodies", digest(b"".join(p for a, _, p, _, _ in plans)))
-    print("initial UsdcNtl hypothesis", digest(b"".join(v for _, _, _, _, v in plans)))
+    print("frozen predicted bodies", digest(b"".join(p for a, _, p, _, _ in plans)), flush=True)
+    print("initial UsdcNtl hypothesis", digest(b"".join(v for _, _, _, _, v in plans)), flush=True)
     total = errors = controls = 0
     for a, body, predicted, fields, prior in plans:
         actual = binary[a-base:a-base+len(body)]
@@ -313,17 +313,17 @@ def main():
         after = [i for i, pair in enumerate(zip(predicted, actual)) if pair[0] != pair[1]]
         wrong = [i for i, pair in enumerate(zip(prior, actual)) if pair[0] != pair[1]]
         require(wrong == ([124, 125] if len(body) == 219 else []), "initial control")
-        print(f"initial UsdcNtl hypothesis {a:#x} differences={wrong}")
+        print(f"initial UsdcNtl hypothesis {a:#x} differences={wrong}", flush=True)
         total += len(before)
         errors += len(after)
-        print(f"{a:#x} bytes={len(body)} original_differences={before} after={after}")
-        print("predicted", digest(predicted), "target", digest(actual))
+        print(f"{a:#x} bytes={len(body)} original_differences={before} after={after}", flush=True)
+        print("predicted", digest(predicted), "target", digest(actual), flush=True)
         for offset in fields:
             mutated = bytearray(predicted)
             struct.pack_into("<i", mutated, offset, pc(predicted, a, offset) + 8 - 4 - (a+offset))
             require(mutated != actual, "shifted reference accepted")
             controls += 1
-    print(f"bytes=1401 unplaced_diff={total} predicted_diff={errors} shifted_rejected={controls}")
+    print(f"bytes=1401 unplaced_diff={total} predicted_diff={errors} shifted_rejected={controls}", flush=True)
     require(total == 220 and errors == 0 and controls == 57, "unresolved link or missing negative control")
 
 
