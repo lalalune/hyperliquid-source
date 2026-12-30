@@ -12,6 +12,28 @@ import json
 import os
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import elf_index  # noqa: E402
@@ -1093,7 +1115,7 @@ def generate(binary, out_dir, env_count=6600, argv_count=2400):
     slot_rows = ['slot_va\tmodel\tslot_bytes_in_file']
     for slot in sorted(SLOTS):
         slot_rows.append('%#x\t%s\t%s' % (slot, SLOTS[slot], image.read(slot, 8).hex()))
-    write(out_dir, 'call-slots.tsv', '\n'.join(slot_rows) + '\n')
+    write(out_dir, 'call-slots.tsv', _join_lines_strict(slot_rows) + '\n')
 
     stats = {'env_cases': 0, 'argv_cases': 0, 'env_ok': 0, 'argv_ok': 0, 'env_alloc_fail_cases': 0,
              'argv_alloc_fail_cases': 0, 'slow_lock_cases': 0, 'wake_cases': 0, 'steps': 0,
