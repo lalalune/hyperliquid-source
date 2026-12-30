@@ -230,9 +230,9 @@ def main():
     payload = json.dumps(dict(target_sha256=readers.SHA, slots=slots, records=rows), indent=2) + '\n'
     bodies = b''.join(bytes.fromhex(m['source']['model']['body']) for m in rows)
     if args.write:
-        report.write_text(payload)
+        report.write_text(payload, encoding="utf-8")
         binary.write_bytes(bodies)
-    require(report.read_text() == payload and binary.read_bytes() == bodies, 'export drift')
+    require(report.read_text(encoding="utf-8") == payload and binary.read_bytes() == bodies, 'export drift')
 
 
 if __name__ == '__main__':
