@@ -63,6 +63,15 @@ CONTEXT = bytes(range(0x90, 0xB8))  # 40 bytes at state +0x68
 PRE_ARG = 0x5052455F44524F50
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def item_hash(index):
     return hashlib.sha256(b"payload-%d" % index).digest()
 
@@ -334,7 +343,7 @@ def main():
     else:
         if (HERE / "vectors.tsv").read_text() != tsv:
             raise SystemExit("vectors.tsv differs from the replay")
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_218_2334)
         if retained["cases"] != json.loads(json.dumps(rows)) or retained["static"] != json.loads(json.dumps(static)):
             raise SystemExit("records.json differs from the replay")
         if controls and retained["controls"] != controls:
