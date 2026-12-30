@@ -758,9 +758,9 @@ def main():
     s = generate(args.out)
     for c in s['copies']:
         print(f"copy {c['label']} {c['start']}: {c['cases']} cases, {c['mismatches']} mismatches, "
-              f"{c['instructions_executed']}/{c['instructions']} instructions executed")
+              f"{c['instructions_executed']}/{c['instructions']} instructions executed", flush=True)
     print(f"mutants {s['mutants']['killed']}/{s['mutants']['total']}, image mutants "
-          f"{s['image_mutants']['killed']}/{s['image_mutants']['total']}")
+          f"{s['image_mutants']['killed']}/{s['image_mutants']['total']}", flush=True)
     bad = any(c['mismatches'] or c['unexecuted'] or not c['success_stores_one_to_one'] for c in s['copies'])
     return 1 if bad else 0
 
