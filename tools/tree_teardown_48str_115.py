@@ -104,9 +104,18 @@ class StringField:
             raise ValueError("inline must be an exact bool")
         if inline:
             return None
-        return (_qword("capacity",
-                       _field(self, "capacity", "string field"))
-                + 1) & MASK64
+        capacity = _qword("capacity",
+                          _field(self, "capacity", "string field"))
+        # Construction pinned capacity >= len(data), but the slots
+        # are plain attributes: data replaced by a longer string
+        # (or capacity shrunk) after construction freed the heap
+        # buffer at capacity+1, undersized for the string it holds.
+        # Re-read the invariant on the heap arm; the inline arm
+        # above still leaves data/capacity unread.
+        data = _field(self, "data", "string field")
+        if type(data) is not bytes or capacity < len(data):
+            raise ValueError("heap string needs capacity >= length")
+        return (capacity + 1) & MASK64
 
 
 class Node:
