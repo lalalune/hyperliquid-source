@@ -855,12 +855,12 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     for name, content in sorted(output.items()):
         (args.out / name).write_bytes(content)
-    print('generated %d deterministic evidence files' % len(output))
+    print('generated %d deterministic evidence files' % len(output), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as exc:
-        print('evidence generation failed: %s' % exc, file=sys.stderr)
+        print('evidence generation failed: %s' % exc, file=sys.stderr, flush=True)
         raise SystemExit(1)
