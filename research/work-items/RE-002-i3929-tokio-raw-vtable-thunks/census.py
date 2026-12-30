@@ -114,10 +114,10 @@ def inverse(rel):
 
 
 def registry_rows():
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     rows = list(bw["windows"])
     for shard in bw.get("shards", []):
-        rows.extend(json.loads((ROOT / shard).read_text())["windows"])
+        rows.extend(json.loads((ROOT / shard).read_text(encoding="utf-8"))["windows"])
     return [w for w in rows if w.get("target") == "node115" and not w["id"].startswith(WINDOW_PREFIX)]
 
 
@@ -134,7 +134,7 @@ def label_symbol(row):
     ev = row.get("evidence", "")
     if ev not in _EVIDENCE:
         try:
-            recs = json.loads((ROOT / ev).read_text()).get("records", [])
+            recs = json.loads((ROOT / ev).read_text(encoding="utf-8")).get("records", [])
             _EVIDENCE[ev] = {r.get("id"): r for r in recs if isinstance(r, dict)}
         except (OSError, ValueError, AttributeError):
             _EVIDENCE[ev] = {}
@@ -237,14 +237,14 @@ def generate(label, deps_dir, harness, log):
            "total_bytes": sum(r["bytes"] for r in records),
            "raw_equal_bytes": sum(r["raw_equal_bytes"] for r in records),
            "stats": dict(stats), "bodies_sha256": sha(bodies), "records": records}
-    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in doc.items() if k not in ("records", "selection")}), file=log)
 
 
 def verify():
     data = (ROOT / TARGET).read_bytes()
     assert sha(data) == TARGET_SHA256
-    doc = json.loads((HERE / "census.json").read_text())
+    doc = json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     bodies = (HERE / "bodies.bin").read_bytes()
     assert sha(bodies) == doc["bodies_sha256"]
     text, _, _, fde_by_start = C.load_node115_elf(data)
