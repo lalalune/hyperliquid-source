@@ -50,6 +50,15 @@ LOC_P194 = (0x6450CB0, b"/home/ubuntu/hl/code_Mainnet/z_vendor/jsonrpsee-types/s
 BYTES = ("cfa", "cie", "lsda")
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def encode_frame(frame: dict) -> dict:
     """JSON form of the compared unwind fields; byte fields as hex."""
     return {f: frame[f].hex() if f in BYTES and frame[f] is not None
@@ -284,7 +293,7 @@ def main() -> int:
             check(len(code) != SIZE or bool(diffs), f"weight {weight} also matches")
             print(f"CONTROL weight={weight}: {len(code)} B, non-reloc diffs {diffs}: rejected")
 
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
     bodies = (PACKET / "bodies.bin").read_bytes()
     cmp = validate(raw, secs, fdes, doc, bodies)
     ctrls = run_negative_controls(raw, secs, fdes, doc, bodies) if args.self_test else []
