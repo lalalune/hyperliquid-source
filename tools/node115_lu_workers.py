@@ -133,7 +133,7 @@ def objdump_body(start, end):
     out = subprocess.run(
         ["objdump", "-d", "--start-address=%s" % hex(start),
          "--stop-address=%s" % hex(end), BIN_PATH],
-        capture_output=True, text=True, check=True).stdout
+        capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL).stdout
     body = []
     started = False
     for line in out.splitlines():
@@ -147,7 +147,7 @@ def objdump_body(start, end):
 def have_gnu_objdump():
     try:
         out = subprocess.run(["objdump", "--version"],
-                             capture_output=True, text=True).stdout
+                             capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     except FileNotFoundError:
         return False
     return out.startswith("GNU objdump")
