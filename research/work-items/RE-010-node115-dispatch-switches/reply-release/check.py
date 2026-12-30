@@ -19,22 +19,22 @@ def build(extra=(), tests=False):
     with tempfile.TemporaryDirectory(dir=v.ROOT/'work') as d:
         d = Path(d)
         # Reuse the archived harness without modifying the earlier packet.
-        roots = (P/'roots.rs').read_text()
+        roots = (P/'roots.rs').read_text(encoding="utf-8")
         start = roots.index('#[inline(never)]\nfn elapsed(')
-        roots = roots[:start] + (P/'unwind/elapsed.rs').read_text() + roots[roots.index('impl<const T: bool> Timing', start):]
+        roots = roots[:start] + (P/'unwind/elapsed.rs').read_text(encoding="utf-8") + roots[roots.index('impl<const T: bool> Timing', start):]
         start = roots.index('#[inline(never)]\nfn release(')
-        roots = roots[:start] + (HERE/'hooks.rs').read_text() + roots[roots.index('#[inline(never)]\nfn clock(',start):]
+        roots = roots[:start] + (HERE/'hooks.rs').read_text(encoding="utf-8") + roots[roots.index('#[inline(never)]\nfn clock(',start):]
         roots = roots.replace('../../../src/', str(v.ROOT/'src') + '/')
-        (d/'roots.rs').write_text(roots)
-        (d/'slots.rs').write_text((P/'slots.rs').read_text())
+        (d/'roots.rs').write_text(roots, encoding="utf-8")
+        (d/'slots.rs').write_text((P/'slots.rs').read_text(encoding="utf-8"), encoding="utf-8")
         lib = str(d/'libslots.rlib')
         subprocess.run(['rustc', *v.FLAGS, *extra, '--crate-type=rlib', 'slots.rs', '-o', lib], cwd=d, check=True)
         subprocess.run(['rustc', *v.FLAGS, *extra, '--extern', 'slots='+lib, 'roots.rs',
                         '--emit=obj', '-o', 'roots.o'], cwd=d, check=True)
         if tests:
-            cases = (P/"cases.rs").read_text().replace("t.ticks += 1;", "t.ticks += 1; checkpoint(t.ticks);")
+            cases = (P/"cases.rs").read_text(encoding="utf-8").replace("t.ticks += 1;", "t.ticks += 1; checkpoint(t.ticks);")
             cases = cases.replace("TRACE.with_borrow_mut(|t| t.records", "checkpoint(3); TRACE.with_borrow_mut(|t| t.records")
-            (d/"cases.rs").write_text(cases + (HERE/"drops.rs").read_text())
+            (d/"cases.rs").write_text(cases + (HERE/"drops.rs").read_text(encoding="utf-8"), encoding="utf-8")
             subprocess.run(["rustc", *v.FLAGS, *extra, "--extern", "slots="+lib, "roots.rs",
                             "--test", "-o", "cases"], cwd=d, check=True)
             subprocess.run(["./cases", "--test-threads=1"], cwd=d, check=True)
@@ -100,7 +100,7 @@ def main():
         require(call == body[field-1:field]+struct.pack('<i',dest+r['addend']-(pc+1)), 'call')
         print(name,hex(pc),call.hex(),'router bytes',len(body),'target',length)
         report[name] = dict(pc=hex(pc),call=call.hex(),relocation=r,size=len(body),target=length)
-    (HERE/'results.json').write_text(json.dumps(report,indent=2)+'\n')
+    (HERE/'results.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
 
 
 if __name__ == '__main__':
