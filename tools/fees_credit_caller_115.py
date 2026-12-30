@@ -2571,12 +2571,12 @@ class Rig:
 def traces_equal(emu, mod):
     if len(emu) != len(mod):
         return False
-    for x, y in zip(emu, mod):
+    for x, y in zip(emu, mod, strict=True):
         if x[0] == "sink":
             if y[0] != "sink" or x[:4] != y[:4]:
                 return False
             mask = y[5]
-            if bytes(a & k for a, k in zip(x[4], mask)) != bytes(a & k for a, k in zip(y[4], mask)):
+            if bytes(a & k for a, k in zip(x[4], mask, strict=True)) != bytes(a & k for a, k in zip(y[4], mask, strict=True)):
                 return False
         elif x != y:
             return False
