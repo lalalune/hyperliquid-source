@@ -16,6 +16,41 @@ import struct
 import subprocess
 import sys
 
+def _strict_read_and_close(handle, method, *args, **kwargs):
+    """Read from a just-opened handle and always close it.
+
+    ``open(path).read()`` never closes the file deterministically:
+    the handle is left to refcounting/garbage collection, which
+    Python does not guarantee, and on the error path (decode
+    failure, short read) the retained traceback keeps the handle
+    -- and its fd, and on some platforms its file lock -- alive
+    well past the failed read. Closing in a finally makes the
+    lifetime explicit on success and failure alike; the value
+    read is unchanged.
+    """
+    try:
+        return getattr(handle, method)(*args, **kwargs)
+    finally:
+        handle.close()
+
+
+def _strict_load_and_close(loader, handle, *args, **kwargs):
+    """json.load from a just-opened handle and always close it.
+
+    ``json.load(open(path))`` never closes the file
+    deterministically: the handle is left to
+    refcounting/garbage collection, which Python does not
+    guarantee, and when the parse fails the retained traceback
+    keeps the handle -- and its fd -- alive past the error.
+    Closing in a finally makes the lifetime explicit on success
+    and failure alike; the parsed value is unchanged.
+    """
+    try:
+        return loader(handle, *args, **kwargs)
+    finally:
+        handle.close()
+
+
 SLUG = "RE-001-node115-lu-opt-groups21-25-leaves"
 BASE = "05bc2de303c05525b71e7e257426e741bc66a390"
 BIN_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -109,7 +144,7 @@ def parse_sections():
 
 def parse_eh_frame(secs):
     addr, off, size = secs[".eh_frame"]
-    data = open(BINARY, "rb").read()
+    data = _strict_read_and_close(open(BINARY, "rb"), 'read')
 
     def u32(p):
         return struct.unpack_from("<I", data, p)[0]
@@ -193,7 +228,7 @@ def collect_ranges(obj, out):
 
 
 def main():
-    data = open(BINARY, "rb").read()
+    data = _strict_read_and_close(open(BINARY, "rb"), 'read')
     if len(data) != BIN_SIZE:
         fail("binary size %d != %d" % (len(data), BIN_SIZE))
     else:
@@ -205,7 +240,7 @@ def main():
 
     rec_path = os.path.join(PACKET_DIR, "records.json")
     try:
-        rec = json.load(open(rec_path))
+        rec = _strict_load_and_close(json.load, open(rec_path))
     except Exception as e:
         print("VERIFIER FAIL: cannot read records.json: %s" % e)
         return 1
@@ -284,7 +319,7 @@ def main():
         total_bytes += e - s
 
         # exhibit bytes.
-        raw_ex = open(os.path.join(PACKET_DIR, ex["hex"]), "rb").read()
+        raw_ex = _strict_read_and_close(open(os.path.join(PACKET_DIR, ex["hex"]), "rb"), 'read')
         if raw_ex != data[s - 0x1000:e - 0x1000]:
             fail("%s .hex bytes differ from binary slice" % name)
         else:
@@ -293,7 +328,7 @@ def main():
         # objdump regeneration (strip first 2 header lines: blank + path line).
         r = run(["objdump", "-d", "--start-address=%s" % hex(s),
                  "--stop-address=%s" % hex(e), BINARY])
-        stored = open(os.path.join(PACKET_DIR, ex["objdump"]), "r").read().splitlines()[2:]
+        stored = _strict_read_and_close(open(os.path.join(PACKET_DIR, ex["objdump"]), "r"), 'read').splitlines()[2:]
         if r.stdout.splitlines()[2:] != stored:
             fail("%s objdump regeneration differs" % name)
         else:
@@ -439,7 +474,7 @@ def main():
             seen_dirs.add(slug)
             ndirs += 1
             try:
-                collect_ranges(json.load(open(rp)), priors)
+                collect_ranges(_strict_load_and_close(json.load, open(rp)), priors)
             except Exception:
                 pass
     for (s, e) in mine:
@@ -460,7 +495,7 @@ def main():
     # MANIFEST hashes.
     man_path = os.path.join(PACKET_DIR, "MANIFEST.sha256")
     try:
-        man_lines = open(man_path).read().splitlines()
+        man_lines = _strict_read_and_close(open(man_path), 'read').splitlines()
     except Exception as e:
         fail("cannot read MANIFEST: %s" % e)
         man_lines = []
@@ -474,7 +509,7 @@ def main():
         if not os.path.isfile(fpath):
             fail("MANIFEST missing file %s" % relpath)
             continue
-        got = hashlib.sha256(open(fpath, "rb").read()).hexdigest()
+        got = hashlib.sha256(_strict_read_and_close(open(fpath, "rb"), 'read')).hexdigest()
         if got != want_hash:
             fail("MANIFEST hash mismatch %s" % relpath)
     if man_lines and not any(f.startswith("MANIFEST") for f in failures):
