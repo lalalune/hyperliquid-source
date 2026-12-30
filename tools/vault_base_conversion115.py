@@ -23,6 +23,30 @@ import pathlib
 import re
 import struct
 import sys
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2107,9 +2131,9 @@ def check_stream(harness, cases, variants=(), keep=0, hits=None):
         if isinstance(case, AmountCase):
             stats["grid"].append((case.name[7:], case.mode, case.row[0], hexbits(case.value), case.row[3], case.row[1], case.row[2], case.capb,
                                   expected[0] if expected[0] != "panic" else "panic-" + expected[1],
-                                  ",".join(str(word) for word in expected[1:]) if expected[0] == "ok" else "", len(log)))
+                                  _join_fields_strict(str(word) for word in expected[1:]) if expected[0] == "ok" else "", len(log)))
         elif keep and index % keep == 0:
-            detail = ",".join(hexbits(word & U64) for word in expected[1:]) if expected[0] == "ok" else "/".join(map(str, expected[1:2]))
+            detail = _join_fields_strict(hexbits(word & U64) for word in expected[1:]) if expected[0] == "ok" else "/".join(map(str, expected[1:2]))
             rows.append((index, case.name, case.store, len(case.items), case.mode, expected[0], detail, len(log), len(harness.machine.seen)))
     return stats, caught, rows
 
