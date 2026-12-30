@@ -19,6 +19,15 @@ JOIN, COLLECT, ROW, CLEANUP = 0x4e44ef0, 0x5b30c10, 0x5b232a0, 0x5b1a1c0
 SLOTS = {0x64df498: 0x141e264, 0x64df480: 0x6355830, 0x64df4a0: 0x635de30}
 
 
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, why):
     if not ok:
         raise ValueError(why)
@@ -139,7 +148,7 @@ def main():
             check(compile_case(ROOT, i) == model, "Rust objects")
     linked, rec = report(uc.load_target(), *models)
     check(linked == (HERE / "linked.bin").read_bytes(), "linked output")
-    check(rec == json.loads((HERE / "records.json").read_bytes()), "report")
+    check(rec == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_212_2034), "report")
     print("Live Zip cleanup 242 -> 253/253, collector 772 vs 787 (unmatched)")
 
 
