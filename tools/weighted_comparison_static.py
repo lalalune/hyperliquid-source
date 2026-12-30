@@ -156,20 +156,20 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, encoding="utf-8")
         for role,(a,b,_,count) in OWNERS.items():
             rows=[l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
                 raise ValueError('native weighted FDE disagreement')
             lines.extend(rows)
-            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True)
+            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True, encoding="utf-8")
             ins=decode_export(asm,a,b,read(data,a,b-a)[1])
             required={v for v in CALLS if a<=v<b}
             if role=='comparison':required|={0x422e2f0,0x422e2f7,0x422e3b1,0x422e3b4,0x422e3cd,0x422e3d6,0x422e3da,0x422e3dd,0x422e3e5,0x422e3e8,0x422e3eb,0x422e3ee}
             if len(ins)!=count or not required<=set(ins):
                 raise ValueError('native weighted count/instruction boundary disagreement')
             (output/f'{role}.objdump.txt').write_bytes(asm.replace(str(snapshot),'<authenticated-node115>').encode('utf-8'))
-        raw=subprocess.check_output(['readelf','-rW',str(snapshot)],text=True)
+        raw=subprocess.check_output(['readelf','-rW',str(snapshot)],text=True, encoding="utf-8")
         selected=[l for l in raw.splitlines() if l.startswith(('0000000006475bd8 ','00000000064dfb50 '))]
         if len(selected)!=2 or 'memcmp@GLIBC_2.2.5' not in '\n'.join(selected):
             raise ValueError('native weighted source/import relocation disagreement')
