@@ -83,16 +83,16 @@ def compare(node, frames, up, src, alternate):
 
 def cases(up, src):
     body = src[src.index("use std::collections::BTreeSet;"):]
-    bounds = (V["OLD"]/"bounds.rs").read_text().replace(
+    bounds = (V["OLD"]/"bounds.rs").read_text(encoding="utf-8").replace(
         "(0..=201).map(key)", "(0..=201).map(|i| (key(i), ()))"
     ).replace("assert_eq!(s.jailed, expected)", "assert!(s.jailed.keys().eq(expected.iter()))")
-    force = (HERE/"cases.rs").read_text().replace("BTreeSet::new()", "BTreeMap::new()")
+    force = (HERE/"cases.rs").read_text(encoding="utf-8").replace("BTreeSet::new()", "BTreeMap::new()")
     force = force.replace("insert(keep)", "insert(keep, ())").replace("insert(stale)", "insert(stale, ())")
     force = force.replace("[keep].into()", "[(keep, ())].into()").replace(".contains(", ".contains_key(")
     cold = body.replace("LazyLock::new(String::new)", "LazyLock::new(initialize)")
     with lib.tempfile.TemporaryDirectory(dir="work") as tmp:
         for code, cfg in [(body+bounds, []), (cold+force, []), (cold+force, ["--cfg", "poison"])]:
-            (Path(tmp)/"cases.rs").write_text(up+code)
+            (Path(tmp)/"cases.rs").write_text(up+code, encoding="utf-8")
             lib.subprocess.run(lib.RUST+cfg+["cases.rs"], cwd=tmp, check=True)
             print(lib.subprocess.check_output(["./cases"], cwd=tmp, text=True).strip())
 
@@ -114,7 +114,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 def main():
     node, frames = V["inputs"]()
-    up, src = (V["OLD"]/"bridge.rs").read_text(), projection()
+    up, src = (V["OLD"]/"bridge.rs").read_text(encoding="utf-8"), projection()
     primary = compare(node, frames, up, src, False)
     check(primary == compare(node, frames, up, src, False), "primary repeat")
     control = src.replace(".iter().map(|(key, _)| key)", ".keys()")
@@ -130,9 +130,9 @@ def main():
                alternate=alt, keys_control=other.hex())
     packet, body = HERE/"census.json", HERE/"bodies.bin"
     if sys.argv[1:] == ["--write"]:
-        packet.write_text(json.dumps(out, indent=2)+"\n")
+        packet.write_text(json.dumps(out, indent=2)+"\n", encoding="utf-8")
         body.write_bytes(bytes.fromhex(primary["raw"]))
-    check(json.loads(packet.read_text()) == out and body.read_bytes().hex() == primary["raw"], "saved")
+    check(json.loads(packet.read_text(encoding="utf-8")) == out and body.read_bytes().hex() == primary["raw"], "saved")
     build_delta([primary], lib.sha(body.read_bytes()), lib.sha(packet.read_bytes()))
     print(out["node"])
     print("0x3c374e0", primary["raw_equal"], "raw, 706 placed, CFI extra nops", primary["cfi"]["extra_nops"])
