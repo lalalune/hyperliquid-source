@@ -51,7 +51,7 @@ def remark(line):
 
 def check_remarks(where, prefix=''):
     for n, inline, size, discount in ((250, False, 115, -14775), (251, True, 355, -14885)):
-        records = (where/f"{prefix}inline-{n}.log").read_text().splitlines()
+        records = (where/f"{prefix}inline-{n}.log").read_text(encoding="utf-8").splitlines()
         want = [("log vector", inline, 250, n), ("receipt", not inline, size, n),
                 ("receipt", False, size, 45), ("slice", True, discount, n)]
         require(Counter(map(remark, records)) == Counter(want), "inliner record")
@@ -215,7 +215,7 @@ def controls(t, old, prediction, prior_pair, packet):
 def history(t, old, prediction, prior_pair, root):
     """Recheck each earlier build on its own, without substituting a field across versions."""
     def inputs(name):
-        return {line[66:]: line[:64] for line in (HERE/name).read_text().splitlines()}
+        return {line[66:]: line[:64] for line in (HERE/name).read_text(encoding="utf-8").splitlines()}
 
     current = inputs("inputs.sha256")
     kv = "src/node115-db/rocksdb-checkpoint/kv.rs"
