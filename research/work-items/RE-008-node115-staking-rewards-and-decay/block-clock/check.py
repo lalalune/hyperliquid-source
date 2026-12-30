@@ -10,7 +10,7 @@ assert sha == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 print("RE-008 #3928", sha, "capstone", capstone.__version__)
 start, end = 0x3c3f780, 0x3c403f7
 assert f"{start:#x}\t{end:#x}\t3191\t.text\t0x1244304\t" in Path(
-    "work/index/node-115-fde.tsv").read_text()
+    "work/index/node-115-fde.tsv").read_text(encoding="utf-8")
 body = elf[start-0x1000:end-0x1000]
 print("dispatcher", hex(start), hex(end), hashlib.sha256(body).hexdigest())
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -49,7 +49,7 @@ def elapsed(packed, seconds, nanos, k):
     fraction = (nanos * k(0x3c3f857)) >> k(0x3c3f85e)
     return max(0, (day * k(0x3c3f84b) + seconds) * k(0x3c3f862) + fraction)
 
-tests = Path("src/node115-staking/tests/block_clock.rs").read_text()
+tests = Path("src/node115-staking/tests/block_clock.rs").read_text(encoding="utf-8")
 rows = [tuple(map(int,m)) for m in re.findall(
     r"\((-?\d+), (\d+), (\d+), (\d+), (\d+)\),", tests)]
 assert len(rows) == 13
