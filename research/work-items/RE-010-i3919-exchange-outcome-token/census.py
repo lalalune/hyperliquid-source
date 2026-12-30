@@ -232,10 +232,10 @@ def main():
         alt = d/"probe"
         shutil.copytree(HERE/"probe", alt)
         shared = alt/"base/src/lib.rs"
-        shared.write_text(shared.read_text().replace("../../../../", str(HERE.parent)+"/"))
+        shared.write_text(shared.read_text(encoding="utf-8").replace("../../../../", str(HERE.parent)+"/"), encoding="utf-8")
         src = alt/"exch/src/lib.rs"
-        src.write_text(src.read_text().replace("0x32;", "0x33;").replace("100000,", "100001,")
-                       .replace('"o{}"', '"p{}"'))
+        src.write_text(src.read_text(encoding="utf-8").replace("0x32;", "0x33;").replace("100000,", "100001,")
+                       .replace('"o{}"', '"p{}"'), encoding="utf-8")
         bad, bad_ops, literals, *_ = build(d/"bad", alt)
     require(len(bad) == len(body) and [r[:3] for r in bad_ops] == [r[:3] for r in ops], "bad layout")
     changes = [(i, a, b) for i, (a, b) in enumerate(zip(body, bad)) if a != b]
