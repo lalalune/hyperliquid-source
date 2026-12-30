@@ -63,6 +63,15 @@ METHOD_VA = 0x4806E7
 METHOD_BYTES = b"eth_sendRawTransaction"
 
 
+def _strict_object_pairs_213_2104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(cond: bool, msg: str) -> None:
     if not cond:
         raise ValueError(msg)
@@ -317,7 +326,7 @@ def main() -> int:
             (PACKET / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
 
     bodies = (PACKET / "bodies.bin").read_bytes()
-    rec_doc = json.loads((PACKET / "records.json").read_text())
+    rec_doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_213_2104)
     validate_all(raw, secs, fde_map, rec_doc, bodies)
     if args.rebuild and not args.write:
         check(rebuilt_bodies == bodies, "rebuilt bodies.bin differs from committed bodies.bin")
