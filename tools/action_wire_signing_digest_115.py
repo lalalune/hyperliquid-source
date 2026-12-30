@@ -2616,8 +2616,8 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     (out / "measure.json").write_text(json.dumps(dict(cases=stats["cases"], negative_controls=len(negatives),
                                                       negative_detected=detected, equivalent=len(equivalent)), indent=1, sort_keys=True) + "\n")
-    print(json.dumps(summary, sort_keys=True)[:600])
-    print("negatives", detected, "+", len(equivalent), "equivalent /", len(negatives))
+    print(json.dumps(summary, sort_keys=True)[:600], flush=True)
+    print("negatives", detected, "+", len(equivalent), "equivalent /", len(negatives), flush=True)
 
 
 if __name__ == "__main__":
