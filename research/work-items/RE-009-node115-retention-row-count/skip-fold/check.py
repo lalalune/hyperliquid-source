@@ -95,5 +95,5 @@ for (a, size, dep), (name, body, edges) in zip([
     print("raw equal", rec["comparison"]["raw_equal_bytes"], "rejected", size, "mutants")
 for file, content in [("compiler.hex", data.hex()), ("records.json", json.dumps(records, indent=2))]:
     if "--record" in sys.argv:
-        (q/file).write_text(content+"\n")
-    require((q/file).read_text() == content+"\n", "record drift")
+        (q/file).write_text(content+"\n", encoding="utf-8")
+    require((q/file).read_text(encoding="utf-8") == content+"\n", "record drift")
