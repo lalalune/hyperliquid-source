@@ -6,6 +6,25 @@ import os
 from pathlib import Path
 import subprocess
 import decimal96 as native
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 
 ROOT, COMPONENT, PACKET = native.ROOT, native.COMPONENT, native.PACKET
 CRATE = 'node115_decimal96_normalize'
@@ -89,8 +108,7 @@ def build(args):
         (out/(label+'.stdout')).write_bytes(process.stdout)
         (out/(label+'.stderr')).write_bytes(process.stderr)
         commands.append({'label': label, 'exitCode': process.returncode,
-                         'argv': [a.replace(str(out), '$OUTPUT').replace(str(ROOT), '$REPO')
-                                  .replace(str(args.rustc), '$RUSTC').replace(str(args.linker), '$LINKER') for a in argv],
+                         'argv': [_replace_strict(_replace_strict(_replace_strict(_replace_strict(a, str(out), '$OUTPUT'), str(ROOT), '$REPO'), str(args.rustc), '$RUSTC'), str(args.linker), '$LINKER') for a in argv],
                          'stdout_sha256': native.digest(process.stdout), 'stderr_sha256': native.digest(process.stderr)})
         native.need(process.returncode != 0 if expected_failure else process.returncode == 0,
                     label+' unexpected exit; preserve stdout/stderr')
@@ -129,7 +147,7 @@ def build(args):
         folder = out/('source-'+name)
         folder.mkdir()
         path = folder/'lib.rs'
-        path.write_text(text.replace(old, new))
+        path.write_text(_replace_strict(text, old, new))
         (folder/'target-vectors.tsv').write_bytes(expected)
         if name == 'ignore-scale-cap':
             # Incorrect cap mutant must still finish normally for value comparison.
