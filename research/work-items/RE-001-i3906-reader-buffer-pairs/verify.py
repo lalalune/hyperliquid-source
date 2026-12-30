@@ -150,12 +150,12 @@ for name,s,callers,disps in [
                   for (_,p),d in zip(calls,disps,strict=True)),caller)
         positions.append([x for x,_ in calls])
     check(positions[0]==positions[1],positions)
-    print(name,hex(s),hex(a),positions[0],disps)
+    print(name,hex(s),hex(a),positions[0],disps, flush=True)
     register(s,name,"two vectors or boxed error",[slot,slot,io,slot,slot,0x63f0a50],
              dict(callers=callers,offsets=positions[0],stack=disps,lsda=a,prior=prior["id"]))
 print("registered", len(records), sum(r["end"]-r["start"] for r in records),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
