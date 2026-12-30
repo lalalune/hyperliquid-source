@@ -452,7 +452,7 @@ def consumer_trace(data):
     if rip(0x15a4225,6,0x15a4225+2)!=0x15a42c8:
         raise ValueError('segment B derived target changed')
     # Group pointer materialisation + callee calls.
-    for lea,call in zip(LEA_SITES,CALL_SITES):
+    for lea,call in zip(LEA_SITES,CALL_SITES, strict=True):
         pin(lea,'488d4c2414','group lea')
         pin(call,'e8','callee call opcode')
         if rip(call,5,call+1)!=CALLEE:
