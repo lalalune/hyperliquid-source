@@ -126,7 +126,7 @@ def main():
             (HERE / "bodies.bin").write_bytes(body)
             SHARD.write_text(json.dumps(shard(c), separators=(",", ":")) + "\n")
         byte_progress.require(json.loads((HERE / "census.json").read_text()) == c, "rebuild drift")
-        print("two builds equal")
+        print("two builds equal", flush=True)
     c = json.loads((HERE / "census.json").read_text())
     pool = (HERE / "bodies.bin").read_bytes()
     byte_progress.require(hashlib.sha256(pool).hexdigest() == c["bodies_sha256"], "bodies drift")
@@ -147,8 +147,8 @@ def main():
                 byte_progress.require(img.dynamic.get(x["got_slot"]) == x["destination"], "GOT slot drift")
         print("%#x %d B raw equal %d relocation fields %d, %d single-byte controls rejected outside them; callees %s" % (
             w["start"], w["length"], w["raw_equal_bytes"], len(offs), w["length"] - len(masked),
-            " ".join(describe(x) for x in w["callees"])))
-    print("windows", c["window_count"], "bytes", c["total_bytes"], "raw equal", c["total_raw_equal_bytes"])
+            " ".join(describe(x) for x in w["callees"])), flush=True)
+    print("windows", c["window_count"], "bytes", c["total_bytes"], "raw equal", c["total_raw_equal_bytes"], flush=True)
 
 
 if __name__ == "__main__":
