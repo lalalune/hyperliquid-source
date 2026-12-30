@@ -312,7 +312,7 @@ def main():
     leaves(t)
     n = controls(t)
     evidence = records(t)
-    require((HERE / "visitors.txt").read_text() == evidence, "visitor inventory changed")
+    require((HERE / "visitors.txt").read_text(encoding="utf-8") == evidence, "visitor inventory changed")
     print("SHA-256", SHA)
     print("13 nested arms, 3 choice tags, 5 member tags, 7 map tags, 10 record layouts, 1 fixed array")
     print("20 vector images,", rings, "ring images,", 3 * len(SHAPES), "nonempty trees, 18 leaf appends")
