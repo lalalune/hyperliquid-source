@@ -19,4 +19,4 @@ with tempfile.TemporaryDirectory() as tmp:
     for name in (*NAMES, "MANIFEST.sha256"):
         if (HERE / name).read_bytes() != (Path(tmp) / name).read_bytes():
             raise SystemExit("Regenerated packet mismatch: " + name)
-print("Packet whitelist, hashes and regeneration verified")
+print("Packet whitelist, hashes and regeneration verified", flush=True)
