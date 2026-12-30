@@ -12,6 +12,28 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 from gas_auction_price import decode as context_decode
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -475,7 +497,7 @@ def instruction_text(row):
 def readme_text(record):
     f, m, c = record['function'], record['metrics'], record['caller_context']
     rule = record['rule']['extracted']
-    table = '\n'.join(f"| `{i['va']:#x}` | `{i['bytes']}` | `{instruction_text(i)}` |"
+    table = _join_lines_strict(f"| `{i['va']:#x}` | `{i['bytes']}` | `{instruction_text(i)}` |"
                       for i in f['instructions'])
     return f'''# RE-001: node #115 stable record insertion
 
