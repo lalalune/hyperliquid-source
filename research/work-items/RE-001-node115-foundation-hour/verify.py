@@ -145,11 +145,11 @@ def verify(im, directory):
     row = dict(start=HOUR,end=end,method='calendar hour',dependency=None,symbol=name,
                source_offset=0,source_body_sha256=digest(raw),target_body_sha256=digest(linked),
                comparison=metrics,relocations=masks,bindings=links)
-    print('28 calls in 11 FDEs, two vtables, two unwrap locations.')
-    print('Rejected five arithmetic or offset changes and 13 redirects.')
-    print('Hour',summarize([metrics]))
-    print('Rechecked',summarize([x['comparison'] for x in helpers.values()]))
-    print('TryFromIntError Debug 291 vs 293.')
+    print('28 calls in 11 FDEs, two vtables, two unwrap locations.', flush=True)
+    print('Rejected five arithmetic or offset changes and 13 redirects.', flush=True)
+    print('Hour',summarize([metrics]), flush=True)
+    print('Rechecked',summarize([x['comparison'] for x in helpers.values()]), flush=True)
+    print('TryFromIntError Debug 291 vs 293.', flush=True)
     return dict(target_sha256=SHA256,records=[row],rechecked=helpers,negative=negative,
                 callers=incoming),raw
 
@@ -165,7 +165,7 @@ def check_records(archived, replay):
     require(archived.count(original) == 1 and archived.replace(original, rebuilt, 1) == replay,
             'changed records.json')
     if original != rebuilt:
-        print(f'Calendar hour symbol: archived {original}, rebuilt {rebuilt}')
+        print(f'Calendar hour symbol: archived {original}, rebuilt {rebuilt}', flush=True)
 
 
 if __name__ == '__main__':
