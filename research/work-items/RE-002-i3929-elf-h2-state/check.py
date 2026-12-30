@@ -12,7 +12,7 @@ base = Path("research/work-items/RE-002-i3929-elf-h2-store")
 sys.path.insert(0,str(base))
 with contextlib.redirect_stdout(io.StringIO()) as out:
     prior = runpy.run_path(str(base/"check.py"))
-assert out.getvalue()==(base/"offline.log").read_text()
+assert out.getvalue()==(base/"offline.log").read_text(encoding="utf-8")
 u, t, md, bound, symbols, read, slot, disp, ref, method, table, compare, template, bodies = (
     prior[k] for k in "u t md bound symbols read slot disp ref method table compare template bodies".split())
 print("node #115",u.SHA256)
