@@ -1283,13 +1283,13 @@ def main():
     data = TARGET.read_bytes()
     evidence = build_evidence(data)
     if args.old_elf:
-        print(json_text(old_crosscheck(data, args.old_elf.read_bytes())), end='')
-    print(json_text(write_evidence(args.out, evidence)), end='')
+        print(json_text(old_crosscheck(data, args.old_elf.read_bytes())), end='', flush=True)
+    print(json_text(write_evidence(args.out, evidence)), end='', flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as exc:
-        print('abci_freeze_snapshot115: ' + str(exc), file=sys.stderr)
+        print('abci_freeze_snapshot115: ' + str(exc), file=sys.stderr, flush=True)
         raise SystemExit(1)
