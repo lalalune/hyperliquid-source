@@ -329,7 +329,7 @@ def main():
     print('0x5a70e20 thread_rng u32 draw: %d bytes, %d raw equal, %d relocation bytes in %d fields, '
           'relocation-qualified %s; %d/%d controls rejected' % (
               metrics['bytes'], metrics['raw_equal_bytes'], metrics['relocation_bytes'], len(fields),
-              metrics['relocation_qualified'], len(document['controls']), len(document['controls'])))
+              metrics['relocation_qualified'], len(document['controls']), len(document['controls'])), flush=True)
 
 
 if __name__ == '__main__':
