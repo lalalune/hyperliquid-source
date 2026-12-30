@@ -123,11 +123,11 @@ def main():
         if "--write" in sys.argv:
             path.write_bytes(content)
         require(path.read_bytes() == content, path.name + " drift")
-    print("node115", SHA)
-    print(subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(), "two clean offline locked builds agree")
+    print("node115", SHA, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(), "two clean offline locked builds agree", flush=True)
     print(hex(START), f"{result['raw_equal_bytes']}/{SIZE} raw, {result['equal_non_relocation_bytes']}/"
           f"{result['non_relocation_bytes']} outside RELA; {len(rows)} fields and {len(CALLERS)} call sites checked; "
-          f"rejected {SIZE} flips, {len(rows)} omissions, {len(rows)} redirects;", len(hits), "window(s) here")
+          f"rejected {SIZE} flips, {len(rows)} omissions, {len(rows)} redirects;", len(hits), "window(s) here", flush=True)
 
 
 if __name__ == "__main__":
