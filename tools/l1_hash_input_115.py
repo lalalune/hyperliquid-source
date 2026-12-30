@@ -23,6 +23,7 @@ The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from types import MappingProxyType
@@ -133,6 +134,13 @@ def frame_start(fdes, va):
 def bind(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
+    # The result stamps the pinned SHA256 on the evidence,
+    # so the data must actually hash to it: bind never
+    # hashed the image, and any bytes passing the fixed/
+    # census checks were reported as the pinned node #115
+    # binary. Hash the image before binding it.
+    if hashlib.sha256(data).hexdigest() != SHA256:
+        raise ValueError('image digest does not match the pinned digest')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
