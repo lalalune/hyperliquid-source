@@ -973,7 +973,7 @@ def generate(binary, output):
         body = read(data, start, end - start)
         if role in WINDOWS:
             starts = set()
-            for (wstart, wend), text in zip(WINDOWS[role], exports[role]):
+            for (wstart, wend), text in zip(WINDOWS[role], exports[role], strict=True):
                 starts |= set(decode_export(text, wstart, wend,
                                             read(data, wstart, wend - wstart)))
         else:
@@ -991,7 +991,7 @@ def generate(binary, output):
     for role in OWNERS:
         if role in WINDOWS:
             text = ''
-            for (wstart, wend), part in zip(WINDOWS[role], exports[role]):
+            for (wstart, wend), part in zip(WINDOWS[role], exports[role], strict=True):
                 text += f'# window {wstart:#x}..{wend:#x}\n'
                 text += part.replace(str(binary), '<authenticated-node115>')
             (output / f'{role}.objdump.txt').write_text(text)
