@@ -55,6 +55,6 @@ def verify(packet=PACKET, root=ROOT):
 
 if __name__ == '__main__':
     try:
-        print('Verified node #115 ring-range packet:', verify())
+        print('Verified node #115 ring-range packet:', verify(), flush=True)
     except (ValueError, OSError) as error:
         raise SystemExit(f'verify: {error}')
