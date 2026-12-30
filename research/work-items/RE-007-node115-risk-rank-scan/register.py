@@ -21,7 +21,7 @@ from vaults_registry_i3925 import load, upsert_windows  # noqa: E402
 
 
 def main():
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     pins = {f"{REL}/{name}": hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
             for name in ("records.json", "bodies.bin")}
     ours = {r["id"] for r in doc["records"]}
@@ -53,12 +53,12 @@ def main():
     print("replaced, added", upsert_windows(windows, shard=SHARD, evidence=pins))
 
     components_path = ROOT / "research" / "components.json"
-    components = json.loads(components_path.read_text())
+    components = json.loads(components_path.read_text(encoding="utf-8"))
     rows = components["components"] if isinstance(components, dict) else components
     row = next(c for c in rows if c["id"] == doc["component"])
     if doc["crate"] not in row["implementation_paths"]:
         row["implementation_paths"].append(doc["crate"])
-        components_path.write_text(json.dumps(components, indent=2) + "\n")
+        components_path.write_text(json.dumps(components, indent=2) + "\n", encoding="utf-8")
     print(f"registered {len(windows)} windows from {REL}")
 
 
