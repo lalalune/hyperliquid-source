@@ -325,7 +325,7 @@ def build_delta(records, bodies_sha, census_sha):
 if __name__ == "__main__":
     assert __debug__
     blob, doc = measure()
-    print(doc["summary"])
+    print(doc["summary"], flush=True)
     for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=1)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
