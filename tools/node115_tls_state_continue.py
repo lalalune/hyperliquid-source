@@ -414,6 +414,7 @@ def main():
         fail("MANIFEST.sha256 missing")
     else:
         listed = set()
+        assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(man_path, encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['../../../tests/test_node115_tls_state_continue.py', '../../../tools/node115_tls_state_continue.py', 'EVIDENCE.md', 'README.md', 'config_debug.hex', 'config_debug.objdump.txt', 'destructor_reg.hex', 'destructor_reg.objdump.txt', 'disable_slow.hex', 'disable_slow.objdump.txt', 'enable_slow_head.hex', 'enable_slow_head.objdump.txt', 'interval_read.hex', 'interval_read.objdump.txt', 'list_insert.hex', 'list_insert.objdump.txt', 'list_reset.hex', 'list_reset.objdump.txt', 'opt_abort.hex', 'opt_abort.objdump.txt', 'prof_thread_active_init.hex', 'prof_thread_active_init.objdump.txt', 'records.json', 'tcache_flush.hex', 'tcache_flush.objdump.txt', 'teardown_gate_head.hex', 'teardown_gate_head.objdump.txt', 'thread_active_init_setter_head.hex', 'thread_active_init_setter_head.objdump.txt', 'tls_state_refresh.hex', 'tls_state_refresh.objdump.txt', 'util_query.hex', 'util_query.objdump.txt']
         for line in open(man_path):
             parts = line.split()
             if len(parts) == 2:
