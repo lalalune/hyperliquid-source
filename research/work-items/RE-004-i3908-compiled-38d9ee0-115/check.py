@@ -80,7 +80,7 @@ reference = region(selector, 0x614)
 print("target insert", selector[0x927:0x92c].hex(), hex(I))
 if mode == "pic":
     prior = Path("research/work-items/RE-004-i3908-spot-dust-caller")
-    row = json.loads((prior / "proof.json").read_text())["builds"]["10"]["filter"]
+    row = json.loads((prior / "proof.json").read_text(encoding="utf-8"))["builds"]["10"]["filter"]
     old = (prior / "negative.bin").read_bytes()[row["offset"]:][:row["size"]]
     assert len(old) == 2829 and sha256(old).hexdigest() == row["sha256"]
     fields = [(r["offset"], r["type"], r["addend"]) for r in row["relocations"]]
