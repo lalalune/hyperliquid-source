@@ -38,6 +38,8 @@ class RiskBinaryInventory115Test(unittest.TestCase):
         cls.owned = [r for r in cls.rows if counted(r)]
 
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-risk-binary-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'anchors.tsv', 'audit/audit.py', 'audit/by_source.tsv', 'audit/components.txt', 'audit/counts.json', 'audit/evidence.json.xz', 'audit/findings.tsv.xz', 'audit/lib.py', 'audit/node.py', 'audit/notable.tsv', 'audit/origin.py', 'audit/records.py', 'audit/reuse.py', 'audit/reuse.tsv', 'bodykeys.py', 'calls.tsv', 'checks.py', 'data.tsv', 'decisions.tsv', 'differences.tsv', 'features.py', 'fields.json', 'fields.py', 'fields.tsv', 'inventory.py', 'inventory.tsv', 'keys.tsv', 'measure.json', 'measure.py', 'moves.tsv', 'offline.log', 'open.tsv', 'receivers.tsv', 'relocations.json.xz', 'rules.py', 'scan.py', 'spec.py', 'summary.json', 'unwind.tsv', 'weak.tsv'])
         listed = set()
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
