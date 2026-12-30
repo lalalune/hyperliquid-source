@@ -31,11 +31,7 @@ def sha256_file(path):
 def build_shard_doc():
     records = json.loads((HERE / "records.json").read_text())
     windows = []
-    for rec in records["windows"]:
-        plain_relocs = [
-            {k: r[k] for k in ("offset", "kind", "width", "addend")}
-            for r in rec["relocations"]
-        ]
+    for idx, rec in enumerate(records["windows"]):
         windows.append(
             {
                 "id": rec["id"],
@@ -62,7 +58,10 @@ def build_shard_doc():
                     f"LSDA {rec['unwind']['lsda_bytes']} B, digest {rec['unwind']['record']})"
                 ),
                 "evidence": f"{REL}/records.json",
-                "relocations": plain_relocs,
+                "relocations": {
+                    "path": f"{REL}/records.json",
+                    "pointer": ["windows", idx, "relocations"],
+                },
                 "unwind": rec["unwind"],
             }
         )
