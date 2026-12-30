@@ -32,17 +32,17 @@ def projected(out, folder, build, variant, dest):
     records = src / "base/src/records.rs"
     if variant == "commit":
         core = src / "vendor/serde_core-1.0.229/src/ser/mod.rs"
-        old = (parent / "trait.rs").read_text()
-        extended = old + "\n" + (folder / "commit_start.rs").read_text()
-        core.write_text(model.tools.replace_once(core.read_text(), old, extended))
+        old = (parent / "trait.rs").read_text(encoding="utf-8")
+        extended = old + "\n" + (folder / "commit_start.rs").read_text(encoding="utf-8")
+        core.write_text(model.tools.replace_once(core.read_text(encoding="utf-8"), old, extended), encoding="utf-8")
     else:
         if variant == "counts":
-            header.write_text((folder / "counts.rs").read_text() + "\n" + (folder / "frame.rs").read_text())
+            header.write_text((folder / "counts.rs").read_text(encoding="utf-8") + "\n" + (folder / "frame.rs").read_text(encoding="utf-8"), encoding="utf-8")
             suffix = "put.rs"
         else:
-            header.write_text(header.read_text() + "\n" + (folder / (variant + ".rs")).read_text())
+            header.write_text(header.read_text(encoding="utf-8") + "\n" + (folder / (variant + ".rs")).read_text(encoding="utf-8"), encoding="utf-8")
             suffix = variant + "_put.rs"
-        records.write_text(records.read_text() + "\n" + (folder / suffix).read_text())
+        records.write_text(records.read_text(encoding="utf-8") + "\n" + (folder / suffix).read_text(encoding="utf-8"), encoding="utf-8")
     if counting:
         flags = build.projected(src, model.libs(out, src, "cached"), dest, tests=False)
         return build.replay(dest, flags)
@@ -74,8 +74,8 @@ def compile_report(job, out):
         b.integer_calls(src)
         b.specialize(src)
         batch = load(folder, "batch.py")
-        batch.write_source(src, "base/src/records.rs", (folder / "sink.rs").read_text())
-        batch.write_source(src, "vendor/serde_json-1.0.154/src/account_entry.rs", (folder / "account.rs").read_text())
+        batch.write_source(src, "base/src/records.rs", (folder / "sink.rs").read_text(encoding="utf-8"))
+        batch.write_source(src, "vendor/serde_json-1.0.154/src/account_entry.rs", (folder / "account.rs").read_text(encoding="utf-8"))
         return batch.build_link(b.libraries(out, src, "batch"), src, dest, [])
     base = b.previous if name.endswith("flag-writers") else b
     base.specialize(src)
