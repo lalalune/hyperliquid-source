@@ -207,7 +207,7 @@ def main():
     try:
         rec = json.load(open(rec_path))
     except Exception as e:
-        print("VERIFIER FAIL: cannot read records.json: %s" % e)
+        print("VERIFIER FAIL: cannot read records.json: %s" % e, flush=True)
         return 1
     if rec.get("base") != BASE:
         fail("records base != %s" % BASE)
@@ -230,9 +230,9 @@ def main():
     secs = parse_sections()
     if ".text" not in secs or ".eh_frame" not in secs:
         fail("missing .text/.eh_frame sections")
-        print("VERIFIER FAIL (%d failures)" % len(failures))
+        print("VERIFIER FAIL (%d failures)" % len(failures), flush=True)
         for f in failures:
-            print("FAIL: " + f)
+            print("FAIL: " + f, flush=True)
         return 1
     fdes = parse_eh_frame(secs)
     if 0x6370480 not in fdes or fdes[0x6370480] != 525:
@@ -481,11 +481,11 @@ def main():
         ok("MANIFEST hashes (%d entries)" % len(man_lines))
 
     if failures:
-        print("VERIFIER FAIL (%d PASS, %d FAIL)" % (len(passes), len(failures)))
+        print("VERIFIER FAIL (%d PASS, %d FAIL)" % (len(passes), len(failures)), flush=True)
         for f in failures:
-            print("FAIL: " + f)
+            print("FAIL: " + f, flush=True)
         return 1
-    print("VERIFIER OK: %d PASS, 0 FAIL" % len(passes))
+    print("VERIFIER OK: %d PASS, 0 FAIL" % len(passes), flush=True)
     return 0
 
 
