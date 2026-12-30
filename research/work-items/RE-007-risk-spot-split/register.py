@@ -8,7 +8,7 @@ sys.path.insert(0, "tools")
 import vaults_registry_i3925 as registry
 
 p=Path(__file__).resolve().parent.relative_to(Path.cwd().resolve())
-records=json.loads((p/"records.json").read_text())["records"]
+records=json.loads((p/"records.json").read_text(encoding="utf-8"))["records"]
 existing=registry.load()["windows"]
 windows=[]
 for r,owner in zip(records,["clearinghouse","user"],strict=True):
