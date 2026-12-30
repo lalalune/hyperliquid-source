@@ -116,5 +116,14 @@ def aggregate_sum_getter(outer, out):
     _exact_shape(out, list, "out")
     if len(out) != 1:
         raise ValueError("out must be a one-element list")
+    # The store target is its own one-element list: when it
+    # aliased the groups list or one group, storing the
+    # total rewrote an element that was just summed, so a
+    # second read spelled a different aggregate.
+    _agg = member.get("field30") if type(member) is dict else None
+    _groups = _agg.get("groups") if type(_agg) is dict else None
+    if type(_groups) is list and (out is _groups or any(
+            out is group for group in _groups)):
+        raise ValueError("out must not alias the aggregate groups")
     out[0] = result
     return 1
