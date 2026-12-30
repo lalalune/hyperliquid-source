@@ -657,7 +657,7 @@ def self_test(rebuild: bool, cargo_target_dir: Path) -> None:
         f"reloc={total_rel} B, non_reloc_diffs=0, negative_controls={len(controls)}/{len(controls)}"
         + (", live_rebuild=EXACT" if rebuild else "")
         + ")"
-    )
+    , flush=True)
 
 
 def main() -> None:
