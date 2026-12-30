@@ -154,13 +154,13 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(body))
+    print(model.SHA, "two builds", digest(body), flush=True)
     print(hex(START), hex(frame["end"]), "raw", row["raw_equal"], "/", len(body),
-          "outside fields equal", row["outside"], "LSDA bytes", len(row["unwind"]["lsda_bytes"])//2)
-    print("PASS callers, destinations, CFI, LSDA, extent, low bit flipped at every byte, 24-byte control rejected")
+          "outside fields equal", row["outside"], "LSDA bytes", len(row["unwind"]["lsda_bytes"])//2, flush=True)
+    print("PASS callers, destinations, CFI, LSDA, extent, low bit flipped at every byte, 24-byte control rejected", flush=True)
     for drop in row["cleanup_checks"]:
-        print("cleanup", drop["start"], "raw", drop["raw_equal"], "/", drop["length"])
-    print("short sort", hex(SORT), "raw", row["insertion_check"]["raw_equal"], "/ 256, memcpy via 0x64df508")
+        print("cleanup", drop["start"], "raw", drop["raw_equal"], "/", drop["length"], flush=True)
+    print("short sort", hex(SORT), "raw", row["insertion_check"]["raw_equal"], "/ 256, memcpy via 0x64df508", flush=True)
 
 
 if __name__ == "__main__":
