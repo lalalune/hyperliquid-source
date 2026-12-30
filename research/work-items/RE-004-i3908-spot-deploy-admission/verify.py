@@ -11,6 +11,7 @@ import emulate  # noqa: E402
 if __name__ == "__main__":
     status = emulate.main(["--verify"])
     status |= emulate.main(["--self-test"])
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'cases.tsv', 'emulate.py', 'mutations.sh', 'offline.log', 'states.tsv', 'summary.json', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, rel = line.split(None, 1)
         if hashlib.sha256((HERE / rel).read_bytes()).hexdigest() != digest:
