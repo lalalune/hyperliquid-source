@@ -9,7 +9,7 @@ from foundation_lsda_call_site import decode_lsda
 parent = Path(__file__).resolve().parents[1]
 with redirect_stdout(io.StringIO()) as log:
     ctx = runpy.run_path(str(parent/'tag-dispatch/check.py'))
-assert log.getvalue() == (parent/'tag-dispatch/raw.log').read_text()
+assert log.getvalue() == (parent/'tag-dispatch/raw.log').read_text(encoding="utf-8")
 t = ctx['t']
 print(log.getvalue().splitlines()[0], 'dispatch replayed')
 section = t.secs['.gcc_except_table']
