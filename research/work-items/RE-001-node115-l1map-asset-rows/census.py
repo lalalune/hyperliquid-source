@@ -51,9 +51,9 @@ def build(words):
         path = Path(tmp) / "probe"
         shutil.copytree(BASE, path, ignore=shutil.ignore_patterns("target"))
         base = path / "base/src/lib.rs"
-        base.write_text(base.read_text().replace("u64, (u64, String)", f"[u8; 20], Vec<[u64; {words}]>"))
-        driver = (HERE / "upper.rs").read_text().replace("[u64; 9]", f"[u64; {words}]")
-        (path / "exch/src/lib.rs").write_text(driver)
+        base.write_text(base.read_text(encoding="utf-8").replace("u64, (u64, String)", f"[u8; 20], Vec<[u64; {words}]>"), encoding="utf-8")
+        driver = (HERE / "upper.rs").read_text(encoding="utf-8").replace("[u64; 9]", f"[u64; {words}]")
+        (path / "exch/src/lib.rs").write_text(driver, encoding="utf-8")
         subprocess.run(CARGO, cwd=path, env=dict(os.environ, RUSTFLAGS=LINK,
                        CARGO_TARGET_DIR=str(path / "target")), check=True)
         found = {}
