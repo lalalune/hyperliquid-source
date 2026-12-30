@@ -363,6 +363,47 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x03 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x70 == 0x00 and window[pos + 2] & 7 and window[pos + 3] == 0x71 and window[pos + 4] & 0xC0 == 0xC0:
+        # AVX512VBMI2/VL vpshldd
+        # imm8 (EVEX.NDS.128
+        # 66 0F3A 71 /r ib, W=0,
+        # pp=01, m-mmmm=11),
+        # masked register-source
+        # form, dest xmm16-31:
+        # dest is ModRM reg
+        # extended by inverted
+        # R (bit3) and R'=0
+        # (bit4), src1 is
+        # inverted vvvv extended
+        # by V', src2 is ModRM
+        # rm extended by
+        # inverted X (bit4) and
+        # B (bit3), writemask
+        # aaa=k1-k7, z merging
+        # or zeroing, EVEX.128
+        # (L'L=00), b=0, U=1.
+        # Unmasked, dest 0-15
+        # (R'=1), memory source,
+        # b=1, L'L!=00, W/U/pp/mm,
+        # opcode mismatch,
+        # legacy/REX fall through.
+        # cc packs src1 |
+        # imm8 << 5 | aaa << 13 |
+        # z << 16; width 16.
+        dest = ((window[pos + 4] >> 3) & 7) | (0 if window[pos] & 0x80 else 8) | 16
+        src1 = (((~window[pos + 1]) >> 3) & 0xF) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        imm8 = window[pos]
+        pos += 1
+        operand = ("x", (mod_rm & 7) | evex_x | evex_b)
+        cc = src1 | imm8 << 5 | aaa << 13 | z << 16
+        return finish("vpshldd", ("x", dest), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -780,7 +821,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1418,6 +1460,49 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpshldd":
+            # AVX512VBMI2/VL funnel
+            # shift left packed
+            # dwords by imm8, masked
+            # register source dest
+            # above 15 (cc packs
+            # src1 | imm8 << 5 |
+            # aaa << 13 | z << 16,
+            # width 16, b=0,
+            # EVEX.128). Lane whose
+            # writemask bit is set
+            # gets src1 dword when
+            # count=imm8&31 is 0,
+            # else (src1 << count) |
+            # (src2 >> (32-count))
+            # modulo 2**32; masked-
+            # off lane keeps old dest
+            # (merging) or zero
+            # ({z}); upper zeroed.
+            # Mask, src1, src2 and
+            # old dest read before
+            # write (alias allowed).
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src1 = self.xmm[row.cc & 31]
+            src2 = self.xmm[row.b[1]]
+            old = self.xmm[row.a[1]]
+            mask = self.k[row.cc >> 13 & 7]
+            count = row.cc >> 5 & 31
+            result = 0
+            for i in range(4):
+                if mask >> i & 1:
+                    a = (src1 >> (32 * i)) & 0xFFFFFFFF
+                    b = (src2 >> (32 * i)) & 0xFFFFFFFF
+                    lane = a if not count else ((a << count) | (b >> (32 - count))) & 0xFFFFFFFF
+                elif row.cc >> 16 & 1:
+                    lane = 0
+                else:
+                    lane = (old >> (32 * i)) & 0xFFFFFFFF
+                result |= lane << (32 * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
