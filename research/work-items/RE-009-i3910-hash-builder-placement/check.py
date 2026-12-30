@@ -95,7 +95,7 @@ def bindings(t, windows, upper):
               w["target_body_sha256"] == v.sha(t.read(".text", b[off], n)), "cleanup FDE")
     if not upper:
         row = json.loads((lower.HERE / "records.json").read_bytes())["records"][0]
-        raw = bytes.fromhex((lower.HERE / "rebuilt.hex").read_text())[:300]
+        raw = bytes.fromhex((lower.HERE / "rebuilt.hex").read_text(encoding="utf-8"))[:300]
         lower.verify_row(t, row, raw, t.read(".text", b[2310], 300))
     return b, dict(sites=sites, dispatch=dispatch)
 
