@@ -29,11 +29,11 @@ print('standalone iterator',len(candidate),'target',ends[0x23896a0]-0x23896a0,
       'sha256',hashlib.sha256(candidate).hexdigest())
 assert candidate
 loop=s['items']/'RE-010-dex-sub-deployer-loop'
-census=json.loads((loop/'census.json').read_text())
+census=json.loads((loop/'census.json').read_text(encoding="utf-8"))
 assert census['target_sha256']==s['pin']
 wrapper=s['items']/'RE-007-node115-dex-registry-identity-batch-8'
 for path,start,name in [(wrapper,0x2d578d0,'records.json'),(loop,0x2255a40,'census.json')]:
-    r,=(x for x in json.loads((path/name).read_text())['records'] if x['start']==start)
+    r,=(x for x in json.loads((path/name).read_text(encoding="utf-8"))['records'] if x['start']==start)
     assert r['end']==ends[start]
     n=ends[start]-start
     offset=r['source_offset']
@@ -68,7 +68,7 @@ for path,start,name in [(wrapper,0x2d578d0,'records.json'),(loop,0x2255a40,'cens
 
 # Use the independently decoded key tables in the sibling target replay.
 keys={}
-for line in (Path(__file__).parents[1]/'sub-deployer-keys/offline.log').read_text().splitlines():
+for line in (Path(__file__).parents[1]/'sub-deployer-keys/offline.log').read_text(encoding="utf-8").splitlines():
     if line.startswith('tag '):
         _,tag,value=line.split()
         keys[int(tag)]=bytes.fromhex(value)
