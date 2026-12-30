@@ -302,7 +302,7 @@ def main(argv=None):
     result = generate(output=None if args.check else args.out)
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
-    print('leg calls=%d' % result['leg_0x54df920']['direct_calls'])
+    print('leg calls=%d' % result['leg_0x54df920']['direct_calls'], flush=True)
     return 0
 
 
