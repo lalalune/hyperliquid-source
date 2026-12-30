@@ -133,6 +133,7 @@ def check_digest():
 
 
 def check_manifest():
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'bound_getter.txt', 'callers.tsv', 'census.py', 'chain_dtor.txt', 'chain_init.txt', 'cleanup.txt', 'default_produce.txt', 'export_excerpts.py', 'forward_produce.txt', 'frames.txt', 'initializer.txt', 'main.txt', 'parse_u64.txt', 'records.json', 'relocations.txt', 'site-5e61b9e.txt', 'site-5e61bc6.txt', 'state_init.txt', 'status_builder.txt', 'string_ctor.txt', 'verify.py']
     lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
     if not lines:
         fail("empty manifest")
