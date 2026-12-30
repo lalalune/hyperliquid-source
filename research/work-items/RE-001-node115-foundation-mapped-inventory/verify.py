@@ -741,7 +741,7 @@ def main() -> int:
                 sc["subsystem_entrypoints"],
                 len(controls),
             )
-        )
+        , flush=True)
     return 0
 
 
