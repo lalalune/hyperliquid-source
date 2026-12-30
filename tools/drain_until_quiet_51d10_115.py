@@ -80,6 +80,16 @@ class DrainTrace:
                             ("dword_reads", dword_reads)):
             if type(value) is not int or value < 0:
                 raise ValueError("%s must be an exact count" % name)
+        # The counts are not independent tallies: every worker
+        # call follows a qword read and the returning iteration
+        # adds one more qword read plus the final zero dword
+        # read, so qword_reads is calls + 1 and dword_reads
+        # lies between 1 and calls + 1. A triple outside that
+        # shape is one no drain run can observe, exactly like
+        # the fractional counts refused above.
+        if (qword_reads != calls + 1
+                or not 1 <= dword_reads <= calls + 1):
+            raise ValueError("trace counts are not a drain run")
         self.calls = calls
         self.qword_reads = qword_reads
         self.dword_reads = dword_reads
