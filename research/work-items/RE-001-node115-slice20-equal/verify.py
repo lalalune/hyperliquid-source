@@ -71,4 +71,4 @@ def verify(packet=None, root=None):
 
 
 if __name__ == '__main__':
-    print('Verified slice20-equal:', verify())
+    print('Verified slice20-equal:', verify(), flush=True)
