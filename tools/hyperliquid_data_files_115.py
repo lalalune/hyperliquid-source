@@ -354,7 +354,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print('path callers=%d wrapper callers=%d' % (len(result['path_builder']['direct_callers']),
-                                                   len(result['path_builder']['wrapper_callers'])))
+                                                   len(result['path_builder']['wrapper_callers'])), flush=True)
     return 0
 
 
