@@ -78,7 +78,7 @@ def witness(image, funcs, start, marker, expected, offset):
         links.append(link)
     metrics = check(image, start, body, fields, links)
     print(f"{start:#x} {len(body)} bytes, {metrics['raw_equal_bytes']} raw equal, "
-          f"{metrics['relocation_bytes']} relocation bytes, {len(links)} bound operands")
+          f"{metrics['relocation_bytes']} relocation bytes, {len(links)} bound operands", flush=True)
     return dict(start=start, end=start + len(body), symbol=name, source_offset=offset,
                 source_body_sha256=digest(body), target_body_sha256=digest(target_body(image, start)),
                 relocations=fields, comparison=metrics, bindings=links), body
@@ -111,7 +111,7 @@ def verify(image, args):
                 raise ValueError("mutation accepted")
             finally:
                 image.blob[pos] ^= 1
-    print("Rejected both changed entry opcodes, carry branch and all six operand redirects.")
+    print("Rejected both changed entry opcodes, carry branch and all six operand redirects.", flush=True)
     return dict(target_sha256=SHA256, records=[caller, first], context=context), raw + code
 
 
