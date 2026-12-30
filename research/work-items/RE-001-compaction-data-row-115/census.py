@@ -208,7 +208,7 @@ def main():
             name, target, [hex(s) for s in calls[target]["call"]],
             [hex(s) for s in calls[target]["jmp"]],
             [hex(o) for o in rels[target]],
-            [(hex(v), r) for v, r in stored[target]]))
+            [(hex(v), r) for v, r in stored[target]]), flush=True)
 
 
 if __name__ == "__main__":
