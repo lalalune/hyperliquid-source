@@ -300,6 +300,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f5c,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1064,6 +1066,38 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f5c,):  # subps/subpd/subss/subsd: packed/scalar float subtraction
+            if sum((f["p66"], f["rep"], f["f2"])) > 1:
+                fail(f"unsupported SSE prefix combination at {va:#x}")
+            fmt, width, lanes = ("d", 64, 2) if f["p66"] else ("f", 32, 1) if f["rep"] else ("d", 64, 1) if f["f2"] else ("f", 32, 4)
+            rm = f["rm"]
+            a = self.xmm[f["reg"]]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            elif lanes > 1:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            else:
+                b = self.load(self.ea(rm, f, va), width // 8)
+            mask = (1 << width) - 1
+            code = "<I" if width == 32 else "<Q"
+            res = a & ~((1 << (width * lanes)) - 1) & M128
+            for i in range(lanes):
+                x = struct.unpack("<" + fmt, struct.pack(code, (a >> (width * i)) & mask))[0]
+                y = struct.unpack("<" + fmt, struct.pack(code, (b >> (width * i)) & mask))[0]
+                try:
+                    v = x - y
+                except ZeroDivisionError:
+                    neg = (struct.pack("<d", x)[7] >> 7) ^ (struct.pack("<d", y)[7] >> 7)
+                    v = float("nan") if x == 0 or x != x else float("-inf") if neg else float("inf")
+                try:
+                    bits = struct.unpack(code, struct.pack("<" + fmt, v))[0]
+                except OverflowError:
+                    bits = (0x7f800000 if width == 32 else 0x7ff0000000000000) | ((1 << (width - 1)) if v < 0 else 0)
+                res |= bits << (width * i)
+            self.xmm[f["reg"]] = res & M128
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
