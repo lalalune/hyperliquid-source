@@ -729,13 +729,13 @@ def main(argv=None):
               f"{len(rows)} cases agree with the references "
               f"({gets} gets, {inits} inits); "
               f"first call = {call_getter_model(fresh_state())}; "
-              f"five gets use = {run_sequence_model(fresh_state(), 'GGGGG')['final_use']}")
+              f"five gets use = {run_sequence_model(fresh_state(), 'GGGGG')['final_use']}", flush=True)
         if args.out is None:
             return 0
     result = generate(data, args.out)
     print(f"wrote packet to {args.out}: "
           f"{result['cases']['count']} cases, aggregate "
-          f"{result['cases']['aggregate_sha256'][:16]}...")
+          f"{result['cases']['aggregate_sha256'][:16]}...", flush=True)
     return 0
 
 
