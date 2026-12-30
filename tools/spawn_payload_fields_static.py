@@ -136,6 +136,27 @@ from pathlib import Path
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105_896_032
@@ -933,12 +954,12 @@ def spawn_access_census(data):
         text = objdump_text(data, role)
         zero, exact = {}, {}
         for pattern in SPAWN_ZERO_PATTERNS[role]:
-            count = text.count(pattern)
+            count = _search_strict(text, 'count', pattern)
             check(count == 0,
                   f'census pattern {pattern} hit in {role}: {count}')
             zero[pattern] = 0
         for pattern, want in SPAWN_EXACT_COUNTS.get(role, {}).items():
-            count = text.count(pattern)
+            count = _search_strict(text, 'count', pattern)
             check(count == want,
                   f'census count {pattern} in {role}: {count} != {want}')
             exact[pattern] = count
@@ -1113,7 +1134,7 @@ def caller_census(data):
         i = body.find(b'\xe9', i + 1)
     lea_refs = {name: [] for name in CENSUS_SUBJECTS.values()}
     for rex in (b'\x48', b'\x4c', b'\x49', b'\x4d'):
-        j = body.find(rex)
+        j = _search_strict(body, 'find', rex)
         while j != -1:
             if j + 7 <= size and body[j + 1] == 0x8D \
                     and (body[j + 2] & 0xC7) == 0x05:
@@ -1122,7 +1143,7 @@ def caller_census(data):
                 if target in CENSUS_SUBJECTS:
                     lea_refs[CENSUS_SUBJECTS[target]].append(
                         hex(base + j))
-            j = body.find(rex, j + 1)
+            j = _search_strict(body, 'find', rex, j + 1)
     lea_refs = {k: sorted(set(v)) for k, v in lea_refs.items()}
     for name, sites in calls.items():
         check(sites == EXPECTED_CALLERS[name],
@@ -1222,11 +1243,11 @@ def _window_raw_scan(data):
                 candidates[va] = ('rip-relative, no REX', target)
     for addr in range(TABLE_BASE, TABLE_END, 8):
         dword = struct.pack('<I', addr)
-        i = body.find(dword)
+        i = _search_strict(body, 'find', dword)
         while i != -1:
             candidates.setdefault(
                 base + i, ('embedded dword of table address', addr))
-            i = body.find(dword, i + 1)
+            i = _search_strict(body, 'find', dword, i + 1)
     return candidates
 
 
@@ -1308,7 +1329,7 @@ def table_census(data):
             masked[section['offset']:
                    section['offset'] + section['size']] = \
                 b'\0' * section['size']
-    check(bytes(masked).count(struct.pack('<Q', TABLE_BASE)) == 0,
+    check(_search_strict(bytes(masked), 'count', struct.pack('<Q', TABLE_BASE)) == 0,
           'table base occurs as a qword')
     _, fdes, _ = fde_extents(data)
     ordered = sorted((f['start'], f['end']) for f in fdes)
