@@ -144,14 +144,14 @@ def main(argv=None):
         print("two clean builds agree,", len(body), "compiled bytes")
     else:
         body = (HERE / "bodies.bin").read_bytes()
-        operands = json.loads((HERE / "records.json").read_text())["operands"]
+        operands = json.loads((HERE / "records.json").read_text(encoding="utf-8"))["operands"]
     document = report(Image(), body, operands)
     text = json.dumps(document, indent=1) + "\n"
     if args.write:
         (HERE / "bodies.bin").write_bytes(body)
-        (HERE / "records.json").write_text(text)
+        (HERE / "records.json").write_text(text, encoding="utf-8")
     require((HERE / "bodies.bin").read_bytes() == body, "bodies.bin differs")
-    require((HERE / "records.json").read_text() == text, "records.json differs")
+    require((HERE / "records.json").read_text(encoding="utf-8") == text, "records.json differs")
     r = document["records"][0]
     print(f"{r["start"]:#x} {r["bytes"]} bytes, {r["equal_outside_operands"]} equal outside {len(r["relocations"])} "
           f"operands, raw differences at {r["raw_difference_offsets"]}: {r["label"]}")
