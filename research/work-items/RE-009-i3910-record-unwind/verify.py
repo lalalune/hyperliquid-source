@@ -25,6 +25,15 @@ WITNESSES = {
 }
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(b):
     return sha256(b).hexdigest()
 
@@ -52,7 +61,7 @@ def sources():
                 "compiler relocation")
         peer[p:p + 4] = bytes(4)
     require(peer == raw, "compiler probes differ outside fields")
-    snap = json.loads((SNAP / "records.json").read_bytes())
+    snap = json.loads((SNAP / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_215_2204)
     frames = {}
     for pc, binding in snap["bodies"].items():
         model = sections[binding["model"]]
