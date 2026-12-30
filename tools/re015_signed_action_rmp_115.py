@@ -316,6 +316,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0xd9,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1077,6 +1079,167 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xd9,):  # x87-d9-load-const
+            import math as _math
+            import struct as _st
+            if not hasattr(self, "x87"):
+                self.x87 = []
+            st = self.x87
+            kind = f["reg"] & 7
+            rm = f["rm"]
+            def push(v):
+                if len(st) >= 8:
+                    fail(f"x87 stack overflow at {va:#x}")
+                st.append(float(v))
+            def top():
+                if not st:
+                    fail(f"x87 stack underflow at {va:#x}")
+                return st[-1]
+            def sti(i):
+                if i >= len(st):
+                    fail(f"x87 register st({i}) empty at {va:#x}")
+                return st[-1 - i]
+            def set_sti(i, v):
+                if i >= len(st):
+                    fail(f"x87 register st({i}) empty at {va:#x}")
+                st[-1 - i] = float(v)
+            def pop():
+                v = top()
+                st.pop()
+                return v
+            def fdiv(a, b):
+                if b == 0.0:
+                    if a == 0.0 or a != a:
+                        return float("nan")
+                    return _math.copysign(float("inf"), a * _math.copysign(1.0, b))
+                return a / b
+            def compare(a, b):
+                if a != a or b != b:
+                    self.x87_cc = (1, 1, 1)
+                elif a > b:
+                    self.x87_cc = (0, 0, 0)
+                elif a < b:
+                    self.x87_cc = (0, 0, 1)
+                else:
+                    self.x87_cc = (1, 0, 0)
+            def compare_eflags(a, b):
+                compare(a, b)
+                if a != a or b != b:
+                    self.zf = self.pf = self.cf = True
+                elif a > b:
+                    self.zf = self.pf = self.cf = False
+                elif a < b:
+                    self.zf = self.pf = False
+                    self.cf = True
+                else:
+                    self.zf = True
+                    self.pf = self.cf = False
+                self.sf = self.of = False
+            def arith(a, v, k):
+                return (a + v, a * v, None, None, a - v, v - a, fdiv(a, v), fdiv(v, a))[k]
+            def mem_float(n):
+                raw = self.load(self.ea(rm, f, va), n)
+                return _st.unpack("<f" if n == 4 else "<d", raw.to_bytes(n, "little"))[0]
+            def mem_int(n):
+                raw = self.load(self.ea(rm, f, va), n)
+                return raw - (1 << (8 * n)) if raw >> (8 * n - 1) else raw
+            def store_float(n, v):
+                raw = _st.unpack("<I" if n == 4 else "<Q",
+                                 _st.pack("<f" if n == 4 else "<d", v))[0]
+                self.store(self.ea(rm, f, va), n, raw)
+            def store_int(n, v):
+                iv = int(v) if v == v else -(1 << (8 * n - 1))
+                iv = max(-(1 << (8 * n - 1)), min((1 << (8 * n - 1)) - 1, iv))
+                self.store(self.ea(rm, f, va), n, iv & ((1 << (8 * n)) - 1))
+            if rm[0] == "m":
+                if kind == 0:
+                    push(mem_float(4))
+                elif kind == 2:
+                    store_float(4, top())
+                elif kind == 3:
+                    store_float(4, pop())
+                elif kind == 5:
+                    self.x87_cw = self.load(self.ea(rm, f, va), 2)
+                elif kind == 7:
+                    self.store(self.ea(rm, f, va), 2, getattr(self, "x87_cw", 0x037F))
+                elif kind in (4, 6):  # fldenv/fstenv: 28-byte environment, zeroed here
+                    at = self.ea(rm, f, va)
+                    if kind == 6:
+                        for off in range(0, 28, 4):
+                            self.store(at + off, 4, 0)
+                else:
+                    fail(f"unsupported d9 form at {va:#x}")
+            else:
+                i = rm[1] & 7
+                if kind == 0:
+                    push(sti(i))
+                elif kind == 1:
+                    st[-1], st[-1 - i] = sti(i), top()
+                elif kind == 2:
+                    if i != 0:
+                        fail(f"unsupported d9 form at {va:#x}")  # fnop is d9 d0 only
+                elif kind == 3:
+                    set_sti(i, top())
+                elif kind == 4:
+                    a = top()
+                    if i == 0:
+                        st[-1] = -a
+                    elif i == 1:
+                        st[-1] = abs(a)
+                    elif i == 4:
+                        compare(a, 0.0)
+                    elif i == 5:
+                        self.x87_cc = (0, 0, 0) if a == a else (1, 0, 1)
+                    else:
+                        fail(f"unsupported d9 form at {va:#x}")
+                elif kind == 5:
+                    consts = {0: 1.0, 1: _math.log2(10.0), 2: _math.log2(_math.e),
+                              3: _math.pi, 4: _math.log10(2.0), 5: _math.log(2.0), 6: 0.0}
+                    if i in consts:
+                        push(consts[i])
+                    else:
+                        fail(f"unsupported d9 form at {va:#x}")
+                elif kind == 6:
+                    a = top()
+                    if i == 0:
+                        st[-1] = 2.0 ** a - 1.0
+                    elif i == 1:
+                        y = pop()
+                        st[-1] = y * _math.log2(st[-1])
+                    elif i == 2:
+                        st[-1] = _math.tan(a)
+                        push(1.0)
+                    elif i == 3:
+                        y = pop()
+                        st[-1] = _math.atan2(y, st[-1])
+                    elif i == 4:
+                        mant, expo = _math.frexp(a)
+                        st[-1] = float(expo - 1)
+                        push(mant * 2.0)
+                    elif i == 5:
+                        st[-1] = _math.fmod(a, sti(1))
+                    elif i in (6, 7):
+                        pass  # fdecstp/fincstp: rotation only, list model unaffected
+                else:
+                    a = top()
+                    if i == 0:
+                        st[-1] = _math.fmod(a, sti(1))
+                    elif i == 1:
+                        y = pop()
+                        st[-1] = y * _math.log2(st[-1] + 1.0)
+                    elif i == 2:
+                        st[-1] = _math.sqrt(a) if a >= 0 else float("nan")
+                    elif i == 3:
+                        st[-1] = _math.sin(a)
+                        push(_math.cos(a))
+                    elif i == 4:
+                        st[-1] = float(round(a))
+                    elif i == 5:
+                        st[-1] = a * (2.0 ** int(sti(1)))
+                    elif i == 6:
+                        st[-1] = _math.sin(a)
+                    else:
+                        st[-1] = _math.cos(a)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
