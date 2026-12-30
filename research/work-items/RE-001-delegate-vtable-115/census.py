@@ -164,7 +164,7 @@ def main():
                 counts[(TARGETS[t], "lea")] += 1
     proc.wait()
     if proc.returncode != 0:
-        print("objdump failed", file=sys.stderr)
+        print("objdump failed", file=sys.stderr, flush=True)
         sys.exit(1)
     rows.sort()
     out_path = Path(__file__).resolve().parent / "callers.tsv"
@@ -173,8 +173,8 @@ def main():
         for addr, t, name, enc, kind in rows:
             f.write("%#x\t%#x\t%s\t%s\n" % (addr, t, enc, kind))
     for (name, kind), n in sorted(counts.items()):
-        print("%-32s %-4s %d" % (name, kind, n))
-    print("rows: %d" % len(rows))
+        print("%-32s %-4s %d" % (name, kind, n), flush=True)
+    print("rows: %d" % len(rows), flush=True)
 
 
 if __name__ == "__main__":
