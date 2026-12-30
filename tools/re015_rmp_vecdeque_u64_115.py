@@ -20,6 +20,27 @@ import json
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1767,8 +1788,8 @@ def facts(image, ext, va):
         fail(f"body {va:#x} ext-arm message is not {EXT_TEXT!r}")
     # the shr-by-32 u32 test, the ja after the wrap subtraction, and the unsigned head >= cap cmovae
     ops = [f["op"] for _, f in insns]
-    if ops.count(0x77) != 1 or ops.count(0x0f43) != 1:
-        fail(f"body {va:#x} deque gates: ja x{ops.count(0x77)}, cmovae x{ops.count(0x0f43)}")
+    if _search_strict(ops, 'count', 0x77) != 1 or _search_strict(ops, 'count', 0x0f43) != 1:
+        fail(f"body {va:#x} deque gates: ja x{_search_strict(ops, 'count', 0x77)}, cmovae x{_search_strict(ops, 'count', 0x0f43)}")
     return {"va": va, "end": ext[va], "insns": len(insns), "hdr": hdr, "chain": chain, "end_fn": end, "msg": msg}
 
 
@@ -1951,7 +1972,7 @@ def controls(image, ext, rows, roles, results, sites, stride=5):
         every = [c for c, _, _ in results if (c.get("body") or c.get("chain")) == va and not c.get("big")]
         cases = every[::stride] + [c for c in every if c.get("counter", 0) >= 0xfffffffd][:12]
         _, bad = evaluate(image, ext, rows, roles, cases, override={at: image.code(at, 1)[0] ^ bit}, stop_on_first=True)
-        out.append(("bytes", f"{label}@{at:#x}", cases.index(bad[0][0]) if bad else None))
+        out.append(("bytes", f"{label}@{at:#x}", _search_strict(cases, 'index', bad[0][0]) if bad else None))
     out.extend(range_controls(image, ext))
     return out
 
