@@ -17,7 +17,7 @@ spec = importlib.util.spec_from_file_location("alt_state_census", HERE.parent / 
 shared = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(shared)
 shared.HERE = HERE
-PLAN = json.loads((HERE / "plan.json").read_text())
+PLAN = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
 STARTS = {int(a, 16) for a in PLAN["starts"]}
 base = shared.candidates
 # <http::error::Error as Debug>::fmt and <... as Display>::fmt, registered windows (http 0.2.12)
@@ -54,11 +54,11 @@ def vtable_check(t, start):
 def write(objdir):
     shared.write(objdir)
     path = HERE / "census.json"
-    doc = json.loads(path.read_text())
+    doc = json.loads(path.read_text(encoding="utf-8"))
     t = shared.Target()
     for w in doc["windows"]:
         w["vtable_check"] = vtable_check(t, w["start"])
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def verify(objdir=None):
