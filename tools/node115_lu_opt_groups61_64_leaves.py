@@ -60,10 +60,10 @@ def check(cond, msg):
         raise TypeError('check requires exact bool condition and str message')
     if cond:
         passes += 1
-        print("PASS: " + msg)
+        print("PASS: " + msg, flush=True)
     else:
         failures.append(msg)
-        print("FAIL: " + msg)
+        print("FAIL: " + msg, flush=True)
 
 
 def num(x):
@@ -270,7 +270,7 @@ def main():
                         capture_output=True, text=True).stdout.strip()
     check(ls == "", "no slug collision in HEAD tree")
 
-    print("VERIFIER OK: %d PASS, %d FAIL" % (passes, len(failures)))
+    print("VERIFIER OK: %d PASS, %d FAIL" % (passes, len(failures)), flush=True)
     return 1 if failures else 0
 
 
