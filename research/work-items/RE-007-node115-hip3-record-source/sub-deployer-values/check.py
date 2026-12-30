@@ -10,7 +10,7 @@ for start in [0x2255a40,0x2296e80,0x223a820,0x2387b20,0x2eabb50,0x25e7940,0x25e8
 
 def compare(folder,start,targets):
     path = s['items']/folder
-    j = json.loads((path/'comparison.json').read_text())
+    j = json.loads((path/'comparison.json').read_text(encoding="utf-8"))
     assert j['target_sha256']==s['pin']
     r, = (x for x in j['records'] if x['start']==start)
     assert ends[start]==r['end']
