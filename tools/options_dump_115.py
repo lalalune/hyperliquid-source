@@ -433,6 +433,23 @@ def dump_lines(opts):
     blob_cache is None (the dump jumps to the final line).  Returns
     the lines in emission order.
     """
+    # opts is the exact field map of one ColumnFamilyOptions:
+    # every key must name a dumped field (or the scalar
+    # compression fallback), and the vector fields hold lists.
+    # Unchecked, a misspelled key was silently dropped and the
+    # dump printed the default for the field it meant, a
+    # non-dict crashed raw on .get, and a string collector
+    # vector was read as one collector name per character.
+    known = {key for _l, _f, _o, _k, key in FIELDS} | {"compression"}
+    if type(opts) is not dict or any(
+            type(key) is not str or key not in known for key in opts):
+        raise ValueError("opts must be an exact dict of known "
+                         "option field keys")
+    for key in ("compression_per_level",
+                "max_bytes_for_level_multiplier_additional",
+                "table_properties_collectors"):
+        if key in opts and type(opts[key]) not in (list, tuple):
+            raise ValueError("%s must be a list of values" % key)
     out = []
     for line, fmt, _off, kind, key in FIELDS:
         if line == 10:
