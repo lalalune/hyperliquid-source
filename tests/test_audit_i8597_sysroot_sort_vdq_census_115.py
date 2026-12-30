@@ -51,6 +51,8 @@ class SysrootSortVdqCensus115Tests(unittest.TestCase):
         cls.shift = cls.text['offset'] - cls.text['address']
 
     def test_manifest_and_end_to_end_verification(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-sysroot-sort-vdq-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'build.sh', 'census.json', 'census.py', 'harness/main.rs', 'harness/sort_extra.rs', 'harness/sort_key.rs', 'harness/sort_vdq.rs', 'offline.log'])
         self.assertEqual(_sha(self.node), TARGET_SHA256)
         self.assertEqual(self.doc['target']['sha256'], TARGET_SHA256)
         entries = verify_packets.parse_manifest(PACKET / 'MANIFEST.sha256')
