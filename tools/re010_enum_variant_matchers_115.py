@@ -601,9 +601,9 @@ class Machine:
             other = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
             mine = self.x[ins.a]
             if op == 'pcmpeqb':
-                self.x[ins.a] = bytes(0xff if p == q else 0 for p, q in zip(mine, other))
+                self.x[ins.a] = bytes(0xff if p == q else 0 for p, q in zip(mine, other, strict=True))
             else:
-                self.x[ins.a] = bytes(p & q for p, q in zip(mine, other))
+                self.x[ins.a] = bytes(p & q for p, q in zip(mine, other, strict=True))
         elif op == 'pmovmskb':
             self.put(ins.a, 32, sum((v >> 7 & 1) << k for k, v in enumerate(self.x[ins.b])), nxt)
         else:
@@ -1003,12 +1003,12 @@ def generate(out_dir):
             for kind in ('bytes', 'str'):
                 if kind == 'str' and mname in BYTES_ONLY_MUTANTS:
                     continue
-                bad = [(k, s) for (k, s), got in zip(cases, results[kind]) if got is not None and fnm(s, vtable) != got]
+                bad = [(k, s) for (k, s), got in zip(cases, results[kind], strict=True) if got is not None and fnm(s, vtable) != got]
                 model_total += 1
                 model_killed += bool(bad)
                 first = f'{bad[0][0]}:{bad[0][1].hex()}' if bad else '-'
                 mutant_rows.append(f'{label}\t{mname}\t{kind}\t{first}\t{len(bad)}\t{"yes" if bad else "no"}')
-        agree = sum(1 for a, b in zip(results['bytes'], results['str']) if b is not None and a == b)
+        agree = sum(1 for a, b in zip(results['bytes'], results['str'], strict=True) if b is not None and a == b)
         comparable = sum(1 for b in results['str'] if b is not None)
         summary['enums'].append({'label': label, 'decoder': f'{decoder:#x}', 'visit_bytes': f'{fbytes:#x}',
                                  'visit_str': f'{fstr:#x}', 'variants_slice': f'{variants_va:#x}', 'variants_len': count,
