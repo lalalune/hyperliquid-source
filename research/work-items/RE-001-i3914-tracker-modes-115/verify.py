@@ -87,7 +87,7 @@ def paths(t, image):
         for off in (0x10b, 0x164, 0x232):
             call(child, off, 0x3fd2750)
         call(child, 0x17f, 0x3ef3110)
-        print(rank, key, hex(child), name, hex(label), "10 slots")
+        print(rank, key, hex(child), name, hex(label), "10 slots", flush=True)
 
 
 def extract(t, folder):
@@ -134,16 +134,16 @@ def compare(t, doc):
             require(n == len(code) == 6707 and not diff and changed == ["cfa"], "parent")
             raw, made = (bytes.fromhex(f["cfa"]) for f in (frame, row["unwind"]))
             require(raw == made+bytes(4) and uc.trimmed(raw) == made, "parent CFA padding")
-            print("parent FDE has four extra DW_CFA_nop bytes")
+            print("parent FDE has four extra DW_CFA_nop bytes", flush=True)
         elif key not in ARMS:
             require(C["compare"](t, va, row) == ("match", []), "helper")
         print(hex(va), len(code), n, len(skip)//4, "fields", "first fixed delta",
-              hex(diff[0]) if diff else "-", "frame differences", changed)
+              hex(diff[0]) if diff else "-", "frame differences", changed, flush=True)
 
 
 if __name__ == "__main__":
     target = uc.load_target()
-    print("node #115", uc.SHA256)
+    print("node #115", uc.SHA256, flush=True)
     paths(target, C["V"]["R"]["E"].Image())
     doc = json.loads((HERE / "objects.json").read_bytes())
     for directory in sys.argv[1:]:
