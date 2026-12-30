@@ -1481,7 +1481,7 @@ def main():
     a = ap.parse_args()
     s = generate(a.out, Path(a.binary).read_bytes())
     print(json.dumps({k: {'cases': v['cases'], 'copies': v['copies'], 'mutants': v['mutants']}
-                      for k, v in s['kinds'].items()}, sort_keys=True))
+                      for k, v in s['kinds'].items()}, sort_keys=True), flush=True)
     return 0 if s['mutants']['killed'] == s['mutants']['total'] else 1
 
 
