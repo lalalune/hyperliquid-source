@@ -14,6 +14,8 @@ VECTORS = ROOT / "src/exchange/tests/data/funding_events_115.tsv"
 
 class FundingEventsPacket(unittest.TestCase):
     def test_manifest_and_log(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-begin-block-funding-events/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['../../../src/exchange/src/funding_events.rs', '../../../src/exchange/tests/data/funding_events_115.tsv', '../../../src/exchange/tests/funding_events_115.rs', '../../../tests/test_begin_block_funding_events_115.py', 'README.md', 'events.log', 'events.py', 'rust.log'])
         rows = [r.split(None, 1) for r in (PKT / "MANIFEST.sha256").read_text().splitlines() if r.strip()]
         for digest, rel in rows:
             self.assertEqual(hashlib.sha256((PKT / rel).resolve().read_bytes()).hexdigest(), digest, rel)
