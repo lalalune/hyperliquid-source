@@ -17,6 +17,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -757,7 +779,7 @@ def render(result):
         lines.append("\t".join((name, hex(va), hex(start), hex(end), str(end - start), str(len(rows)), str(executed), hashlib.sha256(code).hexdigest())))
         for row in rows:
             cover.append("\t".join((name, hex(row.va), str(row.size), row.data.hex(), row.op, "yes" if row.va in seen else "no")))
-    files["functions.tsv"] = "\n".join(lines) + "\n"
+    files["functions.tsv"] = _join_lines_strict(lines) + "\n"
     files["coverage.tsv"] = "\n".join(cover) + "\n"
     files["slots.tsv"] = "slot\trelocation_type\tsymbol_index\trole\n" + "".join("%#x\t%d\t%d\t%s\n" % row for row in result["slots"])
     files["constants.tsv"] = "fact\tvalue\n" + "".join("%s\t%s\n" % row for row in result["constants"])
