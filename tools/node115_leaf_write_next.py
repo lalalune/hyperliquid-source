@@ -38,10 +38,10 @@ def check(name, cond, detail=""):
         raise TypeError('check requires exact bool condition')
     if cond:
         npass += 1
-        print(f"PASS {name}")
+        print(f"PASS {name}", flush=True)
     else:
         ok = False
-        print(f"FAIL {name} {detail}")
+        print(f"FAIL {name} {detail}", flush=True)
 
 
 def normalize_objdump_label(text):
@@ -247,7 +247,7 @@ def main():
                 overlap.append(((hex(s), hex(e)), (hex(os_), hex(oe))))
     check("disjointness vs prior packets", not overlap,
           f"overlaps: {overlap[:5]}")
-    print(f"INFO prior claimed ranges scanned: {len(others)}")
+    print(f"INFO prior claimed ranges scanned: {len(others)}", flush=True)
 
     # MANIFEST: every entry hashes OK, and no unlisted packet file.
     man = {}
@@ -273,7 +273,7 @@ def main():
           f"unlisted={actual - listed} missing={listed - actual}")
 
     print(f"{'ALL CHECKS PASSED' if ok else 'FAILURES PRESENT'} "
-          f"({npass} PASS)")
+          f"({npass} PASS)", flush=True)
     return 0 if ok else 1
 
 
