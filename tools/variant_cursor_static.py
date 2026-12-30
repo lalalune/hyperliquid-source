@@ -30,6 +30,27 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -1049,14 +1070,14 @@ def branch_census(data, secs, starts, by_start, opcode, targets):
     text = next(s for s in secs if s['name'] == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
     found = {target: {} for target in targets}
-    pos = blob.find(bytes([opcode]))
+    pos = _search_strict(blob, 'find', bytes([opcode]))
     while pos != -1:
         if pos + 5 <= len(blob):
             va = text['address'] + pos
             target = va + 5 + struct.unpack_from('<i', blob, pos + 1)[0]
             if target in found:
                 found[target][va] = containing_fde(starts, by_start, va)
-        pos = blob.find(bytes([opcode]), pos + 1)
+        pos = _search_strict(blob, 'find', bytes([opcode]), pos + 1)
     return found
 
 
@@ -1255,11 +1276,11 @@ def analyze(data, binary):
     text = next(s for s in secs if s['name'] == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
     hit_fdes = set()
-    pos = blob.find(EPILOGUE_SEQ)
+    pos = _search_strict(blob, 'find', EPILOGUE_SEQ)
     while pos != -1:
         hit_fdes.add(containing_fde(
             starts, by_start, text['address'] + pos))
-        pos = blob.find(EPILOGUE_SEQ, pos + 1)
+        pos = _search_strict(blob, 'find', EPILOGUE_SEQ, pos + 1)
     expected_fdes = set(family_starts) | {INLINED_INSTANCE['fde'][0]}
     require(hit_fdes == expected_fdes, 'cursor family census changed')
 
