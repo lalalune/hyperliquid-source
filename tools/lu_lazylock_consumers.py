@@ -621,7 +621,7 @@ def generate(binary, outdir):
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == 'generate':
         generate(TARGET, PACKET)
-        print('packet regenerated')
+        print('packet regenerated', flush=True)
         return
     data = TARGET.read_bytes()
     assert hashlib.sha256(data).hexdigest() == SHA
@@ -639,7 +639,7 @@ def main():
                 (PACKET / name).read_bytes(), \
                 f'{name} regeneration differs'
     print('OK: census, pins, classification and packet exports '
-          'all re-derived from the artifact')
+          'all re-derived from the artifact', flush=True)
 
 
 if __name__ == '__main__':
