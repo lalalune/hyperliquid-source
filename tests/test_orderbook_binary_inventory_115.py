@@ -43,6 +43,8 @@ class OrderbookBinaryInventory115Test(unittest.TestCase):
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
         self.assertEqual(listed, {p.name for p in PKT.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-orderbook-binary-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'calls.tsv', 'counts.json', 'data.tsv', 'decide.py', 'evidence.json.xz', 'fields.tsv', 'findings.tsv.xz', 'inventory.tsv', 'measure.json', 'measure.py', 'notable.tsv', 'ob_checks.py', 'ob_placed.py', 'ob_spec.py', 'offline.log', 'open.tsv', 'operands.py', 'placed.tsv', 'proposals.tsv', 'reuse.tsv', 'summary.json', 'unwind.tsv'])
 
     def test_totals_follow_from_the_table(self) -> None:
         self.assertEqual(len({r["start"] for r in self.rows}), len(self.rows))
