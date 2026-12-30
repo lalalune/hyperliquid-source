@@ -158,11 +158,11 @@ for s,expected,callers in rows:
     check(child[20].op_str=="al, 1" and child[24].disp==24 and child[33].disp==16,"old state and cursor")
     check(child[37].mnemonic=="dec" and child[40].op_str=="eax, byte ptr [rdx]" and child[43].mnemonic=="inc","consume one byte")
     check(child[46].op_str=="qword ptr [rsi + 0x10], rdx" and child[50].op_str=="qword ptr [rsi + 0x18], rcx","save cursor")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
