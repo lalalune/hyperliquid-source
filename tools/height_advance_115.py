@@ -242,10 +242,10 @@ def main(argv=None):
         result = generate(output=None)
         if render(result) != expected:
             raise SystemExit('evidence.json does not match the committed packet')
-        print('height advance runs=%s' % result['height_advance_runs'])
+        print('height advance runs=%s' % result['height_advance_runs'], flush=True)
         return 0
     result = generate(output=args.out)
-    print('height advance runs=%s' % result['height_advance_runs'])
+    print('height advance runs=%s' % result['height_advance_runs'], flush=True)
     return 0
 
 
