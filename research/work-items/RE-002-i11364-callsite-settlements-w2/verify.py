@@ -226,6 +226,7 @@ def load_tsv(path):
 
 
 def verify_manifest():
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'box376_or_arc/Cargo.lock', 'box376_or_arc/Cargo.toml', 'box376_or_arc/jem/Cargo.toml', 'box376_or_arc/mylib/Cargo.toml', 'box376_or_arc/mylib/src/lib.rs', 'box376_or_arc/src/main.rs', 'offline.log', 'results.tsv', 'summary.json', 'verify.py']
     mp = HERE / "MANIFEST.sha256"
     for line in mp.read_text().splitlines():
         if not line.strip():
