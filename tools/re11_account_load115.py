@@ -88,6 +88,7 @@ class Mach(al.Machine):
     def reset(self):
         super().reset()
         self.of = None
+        self.af = False
 
     def fetch(self, va):
         form = self.cache.get(va)
@@ -105,7 +106,14 @@ class Mach(al.Machine):
             self.cache[va] = form
         return form
 
+    # AF: add/adc define the bit-3 carry, sub/cmp/sbb the bit-3 borrow
+    # (including carry-in); AND/OR/XOR/TEST leave AF undefined (Intel
+    # SDM: OF/CF cleared, SF/ZF/PF from the result), so poison it
+    # instead of keeping a stale/uninitialised value.  The base
+    # evaluator (re11_access_list115) tracks no AF, so Mach -- which
+    # already overrides flags_add/flags_sub -- carries it here.
     def flags_add(self, a, b, size):
+        self.af = (a & 0xF) + (b & 0xF) > 0xF
         res = a + b
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -116,6 +124,7 @@ class Mach(al.Machine):
         return res
 
     def flags_sub(self, a, b, size):
+        self.af = (a & 0xF) < (b & 0xF)
         self.cf = a < b
         res = (a - b) & ((1 << size) - 1)
         hb = size - 1
@@ -123,6 +132,25 @@ class Mach(al.Machine):
         self.zf, self.sf = res == 0, bool(res >> hb)
         self.pf = bin(res & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return res
+
+    def flags_logic(self, res, size):
+        res = super().flags_logic(res, size)
+        self.af = None
+        return res
+
+    def flags_adc(self, a, b, size):
+        if self.cf is None:
+            self.af = None
+            fail('adc with undefined carry flag')
+        self.af = (a & 0xF) + (b & 0xF) + (1 if self.cf else 0) > 0xF
+        return super().flags_adc(a, b, size)
+
+    def flags_sbb(self, a, b, size):
+        if self.cf is None:
+            self.af = None
+            fail('sbb with undefined carry flag')
+        self.af = (a & 0xF) < (b & 0xF) + (1 if self.cf else 0)
+        return super().flags_sbb(a, b, size)
 
     def cond(self, code, va):
         if code < 10:
