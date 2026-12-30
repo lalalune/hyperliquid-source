@@ -497,11 +497,11 @@ def main():
     files["linked.bin"] = linked
     if args.stdout:
         require(args.rebuild, "rebuild required")
-        print(json.dumps({k: b.hex() for k, b in files.items()}))
+        print(json.dumps({k: b.hex() for k, b in files.items()}), flush=True)
         return
     for name, raw in files.items():
         require(raw == (HERE / name).read_bytes(), "changed " + name)
-    print("two 6121-byte targets, 6121-byte compiler body, 48 placed fields, matching unwind, both exact after placement")
+    print("two 6121-byte targets, 6121-byte compiler body, 48 placed fields, matching unwind, both exact after placement", flush=True)
 
 
 if __name__ == "__main__":
