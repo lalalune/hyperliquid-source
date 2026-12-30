@@ -118,6 +118,8 @@ class CompositeDrop5A5BA50(unittest.TestCase):
             if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
         }
         self.assertEqual(listed, actual)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'candidate.objdump', 'links-up/Cargo.toml', 'links-up/src/lib.rs', 'offline.log', 'rebuild-clean-1.sha256', 'rebuild-clean-2.log', 'rebuild-clean-2.sha256', 'rebuild.py', 'rebuilt.hex', 'records.json', 'sender-arc-up/Cargo.toml', 'sender-arc-up/src/lib.rs', 'src/main.rs', 'target.objdump'])
 
 
 if __name__ == "__main__":
