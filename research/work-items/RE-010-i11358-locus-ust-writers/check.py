@@ -142,8 +142,8 @@ def main():
     text = render(rows)
     path = HERE / "writers.tsv"
     if "--write" in sys.argv:
-        path.write_text(text)
-    elif path.read_text() != text:
+        path.write_text(text, encoding="utf-8")
+    elif path.read_text(encoding="utf-8") != text:
         sys.exit("writers.tsv differs from the census")
     writers = [r for r in rows if any(c in INSERTS for c in r[3])]
     by = {}
