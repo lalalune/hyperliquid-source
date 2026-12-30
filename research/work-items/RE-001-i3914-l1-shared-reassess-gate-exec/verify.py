@@ -343,27 +343,27 @@ def main():
             if ("run" if model(c["chain"], c["prev"], c["now"], v) else "skip") != decision:
                 refuted[v] += 1
         lines.append(tsv_line(i, c, decision))
-    print("target", SHA)
+    print("target", SHA, flush=True)
     for k in LAYOUTS:
         f = fact[k]
         print("layout %s FDE %s..%s; gate %s..%s %d instructions, sha256 %s" % (
-            k, f["fde"][0], f["fde"][1], f["gate"][0], f["gate"][1], f["gate_instructions"], f["gate_sha256"]))
+            k, f["fde"][0], f["fde"][1], f["gate"][0], f["gate"][1], f["gate_instructions"], f["gate_sha256"]), flush=True)
     print("gate A = gate B up to the exchange register and %d branch targets" %
-          fact["gate_equivalence"]["branch_target_differences"])
+          fact["gate_equivalence"]["branch_target_differences"], flush=True)
     for va, what in fact["callers"].items():
-        print("caller", va, "-", what)
-    print("cases %d: run %d, skip %d; mismatches %d" % (len(cases), counts["run"], counts["skip"], len(mism)))
+        print("caller", va, "-", what, flush=True)
+    print("cases %d: run %d, skip %d; mismatches %d" % (len(cases), counts["run"], counts["skip"], len(mism)), flush=True)
     for k, h in runs.items():
         g0, g1 = LAYOUTS[k]["gate"]
         lo = LAYOUTS[k]["entry"]
         code = bytes(image.blob[image.offset(lo):image.offset(g1)])
         md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
         gate = [i.address for i in md.disasm(code, lo) if i.address >= g0]
-        print("layout %s gate instructions visited %d of %d" % (k, sum(a in h.m.seen for a in gate), len(gate)))
+        print("layout %s gate instructions visited %d of %d" % (k, sum(a in h.m.seen for a in gate), len(gate)), flush=True)
     for i, c, got, want in mism[:10]:
-        print("MISMATCH", i, c, got, want)
+        print("MISMATCH", i, c, got, want, flush=True)
     for v, n in refuted.items():
-        print("variant %-24s refuted by %d cases" % (v, n))
+        print("variant %-24s refuted by %d cases" % (v, n), flush=True)
     require(not mism, "model and target agree")
     require(all(refuted.values()), "every alternative reading is refuted")
     tags = {}
@@ -385,7 +385,7 @@ def main():
         control = orig == data
         mut_rows.append(dict(address=hex(va), bytes=data.hex(), original=orig.hex(), what=what, changed=changed,
                              control=control))
-        print("mutant %#x %s -> %s (%s): %d cases changed" % (va, orig.hex(), data.hex(), what, changed))
+        print("mutant %#x %s -> %s (%s): %d cases changed" % (va, orig.hex(), data.hex(), what, changed), flush=True)
         require((changed == 0) if control else (changed > 0), "mutant outcome at %#x" % va)
     header = "# idx\ttag\tchain\tprev day.sec.nanos\tnow day.sec.nanos\tdecision\n"
     text = header + "\n".join(lines) + "\n"
@@ -400,8 +400,8 @@ def main():
     else:
         require(rec_path.read_text() == out, "records.json is current")
         require(VECTORS.read_text() == text, "vector file is current")
-    print("records and vectors", "written" if write else "match")
-    print("OK")
+    print("records and vectors", "written" if write else "match", flush=True)
+    print("OK", flush=True)
 
 
 if __name__ == "__main__":
