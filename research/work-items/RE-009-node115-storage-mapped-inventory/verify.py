@@ -247,7 +247,7 @@ def build_inventory():
         key=lambda r: int(r["va"], 16),
     )
 
-    sc = json.loads(STORAGE_CLOSURE.read_text())
+    sc = json.loads(STORAGE_CLOSURE.read_text(encoding="utf-8"))
     closure_fdes: dict[int, dict] = {}
     for r in sc["db_src_fdes"]:
         va = int(r["start"], 16)
@@ -279,7 +279,7 @@ def build_inventory():
             else:
                 reg_dep[w["start"]] = w
 
-    comps = json.loads(COMPONENTS_JSON.read_text())
+    comps = json.loads(COMPONENTS_JSON.read_text(encoding="utf-8"))
     st_paths = next(c["implementation_paths"] for c in comps["components"] if c["id"] == "storage")
     src_cited: dict[int, set[str]] = collections.defaultdict(set)
     for p_rel in st_paths:
@@ -287,7 +287,7 @@ def build_inventory():
             if "/vendor/" in f.as_posix():
                 continue
             rel_f = f.relative_to(ROOT).as_posix()
-            for m in re.findall(r"0x([0-9a-fA-F]{6,7})\b", f.read_text(errors="ignore")):
+            for m in re.findall(r"0x([0-9a-fA-F]{6,7})\b", f.read_text(errors="ignore", encoding="utf-8")):
                 va = int(m, 16)
                 if va not in fde_map or va in KNOWN_EXTERNAL_CALLERS:
                     continue
@@ -459,7 +459,7 @@ def build_inventory():
             }
         )
 
-    res_data = json.loads(RESIDUAL_FDES_JSON.read_text())
+    res_data = json.loads(RESIDUAL_FDES_JSON.read_text(encoding="utf-8"))
     res_vas = [int(r["start"], 16) if isinstance(r["start"], str) else int(r["start"]) for r in res_data["records"]]
     res_registered_now = [hex(v) for v in res_vas if v in reg_fp or v in reg_dep]
     res_still_unreg = [hex(v) for v in res_vas if v not in reg_fp and v not in reg_dep]
@@ -663,7 +663,7 @@ def main() -> int:
     records, inv_rows, ffi_rows, ext_rows, binary_ctx = build_inventory()
 
     if args.generate:
-        RECORDS_PATH.write_text(json.dumps(records, indent=2) + "\n")
+        RECORDS_PATH.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
         _write_tsv(
             INVENTORY_TSV_PATH,
             ["start", "end", "size", "sources", "registered_window_id", "locations", "e8_callee_count", "role"],
@@ -690,7 +690,7 @@ def main() -> int:
         )
         return 0
 
-    saved_records = json.loads(RECORDS_PATH.read_text())
+    saved_records = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
     with INVENTORY_TSV_PATH.open() as f:
         saved_inv = list(csv.DictReader(f, delimiter="\t"))
     with ROCKSDB_FFI_TSV_PATH.open() as f:
@@ -711,7 +711,7 @@ def main() -> int:
         raise ValueError("summary.external_callers_excluded mismatch with external_callers.tsv")
 
     saved_vas = {int(r["start"], 16) for r in saved_inv}
-    for r in json.loads(STORAGE_CLOSURE.read_text())["db_src_fdes"]:
+    for r in json.loads(STORAGE_CLOSURE.read_text(encoding="utf-8"))["db_src_fdes"]:
         if int(r["start"], 16) not in saved_vas:
             raise ValueError(f"Closure FDE {r['start']} missing from saved inventory.tsv")
     for va in DEC11_NAMED_OUTSIDE_CLOSURE:
