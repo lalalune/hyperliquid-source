@@ -15,6 +15,26 @@ import subprocess
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from fde_extents import eh_frame_records
 from elf_index import sections
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -136,7 +156,7 @@ def direct_calls(im, targets):
         va = base + off; start, end = im.fde_of(va)
         if start not in cache:
             cache[start] = {i.address: i for i in decoded(im, start, end)}
-        ins = cache[start].get(va)
+        ins = _get_strict(cache[start], va)
         need(ins is not None and ins.mnemonic == 'call' and ins.size == 5, 'call census byte is not instruction')
         hits[target].append(va)
     return hits
@@ -187,7 +207,7 @@ def inspect(data, authenticate=True):
     need(calls[0x475b050] == CALLS, 'four complete caller instruction contexts')
     need(not any(v == 0x475b050 for v in im.relative.values()), 'unexpected address-taken helper slot')
     for name, slot in IMPORTS.items():
-        need(im.named.get(name) == [slot], 'named import identity: ' + name)
+        need(_get_strict(im.named, name) == [slot], 'named import identity: ' + name)
     rela = next(s for s in im.secs if s['name'] == '.rela.dyn')
     raw_relas = []
     for at in range(rela['offset'], rela['offset'] + rela['size'], 24):
