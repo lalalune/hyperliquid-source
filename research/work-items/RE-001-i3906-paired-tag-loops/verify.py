@@ -160,10 +160,10 @@ for name, s, child, stride, size, src_len, dst_len in [
     archive_data.extend(loop)
     records[-1]["context"].update(source_fields=rel, target_slot=slot, tags=tags, capacities=caps,
                                   source_length=len(loop), target_length=len(target))
-    print(hex(s), hex(child), stride, len(loop), len(target), tags, caps)
+    print(hex(s), hex(child), stride, len(loop), len(target), tags, caps, flush=True)
 print("registered", len(records), sum(len(data(r["start"])) for r in records),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
