@@ -252,14 +252,21 @@ def dec_lookup(data: bytes, body: int):
     pmovmskb ecx; lea rdx,[rdi+off]; xor eax,eax;
     cmp ecx,0xffff; cmove rax,rdx; ret."""
     raw = read(data, body, 33)
+    # Every byte of the shape except the key displacement and the
+    # field offset: checking only the movdqu/pcmpeqb prefix and the
+    # lea credited a body whose tail returns the field on
+    # *inequality* (cmovne), compares a shorter mask, or never
+    # returns, as the equality keyed lookup recorded in analyze().
     require(raw[0:4] == b"\xf3\x0f\x6f\x06"
-            and raw[4:8] == b"\x66\x0f\x74\x05",
+            and raw[4:8] == b"\x66\x0f\x74\x05"
+            and raw[12:16] == b"\x66\x0f\xd7\xc8"
+            and raw[16:19] == b"\x48\x8d\x57"
+            and raw[20:] == b"\x31\xc0\x81\xf9\xff\xff\x00\x00"
+                            b"\x48\x0f\x44\xc2\xc3",
             f"lookup shape changed at {hx(body)}")
     disp = struct.unpack_from("<i", raw, 8)[0]
     cva = body + 12 + disp
     const = read(data, cva, 16).hex()
-    require(raw[16:19] == b"\x48\x8d\x57",
-            f"lookup lea changed at {hx(body)}")
     off = struct.unpack_from("<b", raw, 19)[0]
     return cva, const, off
 
