@@ -3,6 +3,27 @@
 Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Transcribed from the instructions; research/work-items/RE-001-node115-options-string-parser replays the target against it.
 """
+def _strip_strict(value, method, chars):
+    """strip/lstrip/rstrip/removeprefix/removesuffix refusing empty chars.
+
+    On str/bytes, an empty chars/prefix/suffix argument is a silent
+    no-op: " abc ".strip("") returns " abc " unchanged and
+    "abc".removeprefix("") returns "abc", so a computed argument
+    that silently collapsed to "" (a missing marker, a stripped
+    field, an empty config entry) leaves the value untrimmed
+    instead of failing where the argument was produced. Reject an
+    empty str/bytes argument on a str/bytes value; every other
+    call (non-empty argument, and None for strip-family default
+    whitespace behaviour) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(chars, (str, bytes)) and not chars:
+        raise ValueError(
+            "%s argument is empty; refusing silent no-op on %r"
+            % (method, value))
+    return getattr(value, method)(chars)
+
+
 
 OK = 0
 INVALID_ARGUMENT = 4
@@ -32,7 +53,7 @@ def _text(value):
 def trim(text):
     """0x61d11f0. Both scans stop where they meet (0x61d1242, 0x61d1251), so text that is all whitespace keeps its last character."""
     text = _text(text)
-    return text.strip(SPACE) or text[-1:]
+    return _strip_strict(text, 'strip', SPACE) or text[-1:]
 
 
 def _char_index(text, byte_offset):
