@@ -17,6 +17,28 @@ import math
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2278,7 +2300,7 @@ def analyse(image, generated=GENERATED, full=True):
 
 def write_tsv(path, header, rows):
     lines = ["\t".join(header)] + ["\t".join(str(item) for item in row) for row in rows]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    path.write_text(_join_lines_strict(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def case_row(harness, case):
@@ -2332,11 +2354,11 @@ def main(argv=None):
     lines = ["kind\tname\tdetected\tdetail"]
     lines += ["flawed specification\t%s\t%s\t%s" % (name, "yes" if caught else "no", by) for name, caught, by in flaws]
     lines += ["input corruption\t%s\t%s\t%s" % (name, "yes" if caught else "no", note) for _, name, caught, note in controls]
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "controls.tsv").write_text(_join_lines_strict(lines) + "\n", encoding="utf-8", newline="\n")
     by_va = {row.va: row for row in decode_range(image, *image.exact_fde(ACCRUE))}
     lines = ["va\tkind\tresult\tkilled_by\treason"]
     lines += ["%#x\t%s\t%s\t%s\t%s" % (row["va"], row["kind"], row["result"], row["by"], "" if row["result"] == "killed" else reason_for(by_va, row)) for row in mutants]
-    (out / "mutations.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "mutations.tsv").write_text(_join_lines_strict(lines) + "\n", encoding="utf-8", newline="\n")
     measure = {"cases": evidence["cases"]["total"], "negative_controls": controls_total, "negative_detected": controls_total,
                "survivors_not_counted": evidence["mutations"]["survived"], "unreached_not_counted": evidence["mutations"]["unreached"]}
     (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
