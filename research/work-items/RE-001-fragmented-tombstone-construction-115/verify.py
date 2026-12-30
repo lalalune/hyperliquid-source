@@ -90,7 +90,7 @@ FAILURES = []
 
 
 def check(name, ok, detail=""):
-    print(("PASS " if ok else "FAIL ") + name + (" -- " + detail if detail else ""))
+    print(("PASS " if ok else "FAIL ") + name + (" -- " + detail if detail else ""), flush=True)
     if not ok:
         FAILURES.append(name + (" -- " + detail if detail else ""))
 
@@ -421,13 +421,13 @@ def main():
     check_relocations()
     check_literals()
     check_model()
-    print()
+    print(flush=True)
     if FAILURES:
-        print("FAILED (%d):" % len(FAILURES))
+        print("FAILED (%d):" % len(FAILURES), flush=True)
         for f in FAILURES:
-            print("  - " + f)
+            print("  - " + f, flush=True)
         return 1
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
