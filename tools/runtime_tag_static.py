@@ -143,18 +143,18 @@ def generate(binary,output):
     report=analyze(data);spec=specification();output.mkdir(parents=True,exist_ok=True);frame_lines=[]
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         for o in spec['owners']:
             a,b=o['start'],o['end'];rows=[l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:raise ValueError('native runtime-tag FDE disagreement')
             frame_lines.extend(rows)
-            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True)
+            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
             ins=decode_export(asm,a,b,read(data,a,b-a)[1]);required={int(v) for v in o['direct_calls']}|{int(v) for v in o['rip_bindings']}
             if a==0x160bee0:required|=set(BRANCHES)|{0x160bef0,0x160bf01,0x160bf13,0x160bf20}
             else:required|={a+off for off in [0xe6,0xf8,0x109]}
             if len(ins)!=o['instructions'] or not required<=set(ins):raise ValueError('native runtime-tag instruction disagreement')
             (output/f'{a:x}.objdump.txt').write_bytes(asm.replace(str(snapshot),'<authenticated-node115>').encode('utf-8'))
-        raw=subprocess.check_output(['readelf','-rW',str(snapshot)],text=True)
+        raw=subprocess.check_output(['readelf','-rW',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         rows=[l for l in raw.splitlines() if any(l.startswith(f'{int(a):016x} ') for a in spec['relocations'])]
         if len(rows)!=len(spec['relocations']):raise ValueError('native runtime-tag relocation disagreement')
         (output/'selected-relocations.txt').write_bytes(('\n'.join(rows)+'\n').encode('utf-8'))
