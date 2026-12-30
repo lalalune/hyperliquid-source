@@ -147,13 +147,13 @@ for name,s,caller,success,tag,payload,sites in [
           i.reg_name(i.operands[0].reg)=="rdi" and i.operands[1].imm==payload for i in ins),s)
     a = tables[s]
     check(elf[a:a+16]==bytes.fromhex("ffff010c00460000460562004b320000"),a)
-    print(name,hex(s),hex(a),len(sites),len(direct),hex(success))
+    print(name,hex(s),hex(a),len(sites),len(direct),hex(success), flush=True)
     register(s,name,"boxed reader error",[slot,success,io,slot,slot,0x63f0a50],
              dict(caller=caller,tag=tag,payload=payload,lsda=a,sites=sites,direct=direct,
                   success_sha256=sha(data(success)),prior=prior["id"]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
