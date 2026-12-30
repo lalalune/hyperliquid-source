@@ -362,6 +362,69 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 2 and not window[pos] & 0x10 and window[pos + 1] == 0x7E and not window[pos + 2] & 0x80 and not window[pos + 2] & 0x10 and window[pos + 2] & 8 and window[pos + 2] & 7 and window[pos + 2] >> 5 & 3 == 0 and window[pos + 3] == 0x15 and window[pos + 4] >> 6 != 3:
+        # AVX512F/VL vpmovusqd
+        # F3 0F38 15 W0 pp10
+        # m-mmmm02 masked
+        # memory-destination
+        # m64 store, source xmm
+        # above 15 (reg field,
+        # inverted R adds 8,
+        # inverted R-prime adds
+        # 16; R-prime clear here
+        # fixes source 16-31),
+        # writemask k1-k7, z=0
+        # (zeroing unsupported
+        # for store), EVEX.128
+        # LL=00, b=0, no imm8.
+        # P1 W0 vvvv1111 U1;
+        # P2 V-prime1 aaa k1-k7.
+        # Address base/index
+        # extended by inverted
+        # EVEX.B/X, disp8 scaled
+        # by 8 (m64 tuple).
+        # Two unsigned qword
+        # lanes saturate to
+        # uint32 dwords at
+        # addr and addr+4,
+        # mask bits0-1 only,
+        # masked-off dword in
+        # memory unchanged.
+        # Register dest, source
+        # 0-15, unmasked, z=1,
+        # b=1, LL!=00, W/vvvv/
+        # U/pp/m-mmmm/V-prime/
+        # opcode mismatch and
+        # legacy/REX before EVEX
+        # fall through. cc=aaa.
+        aaa = window[pos + 2] & 7
+        mod_rm = window[pos + 4]
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        source = reg | (0 if window[pos] & 0x80 else 8) | 16
+        p = pos + 5
+        base, index, scale, disp, rip = None, None, 1, 0, False
+        if rm == 4:
+            sib = window[p]; p += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | (0 if window[pos] & 0x40 else 8)
+            if index == 4:
+                index = None
+            base = (sib & 7) | (0 if window[pos] & 0x20 else 8)
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, p)[0]; p += 4
+                pos = p
+                return finish("vpmovusqd", ("m", base, index, scale, disp, False), ("x", source), 8, cc=aaa)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | (0 if window[pos] & 0x20 else 8)
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, p)[0] * 8; p += 1
+        elif mod == 2 or rip:
+            disp = struct.unpack_from("<i", window, p)[0]; p += 4
+        pos = p
+        return finish("vpmovusqd", ("m", base, index, scale, disp, rip), ("x", source), 8, cc=aaa)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -786,7 +849,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -880,7 +945,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1453,6 +1518,38 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmovusqd":
+            # AVX512F/VL masked
+            # EVEX.128 vpmovusqd m64
+            # store, source above
+            # 15 (row.cc=aaa k1-k7,
+            # width8, b=0, z=0).
+            # Two unsigned qword
+            # source lanes saturate
+            # to uint32 at addr
+            # and addr+4; mask
+            # bits0-1 only (higher
+            # ignored), masked-off
+            # dword memory left
+            # unchanged. Read src
+            # and mask before any
+            # write. 32 vector
+            # regs, low128 synced.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src = self.xmm[row.b[1]]
+            mask = self.k[row.cc & 7]
+            addr = self.address(row.a)
+            for lane in range(2):
+                if mask >> lane & 1:
+                    q = (src >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                    self.memory.write(addr + 4 * lane, 4, q if q <= 0xFFFFFFFF else 0xFFFFFFFF)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
