@@ -75,8 +75,18 @@ class Subobject:
     @property
     def is_default(self):
         slot_fn = _field(self, "slot_fn", "subobject")
-        return slot_fn is None or \
-            _exact_qword(slot_fn, "slot_fn") == SENTINEL
+        if slot_fn is None:
+            return True
+        slot_fn = _exact_qword(slot_fn, "slot_fn")
+        # The slot holds a function pointer: the sentinel
+        # skips the call and any other live pointer is called,
+        # but a null pointer (0, or a wide spelling wrapping
+        # to 0) is neither -- the window would call through
+        # address 0, yet the model returned the contribution
+        # as if a live function had produced it.
+        if slot_fn == 0:
+            raise ValueError("slot_fn is a null function pointer")
+        return slot_fn == SENTINEL
 
     def call(self, arg1, arg2):
         if self.is_default:
