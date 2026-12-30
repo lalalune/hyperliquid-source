@@ -131,6 +131,18 @@ class Mem:
 
     def add(self, base, size, fill=0):
         _require_fields(self, "image", "regions")
+        # Overlapping regions shadowed each other: _find
+        # returns the first inserted match, so writes landed
+        # in one buffer while reads of the overlap could come
+        # from the other, and a duplicate base silently
+        # discarded the earlier region's contents.
+        if type(base) is not int or type(size) is not int \
+                or size <= 0 or type(fill) is not int \
+                or not 0 <= fill <= 0xFF:
+            raise ValueError('region base/size/fill must be exact')
+        for other, buf in self.regions.items():
+            if base < other + len(buf) and other < base + size:
+                raise ValueError('region overlaps an existing region')
         self.regions[base] = bytearray([fill]) * size
 
     def _find(self, va, n):
