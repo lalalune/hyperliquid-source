@@ -435,7 +435,7 @@ def main() -> int:
                 summary["total_relocations"],
                 summary["unique_compiled_shapes"],
             )
-        )
+        , flush=True)
         return 0
 
     if args.verify:
@@ -450,7 +450,7 @@ def main() -> int:
                 res["rebuild_verified"],
                 len(res["negative_controls"]),
             )
-        )
+        , flush=True)
         return 0
 
     ap.print_help()
