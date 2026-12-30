@@ -56,6 +56,15 @@ from elf_index import sections as elf_sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(cond: bool, msg: str) -> None:
     if not cond:
         raise AssertionError(msg)
@@ -332,7 +341,7 @@ def main(argv=None) -> int:
 
     if args.check or args.write:
         blob = (HERE / "bodies.bin").read_bytes()
-        recs = json.loads((HERE / "records.json").read_text())
+        recs = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
         r = recs["records"][0]
         require(r["start"] == START_VA and r["end"] == END_VA, "record VA mismatch")
         require(r["source_offset"] == 0 and r["source_length"] == WINDOW_LEN, "record slice mismatch")
