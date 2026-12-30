@@ -18,6 +18,27 @@ import json
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1205,7 +1226,7 @@ def facts(image, ext):
         if got_slots(image, ext, info["reserve"]) != [ALLOC_ERROR_GOT]:
             fail(f"{fam} reserve GOT slots differ")
         inline = tag_immediates(image, ext, info["wu"])
-        if info["u8"] is None and inline.count(0xcc) < 1:
+        if info["u8"] is None and _search_strict(inline, 'count', 0xcc) < 1:
             fail(f"{fam} write_uint has no inline 0xcc store")
         if info["u8"] is not None and 0xcc in inline:
             fail(f"{fam} write_uint stores 0xcc inline although it has a u8 helper")
@@ -1886,7 +1907,7 @@ def flip_controls(image, ext, cases, executed, per_site_cases=600):
         for b in (bit, 0x02, 0x04, 0x10, 0x08, 0x40):
             _, bad = evaluate(image, pool, override={at: image.code(at, 1)[0] ^ b}, stop_on_first=True)
             if bad:
-                hit = (b, pool.index(bad[0][0]))
+                hit = (b, _search_strict(pool, 'index', bad[0][0]))
                 break
         if hit:
             controls.append(("bytes", f"{fam}:{role}:{label}@{at:#x}^{hit[0]:#x}", hit[1]))
