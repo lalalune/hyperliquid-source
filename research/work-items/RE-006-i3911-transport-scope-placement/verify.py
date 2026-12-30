@@ -21,6 +21,15 @@ GOT = {
 }
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, message):
     if not ok:
         raise ValueError(message)
@@ -263,7 +272,7 @@ def calculate(image, plan):
 def replay():
     data, rows = calculate(uc.load_target(), json.loads((HERE / "plan.json").read_bytes()))
     check(data == (HERE / "placed.bin").read_bytes(), "placed bytes")
-    check(rows == json.loads((HERE / "records.json").read_bytes()), "record")
+    check(rows == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_217_2304), "record")
 
 
 if __name__ == "__main__":
