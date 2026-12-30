@@ -47,7 +47,7 @@ def main():
     assert dis.get(0x4D48A3F) == b"\xcc"
     assert dis.get(0x4D48D00) == b"\xcc"
     assert (0x4D48A3F, 0x4D48AA9) not in by_extent
-    print("verified 6 node115 sibling FDEs, call targets, terminal forms, and boundaries")
+    print("verified 6 node115 sibling FDEs, call targets, terminal forms, and boundaries", flush=True)
 
 if __name__ == "__main__":
     main()
