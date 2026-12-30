@@ -26,6 +26,15 @@ REFS = {
     0x4d570ae:('ff15',0x64e0008,0x154ce40),
     0x4d57164:('ff15',0x64e0b18,0x150b310),
 }
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def read(im,a,n):
     p=im.offset(a);return im.blob[p:p+n]
 def audit(im, edits=None):
@@ -88,6 +97,6 @@ def main():
         rejected_mutations=controls(im),build=build(vectors(im)),registered_windows=0)
     raw=json.dumps(result,indent=2)+'\n'
     if '--record' in sys.argv: (HERE/'records.json').write_text(raw)
-    require(json.loads(raw)==json.loads((HERE/'records.json').read_text()),'record drift')
+    require(json.loads(raw)==json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_217_2304),'record drift')
     print(raw)
 if __name__=='__main__': main()
