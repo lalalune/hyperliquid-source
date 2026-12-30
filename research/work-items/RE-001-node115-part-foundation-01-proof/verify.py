@@ -52,10 +52,10 @@ def bindings():
             check(len(ins) == count and sum(i.size for i in ins) == size, "decode")
             check(digest(body) == body_hash, "body")
             code.update((i.address, i) for i in ins)
-            print(f"FDE {addr:x} {start:x}..{start+size:x} {size} B {count} instructions {body_hash}")
+            print(f"FDE {addr:x} {start:x}..{start+size:x} {size} B {count} instructions {body_hash}", flush=True)
 
         def show(i):
-            print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+            print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
 
         relocs = set(struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data()))
         for sites, slot, dest in [
@@ -64,7 +64,7 @@ def bindings():
             ([0x51c9b84, 0x51c9c12], 0x64e1010, 0x1547530),
         ]:
             check((slot, 8, dest) in relocs, "RELATIVE")
-            print(f"slot {slot:x} -> {dest:x}")
+            print(f"slot {slot:x} -> {dest:x}", flush=True)
             for site in sites:
                 i = next(md.disasm(read(site, 6), site))
                 check(i.bytes[:2] == b'\xff\x15' and site + i.size + i.disp == slot, "xref")
@@ -154,11 +154,11 @@ def compare(op):
             got = raw.decode().splitlines()
             if got != want:
                 n = next(i for i in range(len(rows)) if got[i] != want[i])
-                print("mismatch", rows[n], got[n], "expected", want[n])
+                print("mismatch", rows[n], got[n], "expected", want[n], flush=True)
             check(got == want, "Rust trace mismatch")
-            print("opt", opt, "matched", len(got), "traces", digest(raw))
+            print("opt", opt, "matched", len(got), "traces", digest(raw), flush=True)
     for n in [78, 84, 90, 94, 108, 114, 546, 549]:
-        print(rows[n], got[n])
+        print(rows[n], got[n], flush=True)
     bad = bytearray(op)
     bad[1] ^= 0x0e  # 0x9c -> 0x92
     changed = next(capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64).disasm(bytes(bad), 0x51c9af6))
@@ -167,12 +167,12 @@ def compare(op):
     check(diffs and signed, "corruption undetected")
     n = diffs[0]
     print("rejected", op.hex(), "->", bad.hex(), len(diffs), "differences", rows[n],
-          got[n], "vs", reference(rows[n], False))
+          got[n], "vs", reference(rows[n], False), flush=True)
 
 
 if __name__ == "__main__":
-    print("RE-001 #3906 #115", SHA, "capstone", capstone.__version__, "pyelftools", elftools.__version__)
-    print(subprocess.check_output(RUST + ["-V"], text=True).strip())
+    print("RE-001 #3906 #115", SHA, "capstone", capstone.__version__, "pyelftools", elftools.__version__, flush=True)
+    print(subprocess.check_output(RUST + ["-V"], text=True).strip(), flush=True)
     for src in [PAIR, DATE]:
-        print(src, digest(src.read_bytes()))
+        print(src, digest(src.read_bytes()), flush=True)
     compare(bindings())
