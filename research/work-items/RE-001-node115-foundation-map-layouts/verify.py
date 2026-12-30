@@ -72,7 +72,7 @@ def main():
     for row in rows:
         raw = row["comparison"]["raw_equal_bytes"]
         print(f"{row['start']:#x} {row['method']} {raw}/{row['end'] - row['start']} raw, "
-              f"{len(row['candidates'])} compatible symbols")
+              f"{len(row['candidates'])} compatible symbols", flush=True)
     shared["check_controls"](image, build, [dict(start=hex(rows[0]["start"]), candidates=rows[0]["candidates"],
                                                 size=rows[0]["end"] - rows[0]["start"])])
     encoded = json.dumps(dict(target_sha256=SHA256, records=rows), indent=2) + "\n"
