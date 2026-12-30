@@ -360,9 +360,9 @@ def main():
     sys.stdout.write(body)
     text = "\n".join(vectors) + "\n"
     if "--write" in sys.argv:
-        (HERE / "vectors.tsv").write_text(text)
+        (HERE / "vectors.tsv").write_text(text, encoding="utf-8")
     else:
-        require((HERE / "vectors.tsv").read_text() == text, "vectors.tsv differs; run with --write")
+        require((HERE / "vectors.tsv").read_text(encoding="utf-8") == text, "vectors.tsv differs; run with --write")
     print("vectors sha256", hashlib.sha256(text.encode()).hexdigest())
 
 
