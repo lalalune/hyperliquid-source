@@ -262,9 +262,9 @@ def register_storage():
     require(len(new) == 1, "registered rows")
     storage["windows"].extend(new)
     doc["windows"] = [w for w in doc["windows"] if w not in new]
-    shard.write_text(json.dumps(storage, separators=(",", ":"))+"\n")
+    shard.write_text(json.dumps(storage, separators=(",", ":"))+"\n", encoding="utf-8")
     fmt = dict(indent=2) if old.startswith(b"{\n") else dict(separators=(",", ":"))
-    index.write_text(json.dumps(doc, ensure_ascii=False, **fmt)+"\n")
+    index.write_text(json.dumps(doc, ensure_ascii=False, **fmt)+"\n", encoding="utf-8")
 
 
 if __name__ == '__main__':
