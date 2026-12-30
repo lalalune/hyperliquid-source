@@ -176,8 +176,16 @@ def hash64(data):
         # buffers (multi-byte-format memoryviews still measure
         # in underlying bytes) hash as before.
         raise TypeError("data must be a bytes-like buffer")
-    if type(data) is memoryview and (data.ndim != 1
-                                     or not data.c_contiguous):
+    # A released view raises ValueError from ndim itself,
+    # before the refusal below: that raw released-view error
+    # escaped instead of this module's TypeError for every
+    # other non-buffer spelling.
+    try:
+        _view_ok = type(data) is not memoryview or (
+            data.ndim == 1 and data.c_contiguous)
+    except ValueError:
+        _view_ok = False
+    if not _view_ok:
         # bytes() would compact a strided view (every other byte)
         # or flatten a multi-dimensional one, hashing bytes that
         # are not the buffer the body reads.
