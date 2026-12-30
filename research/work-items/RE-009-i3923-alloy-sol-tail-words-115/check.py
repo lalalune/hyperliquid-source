@@ -119,7 +119,7 @@ def from_object(obj):
 
 def main():
     image = Image()
-    body = bytes.fromhex((ROOT / PROOF).read_text().strip())
+    body = bytes.fromhex((ROOT / PROOF).read_text(encoding="utf-8").strip())
     print(SHA, "rustc", subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).split()[1])
     print("source", PROOF, len(body), "bytes sha256", hashlib.sha256(body).hexdigest())
     if "--object" in sys.argv:
@@ -144,13 +144,13 @@ def main():
                 source_body_sha256=hashlib.sha256(body).hexdigest(), target_body_sha256=hashlib.sha256(t).hexdigest(),
                 relocations=recs, bytes=len(t), raw_equal_bytes=raw_eq, relocation_bytes=len(mask),
                 non_relocation_bytes=len(t) - len(mask), equal_non_relocation_bytes=len(t) - len(mask))])
-            (HERE / "records.json").write_text(json.dumps(doc, indent=1) + chr(10))
+            (HERE / "records.json").write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
         else:
-            doc = json.loads((HERE / "records.json").read_text())
+            doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
             assert [(x["offset"], x["type"], x["addend"]) for x in rows] == \
                 [(x["offset"], x["type"], x["addend"]) for x in doc["records"][0]["relocations"]]
             print("object relocations equal records.json")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     tot = measure(image, doc, body)
     for x in doc["records"][0]["relocations"]:
         print("  +%#x kind %d -> %s" % (x["offset"], x["type"], x.get("location") or "GOT %#x -> %#x (add overflow)" % (GOT_SLOT, ADD_OVERFLOW)))
