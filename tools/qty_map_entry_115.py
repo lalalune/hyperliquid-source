@@ -1787,7 +1787,7 @@ def memcmp_hook(machine):
     left, right = machine.memory.bytes_at(a, count), machine.memory.bytes_at(b, count)
     machine.calls_made = getattr(machine, "calls_made", 0) + 1
     result = 0
-    for x, y in zip(left, right):
+    for x, y in zip(left, right, strict=True):
         if x != y:
             result = (x - y) & 0xFFFFFFFF
             break
