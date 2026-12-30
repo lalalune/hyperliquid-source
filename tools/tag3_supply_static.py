@@ -584,7 +584,7 @@ def read(data, va, size):
 def fde_extents():
     text = subprocess.run(
         ['readelf', '-wf', str(TARGET)], check=True,
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, encoding="utf-8").stdout
     extents = []
     for line in text.splitlines():
         if 'pc=' not in line:
@@ -613,7 +613,7 @@ def disasm_rows(data, start, end):
     text = subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)], check=True,
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, encoding="utf-8").stdout
     rows = {}
     pattern = re.compile(
         r'^\s+([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*\t(.*)$')
@@ -1005,13 +1005,13 @@ def exports(data, start, end):
         ['objdump', '-d', '-M', 'intel',
          '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, encoding="utf-8").stdout
 
 
 def frame_lines(spans):
     text = subprocess.run(
         ['readelf', '-wf', str(TARGET)], check=True,
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, encoding="utf-8").stdout
     lines = []
     for line in text.splitlines():
         if 'pc=' not in line:
