@@ -554,8 +554,16 @@ class Stop(Exception):
 
 
 def read_bytes(ordinal, ev):
-    if type(ordinal) is not int or type(ev) not in (int, str):
-        raise ValueError('read_bytes requires exact int ordinal and int/str ev')
+    # A scripted event is exactly 'E' or one tag byte, at a
+    # non-negative read ordinal. Unchecked, any other text
+    # ('X', '', 'EE') fell into bytes([ev]) and crashed raw
+    # with TypeError, an out-of-range tag crashed in bytes()
+    # with a bare message, and a negative ordinal silently
+    # produced a stub record for a read that never happened.
+    if type(ordinal) is not int or ordinal < 0 or not (
+            ev == 'E' or (type(ev) is int and 0 <= ev <= 0xFF)):
+        raise ValueError('read_bytes requires a non-negative exact '
+                         'int ordinal and an event tag byte or E')
     """The value reader stub's 0x28-byte result for one scripted event (int tag or 'E')."""
     head = struct.pack('<I', 1 if ev == 'E' else 0) + pattern('pad', ordinal, n=4)
     if ev == 'E':
