@@ -255,7 +255,7 @@ def main():
         (HERE / "bodies.bin").write_bytes(bodies)
         (HERE / "placed.bin").write_bytes(placed)
         shard = dict(schema_version=1, windows=windows(models, records))
-        (ROOT / SHARD).write_text(json.dumps(shard, separators=(",", ":")) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
     doc, models = load()
     records, placed = replay(image, models, [(r["start"], r["model"]) for r in doc["records"]])
     text, bodies = document(models, records, placed)
