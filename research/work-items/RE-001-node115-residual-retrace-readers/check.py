@@ -18,7 +18,7 @@ def check(folder):
     image = Path("artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == probe["SHA"]
     frames = {r["start"]: r for r in lib["eh_frame_records"](image)[1]}
-    rows = (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").read_text().splitlines()
+    rows = (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").read_text(encoding="utf-8").splitlines()
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
     def body(a):
