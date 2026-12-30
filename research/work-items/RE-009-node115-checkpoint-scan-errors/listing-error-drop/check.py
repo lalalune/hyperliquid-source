@@ -74,7 +74,7 @@ def main():
                 and dest(x, va, n) == target, 'edge')
         masks.append(dict(offset=n, kind=k, addend=a, width=4))
     prior = here.parents[1]/'RE-001-node115-foundation-modified-time/records.json'
-    old, = json.loads(prior.read_text())['unmatched']
+    old, = json.loads(prior.read_text(encoding="utf-8"))['unmatched']
     require(old['start'] == va and old['relocations'] ==
             [dict(offset=n, kind=k, addend=a) for n,k,a,_ in edges], 'old masks')
     before = compare(bytes.fromhex(old['source']), x, masks)
