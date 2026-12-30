@@ -317,7 +317,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     s = result['samplers']
-    print(f"sampler_a_calls={s[hex(SAMPLER_A)]['direct_calls']} sampler_b_calls={s[hex(SAMPLER_B)]['direct_calls']}")
+    print(f"sampler_a_calls={s[hex(SAMPLER_A)]['direct_calls']} sampler_b_calls={s[hex(SAMPLER_B)]['direct_calls']}", flush=True)
     return 0
 
 
