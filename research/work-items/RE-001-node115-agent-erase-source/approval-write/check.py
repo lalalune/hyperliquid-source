@@ -58,7 +58,7 @@ def add(r):
     cases.append([user,day,sec,ns,name,'00'*20 if r['zero'] else key,expiry,amount,wire(before),wire(after)])
     results.append([e['code'] or 418,e['limit'] or 0])
 
-for line in (root/'writes.jsonl').read_text().splitlines():
+for line in (root/'writes.jsonl').read_text(encoding="utf-8").splitlines():
     add(json.loads(line))
 assert len(cases)==167
 
@@ -74,7 +74,7 @@ for i,(line,want) in enumerate(zip(out.splitlines(),results,strict=True)):
 print(sha(data(cases)),sha(out))
 
 # The call matrix stops at the writer. Compare admission only here.
-matrix = (root/'cases.jsonl').read_text().splitlines()
+matrix = (root/'cases.jsonl').read_text(encoding="utf-8").splitlines()
 for i in (138,140,142,146,148,150,166,167,172,173):
     r = json.loads(matrix[i])
     assert not r['zero'] and r['now'][:2] == [0xf6401a,17]
