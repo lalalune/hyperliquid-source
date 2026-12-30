@@ -13,6 +13,10 @@ MASK64 = (1 << 64) - 1
 def _u64(value, name="value"):
     # Counter/element fields are qwords read exactly: bool and
     # non-integer spellings refuse instead of aliasing a qword.
+    # MASK64 is the wrapping qword width: a rebound or deleted
+    # constant updated the counters at a foreign width.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("mask constant is not the pinned qword width")
     if type(value) is not int:
         raise ValueError("%s is not an exact integer" % name)
     return value & MASK64
