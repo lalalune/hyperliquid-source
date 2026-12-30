@@ -422,6 +422,9 @@ def parse_eh_frame(buf, section_va):
                  % (section_va + pos))
             need(size > 0, "FDE at 0x%x has a zero address range"
                  % (section_va + pos))
+            need(start + size <= 1 << 64,
+                 "FDE at 0x%x reports a wrapping address range"
+                 % (section_va + pos))
             if cie["augmentation"].startswith("z"):
                 aug_len, cursor = uleb(payload, cursor)
                 need(cursor + aug_len <= len(payload),
