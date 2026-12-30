@@ -108,4 +108,4 @@ report["registry_crates"] = {n: sorted(v) for n, v in sorted(registry.items())}
 json.dump(report, open(out_path, "w"), indent=1)
 summary = {k: v for k, v in report.items() if k not in ("sections", "first_party_files")}
 summary["vendored_crates"] = f"{len(report['vendored_crates'])} crates"
-print(json.dumps(summary, indent=1)[:6000])
+print(json.dumps(summary, indent=1)[:6000], flush=True)
