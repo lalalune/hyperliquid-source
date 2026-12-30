@@ -157,7 +157,7 @@ def load_authenticated_callees():
         ROOT / 'research/work-items/RE-002-node115-serde-core-visitor-layouts-census/census.json',
     ]
     for p in sources:
-        d = json.loads(p.read_text())
+        d = json.loads(p.read_text(encoding="utf-8"))
         for w in d.get('windows') or d.get('entries') or d.get('records') or []:
             va = w['start'] if isinstance(w['start'], int) else int(w['start'], 16)
             visitor_vas[va] = w.get('source_symbol', '')
@@ -467,7 +467,7 @@ def generate(deps_dir: Path):
         'authenticated_error_custom_pool_size': len(err_custom_vas),
         'windows': windows,
     }
-    (HERE / 'census.json').write_text(json.dumps(summary, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(summary, separators=(',', ':')) + '\n', encoding="utf-8")
     print(
         f'GENERATED: {len(windows):,} windows / {total_bytes:,} B '
         f'({raw_bytes:,}/{total_bytes:,} = {100 * raw_bytes / max(total_bytes, 1):.2f}% raw-equal), '
@@ -500,7 +500,7 @@ def verify(rebuild: bool = False):
     visitor_vas, err_custom_vas = load_authenticated_callees()
     occupied = load_occupied_intervals()
 
-    doc = json.loads((HERE / 'census.json').read_text())
+    doc = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     if sha(bodies) != doc['bodies_bin_sha256'] or len(bodies) != doc['bodies_bin_bytes']:
         raise SystemExit('bodies.bin SHA-256/size mismatch')
