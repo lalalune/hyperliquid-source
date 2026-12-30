@@ -175,11 +175,11 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(body))
+    print(model.SHA, "two builds", digest(body), flush=True)
     for r in rows:
         print(hex(r["start"]), hex(r["end"]), "raw", r["raw_equal"], "/", r["end"]-r["start"],
-              "outside fields equal", r["outside"], "LSDA bytes", len(r["unwind"]["lsda_bytes"])//2)
-    print("PASS callers, destinations, literal, CFI, LSDA, extent, all unmasked flips, 53 shifted fields")
+              "outside fields equal", r["outside"], "LSDA bytes", len(r["unwind"]["lsda_bytes"])//2, flush=True)
+    print("PASS callers, destinations, literal, CFI, LSDA, extent, all unmasked flips, 53 shifted fields", flush=True)
 
 
 if __name__ == "__main__":
