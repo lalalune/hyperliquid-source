@@ -352,7 +352,7 @@ def run_case(m, c, drops):
     inb = m.add_region(mat.IN_AT, IN_SIZE, c["in"])
     heap = m.add_region(HEAP_AT, OUT_SIZE + 0x40, bytes([HEAP_FILL]) * (OUT_SIZE + 0x40))
     m.add_region(ONCE_FLAG, 8, c["once"].to_bytes(8, "little"))
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6] = ARG_AT, ARG_AT + B_OFF
     term, ret = None, None
