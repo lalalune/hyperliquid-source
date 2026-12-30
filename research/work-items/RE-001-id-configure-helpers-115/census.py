@@ -88,9 +88,9 @@ def main() -> int:
     n_clear = len(call_sites(data, 0x5D5B300))
     (OUT / "map-clear-count.txt").write_text(
         f"0x5d5b300 direct call sites binary-wide: {n_clear}\n")
-    print("callers.tsv:", sum(1 for _ in open(OUT / 'callers.tsv')) - 1, "sites")
-    print("slot9-vtables.tsv: 2 slots")
-    print("map-clear binary-wide:", n_clear, "sites")
+    print("callers.tsv:", sum(1 for _ in open(OUT / 'callers.tsv')) - 1, "sites", flush=True)
+    print("slot9-vtables.tsv: 2 slots", flush=True)
+    print("map-clear binary-wide:", n_clear, "sites", flush=True)
     return 0
 
 
