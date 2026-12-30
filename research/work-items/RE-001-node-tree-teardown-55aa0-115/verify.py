@@ -47,7 +47,7 @@ EXPECTED_RELOCS = {
 
 
 def fail(msg):
-    print(f"FAIL: {msg}")
+    print(f"FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -106,7 +106,7 @@ def main():
                 fail(f"{name}: bytes mismatch at 0x{va:x}")
             prev_va, prev_len = va, len(raw)
             total += 1
-    print(f"excerpt lines verified byte-for-byte: {total}")
+    print(f"excerpt lines verified byte-for-byte: {total}", flush=True)
     # 5. FDE lines present in fresh readelf output
     frames = subprocess.run(["readelf", "--debug-dump=frames", str(BIN)],
                             capture_output=True, text=True, check=True).stdout
@@ -136,7 +136,7 @@ def main():
                     confirmed.append((va, "call" if op == 0xE8 else "jmp"))
         if confirmed != expected:
             fail(f"census mismatch for {target:#x}: {confirmed} != {expected}")
-        print(f"census for {target:#x}: {len(confirmed)} sites, as recorded")
+        print(f"census for {target:#x}: {len(confirmed)} sites, as recorded", flush=True)
     relocs = subprocess.run(["readelf", "-r", str(BIN)],
                             capture_output=True, text=True).stdout
     for target, expected in EXPECTED_RELOCS.items():
@@ -150,7 +150,7 @@ def main():
                     pass
         if hits != expected:
             fail(f"relocation mismatch for {target:#x}: {hits}")
-        print(f"relocations to {target:#x}: {len(hits)}, as recorded")
+        print(f"relocations to {target:#x}: {len(hits)}, as recorded", flush=True)
     # 7. records.json is semantic-only
     records = json.loads((PACKET / "records.json").read_text())
     blob = json.dumps(records)
@@ -181,8 +181,8 @@ def main():
     names = [n for n in dir(tmod) if n.startswith("test_")]
     for name in names:
         getattr(tmod, name)()
-    print(f"model tests pass: {len(names)}")
-    print("ALL CHECKS PASSED")
+    print(f"model tests pass: {len(names)}", flush=True)
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
