@@ -607,6 +607,18 @@ class AlignedBuffer:
 
     def append(self, src, size=None):
         """AlignedBuffer::Append: copies min(size, remaining)."""
+        # size is a byte count into src: a size past the source
+        # stored only the short slice yet advanced cursize by
+        # the full count (leaving len(data) < cursize and the
+        # tail reading as bytes nobody appended), a negative
+        # size returned a negative copy count, and True/2.0
+        # spelled a length. Refuse a count outside the source.
+        if type(src) not in (bytes, bytearray) or (
+                size is not None and (type(size) is not int
+                                      or not 0 <= size <= len(src))):
+            raise ValueError(
+                "append requires exact bytes src and a size "
+                "within the source")
         to_copy = min(len(src) if size is None else size, self.remaining())
         if to_copy > 0:
             chunk = src[:to_copy]
