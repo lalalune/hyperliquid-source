@@ -84,7 +84,10 @@ def verify_call(data, text, site, kind, expected):
 
 
 def verify_marker(data, text, site, expected, marker):
-    if type(data) is not bytes or type(site) is not int or type(expected) is not bytes or type(marker) is not str:
+    # An empty expected matched the empty slice at any
+    # site and then crashed with IndexError on expected[0]
+    # instead of refusing like every malformed marker.
+    if type(data) is not bytes or type(site) is not int or type(expected) is not bytes or not expected or type(marker) is not str:
         raise ValueError('marker verify requires exact bytes data/expected, int site and str marker')
     text = _section_record(text)
     offset = site - text['address'] + text['offset']
