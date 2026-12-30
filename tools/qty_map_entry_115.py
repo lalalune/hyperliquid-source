@@ -807,7 +807,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -874,11 +874,13 @@ class Machine:
             result = (left - right - carry) & mask
             self.cf = left < right + carry
             self.of = bool((left ^ right) & (left ^ result) & SIGN[width])
+            self.af = (left & 0xF) < (right & 0xF) + carry
         else:
             total = left + right + carry
             result = total & mask
             self.cf = total > mask
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
+            self.af = (left & 0xF) + (right & 0xF) + carry > 0xF
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
@@ -1172,6 +1174,8 @@ class Machine:
             if count:
                 bits = 8 * width
                 self.set_logic(result, width)
+                # AF is undefined after SHL/SHR/SAR (Intel SDM).
+                self.af = None
                 if op in ("shl", "sal"):
                     self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
                 elif count <= bits:
@@ -1277,6 +1281,8 @@ class Machine:
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
+                # AF is undefined after SHLD/SHRD (Intel SDM).
+                self.af = None
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
