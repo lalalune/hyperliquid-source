@@ -150,7 +150,7 @@ def check_control(directory, image, row):
     sec = sym["st_shndx"]
     body = objects.data(unit, sec)
     require(len(body) == sym["st_size"] == 1052 and row["end"]-START == 1056, "negative extent")
-    print("One CGU", digest(body), len(body), "unequal extent")
+    print("One CGU", digest(body), len(body), "unequal extent", flush=True)
 
 
 def inspect(directory, image, frames):
@@ -181,11 +181,11 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(body))
+    print(model.SHA, "two builds", digest(body), flush=True)
     for r in rows:
         print(hex(r["start"]), hex(r["end"]), "raw", r["raw_equal"], "/", r["end"]-r["start"],
-              "outside fields equal", r["outside"], "LSDA", r["unwind"].get("lsda_bytes"))
-    print("PASS contexts, operands, CFI, LSDA, every byte flipped, shift and both length controls")
+              "outside fields equal", r["outside"], "LSDA", r["unwind"].get("lsda_bytes"), flush=True)
+    print("PASS contexts, operands, CFI, LSDA, every byte flipped, shift and both length controls", flush=True)
 
 
 if __name__ == "__main__":
