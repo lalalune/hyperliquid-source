@@ -53,5 +53,29 @@ class StoreCensusFormsTest(unittest.TestCase):
         self.assertEqual(self.census(rows), [])
 
 
+    def test_exchange_pop_extract_and_avx_stores_are_censused(self):
+        rows = [
+            (0x1000, 'xchg 0x10(%rbx),%rax'),
+            (0x1004, 'lock xchg 0x10(%rbx),%rax'),
+            (0x1008, 'cmpxchg16b 0x10(%rbx)'),
+            (0x100c, 'cmpxchg8b 0x10(%rbx)'),
+            (0x1010, 'popq 0x10(%rbx)'),
+            (0x1014, 'extractps $0,%xmm0,0x10(%rbx)'),
+            (0x1018, 'pextrb $0,%xmm0,0x10(%rbx)'),
+            (0x101c, 'vmovups %ymm0,0x10(%rbx)'),
+            (0x1020, 'vmovdqu %xmm0,0x10(%rbx)'),
+        ]
+        got = self.census(rows)
+        self.assertEqual([e['site'] for e in got],
+                         [hex(va) for va, _ in rows])
+        self.assertTrue(all(e['base'] == 'rbx' and e['disp'] == 16
+                            for e in got))
+        # Register pop and AVX load stay excluded.
+        self.assertEqual(self.census([
+            (0x1000, 'popq %rax'),
+            (0x1004, 'vmovups 0x10(%rbx),%ymm0'),
+        ]), [])
+
+
 if __name__ == '__main__':
     unittest.main()
