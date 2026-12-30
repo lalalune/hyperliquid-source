@@ -132,7 +132,7 @@ def probe(directory, tmp):
     require(len(objects) == 314, "archive member count")
     sysroot = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
     linker = Path(sysroot) / "lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
-    roots = (PACKET / "roots.txt").read_text().splitlines()
+    roots = (PACKET / "roots.txt").read_text(encoding="utf-8").splitlines()
     require(len(roots) == len(set(roots)) == 50 and all(r.startswith("rocksdb_") for r in roots),
             "C roots")
 
@@ -142,7 +142,7 @@ def probe(directory, tmp):
         subprocess.run([linker, "-flavor", "gnu", "-pie", "-e", "rocksdb_open", "--gc-sections",
                         "--unresolved-symbols=ignore-all", *["-u" + name for name in symbols], *libs,
                         "-Map=" + str(layout), "-o", result], check=True)
-        return ELFFile(io.BytesIO(result.read_bytes())), layout.read_text().splitlines()
+        return ELFFile(io.BytesIO(result.read_bytes())), layout.read_text(encoding="utf-8").splitlines()
 
     _, negative = link([s for s in roots if s != "rocksdb_writebatch_destroy"])
     require(sum(":(.text." in line for line in negative) == 10220, "omitted C root control")
