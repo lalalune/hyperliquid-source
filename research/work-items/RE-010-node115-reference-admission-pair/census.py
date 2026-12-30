@@ -106,10 +106,10 @@ def compile_reference(shift, w1, w2, evm, libs, capture, inspect=None):
         shutil.copy(val.BASE/"main.rs", source)
         shutil.copy(val.HERE/"boundary.rs", td/"boundary.rs")
         shutil.copy(w1.OTHER_RS, td/"other.rs")
-        (td/"res_mod.rs").write_text(w1.RES_MOD_RS)
+        (td/"res_mod.rs").write_text(w1.RES_MOD_RS, encoding="utf-8")
         for path in (val.HERE/"handlers.patch", ref.HERE/"reference.patch"):
             subprocess.run(["patch", "-s", "--fuzz=0", "main.rs"], cwd=td, check=True, input=path.read_bytes())
-        src, n = w2.shift_exchange(source.read_text(), shift)
+        src, n = w2.shift_exchange(source.read_text(encoding="utf-8"), shift)
         require(n == 1, "alias override")
         if not capture:
             # Opaque boundary only. Keep the mutable context live without escaping it.
@@ -117,7 +117,7 @@ def compile_reference(shift, w1, w2, evm, libs, capture, inspect=None):
             require(src.count(old) == 1, "reference boundary")
             src = src.replace(old, "ex.mode = ex.mode.wrapping_add(caller.0[0]); "
                                    "black_box((&mut caller, act as *const _ as usize));")
-        source.write_text(src)
+        source.write_text(src, encoding="utf-8")
         inputs = {p.name: sha(p.read_bytes()) for p in sorted(td.glob("*.rs"))}
         subprocess.run(["rustc", "+1.95.0", "-O", "--edition=2021", "-Coverflow-checks=yes",
                         "--crate-type=lib", "boundary.rs"], cwd=td, check=True)
