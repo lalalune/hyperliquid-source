@@ -347,16 +347,16 @@ def main():
         if write:
             path.write_bytes(blob)
         require(path.read_bytes() == blob, "drift in %s" % path.relative_to(ROOT))
-    print("target", hex(START), hex(END), record["body_sha256"], "instructions", len(insns))
-    print("slot", hex(SLOT_SELF), "call sites", " ".join("%s(%s)" % (s["site"], s["fde"]) for s in record["slot_call_sites"]))
-    print("vectors", len(cases), "model agreement all")
+    print("target", hex(START), hex(END), record["body_sha256"], "instructions", len(insns), flush=True)
+    print("slot", hex(SLOT_SELF), "call sites", " ".join("%s(%s)" % (s["site"], s["fde"]) for s in record["slot_call_sites"]), flush=True)
+    print("vectors", len(cases), "model agreement all", flush=True)
     for k, v in sorted(kinds.items()):
-        print("  %-24s %d" % (k, v))
-    print("wrapped rings", record["vectors"]["wrapped_rings"], "diagnostics", record["vectors"]["diagnostics"])
-    print("executed", len(insns) - len(missed), "of", len(insns), "instructions; not executed", missed)
-    print("mutants caught", len(caught), "of", len(caught))
+        print("  %-24s %d" % (k, v), flush=True)
+    print("wrapped rings", record["vectors"]["wrapped_rings"], "diagnostics", record["vectors"]["diagnostics"], flush=True)
+    print("executed", len(insns) - len(missed), "of", len(insns), "instructions; not executed", missed, flush=True)
+    print("mutants caught", len(caught), "of", len(caught), flush=True)
     for c in caught:
-        print("  %-48s %d" % (c["mutant"], c["changed_vectors"]))
+        print("  %-48s %d" % (c["mutant"], c["changed_vectors"]), flush=True)
 
 
 if __name__ == "__main__":
