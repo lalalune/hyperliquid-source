@@ -29,8 +29,11 @@ def is_lfs_pointer(path, item):
     if path.stat().st_size > 1024:
         return False
     lines = path.read_bytes().decode('ascii', 'replace').splitlines()
+    oid = f"oid sha256:{item['sha256']}"
+    size = f"size {item['size']}"
     return (lines[:1] == ['version https://git-lfs.github.com/spec/v1']
-            and f"oid sha256:{item['sha256']}" in lines and f"size {item['size']}" in lines)
+            and [line for line in lines if line.startswith('oid ')] == [oid]
+            and [line for line in lines if line.startswith('size ')] == [size])
 
 
 def check(path, item):
