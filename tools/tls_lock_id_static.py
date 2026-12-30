@@ -148,20 +148,20 @@ def generate(binary,output):
     rows=[]
     with tempfile.TemporaryDirectory() as directory:
         snap=Path(directory)/'node115.elf';snap.write_bytes(data)
-        frames=subprocess.check_output(['readelf','-wf',str(snap)],text=True)
+        frames=subprocess.check_output(['readelf','-wf',str(snap)],text=True, encoding="utf-8")
         for name,(a,b,_) in OWNERS.items():
             matched=[l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             if len(matched)!=1:
                 raise ValueError('native TLS FDE disagreement')
             rows.extend(matched)
-            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snap)],text=True)
+            asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snap)],text=True, encoding="utf-8")
             ins=decode_export(asm,a,b,read(data,a,b-a)[1])
             sites={v for v in RIP_SITES if a<=v<b}|{v for v in DIRECT if a<=v<b}
             sites|=({0x154cdd9,0x154cde0,0x154cde7,0x154ce1b} if name=='probe' else set())
             if not sites<=set(ins):
                 raise ValueError('TLS dataflow site not native instruction start')
             (output/f'{name}.objdump.txt').write_bytes(asm.replace(str(snap),'<authenticated-node115>').encode('utf-8'))
-        relocations=subprocess.check_output(['readelf','-rW',str(snap)],text=True)
+        relocations=subprocess.check_output(['readelf','-rW',str(snap)],text=True, encoding="utf-8")
         chosen=[l for l in relocations.splitlines() if re.match(r'^000000000(?:64df9f8|64dffe0|63f8db0|64015b8)\s',l)]
         if len(chosen)!=4 or 'bcmp@GLIBC_2.2.5' not in '\n'.join(chosen):
             raise ValueError('native comparison/source relocation disagreement')
