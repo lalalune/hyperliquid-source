@@ -388,7 +388,7 @@ def main():
             h2 = Elf(build('b', units))
             one, two = (sorted((n, sha(e.read(v, z))) for v, z in e.funcs.items() for n in e.names[v]) for e in (h, h2))
             assert one == two
-            print('%d units, two builds: %d named functions identical' % (units, len(one)))
+            print('%d units, two builds: %d named functions identical' % (units, len(one)), flush=True)
     # Each round may use what earlier rounds bound with the other build, so no binding rests on itself.
     while new:
         new, seen = False, dict((k, list(v)) for k, v in other.items())
@@ -421,7 +421,7 @@ def main():
         if isinstance(bound[x['start']], dict):
             bad += 1
             why = sorted(set(z.split(' / ')[-1] for z in bound[x['start']].values()))
-            print('FAIL %s (%d B) %s: %s' % (x['start'], n, x['label'], why[:4]))
+            print('FAIL %s (%d B) %s: %s' % (x['start'], n, x['label'], why[:4]), flush=True)
             continue
         units, b, h, hv, f, r, notes = bound[x['start']]
         body = bytearray(h.read(hv, n))
@@ -438,9 +438,9 @@ def main():
             assert compare(bytes(m), actual, f)['relocation_qualified'] == (i in masked)
         ident = [z for z in notes if 'identified callee' in z]
         print('%s..%#x %d B %s: %d/%d non-relocation bytes equal, %d relocations bound (%d by identified callee)' % (
-            x['start'], ends[tv], n, x['label'], r['equal_non_relocation_bytes'], r['non_relocation_bytes'], len(f), len(ident)))
+            x['start'], ends[tv], n, x['label'], r['equal_non_relocation_bytes'], r['non_relocation_bytes'], len(f), len(ident)), flush=True)
         for z in notes:
-            print('    ' + z)
+            print('    ' + z, flush=True)
         recs.append(dict(name=x['label'], component=x['component'], dependency=x.get('dependency'), start=tv, end=ends[tv],
                          source_symbol=b.short(hv), codegen_units=units, source_offset=len(blob), source_body_sha256=sha(body),
                          target_body_sha256=sha(actual), comparison=r, destinations=notes, relocations=f))
@@ -452,9 +452,9 @@ def main():
             (HERE / name).write_bytes(data)
         elif not bad:
             assert (HERE / name).read_bytes() == data, name
-    print('%s %d windows, %d B; %d rejected' % ('PASS' if not bad else 'PARTIAL', len(recs), len(blob), bad))
+    print('%s %d windows, %d B; %d rejected' % ('PASS' if not bad else 'PARTIAL', len(recs), len(blob), bad), flush=True)
     if not bad and USED != set(IDENTIFIED):
-        print('identified but not needed: ' + ' '.join(sorted(hex(x) for x in set(IDENTIFIED) - USED)))
+        print('identified but not needed: ' + ' '.join(sorted(hex(x) for x in set(IDENTIFIED) - USED)), flush=True)
     return 1 if bad else 0
 
 
