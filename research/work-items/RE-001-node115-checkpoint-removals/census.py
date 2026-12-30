@@ -65,7 +65,7 @@ def build(root, label, negative=False):
     src = HERE/'remove.rs'
     if negative:
         src = out/'remove.rs'
-        src.write_text((HERE/'remove.rs').read_text().replace('Err(_e)', 'Err(_)'))
+        src.write_text((HERE/'remove.rs').read_text(encoding="utf-8").replace('Err(_e)', 'Err(_)'), encoding="utf-8")
     subprocess.run([*flags,src,'--out-dir',out],check=True)
     obj, = out.glob('remove.remove*.rcgu.o')
     return ELFFile(io.BytesIO(obj.read_bytes()))
