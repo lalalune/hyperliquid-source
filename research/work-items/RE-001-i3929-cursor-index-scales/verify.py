@@ -152,12 +152,12 @@ for s,marker,size,field,step,item,callers in rows:
     other, = [k for k in funcs if k!=name]
     b,r = funcs[other]
     check(not compare(b,data(s),r)["relocation_qualified"],"wrong scale")
-    print(hex(s),hex(step),hex(item),size,field,len(callers))
+    print(hex(s),hex(step),hex(item),size,field,len(callers), flush=True)
     register(s,name,f"{size} byte stride",[free,step,free,item,free,0x63f0a50,panic],
              dict(callers=callers,size=size,field=field))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
