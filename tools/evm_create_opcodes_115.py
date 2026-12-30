@@ -152,6 +152,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -250,6 +253,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0f3801, 0x0f3802, 0x0f3803):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +780,28 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f3801, 0x0f3802, 0x0f3803):  # phaddw/phaddd/phaddsw: horizontal pair adds, saturating for phaddsw
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            width = {0x0f3801: 16, 0x0f3802: 32, 0x0f3803: 16}[op]
+            mask = (1 << width) - 1
+            sx = lambda v, bits: v - (1 << bits) if v >> (bits - 1) else v
+            av = [sx((a >> (width * i)) & mask, width) for i in range(128 // width)]
+            bv = [sx((b >> (width * i)) & mask, width) for i in range(128 // width)]
+            out = [av[2 * i] + av[2 * i + 1] for i in range(len(av) // 2)] + \
+                  [bv[2 * i] + bv[2 * i + 1] for i in range(len(bv) // 2)]
+            if op == 0x0f3803:
+                out = [max(-0x8000, min(0x7FFF, v)) for v in out]
+            self.xmm[f["reg"]] = sum((v & mask) << (width * i) for i, v in enumerate(out))
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
