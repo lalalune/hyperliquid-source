@@ -18,7 +18,7 @@ target = Path("artifacts/node/115/hl-node")
 raw = target.read_bytes()
 digest = sha256(raw).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("node115", digest, "dispatch.rs", sha256(source.read_bytes()).hexdigest())
+print("node115", digest, "dispatch.rs", sha256(source.read_bytes()).hexdigest(), flush=True)
 entry, fallback = 0x5bba800, 0x5bba86e
 arms = {0x5bb9a60, 0x5bba120, 0x5bbb030, 0x5bbb630}
 with target.open("rb") as stream:
@@ -32,7 +32,7 @@ with target.open("rb") as stream:
            if r["r_offset"] in slots and r["r_info_type"] == 8}
 assert rel == {0x64dfa60: 0x6500098, 0x64dfa68: 0x5cadd50, 0x64e0980: entry}
 for slot in sorted(rel):
-    print(f"RELATIVE {slot:x} -> {rel[slot]:x}")
+    print(f"RELATIVE {slot:x} -> {rel[slot]:x}", flush=True)
 
 # Common zR CIE, DW_EH_PE_pcrel | DW_EH_PE_sdata4.
 cie = 0xca6ed8
@@ -44,7 +44,7 @@ for va in (0xfd7a70, 0xfd7a8c, 0xfd7aa8, 0xfd7b30, 0xfd7b4c, 0xfe3804):
     assert size >= 13 and va + 4 - back == cie and extent > 0
     start = va + 8 + delta
     ends[start] = start + extent
-    print(f"FDE {va:x} {start:x}..{ends[start]:x}")
+    print(f"FDE {va:x} {start:x}..{ends[start]:x}", flush=True)
 assert set(ends) == arms | {entry, rel[0x64dfa68]} and ends[entry] == 0x5bbb030
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
@@ -59,7 +59,7 @@ def slot_of(i):
 
 caller = next(md.disasm(raw[0x15013e7+bias:0x15013ed+bias], 0x15013e7))
 assert caller.mnemonic == "call" and rel[slot_of(caller)] == entry
-print(hex(caller.address), caller.mnemonic, caller.op_str)
+print(hex(caller.address), caller.mnemonic, caller.op_str, flush=True)
 body = raw[entry+bias:ends[entry]+bias]
 
 
@@ -86,7 +86,7 @@ def decode(data, report=False):
             assert not args.startswith(("rax,", "eax,"))
         cfg[i.address] = (m, value, i.address + i.size)
         if report and (m in ("test", "load", "call") or m.startswith("j") or "rip" in args):
-            print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {args}")
+            print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {args}", flush=True)
     assert {v for m, v, _ in cfg.values() if m == "jmp"} == arms
     return cfg
 
@@ -128,8 +128,8 @@ visited = set()
 expected = [walk(cfg, row, visited) for row in cases]
 assert visited == cfg.keys()
 assert len(set(expected)) == 2 + 4 + 8 + 16 + 16
-print("instructions", len(visited), "cases", len(cases), "distinct traces", len(set(expected)))
-print("destinations", sorted(Counter(x.split()[0] for x in expected).items()))
+print("instructions", len(visited), "cases", len(cases), "distinct traces", len(set(expected)), flush=True)
+print("destinations", sorted(Counter(x.split()[0] for x in expected).items()), flush=True)
 with TemporaryDirectory(dir="work") as tmp:
     lib, exe = Path(tmp)/"libdispatch.rlib", Path(tmp)/"probe"
     rust = ["rustc", "+1.95.0", "--edition=2021", "-O", "-Dwarnings"]
@@ -140,7 +140,7 @@ with TemporaryDirectory(dir="work") as tmp:
 assert len(actual) == len(expected)
 for row, got, want in zip(cases, actual, expected):
     assert got == want, (row, got, want)
-print("Rust paths and ordered callbacks matched", len(actual))
+print("Rust paths and ordered callbacks matched", len(actual), flush=True)
 for addr, old, new in [(0x5bba817, 0x48, 0x40), (0x5bba869, 0x85, 0x84)]:
     corrupt = bytearray(body)
     assert corrupt[addr-entry] == old
@@ -152,4 +152,4 @@ for addr, old, new in [(0x5bba817, 0x48, 0x40), (0x5bba869, 0x85, 0x84)]:
         if bad != got:
             mismatches["events only" if bad.split()[0] == got.split()[0] else "route"] += 1
     assert mismatches
-    print(f"rejected {addr:x} {old:02x}->{new:02x}", dict(mismatches))
+    print(f"rejected {addr:x} {old:02x}->{new:02x}", dict(mismatches), flush=True)
