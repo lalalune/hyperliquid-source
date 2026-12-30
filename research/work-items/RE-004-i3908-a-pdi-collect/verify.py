@@ -73,8 +73,8 @@ def main():
         body,meta=extract(args.generate)
         records=inspect(data,body,meta)
         (HERE/'body.bin').write_bytes(body)
-        (HERE/'records.json').write_text(json.dumps(records,indent=2)+'\n')
-    records=json.loads((HERE/'records.json').read_text());body=(HERE/'body.bin').read_bytes()
+        (HERE/'records.json').write_text(json.dumps(records,indent=2)+'\n', encoding="utf-8")
+    records=json.loads((HERE/'records.json').read_text(encoding="utf-8"));body=(HERE/'body.bin').read_bytes()
     require(json.loads(json.dumps(inspect(data,body,records['source'])))==records,'record drift')
     if args.rebuild:
         require(subprocess.check_output(['rustc','+1.95.0','-V'],text=True).strip()=='rustc 1.95.0 (59807616e 2026-04-14)','compiler')
