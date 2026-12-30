@@ -23,12 +23,27 @@ def verify_files(root, entries):
     root = Path(root).resolve()
     found = []
     seen = set()
+    if type(entries) not in (list, tuple):
+        raise ValueError("prior record entries must be a list")
     for entry in entries:
+        # Each manifest entry is an exact dict spelling its
+        # record path canonically. Unchecked, a './' or '//'
+        # alias of an already-seen record passed the duplicate
+        # check under its respelled name and the same record
+        # verified twice as two distinct pinned inputs, while a
+        # non-dict entry, a non-string path, or a missing
+        # sha256 crashed raw with TypeError/KeyError.
+        if type(entry) is not dict \
+                or type(entry.get("path")) is not str \
+                or type(entry.get("sha256")) is not str:
+            raise ValueError("prior record entry must spell "
+                             "exact path and sha256 strings")
         name = entry["path"]
         relative = Path(name)
         if (relative.is_absolute() or ".." in relative.parts
                 or not name.startswith("research/work-items/")
-                or relative.name != "records.json" or name in seen):
+                or relative.name != "records.json" or name in seen
+                or name != relative.as_posix()):
             raise ValueError("invalid or duplicate prior record path: " + name)
         seen.add(name)
         path = root / relative
