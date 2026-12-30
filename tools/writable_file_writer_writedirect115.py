@@ -2024,7 +2024,7 @@ def _gen_bindings(rng):
                       "end": hex(TIMER_GUARD_DTOR_ADDR + 82),
                       "size": 82,
                       "sha256": hashes["timer_guard_dtor"]})
-    census = json.load(open(ROOT / CENSUS_PATH))["records"]
+    census = json.load(open(ROOT / CENSUS_PATH, encoding="utf-8"))["records"]
     by_start = {r["start"]: r for r in census}
     for addr, fn in ((WD_COLD_ADDR, "WriteDirect.cold"),
                      (WBC_COLD_ADDR,
@@ -2049,7 +2049,7 @@ def _gen_bindings(rng):
                           "raw_equal": rec["raw_equal"],
                           "relocations": rec["relocations"]})
     # Caller census sites (from census.json in the packet).
-    pkt_census = json.load(open(PACKET / "census.json"))
+    pkt_census = json.load(open(PACKET / "census.json", encoding="utf-8"))
     add("caller_census", pkt_census)
     # Vtable slots.
     for slot, name in ((GET_IO_PRIORITY_SLOT, "GetIOPriority"),
@@ -2286,7 +2286,7 @@ def _binding_outcome(case):
         # Re-derive the source hash from the census relocations.
         data = open(_bin_path(), "rb").read()
         start = int(p["start"], 16)
-        rec = json.load(open(ROOT / CENSUS_PATH))["records"]
+        rec = json.load(open(ROOT / CENSUS_PATH, encoding="utf-8"))["records"]
         by_start = {r["start"]: r for r in rec}
         end = by_start[start]["end"]
         body = data[_va_to_off(start):_va_to_off(end)]
@@ -2434,7 +2434,7 @@ def write_cases(path=None):
     """Generate the 2400 cases and write cases.tsv in the packet."""
     path = Path(path) if path else PACKET / "cases.tsv"
     cases = generate_cases()
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write("group\tcase_id\tinputs_json\texpected_json\n")
         for case in cases:
             outcome = case_outcome(case)
@@ -2451,7 +2451,7 @@ def verify_cases(path=None):
     path = Path(path) if path else PACKET / "cases.tsv"
     bad = 0
     total = 0
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         header = fh.readline()
         assert header.startswith("group\tcase_id\t")
         for line in fh:
