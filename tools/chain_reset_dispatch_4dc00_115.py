@@ -226,4 +226,7 @@ def run(first_object, second_object, third_value, fourth_struct,
                      third_value, fourth_struct)
     trace.append(("dispatch", produced.field8d8, lookup_result,
                   third_value, fourth_struct))
-    return value, trace
+    # The return register is EAX on this arm too: read the same
+    # exact 32-bit width the acquired arm already enforces,
+    # instead of returning wide/non-integer spellings verbatim.
+    return _exact(value, "dispatch return", 0xFFFFFFFF), trace
