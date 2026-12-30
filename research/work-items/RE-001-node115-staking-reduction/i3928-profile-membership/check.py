@@ -14,7 +14,7 @@ for path in (epoch,epoch.with_name('membership.rs')):
 for line in check_output(['readelf','-Wr','artifacts/node/115/hl-node'],text=True).splitlines():
     if line.startswith('00000000064dfb50'):
         print(line)
-registry=Path('research/byte-windows.json').read_text()
+registry=Path('research/byte-windows.json').read_text(encoding="utf-8")
 for start,end in [(0x4551810,0x455192b),(0x4559a60,0x4559c27)]:
     dump(start,end)
     i=registry.index('{"id":"node115-foundation-map-search-'+format(start,'x')+'"')
