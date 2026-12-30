@@ -21,6 +21,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -520,10 +542,10 @@ def generate(out_dir, sample_every=12):
     summary["negative_controls"] = neg_total
     summary["negative_detected"] = neg_detected
     summary["mismatches"] = mismatches
-    (out_dir / "cases.tsv").write_text("\n".join(case_lines) + "\n")
-    (out_dir / "mutants.tsv").write_text("\n".join(mut_lines) + "\n")
-    (out_dir / "variants.tsv").write_text("\n".join(var_lines) + "\n")
-    (out_dir / "calls.tsv").write_text("\n".join(call_lines) + "\n")
+    (out_dir / "cases.tsv").write_text(_join_lines_strict(case_lines) + "\n")
+    (out_dir / "mutants.tsv").write_text(_join_lines_strict(mut_lines) + "\n")
+    (out_dir / "variants.tsv").write_text(_join_lines_strict(var_lines) + "\n")
+    (out_dir / "calls.tsv").write_text(_join_lines_strict(call_lines) + "\n")
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     (out_dir / "measure.json").write_text(json.dumps(
         {"cases": total, "negative_controls": neg_total, "negative_detected": neg_detected}, indent=1) + "\n")
