@@ -446,6 +446,14 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and rep and not opsize and not repne
+            and window[pos] == 0xAE and (window[pos + 1] >> 3) & 7 <= 3
+            and window[pos + 1] >> 6 == 3):
+        name = {0: "rdfsbase", 1: "rdgsbase",
+                2: "wrfsbase", 3: "wrgsbase"}[(window[pos + 1] >> 3) & 7]
+        pos += 1
+        reg, rm = modrm()
+        return finish(name, rm, w=8 if wide else 4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1302,6 +1310,15 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("rdfsbase", "rdgsbase", "wrfsbase", "wrgsbase"):
+            if op == "rdfsbase":
+                self.put(row.a, width, getattr(self, "fs_base", 0))
+            elif op == "rdgsbase":
+                self.put(row.a, width, getattr(self, "gs_base", 0))
+            elif op == "wrfsbase":
+                self.fs_base = self.get(row.a, width)
+            else:
+                self.gs_base = self.get(row.a, width)
         else:
             self.step_vector(row, op)
         return row.next
