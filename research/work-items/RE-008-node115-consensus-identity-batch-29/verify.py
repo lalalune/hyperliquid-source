@@ -82,9 +82,9 @@ def build(edit=None):
         tmp = Path(tmp)
         for src in (HERE / "source").iterdir():
             if edit and src.name == edit[0]:
-                text = src.read_text()
+                text = src.read_text(encoding="utf-8")
                 check(text.count(edit[1]) == 1, f"control edit match in {src.name}")
-                (tmp / src.name).write_text(text.replace(edit[1], edit[2]))
+                (tmp / src.name).write_text(text.replace(edit[1], edit[2]), encoding="utf-8")
             else:
                 shutil.copy(src, tmp / src.name)
         results = {}
@@ -158,7 +158,7 @@ def facts(target):
     hdr = struct.unpack("<3Q", target.read(".data.rel.ro", VTABLE_VA, 24))
     check(hdr == VTABLE_HEADER, f"vtable {VTABLE_VA:#x} header {hdr}")
     inv_path = HERE.parent / "RE-008-node115-consensus-mapped-inventory/inventory.tsv"
-    inv_starts = {int(line.split("	")[0], 16) for line in inv_path.read_text().splitlines()[1:] if line.strip()}
+    inv_starts = {int(line.split("	")[0], 16) for line in inv_path.read_text(encoding="utf-8").splitlines()[1:] if line.strip()}
     check(inv_starts.issuperset(row[4] for row in FUNCTIONS), "mapped inventory membership")
     return dict(
         got={hex(k): hex(v) for k, v in SLOTS.items()},
@@ -206,8 +206,8 @@ def main():
     )
     for name, text in (("records.json", json.dumps(result, indent=1)), ("rebuilt.hex", code.hex())):
         if sys.argv[1:] == ["--write"]:
-            (HERE / name).write_text(text + "\n")
-        check((HERE / name).read_text() == text + "\n", name)
+            (HERE / name).write_text(text + "\n", encoding="utf-8")
+        check((HERE / name).read_text(encoding="utf-8") == text + "\n", name)
     for r in records:
         c = r["comparison"]
         print(hex(r["start"]), r["role"], c["bytes"], "bytes,", c["raw_equal_bytes"], "raw,",
