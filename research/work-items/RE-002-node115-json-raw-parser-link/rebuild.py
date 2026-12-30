@@ -132,7 +132,7 @@ def generate(base, directory, image):
     skip, peek, deserialize = sorted(seeds)
     obj, reader, err = units["01"], units["04"], units["03"]
     vendor = json.loads((base / "RE-002-node115-serde-json-release-sites/versions.json").read_bytes())
-    require(vendor["1.0.152"] in (PROBE / "probe/Cargo.lock").read_text(), "published crate checksum")
+    require(vendor["1.0.152"] in (PROBE / "probe/Cargo.lock").read_text(encoding="utf-8"), "published crate checksum")
 
     def aligned(v):
         return (frames[v]["end"]+15) & ~15
