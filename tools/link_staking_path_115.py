@@ -749,12 +749,12 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
     result = generate(TARGET.read_bytes(), args.out)
-    print('checked', result['selected_fdes'], 'FDEs and', result['selected_direct_edges'], 'direct edges')
+    print('checked', result['selected_fdes'], 'FDEs and', result['selected_direct_edges'], 'direct edges', flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, struct.error) as exc:
-        print('link-staking evidence:', exc, file=sys.stderr)
+        print('link-staking evidence:', exc, file=sys.stderr, flush=True)
         raise SystemExit(1)
