@@ -29,6 +29,15 @@ MESSAGES = [b"Failed to serialize serde JSON object", b"Failed to decode hex val
             b"Nested Eip712 struct not implemented. Failed to parse."]
 
 
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def node_wrappers(node, sec, frames, rel) -> dict[str, list[int]]:
     """Builder -> [wrapper start, end, encode_eip712 start] for the encoders whose single direct caller is 564 B."""
     enc = E.node_encoders(node, sec, frames, rel)
@@ -214,7 +223,7 @@ def generate(build: Path, delta: Path) -> None:
 def self_test() -> None:
     node, sec, frames, rel = B.load_node()
     wr = node_wrappers(node, sec, frames, rel)
-    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_212_2034)
     rebuilt = (PACKET / "rebuilt.bin").read_bytes()
     assert doc["target_sha256"] == B.TARGET_SHA256 and B.sha(rebuilt) == doc["rebuilt_sha256"]
     assert sorted(r["builder"] for r in doc["records"]) == sorted(wr)
