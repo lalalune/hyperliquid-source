@@ -17,6 +17,28 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -317,7 +339,7 @@ def checked_immediate(data, secs, va, prefix, width):
         raise ValueError('checked_immediate requires exact bytes data, list secs, int va/width and str prefix')
     prefix = bytes.fromhex(prefix)
     raw = raw_at(data, secs, va, len(prefix) + width)
-    if not raw.startswith(prefix):
+    if not _startswith_strict(raw, prefix):
         raise ValueError('unexpected immediate instruction')
     return int.from_bytes(raw[len(prefix):], 'little')
 
@@ -326,7 +348,7 @@ def rip_target(data, secs, va, prefix):
     if type(data) is not bytes or type(secs) is not list or type(va) is not int or type(prefix) is not bytes:
         raise ValueError('rip_target requires exact bytes data/prefix, list secs and int va')
     raw = raw_at(data, secs, va, len(prefix) + 4)
-    if not raw.startswith(prefix):
+    if not _startswith_strict(raw, prefix):
         raise ValueError('unexpected RIP-relative instruction')
     return va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0], raw
 
