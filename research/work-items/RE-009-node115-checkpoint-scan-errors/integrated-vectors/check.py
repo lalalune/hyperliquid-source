@@ -100,8 +100,8 @@ def run():
         records.append(record)
     for file, text in [('compiler.hex', data.hex()), ('records.json', json.dumps(records, indent=2))]:
         if '--record' in sys.argv:
-            (q/file).write_text(text+'\n')
-        require((q/file).read_text() == text+'\n', "drift")
+            (q/file).write_text(text+'\n', encoding="utf-8")
+        require((q/file).read_text(encoding="utf-8") == text+'\n', "drift")
 
 if __name__ == '__main__':
     run()
