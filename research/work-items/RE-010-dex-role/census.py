@@ -24,8 +24,8 @@ def build(tmp):
     shutil.copytree(HARNESS,probe)
     for path in ('Cargo.lock','Cargo.toml','l/Cargo.toml'):
         f = probe/path
-        f.write_text(f.read_text().replace('node-runtime/vendor/serde_json','global-constants/vendor/serde_json')
-                     .replace('1.0.154','1.0.152'))
+        f.write_text(f.read_text(encoding="utf-8").replace('node-runtime/vendor/serde_json','global-constants/vendor/serde_json')
+                     .replace('1.0.154','1.0.152'), encoding="utf-8")
 
     shutil.copyfile(HERE/'role.rs',probe/'l/src/lib.rs')
     flags = ['-C','save-temps','-C','symbol-mangling-version=v0','-C','llvm-args=-import-instr-limit=100',
@@ -244,6 +244,6 @@ if __name__=='__main__':
         body,text = collect(dest)
     if sys.argv[1:]==['--write']:
         (HERE/'bodies.bin').write_bytes(body)
-        (HERE/'census.json').write_text(text)
-    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text():
+        (HERE/'census.json').write_text(text, encoding="utf-8")
+    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text(encoding="utf-8"):
         raise SystemExit('usage: census.py [--write], or stale packet')
