@@ -128,9 +128,9 @@ if __name__=='__main__':
     require(hashlib.sha256(data).hexdigest()==SHA,'target SHA-256')
     result=inspect(data)
     if '--record' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
     else:
-        require(result==json.loads((HERE/'observations.json').read_text()),'record replay')
+        require(result==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'record replay')
     # Focused structural controls bypass digest gate deliberately. Each alters one
     # ownership-bearing branch/argument or independently decoded LSDA.
     controls=[(0x5ab59fe-0x1000,0x74),(0x5ab5a0b-0x1000+2,0xee),
