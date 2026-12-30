@@ -14,6 +14,8 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class AgyFeesExtraDestFractions413c740Test(unittest.TestCase):
     def test_manifest_and_lockfile(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-agy-fees-extra-dest-fractions-413c740/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/bin/Cargo.toml', 'harness/bin/src/alloc_shim.rs', 'harness/bin/src/main.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
