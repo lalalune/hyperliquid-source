@@ -295,7 +295,7 @@ def verify_signatures(root, manifest):
                 if len(fields) > 1 and fields[0] == '[GNUPG:]' and fields[1] in {
                         'REVKEYSIG', 'EXPKEYSIG', 'KEYEXPIRED', 'SIGEXPIRED'}:
                     raise ValueError(f'Signature is not currently valid: {relative}: {line}')
-            print(f'Valid signature: {relative}')
+            print(f'Valid signature: {relative}', flush=True)
 
 
 PAIRS = [('artifacts/keys/pub_key.asc', 'upstream/node/pub_key.asc')]
@@ -321,17 +321,17 @@ def main():
         fetch_all(ROOT, manifest)
     for item in manifest['files']:
         check(_contained_path(ROOT, item['path']), item)
-        print(f"SHA-256 OK: {item['path']}")
+        print(f"SHA-256 OK: {item['path']}", flush=True)
     if 'signing_fingerprint' not in manifest:
         raise ValueError('Invalid artifact manifest')
     verify_signatures(ROOT, manifest)
     verify_pinned_pairs(ROOT)
-    print('Pinned upstream binary, signature and public key match.')
+    print('Pinned upstream binary, signature and public key match.', flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError) as error:
-        print(f'artifacts: {error}', file=sys.stderr)
+        print(f'artifacts: {error}', file=sys.stderr, flush=True)
         raise SystemExit(1)
