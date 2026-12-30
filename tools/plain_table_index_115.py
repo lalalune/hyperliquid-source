@@ -380,12 +380,22 @@ class ChunkedStore:
     """
 
     def __init__(self, entries_per_chunk):
+        # entries_per_chunk is a chunk capacity: only a positive
+        # exact int spells one. Zero/negative never equals
+        # used_in_last after the first append, so every later
+        # entry piled into one unbounded chunk instead of
+        # rolling over; bool/float/str spellings aliased or
+        # crashed the equality the same way.
+        if type(entries_per_chunk) is not int or entries_per_chunk < 1:
+            raise ValueError("entries_per_chunk must be a positive integer")
         self.entries_per_chunk = entries_per_chunk
         self.chunks = [[]]
         self.used_in_last = 0
 
     def append(self, hash_value, arg4):
         _require_fields(self, "entries_per_chunk", "chunks", "used_in_last")
+        if type(self.entries_per_chunk) is not int or self.entries_per_chunk < 1:
+            raise ValueError("entries_per_chunk must be a positive integer")
         if self.used_in_last != self.entries_per_chunk:
             self.chunks[-1].append(Entry(hash_value, arg4))
             self.used_in_last += 1
