@@ -45,7 +45,7 @@ def objects(out, manifest, units):
         for path in target.rglob("*"):
             if path.is_file() and not path.name.endswith(".rcgu.o"):
                 path.unlink()
-        stamp.write_text("")
+        stamp.write_text("", encoding="utf-8")
     return [p for p in sorted((target / "release/deps").glob("*.rcgu.o")) if p.read_bytes()[:4] == b"\x7fELF"]
 
 
