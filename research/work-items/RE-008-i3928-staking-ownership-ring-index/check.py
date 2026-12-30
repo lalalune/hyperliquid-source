@@ -25,11 +25,11 @@ for a,i in ins.items():
         branches.append([hex(a),i.mnemonic,hex(dest)])
 record={'target_sha256':m.PIN,'functions':functions,'anchors':anchors,'lookup_cfg_branches':branches,'memcmp_relocation':list(im.relocs()[0x64dfb50])}
 if '--write' in sys.argv:
-    (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n')
+    (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8")
     with (HERE/'selected-disassembly.txt').open('w') as out:
         for a in addresses: out.write(f'{a:#x}: {anchors[hex(a)]["bytes"]} {anchors[hex(a)]["instruction"]}\n')
 else:
-    assert record==json.loads((HERE/'observations.json').read_text())
+    assert record==json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
 # Corrupt each instruction independently; decode and compare semantic operands.
 # Whole-image/body hashes deliberately do not participate in these controls.
 rejected=0
