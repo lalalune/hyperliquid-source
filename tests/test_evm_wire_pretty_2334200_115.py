@@ -54,13 +54,13 @@ class EvmWirePretty2334200Tests(unittest.TestCase):
     def test_exact_match_unwinds_and_index_pins(self):
         self.assertTrue(self.rec["dual_clean_offline_rebuild_identical"])
         r_tx, r_auth = self.rec["records"]
-        self.assertEqual((r_tx["address"], r_tx["end"], r_tx["length"], r_tx["non_relocation_differences"]), ("0x2334200", "0x2335b88", 6536, 0))
+        self.assertEqual((r_tx["address"], r_tx["end"], r_tx["length"], r_tx["non_relocation_differences"]), ("0x2334200", 0x2335B88, 6536, 0))
         self.assertEqual((r_tx["non_relocation_bytes"], r_tx["relocation_bytes"], r_tx["raw_equal_bytes"]), (5884, 652, 5958))
         self.assertEqual((r_tx["relocation_count"], r_tx["predicted_relocations"], r_tx["target_filled_relocations"]), (163, 5, 158))
         self.assertEqual(r_tx["jump_table"]["arms_relative"], ["0x40", "0x3bc", "0x1fc", "0x2dc", "0x11c"])
         self.assertEqual((r_tx["unwind"]["result"], r_tx["unwind"]["record"], r_tx["unwind"]["fde_bytes"], r_tx["unwind"]["lsda_bytes"]), ("equal", "5f18724b1f4dd73d", 80, 0))
 
-        self.assertEqual((r_auth["address"], r_auth["end"], r_auth["length"], r_auth["non_relocation_differences"]), ("0x2336d60", "0x2337053", 755, 0))
+        self.assertEqual((r_auth["address"], r_auth["end"], r_auth["length"], r_auth["non_relocation_differences"]), ("0x2336d60", 0x2337053, 755, 0))
         self.assertEqual((r_auth["non_relocation_bytes"], r_auth["relocation_bytes"], r_auth["raw_equal_bytes"]), (651, 104, 660))
         self.assertEqual((r_auth["relocation_count"], r_auth["predicted_relocations"], r_auth["target_filled_relocations"]), (26, 0, 26))
         self.assertEqual((r_auth["unwind"]["result"], r_auth["unwind"]["record"], r_auth["unwind"]["fde_bytes"], r_auth["unwind"]["lsda_bytes"]), ("equal", "c3eba789d7ba95e3", 60, 0))

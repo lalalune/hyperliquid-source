@@ -528,9 +528,12 @@ def build_and_compare(elf: StaticElf64, unwind_target) -> tuple:
                 "id": SPEC["id"],
                 "name": SPEC["name"],
                 "address": f"0x{SPEC['start']:x}",
-                "end": f"0x{SPEC['end']:x}",
+                "start": SPEC["start"],
+                "end": SPEC["end"],
                 "length": SPEC["length"],
                 "body_offset": 0,
+                "source_offset": 0,
+                "source_body_sha256": sha256_bytes(body),
                 "symbol": ra["symbol"],
                 "caller_va": f"0x{SPEC['caller_va']:x}",
                 "caller_sites": caller_sites,
@@ -600,7 +603,7 @@ def run_check(elf: StaticElf64, unwind_target):
         unwind_target,
     )
     print(
-        f"CHECK OK: {r0['address']}..{r0['end']} ({r0['length']} B, "
+        f"CHECK OK: {r0['address']}..{r0['end']:#x} ({r0['length']} B, "
         f"{r0['non_relocation_bytes']}/{r0['non_relocation_bytes']} non-reloc equal, "
         f"{r0['relocation_count']} relocs [{r0['predicted_relocations']} pred / {r0['target_filled_relocations']} target-filled], "
         f"unwind={r0['unwind']['result']} {r0['unwind']['record']})"
@@ -744,7 +747,7 @@ def main():
             f"target: {rec['target_binary']} sha256={rec['target_sha256']}",
             f"dual_clean_offline_rebuild: pass_a == pass_b == {rec['bodies_sha256']} ({len(body)} B total)",
             (
-                f"{r0['address']}..{r0['end']} ({r0['length']} B, {r0['capstone_instructions']} insns, caller {r0['caller_va']} @ {r0['caller_sites']}): "
+                f"{r0['address']}..{r0['end']:#x} ({r0['length']} B, {r0['capstone_instructions']} insns, caller {r0['caller_va']} @ {r0['caller_sites']}): "
                 f"0 non-reloc diffs ({r0['non_relocation_bytes']}/{r0['non_relocation_bytes']} equal, "
                 f"{r0['raw_equal_bytes']}/{r0['length']} raw-equal, {r0['relocation_bytes']} reloc B across {r0['relocation_count']} fields: "
                 f"{r0['predicted_relocations']} predicted, {r0['target_filled_relocations']} target-filled), "

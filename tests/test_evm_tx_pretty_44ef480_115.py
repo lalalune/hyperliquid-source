@@ -56,7 +56,7 @@ class EvmTxPretty44ef480Tests(unittest.TestCase):
         r0 = self.rec["records"][0]
         self.assertEqual(
             (r0["address"], r0["end"], r0["length"], r0["non_relocation_differences"]),
-            ("0x44ef480", "0x44f0fd2", 6994, 0),
+            ("0x44ef480", 0x44F0FD2, 6994, 0),
         )
         self.assertEqual(
             (r0["non_relocation_bytes"], r0["relocation_bytes"], r0["raw_equal_bytes"]),
