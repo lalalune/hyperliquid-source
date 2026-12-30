@@ -1389,7 +1389,8 @@ def _census_body(data, secs, start, end):
     data-dependent on an `imul $0xb0` or `imul $0xb8` result in this
     body (the element/record address arithmetic).  Propagation
     mirrors the series convention: mov/movabs copy, lea unions,
-    add/sub and and/or/xor union into the destination, shifts and
+    add/sub and and/or/xor union into the destination (except
+    xor/sub of a register with itself, which is exactly 0), shifts and
     unary neg/not/inc/dec keep the destination's taint, any other
     register write clears, and a call clears the caller-saved
     registers.  A store is
@@ -1499,7 +1500,9 @@ def _census_body(data, secs, start, end):
             continue
         if bm in ('mov', 'movabs', 'lea', 'add', 'sub', 'xor', 'or',
                   'and', 'shl', 'shr', 'sar', 'neg', 'not', 'inc', 'dec'):
-            if bm == 'xor' and len(ops) == 2 and ops[0] == ops[1]:
+            if bm in ('xor', 'sub') and len(ops) == 2 and ops[0] == ops[1]:
+                # xor/sub of a register with itself is exactly 0,
+                # not element-derived.
                 dst = _reg_of(ops[1])
                 if dst:
                     taint[dst] = set()

@@ -37,6 +37,15 @@ class ElementBuilderTaintTest(unittest.TestCase):
                       'movq $0x0,(%rax)', 'ret'])
         self.assertEqual(out['head_stores'], [])
 
+    def test_self_subtract_severs_element_taint(self):
+        out = census(['imul $0xb0,%rax', 'sub %rax,%rax',
+                      'movq $0x0,(%rax)', 'ret'])
+        self.assertEqual(out['head_stores'], [])
+        # Subtracting a different register keeps the derivation.
+        out = census(['imul $0xb0,%rax', 'sub %rcx,%rax',
+                      'movq $0x0,(%rax)', 'ret'])
+        self.assertEqual(out['head_stores'], [0x1008])
+
     def test_untainted_store_is_not_a_head_store(self):
         out = census(['mov $0x40,%rax', 'shl $0x3,%rax',
                       'movq $0x0,(%rax)', 'ret'])
