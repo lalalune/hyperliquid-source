@@ -793,7 +793,7 @@ def account_probe_model(key, seed, secret, controls, keys):
     n = len(controls)
     if n < 16 or n & (n - 1) or len(keys) != n:
         raise ValueError('invalid map capacity')
-    for control, item in zip(controls, keys):
+    for control, item in zip(controls, keys, strict=True):
         if control < 0x80:
             if not isinstance(item, bytes) or len(item) != 20:
                 raise ValueError('invalid occupied key')
