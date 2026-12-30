@@ -13,6 +13,30 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-numeric-selector'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -221,7 +245,7 @@ def analyze(data):
 
 def generate(binary,output):
     data=binary.read_bytes();require(len(data)==SIZE and hashlib.sha256(data).hexdigest()==SHA,'expected pinned node115')
-    report,exports=analyze(data);output.mkdir(parents=True,exist_ok=True)
+    report,exports=analyze(data);_strict_mkdir(output, parents=True)
     for name,text in exports.items():(output/name).write_bytes(text.encode())
     (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode())
     return report
