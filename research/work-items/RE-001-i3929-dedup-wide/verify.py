@@ -158,10 +158,10 @@ for s, parent, site, width, key, first, second, control in (
     diff = compare(body, data(control), fields)["non_relocation_difference_offsets"]
     check(diff == [21, 33, 45, 65, 71], diff)
     register(s, name, f"DedupSortedIter +{width}, pending value +{key}", expected, dict(site=site, control=diff))
-    print(hex(s), width, key, diff)
+    print(hex(s), width, key, diff, flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
