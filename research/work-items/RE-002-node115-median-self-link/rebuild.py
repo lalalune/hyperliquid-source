@@ -128,7 +128,7 @@ def generate(root, deps, overlay, cc):
         if name.startswith("_rjem_"):
             resolver.slots[name].append(value)
     fixed.update(R["panic_bindings"](resolver.slots, read))
-    selected = set((HERE / "input-ids.txt").read_text().splitlines())
+    selected = set((HERE / "input-ids.txt").read_text(encoding="utf-8").splitlines())
     files, _, sources = P["inputs"](root, deps, overlay, selected)
     text, = [s for s in C["sections"](node) if s["name"] == ".text"]
     delta = text["offset"] - text["address"]
