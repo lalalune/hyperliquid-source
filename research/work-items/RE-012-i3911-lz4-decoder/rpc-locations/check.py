@@ -60,8 +60,8 @@ def compile_records(extra):
                      '--crate-name=lz4_flex', 'lz4_flex-0.11.6/src/lib.rs'] +
                      ['--cfg=feature="'+f+'"' for f in
                       ('std','safe-encode','safe-decode','checked-decode')], cwd=tmp)
-        probe = base['PROBE'].read_text().replace('pub fn', '#[no_mangle]\npub fn')
-        Path(tmp, 'probe.rs').write_text(probe)
+        probe = base['PROBE'].read_text(encoding="utf-8").replace('pub fn', '#[no_mangle]\npub fn')
+        Path(tmp, 'probe.rs').write_text(probe, encoding="utf-8")
         check_output(flags + ['-Ccodegen-units=16', '--crate-type=cdylib',
                      '--extern=lz4_flex=liblz4_flex.rlib', '-Clto=thin',
                      '-Csave-temps', 'probe.rs'], cwd=tmp)
