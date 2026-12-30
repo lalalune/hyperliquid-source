@@ -72,7 +72,7 @@ def generate():
     lines += ["}", "", "HASH[global_allocator]", "static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;", "",
               "fn main() {", "    run();", "}"]
     text = "\n".join(lines).replace("HASH", chr(35)).replace("Q", chr(34)) + "\n"
-    (HERE / "harness/bin/src/main.rs").write_text(text)
+    (HERE / "harness/bin/src/main.rs").write_text(text, encoding="utf-8")
 
 
 def build():
@@ -94,7 +94,7 @@ def build():
     (HERE / "bodies.bin").write_bytes(blob)
     rustc = subprocess.run(["rustc", "+1.95.0", "-V"], capture_output=True, text=True).stdout.strip()
     meta = {"rustc": rustc, "profile": "release, opt-level 3, overflow-checks, ThinLTO, codegen-units 1, -C save-temps", "bodies": recs}
-    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + "\n")
+    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     print("bodies", len(recs), "bytes", len(blob))
 
 
@@ -102,7 +102,7 @@ def match(register):
     B = Path(ELF).read_bytes(); assert hashlib.sha256(B).hexdigest() == SHA
     text_va, text_off = 0x1419300, 0x1418300
     def rd(va, n): return B[text_off + va - text_va:text_off + va - text_va + n]
-    reg = json.loads(Path("research/byte-windows.json").read_text())
+    reg = json.loads(Path("research/byte-windows.json").read_text(encoding="utf-8"))
     node = [w for w in load_registry(".")["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
     iv = sorted((w["start"], w["end"]) for w in node); ivs = [s for s, e in iv]
     def overlaps(s, e):
@@ -112,7 +112,7 @@ def match(register):
     fdes = [(int(r["start_va"], 16), int(r["end_va"], 16)) for r in rows if r["section"] == ".text"]
     fde_starts = {s for s, e in fdes}
     blob = (HERE / "bodies.bin").read_bytes()
-    bodies = json.loads((HERE / "bodies.json").read_text())["bodies"]
+    bodies = json.loads((HERE / "bodies.json").read_text(encoding="utf-8"))["bodies"]
     def dest(va, r):
         P = va + r["offset"]; v, = struct.unpack("<i", rd(P, 4)); return P + v - r["addend"]
     records, rejected = [], {}
@@ -151,7 +151,7 @@ def match(register):
                "layouts": len({(r["kind"], r["field_offset"], r["element_size"]) for r in records}), "compiled_layouts": len(bodies), "rejected_on_destination": len(rejected)}
     out = {"schema_version": 1, "work_item": "RE-001", "target": ELF, "target_sha256": SHA, "canonical": CANON,
            "summary": summary, "records": records, "rejected": rejected, "captured_binary_executed": False}
-    (HERE / "windows.json").write_text(json.dumps(out, indent=1) + "\n")
+    (HERE / "windows.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     if register:
         ev = str(HERE / "windows.json"); ws = []
         for i, r in enumerate(records):
@@ -167,11 +167,11 @@ def match(register):
                        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
                        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same element size",
                        "evidence": ev, "relocations": {"path": ev, "pointer": ["records", i, "relocations"]}})
-        Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + "\n")
+        Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
         if SHARD not in reg["shards"]: reg["shards"].append(SHARD)
         reg["evidence_sha256"][ev] = hashlib.sha256((HERE / "windows.json").read_bytes()).hexdigest()
         reg["evidence_sha256"][str(HERE / "bodies.bin")] = hashlib.sha256(blob).hexdigest()
-        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=1))
 
 
