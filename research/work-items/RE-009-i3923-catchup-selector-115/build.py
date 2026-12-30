@@ -48,11 +48,11 @@ impl<D> History<D> {""")
 
 def sources(raw=5, linked=4, keep=50, inline=True, optional=True, natural=False):
     """Project the observed history split. The counts are inputs, not inferred from compilation."""
-    base = (SELECTOR / "end_root.rs").read_text()
+    base = (SELECTOR / "end_root.rs").read_text(encoding="utf-8")
     base = replace(base, "    black_box(selector::<0xb70>(unsafe { get_b() }, expanded_summary));", "")
     if optional:
         base = replace(base, "drop_in_place::<Payload>", "drop_in_place::<Option<Payload>>")
-    hist = HISTORY.read_text().split("mod l1_map;")[1].split("fn main()")[0]
+    hist = HISTORY.read_text(encoding="utf-8").split("mod l1_map;")[1].split("fn main()")[0]
     if natural:
         hist = replace(hist, "#[inline(never)]\n    pub fn record(", "#[inline(always)]\n    pub fn record(")
         hist = replace(hist, "self.0.iter().rev().nth(49)", f"self.0.iter().nth_back({keep - 1})")
@@ -67,7 +67,7 @@ def sources(raw=5, linked=4, keep=50, inline=True, optional=True, natural=False)
                    f"engine.history.{raw_call}(height, Raw(raw.0));")
     base = replace(base, "add_link(&mut engine.linked, height, &linked);",
                    f"engine.linked.{linked_call}(height, Linked(linked.0));")
-    model = MAP.read_text()
+    model = MAP.read_text(encoding="utf-8")
     if inline:
         for signature in ("    pub fn insert(&mut self, key: K, value: V) -> Option<V> {", "    pub fn entry("):
             model = replace(model, signature, "    #[inline(always)]\n" + signature)
@@ -89,8 +89,8 @@ def objects(out, inline_drops=(), inspect_thread=None, propagate=None, split=Fal
                 return;
             }
             self.0 = tail;""")
-    (out / "end_root.rs").write_text(source.replace("../../RE-009-", str(ITEMS) + "/RE-009-"))
-    (out / "l1_map.rs").write_text(model)
+    (out / "end_root.rs").write_text(source.replace("../../RE-009-", str(ITEMS) + "/RE-009-"), encoding="utf-8")
+    (out / "l1_map.rs").write_text(model, encoding="utf-8")
     # Keep compiler-private constant names stable across independent scratch directories.
     flags = [*RUST, f"--remap-path-prefix={out}=selector", f"--remap-path-prefix={ROOT}=repo"]
     lib = out / "libup.rlib"
