@@ -552,17 +552,17 @@ def main():
             (HERE / 'bodies.bin').write_bytes(bodies)
             (HERE / 'records.json').write_bytes(text)
         need((HERE / 'bodies.bin').read_bytes() == bodies and (HERE / 'records.json').read_bytes() == text, 'rebuild differs')
-        print('two builds agree with bodies.bin and records.json')
+        print('two builds agree with bodies.bin and records.json', flush=True)
     bodies, document = (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'records.json').read_bytes())
     check(target, bodies, document)
     for r in document['records']:
         print('%#x..%#x %d bytes, %d raw-equal, 0 differences outside %d operand bytes'
-              % (r['start'], r['end'], r['end'] - r['start'], r['raw_equal_bytes'], r['relocation_bytes']))
+              % (r['start'], r['end'], r['end'] - r['start'], r['raw_equal_bytes'], r['relocation_bytes']), flush=True)
         for row in r['relocations'] if args.rebuild or args.write else ():
-            print('  +%d kind %d %s -> %s: %s' % (row['offset'], row['kind'], row['symbol'][:60], row['target'], row['check']))
+            print('  +%d kind %d %s -> %s: %s' % (row['offset'], row['kind'], row['symbol'][:60], row['target'], row['check']), flush=True)
     if args.self_test:
         for kind, number in sorted(controls(target, bodies, document).items()):
-            print('rejected: %s (%d)' % (kind, number))
+            print('rejected: %s (%d)' % (kind, number), flush=True)
     if args.register:
         register(bodies, document)
 
