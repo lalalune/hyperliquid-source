@@ -162,6 +162,6 @@ record={'target_sha256':DIGEST,'source_base':'43824a1ac56deeff2756c6f8b1ad7f61ce
  'probe_sha256':hashlib.sha256((HERE/'probe.rs').read_bytes()).hexdigest(),
  'tools':{'rustc':subprocess.check_output(['rustc','-V'],text=True).strip(),'capstone':capstone.__version__}}
 for name,content in [('results.json',json.dumps(record,indent=2)+'\n'),('instructions.txt','\n'.join(f'{x.address:x} {x.bytes.hex()} {x.mnemonic} {x.op_str}'.rstrip() for x in ops.values())+'\n')]:
-    (work/name).write_text(content)
-    if (HERE/name).exists(): assert (HERE/name).read_text()==content,name+' differs'
+    (work/name).write_text(content, encoding="utf-8")
+    if (HERE/name).exists(): assert (HERE/name).read_text(encoding="utf-8")==content,name+' differs'
 print(json.dumps(record,indent=2))
