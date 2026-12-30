@@ -90,8 +90,8 @@ def main():
             if re.search(r'# 643528\b',line):hits.append(line.strip())
         assert proc.wait()==0
         assert [int(s.split(':')[0],16) for s in hits]==[0x2ed616d,0x2f0f688]
-        if args.record:(HERE/'xref-scan.txt').write_text('\n'.join(hits)+'\n')
-        else:assert (HERE/'xref-scan.txt').read_text()=='\n'.join(hits)+'\n'
+        if args.record:(HERE/'xref-scan.txt').write_text('\n'.join(hits)+'\n', encoding="utf-8")
+        else:assert (HERE/'xref-scan.txt').read_text(encoding="utf-8")=='\n'.join(hits)+'\n'
         print('Whole objdump direct base-reference scan: 2/2 confirmed')
     # Controls deliberately bypass the outer digest so the semantic checks must fail.
     rejected=[]
@@ -115,10 +115,10 @@ def main():
         actual=subprocess.check_output([str(exe)]);assert actual==expected
     result['logical_comparison']={'perp_byte_cases':256,'spot_byte_pairs':65536,'unsigned_float_cases':1792,'rust_opt_levels':[0,3],'output_sha256':digest(expected)}
     if args.record:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(HERE/'selected.asm').write_text(raw)
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(HERE/'selected.asm').write_text(raw, encoding="utf-8")
     else:
-        assert json.loads((HERE/'observations.json').read_text())==result
-        assert (HERE/'selected.asm').read_text()==raw
+        assert json.loads((HERE/'observations.json').read_text(encoding="utf-8"))==result
+        assert (HERE/'selected.asm').read_text(encoding="utf-8")==raw
     print(json.dumps(result['logical_comparison'],sort_keys=True))
     print('Static anchors, 2 complete FDE decodes, 10 table copies, 4 corruption controls: PASS')
 if __name__=='__main__':main()
