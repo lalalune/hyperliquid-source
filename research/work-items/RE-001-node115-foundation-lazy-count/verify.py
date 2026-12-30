@@ -149,11 +149,11 @@ def verify(im,directory):
                      symbol=name,source_offset=0,source_body_sha256=digest(raw),
                      target_body_sha256=digest(target),comparison=metrics,relocations=masks,
                      bindings=links,exception_table=table,owner=info)
-    print('501-byte tracking scope, seven exception regions, 52 raw LSDA bytes.')
-    print('Rejected eight code changes, one TLS opcode change and 22 redirects.')
-    print('Scope',summarize([metrics]))
-    print('Rechecked',summarize([r['comparison'] for r in helpers.values()]))
-    print('Operation probe 92 bytes, target 1377 bytes.')
+    print('501-byte tracking scope, seven exception regions, 52 raw LSDA bytes.', flush=True)
+    print('Rejected eight code changes, one TLS opcode change and 22 redirects.', flush=True)
+    print('Scope',summarize([metrics]), flush=True)
+    print('Rechecked',summarize([r['comparison'] for r in helpers.values()]), flush=True)
+    print('Operation probe 92 bytes, target 1377 bytes.', flush=True)
     return dict(target_sha256=SHA256,records=[row],rechecked=helpers,negative=negative),raw
 
 if __name__ == '__main__':
