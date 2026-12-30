@@ -247,9 +247,9 @@ def main():
     encoded = json.dumps(output, indent=2) + '\n'
     dest = PACKET / 'observations.json'
     if args.record and not dest.exists():
-        dest.write_text(encoded)
+        dest.write_text(encoded, encoding="utf-8")
     else:
-        require(dest.read_text() == encoded, 'observation replay differs')
+        require(dest.read_text(encoding="utf-8") == encoded, 'observation replay differs')
     # Compact original bytes at call sites and field/stride witnesses, replayed too.
     raw = ['kind\tstart_or_site\tend_or_bytes\tmetadata_or_instruction']
     for fde in im.fdes:
@@ -267,9 +267,9 @@ def main():
     raw_text = '\n'.join(raw) + '\n'
     raw_path = PACKET / 'raw.tsv'
     if args.record and not raw_path.exists():
-        raw_path.write_text(raw_text)
+        raw_path.write_text(raw_text, encoding="utf-8")
     else:
-        require(raw_path.read_text() == raw_text, 'raw witness replay differs')
+        require(raw_path.read_text(encoding="utf-8") == raw_text, 'raw witness replay differs')
     print('Nonmatching candidate shape exclusions:', rejected_shapes)
     print('PASS seven distinct external-binding classes among nine structural builder matches')
     print('PASS target SHA-256; complete FDE decode/CFG checks for', len(selected), 'selected bodies')
