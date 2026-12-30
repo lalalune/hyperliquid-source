@@ -79,16 +79,16 @@ def main(root):
     assert __debug__ and not (root/'a').samefile(root/'b')
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA == guard['DIGEST']
-    print('RE-001 #3906 node #115', v.SHA)
-    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip())
+    print('RE-001 #3906 node #115', v.SHA, flush=True)
+    print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip(), flush=True)
     print('Python', sys.version.split()[0], 'pyelftools', v.elftools.__version__,
-          'capstone', guard['capstone'].__version__)
+          'capstone', guard['capstone'].__version__, flush=True)
     cross, hashes = load(root/'a')
     assert load(root/'b')[1] == hashes
     ring, ring_hashes = load(root/'a/ring')
     assert load(root/'b/ring')[1] == ring_hashes
     hashes = dict(cross=hashes, ring=ring_hashes)
-    print('equal objects', hashes)
+    print('equal objects', hashes, flush=True)
     frames = v.eh_frame_records(t.raw)[1]
     index = {f['start']: f for f in frames}
     with Path('artifacts/node/115/hl-node').open('rb') as file:
@@ -99,12 +99,12 @@ def main(root):
         r, = [r for r in elf.get_section_by_name('.rela.plt').iter_relocations() if r['r_offset'] == slot]
         assert r['r_info_type'] == 7 and r['r_addend'] == 0
         assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
-        print('unwind import', hex(slot))
+        print('unwind import', hex(slot), flush=True)
         for slot, symbol in IMPORTS.items():
             r, = [r for r in elf.get_section_by_name('.rela.dyn').iter_relocations() if r['r_offset'] == slot]
             assert r['r_info_type'] == 6 and r['r_addend'] == 0
             assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == symbol
-            print('import', hex(slot), symbol)
+            print('import', hex(slot), symbol, flush=True)
     bindings, records, blob = {}, [], b''
     for a, (size, method, callers) in CASES.items():
         objects = ring if a == RING else cross
@@ -118,15 +118,15 @@ def main(root):
         sites = guard['incoming'](text, base, a, frames)
         assert [(s['caller'], s['site']) for s in sites] == callers
         assert all(s['opcode'] == 'call' for s in sites)
-        print(hex(a), size, method, 'raw', stats['raw_equal_bytes'], 'calls', sites)
+        print(hex(a), size, method, 'raw', stats['raw_equal_bytes'], 'calls', sites, flush=True)
         tables = unwind(obj, fn, t, frame)
         assert tables['object_lsda'] == tables['target_lsda'] and len(tables['object_lsda']) == {BULK: 104, RING: 32, QUEUE: 56, VECTOR: 56}[a]
-        print('unwind', tables)
+        print('unwind', tables, flush=True)
         edges = EDGES[a]
         twins = guard['twins'](text, base, code, rels, frames)
         assert [twin['start'] for twin in twins if twin['slots'] == edges] == [a]
         assert len(twins) == 1
-        print('layout peers', [hex(twin['start']) for twin in twins])
+        print('layout peers', [hex(twin['start']) for twin in twins], flush=True)
         refs = []
         for (x, k, s, add), dest in zip(reloc, edges, strict=True):
             label = s.name or obj.sections[s['st_shndx']].name
@@ -161,7 +161,7 @@ def main(root):
                         if dest == BULK:
                             assert label.removeprefix('.text.') == records[0]['symbol']
             refs.append(dict(destination=dest, resolved=resolved, symbol=label, helpers=helper, data=data))
-            print(hex(x), k, hex(dest), resolved, ROLES.get(dest), helper, data)
+            print(hex(x), k, hex(dest), resolved, ROLES.get(dest), helper, data, flush=True)
         spans = list(zip([0]+[x+4 for x, *_ in reloc], [x for x, *_ in reloc]+[size]))
 
         def accepts(b):
@@ -178,7 +178,7 @@ def main(root):
             bad = bytearray(raw)
             bad[x] ^= 1
             assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
-        print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels))
+        print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels), flush=True)
         records.append(dict(start=a, end=a+size, frame=frame, symbol=name, callers=sites,
             source_body_sha256=v.sha(code), target_body_sha256=v.sha(raw), source_offset=len(blob),
             comparison=stats, relocations=rels, references=refs, peers=twins, unwind=tables))
@@ -186,13 +186,13 @@ def main(root):
     assert all(r['unwind']['object_cfi'] == r['unwind']['target_cfi'] for r in records)
     assert select(cross, RING)[1][1] != select(ring, RING)[1][1]
     print('deque collector lengths in cross-crate and ring builds',
-          len(select(cross, RING)[1][1]), len(select(ring, RING)[1][1]))
+          len(select(cross, RING)[1][1]), len(select(ring, RING)[1][1]), flush=True)
     report = dict(target_sha256=v.SHA, objects=hashes, records=records)
     for name, b in [('census.json', (json.dumps(report, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == '__main__':
