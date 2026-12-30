@@ -232,6 +232,8 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
         src = (PACKET / "main.rs").read_text(encoding="utf-8")
         self.assertIn("#![forbid(unsafe_code)]", src)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-stream-e2-debug-byte-matches/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'main.rs', 'records.json', 'verify.py'])
         subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=str(PACKET),
