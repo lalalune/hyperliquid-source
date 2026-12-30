@@ -32,6 +32,15 @@ ANCHORS = {0x5aac6bb: '3c12', 0x5aac6c7: '83f801', 0x5aac6cc: '83f802',
            0x58224a9: '4c890e', 0x58225d9: '4c890e',
            0x5822700: '4889f8c6070340887701885702c3'}
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(ok, message):
     # A non-bool condition (1, 'false') passed unchecked, and a
     # non-str message was accepted as the failure text.
@@ -252,7 +261,7 @@ def corpus(data):
 def validate(binary):
     data=Path(binary).read_bytes()
     record=analyze(data)
-    need(record==json.loads((PACKET/'records.json').read_text()),'frozen native records differ')
+    need(record==json.loads((PACKET/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234),'frozen native records differ')
     expected=corpus(data)
     need(expected==(COMPONENT/'cases.tsv').read_bytes(),'frozen corpus differs')
     return {'status':'PASS','targetSHA256':SHA,'cases':len(expected.splitlines()),
