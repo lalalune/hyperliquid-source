@@ -77,7 +77,7 @@ def collect(layout, windows, others):
     """R.collect, except that a record whose table another packet registered keeps its FDE."""
     rows, skipped, seen = [], Counter(), set()
     for path in sorted(R.EXTRACT.glob('*.json')):
-        for row in json.loads(path.read_text())['records']:
+        for row in json.loads(path.read_text(encoding="utf-8"))['records']:
             start = row['start']
             if start in seen:
                 continue
@@ -166,13 +166,13 @@ def main():
         return
     if args.check:
         rows, stale = R.committed(layout, windows)
-        summary = json.loads((HERE / 'summary.json').read_text())
+        summary = json.loads((HERE / 'summary.json').read_text(encoding="utf-8"))
         files, shards = R.outputs(layout, rows, Counter(summary['left_out']))
         for name, blob in files.items():
             unwind.require((HERE / name).read_bytes() == blob, f'{name} differs')
         for path, doc in shards.items():
-            unwind.require((ROOT / path).read_text() == R.compact(doc), f'{path} differs')
-        doc = json.loads((ROOT / 'research/data-windows.json').read_text())
+            unwind.require((ROOT / path).read_text(encoding="utf-8") == R.compact(doc), f'{path} differs')
+        doc = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
         unwind.require(all(R.SHARDS[s] in doc['shards'] for s in R.REGISTERED), 'shards not listed')
         for name in ('records.tsv', *(R.SOURCES[s] for s in R.REGISTERED)):
             unwind.require(doc['evidence_sha256'].get(f'{R.PACKET}/{name}') == R.sha((HERE / name).read_bytes()),
@@ -184,7 +184,7 @@ def main():
         return
     rows, skipped = imported(layout, windows)
     R.write(*R.outputs(layout, rows, skipped))
-    print((HERE / 'summary.json').read_text(), end='')
+    print((HERE / 'summary.json').read_text(encoding="utf-8"), end='')
 
 
 if __name__ == '__main__':
