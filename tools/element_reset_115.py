@@ -113,7 +113,15 @@ def _live(array, keys, what):
             field = element[key] if key else element["field"]
             _exact_dict(field, what + " string field")
             if field["ptr"] is not EMBEDDED:
-                _qword("other", field["other"])
+                # Dispose deletes other + 1 bytes: a capacity
+                # spelled 2**64-1 wrapped that size to 0, so
+                # the reset freed nothing for a live heap
+                # buffer instead of refusing the impossible
+                # capacity before any store or delete.
+                if _qword("other", field["other"]) == MASK64:
+                    raise ValueError(
+                        "%s heap capacity wraps the dispose size"
+                        % what)
     return live
 
 
