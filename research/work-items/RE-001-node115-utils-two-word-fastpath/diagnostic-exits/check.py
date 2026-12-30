@@ -149,7 +149,7 @@ for src,out in [(h/"probe.toml","Cargo.toml"),(h/"probe.lock","Cargo.lock"),
                 (packet/"probe.rs","src/main.rs"),(Path("src/hl-node/src/cli.rs"),"src/cli.rs")]:
     print(out,sha(src.read_bytes()))
     (d/out).write_bytes(src.read_bytes())
-(d/"src/names").write_text("\n".join(names))
+(d/"src/names").write_text("\n".join(names), encoding="utf-8")
 (d/"src/routes").write_bytes(table)
 (d/"src/prefix").write_bytes(prefix)
 cmd = ["cargo","+1.95.0","run","--offline","--locked","--quiet","--manifest-path",str(d/"Cargo.toml")]
