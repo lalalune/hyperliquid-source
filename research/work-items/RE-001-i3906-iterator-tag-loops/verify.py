@@ -136,7 +136,7 @@ for opt, child, starts in [(2, 0x2776f90, [0x2826700]), (3, 0x5948190, [0x5953a3
           and rel[0]["symbol"] == "_rjem_sdallocx" and rel[0]["kind"] == 9, rel)
     check(int.from_bytes(body[21:29], "little") * 81 % (1 << 64) == 1, "stride inverse")
     diff = compare(loop, target, rel)["non_relocation_difference_offsets"]
-    print(opt, hex(child), len(loop), diff)
+    print(opt, hex(child), len(loop), diff, flush=True)
     if opt == 2:
         check(len(diff) == 37 and rel[0]["offset"] == 43, diff)
         left = list(decoder.disasm(loop, 0))
@@ -158,7 +158,7 @@ for opt, child, starts in [(2, 0x2776f90, [0x2826700]), (3, 0x5948190, [0x5953a3
                  loop_sha256=sha(loop), child_sha256=sha(target), loop_diff=diff, loop_fields=rel))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
