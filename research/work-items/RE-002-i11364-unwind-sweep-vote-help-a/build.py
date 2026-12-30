@@ -15,7 +15,7 @@ ROOT = next(p for p in HERE.parents if (p / 'research/byte-windows.json').is_fil
 def main(out):
     out = Path(out).resolve()
     packets = {}
-    for line in (HERE / 'steps.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'steps.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         _, packet, build = line.split('\t')
         packets.setdefault(packet, set()).add(build)
     for packet, builds in sorted(packets.items()):
