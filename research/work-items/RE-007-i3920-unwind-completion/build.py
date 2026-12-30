@@ -38,7 +38,7 @@ def stage_dispatch(src, out):
     """Use the actual existing cancellers at the in-loop call to cancel_user_orders."""
     shutil.copytree(src, out)
     p = out/"cancel.rs"
-    text = p.read_text()
+    text = p.read_text(encoding="utf-8")
     old = "sweep(st, user, 0, k, 0x10, true);"
     call = ("crate::ucancel::cancel_user_orders(st, user, "
             "Some(crate::ucancel::Asset::Perp(k as usize)), 0x10, true);")
@@ -46,7 +46,7 @@ def stage_dispatch(src, out):
         raise ValueError("cancel call site")
     for fn in ("cancel_assets", "dispatch"):
         text = text.replace(f"fn {fn}(st: &St2,", f"fn {fn}(st: &mut St2,")
-    p.write_text(text.replace(old, call))
+    p.write_text(text.replace(old, call), encoding="utf-8")
 
 
 def variant(it, base, dest):
@@ -57,16 +57,16 @@ def variant(it, base, dest):
         run([*cmd, "--crate-name", "ext", "--crate-type=rlib", "-Ccodegen-units=1", base/"ext.rs"])
         src = base/("main.rs" if it["variant"] == "generic" else "hip3_check.rs")
         if it["variant"] == "check":
-            old = src.read_text()
+            old = src.read_text(encoding="utf-8")
             src = dest/src.name
             src.write_text(old.replace("dex_ex_ch7c0_hip3_check_308", "check_hip3_narrow")
-                              .replace("dex_ex_ch1330_hip3_check_308", "check_hip3_wide"))
+                              .replace("dex_ex_ch1330_hip3_check_308", "check_hip3_wide"), encoding="utf-8")
         cmd += ["--extern", f"ext={dest}/libext.rlib", "--emit=obj", src]
     elif it["variant"] == "approval":
         cmd += ["--crate-type=lib", "-Cllvm-args=-inline-threshold=70", "--emit=obj", base/"guard.rs"]
     else:
         deps = dest.parent/it["needs"]/"release/deps"
-        manifest = tomllib.loads((base/"Cargo.toml").read_text())
+        manifest = tomllib.loads((base/"Cargo.toml").read_text(encoding="utf-8"))
         cmd += ["--crate-name", manifest["package"]["name"], "--crate-type=bin", "-Clto=thin",
                 "-Csave-temps", "-Clinker=true", f"-Ldependency={deps}"]
         for dep in manifest["dependencies"]:
@@ -78,11 +78,11 @@ def variant(it, base, dest):
             stage_dispatch(src, dest/"src")
             src = dest/"src"
         elif it["variant"] == "layout":
-            old = (src/"main.rs").read_text()
+            old = (src/"main.rs").read_text(encoding="utf-8")
             src = dest/"src"
             src.mkdir()
             old = re.sub(r"\bSt2\b", "ExchangeWide", old)
-            (src/"main.rs").write_text(re.sub(r"\bSt\b", "ExchangeNarrow", old))
+            (src/"main.rs").write_text(re.sub(r"\bSt\b", "ExchangeNarrow", old), encoding="utf-8")
         cmd += [src/"main.rs"]
     cmd += ["-Ccodegen-units=" + str(it["units"])]
     if it.get("v0"):
@@ -124,9 +124,9 @@ def hip3_json(base, dest, stage):
     shutil.copytree(WI/(BATCH+"12")/"harness", probe)
     for name in ("Cargo.lock", "Cargo.toml", "l/Cargo.toml"):
         file = probe/name
-        file.write_text(file.read_text().replace("node-runtime/vendor/serde_json",
+        file.write_text(file.read_text(encoding="utf-8").replace("node-runtime/vendor/serde_json",
                                                  "global-constants/vendor/serde_json")
-                        .replace("1.0.154", "1.0.152"))
+                        .replace("1.0.154", "1.0.152"), encoding="utf-8")
     vendor = dest/"src/global-constants/vendor/serde_json-1.0.152"
     flags = [f"--remap-path-prefix={vendor}=/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json",
              "-C", "save-temps", "-C", "symbol-mangling-version=v0", "-C", "llvm-args=-import-instr-limit=70"]
@@ -138,7 +138,7 @@ def hip3_json(base, dest, stage):
     log = run([*command, "-C", "llvm-args=-inline-cold-callsite-threshold=56",
                "-C", "llvm-args=-pass-remarks=inline"], cwd=probe, env=env, capture_output=True, text=True)
     replay = dest/"inline.txt"
-    replay.write_text(refresh_remarks(log.stderr.splitlines(), (base/"inline.txt").read_text()))
+    replay.write_text(refresh_remarks(log.stderr.splitlines(), (base/"inline.txt").read_text(encoding="utf-8")), encoding="utf-8")
     run([*command, "-C", "llvm-args=-cgscc-inline-replay="+str(replay)], cwd=probe, env=env)
 
 
@@ -154,7 +154,7 @@ def recipe(name, dest, plan):
         old = runpy.run_path(str(base/"census.py"))
         probe = dest/"probe"
         shutil.copytree(old["BASE"], probe, ignore=shutil.ignore_patterns("target"))
-        (probe/"base/src/lib.rs").write_text(old["base_code"]())
+        (probe/"base/src/lib.rs").write_text(old["base_code"](), encoding="utf-8")
         shutil.copyfile(base/"central.rs", probe/"exch/src/lib.rs")
         run(old["CARGO"], cwd=probe, env=dict(os.environ, RUSTFLAGS=old["LINK"],
                                               CARGO_TARGET_DIR=str(dest)))
@@ -200,18 +200,18 @@ def recipe(name, dest, plan):
         # The original packet stages a private rmp-serde with serialize_f64 outlined.
         p = dest / "probe"
         shutil.copytree(base / "probe", p)
-        text = (p / "Cargo.toml.in").read_text().replace("@ROOT@", str(ROOT))
-        for alias, crate, unit, anchor in json.loads((base / "specs.json").read_text())["patches"]:
+        text = (p / "Cargo.toml.in").read_text(encoding="utf-8").replace("@ROOT@", str(ROOT))
+        for alias, crate, unit, anchor in json.loads((base / "specs.json").read_text(encoding="utf-8"))["patches"]:
             if alias != "RMPS" or anchor.strip() != "fn serialize_f64(":
                 raise ValueError("rmp-serde outline anchor")
             private = dest / alias
             shutil.copytree(ROOT / crate, private)
             src = private / unit
-            body = src.read_text()
+            body = src.read_text(encoding="utf-8")
             at = body.index(anchor)
-            src.write_text(body[:at]+"#[inline(never)]\n"+body[at:])
+            src.write_text(body[:at]+"#[inline(never)]\n"+body[at:], encoding="utf-8")
             text = text.replace(f"@{alias}@", str(private))
-        (p / "Cargo.toml").write_text(text)
+        (p / "Cargo.toml").write_text(text, encoding="utf-8")
         cargo(p, dest)
     elif mode == "registry":
         cargo(ROOT / "src/dex-registry", dest, "")
@@ -289,7 +289,7 @@ def recipe(name, dest, plan):
             return hip3_json(base, dest, stage)
         if name == "perpdex-json":
             (dest/"research").symlink_to(ROOT/"research")
-            script = (base/"build.sh").read_text().replace("-j 4", "-j 3").replace("-threads=4", "-threads=3")
+            script = (base/"build.sh").read_text(encoding="utf-8").replace("-j 4", "-j 3").replace("-threads=4", "-threads=3")
             run(["bash", "-c", script, "build.sh", "work/out"], cwd=dest)
             return
         file = "replay.py" if name in ("disabled","hip3-dispatch") else "census.py"
@@ -337,14 +337,14 @@ def recipe(name, dest, plan):
         stage = dest/"work/model/input/probe"
         for unit in ("sig", "app"):
             (stage/unit/"src").mkdir(parents=True)
-            lines = (original/unit/"Cargo.toml").read_text().splitlines(keepends=True)
-            (stage/unit/"Cargo.toml").write_text("".join(s for s in lines if "tikv" not in s))
+            lines = (original/unit/"Cargo.toml").read_text(encoding="utf-8").splitlines(keepends=True)
+            (stage/unit/"Cargo.toml").write_text("".join(s for s in lines if "tikv" not in s), encoding="utf-8")
         shutil.copyfile(original/"Cargo.toml", stage/"Cargo.toml")
         shutil.copyfile(base/"Cargo.lock", stage/"Cargo.lock")
-        lib = (gm/"lib.rs").read_text().split("#[cfg(test)")[0]
-        (stage/"sig/src/lib.rs").write_text(lib.replace("gm: u64", "user_to_deposit: Vec<([u8; 20], [u64; 2])>"))
-        app = "fn main"+(gm/"main.rs").read_text().split("fn main")[1]
-        (stage/"app/src/main.rs").write_text(alloc.read_text().split("fn main")[0]+app.replace("gm: 42", "user_to_deposit: Vec::new()"))
+        lib = (gm/"lib.rs").read_text(encoding="utf-8").split("#[cfg(test)")[0]
+        (stage/"sig/src/lib.rs").write_text(lib.replace("gm: u64", "user_to_deposit: Vec<([u8; 20], [u64; 2])>"), encoding="utf-8")
+        app = "fn main"+(gm/"main.rs").read_text(encoding="utf-8").split("fn main")[1]
+        (stage/"app/src/main.rs").write_text(alloc.read_text(encoding="utf-8").split("fn main")[0]+app.replace("gm: 42", "user_to_deposit: Vec::new()"), encoding="utf-8")
         cargo(stage, dest, f"-Csave-temps --remap-path-prefix={vendor}/serde_json-1.0.154=/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json",
               ["-p","app","--target",TRIPLE,"--config",'source.crates-io.replace-with="vendored"',
                "--config",f'source.vendored.directory="{vendor}"'], ["-Clinker=true"])
@@ -353,7 +353,7 @@ def recipe(name, dest, plan):
         (dest/"research").symlink_to(ROOT/"research")
         (dest/"src").symlink_to(ROOT/"src")
         (dest/"work").mkdir()
-        stage = (base/"check.sh").read_text().split("sha256sum artifacts/")[0]
+        stage = (base/"check.sh").read_text(encoding="utf-8").split("sha256sum artifacts/")[0]
         stage = stage.replace('out=$(mktemp -d work/sweep.XXXXXXXX)', 'out=work/sweep; mkdir "$out"')
         run(["bash", "-c", stage, str(base/"check.sh")], cwd=dest)
         cargo(dest/"work/sweep/model/harness", dest, "-Csave-temps -Awarnings", ["--target",TRIPLE])
@@ -370,7 +370,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     os.environ.update(CARGO_NET_OFFLINE="true", CARGO_BUILD_JOBS="3")
     os.environ.pop("CARGO_ENCODED_RUSTFLAGS", None)
-    plan = json.loads((HERE/"builds.json").read_text())
+    plan = json.loads((HERE/"builds.json").read_text(encoding="utf-8"))
     version = subprocess.check_output([*RUST, "-Vv"], text=True)
     if "59807616e1fa2540724bfbac14d7976d7e4a3860" not in version or "host: "+TRIPLE not in version:
         raise SystemExit("expected rustc 1.95.0 on Linux x86-64")
