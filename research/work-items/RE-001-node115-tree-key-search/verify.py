@@ -13,7 +13,7 @@ def main():
     expected = [hashlib.sha256((HERE / n).read_bytes()).hexdigest() + '  ' + n for n in NAMES]
     if rows != expected:
         raise ValueError('packet manifest mismatch')
-    print('Packet whitelist and hashes verified.')
+    print('Packet whitelist and hashes verified.', flush=True)
 
 if __name__ == '__main__':
     main()
