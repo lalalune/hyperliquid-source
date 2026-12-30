@@ -66,7 +66,7 @@ EXPECTED_FRAMES = {
 
 
 def fail(message):
-    print("FAIL: %s" % message, file=sys.stderr)
+    print("FAIL: %s" % message, file=sys.stderr, flush=True)
     return 1
 
 
@@ -74,14 +74,14 @@ def main():
     data = BINARY.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         return fail("work binary digest mismatch")
-    print("digest ok")
+    print("digest ok", flush=True)
     manifest = (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines()
     for line in manifest:
         digest, name = line.split("  ", 1)
         blob = (PACKET_DIR / name).read_bytes()
         if hashlib.sha256(blob).hexdigest() != digest:
             return fail("manifest mismatch for %s" % name)
-    print("manifest ok")
+    print("manifest ok", flush=True)
     for start, stop, name in WINDOWS:
         proc = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % start,
@@ -91,18 +91,18 @@ def main():
             return fail("objdump failed for %s" % name)
         if proc.stdout != (PACKET_DIR / name).read_text():
             return fail("excerpt %s differs from a fresh objdump run" % name)
-    print("excerpts regenerate byte-for-byte ok")
+    print("excerpts regenerate byte-for-byte ok", flush=True)
     for addr, expected in {**SAMPLES, **GATE_SAMPLES}.items():
         raw = data[addr - 0x1000:addr - 0x1000 + len(bytes.fromhex(expected))]
         if raw.hex() != expected:
             return fail("raw bytes mismatch at %#x" % addr)
-    print("sampled + gate instruction bytes ok")
+    print("sampled + gate instruction bytes ok", flush=True)
     frames = (PACKET_DIR / "frames.txt").read_text()
     for addr, (offset, length) in EXPECTED_FRAMES.items():
         needle = "%s %s" % (offset, length)
         if needle not in frames or ("00000000" + addr[2:]) not in frames:
             return fail("FDE record missing for %s" % addr)
-    print("frames ok")
+    print("frames ok", flush=True)
     proc = subprocess.run(
         [sys.executable, str(PACKET_DIR / "census.py")],
         capture_output=True, text=True)
@@ -128,14 +128,14 @@ def main():
         return fail("twin comparison digest mismatch for 0x5f90bb0")
     if twin["sha256_0x5da0640"] != "02a9a02b3ab1c5d4ea37c26aae1726f92031aadc38aff16bf6995926954be0e6":
         return fail("twin comparison digest mismatch for 0x5da0640")
-    print("census ok")
+    print("census ok", flush=True)
     proc = subprocess.run(
         [sys.executable, str(REPO_ROOT / "tests" / "test_insert_helper_5f90bb0_115.py")],
         capture_output=True, text=True)
     if proc.returncode != 0 or "tests passed" not in proc.stdout:
         return fail("model tests failed: %s%s" % (proc.stdout, proc.stderr))
-    print("model tests ok: %s" % proc.stdout.strip())
-    print("ALL CHECKS PASSED")
+    print("model tests ok: %s" % proc.stdout.strip(), flush=True)
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
