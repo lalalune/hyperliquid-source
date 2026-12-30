@@ -50,7 +50,7 @@ def peer(t, frames):
         raw = t.read(site, 5)
         assert parent <= site <= frames[parent]["end"]-5
         assert raw[0] == 0xe8 and site+5+v.i32(raw, 1) == dest
-        print("array peer", hex(parent), hex(site), raw.hex(), hex(dest))
+        print("array peer", hex(parent), hex(site), raw.hex(), hex(dest), flush=True)
     raw = t.read(0x27fba69, 6)
     assert raw[:2] == bytes.fromhex("ff15") and 0x27fba6f+v.i32(raw, 2) == EDGES[3]
 
@@ -70,13 +70,13 @@ def main(first, second, before_a):
     assert __debug__
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0])
+    print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0], flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     for caller, site in CALLERS:
         raw = t.read(site, 5)
         assert caller <= site <= frames[caller]["end"]-5 and raw[0] == 0xe8
         assert site+5+v.i32(raw, 1) == VA
-        print(hex(caller), hex(site), raw.hex(), hex(VA))
+        print(hex(caller), hex(site), raw.hex(), hex(VA), flush=True)
     with Path("artifacts/node/115/hl-node").open("rb") as file:
         elf = v.ELFFile(file)
         slot = 0x63f0a56 + v.i32(t.read(0x63f0a50, 6), 2)
@@ -87,7 +87,7 @@ def main(first, second, before_a):
     files = units(first, 6)
     for p, q in zip(files, units(second, 6), strict=True):
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-        print("identical", p.name, v.sha(p.read_bytes()))
+        print("identical", p.name, v.sha(p.read_bytes()), flush=True)
     objs = {i: v.state.Obj(p) for i, p in enumerate(files)}
     (_, fn), = select(files)
     obj, = [o for o in objs.values() if any(f[0] == fn[0] for f in o.funcs)]
@@ -95,7 +95,7 @@ def main(first, second, before_a):
     (_, other), = select(units(before_a, 5))
     assert len(other[1]) == 1041 and "drop_in_place" in other[2][5][2].name
     assert "4Drop" in fn[2][5][2].name
-    print("five units rejected", len(other[1]), v.sha(other[1]), other[2][5][2].name)
+    print("five units rejected", len(other[1]), v.sha(other[1]), other[2][5][2].name, flush=True)
     body, rel = fn[1], s.fields(fn)
     assert len(body) == 1036 and t.fde[VA] == frames[VA]["end"] == VA+1036
     target = t.read(VA, len(body))
@@ -103,7 +103,7 @@ def main(first, second, before_a):
     assert stats["relocation_qualified"] and s.destinations(target, VA, fn) == EDGES
     counts, errors, _ = v.state.operand_check(t, obj, fn, VA)
     assert not errors and len(rel) == 17
-    print(hex(VA), fn[0], counts, stats)
+    print(hex(VA), fn[0], counts, stats, flush=True)
     cfi, lsda = v.unwind(obj, fn, t, frames[VA])
     refs, bindings, helpers = [], {}, {}
     for (x, k, sym, add), dest in zip(fn[2], EDGES, strict=True):
@@ -127,7 +127,7 @@ def main(first, second, before_a):
             n = frames[dest]["end"]-dest
             ok = n == len(f[1]) and v.compare(f[1], t.read(dest, n), s.fields(f))["relocation_qualified"]
             helpers[name] = [j, len(f[1]), n, ok]
-            print("child", hex(dest), helpers[name], v.sha(f[1]))
+            print("child", hex(dest), helpers[name], v.sha(f[1]), flush=True)
             if not ok:
                 assert n != len(f[1])
             if dest in (0x1b772a0, 0x18bdb30, 0x277cbf0):
@@ -136,8 +136,8 @@ def main(first, second, before_a):
             grow, = [f for o in objs.values() for f in o.funcs if f[0] == name]
             assert len(grow[1]) == frames[resolved]["end"]-resolved == 100
             assert v.compare(grow[1], t.read(resolved, 100), s.fields(grow))["relocation_qualified"]
-            print("grow", v.sha(grow[1]))
-        print(hex(x), k, add, hex(dest), hex(resolved), name)
+            print("grow", v.sha(grow[1]), flush=True)
+        print(hex(x), k, add, hex(dest), hex(resolved), name, flush=True)
         refs.append(dict(symbol=name, destination=dest, resolved=resolved))
     spans = list(zip([0]+[r["offset"]+4 for r in rel], [r["offset"] for r in rel]+[len(body)]))
 
@@ -159,7 +159,7 @@ def main(first, second, before_a):
         bad = bytearray(target)
         bad[i//8] ^= 1 << (i%8)
         assert not matches(bad)
-    print("rejected", len(body)*8, "bit flips, shift, length +/-1 and two redirections")
+    print("rejected", len(body)*8, "bit flips, shift, length +/-1 and two redirections", flush=True)
     record = dict(start=VA, end=VA+len(body), frame=frames[VA], callers=CALLERS, symbol=fn[0], comparison=stats,
                   cfi=cfi, lsda=lsda, source_offset=0, relocations=rel, references=refs, helpers=helpers,
                   source_body_sha256=v.sha(body), target_body_sha256=v.sha(target))
@@ -168,7 +168,7 @@ def main(first, second, before_a):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == "__main__":
