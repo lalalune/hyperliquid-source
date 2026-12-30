@@ -60,11 +60,11 @@ def build(out, control=False, test=False):
     model = HERE/"model.rs"
     if control:
         old = "days: Days,"
-        src = model.read_text()
+        src = model.read_text(encoding="utf-8")
         require(src.count(old) == 1, "control source")
         src = src.replace(old, "days: L1Map<u64, [u64; 2]>,")
         src = src.replace("#[derive(Clone, Default)]\nstruct Days(L1Map<u64, [u64; 2]>);\n", "")
-        (out/"model.rs").write_text(src.replace("../../../src/node115-base/src/l1_map.rs", str(BASE)))
+        (out/"model.rs").write_text(src.replace("../../../src/node115-base/src/l1_map.rs", str(BASE)), encoding="utf-8")
         model = "model.rs"
     run(FLAGS+["--crate-type=rlib", model, "-o", "libmodel.rlib"])
     run(FLAGS+["--crate-type=bin", "-Ccodegen-units=4", "--emit=obj", "--extern", "model=libmodel.rlib",
