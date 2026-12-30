@@ -222,8 +222,8 @@ def main():
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, name+" drift")
-    print(SHA, hex(START), json.dumps(result))
-    print("Two builds agree. Unwind check passed.", json.dumps(rejected))
+    print(SHA, hex(START), json.dumps(result), flush=True)
+    print("Two builds agree. Unwind check passed.", json.dumps(rejected), flush=True)
 
 
 if __name__ == "__main__":
