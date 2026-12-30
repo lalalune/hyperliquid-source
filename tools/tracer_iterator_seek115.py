@@ -739,15 +739,15 @@ def demo():
     writer = FakeWriter()
     tracer = Tracer(clock, writer=writer)
     print("iterator_seek(cf 0, 'key', 'lo', 'hi') ->",
-          tracer.iterator_seek(0, b"key", b"lo", b"hi"))
-    print("record:", writer.written[0].hex())
+          tracer.iterator_seek(0, b"key", b"lo", b"hi"), flush=True)
+    print("record:", writer.written[0].hex(), flush=True)
     print("payload:",
-          build_iterator_seek_payload(0, b"key", b"lo", b"hi").hex())
+          build_iterator_seek_payload(0, b"key", b"lo", b"hi").hex(), flush=True)
     skipped = Tracer(FakeClock(1), skip_flags=0x04,
                      writer=FakeWriter())
     print("iterator_seek(flagged) ->",
           skipped.iterator_seek(0, b"key", b"lo", b"hi"),
-          "clock calls:", skipped.clock.calls)
+          "clock calls:", skipped.clock.calls, flush=True)
 
 
 def main(argv=None):
@@ -757,7 +757,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.write_cases:
         n = write_cases(args.write_cases)
-        print(f"wrote {n} cases to {args.write_cases}")
+        print(f"wrote {n} cases to {args.write_cases}", flush=True)
         return 0
     if args.demo:
         demo()
