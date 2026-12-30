@@ -274,7 +274,7 @@ def register(rows):
         for name in ('census.py', 'census.json', 'bodies.bin'):
             (folder/name).symlink_to(HERE/name)
         index = scratch/'research/byte-windows.json'
-        index.write_text(json.dumps(dict(windows=[], evidence_sha256={})))
+        index.write_text(json.dumps(dict(windows=[], evidence_sha256={})), encoding="utf-8")
         previous = register_census_delta.ROOT
         try:
             register_census_delta.ROOT = scratch
@@ -287,7 +287,7 @@ def register(rows):
         doc = json.loads(path.read_bytes())
         doc['windows'] = [w for w in doc['windows'] if not w['id'].startswith(WINDOW_PREFIX)]
         doc['windows'].extend(w for w in result['windows'] if w['component'] == component)
-        path.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False)+'\n')
+        path.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False)+'\n', encoding="utf-8")
     pins = json.loads((ROOT/'research/byte-windows.json').read_bytes())['evidence_sha256']
     replace_windows(ROOT, {}, {**pins, **result['evidence_sha256']})
 
@@ -310,8 +310,8 @@ if __name__ == "__main__":
         print("Two builds identical", len(blob), digest(blob))
         if args.write:
             bodies.write_bytes(blob)
-            census.write_text(json.dumps(doc, indent=1) + "\n")
-        assert (blob, doc) == (bodies.read_bytes(), json.loads(census.read_text()))
-    verify(node, bodies.read_bytes(), json.loads(census.read_text()))
+            census.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+        assert (blob, doc) == (bodies.read_bytes(), json.loads(census.read_text(encoding="utf-8")))
+    verify(node, bodies.read_bytes(), json.loads(census.read_text(encoding="utf-8")))
     if args.register:
-        register(json.loads(census.read_text())["records"])
+        register(json.loads(census.read_text(encoding="utf-8"))["records"])
