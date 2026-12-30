@@ -15,6 +15,28 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -504,8 +526,8 @@ def render_readme(r):
 # README renderer is defined below; output has no local paths or clock fields.
 def _readme(r):
     m, w, source = r['metrics'], r['window'], r['source_association']
-    instructions = '\n'.join(f"{i['va']:08x}  {i['bytes']:<20}  {asm(i)}" for i in w['instructions'])
-    callers = '\n'.join(f"| `0x{c['call']['va']:x}` | `0x{c['owner_fde']['start']:x}..0x{c['owner_fde']['end']:x}` | `{asm(c['result_test'])}` |" for c in r['caller_scan']['sites'])
+    instructions = _join_lines_strict(f"{i['va']:08x}  {i['bytes']:<20}  {asm(i)}" for i in w['instructions'])
+    callers = _join_lines_strict(f"| `0x{c['call']['va']:x}` | `0x{c['owner_fde']['start']:x}..0x{c['owner_fde']['end']:x}` | `{asm(c['result_test'])}` |" for c in r['caller_scan']['sites'])
     return f'''# RE-001: node #115 wrapped-key search with its pivot-equality shortcut
 
 - Component: foundation; direct caller associated with `{source['path']}`.
