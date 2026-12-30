@@ -1503,7 +1503,7 @@ def fail(msg):
         msg.encode('utf-8')
     except UnicodeEncodeError:
         raise ValueError('fail requires UTF-8 text message') from None
-    print(f"verifier: FAIL: {msg}")
+    print(f"verifier: FAIL: {msg}", flush=True)
     sys.exit(1)
 
 
@@ -1583,7 +1583,7 @@ def main():
             fail(f"binary size {len(data)} != {SIZE}")
         if hashlib.sha256(data).hexdigest() != SHA:
             fail("binary sha256 mismatch")
-        print(f"binary sha ok ({SIZE} bytes)")
+        print(f"binary sha ok ({SIZE} bytes)", flush=True)
         _records, pinned, _stored = _check_packet(PACKET)
         sections = _sections(data)
         text = sections[".text"]
@@ -1619,7 +1619,7 @@ def main():
             total_b += nbytes
             total_s += nstrict
         print(f"exhibits ok: {len(EXHIBITS)} excerpts, {total_b} bytes, "
-              f"{total_s} strict")
+              f"{total_s} strict", flush=True)
         if total_b != 266 or total_s != 65:
             fail(f"exhibit totals {total_b}B/{total_s} != 266B/65")
         # Key-byte targets.
@@ -1636,7 +1636,7 @@ def main():
             if _read_from(data, site, len(expected)) != expected:
                 fail(f"{label} at {hex(site)}: bytes mismatch")
         print(f"key bytes ok: {len(CALLS)} calls, "
-              f"{len(KEY_BYTES)} opcodes")
+              f"{len(KEY_BYTES)} opcodes", flush=True)
         # Census: full .text scan + .rela.dyn GOT check.
         e8, e9, lea, n_rela, got_hits = _census(data, sections)
         if e8 != list(CENSUS_E8):
@@ -1650,16 +1650,16 @@ def main():
         if n_rela != EXPECT_RELA:
             fail(f".rela.dyn entries {n_rela} != {EXPECT_RELA}")
         print(f"census ok: hand-on 6 E8, 2 E9, 0 LEA/GOT, "
-              f"{n_rela} rela entries")
+              f"{n_rela} rela entries", flush=True)
         if FDE_END - FDE_START != 545:
             fail("FDE size != 545")
-        print("FDE bounds ok: hand-on 545B")
+        print("FDE bounds ok: hand-on 545B", flush=True)
         count = _check_manifest(PACKET)
         if count != 16:
             fail(f"MANIFEST entries {count} != 16")
-        print(f"MANIFEST ok: {count}/{count} entries")
+        print(f"MANIFEST ok: {count}/{count} entries", flush=True)
         print("verifier: all checks passed (5 excerpts, 65 strict, "
-              "census 6/2 E8/E9 sites, MANIFEST 16 entries)")
+              "census 6/2 E8/E9 sites, MANIFEST 16 entries)", flush=True)
     except ValueError as exc:
         fail(str(exc))
 
