@@ -18,6 +18,15 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 START, END = 0x63f00d0, 0x63f0154
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(data):
     if type(data) is not bytes:
         raise ValueError('Digest input must be exact bytes')
@@ -59,7 +68,7 @@ def verify():
     data = TARGET.read_bytes()
     if digest(data) != SHA:
         raise ValueError('Node #115 digest mismatch')
-    record = json.loads((PACKET / 'records.json').read_text())
+    record = json.loads((PACKET / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     _validate_record(record)
     if (record['start'], record['end']) != (START, END):
         raise ValueError('Migration bounds changed')
