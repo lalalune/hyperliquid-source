@@ -46,7 +46,7 @@ import tempfile
 from subprocess import check_output
 
 link = Path('research/work-items/RE-002-node115-rawvec-layout-link')
-record = next(r for r in json.loads((link/'linked-comparison.json').read_text())['records']
+record = next(r for r in json.loads((link/'linked-comparison.json').read_text(encoding="utf-8"))['records']
               if r['id'] == 'node115-std-141e080')
 offset = record['offset']
 linked = (link/'linked-code.bin').read_bytes()[offset:offset+record['length']]
