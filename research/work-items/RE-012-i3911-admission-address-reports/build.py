@@ -20,16 +20,16 @@ def specialize(p):
     # Work on a fresh copy. Keep source line numbers for measured locations.
     core = p / "vendor/serde_core-1.0.229/src/ser"
     trait = core / "mod.rs"
-    trait.write_text(trait.read_text() + "\n#[doc(hidden)] pub use self::impls::format_u8;\n")
+    trait.write_text(trait.read_text(encoding="utf-8") + "\n#[doc(hidden)] pub use self::impls::format_u8;\n", encoding="utf-8")
     path = core / "impls.rs"
-    text = tools.replace_once(path.read_text(), "fn format_u8(mut n:", "#[doc(hidden)] pub fn format_u8(mut n:")
+    text = tools.replace_once(path.read_text(encoding="utf-8"), "fn format_u8(mut n:", "#[doc(hidden)] pub fn format_u8(mut n:")
     for typ in ("Ipv4Addr", "Ipv6Addr", "IpAddr", "SocketAddrV4", "SocketAddrV6", "SocketAddr"):
         mark = "impl Serialize for net::" + typ + " {"
         attr = "#[inline]" if typ == "Ipv4Addr" else "#[inline(always)]"
         text = tools.replace_once(text, mark, mark + " " + attr)
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
     js = p / "vendor/serde_json-1.0.154/src/ser.rs"
-    lines = js.read_text().splitlines(keepends=True)
+    lines = js.read_text(encoding="utf-8").splitlines(keepends=True)
     lines[409] = tools.replace_once(lines[409], "fn collect_str<T>", "#[inline(never)] fn collect_str<T>")
     for n, attr, name in ((2069, "#[inline]", "format_escaped_str"),
                           (2079, "#[inline] #[doc(hidden)] pub", "format_escaped_str_contents")):
@@ -41,10 +41,10 @@ def specialize(p):
 #[doc(hidden)]
 #[inline(never)]
 pub fn discard<E>(value: E) { drop(value); }
-""")
+""", encoding="utf-8")
     retention = HERE.parent / "RE-012-i3911-connection-close-reports/retain.rs"
     base = p / "base/src/records.rs"
-    base.write_text(base.read_text() + "\n" + retention.read_text())
+    base.write_text(base.read_text(encoding="utf-8") + "\n" + retention.read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def libs(out, p, prefix):
@@ -57,14 +57,14 @@ def build(p, common, folder, *, tests, ordinary=False, threshold=200, units=8):
     src = folder / "src"
     shutil.copytree(p / "node/src", src)
     lib = src / "lib.rs"
-    lib.write_text(lib.read_text() + "\npub mod diag;\n")
+    lib.write_text(lib.read_text(encoding="utf-8") + "\npub mod diag;\n", encoding="utf-8")
     shutil.copyfile(HERE / "reports.rs", src / "diag.rs")
     if tests:
         shutil.copyfile(HERE / "check.rs", folder / "main.rs")
     else:
-        entry = (p / "hl/src/main.rs").read_text()
+        entry = (p / "hl/src/main.rs").read_text(encoding="utf-8")
         text = tools.replace_once(entry, "fn main() {", "fn main() {\n    node::diag::retain();")
-        (folder / "main.rs").write_text(text)
+        (folder / "main.rs").write_text(text, encoding="utf-8")
     args = [*common, "-Cdebuginfo=line-tables-only", "-Cllvm-args=-threads=1"]
     if ordinary:
         flags = ["--cfg", "ordinary"]
