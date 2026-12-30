@@ -62,8 +62,8 @@ def inspect(image):
         pos = image.offset(start)
         digest = hashlib.sha256(image.blob[pos:pos + row["end"] - start]).hexdigest()
         require(digest == row["target_body_sha256"], row["id"])
-    print("Previously compared", registered[0x366B500]["id"])
-    print("mapped inventory lower bracket", [hex(a) for a in leads])
+    print("Previously compared", registered[0x366B500]["id"], flush=True)
+    print("mapped inventory lower bracket", [hex(a) for a in leads], flush=True)
     base, text = image.text_bytes()
     rel = image.relative()
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -97,7 +97,7 @@ def inspect(image):
         call = decode(start, end)[site]
         require(refs[dest] == [site] and call.mnemonic == "call"
                 and int(call.op_str, 16) == dest, hex(dest))
-        print(f"parent {start:#x}, call {site:#x} -> {dest:#x}")
+        print(f"parent {start:#x}, call {site:#x} -> {dest:#x}", flush=True)
 
     def schema(array):
         keys = []
@@ -119,7 +119,7 @@ def inspect(image):
         size = struct.unpack_from("<I", raw, 8)[0]
         require(site + 20 + struct.unpack_from("<i", raw, 16)[0] == 0x25E8750, "writer")
         require(size == len(key) and data(addr, size) == key, "literal mismatch")
-        print(f"key at {site:#x} -> {addr:#x} {key.decode()}")
+        print(f"key at {site:#x} -> {addr:#x} {key.decode()}", flush=True)
 
     for index, site in [(1, 0x292715F), (2, 0x292719D), (3, 0x29271DB),
                         (4, 0x2927228), (6, 0x293CFEA)]:
@@ -134,12 +134,12 @@ def inspect(image):
     visitor = Visitor(image)
     vectors = [(k.decode(), visitor.visit(k)) for k in keys + [b"relationship", b"s"]]
     require([f for _, f in vectors] == [13]*13 + [10, 12], vectors)
-    print("three wrong fields rejected, target visitor", vectors)
+    print("three wrong fields rejected, target visitor", vectors, flush=True)
     require(VECTORS.read_text() == "".join(f"{k}\t{f}\n" for k, f in vectors), "vector drift")
 
 
 if __name__ == "__main__":
-    print(HERE.name, SHA, "Capstone", capstone.__version__)
+    print(HERE.name, SHA, "Capstone", capstone.__version__, flush=True)
     inspect(x.load_image(expected=SHA))
     for _ in range(2):
         with tempfile.TemporaryDirectory() as tmp:
