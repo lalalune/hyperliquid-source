@@ -149,7 +149,7 @@ def export(data,objdump):
 
 def verify(data):
     elf,record=facts(data)
-    saved=json.loads((HERE/'evidence.json').read_text())
+    saved=json.loads((HERE/'evidence.json').read_text(encoding="utf-8"))
     for key,value in record.items(): require(saved[key]==value,'saved '+key)
     for row in saved['edges']:
         va=int(row['site'],16); raw=bytes.fromhex(row['raw'])
@@ -166,10 +166,10 @@ def verify(data):
         va=int(row['site'],16); raw=bytes.fromhex(row['raw'])
         require(len(raw)==7 and raw[0] in (0x48,0x4c) and raw[1]==0x8d and raw[2]&0xc7==5,'saved RIP shape')
         require(elf.read(va,7)==raw and hex(va+7+struct.unpack('<i',raw[3:])[0])==row['target'],'saved RIP target')
-    require(json.loads((HERE/'frames.json').read_text())==saved['frames'],'retained frames export')
+    require(json.loads((HERE/'frames.json').read_text(encoding="utf-8"))==saved['frames'],'retained frames export')
     rows=[]
     for i in range(len(SPEC['ranges'])):
-        rows.extend(decode_lines((HERE/('owner'+str(i)+'.objdump.txt')).read_text()))
+        rows.extend(decode_lines((HERE/('owner'+str(i)+'.objdump.txt')).read_text(encoding="utf-8")))
     covered=set()
     for va,raw in rows:
         require(elf.read(va,len(raw))==raw,'retained native bytes')
@@ -221,7 +221,7 @@ def main():
         require(not args.output.exists(),'fresh output directory required')
         outputs,record=export(data,args.objdump)
         args.output.mkdir(parents=True)
-        for name,text in outputs.items(): (args.output/name).write_text(text)
+        for name,text in outputs.items(): (args.output/name).write_text(text, encoding="utf-8")
         print(json.dumps(dict(captured_binary_executed=False,instruction_rows=record['instruction_rows'],output_files=list(outputs)),indent=2))
     else:
         elf,saved=verify(data)
