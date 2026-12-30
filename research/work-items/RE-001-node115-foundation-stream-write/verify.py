@@ -113,11 +113,11 @@ def verify(im,directory):
     row = dict(start=WRITE,end=end,method='write buffered record',dependency=None,symbol=name,
                source_offset=0,source_body_sha256=digest(raw),target_body_sha256=digest(linked),
                comparison=metrics,relocations=masks,bindings=links)
-    print('96 decoded direct calls, eight capacity and error instructions.')
-    print('Rejected seven code changes and eight redirects.')
-    print('Append',summarize([metrics]))
-    print('Rechecked',summarize([x['comparison'] for x in helpers.values()]))
-    print('Local helper widths',[(a,len(h['source_hex'])//2,h['target_size']) for a,h in negative.items()])
+    print('96 decoded direct calls, eight capacity and error instructions.', flush=True)
+    print('Rejected seven code changes and eight redirects.', flush=True)
+    print('Append',summarize([metrics]), flush=True)
+    print('Rechecked',summarize([x['comparison'] for x in helpers.values()]), flush=True)
+    print('Local helper widths',[(a,len(h['source_hex'])//2,h['target_size']) for a,h in negative.items()], flush=True)
     return dict(target_sha256=SHA256,records=[row],rechecked=helpers,negative=negative,
                 callers=callers,branches=thresholds),raw
 
