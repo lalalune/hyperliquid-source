@@ -168,7 +168,7 @@ def main(argv=None):
         operands = [clean(r) for r in rows]
         again = build()
         require((again[0], [clean(r) for r in again[1]]) == (body, operands), "two builds differ")
-        print("two clean builds agree,", len(body), "compiled bytes")
+        print("two clean builds agree,", len(body), "compiled bytes", flush=True)
     else:
         body, operands = (HERE / "body.bin").read_bytes(), json.loads((HERE / "records.json").read_text())["operands"]
     document = report(Image(), body, operands)
@@ -180,9 +180,9 @@ def main(argv=None):
     require((HERE / "records.json").read_text() == text, "records.json differs")
     for r in document["records"]:
         start, size, equal, count = r["start"], r["bytes"], r["equal_outside_operands"], len(r["relocations"])
-        print(f"{start:#x} {size} bytes, {equal} equal outside {count} operands")
+        print(f"{start:#x} {size} bytes, {equal} equal outside {count} operands", flush=True)
     print(len(document["records"]), "functions,", sum(r["bytes"] for r in document["records"]), "bytes;",
-          document["controls"])
+          document["controls"], flush=True)
 
 
 if __name__ == "__main__":
