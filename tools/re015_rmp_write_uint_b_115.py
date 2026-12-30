@@ -1635,7 +1635,7 @@ def region_bytes(m, ptr, size):
 def run_case(m, c):
     m.reset()
     install(m, m.image, c)
-    for kk, val in zip(SAVED_REGS, SAVED):
+    for kk, val in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[kk] = val
     fam = FAMILIES[c["fam"]]
     va = fam[c["role"]]
@@ -1765,7 +1765,7 @@ def compare(c, want, got):
     if not got["regs_ok"] and got["boundary"] is None:
         return "machine"
     if (got["boundary"] is None) != (want["boundary"] is None) or (
-            got["boundary"] is not None and any(w is not None and g != w for g, w in zip(got["boundary"], want["boundary"]))):
+            got["boundary"] is not None and any(w is not None and g != w for g, w in zip(got["boundary"], want["boundary"], strict=True))):
         return "boundary"
     if got["events"] != want["events"]:
         return "events"
