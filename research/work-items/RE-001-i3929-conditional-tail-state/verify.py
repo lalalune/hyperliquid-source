@@ -148,11 +148,11 @@ for s,expected,callers in rows:
     check(dec[20].disp==880 and dec[27].op_str=="ecx, 0x84" and dec[32].op_str=="eax, 0xcc","state pointer")
     check(dec[37].mnemonic=="lock cmpxchg" and dec[42].op_str==hex(s+45),"failure")
     check(dec[45].disp==16 and dec[49].disp==32,"table dispatch")
-    print(hex(s),len(callers),*[hex(t) for t in expected])
+    print(hex(s),len(callers),*[hex(t) for t in expected], flush=True)
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
