@@ -138,8 +138,8 @@ def main():
                     calls.append(site)
                 elif segment[i] == 0xE9 and mnemonic.startswith("jmp"):
                     jumps.append(site)
-        print("%s %#x: direct calls: %s" % (name, target, [hex(c) for c in calls]))
-        print("%s %#x: tail jumps: %s" % (name, target, [hex(j) for j in jumps]))
+        print("%s %#x: direct calls: %s" % (name, target, [hex(c) for c in calls]), flush=True)
+        print("%s %#x: tail jumps: %s" % (name, target, [hex(j) for j in jumps]), flush=True)
         pattern = target.to_bytes(8, "little")
         qwords = []
         index = 0
@@ -150,9 +150,9 @@ def main():
             qwords.append(found)
             index = found + 1
         print("%s %#x: stored qwords (file offsets): %s"
-              % (name, target, [hex(q) for q in qwords]))
+              % (name, target, [hex(q) for q in qwords]), flush=True)
         slots = sorted(v for v, (add, _e) in relative.items() if add == target)
-        print("%s %#x: RELATIVE slots: %s" % (name, target, [hex(s) for s in slots]))
+        print("%s %#x: RELATIVE slots: %s" % (name, target, [hex(s) for s in slots]), flush=True)
 
     direct_re = re.compile(r"^(call|jmp)\s+([0-9a-f]+)\b")
     for name, (start, stop, stub_start) in WINDOWS.items():
@@ -172,11 +172,11 @@ def main():
                 else:
                     internal_jumps.append(address)
         print("%s window %#x: internal direct calls: %s"
-              % (name, start, [hex(c) for c in internal_calls]))
+              % (name, start, [hex(c) for c in internal_calls]), flush=True)
         print("%s window %#x: internal direct tail jumps: %s"
-              % (name, start, [hex(j) for j in internal_jumps]))
+              % (name, start, [hex(j) for j in internal_jumps]), flush=True)
         print("%s window %#x: landing-pad-stub tail jumps: %s"
-              % (name, start, [hex(s) for s in stubs]))
+              % (name, start, [hex(s) for s in stubs]), flush=True)
 
 
 if __name__ == "__main__":
