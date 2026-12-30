@@ -59,6 +59,28 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 SLUG = "RE-001-node115-lu-opt-hpa-sec-leaves"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1369,7 +1391,7 @@ def _check_packet(packet_dir=None):
                 jumps.append(int(toks[0], 16))
         if len(jumps) != 24 or not all(start <= t < end for t in jumps):
             raise ValueError("%s jumps are not contained" % name)
-        txt = "\n".join(lines)
+        txt = _join_lines_strict(lines)
         if txt.count("mov    $0x16") != 1 \
                 or txt.count("cmp    $0x8") != 3 \
                 or "# 64ffac0 " not in txt:
@@ -1464,7 +1486,7 @@ def main():
         check(fdes.get(s) == e["size"],
               "%s: eh_frame size %s != %d" % (
                   name, fdes.get(s), e["size"]))
-        txt = "\n".join(lines)
+        txt = _join_lines_strict(lines)
         entry = [l for l in lines if INSN_RE.match(l) and
                  int(INSN_RE.match(l).group(1), 16) == s]
         check(len(entry) == 1 and "endbr64" in entry[0],
