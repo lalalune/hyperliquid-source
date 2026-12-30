@@ -57,6 +57,8 @@ class QcConsumeEmulation(unittest.TestCase):
             v.classify_record([good, good], key, value)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-qc-consume-emulation/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'controls.tsv', 'facts.tsv', 'process.tsv', 'record.tsv', 'rust-controls.log', 'rust_controls.py', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
