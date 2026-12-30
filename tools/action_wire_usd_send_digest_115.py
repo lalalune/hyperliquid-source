@@ -266,6 +266,12 @@ def _relocations(data: bytes, secs: list[dict]) -> dict[int, int]:
     for pos in range(sec["offset"], sec["offset"] + sec["size"], 24):
         offset, info, addend = struct.unpack_from("<QQq", data, pos)
         if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
+            # One slot, one entry: a duplicated relocation
+            # slot silently overwrote the first entry here,
+            # so conflicting .rela.dyn evidence passed as
+            # a single binding. Refuse duplicates.
+            if offset in result:
+                raise ValueError('duplicate relocation slot: %#x' % offset)
             result[offset] = addend & MASK
     return result
 
