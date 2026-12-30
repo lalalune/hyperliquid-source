@@ -31,7 +31,7 @@ def sha(b):
 
 
 def load():
-    return json.loads((HERE / 'census.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    return json.loads((HERE / 'census.json').read_text(encoding="utf-8")), (HERE / 'bodies.bin').read_bytes()
 
 
 def found(t, objdir):
@@ -72,7 +72,7 @@ def write(objdir):
     doc = {'target_sha256': c.base.SHA, 'windows_total': len(recs), 'bytes_total': sum(x['end'] - x['start'] for x in recs),
            'raw_equal_bytes': sum(x['raw_equal_bytes'] for x in recs), 'unique_bodies': len({x['source_body_sha256'] for x in recs}), 'records': recs}
     (HERE / 'bodies.bin').write_bytes(pool)
-    (HERE / 'census.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print('windows', doc['windows_total'], 'bytes', doc['bytes_total'], 'raw-equal', doc['raw_equal_bytes'], 'bodies', doc['unique_bodies'])
 
 
@@ -123,7 +123,7 @@ def register():
     dump = lambda p, v: p.write_text(json.dumps(v, separators=(',', ':')) + '\n', encoding='utf-8')
     dump(ROOT / SHARD, {'schema_version': 1, 'windows': rows})
     index_path = ROOT / 'research/byte-windows.json'
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     index['shards'] = sorted({*index['shards'], SHARD})
     for name in ('bodies.bin', 'census.json'):
         index['evidence_sha256'][f'{rel}/{name}'] = sha((HERE / name).read_bytes())
