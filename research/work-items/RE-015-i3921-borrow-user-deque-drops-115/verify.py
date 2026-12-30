@@ -16,6 +16,15 @@ TREE=0x2470760
 DEST=[TREE,v.SLOT]
 RUSTC=['rustc','+1.95.0','--edition=2024','-Copt-level=3','-Coverflow-checks=yes','-Ccodegen-units=16','-Clto=thin','-Csave-temps']
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def witness(n):
     arm=json.loads(v.MAP.read_bytes())['arms'][39]
     require(arm['name']=='borrowLendUserState','arm')
@@ -108,7 +117,7 @@ def main():
         rebuilt=generate(n);check(*rebuilt,n)
         if a.generate:
             (HERE/'records.json').write_text(json.dumps(rebuilt[0],indent=2)+'\n');(HERE/'bodies.bin').write_bytes(rebuilt[1])
-    d=json.loads((HERE/'records.json').read_text());body=(HERE/'bodies.bin').read_bytes();check(d,body,n)
+    d=json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_218_2334);body=(HERE/'bodies.bin').read_bytes();check(d,body,n)
     if a.rebuild:require(rebuilt==(d,body),'rebuild');print('rebuild identical')
     if a.self_test:controls(d,body,n)
     for r in d['records']:print(hex(r['start']),r['comparison'])
