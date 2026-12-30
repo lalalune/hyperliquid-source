@@ -29,7 +29,7 @@ def role(symbol, obj):
         # Separate track_caller locations on the same line of probe/src/main.rs.
         if len(data) == 24 and data[:16] == struct.pack("<QQ", 0, len("src/main.rs")):
             line, column = struct.unpack_from("<II", data, 16)
-            expression = (HERE / "probe/src/main.rs").read_text().splitlines()[line - 1][column - 1:]
+            expression = (HERE / "probe/src/main.rs").read_text(encoding="utf-8").splitlines()[line - 1][column - 1:]
             if expression.startswith("load("):
                 return "reader_site"
             if expression.startswith("into_state("):
