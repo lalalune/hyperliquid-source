@@ -14,6 +14,8 @@ NODE = ROOT / "artifacts/node/115/hl-node"
 
 class TestRelaDynRustForwardW3115(unittest.TestCase):
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11363-rela-dyn-rust-forward-w3/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'offline.log', 'predict.py', 'rela.bin', 'relocations.tsv', 'summary.json'])
         lines = [l.strip() for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
