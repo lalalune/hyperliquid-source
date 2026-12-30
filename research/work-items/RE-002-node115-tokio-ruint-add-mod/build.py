@@ -57,7 +57,7 @@ def main():
             raw = pinned(args.archives/f"{name}.crate",h)
             with tarfile.open(fileobj=io.BytesIO(raw),mode="r:gz") as archive:
                 archive.extractall(work,filter="data")
-            info = tomllib.loads((work/name/"Cargo.toml").read_text())
+            info = tomllib.loads((work/name/"Cargo.toml").read_text(encoding="utf-8"))
             package = info["package"]
             assert name == package["name"]+"-"+package["version"] and package["license"] == "MIT"
             if package["name"] == "ruint":
@@ -88,7 +88,7 @@ def main():
             libs = {p.name:digest(p) for p in sorted(work.glob("*.rlib"))}
             inputs["cases"][key] = dict(version=version,units=units,libraries=libs,objects=objects,linked_sha256=linked)
             print(version,units,"codegen units",len(objects),"objects",linked)
-    (out/"inputs.json").write_text(json.dumps(inputs,sort_keys=True,indent=2)+"\n")
+    (out/"inputs.json").write_text(json.dumps(inputs,sort_keys=True,indent=2)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
