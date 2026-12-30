@@ -772,4 +772,4 @@ if __name__ == '__main__':
     report = generate(args.binary, args.output)
     print(json.dumps({'functions': len(report['owners']),
                       'bytes': sum(x['bytes'] for x in report['owners']),
-                      'executed': False}))
+                      'executed': False}), flush=True)
