@@ -177,10 +177,10 @@ def main():
     for r in records:
         c = r["comparison"]
         print(hex(r["start"]), r["role"], c["bytes"], "bytes,", c["raw_equal_bytes"], "raw,",
-              len(r["relocations"]), "edges")
+              len(r["relocations"]), "edges", flush=True)
     total = sum(r["end"] - r["start"] for r in records)
     print(f"PASS #115 base Ipv4Addr attempt 0x26d4570, {len(records)} FDEs, {total} bytes, "
-          f"{total} corruption controls, two fresh builds, source control differs")
+          f"{total} corruption controls, two fresh builds, source control differs", flush=True)
 
 
 if __name__ == "__main__":
