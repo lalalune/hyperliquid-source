@@ -89,6 +89,8 @@ class FundingTrackerRmpSer44da080Test(unittest.TestCase):
             if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
         }
         self.assertEqual(listed, actual)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-funding-tracker-rmp-ser-44da080/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'body.hex', 'evidence.json', 'harness/Cargo.lock', 'harness/Cargo.toml.in', 'harness/b/Cargo.toml', 'harness/b/src/main.rs', 'harness/l/Cargo.toml', 'harness/l/src/l1_map.rs', 'harness/l/src/lib.rs', 'harness/l/src/slot.rs', 'harness/l/src/trackers.rs', 'offline.log', 'verify.py'])
 
     def test_live_hl_node_when_present(self):
         if self.verifier.find_hl_node() is None:
