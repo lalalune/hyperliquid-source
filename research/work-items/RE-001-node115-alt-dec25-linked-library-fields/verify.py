@@ -246,14 +246,14 @@ def main():
     if args.write:
         first_build(Metadata(ROOT / 'artifacts/node/115/hl-node'), equiv.Image())
     result, rejected = verify(args.self_test, args.sources)
-    print('%(windows)d windows, %(bytes)d bytes, %(fields)d fields placed, 0 wrong destinations' % result)
+    print('%(windows)d windows, %(bytes)d bytes, %(fields)d fields placed, 0 wrong destinations' % result, flush=True)
     print('raw-equal bytes %d -> %d (+%d), %d windows now raw-equal' % (
-        result['before'], result['before'] + result['gain'], result['gain'], result['whole']))
+        result['before'], result['before'] + result['gain'], result['gain'], result['whole']), flush=True)
     if args.sources:
         print('compiled bodies present in their packets: %d, regenerated since: %d' % (
-            result['sources present'], result['sources regenerated since']))
+            result['sources present'], result['sources regenerated since']), flush=True)
     for kind, number in sorted((rejected or {}).items()):
-        print('rejected: %s (%d)' % (kind, number))
+        print('rejected: %s (%d)' % (kind, number), flush=True)
 
 
 if __name__ == '__main__':
