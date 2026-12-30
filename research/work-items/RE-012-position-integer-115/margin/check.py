@@ -78,11 +78,11 @@ for c in [(-sign,0,1,0),(1,1,0,1),(sign-1,1,3,1),(-sign,1,1,-1),(-2**32,2,3,1)]:
     print(c,relation(*c))
 
 def build(d, opt, change=None):
-    src = source.read_text()
+    src = source.read_text(encoding="utf-8")
     if change:
         assert src.count(change[0]) == 1
         src = src.replace(*change)
-    (d/"margin.rs").write_text(src)
+    (d/"margin.rs").write_text(src, encoding="utf-8")
     args = ["rustc","--edition=2021",f"-Copt-level={opt}"]
     run(args+["--crate-type=rlib","margin.rs"],cwd=d)
     run(args+[packet.resolve()/"driver.rs","--extern","margin=libmargin.rlib"],cwd=d)
