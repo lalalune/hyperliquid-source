@@ -179,6 +179,12 @@ def _pin(body,base,va,hexbytes,what):
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str:
         raise ValueError('_pin requires exact body/base/va/hexbytes/what')
     off=va-base;want=bytes.fromhex(hexbytes)
+    # A pin before the base sliced with a negative offset, so
+    # Python wrapped it to bytes inside the body and certified
+    # them at an address the body does not cover; a pin running
+    # past the end likewise compared a truncated slice.
+    if not want or off < 0 or off+len(want) > len(body):
+        raise ValueError(f'formatter {what} pin is outside the body')
     if body[off:off+len(want)]!=want:
         raise ValueError(f'formatter {what} changed')
 
