@@ -559,6 +559,17 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0xFC and sum((opsize, rep, repne)) <= 1:
+                # RAO-INT remote atomics: the mandatory prefix selects
+                # the operation (none AADD, 66 AAND, F2 AOR, F3 AXOR).
+                # Memory destination only, 32-bit or REX.W 64-bit;
+                # there is no 16-bit form (66 is the AAND selector).
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("rao-int register operand at %#x" % va)
+                name = ("aand" if opsize else "aor" if repne
+                        else "axor" if rep else "aadd")
+                return finish(name, rm, ("r", reg), 8 if wide else 4)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1041,6 +1052,13 @@ class Machine:
                 self.put(row.a, width, self.get(row.b, width))
             else:
                 self.put(("r", RAX), width, current)
+        elif op in ("aadd", "aand", "aor", "axor"):
+            # Remote atomic update of the memory destination; the
+            # register source and the flags are left untouched.
+            value, source = self.get(row.a, width), self.get(row.b, width)
+            result = {"aadd": value + source, "aand": value & source,
+                      "aor": value | source, "axor": value ^ source}[op]
+            self.put(row.a, width, result)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
