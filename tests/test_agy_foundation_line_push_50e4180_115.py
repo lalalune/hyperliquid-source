@@ -15,6 +15,8 @@ import byte_progress  # noqa: E402
 
 class TestAgyFoundationLinePush50e4180(unittest.TestCase):
     def test_manifest_hygiene_and_self_test(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-agy-foundation-line-push-50e4180/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/b/Cargo.toml', 'harness/b/src/fill.rs', 'harness/b/src/main.rs', 'harness/b/src/more.rs', 'harness/b/src/report.rs', 'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'placed.bin', 'rebuilt.bin', 'records.json', 'verify.py'])
         manifest_lines = (PKT / "MANIFEST.sha256").read_text().splitlines()
         listed = {}
         for line in manifest_lines:
