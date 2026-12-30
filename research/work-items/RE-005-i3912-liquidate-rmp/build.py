@@ -29,10 +29,10 @@ def build(out, control):
         if not control:
             enc = tree / VENDOR / RMP / 'src/encode.rs'
             marker = '    fn serialize_newtype_struct<T: ?Sized + serde::Serialize>'
-            source = enc.read_text()
+            source = enc.read_text(encoding="utf-8")
             if source.count(marker) != 1:
                 raise ValueError('rmp-serde source changed')
-            enc.write_text(source.replace(marker, '    #[inline(never)]\n' + marker))
+            enc.write_text(source.replace(marker, '    #[inline(never)]\n' + marker), encoding="utf-8")
         env = dict(os.environ, RUSTFLAGS='-C save-temps', CARGO_BUILD_JOBS='5',
                    CARGO_TARGET_DIR=str(out.resolve()), CARGO_PROFILE_RELEASE_CODEGEN_UNITS='16')
         subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--offline', '--locked',
