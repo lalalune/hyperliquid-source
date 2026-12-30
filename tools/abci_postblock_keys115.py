@@ -15,6 +15,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -670,7 +690,7 @@ def derived(values, nested_prologue):
         'upper_cleanup_stack', 'upper_engine_result_stack', 'upper_prior_count_stack',
         'upper_prior_pointer_stack', 'upper_prior_release_stride', 'upper_prior_row_stride',
     ]
-    require(all(type(values.get(key)) is int and values[key] >= 0
+    require(all(type(_get_strict(values, key)) is int and values[key] >= 0
                 for key in required),
             'layout values must be present exact non-negative int')
     require(values['expanded_special_fill8'] < 1 << 64
@@ -788,7 +808,7 @@ def key_model(values, status_word, state_word, input_word):
     require(all(type(x) is int and 0 <= x < 1 << 64 for x in
                 (status_word, state_word, input_word)), 'model input outside u64')
     require(type(values) is dict
-            and all(type(values.get(key)) is int and values[key] >= 0 for key in (
+            and all(type(_get_strict(values, key)) is int and values[key] >= 0 for key in (
                 'expanded_status_value', 'expanded_key_stack',
                 'expanded_key_suffix_stack', 'expanded_tail_store_offset',
                 'expanded_special_prefix', 'expanded_regular_prefix',
