@@ -66,17 +66,17 @@ def register():
         view = root / 'view'
         (view / index.parent).mkdir(parents=True)
         old = json.loads((root / shard).read_bytes())['windows']
-        (view / index).write_text(json.dumps(dict(schema_version=1, windows=added)))
+        (view / index).write_text(json.dumps(dict(schema_version=1, windows=added)), encoding="utf-8")
         assert shard_registry(view)['shards'] == [shard.as_posix()]
         generated = json.loads((view / shard).read_bytes())
         generated['windows'] = old + generated['windows']
-        shard.write_text(json.dumps(generated, separators=(',', ':'))+'\n')
+        shard.write_text(json.dumps(generated, separators=(',', ':'))+'\n', encoding="utf-8")
         upstream = json.loads(index.read_bytes())
         upstream['evidence_sha256'].update(data['evidence_sha256'])
         assert upstream == data
         pretty = index.read_bytes().startswith(b'{\n')
         index.write_text(json.dumps(upstream, indent=2 if pretty else None,
-                                    separators=None if pretty else (',', ':'))+'\n')
+                                    separators=None if pretty else (',', ':'))+'\n', encoding="utf-8")
 
 
 ITEMS = Path('research/work-items')
