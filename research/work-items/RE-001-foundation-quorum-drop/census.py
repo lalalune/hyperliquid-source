@@ -95,7 +95,7 @@ def extract(directory, start, image, frames):
             assert len(target(0x22fc4b0)) == 248 != len(code.data())
             for o, n in alt:
                 assert body[o-1] == 0xe8 and caller+o+4+i32(body, o) == 0x22fc4b0
-                print("Alternate pair site", hex(caller+o-1), "-> 0x22fc4b0, 248 vs 264", n)
+                print("Alternate pair site", hex(caller+o-1), "-> 0x22fc4b0, 248 vs 264", n, flush=True)
         witnesses.append(dict(**witness_row, calls=sites))
 
     # Prove which map body the exceptional edge reaches in each CGU.
@@ -126,12 +126,12 @@ def main():
     assert __debug__ and Path.cwd() == ROOT
     image = Path("artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == SHA
-    print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0])
-    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     model, first, second = map(Path, sys.argv[1:4])
     assert first.resolve() != second.resolve()
     for p in ("Cargo.lock", "Cargo.toml", "b/src/main.rs", "l/src/lib.rs", "u/src/lib.rs"):
-        print(p, sha((model/p).read_bytes()))
+        print(p, sha((model/p).read_bytes()), flush=True)
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name(".text")
     assert text["sh_addr"] - text["sh_offset"] == 4096
@@ -153,11 +153,11 @@ def main():
         a, b = (extract(d, start, image, frames) for d in (first, second))
         assert a == b
         name, code, fields, cfi, lsda, witnesses = a
-        print(hex(start), frames[start], model_name, "two builds", sha(code), name)
-        print("equal CFI", cfi, "equal LSDA", lsda)
+        print(hex(start), frames[start], model_name, "two builds", sha(code), name, flush=True)
+        print("equal CFI", cfi, "equal LSDA", lsda, flush=True)
         for w in witnesses:
             print("witness", hex(w["start"]), [hex(x) for x in w.get("calls", [])],
-                  w["body_sha256"], w["comparison"]["equal_non_relocation_bytes"])
+                  w["body_sha256"], w["comparison"]["equal_non_relocation_bytes"], flush=True)
         target = image[start-4096:end-4096]
         rels, refs = [], []
         edges = [0x2478910, 0x64df4a0, 0x64df4a0, 0x2448aa0, cleanup, plt, 0x64df4c0]
@@ -168,7 +168,7 @@ def main():
             assert bindings.setdefault(symbol, dest) == dest
             resolved = relative[dest] if kind == 9 else dest
             assert resolved in frames or resolved == plt
-            print(f"+{off:#x} kind {kind} {add} {tag} -> {dest:#x} resolves {resolved:#x}")
+            print(f"+{off:#x} kind {kind} {add} {tag} -> {dest:#x} resolves {resolved:#x}", flush=True)
             rels.append(dict(offset=off, width=4, kind=kind, addend=add))
             refs.append(dict(symbol=symbol, destination=dest, resolved=resolved))
 
@@ -195,7 +195,7 @@ def main():
         assert compare(code, wrong, rels)["relocation_qualified"] and not matches(wrong)
         stats = compare(code, target, rels)
         assert stats["relocation_qualified"]
-        print("Rejected length +/-1, shift, alternate cleanup", hex(other), "and 2112 bit flips", stats)
+        print("Rejected length +/-1, shift, alternate cleanup", hex(other), "and 2112 bit flips", stats, flush=True)
         records.append(dict(start=start, end=end, frame=frames[start], witnesses=witnesses,
                             model=model_name, symbol=name, source_offset=len(bodies),
                             source_body_sha256=sha(code), target_body_sha256=sha(target),
@@ -207,7 +207,7 @@ def main():
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == "__main__":
