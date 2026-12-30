@@ -146,5 +146,5 @@ def run(root,objects):
  return {'target_sha256':SHA,'records':records,'data':data,'got_bindings':bindings,'direct_xrefs':xrefs}
 if __name__=='__main__':
  import sys
- result=run(Path.cwd(),Path(sys.argv[1]));expected=json.loads((Path(__file__).parent/'observations.json').read_text());assert result==expected
+ result=run(Path.cwd(),Path(sys.argv[1]));expected=json.loads((Path(__file__).parent/'observations.json').read_text(encoding="utf-8"));assert result==expected
  print('PASS: two full parents 534/534 placed bytes; actual two 783-byte and one 171-byte children relocation-qualified; data, FDE, CFG, xrefs and byte/extent controls')
