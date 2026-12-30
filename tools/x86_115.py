@@ -274,6 +274,26 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62 and pos == 1 and not (opsize or rep or repne) and not rex:
+        # VSCALEFSS/VSCALEFSD (EVEX.66.0F38 2D, W selects the
+        # scalar width): scale the low float of the first source
+        # (EVEX.vvvv) by 2**floor(second source). Only the
+        # unmasked 128-bit form is modeled: mm=10 (0F38), pp=01,
+        # L'L=00, no masking/broadcast (P2=08 exactly, so EVEX.V'
+        # also keeps the first source within xmm0-xmm15) and
+        # EVEX.R' set (destination within xmm0-xmm15); the packed
+        # VSCALEFPS/PD opcode 2C stays undecodable here. The
+        # inverted EVEX.R/X/B bits extend the ModRM fields like
+        # REX.R/X/B, and target carries the first-source register.
+        p0, p1, p2, opcode = window[pos:pos + 4]
+        if p0 & 0x1F != 0x12 or p1 & 7 != 5 or p2 != 0x08 or opcode != 0x2D:
+            raise EvidenceError("undecodable evex opcode %#x at %#x" % (opcode, va))
+        pos += 4
+        rex = ((~p0 >> 7) & 1) << 2 | ((~p0 >> 6) & 1) << 1 | ((~p0 >> 5) & 1)
+        reg, rm = modrm(True)
+        return finish("vscalefsd" if p1 & 0x80 else "vscalefss",
+                      ("x", reg), rm, 8 if p1 & 0x80 else 4,
+                      target=(~(p1 >> 3)) & 0xF)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1788,6 +1808,34 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("vscalefss", "vscalefsd"):
+            src1 = self.xmm[row.target]
+            if row.b[0] == "x":
+                src2 = self.xmm[row.b[1]]
+            else:
+                src2 = self.memory.read(self.address(row.b), row.width)
+            if op == "vscalefss":
+                left = struct.unpack("<f", struct.pack("<I", src1 & MASK[4]))[0]
+                right = struct.unpack("<f", struct.pack("<I", src2 & MASK[4]))[0]
+            else:
+                left, right = to_float(src1 & MASK[8]), to_float(src2 & MASK[8])
+            if math.isnan(left) or math.isnan(right):
+                result = left if math.isnan(left) else right
+            elif math.isinf(right):
+                result = (math.copysign(math.inf, left) if right > 0 else
+                          math.copysign(0.0, left)) if left else math.nan
+            elif left == 0 or math.isinf(left):
+                result = left
+            else:
+                try:
+                    result = math.ldexp(left, math.floor(right))
+                except OverflowError:
+                    result = math.copysign(math.inf, left)
+            if op == "vscalefss":
+                bits = struct.unpack("<I", struct.pack("<f", result))[0]
+                self.xmm[row.a[1]] = (src1 & ~MASK[4]) | bits
+            else:
+                self.xmm[row.a[1]] = (src1 & ~MASK[8]) | to_bits(result)
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
