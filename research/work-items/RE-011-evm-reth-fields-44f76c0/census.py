@@ -116,7 +116,7 @@ def register():
 
 def save(path, data):
     style = dict(indent=2) if path.read_bytes().startswith(b"{\n") else dict(separators=(",", ":"))
-    path.write_text(json.dumps(data, **style) + "\n")
+    path.write_text(json.dumps(data, **style) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -131,7 +131,7 @@ if __name__ == "__main__":
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "-j5",
                     "--manifest-path", manifest, "--target-dir", out.parent / "rmp",
                     "-p", "rmp", "-p", "rmp-serde"], check=True)
-    source = (HERE / "wire.rs").read_text()
+    source = (HERE / "wire.rs").read_text(encoding="utf-8")
     result, body = measure(image, out, source)
     check(measure(image, out, source) == (result, body), "rebuild")
     for r in result["records"]:
