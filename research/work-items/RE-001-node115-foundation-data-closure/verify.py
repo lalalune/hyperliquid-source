@@ -140,7 +140,7 @@ def main():
                "by_section_and_status": {"%s %s" % k: v for k, v in sorted(by.items())},
                "open_by_kind": {"%s %s" % k: v for k, v in sorted(open_kind.items())}}
     (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    print(json.dumps(summary))
+    print(json.dumps(summary), flush=True)
 
 
 if __name__ == "__main__":
