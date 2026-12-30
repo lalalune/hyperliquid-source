@@ -916,12 +916,12 @@ def main():
     for name,content in generated.items():
         (args.out/name).write_bytes(content)
     if comparison is not None:
-        print(json.dumps(comparison,indent=2,sort_keys=True))
+        print(json.dumps(comparison,indent=2,sort_keys=True), flush=True)
     return 0
 
 if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (OSError,ValueError,struct.error) as exc:
-        print('evidence error:',exc,file=sys.stderr)
+        print('evidence error:',exc,file=sys.stderr, flush=True)
         raise SystemExit(1)
