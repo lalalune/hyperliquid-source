@@ -240,11 +240,11 @@ check(dec[93].op_str=="byte ptr [r14 + 0x20], 1","state")
 wrong = body.replace(b"null",b"true")
 diff = compare(wrong,data(s),fields)["non_relocation_difference_offsets"]
 check(diff==[84,85,86,87],diff)
-print(hex(s),"aux",hex(parent),hex(ptr))
+print(hex(s),"aux",hex(parent),hex(ptr), flush=True)
 register(s,name,"aux",expected,dict(parent=parent,key=ptr,control=diff))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
