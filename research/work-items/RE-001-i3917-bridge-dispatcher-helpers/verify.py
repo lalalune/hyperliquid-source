@@ -124,7 +124,7 @@ def main():
         (HERE / "offline.log").write_bytes(offline)
     print(json.dumps(dict(window=report["function"]["start"] + ".." + report["function"]["end"],
                           comparison=qualified, direct_call=hex(destination),
-                          negative_controls=report["function"]["negative_controls"]), indent=2))
+                          negative_controls=report["function"]["negative_controls"]), indent=2), flush=True)
 
 
 if __name__ == "__main__":
