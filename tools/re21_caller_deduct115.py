@@ -19,6 +19,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1344,11 +1366,11 @@ def generate(out):
                               f"{got.get('grows')}\t{'yes' if ok else 'NO'}")
             key = (driver, DRIVERS[driver]["exits"].get(got.get("exit"), "?"), value, got.get("tags"))
             classes[key] = classes.get(key, 0) + 1
-    (out / "cases.tsv").write_text("\n".join(case_lines) + "\n")
+    (out / "cases.tsv").write_text(_join_lines_strict(case_lines) + "\n")
     lines = ["driver\texit_kind\tvalue\tjournal_tags\tcases"]
     for key in sorted(classes, key=lambda k: (k[0], k[1], str(k[2]), str(k[3]))):
         lines.append("\t".join(str(x) for x in key) + f"\t{classes[key]}")
-    (out / "outcome-classes.tsv").write_text("\n".join(lines) + "\n")
+    (out / "outcome-classes.tsv").write_text(_join_lines_strict(lines) + "\n")
     lines = ["driver\taddress\tlength\tbytes\topcode\texecuted"]
     covered = {}
     for driver, rows in rows_by.items():
@@ -1358,10 +1380,10 @@ def generate(out):
             hit += run
             lines.append(f"{driver}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
         covered[driver] = [hit, len(rows)]
-    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "decoded-instructions.tsv").write_text(_join_lines_strict(lines) + "\n")
     ctl = controls(image)
     lines = ["kind\tcontrol\tdriver\tdetected"] + ["\t".join(str(x) for x in r) for r in ctl]
-    (out / "negative-controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "negative-controls.tsv").write_text(_join_lines_strict(lines) + "\n")
     (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
     summary = {
         "binary_sha256": SHA256,
