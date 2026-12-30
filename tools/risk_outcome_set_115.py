@@ -24,6 +24,27 @@ import pathlib
 import struct
 import sys
 import time
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2286,7 +2307,7 @@ def byte_sites(image, ext, seen, per_body=5, per_rec=8, per_next=5, per_callee=2
             if 0x70 <= op <= 0x7f:
                 cand.append(("jcc", v, 0x01))
             elif 0x0f80 <= op <= 0x0f8f:
-                cand.append(("jcc", v + b.index(0x0f) + 1, 0x01))
+                cand.append(("jcc", v + _search_strict(b, 'index', 0x0f) + 1, 0x01))
             elif op in (0x83, 0xc1, 0x80, 0xc0) and "imm" in f:
                 cand.append(("imm8", v + f["len"] - 1, 0x01))
             elif op in (0x81, 0x3d, 0x05, 0x69, 0xc7) and "imm" in f:
@@ -2393,7 +2414,7 @@ def controls(image, ext, rows, results, sites):
             cases += [c for c in [x for x in every if pick(x)][:6] if c not in cases]
         _, bad = evaluate(image, ext, rows, cases, override=flipped, stop_on_first=True)
         if bad:
-            out.append(("bytes", f"{va:#x}:{label}@{at:#x}", cases.index(bad[0][0])))
+            out.append(("bytes", f"{va:#x}:{label}@{at:#x}", _search_strict(cases, 'index', bad[0][0])))
         else:
             equivalent.append((va, label, at))
     out.extend(range_controls(image, ext))
