@@ -85,6 +85,12 @@ def guard_release(slot, mem):
     SystemErrorThrow(1) on the not-owning arm, with slot and mem
     untouched.
     """
+    # The slot layout and throw code are the window's pinned
+    # constants: a rebound OWNS_OFFSET read a padding byte as
+    # the held flag and a rebound THROW_CODE threw a code the
+    # tail never passes. Refuse before touching slot or mem.
+    if (SLOT_SIZE, DEVICE_OFFSET, OWNS_OFFSET, THROW_CODE) != (16, 0, 8, 1):
+        raise ValueError("guard constants are not the pinned window constants")
     # Refuse a malformed slot before any write lands: an immutable
     # or short slot would otherwise clear the lock byte in ``mem``
     # and only then raise on the owns-byte store, leaving a
