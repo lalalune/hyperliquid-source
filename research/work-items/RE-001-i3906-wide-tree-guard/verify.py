@@ -128,7 +128,7 @@ tree, rel = funcs[nested]
 control, control_fields = build([])["second"]
 check(len(control) == 40 and control[10:12] == bytes.fromhex("7012")
       and body[10:12] == bytes.fromhex("7109"), "layout control")
-print("default placement", control.hex(), control_fields)
+print("default placement", control.hex(), control_fields, flush=True)
 
 target = data(child)
 prior, = [w for w in windows if w["start"] == child and w["end"] == ends[child]]
@@ -152,13 +152,13 @@ ops = list(decoder.disasm(data(caller), caller))
 j, = [j for j, ins in enumerate(ops) if ins.address == site]
 check(ops[j].mnemonic == "call" and ops[j].operands[0].imm == s and ops[j-1].mnemonic == "lea"
       and ops[j-1].op_str == "rdi, [rsp + 0x10]", site)
-print(hex(site), hex(s), hex(child), prior["id"], sizes, len(tree), len(target))
+print(hex(site), hex(s), hex(child), prior["id"], sizes, len(tree), len(target), flush=True)
 register(s, "second", "104-byte pair", [child, slot],
          dict(caller=caller, site=site, nested_symbol=nested, prior_window=prior["id"], nested_sha256=sha(tree),
               tree_references=refs, sizes=sizes, control=control.hex(), control_fields=control_fields))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
