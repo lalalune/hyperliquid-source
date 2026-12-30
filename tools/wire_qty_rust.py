@@ -54,6 +54,14 @@ def cases():
 
 
 def row(n, coefficient, scale):
+    # The four words are u32 fields: a coefficient past
+    # 2**64-1 or a scale past 2**16-1 (or a negative)
+    # silently wrote a word no u32 field can hold into
+    # the fixture the Rust projection is checked against.
+    if type(coefficient) is not int or not 0 <= coefficient < 1 << 64:
+        raise ValueError('coefficient must be an exact u64')
+    if type(scale) is not int or not 0 <= scale < 1 << 16:
+        raise ValueError('scale must fit the high half of a u32 word')
     words = (scale << 16, 0, coefficient & native.U32, coefficient >> 32)
     return '\t'.join(map(str, (n, coefficient, scale, *words)))+'\n'
 
