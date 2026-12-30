@@ -48,8 +48,8 @@ def save_temps(keep):
     shim.mkdir(parents=True, exist_ok=True)
     path = os.environ.get('PATH', '')
     (shim / 'rustc').write_text(chr(35) + '!/bin/sh' + chr(10) + SHIM + chr(10) + 'PATH=' + shlex.quote(path) +
-                                ' exec rustc "$@" $X' + chr(10))
-    (shim / 'wrap').write_text(chr(35) + '!/bin/sh' + chr(10) + SHIM + chr(10) + 'exec "$@" $X' + chr(10))
+                                ' exec rustc "$@" $X' + chr(10), encoding="utf-8")
+    (shim / 'wrap').write_text(chr(35) + '!/bin/sh' + chr(10) + SHIM + chr(10) + 'exec "$@" $X' + chr(10), encoding="utf-8")
     for name in ('rustc', 'wrap'):
         (shim / name).chmod(0o755)
     os.environ['PATH'] = str(shim) + os.pathsep + path
@@ -108,7 +108,7 @@ def collect(packets):
         key_file = WORK / 'objs' / (packet + '.key')
         key = '\0'.join([script, *flags])
         if objs.exists() and any(objs.iterdir()) and key_file.exists() \
-                and key_file.read_text() == key:
+                and key_file.read_text(encoding="utf-8") == key:
             continue
         shutil.rmtree(objs, ignore_errors=True)
         shutil.rmtree(keep, ignore_errors=True)
@@ -119,7 +119,7 @@ def collect(packets):
                                 stderr=subprocess.STDOUT, timeout=1800).returncode
         objs.mkdir(parents=True)
         n = 0
-        listed = (keep / 'dirs.txt').read_text().split() if (keep / 'dirs.txt').exists() else []
+        listed = (keep / 'dirs.txt').read_text(encoding="utf-8").split() if (keep / 'dirs.txt').exists() else []
         dirs = [keep] + [Path(x) for x in listed]
         found = sorted({p for d in dirs if d.exists() for p in d.rglob('*.o')})
         for path in found:
@@ -130,7 +130,7 @@ def collect(packets):
         for d in dirs:
             shutil.rmtree(d, ignore_errors=True)
         key_file.parent.mkdir(parents=True, exist_ok=True)
-        key_file.write_text(key)
+        key_file.write_text(key, encoding="utf-8")
         print(packet, 'verify exit', rc, 'objects', n, flush=True)
 
 
@@ -175,7 +175,7 @@ def export(ledger, merge=False, starts=None):
                 row = [hex(s), result, rec, symbol, ledger.harnesses[h]['name'].split('/', 2)[-1]]
         if row is not None:
             out.append('\t'.join(row))
-    (PACKET / 'objects.tsv').write_text('\n'.join(out) + '\n')
+    (PACKET / 'objects.tsv').write_text('\n'.join(out) + '\n', encoding="utf-8")
     print('exported', len(out) - 1, 'action-dispatch windows')
 
 
@@ -187,7 +187,7 @@ def main():
     ap.add_argument('--export-only', action='store_true')
     ap.add_argument('--packets', nargs='+', help='only these packets.txt lines (by packet name); merge into objects.tsv')
     args = ap.parse_args()
-    packets = [x for x in (PACKET / 'packets.txt').read_text().splitlines() if x.strip()]
+    packets = [x for x in (PACKET / 'packets.txt').read_text(encoding="utf-8").splitlines() if x.strip()]
     starts = None
     if args.packets:
         packets = [x for x in packets if x.split()[0] in args.packets]
