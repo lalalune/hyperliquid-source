@@ -54,7 +54,7 @@ print(left, right)
 alias_ptr = rel(0x5658d67, bytes.fromhex("488d0d"))
 alias = span(alias_ptr, alias_ptr+13).decode()
 names = []
-for row in json.loads((here.parent / "records.json").read_text())["options"]:
+for row in json.loads((here.parent / "records.json").read_text(encoding="utf-8"))["options"]:
     pc = int(row["registration"], 16)
     indirect(pc, 0x1638840)
     name = row["longName"]
