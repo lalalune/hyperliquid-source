@@ -93,7 +93,7 @@ def controls(image, objects, roots, slot, rows):
     struct.pack_into("<i", changed, pos, 0x24cacc0 - addr - pos - 4)
     require(compare(body, changed, fields)["relocation_qualified"], "masked call")
     require(not pick(image, objects, roots, slot, addr, changed, [row["layout"]]), "wrong search")
-    print("Rejected changed thresholds and a redirected search that passed the byte comparison.")
+    print("Rejected changed thresholds and a redirected search that passed the byte comparison.", flush=True)
     for row in rows.values():
         if row["method"] in ("get", "get_mut"):
             require({key[7:] for key in row["compatible"]} == {"GET", "MUT"}, "lookup ambiguity")
@@ -102,7 +102,7 @@ def controls(image, objects, roots, slot, rows):
         edge, = [e for e in row["bindings"] if matches(e) and method(e["symbol"]) == "entry"]
         entry = rows[edge["destination"]]
         require(row["layout"][:-6] + "ENTRY" in entry["compatible"], "inconsistent entry layout")
-    print("Insertion calls reach entry functions with the same accepted layout.")
+    print("Insertion calls reach entry functions with the same accepted layout.", flush=True)
 
 
 def verify(image, objects, roots):
@@ -137,7 +137,7 @@ def verify(image, objects, roots):
             layout, edges, compatible = choice
             add(start, roots[layout], None, layout=layout, compatible=compatible, bindings=edges)
     controls(image, objects, roots, slot, rows)
-    print("Integrated functions", dict(Counter(r["method"] for r in rows.values())), len(code), "bytes")
+    print("Integrated functions", dict(Counter(r["method"] for r in rows.values())), len(code), "bytes", flush=True)
     helpers = defaultdict(list)
     for start, row in rows.items():
         for e in row["bindings"]:
@@ -157,7 +157,7 @@ def verify(image, objects, roots):
             _, fields = source(objects, name)
             require(search["bindings_ok"](addr, linked(image, addr), fields, slot), "search GOT")
         add(addr, name, "rust-alloc", parents=refs)
-    print("Direct alloc bodies", dict(Counter(rows[a]["method"] for a in helpers)))
+    print("Direct alloc bodies", dict(Counter(rows[a]["method"] for a in helpers)), flush=True)
     registry = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
     old = {w["start"]: w for w in registry["windows"] if w["target"] == "node115"
            and w["evidence"] != str((HERE / "records.json").relative_to(HERE.parents[2]))}
@@ -169,7 +169,7 @@ def verify(image, objects, roots):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes total.", flush=True)
     return dict(target_sha256=SHA256, records=records, rechecked=rechecked), code
 
 
