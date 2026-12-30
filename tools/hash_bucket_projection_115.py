@@ -117,7 +117,14 @@ def bucket_index(hash_value, span_bytes):
 def entry_address(base, hash_value, span_bytes):
     """Entry address for a table base, hash value and span."""
     base = _exact(base, "base") & MASK64
-    return (base + ENTRY_BYTES * bucket_index(hash_value, span_bytes)) & MASK64
+    address = base + ENTRY_BYTES * bucket_index(hash_value, span_bytes)
+    # A table entry lives inside the table span: a base near
+    # the top of the address space plus a nonzero bucket offset
+    # wrapped modulo 2**64 to a low address, certifying an
+    # entry nowhere in the table as the projection result.
+    if address > MASK64:
+        raise ValueError("entry address wraps past the address space")
+    return address
 
 
 def project(host_base, host_end, key, hash_fn):
