@@ -19,7 +19,7 @@ q, tools = pair.q, pair.q.tools
 
 def model():
     """Reuse the timestamp and byte formatters from the tested query writer."""
-    query = (pair.PREV / "query.rs").read_text()
+    query = (pair.PREV / "query.rs").read_text(encoding="utf-8")
     head = query[:query.index("#[repr(transparent)]")]
     head = tools.replace_once(head, "Stamp(NaiveDateTime);", "Stamp(pub NaiveDateTime);")
     # Keep the key as an independent inline decision for both pair kinds.
@@ -31,7 +31,7 @@ def model():
     end = head.index("impl Serialize for Wide")
     raw = "use return_hex::serialize_raw;\nmod return_hex {use super::*;\n" + head[start:end] + "}\n"
     small = query[query.index("// Retain a second"):query.index("pub fn retain()")]
-    return "\n".join((head[:start], raw, head[end:], small, (HERE / "reports.rs").read_text()))
+    return "\n".join((head[:start], raw, head[end:], small, (HERE / "reports.rs").read_text(encoding="utf-8")))
 
 
 def specialize(p):
@@ -39,17 +39,17 @@ def specialize(p):
     # changes before the formatter's checked panic locations.
     pair.specialize(p)
     core = p / "vendor/serde_core-1.0.229/src/ser/mod.rs"
-    methods = tools.replace_once(core.read_text(), (PAIR / "trait.rs").read_text(),
-                                 (HERE / "trait.rs").read_text())
-    core.write_text(methods)
+    methods = tools.replace_once(core.read_text(encoding="utf-8"), (PAIR / "trait.rs").read_text(encoding="utf-8"),
+                                 (HERE / "trait.rs").read_text(encoding="utf-8"))
+    core.write_text(methods, encoding="utf-8")
     js = p / "vendor/serde_json-1.0.154/src/ser.rs"
     shutil.copyfile(HERE / "tagged.rs", js.with_name("tagged.rs"))
     # Retain another user of the I/O error cleanup, as in the socket probe.
-    js.write_text(js.read_text() + """
+    js.write_text(js.read_text(encoding="utf-8") + """
 #[doc(hidden)]
 #[inline(never)]
 pub fn discard<T>(value: T) { drop(value); }
-""")
+""", encoding="utf-8")
 
 
 def libs(out, p, key):
@@ -63,14 +63,14 @@ def compile_node(p, libs, dest, *, tests, ordinary=False):
     src = dest / "src"
     shutil.copytree(p / "node/src", src)
     lib = src / "lib.rs"
-    lib.write_text(lib.read_text()+"\npub mod diag;\n")
-    (src / "diag.rs").write_text(model())
+    lib.write_text(lib.read_text(encoding="utf-8")+"\npub mod diag;\n", encoding="utf-8")
+    (src / "diag.rs").write_text(model(), encoding="utf-8")
     if tests:
         shutil.copyfile(HERE / "check.rs", dest / "main.rs")
     else:
-        main = (p / "hl/src/main.rs").read_text()
+        main = (p / "hl/src/main.rs").read_text(encoding="utf-8")
         (dest / "main.rs").write_text(tools.replace_once(
-            main, "fn main() {", "fn main() {\n    node::diag::retain();"))
+            main, "fn main() {", "fn main() {\n    node::diag::retain();"), encoding="utf-8")
     args = [*libs, "-Cdebuginfo=line-tables-only", "-Cllvm-args=-threads=1"]
     flags = ["--cfg", "ordinary"] if ordinary else []
     subprocess.run([*args, *flags, "--crate-name=node", "--crate-type=rlib", "-Ccodegen-units=8",
@@ -106,7 +106,7 @@ def replay(src, args):
         raise ValueError("no decisions")
     print("selected", len(selected), "compiler remarks")
     profile = src / "selected.log"
-    profile.write_text("".join(line+"\n" for line in selected))
+    profile.write_text("".join(line+"\n" for line in selected), encoding="utf-8")
     dest = src / "live"
     q.link(src, args, dest, [f"-Cllvm-args=-cgscc-inline-replay={profile}"])
     return dest
