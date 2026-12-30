@@ -76,7 +76,7 @@ def anchor(elf, rdb, tmp, cache):
     end = bss["sh_addr"] + bss["sh_size"]
     cursor = source[0][1]
     entries = []
-    for line in layout.read_text().splitlines():
+    for line in layout.read_text(encoding="utf-8").splitlines():
         if ":(.bss." not in line:
             continue
         addr, _, width, align, section = line.split(None, 4)
