@@ -134,6 +134,8 @@ class DecimalW2SchedulesIdentity115Test(unittest.TestCase):
             self.assertEqual(overlaps, [])
 
     def test_manifest_and_dependency_closure(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-decimal-w2-schedules-identity/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'body.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/dep/Cargo.toml', 'probe/dep/src/lib.rs', 'probe/src/main.rs', 'probe/wrapper/Cargo.toml', 'probe/wrapper/src/lib.rs', 'records.json', 'verify.py'])
         rows = {}
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             expected, rel = line.split(None, 1)
