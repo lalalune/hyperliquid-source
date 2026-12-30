@@ -417,7 +417,7 @@ def check(name, ok, detail=""):
         raise ValueError("check verdict must be an exact bool: %r" % (ok,))
     _text(detail, "check detail")
     checks.append((name, ok))
-    print(f"{'PASS' if ok else 'FAIL'}: {name}" + (f" ({detail})" if detail else ""))
+    print(f"{'PASS' if ok else 'FAIL'}: {name}" + (f" ({detail})" if detail else ""), flush=True)
 
 
 def parse_int(v):
@@ -633,7 +633,7 @@ def _prior_ranges(raw):
 def main(argv=()):
     if type(argv) not in (list, tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     data = _read_file(BINARY, "binary")
@@ -863,7 +863,7 @@ def main(argv=()):
     check("MANIFEST digests", manifest_ok)
 
     failed = [n for n, ok in checks if not ok]
-    print(f"PASS count: {len(checks) - len(failed)}, FAIL count: {len(failed)}")
+    print(f"PASS count: {len(checks) - len(failed)}, FAIL count: {len(failed)}", flush=True)
     return 1 if failed else 0
 
 
