@@ -85,6 +85,21 @@ BOOKS = HEAP_BASE + 0x8000
 SLABS = HEAP_BASE + 0x10000
 HEAP_FREE = HEAP_BASE + 0x40000
 
+
+def _relative_map_218_2334(rows):
+    # One slot, one target: building this map by dict comprehension
+    # silently kept the last addend when .rela.dyn carried two
+    # R_X86_64_RELATIVE entries for the same slot, so conflicting
+    # relocation evidence passed as a single binding.
+    out = {}
+    for slot, kind, addend, _ in rows:
+        if kind != 8:
+            continue
+        if slot in out:
+            raise ValueError('duplicate relative relocation slot: %#x' % slot)
+        out[slot] = addend
+    return out
+
 class EvidenceError(Exception):
     pass
 
@@ -1671,7 +1686,7 @@ class Harness:
         self.image = image
         self.machine = Machine(image)
         machine = self.machine
-        self.relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        self.relative = _relative_map_218_2334(image.relocations())
         relative = self.relative
         table = {SLOT_REGISTRY: self.on_registry, SLOT_GROW: self.on_grow, SLOT_MEMCMP: self.on_memcmp, SLOT_MALLOC: self.on_malloc, SLOT_FREE: self.on_free,
                  SLOT_MEMCPY: self.on_copy, SLOT_MEMMOVE: self.on_copy}
