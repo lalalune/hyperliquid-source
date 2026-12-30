@@ -17,6 +17,15 @@ from census import object_functions
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 START, END=0x2b7f4e0,0x2b7f5a2
 
+def _strict_object_pairs_211_2004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(b): return hashlib.sha256(b).hexdigest()
 def require(b,msg):
  if not b: raise ValueError(msg)
@@ -95,7 +104,7 @@ def main():
  if a.write:
   require(a.rebuild,'write requires rebuild');(HERE/'records.json').write_text(json.dumps(doc,indent=2)+'\n')
  else:
-  expected=json.loads((HERE/'records.json').read_text())
+  expected=json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_211_2004)
   for k,v in doc.items(): require(json.loads(json.dumps(v))==expected[k],f'record {k}')
  print('PASS: static observations and requested source checks; 0 new matched FDEs')
 if __name__=='__main__':main()
