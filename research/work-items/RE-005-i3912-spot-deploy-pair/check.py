@@ -147,15 +147,15 @@ def build_value(directory, compact=False, probe=True):
         for name in ('vote_global.rs', 'payloads.rs'):
             shutil.copyfile(ROOT / M.PKG / 'src' / name, tree / M.PKG / 'src' / name)
         path = tree / M.HARNESS / 'src/main.rs'
-        src = path.read_text()
+        src = path.read_text(encoding="utf-8")
         if probe:
             main = 'pub fn main() {'
             require(src.count(main) == 1, 'main')
             src = src.replace(main, main + '\n    black_box(probe as fn(&Probe));')
-            src += (HERE / 'probe.rs').read_text()
+            src += (HERE / 'probe.rs').read_text(encoding="utf-8")
         if compact:
             src = src.replace('serde_json::to_vec_pretty(', 'serde_json::to_vec(')
-        path.write_text(src)
+        path.write_text(src, encoding="utf-8")
         M.compile_objects(tree, directory)
 
 
@@ -283,7 +283,7 @@ def main():
     parser.add_argument('--control', type=Path, help='fresh single-name build')
     args = parser.parse_args()
     image = R.Image(R.NODE.read_bytes())
-    doc = json.loads((HERE / 'comparison.json').read_text())
+    doc = json.loads((HERE / 'comparison.json').read_text(encoding="utf-8"))
     data = (HERE / 'bodies.bin').read_bytes()
     if args.build:
         build(args.build)
