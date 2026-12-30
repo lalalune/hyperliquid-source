@@ -70,6 +70,17 @@ def decode(body):
 
 def scan_transfers(data, text_section, target=START):
     """Scan every byte offset, not only decoded instruction boundaries."""
+    # A missing field crashed raw with KeyError and a
+    # negative/overrun span made find() return nothing,
+    # certifying 'no callers' for a span that cannot exist.
+    if type(data) not in (bytes, bytearray, mmap.mmap) \
+            or type(text_section) is not dict \
+            or any(type(text_section.get(k)) is not int
+                   or text_section[k] < 0
+                   for k in ('offset', 'size', 'address')) \
+            or text_section['offset'] + text_section['size'] > len(data) \
+            or type(target) is not int or not 0 <= target < 1 << 64:
+        raise ValueError('scan requires exact data and an in-image text span')
     off, size, base = (text_section[k] for k in ('offset', 'size', 'address'))
     result = []
     for op in (0xe8, 0xe9):
