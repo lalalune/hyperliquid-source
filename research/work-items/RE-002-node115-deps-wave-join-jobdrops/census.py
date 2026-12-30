@@ -49,12 +49,12 @@ def main(argv):
         require(all(r == results[0] for r in results), 'builds differ')
         blob, doc = results[0]
         (HERE / 'bodies.bin').write_bytes(blob)
-        (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+        (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding="utf-8")
         print(len(results), 'identical builds;', 'excluded', doc['excluded'])
-        (join.ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows(doc)), indent=1) + chr(10))
+        (join.ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows(doc)), indent=1) + chr(10), encoding="utf-8")
     doc = json.loads((HERE / 'census.json').read_bytes())
     print('verified', json.dumps(join.verify(doc, (HERE / 'bodies.bin').read_bytes())))
-    shard = json.loads((join.ROOT / SHARD).read_text())['windows']
+    shard = json.loads((join.ROOT / SHARD).read_text(encoding="utf-8"))['windows']
     require(shard == windows(doc), 'shard rows equal the census')
     for r in doc['records']:
         print(hex(r['start']), r['end'] - r['start'], r['raw_equal_bytes'], r['codegen_units'], r['symbol'][:150])
