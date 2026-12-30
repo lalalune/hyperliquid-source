@@ -344,5 +344,5 @@ if __name__ == "__main__":
             check(str(path.relative_to(ROOT)) in reg["shards"], "missing shard")
             shard = json.loads(path.read_bytes())
             shard["windows"].append(row)
-            path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
-        root.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+            path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+        root.write_text(json.dumps(reg, separators=(",", ":")) + "\n", encoding="utf-8")
