@@ -34,37 +34,37 @@ def setup(tmp):
     shutil.copytree(CORE, core)
     registry = core / 'src/registry.rs'
     source = checked(registry, 'bcfedc6d51eade2bedc30271ab8b21e98700e45f74bd8967d02ae6fe17f73a94')
-    registry.write_text(source + '\n' + (HERE/'dispatch.rs').read_text())
+    registry.write_text(source + '\n' + (HERE/'dispatch.rs').read_text(encoding="utf-8"), encoding="utf-8")
     join = core / 'src/join/mod.rs'
     source = checked(join, '7638c0fc1da1a2d2b14673c8a2e0f87d26c24232cebee26fd334bdc2caa80886')
     old = 'registry::in_worker(|worker_thread, injected| unsafe {'
     new = ('registry::in_worker_join(oper_a, oper_b, |oper_a: A, oper_b: B| '
            'move |worker_thread: &WorkerThread, injected| unsafe {')
     require(source.count(old) == 1, 'join dispatch boundary')
-    join.write_text(source.replace(old, new))
+    join.write_text(source.replace(old, new), encoding="utf-8")
 
     code = tmp / 'probe'
     shutil.copytree(FOLD/'src', code/'src')
     shutil.copytree(FOLD/'px', code/'px')
     shutil.copy(FOLD/'Cargo.lock', code)
-    manifest = (FOLD/'Cargo.toml').read_text()
+    manifest = (FOLD/'Cargo.toml').read_text(encoding="utf-8")
     for path in re.findall(r'path = "(\.\./[^"]+)"', manifest):
         resolved = (FOLD/path).resolve()
         manifest = manifest.replace('"' + path + '"', '"' + str(core if resolved == CORE else resolved) + '"')
-    (code/'Cargo.toml').write_text(manifest)
+    (code/'Cargo.toml').write_text(manifest, encoding="utf-8")
     with (code/'src/tests.rs').open('a') as file:
-        file.write((HERE/'tests.rs').read_text())
+        file.write((HERE/'tests.rs').read_text(encoding="utf-8"))
     return code
 
 
 def select(code, va):
-    source = (FOLD/'src/main.rs').read_text()
+    source = (FOLD/'src/main.rs').read_text(encoding="utf-8")
     if va == HELPER:
         # Keep upstream LinkedList monomorphizations in a different unit.
         text = checked(USERS, '8c35c00c9e8a8c82873b96319bbc6c826051585eeec8724b1f54d3d8e39deb47')
         company = text[text.index('mod company {'):text.index('#[cfg(feature = "vecpad")]\nmod vecpad')]
         source = source.replace('fn main() {', 'fn main() {\n    company::keep();') + '\n' + company
-    (code/'src/main.rs').write_text(source)
+    (code/'src/main.rs').write_text(source, encoding="utf-8")
 
 
 def run(code, dest, va, test=False):
