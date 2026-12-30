@@ -26,14 +26,14 @@ def build(tmp):
     vendor = 'src/node-runtime/vendor/rmp-serde-1.3.0'
     shutil.copytree(ROOT/vendor,probe/'rmp-local')
     manifest = probe/'Cargo.toml'
-    manifest.write_text(manifest.read_text().replace('../../../../'+vendor,'rmp-local'))
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace('../../../../'+vendor,'rmp-local'), encoding="utf-8")
     rmp = 'src/node115-db/vendor/rmp-0.8.14'
     shutil.copytree(ROOT/rmp,probe/'rmp814')
-    manifest.write_text(manifest.read_text().replace('../../../../'+rmp,'rmp814'))
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace('../../../../'+rmp,'rmp814'), encoding="utf-8")
     marker = probe/'rmp814/src/encode/mod.rs'
-    marker.write_text(marker.read_text().replace('\npub fn write_array_len<','\n#[inline] pub fn write_array_len<'))
+    marker.write_text(marker.read_text(encoding="utf-8").replace('\npub fn write_array_len<','\n#[inline] pub fn write_array_len<'), encoding="utf-8")
     encode = probe/'rmp-local/src/encode.rs'
-    text = encode.read_text()
+    text = encode.read_text(encoding="utf-8")
     signature = 'fn from(se: &Serializer<W, C>) -> Self {'
     if text.count(signature)!=1:
         raise ValueError('UnknownLengthCompound constructor')
@@ -45,7 +45,7 @@ pub fn pin_array_len<W: Write>() {
     let f: fn(&mut W, u32) -> _ = encode::write_array_len;
     std::hint::black_box(f);
 }
-''')
+''', encoding="utf-8")
     flags = ['-C','save-temps','-C','symbol-mangling-version=v0','-C','llvm-args=-import-instr-limit=100',
              '--remap-path-prefix=rmp-local=/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde']
     env = dict(os.environ,CARGO_NET_OFFLINE='true',CARGO_TARGET_DIR=str(tmp),
@@ -274,6 +274,6 @@ if __name__=='__main__':
         body,text = collect(dest)
     if sys.argv[1:]==['--write']:
         (HERE/'bodies.bin').write_bytes(body)
-        (HERE/'census.json').write_text(text)
-    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text():
+        (HERE/'census.json').write_text(text, encoding="utf-8")
+    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text(encoding="utf-8"):
         raise SystemExit('usage: census.py [--write], or stale packet')
