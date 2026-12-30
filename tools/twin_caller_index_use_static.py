@@ -387,9 +387,17 @@ def reads_reg(mnemonic, ops, reg):
     opl = split_ops(ops) if ops else []
     if not opl:
         return False
-    if mnemonic in ('mov', 'movzx', 'movsx', 'movq', 'movdqa', 'movdqu',
-                    'movups', 'movaps', 'lea'):
+    if mnemonic in ('mov', 'movzx', 'movsx', 'movsxd', 'movq', 'movdqa',
+                    'movdqu', 'movups', 'movaps', 'lea', 'movbe',
+                    'popcnt', 'tzcnt', 'lzcnt', 'bsf', 'bsr',
+                    'cvttsd2si', 'cvttss2si', 'cvtsd2si', 'cvtss2si'):
+        # Pure-destination forms: the first operand is written, not
+        # read (movsxd rax, eax does not read rax).
         return len(opl) >= 2 and reg in expr_regs(opl[1])
+    if mnemonic.startswith('set') and len(opl) == 1:
+        # setcc writes its byte destination from the flags; it reads
+        # no register except a memory destination's base/index.
+        return 'ptr' in opl[0].lower() and reg in expr_regs(opl[0])
     if mnemonic in ('call', 'ret') or mnemonic.startswith('j'):
         return False
     if mnemonic == 'push':
@@ -399,22 +407,34 @@ def reads_reg(mnemonic, ops, reg):
     return any(reg in expr_regs(op) for op in opl)
 
 
+_CC = ('a', 'ae', 'b', 'be', 'c', 'e', 'g', 'ge', 'l', 'le', 'na',
+       'nae', 'nb', 'nbe', 'nc', 'ne', 'ng', 'nge', 'nl', 'nle', 'no',
+       'np', 'ns', 'nz', 'o', 'p', 'pe', 'po', 's', 'z')
 _WRITE_MNEMONICS = {
-    'mov', 'movzx', 'movsx', 'movq', 'lea', 'xor', 'add', 'sub', 'and',
-    'or', 'inc', 'dec', 'shl', 'shr', 'sar', 'rol', 'ror', 'imul',
-    'neg', 'not', 'pop', 'movdqa', 'movdqu', 'movups', 'movaps',
-}
+    'mov', 'movzx', 'movsx', 'movsxd', 'movq', 'lea', 'xor', 'add',
+    'sub', 'and', 'or', 'inc', 'dec', 'shl', 'shr', 'sar', 'sal',
+    'rol', 'ror', 'rcl', 'rcr', 'imul', 'neg', 'not', 'pop', 'adc',
+    'sbb', 'xchg', 'cmpxchg', 'xadd', 'bts', 'btr', 'btc', 'movbe',
+    'popcnt', 'tzcnt', 'lzcnt', 'bsf', 'bsr', 'crc32',
+    'cvttsd2si', 'cvttss2si', 'cvtsd2si', 'cvtss2si',
+    'movdqa', 'movdqu', 'movups', 'movaps',
+} | {'set' + cc for cc in _CC} | {'cmov' + cc for cc in _CC}
 
 
 def writes_reg(mnemonic, ops, reg):
     opl = split_ops(ops) if ops else []
     if not opl or mnemonic not in _WRITE_MNEMONICS:
         return False
-    dest = opl[0]
-    if 'ptr' in dest.lower():  # a store: destination is memory
-        return False
-    tokens = re.split(r'[^a-z0-9]', dest.lower())
-    return bool(tokens) and base_reg(tokens[0]) == reg
+    # xchg writes both operands; every other form here writes its
+    # first (destination) operand.
+    dests = opl[:2] if mnemonic == 'xchg' else opl[:1]
+    for dest in dests:
+        if 'ptr' in dest.lower():  # a store: destination is memory
+            continue
+        tokens = re.split(r'[^a-z0-9]', dest.lower())
+        if tokens and base_reg(tokens[0]) == reg:
+            return True
+    return False
 
 
 def store_source_reg(mnemonic, ops):
