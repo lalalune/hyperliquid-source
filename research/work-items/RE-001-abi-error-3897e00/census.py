@@ -159,14 +159,14 @@ def main():
         if args.write:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, 'replay')
-    print('node115', trees.SHA, 'two links', doc['text_sha256'])
-    print('caller', hex(site), '999 bytes vs 1007; error control 1194')
+    print('node115', trees.SHA, 'two links', doc['text_sha256'], flush=True)
+    print('caller', hex(site), '999 bytes vs 1007; error control 1194', flush=True)
     for x, h in doc["helpers"].items():
-        print(hex(x), h["target_length"], h["source_length"], h.get("differences", "extent"))
+        print(hex(x), h["target_length"], h["source_length"], h.get("differences", "extent"), flush=True)
     for row in doc['records']:
         q = row['comparison']
         print(hex(row['start']), hex(row['linked']), q['bytes'], q['raw_equal_bytes'], q['non_relocation_bytes'],
-              len(row['relocations']), row['rejected'])
+              len(row['relocations']), row['rejected'], flush=True)
 
 
 if __name__ == '__main__':
