@@ -282,7 +282,7 @@ def strict_match(src: bytes, tgt: bytes, srelas):
 
 
 def load_lock_package(lock_path: Path, crate_name: str, expected_version: str):
-    text = lock_path.read_text()
+    text = lock_path.read_text(encoding="utf-8")
     for block in text.split('[[package]]')[1:]:
         m_name = re.search(r'^name = "([^"]+)"', block, re.M)
         m_ver = re.search(r'^version = "([^"]+)"', block, re.M)
@@ -301,7 +301,7 @@ def load_lock_package(lock_path: Path, crate_name: str, expected_version: str):
 def load_covered_intervals(include_siblings: bool = True):
     """Return sorted merged covered VA intervals from byte-windows.json (+ sibling packets)."""
     intervals = []
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     for w in registry['windows']:
         if w['target'] == 'node115' and not w['id'].startswith(WINDOW_PREFIX):
             intervals.append((w['start'], w['end']))
@@ -312,7 +312,7 @@ def load_covered_intervals(include_siblings: bool = True):
                 if path.parent.resolve() == HERE.resolve():
                     continue
                 try:
-                    doc = json.loads(path.read_text())
+                    doc = json.loads(path.read_text(encoding="utf-8"))
                 except Exception:
                     continue
                 recs = doc.get('records') if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
@@ -618,7 +618,7 @@ def generate(sysroot: Path, specs):
             'reproduction of that function body from the candidate crate version(s).',
         ],
     }
-    (HERE / 'census.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, separators=(',', ':')) + '\n', encoding="utf-8")
     tot_b = sum(s['bytes'] for s in summary.values())
     tot_raw = sum(s['raw_equal_windows'] for s in summary.values())
     print(f'GENERATED: {len(admitted_records)} windows, {tot_b:,} B, {tot_raw} raw-equal across {len(summary)} crates')
@@ -632,12 +632,12 @@ def generate(sysroot: Path, specs):
 
 def verify():
     """Independently verify committed census.json, bodies.bin, and licenses.json against node #115."""
-    census = json.loads((HERE / 'census.json').read_text())
+    census = json.loads((HERE / 'census.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes()
     if len(bodies) != census['bodies']['bytes'] or sha(bodies) != census['bodies']['sha256']:
         raise ValueError('bodies.bin size or sha256 mismatch')
 
-    licenses = json.loads((HERE / 'licenses.json').read_text())
+    licenses = json.loads((HERE / 'licenses.json').read_text(encoding="utf-8"))
     if set(licenses.keys()) != set(census['lock_packages'].keys()):
         raise ValueError('licenses.json keys do not match census lock_packages')
     for pkg, lic in licenses.items():
