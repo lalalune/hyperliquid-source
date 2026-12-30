@@ -154,8 +154,17 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, prefix, length):
-    if type(prefix) is not bytes or type(length) is not int:
-        raise ValueError('rel_target needs exact bytes prefix and int length')
+    # The displacement is the signed byte or dword after a
+    # non-empty opcode prefix. Unchecked, any other width
+    # (length 3 after a 1-byte prefix, length at or below the
+    # prefix) reached the fmt table and crashed raw with
+    # KeyError instead of refusing the malformed instruction
+    # shape the bind checks are meant to pin.
+    if type(prefix) is not bytes or not prefix \
+            or type(length) is not int \
+            or length - len(prefix) not in (1, 4):
+        raise ValueError('rel_target needs an exact bytes prefix '
+                         'and a 1- or 4-byte displacement')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -165,8 +174,15 @@ def rel_target(data, va, prefix, length):
 
 
 def immediate(data, va, prefix, width):
-    if type(prefix) is not bytes or type(width) is not int or width < 0:
-        raise ValueError('immediate needs exact bytes prefix and width >= 0')
+    # An immediate is 1..8 bytes after a non-empty prefix (the
+    # widest pinned here is the 8-byte inverse-of-3 constant).
+    # Unchecked, width 0 read no bytes and returned 0 as if the
+    # instruction carried a zero immediate, and a width past a
+    # qword folded following instruction bytes into the value.
+    if type(prefix) is not bytes or not prefix \
+            or type(width) is not int or not 1 <= width <= 8:
+        raise ValueError('immediate needs an exact bytes prefix '
+                         'and a width of 1..8')
     raw = read_va(data, va, len(prefix) + width)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
