@@ -89,16 +89,16 @@ def check(blob, image) -> list[str]:
 
 
 def reader_tables() -> list[str]:
-    src = READER.read_text()
+    src = READER.read_text(encoding="utf-8")
     bad = []
     locus = re.search(r"LOCUS_FIELDS: \[&str; 16\] = \[(.*?)\];", src, re.S).group(1)
     if re.findall(r'"(\w+)"', locus) != LOCUS:
         bad.append("Rust LOCUS_FIELDS")
     exchange = re.findall(r'"(\w+)"', re.search(r"EXCHANGE_FIELDS: \[&str; 59\] = \[(.*?)\];", src, re.S).group(1))
-    fields = re.findall(r"pub (\w+): Opaque", VISITORS.read_text())
+    fields = re.findall(r"pub (\w+): Opaque", VISITORS.read_text(encoding="utf-8"))
     if exchange != fields or len(fields) != 59:
         bad.append("Rust EXCHANGE_FIELDS differ from the matched Exchange record")
-    aliases = re.findall(r'#\[serde\(alias = "(\w+)"\)\]\s*pub (\w+):', VISITORS.read_text())
+    aliases = re.findall(r'#\[serde\(alias = "(\w+)"\)\]\s*pub (\w+):', VISITORS.read_text(encoding="utf-8"))
     rust = re.findall(r'\("(\w+)", (\d+)\)', re.search(r"EXCHANGE_ALIASES.*?\];", src, re.S).group(0))
     if [(a, fields.index(f)) for a, f in aliases] != [(a, int(i)) for a, i in rust]:
         bad.append("Rust EXCHANGE_ALIASES")
