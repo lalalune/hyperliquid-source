@@ -152,8 +152,8 @@ def main():
     for name, lines in [("sites.tsv", sites), ("edges.tsv", rows)]:
         data = "\n".join(lines)+"\n"
         if sys.argv[1:] == ["--write"]:
-            (HERE/name).write_text(data)
-        elif (HERE/name).read_text() != data:
+            (HERE/name).write_text(data, encoding="utf-8")
+        elif (HERE/name).read_text(encoding="utf-8") != data:
             raise ValueError("census drift: "+name)
     print(SHA, sum(counts.values()), dict(counts))
     print(len(edges), "edges from", len({e[0] for e in edges}), "FDEs",
