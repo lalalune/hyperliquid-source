@@ -27,6 +27,27 @@ import pathlib
 import struct
 import sys
 import types
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -682,7 +703,7 @@ def probe_expected(c, flaw=None):
         _require_fields(c, "bad_value")
         return "panic", 1, (c.bad_value, len(c.keys))
     if c.key in c.keys and c.kind == "hit":
-        return "ret", 1, c.keys.index(c.key)
+        return "ret", 1, _search_strict(c.keys, 'index', c.key)
     return "ret", 0, None
 
 
@@ -876,7 +897,7 @@ def imap_with_table(rng, mp, stride_name):
 
 def corrupt_slot(mp, key):
     """Point the slot of `key` past the entry list; the probe must refuse it with (index, length)."""
-    i = mp.keys.index(key)
+    i = _search_strict(mp.keys, 'index', key)
     h2 = sip13(mp.sip[0], mp.sip[1], key) >> 57
     slot = next(s for s in range(mp.table.buckets) if mp.table.slot[s] == i and mp.table.ctrl[s] == h2)
     mp.table.slot[slot] = len(mp.keys) + 3
