@@ -32,7 +32,7 @@ def compile_writer(out, dest, source, needle):
         for crate in crates:
             lib, = deps.glob("lib" + crate + "-*.rlib")
             args += ["--extern", crate + "=" + str(lib)]
-    (dest / "wire.rs").write_text(source)
+    (dest / "wire.rs").write_text(source, encoding="utf-8")
     subprocess.run(args + ["wire.rs", "--out-dir", "."], cwd=dest, check=True)
     objects = [p.read_bytes() for p in sorted(dest.glob("wire.wire.*.o"))]
     literals = {}
@@ -129,7 +129,7 @@ if __name__ == "__main__":
     image = tx.v.Image(tx.v.TARGET.read_bytes())
     print("RE-011 #3918 node #115", tx.v.TARGET_SHA)
     out = tx.build()
-    source = (HERE / "wire.rs").read_text()
+    source = (HERE / "wire.rs").read_text(encoding="utf-8")
     manifest = PACKET.parent / "RE-011-node115-bridge-identity-batch-13/Cargo.toml"
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "-j5",
                     "--manifest-path", manifest, "--target-dir", out.parent / "rmp",
