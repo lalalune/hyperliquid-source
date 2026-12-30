@@ -291,13 +291,13 @@ if __name__ == "__main__":
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
-    print("RE-001 #115", DIGEST, "two identical probe builds")
+    print("RE-001 #115", DIGEST, "two identical probe builds", flush=True)
     for r in results:
         print(hex(r["start"]), r["raw_equal_bytes"], "/", r["bytes"], "raw equal,",
               len(r["relocations"]), "relocations, non-relocation differences",
-              r["non_relocation_difference_offsets"])
+              r["non_relocation_difference_offsets"], flush=True)
     for r in helpers:
         print(hex(r["start"]), r["source_length"], "vs", r["end"]-r["start"],
               "non-relocation differences", len(r.get("non_relocation_difference_offsets", []))
-              if "bytes" in r else "extent mismatch")
-    print("opcode, short symbol and all 22 redirect controls passed")
+              if "bytes" in r else "extent mismatch", flush=True)
+    print("opcode, short symbol and all 22 redirect controls passed", flush=True)
