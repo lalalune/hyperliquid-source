@@ -555,6 +555,7 @@ class Machine:
         self.regs = [0] * 16
         self.xmm = [[0, 0] for _ in range(16)]
         self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.af = None  # tri-state: AF undefined until an op defines it
         self.stubs = {}
         self.slots = {}
         self.seen = set()
@@ -652,15 +653,18 @@ class Machine:
             c = self.cf if op == 'adc' else 0
             full = a + b + c
             res = full & mask
+            self.af = (a & 0xF) + (b & 0xF) + c > 0xF  # carry out of bit 3
             self.cf = full > mask
             self.of = bool((~(a ^ b) & (a ^ res)) >> (bits - 1) & 1)
         elif op in ('sub', 'sbb', 'cmp'):
             c = self.cf if op == 'sbb' else 0
             res = (a - b - c) & mask
+            self.af = (a & 0xF) < (b & 0xF) + c  # borrow into bit 4
             self.cf = a < b + c
             self.of = bool(((a ^ b) & (a ^ res)) >> (bits - 1) & 1)
         else:
             res = {'and': a & b, 'or': a | b, 'xor': a ^ b}[op]
+            self.af = None  # AF is undefined after AND/OR/XOR (Intel SDM)
             self.cf = self.of = False
         self.nz(res, bits)
         if op != 'cmp':
@@ -795,6 +799,7 @@ class Machine:
                 self.alu(op, ins)
             elif op == 'test':
                 res = self.rd(ops[0]) & self.rd(ops[1])
+                self.af = None  # AF is undefined after TEST (Intel SDM)
                 self.cf = self.of = False
                 self.nz(res, ins.width)
             elif op[0] == 'j' and op != 'jmp':
@@ -858,6 +863,7 @@ class Machine:
                     self.wr(('r', 0, bits), full)
                     self.wr(('r', 2, bits), full >> bits)
                 self.cf = self.of = (full >> bits) != 0
+                self.af = None  # AF undefined after MUL (SDM)
             elif op == 'not':
                 self.wr(ops[0], ~self.rd(ops[0]))
             elif op == 'imul1':
@@ -870,6 +876,7 @@ class Machine:
                     self.wr(('r', 0, bits), product)
                     self.wr(('r', 2, bits), product >> bits)
                 self.cf = self.of = not -(1 << (bits - 1)) <= product < (1 << (bits - 1))
+                self.af = None  # AF undefined after IMUL (SDM)
             elif op in ('div', 'idiv'):
                 bits = ins.width
                 mask = (1 << bits) - 1
@@ -904,19 +911,23 @@ class Machine:
                 else:
                     self.wr(('r', 0, bits), quotient)
                     self.wr(('r', 2, bits), remainder)
+                self.af = None  # AF undefined after DIV/IDIV (SDM)
             elif op == 'imul':
                 v = signed(self.rd(ops[1]), ins.width) * ops[2][1]
                 self.wr(ops[0], v)
                 self.cf = self.of = v != signed(v & ((1 << ins.width) - 1), ins.width)
+                self.af = None  # AF undefined after MUL/IMUL (SDM)
             elif op == 'neg':
                 a = self.rd(ops[0])
                 res = -a & ((1 << ins.width) - 1)
                 self.cf = a != 0
+                self.af = (a & 0xF) != 0  # AF defined after NEG: borrow into bit 4
                 self.of = a == 1 << (ins.width - 1)
                 self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op == 'inc':
                 a = self.rd(ops[0])
+                self.af = (a & 0xF) == 0xF  # carry out of bit 3
                 res = (a + 1) & ((1 << ins.width) - 1)
                 self.of = a == (1 << (ins.width - 1)) - 1
                 self.nz(res, ins.width)
@@ -929,6 +940,8 @@ class Machine:
                 else:
                     res = (a << n if op == 'shl' else a >> n) & ((1 << ins.width) - 1)
                 if n:
+                    # AF is undefined after SHL/SHR/SAR (Intel SDM).
+                    self.af = None
                     if op == 'shl':
                         self.cf = bool(a >> (ins.width - n) & 1) if n <= ins.width else False
                     elif op == 'shr':
