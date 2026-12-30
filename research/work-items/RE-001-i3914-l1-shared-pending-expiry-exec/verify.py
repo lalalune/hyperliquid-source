@@ -754,14 +754,14 @@ def main():
         require(VECTORS.read_text() == tsv, "vector file matches (rerun with --write)")
     total = sum(v["instructions"] for v in executed.values())
     ran = sum(v["executed"] for v in executed.values())
-    print("functions %d, instructions executed %d/%d" % (len(executed), ran, total))
+    print("functions %d, instructions executed %d/%d" % (len(executed), ran, total), flush=True)
     for f, v in executed.items():
-        print("  %s..%s %5d B %4d/%4d" % (f, v["end"], v["size"], v["executed"], v["instructions"]))
-    print("cases %d, all equal to the model; coverage %s" % (len(cases), json.dumps(totals, sort_keys=True)))
-    print("alternative readings refuted (cases): %s" % json.dumps(refuted, sort_keys=True))
-    print("mutants killed: %d/%d" % (len(killed), len(MUTANTS)))
-    print("vectors %s sha256 %s" % (VECTORS.relative_to(ROOT), digest(tsv.encode())))
-    print("OK")
+        print("  %s..%s %5d B %4d/%4d" % (f, v["end"], v["size"], v["executed"], v["instructions"]), flush=True)
+    print("cases %d, all equal to the model; coverage %s" % (len(cases), json.dumps(totals, sort_keys=True)), flush=True)
+    print("alternative readings refuted (cases): %s" % json.dumps(refuted, sort_keys=True), flush=True)
+    print("mutants killed: %d/%d" % (len(killed), len(MUTANTS)), flush=True)
+    print("vectors %s sha256 %s" % (VECTORS.relative_to(ROOT), digest(tsv.encode())), flush=True)
+    print("OK", flush=True)
 
 
 if __name__ == "__main__":
