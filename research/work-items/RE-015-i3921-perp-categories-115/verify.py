@@ -28,6 +28,7 @@ def main():
     assert sha(ROOT / "artifacts/node/115/hl-node") == TARGET, "pinned #115 ELF digest"
     print(f"#115 ELF sha256 {TARGET}")
     pinned = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'controls.sh', 'inputs.tsv', 'observations.txt', 'replay.py', 'vectors.tsv', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
         pinned[name.strip()] = digest
