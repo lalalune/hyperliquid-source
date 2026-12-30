@@ -128,7 +128,7 @@ def main():
                    "excerpt_sha256": hashlib.sha256(elf.at(START, END - START)).hexdigest(),
                    "readelf_version": subprocess.check_output(["readelf", "--version"], text=True).splitlines()[0],
                    "captured_code_executed": False})
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(json.dumps(result, indent=2, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
