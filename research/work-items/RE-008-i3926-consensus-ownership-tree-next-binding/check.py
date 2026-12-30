@@ -160,8 +160,8 @@ def main():
                         ('raw.tsv','\n'.join(witnesses)+'\n'),('rebuilt.hex',body.hex()+'\n'),
                         ('source-callers.json',json.dumps(source_callers,indent=2)+'\n')]:
         path=HERE/name
-        if args.record and not path.exists(): path.write_text(text)
-        require(path.read_text()==text, 'snapshot '+name)
+        if args.record and not path.exists(): path.write_text(text, encoding="utf-8")
+        require(path.read_text(encoding="utf-8")==text, 'snapshot '+name)
     print(f'PASS std iterator {START:#x}..{END:#x}: 538/538 resolved; '
           f'{result["raw_equal"]} raw; 522/522 outside 4 relocations; two builds; '
           f'{len(calls)} direct callers; 545 controls plus 522-byte negative candidate')
