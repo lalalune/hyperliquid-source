@@ -9,7 +9,7 @@ import capstone as cs
 if not __debug__:
     raise RuntimeError('assertions required')
 root = Path(__file__).resolve().parents[1]
-proof = (root/'reader-call-sites/offline.log').read_text().splitlines()
+proof = (root/'reader-call-sites/offline.log').read_text(encoding="utf-8").splitlines()
 md = cs.Cs(cs.CS_ARCH_X86,cs.CS_MODE_64)
 md.detail = True
 err = 1 << 63
@@ -146,7 +146,7 @@ def reader(kind, slot, saved, out, clock, after):
         print(hex(pc),i.bytes.hex(),i.mnemonic,i.op_str)
 
 
-for line in Path(sys.argv[1]).read_text().splitlines():
+for line in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
     mode,n,d,flag,events = line.split(' ',4)
     fixtures[mode,int(n),int(d),int(flag)] = events
 assert set(fixtures) == {(m,n,d,f) for m,n,d,f in product(
