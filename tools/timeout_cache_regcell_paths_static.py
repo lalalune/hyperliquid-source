@@ -365,34 +365,71 @@ def fde_starts(data, secs):
 def store_census(buf, base_va):
     """All stores with disp 0x10/0x14 in the given body bytes.
 
-    Decodes the store families a compiler emits for dword /
-    qword / vector stores (89, 88, 87, C7 /0, 0F 11) with
-    mod=1/2 addressing, SIB included.  Byte-aligned scanning
-    can re-read an instruction from its REX byte; a hit that
-    starts one byte after a REX-carrying hit with the same
-    disp/base is the same instruction and is dropped.
+    Decodes the store families a compiler emits for byte / dword /
+    qword / vector stores with mod=1/2 addressing, SIB included:
+    mov/xchg (86/87/88/89), mov-imm (C6/C7 /0), pop (8F /0),
+    ALU r/m,reg and group-1/group-3/group-5/shift read-modify-write
+    forms, setcc (0F 90-9F), bts/btr/btc and xadd/cmpxchg, and the
+    SSE stores (0F 11 / 0F 29 / 0F 7F, 66 0F D6, F2/F3 0F 11),
+    with LOCK/66/F2/F3 prefixes.  rm=5 with mod=1/2 is an
+    rbp/r13 base plus displacement, not RIP-relative (that is
+    mod=0 only), so those stores are censused like any other base.
+    Byte-aligned scanning can re-read an instruction from its
+    prefix/REX/opcode byte; a hit starting inside an already-kept
+    store's encoding is that same instruction and is dropped.
     """
     hits = []
     i = 0
     n = len(buf)
     while i < n:
         j = i
+        prefixed = False
+        while j < n and buf[j] in (0x66, 0xf0, 0xf2, 0xf3):
+            prefixed = True
+            j += 1
         rex = 0
-        if 0x40 <= buf[j] <= 0x4f:
+        if j < n and 0x40 <= buf[j] <= 0x4f:
             rex = buf[j]
             j += 1
-            if j >= n:
-                break
+        if j >= n:
+            break
         op = buf[j]
         kind = None
         oplen = 1
-        if op in (0x88, 0x89, 0x87):
+        reg_ok = None
+        if op in (0x86, 0x87, 0x88, 0x89):
             kind = 'mov/xchg-store'
-        elif op == 0xc7:
+        elif op in (0xc6, 0xc7):
             kind = 'mov-imm-store'
-        elif op == 0x0f and j + 1 < n and buf[j + 1] == 0x11:
-            kind = 'movups-store'
+            reg_ok = (0,)
+        elif op == 0x8f:
+            kind = 'pop-store'
+            reg_ok = (0,)
+        elif op in (0x00, 0x01, 0x08, 0x09, 0x10, 0x11, 0x18, 0x19,
+                    0x20, 0x21, 0x28, 0x29, 0x30, 0x31,
+                    0x80, 0x81, 0x83, 0xc0, 0xc1, 0xd0, 0xd1, 0xd2, 0xd3):
+            kind = 'rmw-store'
+        elif op in (0xf6, 0xf7):
+            kind = 'rmw-store'
+            reg_ok = (2, 3)  # not/neg; /0,/1 test only reads
+        elif op in (0xfe, 0xff):
+            kind = 'rmw-store'
+            reg_ok = (0, 1)  # inc/dec; other /n do not store here
+        elif op == 0x0f and j + 1 < n:
+            op2 = buf[j + 1]
             oplen = 2
+            if 0x90 <= op2 <= 0x9f:
+                kind = 'setcc-store'
+            elif op2 in (0x11, 0x29, 0x7f, 0xd6):
+                kind = 'sse-store'
+            elif op2 in (0xab, 0xb3, 0xbb, 0xb0, 0xb1, 0xc0, 0xc1):
+                kind = 'rmw-store'
+            elif op2 == 0xba:
+                kind = 'rmw-store'
+                reg_ok = (5, 6, 7)  # bts/btr/btc imm; /4 bt only reads
+            elif op2 == 0xc7:
+                kind = 'rmw-store'
+                reg_ok = (1,)  # cmpxchg8b/16b
         if kind is None:
             i += 1
             continue
@@ -403,7 +440,7 @@ def store_census(buf, base_va):
         mod = modrm >> 6
         reg = (modrm >> 3) & 7
         rm = modrm & 7
-        if op == 0xc7 and reg != 0:
+        if reg_ok is not None and reg not in reg_ok:
             i += 1
             continue
         if mod == 3 or mod == 0:
@@ -416,10 +453,8 @@ def store_census(buf, base_va):
             sib = buf[pos]
             pos += 1
             base = (sib & 7) | (8 if rex & 1 else 0)
-        elif rm == 5:
-            i += 1
-            continue
         else:
+            # rm=5 here (mod=1/2) is rbp/r13 + disp, not RIP-relative.
             base = rm | (8 if rex & 1 else 0)
         if mod == 1:
             if pos >= n:
@@ -433,19 +468,19 @@ def store_census(buf, base_va):
             hits.append({'site': hex(base_va + i), 'kind': kind,
                          'disp': hex(disp),
                          'base': REG_NAMES[base],
-                         'rex': bool(rex)})
+                         'end': base_va + pos + (1 if mod == 1 else 4)})
         i += 1
     out = []
     for h in hits:
-        if (out and h['site'] == hex(int(out[-1]['site'], 16) + 1)
-                and out[-1]['rex'] and not h['rex']
-                and h['disp'] == out[-1]['disp']):
+        # A hit starting inside an already-kept store's encoding is
+        # that same instruction re-read from its prefix/REX/opcode
+        # byte (e.g. F3 0F 11 .. re-read as 11 ..), not a second store.
+        if out and int(h['site'], 16) < out[-1]['end']:
             continue
         out.append(h)
     for h in out:
-        del h['rex']
+        del h['end']
     return out
-
 
 def analyze(data):
     result = {}
