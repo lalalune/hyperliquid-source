@@ -162,6 +162,15 @@ def _merge(acc, start):
 def final_acc(data):
     """The accumulator array after all stripes, before the merge."""
     _require_fields('INIT', '_accumulate', '_bytes_like', '_scramble')
+    # INIT is the baked-in prime ladder: it is a mutable list,
+    # so a mutated or rebound entry seeded the accumulators
+    # with foreign values instead of the body's constants.
+    if type(INIT) is not list or INIT != [
+            0x00000000C2B2AE3D, 0x9E3779B185EBCA87,
+            0xC2B2AE3D27D4EB4F, 0x165667B19E3779F9,
+            0x85EBCA77C2B2AE63, 0x0000000085EBCA77,
+            0x27D4EB2F165667C5, 0x000000009E3779B1]:
+        raise ValueError("INIT table is not the pinned prime ladder")
     data = _bytes_like(data, "data")
     n = len(data)
     if n < 241:
