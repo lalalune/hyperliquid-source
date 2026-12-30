@@ -265,7 +265,8 @@ def decode(image, va):
         kw.update(op='movzx8' if op == 0x0fb6 else 'movzx16', reg=reg, rm=rm)
     elif two and op in (0x0f10, 0x0f11, 0x0f28, 0x0f29) and not opsize16:
         reg, rm, _ = modrm()
-        kw.update(op='movups_load' if op in (0x0f10, 0x0f28) else 'movups_store', reg=reg, rm=rm, size=16)
+        kw.update(op='movups_load' if op in (0x0f10, 0x0f28) else 'movups_store', reg=reg, rm=rm, size=16,
+                  ext='aligned' if op in (0x0f28, 0x0f29) else None)
     elif two and op == 0x0f6f and rep:
         reg, rm, _ = modrm()
         kw.update(op='movups_load', reg=reg, rm=rm, size=16)
@@ -453,8 +454,12 @@ class Machine:
             elif op == 'movzx16':
                 self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
             elif op == 'movups_load':
+                if ins.ext == 'aligned' and ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('movaps misaligned m128 source at 0x%x' % pc)
                 self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movups_store':
+                if ins.ext == 'aligned' and ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('movaps misaligned m128 destination at 0x%x' % pc)
                 if ins.rm[0] == 'reg':
                     self.xmm[ins.rm[1]] = self.xmm[ins.reg]
                 else:
@@ -462,6 +467,8 @@ class Machine:
             elif op == 'movd':
                 self.xmm[ins.reg] = self.get(ins.rm, ins.size)
             elif op == 'pcmpeqb':
+                if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('pcmpeqb misaligned m128 source at 0x%x' % pc)
                 a, b = self.xmm[ins.reg], self.xget(ins.rm)
                 r = 0
                 for k in range(16):
@@ -469,6 +476,8 @@ class Machine:
                         r |= 0xff << (8 * k)
                 self.xmm[ins.reg] = r
             elif op == 'pand':
+                if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('pand misaligned m128 source at 0x%x' % pc)
                 self.xmm[ins.reg] &= self.xget(ins.rm)
             elif op == 'pmovmskb':
                 v = self.xmm[ins.rm[1]]
