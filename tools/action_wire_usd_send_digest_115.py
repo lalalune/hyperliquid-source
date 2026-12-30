@@ -8,6 +8,27 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -136,7 +157,7 @@ def keccak256(message: bytes) -> bytes:
     for off in range(0, len(padded), rate):
         block = padded[off:off + rate]
         for i in range(rate // 8):
-            state[i] ^= int.from_bytes(block[i * 8:i * 8 + 8], "little")
+            state[i] ^= _int_from_bytes_strict(block[i * 8:i * 8 + 8], "little", _expected_width=(8))
         _permutation(state)
     return b"".join(x.to_bytes(8, "little") for x in state)[:32]
 
