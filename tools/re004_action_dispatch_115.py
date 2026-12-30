@@ -23,6 +23,27 @@ import math
 import pathlib
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -123,7 +144,7 @@ class Image:
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/"):
             if marker in path:
-                path = path[path.rindex(marker) + 1:]
+                path = path[_search_strict(path, 'rindex', marker) + 1:]
                 break
         return path, line, column
 
@@ -2462,10 +2483,10 @@ def site_rows(rows):
             out.append(("%#x" % row.va, row.size, "imm", "%#x" % value, row.data.hex()))
         for disp in WATCH_DISP:
             pat = disp.to_bytes(4, "little")
-            at = row.data.find(pat)
+            at = _search_strict(row.data, 'find', pat)
             if at >= 1 and value != disp:
                 out.append(("%#x" % row.va, row.size, "disp", "%#x" % disp, row.data.hex()))
-        if row.data.find(MAGIC10K.to_bytes(8, "little")) >= 0:
+        if _search_strict(row.data, 'find', MAGIC10K.to_bytes(8, "little")) >= 0:
             out.append(("%#x" % row.va, row.size, "magic", "%#x" % MAGIC10K, row.data.hex()))
         if row.op == "shr" and row.data[-1] == 0x0B:
             out.append(("%#x" % row.va, row.size, "shift", "0xb", row.data.hex()))
@@ -2489,12 +2510,12 @@ def mutants_of(rows, region):
                           "%02x->%02x" % (row.data[at + 1], row.data[at + 1] ^ 1)))
         if region in ("dispatch", "dex-by-name-a", "dex-by-name-b", "dex-at"):
             for disp in WATCH_DISP:
-                at = row.data.find(disp.to_bytes(4, "little"))
+                at = _search_strict(row.data, 'find', disp.to_bytes(4, "little"))
                 if at >= 1 and value != disp:
                     found.append((region, "displacement-plus-8", row.va, {row.va + at: (row.data[at] + 8) & 255},
                                   "%#x" % disp))
-        if row.data.find(MAGIC10K.to_bytes(8, "little")) >= 0:
-            at = row.data.find(MAGIC10K.to_bytes(8, "little"))
+        if _search_strict(row.data, 'find', MAGIC10K.to_bytes(8, "little")) >= 0:
+            at = _search_strict(row.data, 'find', MAGIC10K.to_bytes(8, "little"))
             found.append((region, "magic-low-bit", row.va, {row.va + at: row.data[at] ^ 1}, "%#x" % MAGIC10K))
         if row.op == "shr" and row.data[-1] == 0x0B:
             found.append((region, "shift-plus-one", row.va, {row.va + row.size - 1: 0x0C}, "0xb"))
