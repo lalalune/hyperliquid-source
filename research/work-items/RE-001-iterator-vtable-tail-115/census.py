@@ -123,7 +123,7 @@ def enumerate_vtables(data):
         out.append("")
         if ptr not in FALSE_POSITIVES:
             real[ptr] = (name, slots)
-    (HERE / "vtables_all.txt").write_text("\n".join(out))
+    (HERE / "vtables_all.txt").write_text("\n".join(out), encoding="utf-8")
     windows = {}
     rows = []
     for ptr, (name, slots) in sorted(real.items()):
@@ -273,7 +273,7 @@ def export_relocations(data, ptrs):
                              f"0x{rel[off]:x}\t"
                              f"{'typeinfo' if slot == -1 else slot}\n")
                 count += 1
-    (HERE / "relocations.txt").write_text("".join(lines))
+    (HERE / "relocations.txt").write_text("".join(lines), encoding="utf-8")
     print(f"relocations: {count} entries for {len(ptrs)} vtables",
           file=sys.stderr)
 
