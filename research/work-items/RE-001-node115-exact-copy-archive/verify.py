@@ -77,7 +77,7 @@ def main():
     registry = load_registry(ROOT)
     doc = json.loads((HERE / "records.json").read_text())
     print("%d archived copies, %d bytes, %d raw-equal, 0 other differences"
-          % check((ROOT / "artifacts/node/115/hl-node").read_bytes(), (HERE / "bodies.bin").read_bytes(), doc))
+          % check((ROOT / "artifacts/node/115/hl-node").read_bytes(), (HERE / "bodies.bin").read_bytes(), doc), flush=True)
     cache, files = {}, {}
 
     def tables(path):
@@ -93,7 +93,7 @@ def main():
     bad = stale(registry, tables, bodies)
     if bad:
         raise SystemExit("archived rows with a stale record or body: " + ", ".join(bad))
-    print("every archived copy resolves to its own record and body")
+    print("every archived copy resolves to its own record and body", flush=True)
 
 
 if __name__ == "__main__":
