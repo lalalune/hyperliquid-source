@@ -81,6 +81,6 @@ for mode,obj in zip(["off","thin","thin_repeat"],objs,strict=True):
         size=len(body),sha256=sha(body),raw_equal=False,comparison_mode="extent-mismatch",
         relocations=block.strip().splitlines(),caller=caller.strip().splitlines()))
     print(mode,len(body),len(target),sha(body),"extent-mismatch")
-    (out/(mode+".hex")).write_text(body.hex()+"\n")
+    (out/(mode+".hex")).write_text(body.hex()+"\n", encoding="utf-8")
 assert (out/"thin.hex").read_bytes()==(out/"thin_repeat.hex").read_bytes()
-(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n")
+(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n", encoding="utf-8")
