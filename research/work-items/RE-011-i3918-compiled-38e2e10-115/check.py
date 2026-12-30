@@ -40,15 +40,15 @@ def build(tmp, archive, mode):
         subprocess.run(cmd, cwd=tmp, check=True)
 
     opts = ["--crate-name", "bytes", "--cfg", 'feature="std"', "src/lib.rs"]
-    code = (HERE / "margin.rs").read_text()
+    code = (HERE / "margin.rs").read_text(encoding="utf-8")
     obj = ["--crate-type=lib", "--emit=obj", "-o", "margin.o"]
     if mode == "baseline":
         rust(*opts, "--crate-type=rlib", "-o", "libbytes.rlib")
         (tmp / "margin.rs").write_text("extern crate alloc;\n" +
-                                        code.replace("crate::Bytes", "bytes::Bytes"))
+                                        code.replace("crate::Bytes", "bytes::Bytes"), encoding="utf-8")
         rust("margin.rs", "--extern", "bytes=libbytes.rlib", *obj)
     else:
-        (tmp / "src/margin.rs").write_text(code)
+        (tmp / "src/margin.rs").write_text(code, encoding="utf-8")
         with (tmp / "src/lib.rs").open("a") as f:
             f.write("\nmod margin;\n")
         rust(*opts, *obj)
