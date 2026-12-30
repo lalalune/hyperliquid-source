@@ -414,7 +414,7 @@ def run_rebuild_checks(node: NodeImage, expected_rebuilt: bytes, expected_record
         bm = build_once(mut_harness, tmp / "tm", ch, jem)
         if bm["body"] == expected_rebuilt:
             raise ValueError("source-mutation control unexpectedly matched rebuilt.bin")
-    print("REBUILD PASS: deterministic double-build + source-mutation control rejected")
+    print("REBUILD PASS: deterministic double-build + source-mutation control rejected", flush=True)
 
 
 def run_static_self_test(node: NodeImage) -> None:
@@ -461,7 +461,7 @@ def run_static_self_test(node: NodeImage) -> None:
             rejected += 1
         else:
             raise AssertionError(f"negative control {name} was not rejected!")
-    print(f"SELF-TEST PASS: 1 window ({SIZE}/{SIZE} B raw-equal, {len(rels)} relocations audited, cfi=True, lsda=True, {rejected}/{len(controls)} static controls rejected)")
+    print(f"SELF-TEST PASS: 1 window ({SIZE}/{SIZE} B raw-equal, {len(rels)} relocations audited, cfi=True, lsda=True, {rejected}/{len(controls)} static controls rejected)", flush=True)
 
 
 def main() -> None:
@@ -506,7 +506,7 @@ def main() -> None:
             },
         }
         (HERE / "records.json").write_text(json.dumps(records, indent=2) + "\n")
-        print(f"WROTE 1 window ({SIZE} B, {len(audited)} relocations audited)")
+        print(f"WROTE 1 window ({SIZE} B, {len(audited)} relocations audited)", flush=True)
 
     if args.rebuild:
         run_rebuild_checks(node, (HERE / "rebuilt.bin").read_bytes(), json.loads((HERE / "records.json").read_text()))
