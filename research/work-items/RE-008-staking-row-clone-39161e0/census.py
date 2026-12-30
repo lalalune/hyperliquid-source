@@ -143,10 +143,10 @@ def main():
     for owner,p,dst in sites:
         check(owner <= p < frames[owner]["end"]-4 and dst in frames and
               node.read(p,5) == b"\xe8"+struct.pack("<i",dst-p-5), "xref")
-    src = (HERE/"probe.rs").read_text()
+    src = (HERE/"probe.rs").read_text(encoding="utf-8")
     text = "use std::collections::{BTreeMap,VecDeque};\n" + src[src.index("#[derive(Clone)]"):]
     with tempfile.TemporaryDirectory(dir="work") as d:
-        (Path(d)/"test.rs").write_text(text+(HERE/"check.rs").read_text())
+        (Path(d)/"test.rs").write_text(text+(HERE/"check.rs").read_text(encoding="utf-8"), encoding="utf-8")
         subprocess.run(["rustc","+1.95.0","--edition=2024","--test","-O","-Coverflow-checks=yes",
                         "test.rs","-o","bounds"], cwd=d, check=True)
         check("1 passed; 0 failed" in subprocess.check_output(["./bounds"], cwd=d,text=True), "bounds")
