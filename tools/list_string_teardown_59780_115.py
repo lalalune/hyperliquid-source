@@ -29,9 +29,20 @@ NODE_SIZE = 0x38
 MASK64 = (1 << 64) - 1
 
 
+def _pinned():
+    # NODE_SIZE is the sized-delete size and MASK64 the qword
+    # wrap: rebound or deleted constants freed nodes at a
+    # foreign size and wrapped capacity/count at a foreign
+    # width (or crashed raw).
+    if globals().get("NODE_SIZE") != 0x38 or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("teardown constants are not pinned")
+
+
 def _qword(name, value):
     """Read a native qword field: exact integers only (bool refused),
     masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    _pinned()
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & MASK64
@@ -88,6 +99,7 @@ def list_string_teardown(holder):
     # walk, so a malformed holder with a long chain refuses
     # instead of materialising every per-node op first; both
     # are still reloaded after the clear below.
+    _pinned()
     if type(holder) is not dict or set(holder) != {
             "nodes", "buffer", "count"} or any(
             type(key) is not str for key in holder):
