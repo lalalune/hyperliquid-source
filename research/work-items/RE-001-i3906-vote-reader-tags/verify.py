@@ -158,13 +158,13 @@ for name,s,caller,sites in [
     check({d for pc,d in direct}==required,caller)
     if caller==0x3f76870:
         check((0x3f76a1f,0x405be20) in [(pc,d) for pc,d,_ in calls],caller)
-    print(name,hex(s),tag,hex(a),len(sites),len(direct))
+    print(name,hex(s),tag,hex(a),len(sites),len(direct), flush=True)
     register(s,name,"reader tag "+str(tag),edges,
              dict(caller=caller,tag=tag,lsda=a,sites=sites,direct=direct,
                   targets={hex(d):sha(data(d)) for d in sorted(required)}))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
