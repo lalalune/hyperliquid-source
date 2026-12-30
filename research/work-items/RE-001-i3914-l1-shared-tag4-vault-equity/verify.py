@@ -589,18 +589,18 @@ def main():
             path.write_bytes(blob)
         require(path.read_bytes() == blob, "drift in %s" % path.relative_to(ROOT))
     for name, f in record["fdes"].items():
-        print("%-13s %s..%s %5d B %s" % (name, f["fde"][0], f["fde"][1], f["size"], f["sha256"][:16]))
+        print("%-13s %s..%s %5d B %s" % (name, f["fde"][0], f["fde"][1], f["size"], f["sha256"][:16]), flush=True)
     print("closure slot 0x64e5070 -> 0x44ab020 (unique); collector callers",
-          " ".join("%s(%s)" % (c["site"], c["fde"]) for c in record["collector_callers"]))
+          " ".join("%s(%s)" % (c["site"], c["fde"]) for c in record["collector_callers"]), flush=True)
     print("vectors", len(cases), "vault elements", record["vectors"]["vault_elements"], "follower elements",
-          followers, "model agreement all")
+          followers, "model agreement all", flush=True)
     for k, v in sorted(counts.items()):
-        print("  %-22s %d" % (k, v))
+        print("  %-22s %d" % (k, v), flush=True)
     for name, cv in coverage.items():
-        print("executed %-12s %d of %d; missed %s" % (name, cv["executed"], cv["instructions"], cv["not_executed"]))
-    print("mutants caught", len(caught), "of", len(MUTANTS))
+        print("executed %-12s %d of %d; missed %s" % (name, cv["executed"], cv["instructions"], cv["not_executed"]), flush=True)
+    print("mutants caught", len(caught), "of", len(MUTANTS), flush=True)
     for c in caught:
-        print("  %-55s %d" % (c["mutant"], c["changed_vectors"]))
+        print("  %-55s %d" % (c["mutant"], c["changed_vectors"]), flush=True)
 
 
 if __name__ == "__main__":
