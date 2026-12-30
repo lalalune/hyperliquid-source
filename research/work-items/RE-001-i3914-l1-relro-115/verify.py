@@ -62,7 +62,7 @@ def rebuild():
         pointer, name, callees = lk["probe_object"](out / "keys")
         require(pointer == (KEYS / "probe.bin").read_bytes() and
                 any("RandomState3new4KEYS" in c for c in callees), "LocalKey probe")
-        print("LocalKey pointer", name, *callees)
+        print("LocalKey pointer", name, *callees, flush=True)
         return obj.read_bytes()
 
 
@@ -262,8 +262,8 @@ if __name__ == "__main__":
         if args.write:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, name)
-        print(digest(data), name)
-    print("node #115", SHA, "Capstone", capstone.__version__)
+        print(digest(data), name, flush=True)
+    print("node #115", SHA, "Capstone", capstone.__version__, flush=True)
     for r in json.loads(result["records.json"])["tables"] + json.loads(result["records.json"])["keys"]:
         print(r["address"], len(r["sites"]), "sites", r.get("accessor", r.get("words")),
-              r.get("raw_equal_bytes", 32), "raw bytes equal")
+              r.get("raw_equal_bytes", 32), "raw bytes equal", flush=True)
