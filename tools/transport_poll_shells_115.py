@@ -1387,9 +1387,9 @@ def main(argv=None):
     args = ap.parse_args(argv)
     result = run()
     for name in emit(args.out, result):
-        print(name)
+        print(name, flush=True)
     missed = [c for c in result['controls'] if not c[2]]
-    print('cases', result['total'], 'controls', len(result['controls']), 'missed', len(missed))
+    print('cases', result['total'], 'controls', len(result['controls']), 'missed', len(missed), flush=True)
     return 1 if missed else 0
 
 
