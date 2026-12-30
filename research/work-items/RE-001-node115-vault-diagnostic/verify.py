@@ -61,4 +61,4 @@ def verify(path=TARGET):
     require(re.search(r'^\s*283c6dc:\s+4c 8d 1d 3d f4 bf 03\s+lea',native,re.M) is not None,'instruction-aligned native LEA')
     result.update(target_sha256=DIGEST,target_size=len(b),objdump_command=command,observed_bindings=1,denominator=1,limitations='Coordinates only; no helper semantics, ownership, equivalence or completed gate. No target execution.')
     return result
-if __name__=='__main__':print(json.dumps(verify(),indent=2))
+if __name__=='__main__':print(json.dumps(verify(),indent=2), flush=True)
