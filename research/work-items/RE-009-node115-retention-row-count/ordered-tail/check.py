@@ -56,5 +56,5 @@ record = dict(target_sha256=SHA256, address=hex(start), size=len(body), label=la
 for file, data in [('compiler.hex',body.hex()),('body.json',json.dumps(record,indent=2))]:
     dest = q/file
     if not dest.exists():
-        dest.write_text(data+'\n')
-    require(dest.read_text()==data+'\n','artifact drift')
+        dest.write_text(data+'\n', encoding="utf-8")
+    require(dest.read_text(encoding="utf-8")==data+'\n','artifact drift')
