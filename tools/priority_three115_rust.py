@@ -4,6 +4,27 @@ import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
 import priority_prefix_static as native
 from fde_extents import eh_frame_records
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -156,7 +177,7 @@ def verify(rustc,output):
     changes=[('exponent','1023 + exponent','1022 + exponent'),('cursor','cursor.checked_add(3)','cursor.checked_add(2)'),('counter','count.checked_add(3)','count.checked_add(2)'),('control','control_words: [0, 0]','control_words: [1, 0]'),('marker','marker: 0','marker: 1'),('first_value','integer_binary64(input[0])','integer_binary64(input[0].wrapping_add(1))'),('order','integer_binary64(input[1])','integer_binary64(input[0])')]
     controls=[]
     for name,before,after in changes:
-        require(source.count(before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));m,b,_=own_machine(obj);witness=None
+        require(_search_strict(source, 'count', before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));m,b,_=own_machine(obj);witness=None
         for triple in values[:3]:
             a=evaluate(m,4096,7,triple);e=native_projection(prefix,4096,7,triple)['probe_words']
             if a!=e:witness=dict(values=list(triple),expected=e,changed=a);break
