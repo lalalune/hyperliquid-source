@@ -10,16 +10,16 @@ p = runpy.run_path(str(here.parent/"resume-payload/check.py"))
 o, src = p["o"], p["src"]
 root = o.root
 fragment = o.src/"resume_pair.rs"
-old = (o.src/"resume_owner.rs").read_text()
+old = (o.src/"resume_owner.rs").read_text(encoding="utf-8")
 assert p["new"].count(old) == 1
-body = p["new"].replace(old, fragment.read_text())
+body = p["new"].replace(old, fragment.read_text(encoding="utf-8"))
 # A second char pattern use keeps the generic core search boundary visible.
 probe = "fn find_char(x: &str, c: char) -> Option<usize> { x.find(c) }\n"
 main = "fn main()" + p["main"].replace("{", "{ core::hint::black_box(find_char as *const ());", 1)
 args = [*p["parent"]["build"]["args"], "-L", root]
 for tag, code in [("pair", body), ("strict", body.replace("<= 100", "< 100")),
                   ("last", body.replace("coin.split_once", "coin.rsplit_once"))]:
-    src.write_text(code+main+probe)
+    src.write_text(code+main+probe, encoding="utf-8")
     o.run(*args, "-o", root/"pair")
     got = subprocess.run([root/"pair"], input=p["inputs"], capture_output=True, check=True).stdout
     assert len(got) == len(p["expected"])
@@ -27,7 +27,7 @@ for tag, code in [("pair", body), ("strict", body.replace("<= 100", "< 100")),
            if got[i:i+155] != p["expected"][i:i+155]]
     print(tag, o.sha(src.read_bytes()), o.sha(got), len(bad), bad[:5])
     assert bool(bad) == (tag != "pair")
-src.write_text(body+main+probe)
+src.write_text(body+main+probe, encoding="utf-8")
 obj = root/"pair.o"
 o.run(*args, "--emit=obj", "-o", obj)
 va = 0x2c4faf0
@@ -62,5 +62,5 @@ result = dict(address=hex(va), target_sha256=o.sha(o.data), target_size=len(targ
               source_sha256=o.sha(src.read_bytes()), fragment_sha256=o.sha(fragment.read_bytes()),
               compiler_hex="resolver.hex", raw_sha256=o.sha(raw), raw_equal=False, raw_matching=matches,
               dependencies=deps, placement=bindings, placed_equal=True, placed_sha256=o.sha(placed))
-(root/"resolver.hex").write_text(raw.hex()+"\n")
-(root/"resolver.json").write_text(json.dumps(result, indent=2)+"\n")
+(root/"resolver.hex").write_text(raw.hex()+"\n", encoding="utf-8")
+(root/"resolver.json").write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8")
