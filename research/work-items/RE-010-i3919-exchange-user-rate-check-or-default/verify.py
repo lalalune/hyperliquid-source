@@ -31,7 +31,7 @@ RECORDS = {
     "user_rate_check_or_default": {"start": 0x4D57200, "size": 222, "symbol": "note_action",
                                    "callers": [0x5579CFC, 0x5579EA7]},
 }
-TABLE = json.loads((HERE / "operands.json").read_text())
+TABLE = json.loads((HERE / "operands.json").read_text(encoding="utf-8"))
 
 
 def norm(symbol):
@@ -215,8 +215,8 @@ def main():
     proof = {"target_sha256": TARGET, "rustc": "1.95.0", "records": records}
     for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", code.hex())):
         if args.save:
-            (HERE / name).write_text(data + "\n")
-        require((HERE / name).read_text() == data + "\n", "archive differs: " + name)
+            (HERE / name).write_text(data + "\n", encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == data + "\n", "archive differs: " + name)
 
 
 if __name__ == "__main__":
