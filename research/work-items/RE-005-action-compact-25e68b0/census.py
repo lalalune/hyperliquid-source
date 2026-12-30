@@ -264,10 +264,10 @@ if __name__ == "__main__":
         print("Two builds identical", len(blob), digest(blob))
         if args.write:
             bodies.write_bytes(blob)
-            census.write_text(json.dumps(doc, indent=1) + "\n")
-        saved = json.loads(census.read_text())
+            census.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+        saved = json.loads(census.read_text(encoding="utf-8"))
         assert blob == bodies.read_bytes() and replay_key(doc) == replay_key(saved)
         if doc != saved:
             print("Rust symbol hash suffixes differ from saved run")
 
-    verify(node, bodies.read_bytes(), json.loads(census.read_text()))
+    verify(node, bodies.read_bytes(), json.loads(census.read_text(encoding="utf-8")))
