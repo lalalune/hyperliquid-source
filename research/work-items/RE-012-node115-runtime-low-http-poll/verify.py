@@ -38,6 +38,15 @@ GOT = {0x2ae15d8:(0x64df6a0,0x1680c30),
 LITERAL = b'called `Result::unwrap()` on an `Err` value'
 
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def read(image, va, size):
     p = image.offset(va)
     return image.blob[p:p+size]
@@ -117,7 +126,7 @@ def main():
     result['projection']['tests']=result['projection']['tests'].split('finished in')[0].strip()
     raw=json.dumps(result,indent=2)+'\n'
     if args.record: (HERE/'records.json').write_text(raw)
-    require(json.loads((HERE/'records.json').read_text())==json.loads(raw),'record drift')
+    require(json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_216_2234)==json.loads(raw),'record drift')
     print(SHA256,hex(START),END-START,'bytes; static control-flow projection only')
     print('state targets', [hex(x) for x in STATES], 'rejected mutations',result['rejected_mutations'])
     print('two identical scalar test ELFs',result['projection']['elf_sha256'])
