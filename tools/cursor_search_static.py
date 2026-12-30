@@ -582,8 +582,12 @@ def flag_tests(data, caller_decode):
     return checked
 
 
+# Pure stores into an rsp slot: mov-family, setcc and pop write the
+# slot without reading it.  RMW forms (add/inc/xchg/...) read it
+# too and are deliberately not matched here.
 _STORE_RE = re.compile(
-    r'^mov\w*\s+[^,]+,\s*0x[0-9a-f]+\(%rsp\)$')
+    r'^(?:mov\w*\s+[^,]+,\s*|set[a-z]{1,3}\s+|pop\w*\s+)'
+    r'0x[0-9a-f]+\(%rsp\)$')
 
 
 def slot_reads(data, caller_decode):
@@ -600,7 +604,7 @@ def slot_reads(data, caller_decode):
             needle = f'{slot:#x}(%rsp)'
             reads = []
             for address, text in texts.items():
-                if needle not in text:
+                if not re.search(rf'(?<![-\w]){re.escape(needle)}', text):
                     continue
                 if text.startswith('lea'):
                     continue

@@ -1100,17 +1100,24 @@ def _branch_sites(data, secs, target):
     return direct, tail
 
 
-_STORE_RE = re.compile(r'^mov\w*\s+[^,]+,\s*0x[0-9a-f]+\(%rsp\)$')
+# Pure stores into an rsp slot: mov-family, setcc and pop write the
+# slot without reading it.  RMW forms (add/inc/xchg/...) read it
+# too and are deliberately not matched here.
+_STORE_RE = re.compile(
+    r'^(?:mov\w*\s+[^,]+,\s*|set[a-z]{1,3}\s+|pop\w*\s+)'
+    r'0x[0-9a-f]+\(%rsp\)$')
 
 
 def _slot_reads(rows, slot):
     """Instructions that READ the given rsp slot (the chain's textual census):
     the slot appears in the operand text, the instruction is not an lea, and
-    it is not a mov-family store whose destination is an rsp slot."""
+    it is not a pure store (mov/setcc/pop) into an rsp slot.
+    A negative displacement (-0x..(%rsp)) is a different slot."""
     needle = f'{slot:#x}(%rsp)'
     hits = []
     for addr, (_raw, text) in sorted(rows.items()):
-        if needle not in text or text.startswith('lea'):
+        if (not re.search(rf'(?<![-\w]){re.escape(needle)}', text)
+                or text.startswith('lea')):
             continue
         if _STORE_RE.match(text):
             continue

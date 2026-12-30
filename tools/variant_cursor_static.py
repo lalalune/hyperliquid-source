@@ -1060,7 +1060,12 @@ def branch_census(data, secs, starts, by_start, opcode, targets):
     return found
 
 
-_STORE_RE = re.compile(r'^mov\w*\s+[^,]+,\s*0x[0-9a-f]+\(%rsp\)$')
+# Pure stores into an rsp slot: mov-family, setcc and pop write the
+# slot without reading it.  RMW forms (add/inc/xchg/...) read it
+# too and are deliberately not matched here.
+_STORE_RE = re.compile(
+    r'^(?:mov\w*\s+[^,]+,\s*|set[a-z]{1,3}\s+|pop\w*\s+)'
+    r'0x[0-9a-f]+\(%rsp\)$')
 
 
 def slot_reads_for(texts, base):
@@ -1074,7 +1079,7 @@ def slot_reads_for(texts, base):
         reads = []
         for addr in sorted(texts):
             text = texts[addr]
-            if needle not in text:
+            if not re.search(rf'(?<![-\w]){re.escape(needle)}', text):
                 continue
             if text.startswith('lea'):
                 continue
