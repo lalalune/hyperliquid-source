@@ -1480,7 +1480,7 @@ def _json_exact_equal(a, b):
             _json_exact_equal(a[k], b[k]) for k in a)
     if type(a) is list:
         return len(a) == len(b) and all(
-            _json_exact_equal(x, y) for x, y in zip(a, b))
+            _json_exact_equal(x, y) for x, y in zip(a, b, strict=True))
     return a == b
 
 
