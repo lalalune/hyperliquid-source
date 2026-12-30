@@ -585,6 +585,13 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     with random seeds and random chunkings (whole, halves, thirds,
     byte-by-byte, splits at 16/32, random splits).
     """
+    # The count sizes the case list through cases[:count]:
+    # a negative count sliced from the end and returned
+    # nearly every boundary case for a request of -1, True
+    # spelled one case, and a float crashed raw on the slice.
+    # Only an exact non-negative integer is a case count.
+    if type(count) is not int or count < 0:
+        raise ValueError("case count must be a non-negative integer")
     rng = random.Random(seed)
     cases = []
     for idx, length in enumerate(BOUNDARY_LENGTHS):
