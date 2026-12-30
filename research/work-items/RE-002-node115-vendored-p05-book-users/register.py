@@ -65,7 +65,7 @@ def registered():
 if __name__ == "__main__":
     text = json.dumps(registered(), indent=1) + "\n"
     if sys.argv[1:] == ["--write"]:
-        SHARD.write_text(text)
-    elif SHARD.read_text() != text:
+        SHARD.write_text(text, encoding="utf-8")
+    elif SHARD.read_text(encoding="utf-8") != text:
         raise SystemExit("shard drift")
     print("shard ok")
