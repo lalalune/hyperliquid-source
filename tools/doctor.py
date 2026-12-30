@@ -213,13 +213,51 @@ def probe_gnu(name):
     return result
 
 
+def _properties_escape(text, index):
+    """Decode one backslash escape at ``index``; return (char, consumed).
+
+    java.util.Properties decodes ``\\uXXXX`` in keys and values alike, so
+    ``application.versio\\u006e`` is the ``application.version`` key and
+    ``12\\u002e1`` is the version ``12.1``. A malformed unicode escape
+    (fewer than four hex digits) must not crash the preflight: it falls
+    back to the escaped character itself, like any other escape.
+    """
+    escaped = text[index + 1]
+    if escaped == 'u':
+        digits = text[index + 2:index + 6]
+        if len(digits) == 4 and all(c in '0123456789abcdefABCDEF'
+                                    for c in digits):
+            return chr(int(digits, 16)), 6
+    return {'t': '\t', 'n': '\n', 'r': '\r', 'f': '\f'}.get(
+        escaped, escaped), 2
+
+
+def _properties_unescape(text):
+    """Decode properties escapes in a value the same way as in a key."""
+    out, index = [], 0
+    while index < len(text):
+        if text[index] == '\\' and index + 1 < len(text):
+            decoded, consumed = _properties_escape(text, index)
+            out.append(decoded)
+            index += consumed
+        else:
+            out.append(text[index])
+            index += 1
+    return ''.join(out)
+
+
 def _ghidra_version(ghidra):
     """Read application.version the way a Java properties file spells it.
 
     Optional whitespace and either separator, a BOM, non-UTF-8 bytes and a
     repeated key (last one wins, as in java.util.Properties) must not crash
-    the preflight or report a stale/empty version. The value itself stays
-    opaque: doctor reports what the installation claims, it does not
+    the preflight or report a stale/empty version. The separator may also
+    be bare whitespace (``application.version 12.1``), the key may escape
+    its dot (``application\\.version``), a ``\\uXXXX`` escape may spell
+    any key or value character, and a trailing backslash joins
+    the next line onto the value; those spellings reported no version, or
+    a truncated one ending in the continuation backslash. The value itself
+    stays opaque: doctor reports what the installation claims, it does not
     second-guess the spelling.
     """
     properties = ghidra / 'Ghidra/application.properties'
@@ -229,13 +267,46 @@ def _ghidra_version(ghidra):
         text = properties.read_text(encoding='utf-8-sig', errors='replace')
     except OSError:
         return None
-    version = None
+    # Logical lines first: an odd run of trailing backslashes continues
+    # the line, and the continuation's leading whitespace is not value.
+    logical, pending = [], None
     for line in text.splitlines():
-        match = re.match(r'\s*application\.version\s*[=:]\s*(.*?)\s*$', line)
-        if match:
-            version = match.group(1) or None
+        if pending is not None:
+            line = pending + line.lstrip(' \t\f')
+            pending = None
+        stripped = line.lstrip(' \t\f')
+        if stripped[:1] not in ('#', '!'):
+            trailing = len(line) - len(line.rstrip('\\'))
+            if trailing % 2:
+                pending = line[:-1]
+                continue
+        logical.append(line)
+    if pending is not None:
+        logical.append(pending)
+    version = None
+    for line in logical:
+        line = line.lstrip(' \t\f')
+        if not line or line[0] in '#!':
+            continue
+        key, index = [], 0
+        while index < len(line):
+            char = line[index]
+            if char == '\\' and index + 1 < len(line):
+                decoded, consumed = _properties_escape(line, index)
+                key.append(decoded)
+                index += consumed
+            elif char in ' \t\f=:':
+                break
+            else:
+                key.append(char)
+                index += 1
+        if ''.join(key) != 'application.version':
+            continue
+        rest = line[index:].lstrip(' \t\f')
+        if rest[:1] in ('=', ':'):
+            rest = rest[1:].lstrip(' \t\f')
+        version = _properties_unescape(rest.strip()) or None
     return version
-
 
 def report():
     required = [probe('python', [sys.executable, '--version'])]
