@@ -6,7 +6,7 @@ print(cs.__version__)
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 elf = Path(sys.argv[1]).read_bytes()
 code = {}
-for line in Path("work/removal-fdes").read_text().splitlines():
+for line in Path("work/removal-fdes").read_text(encoding="utf-8").splitlines():
     print(line)
     lo, hi = [int(x,16) for x in line.split("pc=")[1].split("..")]
     body = elf[lo-4096:hi-4096]
