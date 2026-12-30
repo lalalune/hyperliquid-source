@@ -86,14 +86,27 @@ def _err(line, text):
     return "[%s:%d] Error: %s" % (SOURCE_FILE, line, text)
 
 
+def _timestamped(value):
+    # A TTL value is payload plus a 4-byte timestamp suffix.
+    # Slicing a shorter value silently ate the whole payload
+    # as its timestamp (the compaction filter then judged an
+    # empty value, where the merge operator errors on the
+    # same record), and reading its timestamp crashed raw in
+    # struct. Refuse a record that cannot hold the suffix.
+    if type(value) not in (bytes, bytearray) or len(value) < TS_LEN:
+        raise ValueError(
+            "TTL value must be bytes holding a 4-byte timestamp")
+    return value
+
+
 def strip_timestamp(value):
     """Return the payload of a TTL value (everything but the last 4 bytes)."""
-    return value[:-TS_LEN]
+    return _timestamped(value)[:-TS_LEN]
 
 
 def read_timestamp(value):
     """Read the 4-byte little-endian timestamp suffix of a TTL value."""
-    return struct.unpack("<I", value[-TS_LEN:])[0]
+    return struct.unpack("<I", _timestamped(value)[-TS_LEN:])[0]
 
 
 def append_timestamp(value, now_seconds):
