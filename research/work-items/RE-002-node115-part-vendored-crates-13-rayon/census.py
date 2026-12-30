@@ -199,16 +199,16 @@ def windows(doc, cfg, rel):
 def register(here, doc, cfg):
     rel = here.relative_to(ROOT).as_posix()
     shard, path = ROOT / cfg["shard"], ROOT / "research/byte-windows.json"
-    registry = json.loads(path.read_text())
-    rows = json.loads(shard.read_text())["windows"] if shard.exists() else []
+    registry = json.loads(path.read_text(encoding="utf-8"))
+    rows = json.loads(shard.read_text(encoding="utf-8"))["windows"] if shard.exists() else []
     rows = [w for w in rows if not w["id"].startswith(cfg["prefix"])] + windows(doc, cfg, rel)
     rows.sort(key=lambda w: w["start"])
-    shard.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(",", ":")) + "\n")
+    shard.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(",", ":")) + "\n", encoding="utf-8")
     if cfg["shard"] not in registry["shards"]:
         registry["shards"].append(cfg["shard"])
     for name in ("bodies.bin", "census.json"):
         registry["evidence_sha256"][f"{rel}/{name}"] = digest((here / name).read_bytes())
-    path.write_text(json.dumps(registry, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(registry, separators=(",", ":")) + "\n", encoding="utf-8")
     print("registered", len(doc["records"]), "windows in", cfg["shard"])
 
 
@@ -232,7 +232,7 @@ def build(here, out, cfg):
 
 def run(here, argv):
     here = Path(here)
-    cfg = json.loads((here / "packet.json").read_text())
+    cfg = json.loads((here / "packet.json").read_text(encoding="utf-8"))
     if argv[:1] == ["--build"]:
         return build(here, argv[1], cfg)
     if argv[:1] == ["--write"]:
@@ -241,7 +241,7 @@ def run(here, argv):
         require(all(r == results[0] for r in results), "builds differ")
         blob, doc = results[0]
         (here / "bodies.bin").write_bytes(blob)
-        (here / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        (here / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
         print(len(results), "identical builds; excluded", doc["excluded"])
     doc = json.loads((here / "census.json").read_bytes())
     print("verified", json.dumps(verify(doc, (here / "bodies.bin").read_bytes(), cfg)))
