@@ -429,6 +429,27 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (not vex_w and not vex_l
+                and ((vex_map == 2 and vex_op == 0xDA)
+                     or (vex_map == 3 and vex_op == 0xDE and vex_pp == 1))):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            if vex_map == 3:
+                value = immediate(1) & 0xFF
+                return finish("vsm3rnds2", ("x", reg), rm, 16,
+                              cc=vex_v, target=value)
+            name = ("vsm3msg1", "vsm3msg2", "vsm4key4", "vsm4rnds4")[vex_pp]
+            return finish(name, ("x", reg), rm, 16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1259,6 +1280,82 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("vsm3msg1", "vsm3msg2", "vsm3rnds2",
+                    "vsm4key4", "vsm4rnds4"):
+            mask = MASK[4]
+            def rotl(value, count):
+                count %= 32
+                return ((value << count) | (value >> (32 - count))) & mask if count else value & mask
+            def words(value):
+                return [(value >> (32 * i)) & mask for i in range(4)]
+            state = words(self.xmm[row.cc])
+            src = words(self.vector(row.b))
+            if op == "vsm3msg1":
+                def p1(value):
+                    return value ^ rotl(value, 15) ^ rotl(value, 23)
+                result = [state[i] ^ p1(src[i] ^ rotl(state[(i + 1) % 4], 15))
+                          for i in range(4)]
+            elif op == "vsm3msg2":
+                def p0(value):
+                    return value ^ rotl(value, 9) ^ rotl(value, 17)
+                result = [p0(state[i] ^ rotl(src[i], 7) ^ src[(i + 2) % 4])
+                          for i in range(4)]
+            elif op == "vsm3rnds2":
+                a, b, c, d = state
+                e, f, g, h = words(self.xmm[row.a[1]])
+                def p0(value):
+                    return value ^ rotl(value, 9) ^ rotl(value, 17)
+                for pair in range(2):
+                    j = (row.target + pair) & 63
+                    t = 0x79CC4519 if j < 16 else 0x7A879D8A
+                    ss1 = rotl((rotl(a, 12) + e + rotl(t, j)) & mask, 7)
+                    ss2 = ss1 ^ rotl(a, 12)
+                    ff = (a ^ b ^ c) if j < 16 else ((a & b) | (a & c) | (b & c))
+                    gg = (e ^ f ^ g) if j < 16 else ((e & f) | (~e & g))
+                    tt1 = (ff + d + ss2 + src[2 * pair + 1]) & mask
+                    tt2 = (gg + h + ss1 + src[2 * pair]) & mask
+                    d, c, b, a = c, rotl(b, 9), a, tt1
+                    h, g, f, e = g, rotl(f, 19), e, p0(tt2)
+                result = [a, b, c, d]
+                self.xmm[row.cc] = sum(w << (32 * i)
+                                        for i, w in enumerate([e, f, g, h]))
+            else:
+                rows = [0xE5, 0xF2, 0x79, 0xBC, 0x5E, 0x2F, 0x97, 0xCB]
+                def sbox(value):
+                    def affine(x):
+                        out = 0
+                        for i, bits in enumerate(rows):
+                            rev = int(format(bits, "08b")[::-1], 2)
+                            out |= (bin(rev & x).count("1") & 1) << i
+                        return out ^ 0xD3
+                    def mul(x, y):
+                        out = 0
+                        while y:
+                            if y & 1:
+                                out ^= x
+                            x <<= 1
+                            if x & 0x100:
+                                x ^= 0x1F5
+                            y >>= 1
+                        return out & 0xFF
+                    inner = affine(value)
+                    inverse = 0
+                    if inner:
+                        inverse = next(y for y in range(1, 256)
+                                       if mul(inner, y) == 1)
+                    return affine(inverse)
+                def transform(value):
+                    sub = sum(sbox((value >> (8 * i)) & 0xFF) << (8 * i)
+                              for i in range(4))
+                    if op == "vsm4key4":
+                        return sub ^ rotl(sub, 13) ^ rotl(sub, 23)
+                    return (sub ^ rotl(sub, 2) ^ rotl(sub, 10)
+                            ^ rotl(sub, 18) ^ rotl(sub, 24))
+                x = list(state)
+                for i in range(4):
+                    x.append(x[i] ^ transform(x[i + 1] ^ x[i + 2] ^ x[i + 3] ^ src[i]))
+                result = x[4:]
+            self.xmm[row.a[1]] = sum(w << (32 * i) for i, w in enumerate(result))
         else:
             self.step_vector(row, op)
         return row.next
