@@ -758,7 +758,7 @@ def main():
             raise SystemExit("Recompute table count mismatch")
         print(
             f"Recomputed live vtable+CFG closure: {fresh['global_partition']['remaining_residual_fdes']} residual FDEs."
-        )
+        , flush=True)
 
     gp = record["global_partition"]
     print(
@@ -768,7 +768,7 @@ def main():
         f"{gp['remaining_residual_fdes']} residual FDEs "
         f"(resolved {record['residual_resolved_fdes']:,} vs 35,278 baseline); "
         f"{len(rejected)}/4 negative controls rejected."
-    )
+    , flush=True)
 
 
 if __name__ == "__main__":
