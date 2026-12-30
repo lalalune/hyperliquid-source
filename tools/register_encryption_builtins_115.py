@@ -49,6 +49,28 @@ The creator lambdas:
 Environment limits: no cargo/rustc on this VM; the model is the
 deterministic Python layer, verified against the raw binary.
 """
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 # --- pinned addresses -------------------------------------------------
 
@@ -206,7 +228,7 @@ class PatternEntry:
             return query == pattern and _flag_byte(self.flag) != 0
         if len(query) < len(pattern):
             return False
-        if not query.startswith(pattern):
+        if not _startswith_strict(query, pattern):
             return False
         if len(query) < self.offset50 + len(pattern):
             return False
