@@ -2784,7 +2784,7 @@ def render(event):
 
 
 def write(path, lines):
-    with open(path, "w", newline="\n") as handle:
+    with open(path, "w", newline="\n", encoding="utf-8") as handle:
         handle.write("\n".join(lines) + "\n")
 
 
