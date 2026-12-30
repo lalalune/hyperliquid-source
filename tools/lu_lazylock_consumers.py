@@ -600,7 +600,7 @@ def generate(binary, outdir):
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     files = {
-        'records.json': json.dumps(payload, indent=1) + '\n',
+        'records.json': json.dumps(payload, indent=1, sort_keys=True) + '\n',
         'accessor.objdump.txt': objdump_body(*ACCESSOR),
         'init_fn.objdump.txt': objdump_body(*INIT_FN),
         'consumer-windows.txt': windows(payload),
