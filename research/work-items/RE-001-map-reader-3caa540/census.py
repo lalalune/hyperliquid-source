@@ -137,10 +137,10 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, hex(START), hex(frame["end"]), "two builds", digest(body))
-    print(len(body), "bytes,", row["raw_equal"], "raw equal,", row["outside"], "outside fields equal")
+    print(model.SHA, hex(START), hex(frame["end"]), "two builds", digest(body), flush=True)
+    print(len(body), "bytes,", row["raw_equal"], "raw equal,", row["outside"], "outside fields equal", flush=True)
     print("PASS CFI, LSDA, switch, visitor fmt, xrefs, extent, 40-byte pair, all unmasked byte flips and",
-          len(row["relocations"]), "shifted fields")
+          len(row["relocations"]), "shifted fields", flush=True)
 
 
 if __name__ == "__main__":
