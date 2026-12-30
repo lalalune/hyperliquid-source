@@ -179,9 +179,31 @@ PINS = {
     0x5CEA7D8: 'f00fb00f',              # setter: lock wheel
 }
 
-STORE_MNEMS = {'mov', 'movq', 'movl', 'movw', 'movb', 'movups',
-               'movaps', 'movsd', 'cmpxchg', 'xchg', 'xadd',
-               'decq', 'incq', 'or', 'xor'}
+_SETCC = {'set' + cc for cc in (
+    'a', 'ae', 'b', 'be', 'c', 'e', 'g', 'ge', 'l', 'le', 'na', 'nae',
+    'nb', 'nbe', 'nc', 'ne', 'ng', 'nge', 'nl', 'nle', 'no', 'np',
+    'ns', 'nz', 'o', 'p', 'pe', 'po', 's', 'z')}
+# AT&T spellings of every memory-writing form store_census claims to
+# census: plain/SSE/non-temporal mov stores, setcc byte stores, ALU and
+# shift read-modify-write forms (bare and all operand widths, so the
+# byte census's width-stripped base mnemonic also matches), inc/dec/
+# neg/not, bit-test-and-modify, and the atomic exchange forms.
+# Read-only forms (cmp/test/bt, mov loads) stay out.
+STORE_MNEMS = _SETCC | {
+    'mov', 'movq', 'movl', 'movw', 'movb', 'movbe',
+    'movups', 'movaps', 'movupd', 'movapd', 'movdqa', 'movdqu',
+    'movsd', 'movss', 'movnti', 'movntps', 'movntpd', 'movntdq',
+    'movntq', 'movlps', 'movhps', 'movlpd', 'movhpd',
+    'cmpxchg', 'xchg', 'xadd',
+} | {base + suffix
+     for base in ('add', 'adc', 'sub', 'sbb', 'and', 'or', 'xor',
+                  'inc', 'dec', 'neg', 'not', 'shl', 'shr', 'sar',
+                  'sal', 'rol', 'ror', 'rcl', 'rcr', 'cmpxchg',
+                  'xchg', 'xadd')
+     for suffix in ('', 'q', 'l', 'w', 'b')
+     } | {base + suffix
+          for base in ('bts', 'btr', 'btc')
+          for suffix in ('', 'q', 'l', 'w')}
 
 
 def check(condition, message):
@@ -329,7 +351,22 @@ def store_census(data, start, end, bases=None):
             rest = parts[1] if len(parts) > 1 else ''
         if mnem not in STORE_MNEMS or not rest:
             continue
-        operands = [o.strip() for o in rest.split(',')]
+        # Split on top-level commas only: a scaled-index destination
+        # such as 0x10(%rbx,%rcx,4) contains commas inside its
+        # parentheses and must stay one operand.
+        operands, depth, cur = [], 0, ''
+        for ch in rest:
+            if ch == '(':
+                depth += 1
+            elif ch == ')':
+                depth -= 1
+            if ch == ',' and depth == 0:
+                operands.append(cur.strip())
+                cur = ''
+            else:
+                cur += ch
+        if cur.strip():
+            operands.append(cur.strip())
         dst = operands[-1]
         if '(' not in dst and not dst.startswith('%fs:'):
             continue
