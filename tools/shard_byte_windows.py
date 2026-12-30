@@ -133,7 +133,7 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
             return
         chunks = []
         cur, cur_sz = [], 40
-        for w, s in zip(rows, encoded):
+        for w, s in zip(rows, encoded, strict=True):
             need = len(s) + 1
             if cur and cur_sz + need > max_shard_bytes:
                 chunks.append(cur)
