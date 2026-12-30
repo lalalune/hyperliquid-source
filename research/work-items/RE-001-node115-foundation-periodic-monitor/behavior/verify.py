@@ -306,13 +306,13 @@ def main():
     bodies, sites = inspect(im)
     results = capture(im, sites)
     for path in args.logs or [HERE / "native.log"]:
-        compare_native(results["traces"], path.read_text())
+        compare_native(results["traces"], path.read_text(encoding="utf-8"))
     result = dict(target_sha256=SHA256, bodies=bodies, **results)
     serialized = json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n"
     path = HERE / "records.json"
     if args.write:
-        path.write_text(serialized)
-    require(path.read_text() == serialized, "record drift")
+        path.write_text(serialized, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == serialized, "record drift")
     print("node #115", SHA256)
     print(len(SCRIPTS), "traces,", sum(r["instructions"] for r in results["traces"].values()),
           "instructions,", sum(map(len, results["offsets"].values())), "distinct addresses")
