@@ -1189,7 +1189,7 @@ def main(argv=None):
             fh.write("id\tgroup\tfamily\tscenario\tparam\texpected\n")
             for r in rows:
                 fh.write("\t".join(str(x) for x in r) + "\n")
-        print(f"wrote {out} ({len(rows)} cases)")
+        print(f"wrote {out} ({len(rows)} cases)", flush=True)
         return 0
     return 0
 
