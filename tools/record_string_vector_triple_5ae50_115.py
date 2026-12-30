@@ -84,7 +84,14 @@ def _begin(container, name):
 
 
 def _span(begin, cap):
-    return (_qword("cap", cap) - begin) & MASK64
+    # The capacity end bounds the buffer from above: a cap
+    # before begin is an inconsistent triple, not a span --
+    # the wrapping subtraction spelled it as a near-2**64
+    # free of a buffer nobody allocated.
+    cap = _qword("cap", cap)
+    if cap < begin:
+        raise ValueError("cap is before begin")
+    return cap - begin
 
 
 def _snapshot_string_vector(vec, name):
