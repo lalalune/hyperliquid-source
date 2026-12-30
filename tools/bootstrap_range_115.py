@@ -44,6 +44,11 @@ def put(m,a,v):
  for j,b in enumerate(qword(v).to_bytes(8,'little')):m.mem[a+j]=b
 def qword(value):
  if type(value) is not int:raise ValueError('bootstrap115 qword input')
+ # cpu.U64 is the pinned 64-bit mask every qword read and
+ # the model cap use: rebound, it masked the lower/target
+ # words to a narrower width and capped the W verdict at
+ # the rebound value, spelling a range node #115 never had.
+ if type(getattr(cpu,'U64',None)) is not int or cpu.U64!=(1<<64)-1:raise ValueError('cpu.U64 constant is not the pinned mask')
  return value&cpu.U64
 def evaluate(image,lower,target):
  _pinned('SHA','a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
