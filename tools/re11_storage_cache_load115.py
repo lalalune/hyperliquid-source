@@ -1813,7 +1813,7 @@ def controls(image, cases):
 def event_text(events):
     parts = []
     for e in events:
-        parts.append(e[0] + ":" + ",".join((f"{x:#x}" if isinstance(x, int) else x[:8]) for x in e[1:]))
+        parts.append(e[0] + ":" + ",".join((f"{x:#x}" if (isinstance(x, int) and not isinstance(x, bool)) else x[:8]) for x in e[1:]))
     return ";".join(parts) or "-"
 
 
