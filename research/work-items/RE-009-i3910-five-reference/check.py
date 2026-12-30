@@ -21,7 +21,7 @@ def refuses(fn):
 def independent(folder):
     image.GROUP = GROUP
     view = image.Outside()
-    data = json.loads((HERE/'inputs.json').read_text())
+    data = json.loads((HERE/'inputs.json').read_text(encoding="utf-8"))
     text,code = predict(view,data)
     check(text==(folder/'prediction.json').read_bytes() and code==(folder/'predicted.bin').read_bytes(),
           'frozen record')
@@ -88,9 +88,9 @@ def check_role(link,plan):
 def audit(folder):
     plan,placed = independent(folder)
     target = refs.Target()
-    records = json.loads((folder/'records.json').read_text())
-    links = json.loads((folder/'links.json').read_text())
-    matrix = json.loads((folder/'matrix.json').read_text())
+    records = json.loads((folder/'records.json').read_text(encoding="utf-8"))
+    links = json.loads((folder/'links.json').read_text(encoding="utf-8"))
+    matrix = json.loads((folder/'matrix.json').read_text(encoding="utf-8"))
     check([int(r['start'],16) for r in records]==list(GROUP),'scope')
     actual = bytearray()
     rejected = raw_equal = unmasked = 0
