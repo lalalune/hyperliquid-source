@@ -117,7 +117,7 @@ def check_data(obj, reloc, dest, dyn, read):
     data = sec.data()[ref['st_value']:]
     if dest < 0x1000000:
         assert len(data) >= 20 and data == read(dest, len(data))
-        print('  literal', hex(dest), data)
+        print('  literal', hex(dest), data, flush=True)
         return
     assert len(data) == 24 and data[8:] == read(dest+8, 16)
     ptr, = obj.get_section_by_name('.rela'+sec.name).iter_relocations()
@@ -128,7 +128,7 @@ def check_data(obj, reloc, dest, dyn, read):
     r = dyn[dest]
     assert r['r_info_type'] == 8 and not r['r_info_sym']
     assert path == read(r['r_addend'], n)
-    print('  Location', hex(dest), hex(r['r_addend']), path, data[16:].hex())
+    print('  Location', hex(dest), hex(r['r_addend']), path, data[16:].hex(), flush=True)
 
 
 def trace(objects, frames, read, decoder, text, dyn):
@@ -140,7 +140,7 @@ def trace(objects, frames, read, decoder, text, dyn):
         assert start <= site <= frames[start]['end'] - 5
         ins = {i.address: i for i in decoder.disasm(read(start, site+5-start), start)}[site]
         assert ins.bytes[0] == 0xe8 and rel(ins.bytes, 1, site)+4 == ROOT
-        print('caller', hex(start), hex(site), ins.bytes.hex(), '->', hex(ROOT))
+        print('caller', hex(start), hex(site), ins.bytes.hex(), '->', hex(ROOT), flush=True)
 
     def visit(addr):
         if addr in rows:
@@ -156,7 +156,7 @@ def trace(objects, frames, read, decoder, text, dyn):
         row = dict(start=addr, end=end, frame=frame, symbol=name, source_length=len(code),
                    source_body_sha256=sha(code), target_body_sha256=sha(target), raw_equal=raw)
         rows[addr] = row
-        print(hex(addr), 'source/target', len(code), len(target), 'raw', raw)
+        print(hex(addr), 'source/target', len(code), len(target), 'raw', raw, flush=True)
         if addr not in MATCHES:
             row['status'] = 'unreviewed'
             return
@@ -176,7 +176,7 @@ def trace(objects, frames, read, decoder, text, dyn):
                 assert ins.mnemonic == 'lea' and 'rip' in ins.op_str
             else:
                 assert ins.bytes[:-4] in (bytes.fromhex("4c8b35"), bytes.fromhex("488b05"), b'\x48\x8b\x2d', b'\x48\x8b\x1d', b'\xff\x15', b'\xff\x25', b'\x4c\x8b\x25', b'\x4c\x8b\x3d', b'\x4c\x8b\x2d')
-            print(' ', hex(ins.address), ins.bytes.hex(), ROLES.get(d, 'data'), '->', hex(d))
+            print(' ', hex(ins.address), ins.bytes.hex(), ROLES.get(d, 'data'), '->', hex(d), flush=True)
             if d in (ASSERT, UNWRAP, CMP, COPY, MOVE, RESUME, FREE, PANIC, 0x64df588, 0x64df498, 0x64df480, 0x64df490):
                 continue
             va = SLOTS.get(d, d)
@@ -220,10 +220,10 @@ def trace(objects, frames, read, decoder, text, dyn):
                                (0x64e8248, 0x64e8368), (0x4df2360, 0x4df3960), (0x4df3480, 0x4df40e0)]
             assert prior.equal(other, alternate, code, fields, actual)
             assert not prior.equal(other, alternate, code, fields, dests)
-            print('excluded twin', hex(other), [(hex(x), hex(y)) for x, y in changed])
+            print('excluded twin', hex(other), [(hex(x), hex(y)) for x, y in changed], flush=True)
         row.update(status='relocation-qualified', destinations=dests, symbols=symbols,
                    relocations=fields, unwind=unwind(obj, sym, frame, read))
-        print('  outside fields equal', length-4*len(fields), 'rejected short, long and', length, 'bit flips')
+        print('  outside fields equal', length-4*len(fields), 'rejected short, long and', length, 'bit flips', flush=True)
         for va in children:
             visit(va)
 
@@ -246,7 +246,7 @@ def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(image) == SHA
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
-          'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+          'capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
     run(['rustc', '+1.95.0', '-Vv'])
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name('.text')
@@ -261,7 +261,7 @@ def main():
     for slot, addr in SLOTS.items():
         r = dyn[slot]
         assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
-        print('RELATIVE', hex(slot), hex(addr))
+        print('RELATIVE', hex(slot), hex(addr), flush=True)
     for slot, name in [(COPY, 'memcpy'), (MOVE, 'memmove'), (CMP, 'memcmp')]:
         r = dyn[slot]
         assert r['r_info_type'] == 6 and r['r_addend'] == 0
@@ -279,17 +279,17 @@ def main():
         wrong = build(Path(tmp) / 'derived', 'derived')
         code, = [v[0][2].data() for k, v in wrong.items() if '16from_unique_rows' in k]
         assert len(code) == 491 and len(first[0]) == 482
-        print('derived equality negative control', len(code), sha(code))
+        print('derived equality negative control', len(code), sha(code), flush=True)
     assert first == second
     blob, row = first
     rows = [row]
-    print('two builds agree, constructor', row['raw_equal'], '/', len(blob), 'raw')
+    print('two builds agree, constructor', row['raw_equal'], '/', len(blob), 'raw', flush=True)
     doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert data == (HERE / name).read_bytes()
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
 
 
 if __name__ == '__main__':
