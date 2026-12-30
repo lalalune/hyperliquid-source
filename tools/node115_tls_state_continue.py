@@ -40,7 +40,7 @@ def fail(msg):
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
     FAILURES.append(msg)
-    print("FAIL:", msg)
+    print("FAIL:", msg, flush=True)
 
 
 def ok(msg):
@@ -48,7 +48,7 @@ def ok(msg):
     # check unchecked, so the pass record itself was malformed.
     if type(msg) is not str:
         raise ValueError('ok requires exact str message')
-    print("PASS:", msg)
+    print("PASS:", msg, flush=True)
 
 
 def va_to_off(va):
@@ -208,7 +208,7 @@ def main():
                        "research/work-items/RE-001-node115-lu-tls-state-continue")
     rec_path = os.path.join(pkt, "records.json")
     if not os.path.isfile(rec_path):
-        print("FAIL: records.json missing at", rec_path)
+        print("FAIL: records.json missing at", rec_path, flush=True)
         return 1
     rec = json.load(open(rec_path))
     bin_path = os.path.join(root, "artifacts/node/115/hl-node")
@@ -396,7 +396,7 @@ def main():
             nrec += 1
             prior.update(collect_exhibit_ranges(obj))
     print(f"prior records scanned: {nrec}, unique prior ranges: "
-          f"{len(prior)}")
+          f"{len(prior)}", flush=True)
     bad = 0
     for s, e in mine:
         for ps, pe in prior:
@@ -443,9 +443,9 @@ def main():
         ok("leaf arithmetic 23 + 5 + 176 = 204")
 
     if FAILURES:
-        print(f"RESULT: FAIL ({len(FAILURES)} failures)")
+        print(f"RESULT: FAIL ({len(FAILURES)} failures)", flush=True)
         return 1
-    print("RESULT: PASS")
+    print("RESULT: PASS", flush=True)
     return 0
 
 
