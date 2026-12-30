@@ -50,7 +50,7 @@ def probe(objdir):
     for sym, (name, _) in TYPES.items():
         sizes = sorted(set(len(fn[1]) for p in c.objects(objdir) for fn in c.base.Obj(p).funcs if c.base.demangle([fn[0]])[0] == sym))
         want = [a for a in TARGETS if TARGETS[a] == sym]
-        print(name, 'compiled sizes', sizes, 'target size', t.fde[want[0]] - want[0], 'matched', len([a for a in want if a in hits]), 'of', len(want))
+        print(name, 'compiled sizes', sizes, 'target size', t.fde[want[0]] - want[0], 'matched', len([a for a in want if a in hits]), 'of', len(want), flush=True)
 
 
 def write(objdir):
@@ -58,7 +58,7 @@ def write(objdir):
     hits, pool, recs = found(t, objdir), bytearray(), []
     for a in sorted(TARGETS):
         if a not in hits:
-            print('no match', hex(a))
+            print('no match', hex(a), flush=True)
             continue
         fn, r, counts = hits[a]
         body = fn[1]
@@ -73,7 +73,7 @@ def write(objdir):
            'raw_equal_bytes': sum(x['raw_equal_bytes'] for x in recs), 'unique_bodies': len({x['source_body_sha256'] for x in recs}), 'records': recs}
     (HERE / 'bodies.bin').write_bytes(pool)
     (HERE / 'census.json').write_text(json.dumps(doc, indent=1) + '\n')
-    print('windows', doc['windows_total'], 'bytes', doc['bytes_total'], 'raw-equal', doc['raw_equal_bytes'], 'bodies', doc['unique_bodies'])
+    print('windows', doc['windows_total'], 'bytes', doc['bytes_total'], 'raw-equal', doc['raw_equal_bytes'], 'bodies', doc['unique_bodies'], flush=True)
 
 
 def verify(doc, blob, objdir=None):
@@ -89,7 +89,7 @@ def verify(doc, blob, objdir=None):
         hits = found(t, objdir)
         for w in doc['records']:
             assert w['start'] in hits and sha(hits[w['start']][0][1]) == w['source_body_sha256'], f"fresh build does not reproduce {w['start']:#x}"
-        print('rebuilt', len(doc['records']), 'windows')
+        print('rebuilt', len(doc['records']), 'windows', flush=True)
     return {'windows': len(doc['records']), 'bytes': doc['bytes_total'], 'raw_equal': doc['raw_equal_bytes']}
 
 
@@ -129,7 +129,7 @@ def register():
         index['evidence_sha256'][f'{rel}/{name}'] = sha((HERE / name).read_bytes())
     index['evidence_sha256'] = dict(sorted(index['evidence_sha256'].items()))
     dump(index_path, index)
-    print('registered', SHARD, len(rows), 'windows')
+    print('registered', SHARD, len(rows), 'windows', flush=True)
 
 
 if __name__ == '__main__':
@@ -142,4 +142,4 @@ if __name__ == '__main__':
         register()
     else:
         doc, blob = load()
-        print(verify(doc, blob, sys.argv[2] if len(sys.argv) > 2 else None), 'self-test refusals', self_test(doc, blob))
+        print(verify(doc, blob, sys.argv[2] if len(sys.argv) > 2 else None), 'self-test refusals', self_test(doc, blob), flush=True)
