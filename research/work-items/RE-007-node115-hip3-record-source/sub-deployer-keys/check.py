@@ -57,7 +57,7 @@ assert children[7]==labels[1] and children[1][:2]==b'\xd9\x20'
 
 def compare(folder,start):
     p = s['items']/folder
-    r, = (r for r in json.loads((p/'records.json').read_text())['records'] if r['start']==start)
+    r, = (r for r in json.loads((p/'records.json').read_text(encoding="utf-8"))['records'] if r['start']==start)
     assert ends[start]==r['end']
     n = r['end']-start
     pos = r['source_offset']
