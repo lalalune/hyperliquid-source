@@ -235,8 +235,8 @@ if __name__ == "__main__":
     for name, content in [("source.hex", code.hex() + "\n"),
                           ("records.json", json.dumps(doc, indent=2) + "\n")]:
         if args.write:
-            (HERE / name).write_text(content)
-        require((HERE / name).read_text() == content, f"{name} drift")
+            (HERE / name).write_text(content, encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == content, f"{name} drift")
     print(HERE.name, SHA, "two identical builds")
     for r in doc["records"]:
         print(hex(r["start"]), r["function"], r["bytes"], "bytes,", r["raw_equal_bytes"],
