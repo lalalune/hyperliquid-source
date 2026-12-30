@@ -748,7 +748,7 @@ FULL_EXPORTS=[('map_insert',INSERT,0x156d9ac),
 
 
 def _objdump(snapshot,a,b):
-    return subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True)
+    return subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(snapshot)],text=True, encoding="utf-8")
 
 
 def _refuse_output_alias(binary, output, names):
@@ -794,7 +794,7 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True);lines=[]
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, encoding="utf-8")
         for role,(a,b,_) in list(OWNERS.items())+list(BOUNDARIES.items()):
             rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
