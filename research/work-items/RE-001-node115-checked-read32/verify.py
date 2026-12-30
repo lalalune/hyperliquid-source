@@ -28,4 +28,4 @@ with tempfile.TemporaryDirectory() as tmp:
     for name in allowed | {'MANIFEST.sha256'}:
         if (here / name).read_bytes() != (Path(tmp) / name).read_bytes():
             raise SystemExit('Regenerated file differs: ' + name)
-print('Packet whitelist, hashes and regeneration verified')
+print('Packet whitelist, hashes and regeneration verified', flush=True)
