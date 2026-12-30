@@ -162,11 +162,11 @@ def main():
     require(digest(node.data) == SHA, "wrong capture")
     anchor = json.loads((ROOT / "research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json").read_text())
     require(anchor["target_sha256"] == SHA and anchor["anchors"][UNWRAP]["va"] == NODE_UNWRAP, "sysroot unwrap_failed anchor")
-    print(HERE.name, SHA, version)
+    print(HERE.name, SHA, version, flush=True)
     (ROOT / "work").mkdir(exist_ok=True)
     common, src = build()
     require((common, src) == build(), "independent builds differ")
-    print("two fresh offline builds agree; source", hex(common["source_va"]), common["source_symbol"])
+    print("two fresh offline builds agree; source", hex(common["source_va"]), common["source_symbol"], flush=True)
     rows = []
     for start in TARGETS:
         dst = node.body(start, LENGTH)
@@ -176,18 +176,18 @@ def main():
                    target_dest={str(k): v for k, v in dest.items()}, target_hex=dst.hex(), target_body_sha256=digest(dst))
         row["comparison"] = compare(row, src, dst)
         row["mutations_rejected"] = controls(row, src, dst)
-        print(hex(start), row["comparison"], "rejected", row["mutations_rejected"])
-        print("  target fields", {k: hex(v) for k, v in dest.items()})
+        print(hex(start), row["comparison"], "rejected", row["mutations_rejected"], flush=True)
+        print("  target fields", {k: hex(v) for k, v in dest.items()}, flush=True)
         rows.append(row)
     for r in common["relocations"]:
-        print("field", r["offset"], r["type"], r["role"], r["symbol"][:60])
+        print("field", r["offset"], r["type"], r["role"], r["symbol"][:60], flush=True)
     packet = dict(target_sha256=SHA, compiler=version, records=rows)
     for name, data in [("records.json", (json.dumps(packet, indent=2) + "\n").encode()), ("bodies.bin", src)]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
         require(data == path.read_bytes(), name)
-    print("records.json and bodies.bin reproduce")
+    print("records.json and bodies.bin reproduce", flush=True)
 
 
 if __name__ == "__main__":
