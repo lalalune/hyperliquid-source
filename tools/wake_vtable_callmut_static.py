@@ -442,4 +442,4 @@ if __name__ == '__main__':
     p = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parents[1]
         / 'artifacts' / 'node' / '115' / 'hl-node')
-    print(json.dumps(analyze(p.read_bytes(), p), indent=1, sort_keys=True))
+    print(json.dumps(analyze(p.read_bytes(), p), indent=1, sort_keys=True), flush=True)
