@@ -574,7 +574,7 @@ def main():
     blob, result = verify(image, source, controls)
     check(blob == published, "independent build differs from registered compiler images")
     if args.write:
-        (HERE / "records.json").write_text(json.dumps(result, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     check(json.loads((HERE / "records.json").read_bytes()) == result, "committed evidence changed")
     print("PASS two complete receipt poll comparisons, 9567 bytes.")
 
