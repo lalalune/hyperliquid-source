@@ -49,7 +49,7 @@ def live_sections(archive, roots, tmp, cursor):
     raw, last = section.data(), section["sh_addr"]
     gap_bytes = set()
     placed, objects = {}, {}
-    for line in layout.read_text().splitlines():
+    for line in layout.read_text(encoding="utf-8").splitlines():
         if ":(.text" not in line:
             continue
         addr, _, size, alignment, source = line.split(None, 4)
