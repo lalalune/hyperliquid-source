@@ -77,6 +77,15 @@ class StringField:
         self.inline = inline
 
 
+
+def _has_exact_offset(fields, offset):
+    # Only an exact int key is the documented field offset: a
+    # float or int-subclass key hash-equals the offset, so a bare
+    # `in` test spelled a field nobody stored under that offset
+    # (the sibling string_dispose_4_115 model already refuses
+    # this). Extra unread keys stay unread.
+    return any(type(key) is int and key == offset for key in fields)
+
 class Record:
     """The record: a mapping from field offset to StringField.
 
@@ -90,7 +99,7 @@ class Record:
         if type(fields) is not dict:
             raise ValueError("fields must be an exact dict")
         for offset in FIELD_OFFSETS:
-            if offset not in fields:
+            if not _has_exact_offset(fields, offset):
                 raise ValueError("missing string field %#x" % offset)
         self.fields = fields
 
@@ -115,7 +124,7 @@ def dispose_record_strings(record):
     # a deleted slot refuses with nothing freed.
     snapshot = []
     for offset in FIELD_OFFSETS:
-        if offset not in fields:
+        if not _has_exact_offset(fields, offset):
             raise ValueError("missing string field %#x" % offset)
         field = fields[offset]
         if type(field) is not StringField:
