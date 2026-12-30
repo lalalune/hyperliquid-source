@@ -187,7 +187,11 @@ def va_slice(data, secs, va, size):
             or va < 0 or size < 0:
         raise ValueError('va_slice requires exact bytes/dict/int va/size')
     for sec in secs.values():
-        if sec['addr'] <= va < sec['addr'] + sec['size']:
+        # Only the start was checked against the section: a
+        # size running past its end silently returned bytes
+        # from whatever follows in the file (or a truncated
+        # slice at EOF, which va_qword then crashed on raw).
+        if sec['addr'] <= va and va + size <= sec['addr'] + sec['size']:
             off = sec['offset'] + (va - sec['addr'])
             return data[off:off + size]
     raise ValueError('va not mapped: %#x' % va)
