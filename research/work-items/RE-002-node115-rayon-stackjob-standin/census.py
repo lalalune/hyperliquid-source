@@ -73,7 +73,7 @@ def generate(objdir):
                             raw_equal=body == tgt, relocations=rel))
     doc = dict(schema_version=1, issue=11389, target_sha256=sha(TARGET.read_bytes()), records=records)
     (HERE / "bodies.bin").write_bytes(blob)
-    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
 
 
 def rel32(va, b, off):
@@ -81,7 +81,7 @@ def rel32(va, b, off):
 
 
 def verify():
-    doc, blob = json.loads((HERE / "census.json").read_text()), (HERE / "bodies.bin").read_bytes()
+    doc, blob = json.loads((HERE / "census.json").read_text(encoding="utf-8")), (HERE / "bodies.bin").read_bytes()
     for r in doc["records"]:
         body = blob[r["source_offset"]:r["source_offset"] + r["bytes"]]
         tgt = target_bytes(r["start"], r["bytes"])
