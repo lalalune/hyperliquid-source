@@ -303,6 +303,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0fc3, 0x0f2b):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -918,6 +920,16 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fc3, 0x0f2b):  # movnti (c3, GPR) / movntps/pd/dq (2b, xmm): store to mem
+            if f["rm"][0] != "m":
+                fail(f"unsupported {op:#x} form at {va:#x}")
+            at = self.ea(f["rm"], f, va)
+            if op == 0x0fc3:
+                self.store(at, size // 8, self.reg(f["reg"], size, f))
+            else:
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                self.store(at, 16, self.xmm[f["reg"]])
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
