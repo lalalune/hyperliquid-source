@@ -250,6 +250,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f5a,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -676,6 +678,41 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op in (0x0f5a,):  # cvtps2pd/cvtpd2ps/cvtss2sd/cvtsd2ss by prefix
+            if sum((f["p66"], f["rep"], f["f2"])) > 1:
+                fail(f"unsupported 0f5a form at {va:#x}")
+            rm = f["rm"]
+            a = self.xmm[f["reg"]]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                b = self.load(self.ea(rm, f, va), 8)
+            if f["rep"]:  # cvtss2sd
+                v = struct.unpack("<f", struct.pack("<I", b & 0xFFFFFFFF))[0]
+                self.xmm[f["reg"]] = (a & (M128 << 64)) | struct.unpack("<Q", struct.pack("<d", v))[0]
+            elif f["f2"]:  # cvtsd2ss
+                v = struct.unpack("<d", struct.pack("<Q", b & 0xFFFFFFFFFFFFFFFF))[0]
+                try:
+                    bits = struct.unpack("<I", struct.pack("<f", v))[0]
+                except OverflowError:
+                    bits = 0x7F800000 | (0x80000000 if v < 0 else 0)
+                self.xmm[f["reg"]] = (a & ~0xFFFFFFFF) | bits
+            elif f["p66"]:  # cvtpd2ps, upper half zeroed
+                res = 0
+                for i in range(2):
+                    v = struct.unpack("<d", struct.pack("<Q", (b >> (64 * i)) & 0xFFFFFFFFFFFFFFFF))[0]
+                    try:
+                        bits = struct.unpack("<I", struct.pack("<f", v))[0]
+                    except OverflowError:
+                        bits = 0x7F800000 | (0x80000000 if v < 0 else 0)
+                    res |= bits << (32 * i)
+                self.xmm[f["reg"]] = res
+            else:  # cvtps2pd from low two singles
+                res = 0
+                for i in range(2):
+                    v = struct.unpack("<f", struct.pack("<I", (b >> (32 * i)) & 0xFFFFFFFF))[0]
+                    res |= struct.unpack("<Q", struct.pack("<d", v))[0] << (64 * i)
+                self.xmm[f["reg"]] = res
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
