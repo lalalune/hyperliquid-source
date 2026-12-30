@@ -45,7 +45,7 @@ def compile_probe(build, out):
     require(digest((WAVE / "Cargo.lock").read_bytes()) == LOCK, "Wave 18 lock")
     deps = build / TRIPLE / "release/deps"
     revm, = deps.glob("librevm-*.rlib")
-    metadata = revm.with_name(revm.stem[3:] + ".d").read_text()
+    metadata = revm.with_name(revm.stem[3:] + ".d").read_text(encoding="utf-8")
     require("/revm-41.0.0/src/lib.rs" in metadata, "revm version")
     subprocess.run(["rustc", "+1.95.0", "--edition=2021", "-C", "opt-level=3",
                     "-C", "overflow-checks=yes", "--target", TRIPLE, "--emit=obj",
