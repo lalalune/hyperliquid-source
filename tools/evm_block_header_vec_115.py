@@ -27,6 +27,28 @@ import json
 import pathlib
 import struct
 import sys
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2067,13 +2089,13 @@ def generate(out, per_body=PER_BODY, head_cases=HEAD_CASES):
         for v, f in insns:
             if v not in reached:
                 cov.append(f"{va:#x}\t{v:#x}\t{f['len']}\t0")
-    (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
+    (out / "bodies.tsv").write_text(_join_lines_strict(lines) + "\n")
     (out / "unreached.tsv").write_text("\n".join(cov) + "\n")
 
     rows = ["role\tkind\tva"]
     for role, kind, va in STUBS:
         rows.append(f"{role}\t{kind}\t{va:#x}")
-    (out / "stubs.tsv").write_text("\n".join(rows) + "\n")
+    (out / "stubs.tsv").write_text(_join_lines_strict(rows) + "\n")
 
     rows = ["index\tname\thow\tpresence\ttarget\toffset\tname_written_when"]
     for i, (name, how, pres, target, off) in enumerate(HEAD_FIELDS):
@@ -2086,7 +2108,7 @@ def generate(out, per_body=PER_BODY, head_cases=HEAD_CASES):
             nm, tgt = name, f"{ROLE_VA[target]:#x}"
             when = "flag==1" if how in ("inline", "str") else "callee"
         rows.append(f"{i}\t{nm}\t{how}\t{pres}\t{tgt}\t{off:#x}\t{when}")
-    (out / "fields.tsv").write_text("\n".join(rows) + "\n")
+    (out / "fields.tsv").write_text(_join_lines_strict(rows) + "\n")
 
     rows = ["body\tcase\tflag\tfault\tprefix_len\tcap\textra\tfinal_len\tfinal_cap\tresult\tappended\tcall_list"]
     for c, got, _ in results:
@@ -2095,12 +2117,12 @@ def generate(out, per_body=PER_BODY, head_cases=HEAD_CASES):
         rows.append(f"{c['body']:#x}\t{c['k']}\t{c['flag']:#x}\t{c['fault']}\t{len(c['prefix'])}\t{c['cap']}\t"
                     f"{c['extra']}\t{got['len']}\t{u(got['vec'], 0, 8)}\t{got['result'].hex()}\t"
                     f"{hexs(got['buf'][len(c['prefix']):])}\t" + " | ".join(call_text(r) for r in got["calls"]))
-    (out / "cases-sample.tsv").write_text("\n".join(rows) + "\n")
+    (out / "cases-sample.tsv").write_text(_join_lines_strict(rows) + "\n")
 
     rows = ["control\tdetected\twitness"]
     for r in ctl:
         rows.append(f"{r['control']}\t{'yes' if r['detected'] else 'no'}\t{r['witness']}")
-    (out / "controls.tsv").write_text("\n".join(rows) + "\n")
+    (out / "controls.tsv").write_text(_join_lines_strict(rows) + "\n")
 
     by = {}
     for c, got, _ in results:
