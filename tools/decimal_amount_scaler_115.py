@@ -621,7 +621,7 @@ def write_evidence(out, image, data):
     per_class = {}
     stats = {k: [0, 0] for k in KINDS}
     first_bad = {}
-    with open(out / "scaler_cases.tsv", "w", newline="\n") as cf:
+    with open(out / "scaler_cases.tsv", "w", newline="\n", encoding="utf-8") as cf:
         cf.write("class\tflags\thi\tlo\tmid\tmode\tdigits\tresult\tvalue\ttouched\n")
         rng = random.Random(115)
         for kind, count in PLAN:
@@ -641,34 +641,34 @@ def write_evidence(out, image, data):
                 if i % 9 == 0:
                     cf.write("\t".join(map(str, (kind, "%#010x" % args[0]) + args[1:] + (outcome[0], outcome[1] if len(outcome) > 1 else "", touches))) + "\n")
     extents = program_extents(image, data)
-    with open(out / "coverage.tsv", "w", newline="\n") as vf:
+    with open(out / "coverage.tsv", "w", newline="\n", encoding="utf-8") as vf:
         vf.write("function\tinstructions\treached\tunreached_addresses\n")
         for start, (end, vas) in extents.items():
             missing = [va for va in vas if va not in seen]
             vf.write("%#x\t%d\t%d\t%s\n" % (start, len(vas), len(vas) - len(missing), ",".join("%#x" % v for v in missing)))
-    with open(out / "helper_taps.tsv", "w", newline="\n") as hf:
+    with open(out / "helper_taps.tsv", "w", newline="\n", encoding="utf-8") as hf:
         hf.write("helper\tcall_sites\tcalls_compared\tmodel_mismatches\n")
         for kind in KINDS:
             sites = ",".join("%#x" % s for s, k in sorted(SITES.items()) if k == kind)
             hf.write("%s\t%s\t%d\t%d\n" % (kind, sites, stats[kind][0], stats[kind][1]))
-    with open(out / "calls.tsv", "w", newline="\n") as lf:
+    with open(out / "calls.tsv", "w", newline="\n", encoding="utf-8") as lf:
         lf.write("function\tcall_site\tkind\ttarget\n")
         for start, va, kind, target in call_rows(image, extents):
             lf.write("%#x\t%#x\t%s\t%#x\n" % (start, va, kind, target))
     controls = detected = 0
-    with open(out / "controls.tsv", "w", newline="\n") as tf:
+    with open(out / "controls.tsv", "w", newline="\n", encoding="utf-8") as tf:
         tf.write("name\tkind\tdetected\n")
         for name, kind, ok in control_results(image, data):
             controls += 1
             detected += ok
             tf.write("%s\t%s\t%d\n" % (name, kind, ok))
-    with open(out / "flip_survivors.tsv", "w", newline="\n") as sf:
+    with open(out / "flip_survivors.tsv", "w", newline="\n", encoding="utf-8") as sf:
         sf.write("branch\tfunction\n")
         for va, start in SURVIVORS:
             sf.write("%#x\t%#x\n" % (va, start))
     if summary["mismatch"] or any(stats[k][1] for k in KINDS):
         raise cpu.ToolError("model differs from the binary: %r %r %r" % (summary, stats, first_bad))
-    with open(out / "measure.json", "w", newline="\n") as mf:
+    with open(out / "measure.json", "w", newline="\n", encoding="utf-8") as mf:
         json.dump({"cases": summary["cases"], "negative_controls": controls, "negative_detected": detected,
                    "accepted": summary["ok"], "refused": summary["err"], "touched": summary["touched"], "flip_survivors": len(SURVIVORS),
                    "helper_calls": sum(stats[k][0] for k in KINDS), "class_counts": per_class,
