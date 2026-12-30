@@ -41,6 +41,14 @@ def need(ok, msg):
 
 
 def sha(data):
+    # Every other evidence reader refuses a non-buffer with
+    # ValueError via need/_exact_bytes; sha handed its argument
+    # straight to hashlib, so sha('abc')/sha(123)/sha(None)
+    # crashed raw with TypeError and a bytes subclass spelled
+    # the digest through its own buffer. mmap stays legal:
+    # collect() digests the mapped image.
+    need(type(data) in (bytes, bytearray, mmap.mmap),
+         'digest input must be exact bytes')
     return hashlib.sha256(data).hexdigest()
 
 
