@@ -18,6 +18,30 @@ from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
 
 
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -223,7 +247,7 @@ def collect(binary: Path) -> dict:
 
 def write_packet(result: dict, out: Path) -> None:
     _require_fields('hashlib', 'json')
-    out.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out, parents=True)
     (out / "tag5-spans.tsv").unlink(missing_ok=True)
     evidence = {key: value for key, value in result.items() if key != "instructions"}
     (out / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
