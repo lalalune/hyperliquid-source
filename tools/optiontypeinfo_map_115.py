@@ -287,6 +287,16 @@ def _name(value):
     return value
 
 
+def _group(value):
+    # The map has exactly three groups (A MutableDBOptions,
+    # B EnvOptions, C DBOptions): any other spelling is not
+    # an empty group, and returning [] for it certified a
+    # mistyped group as one holding no options.
+    if value not in ("A", "B", "C"):
+        raise ValueError("group must be one of 'A', 'B', 'C'")
+    return value
+
+
 def _offset(value, name="offset"):
     # Struct offsets are read exactly; negative/wide spellings
     # never alias a real offset.
@@ -314,7 +324,7 @@ def names_at(offset, group=None):
     _pinned_map()
     offset = _offset(offset)
     if group is not None:
-        _name(group)
+        _group(_name(group))
     return sorted(
         name
         for name, (off, _flags, grp) in MAP.items()
@@ -325,7 +335,7 @@ def names_at(offset, group=None):
 def group_entries(group):
     """Names in one group, in initializer (block) order."""
     _pinned_map()
-    _name(group)
+    _group(_name(group))
     return [name for name, (_off, _flags, grp) in MAP.items()
             if grp == group]
 
