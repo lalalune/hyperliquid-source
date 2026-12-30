@@ -188,7 +188,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     record = collect((ROOT / 'artifacts/node/115/hl-node').read_bytes(), args.output)
     if args.check:
-        require(record == json.loads((PACKET / 'records.json').read_text()), 'retained record changed')
+        require(record == json.loads((PACKET / 'records.json').read_text(encoding="utf-8")), 'retained record changed')
     print(json.dumps({'exported_bytes': record['exported_bytes'],
                       'exported_instructions': record['exported_instructions'],
                       'captured_target_executed': False, 'record_check': args.check}))
