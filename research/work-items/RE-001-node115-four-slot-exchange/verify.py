@@ -30,7 +30,7 @@ def main():
         subprocess.run([sys.executable, str(ROOT / 'tools/node115_four_slot_exchange.py'), '--out', temp], check=True)
         if (Path(temp) / 'records.json').read_bytes() != (HERE / 'records.json').read_bytes():
             raise ValueError('regenerated records differ')
-    print('Packet manifest and regenerated records verified.')
+    print('Packet manifest and regenerated records verified.', flush=True)
 
 
 if __name__ == '__main__':
