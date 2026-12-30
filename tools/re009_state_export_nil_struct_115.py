@@ -1023,9 +1023,9 @@ def main(argv=None):
     try:
         s = generate(args.out)
     except ToolError as e:
-        print(f"error: {e}", file=sys.stderr)
+        print(f"error: {e}", file=sys.stderr, flush=True)
         return 1
-    print(json.dumps({k: s[k] for k in ("cases", "mismatches", "controls_live", "controls_detected")}, sort_keys=True))
+    print(json.dumps({k: s[k] for k in ("cases", "mismatches", "controls_live", "controls_detected")}, sort_keys=True), flush=True)
     return 0
 
 
