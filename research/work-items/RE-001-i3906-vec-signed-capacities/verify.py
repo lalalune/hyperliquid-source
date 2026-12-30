@@ -130,7 +130,7 @@ source = (here/"probe.rs").read_text()
 for s,sites in cases:
     plain, _ = build(source.replace("Option<String>", "String"))["first"]
     check(branches(plain) != branches(data(s)), "plain buffers unexpectedly match")
-    print("plain control", branches(plain), "target", branches(data(s)))
+    print("plain control", branches(plain), "target", branches(data(s)), flush=True)
     # Change one field at a time. Require identical code except its guard.
     shape = "String, Option<String>, Option<String>"
     check(source.count(shape) == 1, "row layout")
@@ -141,7 +141,7 @@ for s,sites in cases:
         diff = compare(variant, data(s), fields)["non_relocation_difference_offsets"]
         check(diff == [offset], (field, diff))
         check(variant[offset] == (0x7e if field == 0 else 0x74), field)
-        print("field", field, "only changed guard", offset, hex(variant[offset]))
+        print("field", field, "only changed guard", offset, hex(variant[offset]), flush=True)
     funcs = build(source)
     body,rel = funcs["first"]
     check(len(rel)==2 and all(f["kind"]==9 and "_rjem_sdallocx" in f["symbol"] for f in rel),s)
@@ -158,12 +158,12 @@ for s,sites in cases:
         observed.extend((origin,i.address,parent[j-1].mnemonic,parent[j-1].op_str)
                         for j,i in enumerate(parent) if i.mnemonic=="call" and i.op_str==hex(s))
     check(observed==sites,observed)
-    print(hex(s),len(body),[hex(p) for _,p,_,_ in sites])
+    print(hex(s),len(body),[hex(p) for _,p,_,_ in sites], flush=True)
     register(s,"first","row stride 0xa8",[slot,slot],
              dict(sites=[p for _,p,_,_ in sites],arguments=sites,stride=0xa8,pointer_offset=56))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
