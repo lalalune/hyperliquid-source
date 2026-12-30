@@ -1555,7 +1555,7 @@ def fail(msg):
         msg.encode('utf-8')
     except UnicodeEncodeError:
         raise ValueError('fail requires UTF-8 text message') from None
-    print(f"FAIL: {msg}", file=sys.stderr)
+    print(f"FAIL: {msg}", file=sys.stderr, flush=True)
     sys.exit(1)
 
 
@@ -1696,7 +1696,7 @@ def main():
         fail("identity reader: %s" % exc)
     print(f"Verified node #115 lu timeout-handler packet: handler "
           f"0x5bb3ca0..0x5bb3e41 (417B, 107 instructions, single ret), "
-          f"census 3 E8 / 0 GOT caller sites, no node writes")
+          f"census 3 E8 / 0 GOT caller sites, no node writes", flush=True)
     return 0
 
 
