@@ -647,7 +647,7 @@ def run_machine(m, image, body, case):
     m.add_region(DATA_AT, DATA_SIZE, b"\x5a" * DATA_SIZE)
     m.data_at = DATA_AT
     install(m, env, image, body)
-    for k, v in zip(SAVED_REGS, SAVED):
+    for k, v in zip(SAVED_REGS, SAVED, strict=True):
         m.regs[k] = v
     m.regs[7], m.regs[6], m.regs[2], m.regs[1] = DATA_AT, PATH_AT, len(path), case["extra"]
     if body == "nil":
@@ -685,7 +685,7 @@ def compare(want, got):
     if want["rax"] != got["rax"]:
         return f"result {want['rax']} != {got['rax']}"
     if want["log"] != got["log"]:
-        for i, (a, b) in enumerate(zip(want["log"], got["log"])):
+        for i, (a, b) in enumerate(zip(want["log"], got["log"], strict=True)):
             if a != b:
                 return f"event {i}: {a} != {b}"
         return f"event count {len(want['log'])} != {len(got['log'])}"
@@ -958,7 +958,7 @@ def generate(out):
     results, misses = evaluate(image, cases, trace=seen)
     if misses:
         fail(f"{len(misses)} cases differ from the reconstruction, first {misses[0]}")
-    for c, (want, _) in zip(cases, results):
+    for c, (want, _) in zip(cases, results, strict=True):
         c["_want"] = want
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "bodies.tsv", "w", newline="\n") as f:
@@ -974,7 +974,7 @@ def generate(out):
     lines = ["body\tk\tpath_hex\tcomponent\tfail_at\tser_fault\tser_bytes\tresult\tevents\tfirst_event\tlog_digest"]
     digest = hashlib.sha256()
     outcome = {}
-    for c, (want, _) in zip(cases, results):
+    for c, (want, _) in zip(cases, results, strict=True):
         row = case_row(c, want)
         digest.update(row.encode() + b"\n")
         key = c["body"] + ":" + ("panic:" + want["panic"][0] if want["panic"] else "rax-zero" if want["rax"] == 0 else "rax-nonzero")
