@@ -16,7 +16,7 @@ assert __debug__
 def build(source, opt):
     with tempfile.TemporaryDirectory(dir='work') as td:
         root = Path(td)
-        (root/'layout.rs').write_text(source)
+        (root/'layout.rs').write_text(source, encoding="utf-8")
         subprocess.run(['rustc','--crate-type=staticlib','--emit=obj',f'-Copt-level={opt}',
                         '-Clto=thin','-Coverflow-checks=yes','-Csave-temps','layout.rs'],
                        cwd=root, check=True)
@@ -98,7 +98,7 @@ def compare(a, target, built, report=False):
 if __name__ == '__main__':
     print(sha(base['data']), base['cs'].__version__, base['rels'])
     print(run('rustc','-Vv').strip())
-    src = (here/'layout.rs').read_text()
+    src = (here/'layout.rs').read_text(encoding="utf-8")
     print('layout', sha(src.encode()))
     built, lsda = build(src,2)
     assert (built,lsda) == build(src,2)
