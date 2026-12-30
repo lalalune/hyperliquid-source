@@ -305,4 +305,4 @@ if __name__=='__main__':
     p.add_argument('--binary',type=Path,default=TARGET)
     p.add_argument('--output',type=Path,default=ROOT/'work/field-adapter-byte-arm')
     args=p.parse_args();report=generate(args.binary,args.output)
-    print(json.dumps({'functions':1,'bytes':report['owner']['bytes'],'executed':False}))
+    print(json.dumps({'functions':1,'bytes':report['owner']['bytes'],'executed':False}), flush=True)
