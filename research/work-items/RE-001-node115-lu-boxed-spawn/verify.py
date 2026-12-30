@@ -42,7 +42,7 @@ for sym, dests in sorted(resolved.items()):
     used = sum(any(x["symbol"] == sym for x in r["relocations"]) for r in doc["records"])
     if used == len(doc["records"]) and len(dests) == 1:
         shared[sym] = hex(dests.pop())
-print("shared references:", json.dumps(shared, indent=1))
+print("shared references:", json.dumps(shared, indent=1), flush=True)
 need = ("0x64f03d8", "0x15d6730", "0x64df480", "0x64df508", "0x64df9f0", "0x64df4c0", "0x6401480")
 assert all(a in shared.values() for a in need), need
 
@@ -55,4 +55,4 @@ for i, (r, src, tgt) in enumerate(bodies):
     bad = bytearray(src); bad[k] ^= 1
     fails += not compare(bytes(bad), tgt, r["relocations"])["relocation_qualified"]
 assert fails == 2 * len(bodies), fails
-print("records", len(bodies), "bytes", sum(r["bytes"] for r, _, _ in bodies), "controls rejected", fails)
+print("records", len(bodies), "bytes", sum(r["bytes"] for r, _, _ in bodies), "controls rejected", fails, flush=True)
