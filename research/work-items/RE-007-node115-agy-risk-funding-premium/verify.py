@@ -50,6 +50,15 @@ ALLOWED_RELOC_SECTIONS = {
 PC32_TRAILING_IMM_BYTES = {0x30E: 1}
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -290,7 +299,7 @@ def assemble_from_compiled(img: NodeImage, compiled: dict[str, tuple[bytes, list
 def check_committed(img: NodeImage) -> tuple[bytes, bytes, dict]:
     reb = (HERE / "rebuilt.bin").read_bytes()
     pla = (HERE / "placed.bin").read_bytes()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
     check(doc["target_sha256"] == TARGET_SHA256, "records target_sha256 mismatch")
     for rec in doc["records"]:
         tb = img.body(rec["start"], rec["end"])
