@@ -39,13 +39,13 @@ def build(out, threshold=64, vacant=None):
     shutil.copytree(MAP, src / "l1_map")
     if vacant is not None:
         entry = src / "l1_map/entry.rs"
-        prefix, sep, _ = entry.read_text().partition("impl<'a, K: Ord, V> VacantEntry")
-        require(sep and vacant.read_text().startswith(sep), "vacant implementation")
-        entry.write_text(prefix + vacant.read_text())
+        prefix, sep, _ = entry.read_text(encoding="utf-8").partition("impl<'a, K: Ord, V> VacantEntry")
+        require(sep and vacant.read_text(encoding="utf-8").startswith(sep), "vacant implementation")
+        entry.write_text(prefix + vacant.read_text(encoding="utf-8"), encoding="utf-8")
     module = src / "l1_map/mod.rs"
-    code = module.read_text()
+    code = module.read_text(encoding="utf-8")
     require(code.count("THRESHOLD: usize = 64;") == 1, "threshold")
-    module.write_text(code.replace("THRESHOLD: usize = 64;", f"THRESHOLD: usize = {threshold};"))
+    module.write_text(code.replace("THRESHOLD: usize = 64;", f"THRESHOLD: usize = {threshold};"), encoding="utf-8")
     d = out / "objects"
     r.build(src / "main.rs", d, ["-Ccodegen-units=256", "-Clto=thin",
                                  f"--remap-path-prefix={src.parent}=base"])
