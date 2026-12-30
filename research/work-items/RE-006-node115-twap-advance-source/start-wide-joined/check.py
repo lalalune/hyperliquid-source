@@ -11,8 +11,8 @@ obj = w/'a.o'
 c = runpy.run_path(str(root/'start-tracker/check.py'))['c']
 digest = c['digest']
 print('object', digest(obj.read_bytes()))
-a, = json.loads((root/'start-stores/wide.json').read_text())
-b = json.loads((root/'wide-writer/candidate.json').read_text())
+a, = json.loads((root/'start-stores/wide.json').read_text(encoding="utf-8"))
+b = json.loads((root/'wide-writer/candidate.json').read_text(encoding="utf-8"))
 assert a['target_sha256'] == b['target_sha256'] == digest(c['data'])
 
 
@@ -26,7 +26,7 @@ print(sym)
 assert sym[1:3] == ['l', 'F'] and int(sym[0],16) == 0 and int(sym[4],16) == 1304
 out = []
 for ref, section, name, prior in [
-        (a, '.text.start', 'start', bytes.fromhex((root/'start-stores/wide.hex').read_text())),
+        (a, '.text.start', 'start', bytes.fromhex((root/'start-stores/wide.hex').read_text(encoding="utf-8"))),
         (b, sym[3], 'describe', bytes.fromhex(b['compiler_hex']))]:
     va, n = ref['start'], ref['size']
     target = c['get'](va,n)
@@ -73,7 +73,7 @@ for k in range(40):
     assert not matches(bad,b['start'],-4)
 assert not matches(call,0x5182b60,-4) and not matches(call,b['start'],0)
 out[0]['resolved_edge']=dict(site=a['start']+338,destination=b['start'],addend=-4,code=call.hex())
-(w/'bodies.json').write_text(json.dumps(out,indent=2)+'\n')
+(w/'bodies.json').write_text(json.dumps(out,indent=2)+'\n', encoding="utf-8")
 print('0x5a10c62',call.hex(),'->',hex(b['start']),'40 bit flips, wrong layout and wrong addend rejected')
 for row in out:
     print(row['label'],row['raw_equal_positions'],row['size'],len(row['relocations']))
