@@ -64,6 +64,8 @@ class PruneIterator115(unittest.TestCase):
                 v.check_frame({**expected, key: bad}, expected, v.N)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-node115-abci-prune-iterator/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'build.sh', 'compiler.json', 'iterator.rs', 'offline.log', 'placed.bin', 'prior.json', 'records.json', 'verify.py'])
         manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         seen = set()
         for line in manifest:
