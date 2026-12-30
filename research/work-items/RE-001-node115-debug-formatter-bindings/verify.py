@@ -313,8 +313,8 @@ def measure(im, templates, compiled):
             'incomplete unwind comparison')
     tops = summarize([seen[k]['comparison'] for k in found])
     children = summarize([r['comparison'] for r in records if r['start'] not in found])
-    print('Formatters', tops)
-    print('Additional helpers including the archived list', children)
+    print('Formatters', tops, flush=True)
+    print('Additional helpers including the archived list', children, flush=True)
     return dict(target_sha256=SHA256, roots=tops, helpers=children, functions=records)
 
 
@@ -330,7 +330,7 @@ def main():
     else:
         templates = json.loads((HERE / 'templates.json').read_bytes())
         compiled = (HERE / 'compiler.bin').read_bytes()
-    print('Node #115', SHA256)
+    print('Node #115', SHA256, flush=True)
     report = measure(load_image(), templates, compiled)
     for file, data in [('compiler.bin', compiled), ('templates.json', templates), ('bindings.json', report)]:
         if not isinstance(data, bytes):
