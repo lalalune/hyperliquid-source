@@ -141,11 +141,11 @@ def verify(im,directory):
                          target_body_sha256=digest(target),comparison=metrics,relocations=masks,
                          bindings=links,exception_table=table,owner=info))
         code.extend(raw)
-    print('Two tracking scopes, 14 exception regions, 104 raw LSDA bytes.')
-    print('Rejected 16 code changes, two TLS opcode changes and 50 redirects.')
-    print('Scopes',summarize([r['comparison'] for r in rows]))
-    print('Rechecked',summarize([r['comparison'] for r in helpers.values()]))
-    print('Two local five-byte operation shims versus 2184 and 1211 bytes.')
+    print('Two tracking scopes, 14 exception regions, 104 raw LSDA bytes.', flush=True)
+    print('Rejected 16 code changes, two TLS opcode changes and 50 redirects.', flush=True)
+    print('Scopes',summarize([r['comparison'] for r in rows]), flush=True)
+    print('Rechecked',summarize([r['comparison'] for r in helpers.values()]), flush=True)
+    print('Two local five-byte operation shims versus 2184 and 1211 bytes.', flush=True)
     return dict(target_sha256=SHA256,records=rows,rechecked=helpers,negative=negative),code
 
 if __name__ == '__main__':
