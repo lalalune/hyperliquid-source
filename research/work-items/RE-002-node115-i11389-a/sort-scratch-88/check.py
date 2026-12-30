@@ -25,7 +25,7 @@ def sha(data):
 
 def build(src, threshold, pattern):
     with tempfile.TemporaryDirectory() as tmp:
-        Path(tmp, 'rows.rs').write_text(src)
+        Path(tmp, 'rows.rs').write_text(src, encoding="utf-8")
         args = ['rustc', '+1.95.0', '--crate-type=lib', '--emit=obj', '-O', '-C', 'overflow-checks=yes',
                 f'-Cllvm-args=-inline-threshold={threshold}', 'rows.rs']
         subprocess.run(args, cwd=tmp, check=True)
@@ -111,7 +111,7 @@ if __name__ == '__main__':
     assert sha(neg) == r['source_body_sha256']
     print(r['source_symbol'], neg.hex())
     assert len(compare(t, neg, r['relocations'])) == 7
-    src = (HERE/'rows.rs').read_text()
+    src = (HERE/'rows.rs').read_text(encoding="utf-8")
     def probe(text):
         obj = build(text, 450, 'drop_in_place')
         (key, pair), = [(k,v) for k,v in obj.items() if 'alloc..vec..Vec' in k]
