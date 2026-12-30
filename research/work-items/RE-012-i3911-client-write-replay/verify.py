@@ -258,12 +258,12 @@ def main():
     }
     text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
-        (HERE / "vectors.tsv").write_text(tsv)
-        (HERE / "records.json").write_text(text)
+        (HERE / "vectors.tsv").write_text(tsv, encoding="utf-8")
+        (HERE / "records.json").write_text(text, encoding="utf-8")
     else:
-        if (HERE / "vectors.tsv").read_text() != tsv:
+        if (HERE / "vectors.tsv").read_text(encoding="utf-8") != tsv:
             raise SystemExit("vectors.tsv differs from the replay")
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
         if retained["cases"] != json.loads(json.dumps(records)):
             raise SystemExit("records.json cases differ from the replay")
         if controls and retained["controls"] != controls:
