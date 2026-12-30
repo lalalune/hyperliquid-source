@@ -189,8 +189,10 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
     # Read every qword up front, before new_capacity can fail on
     # e.g. a zero element size: which refusal fires must not depend
     # on which other argument is also malformed.
-    capacity = _exact(_field(buf, "capacity"), "capacity")
-    data_ptr = _exact(_field(buf, "data_ptr"), "data pointer")
+    _capacity_raw = _field(buf, "capacity")
+    _data_raw = _field(buf, "data_ptr")
+    capacity = _exact(_capacity_raw, "capacity")
+    data_ptr = _exact(_data_raw, "data pointer")
     length = _exact(length, "length")
     additional = _exact(additional, "additional")
     forwarded = _exact(forwarded, "alignment")
@@ -212,7 +214,21 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
         except TypeError:
             signature.bind(*args[:-1])
             args = args[:-1]
-    tag, word1, word2 = allocator(*args)
+    try:
+        tag, word1, word2 = allocator(*args)
+    except BaseException:
+        # The descriptor only changes on success: an allocator
+        # that rewrote it before raising must not strand the
+        # mutated capacity/pointer as the grow outcome.
+        buf.capacity = _capacity_raw
+        buf.data_ptr = _data_raw
+        raise
+    # Same rollback for a returned result: restore the snapshot
+    # before judging the tag, so every error/refusal arm below
+    # leaves the descriptor exactly as it was; the success arm
+    # stores the new pointer/capacity over it anyway.
+    buf.capacity = _capacity_raw
+    buf.data_ptr = _data_raw
     # 0x5963a74 compares the dword at (%rsp) with 1. Only the low
     # 32 bits of the allocator result tag participate. The result
     # words are qwords; validate them before storing anything, so
