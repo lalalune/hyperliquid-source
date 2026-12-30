@@ -155,10 +155,10 @@ if __name__ == "__main__":
         except (ValueError, KeyError):
             continue
         raise ValueError(f"accepted modified displacement at {pc:#x}")
-    print(SHA)
-    print("238 mapped = 95 retained + 139 registered elsewhere + 4 external callers")
-    print("262 audited FDEs, 386587 bytes, 2 weak assignments retained")
-    print("3 unmatched distribution callers, 8649 bytes, belong to exchange and are not counted")
-    print("7 source locations and 2 order placement calls verified, 9 mutations rejected")
+    print(SHA, flush=True)
+    print("238 mapped = 95 retained + 139 registered elsewhere + 4 external callers", flush=True)
+    print("262 audited FDEs, 386587 bytes, 2 weak assignments retained", flush=True)
+    print("3 unmatched distribution callers, 8649 bytes, belong to exchange and are not counted", flush=True)
+    print("7 source locations and 2 order placement calls verified, 9 mutations rejected", flush=True)
     if args.live:
-        print("139 external registered extents and owners checked against the registry")
+        print("139 external registered extents and owners checked against the registry", flush=True)
