@@ -21,6 +21,8 @@ class EvmRpcDependencyLocations(unittest.TestCase):
         cls.blob = (PACKET / "probe.bin").read_bytes()
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-evm-rpc-dependency-locations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'locations.py', 'offline.log', 'probe-src/Cargo.lock', 'probe-src/Cargo.toml', 'probe-src/hl/z_vendor/axum-core/src/body.rs', 'probe-src/hl/z_vendor/axum/src/handler/mod.rs', 'probe-src/hl/z_vendor/jsonrpsee-core/src/server/rpc_module.rs', 'probe-src/rpcdeploc/Cargo.toml', 'probe-src/rpcdeploc/src/lib.rs', 'probe-src/z_forks/reth-rpc-eth-types/src/fee_history.rs', 'probe.bin', 'records.json', 'target.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
