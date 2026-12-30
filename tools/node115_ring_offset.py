@@ -256,7 +256,7 @@ def main():
     p.add_argument('--binary', type=Path, default=TARGET)
     a = p.parse_args()
     r = generate(a.binary.read_bytes(), a.out)
-    print(json.dumps(r['counts'], sort_keys=True))
+    print(json.dumps(r['counts'], sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
