@@ -69,7 +69,17 @@ def strip_header(text):
 
 
 def rel32_target(data, call_va):
+    # .text file offset = VA - 0x1000, so a call VA below
+    # 0x1000 made off negative and the slice wrapped to bytes
+    # near the end of the image, returning a target computed
+    # from unrelated bytes; a VA past the end (or a bool/float
+    # spelling) crashed raw in struct.unpack. Refuse a call
+    # site whose 5 instruction bytes are not inside data.
+    if type(data) not in (bytes, bytearray) or type(call_va) is not int:
+        raise ValueError("rel32_target requires exact bytes data and int call VA")
     off = call_va - 0x1000
+    if off < 0 or off + 5 > len(data):
+        raise ValueError("rel32 call site outside the image")
     rel = struct.unpack("<i", data[off + 1: off + 5])[0]
     return call_va + 5 + rel
 
