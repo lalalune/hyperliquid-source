@@ -356,7 +356,7 @@ def propose(previous,records):
         d = args.export if args.export and file not in ('previous.json','objects.json','system.json','layout.json') else HERE
         pins[str(PACKET/file)] = sha((d/file).read_bytes())
     args.propose.write_text(json.dumps(dict(windows=windows,data_windows=[],evidence_sha256=pins),
-                                       indent=2)+'\n')
+                                       indent=2)+'\n', encoding="utf-8")
     print('PASS proposed five existing owners with complete priors',sha(args.propose.read_bytes()))
 
 
