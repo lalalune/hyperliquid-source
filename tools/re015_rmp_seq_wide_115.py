@@ -210,7 +210,7 @@ def run_case_b(m, c, row):
     m.uints = {row["direct"], row["compound"]}
     sreg, buf, ring = vd.serializer_regions(m, c, layout)
     out = m.add_region(vd.OUT_AT, 0x18, b"\x5a" * 0x18)
-    for kk, v in zip(vd.SAVED_REGS, vd.SAVED):
+    for kk, v in zip(vd.SAVED_REGS, vd.SAVED, strict=True):
         m.regs[kk] = v
     heap = m.add_region(vd.HEAP_AT, vd.HEAP_SIZE, b"")
     arg = bytearray(0x18)
