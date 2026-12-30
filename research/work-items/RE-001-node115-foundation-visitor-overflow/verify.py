@@ -221,7 +221,7 @@ def controls(t, found, checked, first):
         assert not matches(raw[:-1], path)
         assert not matches(raw, path[:-1]+b"x")
         assert not matches(raw, t.read(t.rel[loc]+1, len(path)))
-    print("rejected", len(found), "shifts, branch flips and pairs of redirects, two sets of Location mutants")
+    print("rejected", len(found), "shifts, branch flips and pairs of redirects, two sets of Location mutants", flush=True)
 
 
 def fixed(t, root, checked):
@@ -269,43 +269,43 @@ def main():
         raise RuntimeError("Assertions required")
     assert len(sys.argv) == 3 and Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
     t = census.Target()
-    print("node115", census.SHA)
+    print("node115", census.SHA, flush=True)
     found = sites(t)
     reg = registry(set(found) | {PANIC, 0x3d411c0, 0x3d44b70})
     checked = {a: compare(t, w) for a, w in reg.items()}
     print("panic", hex(SLOT), hex(PANIC), hex(t.fde[PANIC]), digest(checked[PANIC][0]),
-          checked[PANIC][2]["raw_equal_bytes"], checked[PANIC][2]["equal_non_relocation_bytes"])
+          checked[PANIC][2]["raw_equal_bytes"], checked[PANIC][2]["equal_non_relocation_bytes"], flush=True)
     groups = Counter()
-    print("start end location guard predicate branch_bytes lea call_bytes raw outside fields source_sha256")
+    print("start end location guard predicate branch_bytes lea call_bytes raw outside fields source_sha256", flush=True)
     for a, (loc, x, gate, kind, n) in found.items():
         body, fields, stats = checked[a]
         offsets = {r["offset"]: r.get("kind", r.get("type")) for r in fields}
         if x not in offsets:
             assert x+6 not in offsets and body[x-3:x+10] == t.read(a+x-3, 13)
-            print("linked", hex(a))
+            print("linked", hex(a), flush=True)
         else:
             assert offsets[x] == 2 and offsets[x+6] == 9, (hex(a), fields)
         assert reg[a]["component"] == "foundation"
         groups[loc, kind] += 1
         print(hex(a), hex(t.fde[a]), hex(loc), hex(gate), kind, t.read(gate, n).hex(),
               hex(a+x-3), t.read(a+x-3, 13).hex(), stats["raw_equal_bytes"],
-              stats["equal_non_relocation_bytes"], len(fields), digest(body))
-    print("guards", sorted((hex(l), k, n) for (l, k), n in groups.items()))
+              stats["equal_non_relocation_bytes"], len(fields), digest(body), flush=True)
+    print("guards", sorted((hex(l), k, n) for (l, k), n in groups.items()), flush=True)
     first, second = [check_build(Path(p), t, found, checked) for p in sys.argv[1:]]
     assert first == second
     controls(t, found, checked, first)
     left, right = [fixed(t, Path(p), checked) for p in sys.argv[1:]]
     assert left == right
     for row in left:
-        print("block", *row)
+        print("block", *row, flush=True)
     for (label, a), (raw, path) in first.items():
-        print("build", label, hex(a), raw.hex(), path.decode())
+        print("build", label, hex(a), raw.hex(), path.decode(), flush=True)
     for name, starts in [("all", list(found)), ("fresh", FRESH[JSON]+FRESH[SEQ])]:
         print(name, len(starts), "hashes", len({digest(checked[a][0]) for a in starts}),
               "bytes", sum(len(checked[a][0]) for a in starts),
               "raw", sum(checked[a][2]["raw_equal_bytes"] for a in starts),
               "outside", sum(checked[a][2]["equal_non_relocation_bytes"] for a in starts),
-              "fields", sum(len(checked[a][1]) for a in starts))
+              "fields", sum(len(checked[a][1]) for a in starts), flush=True)
 
 
 if __name__ == "__main__":
