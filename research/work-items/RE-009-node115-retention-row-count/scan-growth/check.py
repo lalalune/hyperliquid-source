@@ -46,7 +46,7 @@ def extract(folder):
         label,b,_=obj.functions[sec]
         require(len(b)==size,"size")
         if a==grow:
-            require(b==bytes.fromhex((q.parent/"scan-ownership/compiler.hex").read_text()),"prior caller")
+            require(b==bytes.fromhex((q.parent/"scan-ownership/compiler.hex").read_text(encoding="utf-8")),"prior caller")
         fields=[]
         for o,k,d,(n,s,p) in obj.edges(sec):
             kind,key,addr,to=refs[a][o]
@@ -94,5 +94,5 @@ for a,(name,body,fields) in first.items():
     blob += body
 for file,text in [("compiler.hex",blob.hex()),("records.json",json.dumps(records,indent=2))]:
     if "--record" in sys.argv:
-        (q/file).write_text(text+"\n")
-    require((q/file).read_text()==text+"\n", "record drift")
+        (q/file).write_text(text+"\n", encoding="utf-8")
+    require((q/file).read_text(encoding="utf-8")==text+"\n", "record drift")
