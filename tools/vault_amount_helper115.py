@@ -373,6 +373,23 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (vex_map == 2 and not vex_w and vex_l and vex_pp == 3
+                and vex_op in (0xCB, 0xCC, 0xCD)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            name = {0xCB: "vsha512rnds2", 0xCC: "vsha512msg1",
+                    0xCD: "vsha512msg2"}[vex_op]
+            return finish(name, ("x", reg), rm, 32, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1120,6 +1137,49 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vsha512msg1", "vsha512msg2", "vsha512rnds2"):
+            if not hasattr(self, "ymm"):
+                self.ymm = [self.xmm[i] for i in range(16)]
+            mask = (1 << 64) - 1
+            def rotr(value, count):
+                return ((value >> count) | (value << (64 - count))) & mask
+            def sigma0(value):
+                return rotr(value, 1) ^ rotr(value, 8) ^ (value >> 7)
+            def sigma1(value):
+                return rotr(value, 19) ^ rotr(value, 61) ^ (value >> 6)
+            def qwords(value, count):
+                return [(value >> (64 * i)) & mask for i in range(count)]
+            dest = qwords(self.ymm[row.a[1]], 4)
+            if op == "vsha512msg1":
+                src = qwords(self.vector(row.b), 2)
+                nxt = dest[1:] + src[:1]
+                result = [(dest[i] + sigma0(nxt[i])) & mask for i in range(4)]
+            elif op == "vsha512msg2":
+                src = qwords(self.ymm[row.b[1]] if row.b[0] == "x"
+                             else int.from_bytes(self.memory.bytes_at(
+                                 self.address(row.b), 32), "little"), 4)
+                result = [0] * 4
+                result[0] = (dest[0] + sigma1(src[2])) & mask
+                result[1] = (dest[1] + sigma1(src[3])) & mask
+                result[2] = (dest[2] + sigma1(result[0])) & mask
+                result[3] = (dest[3] + sigma1(result[1])) & mask
+            else:
+                a, b, e, f = dest
+                c, d, g, h = qwords(self.ymm[row.cc], 4)
+                keys = qwords(self.vector(row.b), 2)
+                for key in keys:
+                    big1 = rotr(e, 14) ^ rotr(e, 18) ^ rotr(e, 41)
+                    ch = (e & f) ^ (~e & g)
+                    t1 = (h + big1 + ch + key) & mask
+                    big0 = rotr(a, 28) ^ rotr(a, 34) ^ rotr(a, 39)
+                    maj = (a & b) ^ (a & c) ^ (b & c)
+                    t2 = (big0 + maj) & mask
+                    h, g, f, e, d, c, b, a = (g, f, e, (d + t1) & mask,
+                                              c, b, a, (t1 + t2) & mask)
+                result = [a, b, e, f]
+            value = sum(word << (64 * i) for i, word in enumerate(result))
+            self.ymm[row.a[1]] = value
+            self.xmm[row.a[1]] = value & ((1 << 128) - 1)
         else:
             self.step_vector(row, op)
         return row.next
