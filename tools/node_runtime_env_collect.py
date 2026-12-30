@@ -1231,7 +1231,7 @@ def main():
     parser.add_argument('--binary', default=os.path.join(ROOT, 'artifacts', 'node', '115', 'hl-node'))
     args = parser.parse_args()
     summary, measure = generate(args.binary, args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True), flush=True)
     return 0 if measure['mismatches'] == 0 and measure['negative_detected'] == measure['negative_controls'] else 1
 
 
