@@ -166,13 +166,13 @@ def vectors(image, patches=None):
 if __name__ == "__main__":
     image = cpu.load_image(expected=SHA)
     require(image.exact_fde(ENTRY) == (ENTRY, END), "quote extent")
-    print("node #115", SHA)
+    print("node #115", SHA, flush=True)
     result = vectors(image)
     path = HERE / "vectors.txt"
     if sys.argv[1:] == ["--write"]:
         path.write_text(result)
     require(result == path.read_text(), "stored vectors")
-    print("0x2c62820..0x2c64862", len(result.splitlines()) - 1, "vectors")
+    print("0x2c62820..0x2c64862", len(result.splitlines()) - 1, "vectors", flush=True)
     for va, old, new in (
             (0x2C631A9, 0x42, 0x47),  # reserve cap
             (0x2C63259, 0x42, 0x47),  # user cap
@@ -187,4 +187,4 @@ if __name__ == "__main__":
         totals = sum(a != b for a, b in pairs)
         outputs = sum(a.split()[-2:] != b.split()[-2:] for a, b in pairs)
         require(outputs, "undetected output mutation")
-        print(hex(va), "changed traces", totals, "changed outputs", outputs)
+        print(hex(va), "changed traces", totals, "changed outputs", outputs, flush=True)
