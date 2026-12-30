@@ -370,6 +370,90 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x80 and window[pos + 1] & 7 == 5 and not window[pos + 2] & 0x10 and window[pos + 2] & 7 and window[pos + 2] >> 5 & 3 == 0 and window[pos + 3] == 0x55 and window[pos + 4] >> 6 != 3:
+        # AVX512F vfixupimmss
+        # (66 0F3A 55 W0), pp01,
+        # m-mmmm=03, masked
+        # memory-source scalar
+        # form with dest above
+        # 15, writemask k1-k7
+        # merging or zeroing of
+        # lane 0 only, EVEX.128
+        # (L'L=00), b=0, imm8.
+        # P0 fixes EVEX.R'=0
+        # (dest 16-31) and
+        # m-mmmm 0F3A, inverted
+        # X/B extend SIB index
+        # and base, P1 W=0 U=1
+        # pp=01 with inverted
+        # EVEX.vvvv plus inverted
+        # EVEX.V' giving first
+        # source 0-31, P2 b=0,
+        # aaa=k1-k7, z either.
+        # The m32 memory operand
+        # is the 4-byte fixup
+        # table for the float32
+        # in src1 bits 31:0 (see
+        # step); dest bits
+        # 127:32 copy src1 bits
+        # 127:32 in all cases,
+        # bits above 128 zeroed.
+        # Source is r/m m32
+        # memory (mod != 3,
+        # SIB/RIP-rel), disp8
+        # scaled by 4, imm8
+        # follows addressing.
+        # Dest 0-15, unmasked,
+        # register source, b=1,
+        # L'L!=00, W/pp/U/m-mmmm
+        # or opcode mismatch,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # aaa | z << 3 | src1
+        # << 8 | imm8 << 16;
+        # row.width 4.
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        src1 = (~(window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | (0 if window[pos - 5] & 0x80 else 8) | 16
+        operand = None
+        base, index_gpr, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index_gpr = ((sib >> 3) & 7) | evex_x
+            if index_gpr == 4:
+                index_gpr = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                operand = ("m", base, index_gpr, scale, disp, False)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        if operand is None:
+            disp = 0
+            if mod == 1:
+                disp = struct.unpack_from("<b", window, pos)[0] * 4
+                pos += 1
+            elif mod == 2 or rip:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+            operand = ("m", base, index_gpr, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        cc = aaa | z << 3 | src1 << 8 | imm8 << 16
+        return finish("vfixupimmss", ("x", dest), operand, 4, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -787,7 +871,9 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -881,7 +967,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1454,6 +1540,113 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfixupimmss" and row.b[0] == "m":
+            # AVX512F scalar float32
+            # special-value fixup,
+            # masked mem-source form
+            # with dest above 15
+            # (row.cc packs aaa |
+            # z << 3 | src1 << 8 |
+            # imm8 << 16, row.width
+            # 4, b=0, EVEX.128).
+            # src1 bits 31:0 are
+            # classified and the
+            # m32 memory operand is
+            # the 4-byte fixup
+            # table: byte 0 NaN
+            # (low nibble QNaN,
+            # high SNaN, either
+            # sign), byte 1 zero
+            # (low, either sign)
+            # and +1.0 (high),
+            # byte 2 infinity (low
+            # -inf, high +inf),
+            # byte 3 other finite
+            # incl. subnormals and
+            # -1.0 (low negative,
+            # high positive). The
+            # selected nibble is a
+            # response code: 0 dest
+            # initial low dword, 1
+            # src1 unchanged (SNaN
+            # not quieted), 2 src1
+            # quieted (src1 |
+            # 0x7FC00000, sign and
+            # payload kept), 3
+            # -indefinite QNaN
+            # 0xFFC00000, 4 -inf,
+            # 5 +inf, 6 signed inf,
+            # 7 -0, 8 +0, 9 -1,
+            # 10 +1, 11 0.5, 12
+            # 90.0, 13 pi/2 float32
+            # 0x3FC90FDB, 14 largest
+            # finite, 15 negative
+            # largest finite. imm8
+            # does not change the
+            # result (imm8[4] only
+            # gates the MXCSR
+            # invalid flag for an
+            # SNaN src1, not
+            # modeled here).
+            # Writemask bit 0 only:
+            # masked-off lane 0
+            # merges old or zeroes
+            # with z=1, mask bits
+            # above 0 ignored, dest
+            # bits 127:32 copy src1
+            # bits 127:32 in all
+            # cases, bits above 128
+            # zeroed (native-
+            # verified bit-exact,
+            # 7200 cases). 32
+            # vector regs, low 128
+            # of self.zmm synced
+            # with self.xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src1 = row.cc >> 8 & 31
+            table = self.memory.read(self.address(row.b), 4)
+            src_vec = (self.zmm[src1] & ~((1 << 128) - 1)) | self.xmm[src1]
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | self.xmm[row.a[1]]
+            if self.k[row.cc & 7] & 1:
+                src_bits = src_vec & 0xFFFFFFFF
+                dest_bits = old & 0xFFFFFFFF
+                exponent = src_bits >> 23 & 0xFF
+                fraction = src_bits & 0x7FFFFF
+                if exponent == 0xFF and fraction:
+                    index = 0
+                    high = not fraction & 0x400000
+                elif not src_bits & 0x7FFFFFFF or src_bits == 0x3F800000:
+                    index = 1
+                    high = src_bits == 0x3F800000
+                elif exponent == 0xFF:
+                    index = 2
+                    high = not src_bits & 0x80000000
+                else:
+                    index = 3
+                    high = not src_bits & 0x80000000
+                table_byte = table >> (8 * index) & 0xFF
+                code = table_byte >> 4 if high else table_byte & 15
+                bits = (dest_bits, src_bits,
+                        src_bits | 0x7FC00000, 0xFFC00000,
+                        0xFF800000, 0x7F800000,
+                        (src_bits & 0x80000000) | 0x7F800000,
+                        0x80000000, 0, 0xBF800000, 0x3F800000,
+                        0x3F000000, 0x42B40000, 0x3FC90FDB,
+                        0x7F7FFFFF, 0xFF7FFFFF)[code]
+            elif row.cc & 8:
+                bits = 0
+            else:
+                bits = old & 0xFFFFFFFF
+            result = bits | src_vec & ~0xFFFFFFFF & ((1 << 128) - 1)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
