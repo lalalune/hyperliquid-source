@@ -43,6 +43,30 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1227,7 +1251,7 @@ def fmt_arg(a):
             if len(a) != 2:
                 raise ValueError('fmt_arg requires exact ref2 pair')
             return '**%s' % fmt_arg(a[1])
-        return '[' + ','.join(fmt_arg(x) for x in a) + ']'
+        return '[' + _join_fields_strict(fmt_arg(x) for x in a) + ']'
     if type(a) is str:
         if a == STK:
             return 'stk'
@@ -1252,14 +1276,14 @@ def fmt_log(log):
         if e[0] == 'grow':
             parts.append('grow(%d,+%d)' % (e[1], e[2]))
         else:
-            parts.append('%s(%s)' % (e[1], ','.join(fmt_arg(a) for a in e[2])))
+            parts.append('%s(%s)' % (e[1], _join_fields_strict(fmt_arg(a) for a in e[2])))
     return ' '.join(parts)
 
 
 def fmt_input(helper, inp):
     parts = ['flag=%d' % inp['flag'], 'cap=%d' % inp['cap']]
     if 'words' in inp:
-        parts.append('words=' + ','.join(fmt_arg(x) for x in inp['words']))
+        parts.append('words=' + _join_fields_strict(fmt_arg(x) for x in inp['words']))
     if 'b' in inp:
         parts.append('b=%d' % inp['b'])
     if 'name' in inp:
