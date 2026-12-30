@@ -29,6 +29,11 @@ FUNCTIONS = {
 def va_to_offset(data, secs, va, size=1):
     if type(data) not in (bytes, bytearray) or type(secs) not in (list, tuple) or type(va) is not int or type(size) is not int:
         raise ValueError('va_to_offset requires exact bytes/bytearray data, list/tuple secs and int va/size')
+    # A negative size satisfied va+size<=section end, so
+    # read_va sliced data[off:off+size] and returned almost
+    # the whole image instead of refusing.
+    if va < 0 or size < 1:
+        raise ValueError('va_to_offset requires a non-negative va and positive size')
     hits = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
             and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
