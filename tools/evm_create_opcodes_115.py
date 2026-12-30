@@ -250,6 +250,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0f63, 0x0f67, 0x0f6b):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +777,25 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f63, 0x0f67, 0x0f6b):  # packsswb/packuswb/packssdw
+            if not f["p66"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            sx = lambda v, bits: v - (1 << bits) if v >> (bits - 1) else v
+            src_w, dst_w = (32, 16) if op == 0x0f6b else (16, 8)
+            lo, hi = (0, 255) if op == 0x0f67 else (-(1 << (dst_w - 1)), (1 << (dst_w - 1)) - 1)
+            vals = [sx((a >> (src_w * i)) & ((1 << src_w) - 1), src_w) for i in range(128 // src_w)]
+            vals += [sx((b >> (src_w * i)) & ((1 << src_w) - 1), src_w) for i in range(128 // src_w)]
+            self.xmm[f["reg"]] = sum((max(lo, min(hi, v)) & ((1 << dst_w) - 1)) << (dst_w * i)
+                                     for i, v in enumerate(vals))
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
