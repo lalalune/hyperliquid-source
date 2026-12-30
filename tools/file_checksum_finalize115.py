@@ -535,13 +535,13 @@ def main(argv=None):
               f"{len(rows)} cases agree with the references; "
               f"finalize(0xe3069283, b'') = "
               f"{finalize(0xE3069283, b'').hex()}; "
-              f"finalize(0, b'abc') = {finalize(0, b'abc').hex()}")
+              f"finalize(0, b'abc') = {finalize(0, b'abc').hex()}", flush=True)
         if args.out is None:
             return 0
     result = generate(data, args.out)
     print(f"wrote packet to {args.out}: "
           f"{result['cases']['count']} cases, aggregate "
-          f"{result['cases']['aggregate_sha256'][:16]}...")
+          f"{result['cases']['aggregate_sha256'][:16]}...", flush=True)
     return 0
 
 
