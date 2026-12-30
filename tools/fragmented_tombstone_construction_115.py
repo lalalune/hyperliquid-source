@@ -364,7 +364,10 @@ def split_by_snapshot(frag_list, icmp, snapshots, upper_bound):
     # constructed, and a str/dict snapshots value iterated its
     # characters/keys as snapshot spellings.
     _require_fields('MASK64', 'SPLIT_MAX_SEQNUM', '_qword', 'ctor_a', 'probe')
-    if type(snapshots) not in (list, tuple):
+    # Identity, not membership: `type(v) in (list, tuple)` compares
+    # with ==, so a class whose metaclass __eq__ always answers True
+    # passed and spelled the operand through its own dunders.
+    if type(snapshots) is not list and type(snapshots) is not tuple:
         raise ValueError("snapshots must be an exact list/tuple")
     _qword(icmp, "icmp")
     snapshots = [_qword(raw, "snapshot") for raw in snapshots]
