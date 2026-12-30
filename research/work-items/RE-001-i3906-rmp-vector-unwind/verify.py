@@ -175,13 +175,13 @@ for s,stride,prefix,child,table,caller,sites,disps in cases:
     ins = list(decoder.disasm(data(s),s))
     check(sum(i.mnemonic=="lea" and i.disp==stride for i in ins)==2,s)
     check(sum(i.mnemonic=="call" and i.op_str==hex(child) for i in ins)==2,child)
-    print(hex(s),stride,prefix,hex(child),hex(a),offsets)
+    print(hex(s),stride,prefix,hex(child),hex(a),offsets, flush=True)
     register(s,"first",f"stride {stride}, prefix {prefix}",edges,
              dict(caller=caller,sites=sites,disps=disps,lsda=a,stride=stride,prefix=prefix,
                   child=child,child_sha256=sha(data(child)),table=table,table_offsets=offsets))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
