@@ -157,11 +157,11 @@ for name, (s, parent, deque, tree) in zip(names, rows):
         check(ops[deque+offset] == ("add", "r15, 0x30"), deque)
     check(compare(control[0], data(s), control[1])["non_relocation_difference_offsets"] == [173, 281], "96")
     expected = [free, deque, tree, 0x2df7230, free, free, 0x63f0a50]
-    print(hex(s), "calls", len(calls), "stride", 48)
+    print(hex(s), "calls", len(calls), "stride", 48, flush=True)
     register(s, name, hex(parent), expected, dict(calls=calls, control=[173, 281], model=sha((prefix+model).encode())))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
