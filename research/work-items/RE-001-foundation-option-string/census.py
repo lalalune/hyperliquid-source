@@ -72,7 +72,7 @@ def trace(t, frames):
         assert caller <= site <= frames[caller]["end"]-5 and callee in frames
         raw = t.read(site, 5)
         assert raw[0] == 0xe8 and site+5+v.i32(raw, 1) == callee
-        print(hex(caller), hex(site), raw.hex(), hex(callee))
+        print(hex(caller), hex(site), raw.hex(), hex(callee), flush=True)
 
     # The two 114-arm dispatchers use signed offsets relative to each table.
     for lea, table in [(0x29435de, 0x5fe344), (0x2871742, 0x5f9150)]:
@@ -91,14 +91,14 @@ def trace(t, frames):
         for base, arm in [(0x5fe344, json_arm), (0x5f9150, rmp_arm)]:
             raw = t.read(base+index*4, 4)
             assert base+v.i32(raw, 0) == arm
-            print("dispatch", name, index, hex(base), raw.hex(), hex(arm))
+            print("dispatch", name, index, hex(base), raw.hex(), hex(arm), flush=True)
         assert t.read(json_arm, 5) == bytes.fromhex("488d7c2408")
         head = t.read(rmp_arm, 18)
         assert head[:3] == bytes.fromhex("488d15") and rmp_arm+7+v.i32(head, 3) == 0x5ef102
         assert head[7:] == bytes.fromhex("4889e7b90e0000004c89f6") and t.read(0x5ef102, 14) == b"UnvalidatedMap"
     for site, tag in [(0x294380a, 0x81), (0x2943a2f, 0x7a), (0x2944d96, 0x78)]:
         assert t.read(site, 5) == b"\xb9"+struct.pack("<I", tag)
-        print(hex(site), "ecx", hex(tag))
+        print(hex(site), "ecx", hex(tag), flush=True)
     assert t.read(0x278af88, 5) == bytes.fromhex("b90b000000")
     for site in (0x278aeca, 0x278dc46, 0x279af66):
         assert t.read(site+3, 4) == struct.pack("<I", (1 << 20)//48)
@@ -130,8 +130,8 @@ def main(first, second, control):
     assert __debug__ and len({Path(x).resolve() for x in (first, second, control)}) == 3
     t = v.state.Target()
     assert v.sha(t.raw) == v.SHA
-    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0])
-    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
+    print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0], flush=True)
+    print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip(), flush=True)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     with Path("artifacts/node/115/hl-node").open("rb") as file:
         elf = v.ELFFile(file)
@@ -139,7 +139,7 @@ def main(first, second, control):
             r, = [r for r in elf.get_section_by_name(sec).iter_relocations() if r["r_offset"] == slot]
             assert r["r_info_type"] == kind and r["r_addend"] == 0
             assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name
-            print(hex(slot), name, kind)
+            print(hex(slot), name, kind, flush=True)
     objects = []
     for i in range(4):
         def unit(root):
@@ -147,7 +147,7 @@ def main(first, second, control):
             return path
         p, q = unit(first), unit(second)
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
-        print("equal objects", i, v.sha(p.read_bytes()))
+        print("equal objects", i, v.sha(p.read_bytes()), flush=True)
         objects.append(v.state.Obj(p))
     controls = [v.state.Obj(path) for path in sorted(Path(control).glob(
         "map_rows_bin.map_rows.map_rows.*-cgu.*.rcgu.o.rcgu.o"))]
@@ -162,7 +162,7 @@ def main(first, second, control):
         n = frames[a]["end"] - a
         assert len(other[1]) == size != n
         print("extent mismatch", units, codec, hex(a), size, n,
-              v.sha(other[1]), v.sha(t.read(a, n)), other[0])
+              v.sha(other[1]), v.sha(t.read(a, n)), other[0], flush=True)
     trace(t, frames)
     records, bodies, bindings = [], b"", {}
     for a in PLAN:
@@ -173,12 +173,12 @@ def main(first, second, control):
         assert caller <= site <= frames[caller]["end"]-5
         b = t.read(site, 5)
         assert b[0] == 0xe8 and site+5+v.i32(b, 1) == a
-        print(hex(caller), hex(site), b.hex())
+        print(hex(caller), hex(site), b.hex(), flush=True)
         assert frames[a]["end"] == t.fde[a] == a+n
         cfi, lsda = v.unwind(obj, fn, t, frames[a])
         counts, errors, _ = v.state.operand_check(t, obj, fn, a)
         assert not errors, errors
-        print(counts)
+        print(counts, flush=True)
         target = t.read(a, n)
         rels, refs = [], []
         for (x, k, s, add), dest in zip(fields, edges, strict=True):
@@ -206,8 +206,8 @@ def main(first, second, control):
                 assert helpers and all(row[-1] for row in helpers), (hex(dest), helpers)
             if dest in (0x277c0d0, 0x277d7d0):
                 assert not s.name and label.startswith(".text.") and "drop_in_place" in label
-            print("child unit, source size, target size, qualified", helpers)
-            print(hex(x), k, add, hex(dest), hex(resolved), label)
+            print("child unit, source size, target size, qualified", helpers, flush=True)
+            print(hex(x), k, add, hex(dest), hex(resolved), label, flush=True)
             refs.append(dict(symbol=label, destination=dest, resolved=resolved, helpers=helpers))
             rels.append(dict(offset=x, width=4, kind=k, addend=add))
         spans = list(zip([0]+[x+4 for x, *_ in fields], [x for x, *_ in fields]+[n]))
@@ -230,8 +230,8 @@ def main(first, second, control):
         if a == 0x27be340:
             expected[0x22a5e00] = 0x22a7380
         assert diffs == expected and t.rel[0x64e6670] == GOT[0x64e6528]
-        print("rejected twin", hex(p), [hex(d) for d in other])
-        print("same layout", [hex(p) for p in same_layout], "with all destinations", [hex(p) for p in exact])
+        print("rejected twin", hex(p), [hex(d) for d in other], flush=True)
+        print("same layout", [hex(p) for p in same_layout], "with all destinations", [hex(p) for p in exact], flush=True)
         x = fields[0][0]
         wrong = bytearray(target)
         struct.pack_into("<i", wrong, x, 0x1d75560-a-x-4)
@@ -242,7 +242,7 @@ def main(first, second, control):
             assert not matches(bad)
         stats = v.compare(code, target, rels)
         assert stats["relocation_qualified"]
-        print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats)
+        print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats, flush=True)
         records.append(dict(start=a, end=a+n, frame=frames[a], callers=[[caller, site]], symbol=name,
                             source_offset=len(bodies), source_body_sha256=v.sha(code),
                             target_body_sha256=v.sha(target), relocations=rels, references=refs,
@@ -254,7 +254,7 @@ def main(first, second, control):
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
-        print(name, v.sha(b))
+        print(name, v.sha(b), flush=True)
 
 
 if __name__ == "__main__":
