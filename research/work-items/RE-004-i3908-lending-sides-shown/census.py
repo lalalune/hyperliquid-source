@@ -225,7 +225,7 @@ def documents(target, func):
 
 def verify(target=None, bodies=None):
     target = target or Target()
-    doc = json.loads((HERE / "windows.json").read_text())
+    doc = json.loads((HERE / "windows.json").read_text(encoding="utf-8"))
     bodies = (HERE / "bodies.bin").read_bytes() if bodies is None else bodies
     if sha(bodies) != doc["bodies_sha256"] or len(doc["windows"]) != len(COPIES):
         raise ValueError("bodies.bin digest mismatch")
@@ -251,8 +251,8 @@ def main():
         text = json.dumps(documents(target, func), indent=1) + "\n"
         if args.generate:
             (HERE / "bodies.bin").write_bytes(func["body"])
-            (HERE / "windows.json").write_text(text)
-        if (HERE / "bodies.bin").read_bytes() != func["body"] or (HERE / "windows.json").read_text() != text:
+            (HERE / "windows.json").write_text(text, encoding="utf-8")
+        if (HERE / "bodies.bin").read_bytes() != func["body"] or (HERE / "windows.json").read_text(encoding="utf-8") != text:
             raise ValueError("build differs from the committed bodies.bin / windows.json")
         print("build reproduces bodies.bin", sha(func["body"]))
     for (start, _, names), r in zip(COPIES, verify(target)):
