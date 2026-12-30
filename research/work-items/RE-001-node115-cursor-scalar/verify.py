@@ -16,6 +16,7 @@ def verify():
                 'verify.py': HERE / 'verify.py',
                 'tools/node115_cursor_scalar.py': ROOT / 'tools/node115_cursor_scalar.py',
                 'tests/test_node115_cursor_scalar.py': ROOT / 'tests/test_node115_cursor_scalar.py'}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'records.json', 'tests/test_node115_cursor_scalar.py', 'tools/node115_cursor_scalar.py', 'verify.py']
     lines = (HERE / 'MANIFEST.sha256').read_text().splitlines()
     rows = {}
     for line in lines:
