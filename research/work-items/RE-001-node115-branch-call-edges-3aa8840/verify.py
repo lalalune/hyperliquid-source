@@ -312,10 +312,10 @@ def main():
     historical = json.loads((PACKET / 'tools.json').read_text(encoding='utf-8'))['objdump']
     current = subprocess.check_output([shutil.which('objdump') or 'objdump', '--version'], text=True).splitlines()[0]
     if historical != current:
-        print('capture decoder: %s; current decoder: %s; bytes and semantic records verified' % (historical, current))
+        print('capture decoder: %s; current decoder: %s; bytes and semantic records verified' % (historical, current), flush=True)
     print('verified source=%s..%s direct_calls=%d' %
           (evidence['source_fde']['start'], evidence['source_fde']['end'],
-           len(evidence['observed_dispatch']['direct_calls'])))
+           len(evidence['observed_dispatch']['direct_calls'])), flush=True)
 
 
 if __name__ == '__main__':
