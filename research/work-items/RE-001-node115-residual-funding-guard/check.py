@@ -58,7 +58,7 @@ def check(root):
     blob = b''
     good = lib['qualified']
     for va, (mode, n, wrapper, field, oracle, site, guard, dests) in CASES.items():
-        row, = [line.split('\t') for line in ledger.read_text().splitlines() if line.startswith(hex(va)+'\t')]
+        row, = [line.split('\t') for line in ledger.read_text(encoding="utf-8").splitlines() if line.startswith(hex(va)+'\t')]
         assert not row[-1] and int(row[1], 16) == frames[va]['end'] == va+n
         source = list(functions(root/mode))
         pair, = [x for x in source if 'opt..Guard' in x[1].name and x[1]['st_size'] == n]
