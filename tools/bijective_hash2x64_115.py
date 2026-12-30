@@ -44,6 +44,26 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from elf_index import sections, unwind_index  # noqa: E402
@@ -144,7 +164,7 @@ def file_offset(secs, va, size):
     if type(secs) is not dict or type(va) is not int or type(size) is not int or va < 0 or size < 0:
         raise ValueError('file offset requires exact dict secs and non-negative int va/size')
     for sec in secs.values():
-        if type(sec) is not dict or any(type(sec.get(k)) is not int or sec[k] < 0 for k in ('address', 'size', 'offset', 'type')):
+        if type(sec) is not dict or any(type(_get_strict(sec, k)) is not int or sec[k] < 0 for k in ('address', 'size', 'offset', 'type')):
             raise ValueError('file offset requires exact section address/size/offset/type')
     for sec in secs.values():
         if not (sec.get('flags', 2) & 2):
