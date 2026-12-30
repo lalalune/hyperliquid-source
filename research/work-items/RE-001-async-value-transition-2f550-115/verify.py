@@ -339,7 +339,7 @@ def check_records():
     records = json.loads((PACKET / "records.json").read_text())
     if records["exceptions"] != exception_records():
         fail("transition or slot cleanup exception map")
-    print("transition and slot drop: 12 LSDA rows covering 17 calls")
+    print("transition and slot drop: 12 LSDA rows covering 17 calls", flush=True)
     if records["task"] != "RE-001":
         fail("records task mismatch")
     if records["artifact_sha256"] != DIGEST:
@@ -403,7 +403,7 @@ def main():
     check_census()
     check_records()
     check_model_tests()
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
 
 
 if __name__ == "__main__":
