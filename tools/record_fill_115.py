@@ -99,6 +99,16 @@ def record_fill(src, dst, ptr_qword, oracle):
         if gate:
             result = _exact_int(oracle(families, dst),
                                 "callee return value")
+            # The callee observed dst: if it deleted a field
+            # the routine stored, success would leave the edit
+            # half-filled. Refuse (and roll back) instead.
+            for offset in required:
+                try:
+                    dst[offset]
+                except KeyError:
+                    raise ValueError(
+                        "dst field %#x deleted by callee"
+                        % offset) from None
             dst[0x7D] = 1
             dst[0x60] = result & MASK32
     except BaseException:
