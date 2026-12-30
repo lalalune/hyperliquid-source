@@ -141,6 +141,7 @@ def main():
 
     # 2. Manifest.
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'cleanup_a0.txt', 'cleanup_a8.txt', 'dispatch.tsv', 'export_excerpts.py', 'frames.txt', 'histogram_builder.txt', 'landing_pad.txt', 'locked_histogram_text.txt', 'locked_percentiles.txt', 'locked_ticker.txt', 'mutex_lock.txt', 'mutex_unlock.txt', 'records.json', 'relocations.txt', 'ticker_getter.txt', 'verify.py', 'vtables.tsv']
     for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
         if not line.strip():
             continue
