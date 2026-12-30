@@ -116,6 +116,7 @@ def main(argv):
         )
         print(f"rebuild root {root.name} equals ext-pairs.json")
 
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'ext-pairs.json', 'ext_build.sh', 'ext_compare.py', 'offline.log', 'verify.py']
     subprocess.run(["sha256sum", "--quiet", "-c", "MANIFEST.sha256"], cwd=HERE, check=True)
     print("MANIFEST OK\nverify OK")
 
