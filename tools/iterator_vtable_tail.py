@@ -145,6 +145,12 @@ class InternalIteratorBase:
     }
 
     def __init__(self, key=b"", value=b""):
+        # The modelled key/value are byte slices: text or a
+        # mutable bytearray was stored verbatim, so key()
+        # returned a spelling no Slice holds and later mutation
+        # rewrote the iterator's key under it.
+        if type(key) is not bytes or type(value) is not bytes:
+            raise ValueError("iterator key/value must be exact bytes")
         self._key = key
         self._value = value
 
@@ -160,6 +166,12 @@ class InternalIteratorBase:
 
     # --- tail slots (base defaults, 0x5df7650 etc.) ---
     def user_key(self):
+        # An internal key always carries the 8-byte
+        # sequence/type suffix; slicing a shorter key with
+        # [:-8] silently returned b'' (or a truncated prefix
+        # for text) instead of refusing a malformed key.
+        if len(self._key) < 8:
+            raise ValueError("internal key shorter than its suffix")
         return self.key()[:-8]
 
     def prepare_value(self):
