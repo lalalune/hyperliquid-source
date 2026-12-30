@@ -69,6 +69,11 @@ def destroy_holder(nodes, begin, count):
     """
     # count is the qword at holder+0x08, read at native width.
     count = _qword("count", count)
+    if count > ((1 << 64) - 1) // 8:
+        # count is an element cardinality and the span size is
+        # count*8: above 2**61-1 that product wraps, so the
+        # memset/free covered a small span under a huge count.
+        raise ValueError("count wraps the buffer span size")
     # 0x5d5a940 holder+0x00 begin pointer: a 64-bit zero qword aliases null.
     if type(begin) is int and _qword("begin", begin) == 0:
         begin = None
