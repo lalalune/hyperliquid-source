@@ -1554,7 +1554,7 @@ def check_body_objdump(data):
             ["objdump", "-d",
              "--start-address=%s" % hex(BODY_START),
              "--stop-address=%s" % hex(BODY_END), binary],
-            capture_output=True, text=True)
+            capture_output=True, text=True, encoding="utf-8")
     except OSError as exc:
         raise ValueError("objdump failed on body range: %s" % exc)
     if result.returncode != 0:
