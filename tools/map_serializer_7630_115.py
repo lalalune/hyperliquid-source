@@ -130,8 +130,15 @@ def serialize_map(entries, prefix="", delimiter="; ",
             entry.get("flags", _MISSING),
             entry.get("type", _MISSING),
             opts_plus04, opts_plus28,
-            entry.get("rec_d9_bit0", False),
-            entry.get("rec_d9_bit7", False))
+            # The +0xd9 bits are documented entry fields, like
+            # verification/flags/type above: defaulting a missing
+            # bit to False spelled a clear bit the record never
+            # held and serialized the entry on it. Use the same
+            # missing sentinel, so a bit refuses only on the arm
+            # dispatch actually reads it (bit 7 stays unread when
+            # +0x28 == 2 admits block C).
+            entry.get("rec_d9_bit0", _MISSING),
+            entry.get("rec_d9_bit7", _MISSING))
         if outcome == SKIP:
             continue
         # The serializer Status code is one byte: 256 reads as OK.
