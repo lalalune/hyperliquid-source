@@ -2506,9 +2506,9 @@ def main(argv=None):
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)
     summary, unexplained = build(args.out, FOLD_CASES, OWNER_CASES, RING_CASES, SCALE_CASES, COLLECT_CASES, SAMPLE)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
     for row in unexplained:
-        print("unexplained survivor", row)
+        print("unexplained survivor", row, flush=True)
     return 1 if unexplained else 0
 
 
