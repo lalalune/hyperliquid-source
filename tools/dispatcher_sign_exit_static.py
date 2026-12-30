@@ -242,10 +242,22 @@ def readelf_frames(snapshot):
             r"pc=([0-9a-f]+)\.\.([0-9a-f]+)\s*$", line)
         if m:
             lo, hi = int(m.group(1), 16), int(m.group(2), 16)
-            if hi > lo:
-                ranges.append((lo, hi))
-                lines[(lo, hi)] = line
+            # A duplicated FDE range collapsed in the lines dict
+            # (last line wins) and an empty/malformed FDE line was
+            # silently dropped, so duplicate-plus-drop frame
+            # evidence kept the expected count and passed.
+            if hi <= lo or hi > (1 << 64):
+                raise ValueError("FDE range is empty or wraps past u64")
+            if (lo, hi) in lines:
+                raise ValueError("duplicate FDE range")
+            ranges.append((lo, hi))
+            lines[(lo, hi)] = line
+        elif " FDE " in line:
+            raise ValueError("malformed FDE line in readelf output")
     ranges.sort()
+    for first, second in zip(ranges, ranges[1:]):
+        if second[0] < first[1]:
+            raise ValueError("FDE ranges overlap")
     return ranges, lines
 
 
