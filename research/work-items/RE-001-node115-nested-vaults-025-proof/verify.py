@@ -51,7 +51,7 @@ def decode(start, body):
             require(i.operands[0].type == cs.CS_OP_IMM and
                     i.operands[0].imm - start in code, "branch boundary")
             edges += 1
-    print(f"{start:#x}..{start+len(body):#x} instructions={len(code)} jumps={edges}")
+    print(f"{start:#x}..{start+len(body):#x} instructions={len(code)} jumps={edges}", flush=True)
     return code
 
 
@@ -110,12 +110,12 @@ def caller(start, body, base, target):
         0x37e: "cmp dword ptr [rbp], 2", 0x382: "mov eax, 0x81",
         0x387: "mov ecx, 0x18", 0x38c: "cmove ecx, eax", 0x38f: "mov word ptr [r14], cx",
     })
-    print(f"call={start+0x343:#x} target={target:#x} ring=+{base:#x} skip={start+0x39d:#x}")
+    print(f"call={start+0x343:#x} target={target:#x} ring=+{base:#x} skip={start+0x39d:#x}", flush=True)
 
 
 with open("artifacts/node/115/hl-node", "rb") as stream:
     require(sha256(stream.read()).hexdigest() == DIGEST, "digest")
-    print("RE-001 #115", DIGEST)
+    print("RE-001 #115", DIGEST, flush=True)
     elf = ELFFile(stream)
     rel = elf.get_section_by_name(".rela.dyn")
     syms = elf.get_section(rel["sh_link"])
@@ -127,7 +127,7 @@ with open("artifacts/node/115/hl-node", "rb") as stream:
     a = extent(elf, 0x24cd450, 0xd189b0, 477)
     b = extent(elf, 0x57f8ff0, 0xf974a4, 477)
     require(helper(0x24cd450, a) == helper(0x57f8ff0, b), "lookup mismatch")
-    print("helpers equal after resolving five memcmp disp32 fields", hex(MEMCMP))
+    print("helpers equal after resolving five memcmp disp32 fields", hex(MEMCMP), flush=True)
     for off, value, reason in [(0x3a, 19, "0x39 expected mov edx, 0x14"),
                                (0x1ca, 0xe6, "0x1c8 expected add r14, rbp")]:
         bad = bytearray(a)
@@ -136,6 +136,6 @@ with open("artifacts/node/115/hl-node", "rb") as stream:
             helper(0x24cd450, bytes(bad))
         except ValueError as error:
             require(str(error) == reason, "unexpected rejection")
-            print(f"rejected +{off:#x}={value:#x}", error)
+            print(f"rejected +{off:#x}={value:#x}", error, flush=True)
         else:
             raise ValueError("accepted corruption")
