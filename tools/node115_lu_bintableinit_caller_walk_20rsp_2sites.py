@@ -534,7 +534,7 @@ def check(name, ok, detail=""):
                     % (detail,))
     (passes if ok else fails).append(name)
     print(("PASS " if ok else "FAIL ") + name
-          + ((" -- " + str(detail)) if detail else ""))
+          + ((" -- " + str(detail)) if detail else ""), flush=True)
 
 
 def uleb(data, pos):
@@ -868,7 +868,7 @@ def check_priors_skipped(skipped):
 def main(argv=()):
     if (type(argv) is not list and type(argv) is not tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     passes.clear()
@@ -1138,7 +1138,7 @@ def main(argv=()):
     check("priors scanned", prior_corpus.is_verified(ROOT),
           str(len(priors)))
     print("INFO priors scanned:", len(priors),
-          "skipped:", skipped[0])
+          "skipped:", skipped[0], flush=True)
 
     check("slug is the pinned reference packet",
           prior_corpus.is_reference_packet(ROOT, SLUG, rec))
@@ -1162,7 +1162,7 @@ def main(argv=()):
             man_ok = False
     check("MANIFEST digests", man_ok, "%d entries" % len(entries))
 
-    print("PASS count: %d, FAIL count: %d" % (len(passes), len(fails)))
+    print("PASS count: %d, FAIL count: %d" % (len(passes), len(fails)), flush=True)
     return 1 if fails else 0
 
 
