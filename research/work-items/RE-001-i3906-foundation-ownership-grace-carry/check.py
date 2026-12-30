@@ -87,10 +87,10 @@ def run():
 if __name__=='__main__':
     result,raw=run()
     if '--record' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
-        (HERE/'selected-disassembly.txt').write_text(raw)
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+        (HERE/'selected-disassembly.txt').write_text(raw, encoding="utf-8")
     else:
-        saved=json.loads((HERE/'observations.json').read_text()); saved.pop('tools'); result.pop('tools')
+        saved=json.loads((HERE/'observations.json').read_text(encoding="utf-8")); saved.pop('tools'); result.pop('tools')
         assert saved==json.loads(json.dumps(result))
-        assert (HERE/'selected-disassembly.txt').read_text()==raw
+        assert (HERE/'selected-disassembly.txt').read_text(encoding="utf-8")==raw
     print('PASS: four FDE hashes, three helper relocations, all-i64 guard intervals, fixed duration, fallback/year bounds')
