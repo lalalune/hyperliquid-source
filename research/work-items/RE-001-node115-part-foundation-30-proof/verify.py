@@ -45,7 +45,7 @@ def read(elf, section, addr, size):
 
 
 def show(i):
-    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 
 
 def decode(elf):
@@ -60,7 +60,7 @@ def decode(elf):
         body = read(elf, ".text", start, size)
         seq = list(MD.disasm(body, start))
         assert sum(i.size for i in seq) == size
-        print(f"fde {addr:x} {raw.hex()} {start:x}+{size} insns={len(seq)}")
+        print(f"fde {addr:x} {raw.hex()} {start:x}+{size} insns={len(seq)}", flush=True)
         ins.update((i.address, i) for i in seq)
         if start != ENTRY:
             assert seq[-1].mnemonic == "ret"
@@ -79,7 +79,7 @@ def imported(elf, addr):
     row, = [r for r in rel.iter_relocations() if r["r_offset"] == slot]
     assert row["r_info_type"] == 7
     name = elf.get_section(rel["sh_link"]).get_symbol(row["r_info_sym"]).name
-    print(f"plt {addr:x} slot {slot:x} {name}")
+    print(f"plt {addr:x} slot {slot:x} {name}", flush=True)
     return name
 
 
@@ -169,13 +169,13 @@ def differential(ins):
         out = subprocess.check_output([exe], text=True, input="\n".join(cases)).splitlines()
         for key, actual in zip(cases, out, strict=True):
             assert cases[key] == actual, (key, cases[key], actual)
-    print(f"Rust matched {len(cases)} distinct inputs against both site projections")
+    print(f"Rust matched {len(cases)} distinct inputs against both site projections", flush=True)
 
 
 def main():
     with TARGET.open("rb") as f:
         assert hashlib.sha256(f.read()).hexdigest() == SHA
-        print("RE-001 #115", SHA, "capstone", cs.__version__, "pyelftools", elftools.__version__)
+        print("RE-001 #115", SHA, "capstone", cs.__version__, "pyelftools", elftools.__version__, flush=True)
         f.seek(0)
         elf = ELFFile(f)
         ins = decode(elf)
@@ -196,7 +196,7 @@ def main():
         try:
             check_site({**ins, a: bad}, SITES[int(a == 0x636874E)])
         except AssertionError:
-            print(f"rejected {a:x} {raw.hex()} {bad.mnemonic} {bad.op_str}")
+            print(f"rejected {a:x} {raw.hex()} {bad.mnemonic} {bad.op_str}", flush=True)
         else:
             raise AssertionError("corrupt instruction accepted")
     differential(ins)
