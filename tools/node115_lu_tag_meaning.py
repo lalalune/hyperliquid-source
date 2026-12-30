@@ -1819,7 +1819,7 @@ def main():
         fail("identity reader: %s" % exc)
     print("Verified node #115 lu.rs tag-meaning packet: helper "
           "0x5cf2d30..0x5cf2fef (703B), callsite 87B, 3 Locations, "
-          "27 GOT sites, 0 direct callers")
+          "27 GOT sites, 0 direct callers", flush=True)
 
 
 if __name__ == "__main__":
