@@ -75,6 +75,15 @@ SALT_W1 = 0xF1598607FB45CBD8
 
 DECODE_ERROR_MESSAGE = "Not a valid unique_id"
 
+def _strict_object_pairs_216_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def _exact(value, name, mask=(1 << 64) - 1):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
@@ -301,7 +310,7 @@ FUNCTIONS = (
 def census_targets():
     """Map start address -> census target_body_sha256."""
     root = Path(__file__).resolve().parents[1]
-    census = json.loads((root / CENSUS_PATH).read_text())
+    census = json.loads((root / CENSUS_PATH).read_text(), object_pairs_hook=_strict_object_pairs_216_2234)
     return {r["start"]: r["target_body_sha256"] for r in census["records"]}
 
 
