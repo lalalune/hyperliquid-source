@@ -11,6 +11,28 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-tuple-threshold'
@@ -508,11 +530,11 @@ def json_bytes(record):
 def render_readme(r):
     w, c, q = r['window'], r['counts'], r['rule']
     s, scan = r['source_association'], r['caller_census']
-    walk = '\n'.join(f"| `{i['address']:#x}` | `{i['hex']}` | `{i['mnemonic']} {', '.join(i['operands'])}` |"
+    walk = _join_lines_strict(f"| `{i['address']:#x}` | `{i['hex']}` | `{i['mnemonic']} {', '.join(i['operands'])}` |"
                      for i in r['instructions'])
-    callers = '\n'.join(f"| `{h['address']:#x}` | `{h['hex']}` | `{h['containing_fde']['start']:#x}..{h['containing_fde']['end']:#x}` |"
+    callers = _join_lines_strict(f"| `{h['address']:#x}` | `{h['hex']}` | `{h['containing_fde']['start']:#x}..{h['containing_fde']['end']:#x}` |"
                         for h in scan['hits'])
-    metrics = '\n'.join(f'| {k} | {v} |' for k, v in c.items())
+    metrics = _join_lines_strict(f'| {k} | {v} |' for k, v in c.items())
     return f'''# RE-001: node #115 tuple-gated saturating threshold
 
 Component: {r['component']}. Target: node #{r['target']['release']}, SHA-256
