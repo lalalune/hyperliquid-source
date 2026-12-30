@@ -41,11 +41,11 @@ def build(control=False):
         err = Path(tmp) / BASE / "err.rs"
         err.parent.mkdir()
         err.write_bytes((HERE.parent / BASE / "err.rs").read_bytes())
-        src = (HERE / "pair.rs").read_text()
+        src = (HERE / "pair.rs").read_text(encoding="utf-8")
         if control:
             src = src.replace("    let present = value.is_some();\n", "")
             src = src.replace("    debug_assert_eq!(present, result.is_ok());\n", "")
-        (folder / "pair.rs").write_text(src)
+        (folder / "pair.rs").write_text(src, encoding="utf-8")
         subprocess.run(["rustc", "+1.95.0", *FLAGS, "pair.rs", "-o", "pair.o"], cwd=folder, check=True)
         data = (folder / "pair.o").read_bytes()
         obj = unwind.Object(data)
