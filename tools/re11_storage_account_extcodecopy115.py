@@ -314,6 +314,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0fb0, 0x0fb1):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1009,6 +1011,15 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0fb0, 0x0fb1):  # cmpxchg: compare accumulator with dest
+            width = 8 if op == 0x0FB0 else size
+            a = self.get(f["rm"], width, f, va)
+            acc = self.regs[0] & ((1 << width) - 1)
+            self.flags_sub(a, acc, width)
+            if a == acc:
+                self.put(f["rm"], width, self.reg(f["reg"], width, f), f, va)
+            else:
+                self.set_reg(0, width, a, f)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
