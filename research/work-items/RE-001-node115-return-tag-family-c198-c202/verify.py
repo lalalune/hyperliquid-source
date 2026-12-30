@@ -33,5 +33,5 @@ def main():
         record = next(r for r in ROWS if int(r["start"], 16) == start); body = [v for a, v in rows.items() if start <= a < int(record["end"], 16)]
         assert not any(v.startswith((bytes.fromhex("488903"), bytes.fromhex("48c703"), bytes.fromhex("c74324"), bytes.fromhex("c74308"))) for v in body)
     assert rows.get(0x4D483CF) == bytes.fromhex("cc"); assert rows.get(0x4D4861A) == bytes.fromhex("cc"); assert (0x4D483CF, 0x4D48439) not in by_start
-    print("verified 5 node115 sibling FDEs, call targets, terminal forms, and boundaries")
+    print("verified 5 node115 sibling FDEs, call targets, terminal forms, and boundaries", flush=True)
 if __name__ == "__main__": main()
