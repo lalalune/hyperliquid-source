@@ -227,9 +227,9 @@ def main():
     artifacts = {"collect.json": json.dumps(evidence, indent=2) + "\n", "collect.log": log}
     for name, value in artifacts.items():
         if sys.argv[1:] == ["--write"]:
-            (HERE / name).write_text(value)
+            (HERE / name).write_text(value, encoding="utf-8")
         else:
-            require((HERE / name).read_text() == value, name)
+            require((HERE / name).read_text(encoding="utf-8") == value, name)
     print(*log.splitlines()[:2], sep="\n")
 
 
