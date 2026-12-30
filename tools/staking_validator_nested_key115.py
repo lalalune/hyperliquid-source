@@ -22,6 +22,28 @@ import multiprocessing
 import pathlib
 import struct
 import sys
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -2454,7 +2476,7 @@ def range_controls(image):
             rows.append((name, False, "accepted"))
 
     def first_case(label):
-        return next(c for c in all_cases(snapshot_worlds()[:2]) if c["label"].startswith(label))
+        return next(c for c in all_cases(snapshot_worlds()[:2]) if _startswith_strict(c["label"], label))
 
     def wrong_hash():
         load_image(BINARY, "0" * 64)
