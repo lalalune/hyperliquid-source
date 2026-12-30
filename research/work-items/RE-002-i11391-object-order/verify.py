@@ -69,6 +69,7 @@ def main(argv):
         require(json.loads(json.dumps(harness.main(argv[1:]))) == h, "harness.json differs from the build roots")
         print("harness.json recomputed from", argv[1])
 
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'harness.json', 'harness.py', 'names.json', 'objects.json', 'objects.py', 'offline.log', 'verify.py']
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         d, name = line.split(maxsplit=1)
         require(hashlib.sha256((HERE / name).read_bytes()).hexdigest() == d, "manifest " + name)
