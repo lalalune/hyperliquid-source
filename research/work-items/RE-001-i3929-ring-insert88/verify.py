@@ -167,10 +167,10 @@ for s, parent, site, wrap, msg, location, drop in cases:
     check(drop in ends, drop)
     expected = [slot, wrap, wrap, msg, location, 0x64df6b8, drop, 0x63f0a50, 0x64df4c0]
     register(s, name, "88-byte deque row", expected, dict(site=site, grow=grow, line=line))
-    print(hex(s), hex(wrap), hex(drop))
+    print(hex(s), hex(wrap), hex(drop), flush=True)
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
