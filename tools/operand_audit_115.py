@@ -6,13 +6,35 @@ constants, strings, panic locations and pointer tables with what #115 loads. Run
 A window passes when any byte-equal compiled function also has equal operand content.
 """
 import sys, os, importlib.util, collections, struct
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 sys.path.insert(0, "tools")
 import byte_progress
 spec = importlib.util.spec_from_file_location("fclamp", "research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py")
 B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)
 pk = sys.argv[1].rstrip("/")
-wins = [w for w in byte_progress.load_registry(".")["windows"] if w["target"] == "node115" and w["evidence"].startswith(pk + "/")]
+wins = [w for w in byte_progress.load_registry(".")["windows"] if w["target"] == "node115" and _startswith_strict(w["evidence"], pk + "/")]
 T = B.Target()
 PATHS = []
 import re
