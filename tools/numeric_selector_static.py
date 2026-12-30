@@ -174,11 +174,11 @@ def extract(data):
     facts=[];bindings={};exports={};native_frames=[]
     with tempfile.TemporaryDirectory() as tmp:
         path=Path(tmp)/'node115.elf';path.write_bytes(data)
-        frames=subprocess.check_output(['readelf','-wf',str(path)],text=True)
+        frames=subprocess.check_output(['readelf','-wf',str(path)],text=True, encoding="utf-8")
         for owner in spec['functions']:
             a,b=owner['start'],owner['end'];found=[f for f in fs if (f['start'],f['end'])==(a,b)];require(len(found)==1,'numeric owner FDE changed');f=found[0]
             require(sum(s['type']==1 and bool(s['flags']&4) and s['address']<=a and b<=s['address']+s['size'] for s in ss)==1,'owner outside unique executable section')
-            body=read(a,b-a);asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(path)],text=True)
+            body=read(a,b-a);asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(path)],text=True, encoding="utf-8")
             decode_export(asm,a,b,body);calls={};rip={};rows=[]
             for line in asm.splitlines():
                 m=re.match(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(\S+)\s*(.*)$',line)
