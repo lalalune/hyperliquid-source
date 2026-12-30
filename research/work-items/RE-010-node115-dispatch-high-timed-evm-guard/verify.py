@@ -21,6 +21,15 @@ FLAGS = ["rustc", "+1.95.0", "--edition=2021", "--target=x86_64-unknown-linux-gn
          "-Clink-arg=-Wl,--emit-relocs", "--crate-name", "timed", "main.rs", "-o", "probe"]
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, why):
     if not ok:
         raise ValueError(why)
@@ -157,7 +166,7 @@ def measure():
 if __name__ == "__main__":
     print(HERE.name, SHA, flush=True)
     result = measure()
-    check(result == json.loads((HERE / "records.json").read_text()), "record drift")
+    check(result == json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304), "record drift")
     check(bytes.fromhex((HERE / "rebuilt.hex").read_text()).hex() == result["linked"]["body"],
           "source drift")
     print("two identical links", result["linked"]["elf_sha256"])
