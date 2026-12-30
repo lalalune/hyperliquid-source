@@ -22,6 +22,8 @@ class PairStoreEnumSeqTests(unittest.TestCase):
         cls.bodies = (PACKET / 'bodies.bin').read_bytes()
 
     def test_records_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11389-pair-store-enum-seq/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/common.rs', 'harness/compact.rs', 'harness/hl_i11389_role/Cargo.toml', 'harness/hl_i11389_role/src/lib.rs', 'harness/hl_i3929_psj_c/Cargo.toml', 'harness/hl_i3929_psj_c/src/main.rs', 'licenses.json', 'offline.log'])
         self.census.verify()
         for digest, rel in verify_packets.parse_manifest(PACKET / 'MANIFEST.sha256'):
             self.assertEqual(self.census.sha((PACKET / rel).read_bytes()), digest, rel)
