@@ -102,10 +102,13 @@ class GuardPanic(Exception):
 def _check_bits(bits):
     if type(bits) is not int:
         raise TypeError("bits must be an int")
-    # The f64 at +0x00 is one qword: read its bit pattern at
-    # native 64-bit width. Base-type masking bypasses a subclass's
-    # __and__ while retaining its stored integer value.
-    return int.__and__(bits, _MASK64)
+    # The f64 at +0x00 is one qword, so a spelling outside
+    # 0..2**64-1 is not a bit pattern the field can hold:
+    # masking wrapped 2**64 + bits(1.0) back to 1.0 seconds
+    # and -1 to the all-ones NaN pattern instead of refusing.
+    if not 0 <= bits <= _MASK64:
+        raise ValueError("bits must fit in one qword")
+    return bits
 
 
 def convert_f64_seconds(bits):
