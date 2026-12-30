@@ -123,7 +123,7 @@ def census(data):
     if tuple(site for site, _ in found) != CALLERS:
         raise ValueError('rel32 census changed')
     rows = []
-    for (site, raw), (fde, start, end_va), (before_hex, before_desc, after_hex, after_desc) in zip(found, CALLER_FDES, CALLER_CONTEXTS):
+    for (site, raw), (fde, start, end_va), (before_hex, before_desc, after_hex, after_desc) in zip(found, CALLER_FDES, CALLER_CONTEXTS, strict=True):
         header = bytes(data[fde:fde+16])
         length, delta, rel, extent = struct.unpack('<IIiI', header)
         if fde+8+rel != start or start+extent != end_va or not start <= site < end_va:
