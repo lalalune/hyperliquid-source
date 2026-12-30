@@ -157,7 +157,17 @@ def collection(obj):
     """
     _exact_obj(obj)
     size = _u64(obj["coll_size"])
-    head = _exact_array(obj["coll_inline"], "coll_inline")[:min(size, 8)]
+    # +0xdd8 is the inline count, 0..8 by construction: a size
+    # past 8 certified a collection no append sequence built,
+    # and an inline array shorter than the size silently
+    # truncated the rebuilt collection to whatever was supplied.
+    if size > 8:
+        raise ThresholdStoreError("coll_size is past the 8 inline slots")
+    inline = _exact_array(obj["coll_inline"], "coll_inline")
+    if len(inline) < size:
+        raise ThresholdStoreError(
+            "coll_inline holds fewer records than coll_size")
+    head = inline[:size]
     tail = (_exact_array(obj["coll_heap"], "coll_heap")
             if size >= 8 else [])
     return head + list(tail)
