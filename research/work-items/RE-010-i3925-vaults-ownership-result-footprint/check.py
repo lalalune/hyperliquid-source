@@ -226,9 +226,9 @@ def main():
     result['tools'] = dict(python=platform.python_version(), capstone=cs.__version__)
     text = json.dumps(result, indent=2)+'\n'
     if '--write' in sys.argv:
-        (HERE/'observations.json').write_text(text)
+        (HERE/'observations.json').write_text(text, encoding="utf-8")
     else:
-        saved = json.loads((HERE/'observations.json').read_text())
+        saved = json.loads((HERE/'observations.json').read_text(encoding="utf-8"))
         saved.pop('tools'); comparable = dict(result); comparable.pop('tools')
         need(saved == comparable, 'saved observations reproduce')
     print(f'PASS: {len(result["result_stores"])} stores; 5 CFG footprints; 3 caller bounds; 2 relocations; {len(caught)} byte controls; 6 interval boundary controls')
