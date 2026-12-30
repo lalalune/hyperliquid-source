@@ -174,9 +174,9 @@ def main():
     payload = json.dumps(dict(target_sha256=rep.readers.SHA, records=[record],
                               default=default), indent=2)+'\n'
     if args.write:
-        report.write_text(payload)
+        report.write_text(payload, encoding="utf-8")
         binary.write_bytes(bytes.fromhex(a['body']))
-    require(report.read_text() == payload and binary.read_bytes().hex() == a['body'], 'export drift')
+    require(report.read_text(encoding="utf-8") == payload and binary.read_bytes().hex() == a['body'], 'export drift')
 
 
 if __name__ == '__main__':
