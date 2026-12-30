@@ -77,7 +77,7 @@ def controls(a, code, body, rel):
     if a == PERP:
         spot = (ITEMS / 'RE-001-node115-foundation-spot-level-map/bodies.bin').read_bytes()
         assert spot == body
-        prior = json.loads((ITEMS / 'RE-001-node115-foundation-spot-level-map/census.json').read_text())
+        prior = json.loads((ITEMS / 'RE-001-node115-foundation-spot-level-map/census.json').read_text(encoding="utf-8"))
         other = [int(pair[0], 16) for pair in prior['windows'][0]['bindings']]
         assert [i for i, (x, y) in enumerate(zip(other, FIELDS[a], strict=True)) if x != y] == [4, 5, 6, 16]
         for index, wrong in [(4, 0x30cd250), (5, 0x64e6978), (6, 0x3cb3d30), (16, 0x36d4140)]:
