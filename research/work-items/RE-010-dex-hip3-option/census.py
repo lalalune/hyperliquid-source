@@ -45,9 +45,9 @@ def build(tmp):
     probe = tmp/'harness'
     shutil.copytree(HARNESS,probe)
     main = probe/'bin/src/main.rs'
-    src = main.read_text()
-    main.write_text(src[src.index('use core'):src.index('pub fn run')]+(HERE/'state.rs').read_text()+
-                    '\n'+src[src.index('#[global_allocator]'):])
+    src = main.read_text(encoding="utf-8")
+    main.write_text(src[src.index('use core'):src.index('pub fn run')]+(HERE/'state.rs').read_text(encoding="utf-8")+
+                    '\n'+src[src.index('#[global_allocator]'):], encoding="utf-8")
     env = dict(os.environ,CARGO_NET_OFFLINE='true',CARGO_TARGET_DIR=str(tmp),
                CARGO_PROFILE_RELEASE_CODEGEN_UNITS='2',RUSTFLAGS='-C save-temps -C symbol-mangling-version=v0')
     subprocess.run(['cargo','+1.95.0','build','--offline','--locked','--release','-j5'],
@@ -193,6 +193,6 @@ if __name__=='__main__':
         body,text = collect(dest)
     if sys.argv[1:]==['--write']:
         (HERE/'bodies.bin').write_bytes(body)
-        (HERE/'census.json').write_text(text)
-    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text():
+        (HERE/'census.json').write_text(text, encoding="utf-8")
+    elif sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text(encoding="utf-8"):
         raise SystemExit('usage: census.py [--write], or stale packet')
