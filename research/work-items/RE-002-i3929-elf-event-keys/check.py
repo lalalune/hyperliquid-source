@@ -11,13 +11,13 @@ import capstone
 base = Path("research/work-items/RE-002-i3929-elf-header-tables")
 with contextlib.redirect_stdout(io.StringIO()) as log:
     prior = runpy.run_path(str(base/"check.py"))
-assert log.getvalue() == (base/"offline.log").read_text()
+assert log.getvalue() == (base/"offline.log").read_text(encoding="utf-8")
 u,t,read,disp,slot,ref,fork,compare = (
     prior[k] for k in "u t read disp slot ref fork compare".split())
 print("node #115",u.SHA256)
 md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
 md.detail=True
-old=Path("research/work-items/RE-002-i3929-elf-tracing-events/offline.log").read_text()
+old=Path("research/work-items/RE-002-i3929-elf-tracing-events/offline.log").read_text(encoding="utf-8")
 
 
 def word(a):
