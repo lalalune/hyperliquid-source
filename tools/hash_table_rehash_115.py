@@ -53,6 +53,7 @@ HEAD = object()
 _NO_SNAPSHOT = object()
 
 MASK64 = (1 << 64) - 1
+_PINNED_HEAD = HEAD
 
 
 class BadAlloc(Exception):
@@ -106,6 +107,12 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     Two-argument callers supply no policy change to undo. An explicitly
     supplied None, like any opaque policy value, is a valid snapshot.
     """
+    # MASK64/HEAD are pinned: rebound, the rehash ran at
+    # a foreign width with a foreign bucket sentinel.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("hash table constants are not pinned")
+    if globals().get("HEAD") is not _PINNED_HEAD:
+        raise ValueError("HEAD sentinel is not pinned")
     if type(table) is not Table:
         # Exact Table only: a subclass/duck table can spell the
         # embedded-slot flag (and head) through properties, so the
