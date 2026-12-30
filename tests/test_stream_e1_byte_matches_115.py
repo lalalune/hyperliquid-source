@@ -13,6 +13,8 @@ MANIFEST_PATH = PACKET_DIR / "MANIFEST.sha256"
 class TestStreamE1ByteMatches115(unittest.TestCase):
     def test_manifest_covers_all_packet_files(self) -> None:
         entries = {}
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-stream-e1-byte-matches/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'lib.rs', 'records.json', 'verify.py'])
         for line in MANIFEST_PATH.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if not line:
