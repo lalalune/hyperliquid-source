@@ -1784,9 +1784,9 @@ def main():
         fail(str(exc))
 
     print("Verified node #115 lu.rs coop-context packet: "
-          "coop 0x5cf3b90..0x5cf3c32 (162B), proceed 0x5cfc310..0x5cfc3d3 (195B)")
+          "coop 0x5cf3b90..0x5cf3c32 (162B), proceed 0x5cfc310..0x5cfc3d3 (195B)", flush=True)
     print("GOT slots: 6; Location records: 3; coop GOT sites: 52; "
-          "proceed E8 sites: 2")
+          "proceed E8 sites: 2", flush=True)
 
 
 if __name__ == "__main__":
