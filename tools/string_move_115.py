@@ -266,6 +266,15 @@ def move_assign(dst, src):
                     or new_size > new_cap:
                 raise ValueError(
                     "heap source size/capacity past its buffer")
+            if src_inline is src.ptr.data:
+                # The source is emptied through its inline
+                # buffer after the exchange: when that buffer
+                # is the heap allocation being transferred,
+                # the emptying NUL lands on the destination's
+                # first byte. Each string owns its inline
+                # buffer separately from any heap allocation.
+                raise ValueError(
+                    "source inline buffer aliases its heap buffer")
             if dst_kind == "heap" and dst.ptr is src.ptr:
                 # One allocation cannot be both strings' heap
                 # buffer: emptying the source would NUL the
@@ -281,6 +290,13 @@ def move_assign(dst, src):
                 raise ValueError(
                     "heap destination capacity past its buffer")
             old_buf = old_ptr.data
+            if src_kind == "heap" and old_buf is src.ptr.data:
+                # Distinct HeapBuffer objects sharing one data
+                # bytearray are still one allocation: handing
+                # the old buffer to the source and NULing its
+                # first byte would NUL the destination's.
+                raise ValueError(
+                    "source and destination share heap data")
             if src_inline is old_buf:
                 raise ValueError(
                     "source inline buffer aliases destination buffer")
