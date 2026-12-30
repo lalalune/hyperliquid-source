@@ -1,0 +1,109 @@
+import math, pathlib, struct, sys, unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+sys.path.insert(0, str(ROOT / "tools"))
+
+import ripemd160_precompile_115 as target  # noqa: E402
+
+
+
+def window(raw):
+
+    data = bytes(raw) + bytes(16)
+
+    return lambda va, n: data[va - 0x1000:va - 0x1000 + n]
+
+
+
+def make():
+
+    machine = target.Machine.__new__(target.Machine)
+
+    machine.regs = [0] * 16
+
+    machine.xmm = [0] * 16
+
+    machine.cf = machine.zf = machine.sf = machine.of = machine.pf = False
+
+    machine.df = False
+
+    machine.af = False
+
+    machine.interrupt_flag = False
+
+    machine.ymm = [0] * 16
+
+    machine.mxcsr = 0x1F80
+
+    machine.k = [0] * 8
+
+    machine.pkru = 0
+
+    machine.memory = Mem()
+
+    return machine
+
+
+
+def lanes(value, size):
+
+    return [(value >> shift) & ((1 << (8 * size)) - 1)
+
+            for shift in range(0, 128, 8 * size)]
+
+
+
+def pack(values, size):
+
+    return sum((value & ((1 << (8 * size)) - 1)) << (8 * size * index)
+
+               for index, value in enumerate(values))
+
+
+
+def f32(x):
+
+    return struct.unpack("<I", struct.pack("<f", x))[0]
+
+
+
+def f64(x):
+
+    return struct.unpack("<Q", struct.pack("<d", x))[0]
+
+
+
+class Mem:
+
+    def __init__(self, store=None):
+
+        self.store = dict(store) if store else dict()
+
+    def write(self, addr, count, value):
+
+        self.store[addr] = value & ((1 << (8 * count)) - 1)
+
+    def read(self, addr, count):
+
+        return self.store.get(addr, 0) & ((1 << (8 * count)) - 1)
+
+    def bytes_at(self, addr, count):
+
+        return self.read(addr, count).to_bytes(count, "little")
+
+
+
+class Vcvtne2ps2bf16Tests(unittest.TestCase):
+    def test_ph(self):
+        machine.ymm[1] = 29400335164665465952210931338029202773113269514769686647497673000079933308928
+        machine.xmm[1] = machine.ymm[1] & ((1 << 128) - 1)
+        machine.ymm[2] = 28043396632382476081090613176322273223567251338506968386202461630999086235648
+        machine.xmm[2] = machine.ymm[2] & ((1 << 128) - 1)
+        row = target.decode(window([98, 242, 119, 40, 114, 194]), 0x1000)
+        self.assertEqual(row.op, "vcvtne2ps2bf16")
+        machine.step(row)
+        self.assertEqual(machine.ymm[0], 29400777752577374729204844840395051895764453546653630835713652949418615259136)
+
+if __name__ == "__main__":
+    unittest.main()
