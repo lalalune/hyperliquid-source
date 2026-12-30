@@ -103,6 +103,28 @@ import subprocess
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _join_lines_strict(parts):
+    """Join record lines with LF, refusing embedded line breaks.
+
+    A plain "\n".join(rows) embeds any LF or CR sitting inside a
+    computed row: the written text then gains an extra record line
+    (or a CR that line-oriented readers treat as a break), so every
+    record after that row shifts when the evidence is read back,
+    instead of the corruption failing at write time. Reject any row
+    carrying "\n" or "\r"; clean rows join exactly as "\n".join
+    joined them, including the empty and single-row cases.
+    """
+    items = list(parts)
+    for row in items:
+        if isinstance(row, str):
+            bad = [ch for ch in "\n\r" if ch in row]
+            if bad:
+                raise ValueError(
+                    "record line contains embedded %r; refusing to "
+                    "split one record into extra lines" % bad[0])
+    return "\n".join(items)
+
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
@@ -800,7 +822,7 @@ def generate(records, packet):
             (packet / name).read_bytes()).hexdigest()
         lines.append(f'{digest}  {name}')
     (packet / 'MANIFEST.sha256').write_text(
-        '\n'.join(lines) + '\n')
+        _join_lines_strict(lines) + '\n')
     return records
 
 
