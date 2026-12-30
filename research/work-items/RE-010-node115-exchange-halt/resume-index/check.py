@@ -137,7 +137,7 @@ for at, old, new, i in [(0x421a8d5, 0x10, 0x11, 6), (0x421a910, 0x82, 0x86, 6),
     print("rejected", hex(at), old, new, i, got)
 root = o.root
 src = build["src"]
-src.write_text(src.read_text().split("fn main()")[0]+(here/"cases.rs").read_text())
+src.write_text(src.read_text(encoding="utf-8").split("fn main()")[0]+(here/"cases.rs").read_text(encoding="utf-8"), encoding="utf-8")
 print("joined", o.sha(src.read_bytes()))
 o.run(*build["args"], "-o", root/"index")
 inputs = "".join(" ".join(map(str, c))+"\n" for c in cases).encode()
