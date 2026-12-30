@@ -140,7 +140,7 @@ def register_visitors():
     doc["windows"].extend(rows)
     del reg["windows"][-len(SITES):]
     for path, payload in ((root, reg), (shard, doc)):
-        path.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+        path.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
