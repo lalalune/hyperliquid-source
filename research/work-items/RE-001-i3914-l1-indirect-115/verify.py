@@ -301,7 +301,18 @@ def controls(md, image, bindings, limits, owned):
     print("Three conflicting GOT loads and a partial register write detected")
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['0x38d7fab via 0x4303420 and 0x43032d0 -> [0x64846a8] -> 0x3f46c20', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7', '923 FDEs, 835 indirect transfers in 409 functions', '420 tables, 37661 local cells', "Counter({('jmp', 'switch'): 427, ('call', 'slot'): 249, ('call', 'dynamic'): 92, ('jmp', 'dynamic'): 66, ('call', 'constructed'): 1})", "Counter({'memcpy': 178, '0x635de30': 42, 'memcmp': 15, '0x167d950': 13, 'bcmp': 1})", 'Three conflicting GOT loads and a partial register write detected', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 offline +0x18 formatter pass', '85 functions, 262 writer error controls', 'supplied 140 sites', '0x1686bd0 18 sites']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
