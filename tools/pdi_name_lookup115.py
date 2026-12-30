@@ -1179,14 +1179,14 @@ def main():
 
     ok = (named_mismatches == 0 and sweep_mismatches == 0
           and all(not r.startswith('SURVIVED') for _n, r, _t in controls))
-    print(f'named cases: {len(named) - named_mismatches}/{len(named)} match')
+    print(f'named cases: {len(named) - named_mismatches}/{len(named)} match', flush=True)
     print(f'sweep cases: {args.sweep_count - sweep_mismatches}/'
-          f'{args.sweep_count} match')
+          f'{args.sweep_count} match', flush=True)
     print(f'slot call sites: {len(sites)} in '
-          f'{len({o for _s, o in sites if o})} FDEs')
+          f'{len({o for _s, o in sites if o})} FDEs', flush=True)
     for name, result, _note in controls:
-        print(f'control {name}: {result}')
-    print(f'random sample: {sample}')
+        print(f'control {name}: {result}', flush=True)
+    print(f'random sample: {sample}', flush=True)
     if args.out:
         emit(args.out, body, insns, slot_roles,
              [(n, fx, g, w) for n, fx, g, w in named],
@@ -1194,7 +1194,7 @@ def main():
              secs, data)
     if args.check and not ok:
         raise SystemExit(1)
-    print('PASS' if ok else 'FAIL')
+    print('PASS' if ok else 'FAIL', flush=True)
     return 0 if ok else 1
 
 
