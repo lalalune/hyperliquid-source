@@ -178,6 +178,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -300,6 +303,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f38f9, 0x0f38f8):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1064,6 +1069,18 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f38f9, 0x0f38f8):  # movdiri (f9) / movdir64b+enqcmd (f8): direct store
+            if f["rm"][0] != "m":
+                fail(f"unsupported {op:#x} form at {va:#x}")
+            at = self.ea(f["rm"], f, va)
+            if op == 0x0f38f9:
+                self.store(at, size // 8, self.reg(f["reg"], size, f))
+            else:
+                src = self.reg(f["reg"], 64, f)
+                for i in range(8):
+                    self.store(at + 8 * i, 8, self.load(src + 8 * i, 8))
+                if f["f2"] or f["rep"]:  # enqcmd/enqcmds set ZF on success
+                    self.zf = True
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
