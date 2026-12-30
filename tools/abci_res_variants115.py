@@ -302,8 +302,15 @@ def branch(image, va, expected_kind=None):
         kind = 'je' if raw[1] == 0x84 else 'jne'
         displacement = struct.unpack_from('<i', raw, 2)[0]
     require(expected_kind is None or kind == expected_kind, 'conditional branch inverted')
+    target = va + len(raw) + displacement
+    # rel32() in this module refuses a target outside the
+    # address space; branch() returned it raw, so a backward
+    # branch near address zero certified a negative target
+    # (and a forward one past u64) as a decoded destination.
+    require(type(va) is int and 0 <= target <= (1 << 64) - 1,
+            'branch target outside address space')
     return {'va': va, 'file_offset': image.offset(va, len(raw)), 'bytes': raw.hex(),
-            'kind': kind, 'target': va + len(raw) + displacement, 'size': len(raw)}
+            'kind': kind, 'target': target, 'size': len(raw)}
 
 
 def decode_string_load(image, va):
