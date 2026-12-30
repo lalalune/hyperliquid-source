@@ -624,12 +624,21 @@ def model_format(template, args, sink, plain=None, mut=None):
             return 0
         if b < 0x80:
             n = b + 1 if mut == 'short-literal-plus-one' else b
+            # A literal claiming more bytes than the template
+            # holds wrote the short slice to the sink, then
+            # crashed raw with IndexError past the end.
+            if pos + 1 + n > len(template):
+                raise ValueError('format template literal overruns template')
             if sink.write(template[pos + 1:pos + 1 + n]):
                 return err
             pos += 1 + n
             continue
         if b == 0x80:
+            if pos + 3 > len(template):
+                raise ValueError('format template literal overruns template')
             n = (template[pos + 1] << 8 | template[pos + 2]) if mut == 'long-length-big-endian' else u16(template, pos + 1)
+            if pos + 3 + n > len(template):
+                raise ValueError('format template literal overruns template')
             if sink.write(template[pos + 3:pos + 3 + n]):
                 return err
             pos += 3 + n + (1 if mut == 'long-literal-skips-one' else 0)
