@@ -144,7 +144,7 @@ def controls(im,selected,exports,data):
     for addr in constants:
         reject(addr)
     print(f"Rejected {len(rows)} body mutations, {len(offsets)} redirected fields, {len(slots)} slot changes, "
-          f"and {len(constants)} context changes.")
+          f"and {len(constants)} context changes.", flush=True)
 
 
 if __name__=='__main__':
@@ -164,5 +164,5 @@ if __name__=='__main__':
             require(path.read_text()==content,f'changed {name}')
     for dep in (False,True):
         print('Dependencies' if dep else 'Foundation',summarize(
-            [r['comparison'] for r in data['records'] if bool(r['dependency'])==dep]))
-    print('Rechecked',len(data['rechecked']))
+            [r['comparison'] for r in data['records'] if bool(r['dependency'])==dep]), flush=True)
+    print('Rechecked',len(data['rechecked']), flush=True)
