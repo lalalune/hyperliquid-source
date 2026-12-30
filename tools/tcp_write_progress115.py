@@ -3,6 +3,25 @@ from pathlib import Path
 import hashlib, itertools, json, subprocess, time, struct
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _replace_strict(value, old, new, *args):
+    """replace() that refuses an empty computed old string.
+
+    value.replace(old, new) with a computed old that happens to be
+    "" (or b"") does not replace nothing: it inserts new before,
+    between and after every character -- "abc".replace("", "-") is
+    "-a-b-c-" -- so an old string that silently collapsed to empty
+    (a missing field, a stripped marker, an empty config entry)
+    corrupts the whole value instead of failing where old was
+    produced. Reject an empty old; a non-empty old (including the
+    optional count argument) delegates unchanged to value.replace.
+    """
+    if isinstance(old, (str, bytes)) and not old:
+        raise ValueError(
+            "replace old string is empty; refusing to insert %r "
+            "throughout %r" % (new, value))
+    return value.replace(old, new, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -210,7 +229,7 @@ def verify(rustc,output):
         require(evaluate(machine,args)==native.step(*args),'Compiled transition mismatch');count+=1
     controls=[]
     for name,before,after in [('empty','if remaining == 0 {','if remaining == 1 {'),('pending','if status == 2 {','if status == 3 {'),('borrow','if value > remaining {','if value >= remaining {'),('pointer','pointer.wrapping_add(value)','pointer.wrapping_sub(value)'),('zero','argument: 0x1700000003','argument: 0x1700000004'),('charge','counter.wrapping_add(length)','counter.wrapping_sub(length)')]:
-        require(source.count(before)==1,'Mutant anchor changed');obj=build(name,source.replace(before,after));m,_,_=own_machine(obj);witness=None
+        require(source.count(before)==1,'Mutant anchor changed');obj=build(name,_replace_strict(source, before, after));m,_,_=own_machine(obj);witness=None
         for args in corpus():
             actual=evaluate(m,args);expected=native.step(*args)
             if actual!=expected:witness=dict(inputs=list(args),expected=expected,changed=actual);break
