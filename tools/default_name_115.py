@@ -163,6 +163,18 @@ class SsoString:
     """
 
     def __init__(self, ptr=None, length=0, buf=b""):
+        # _M_length counts bytes in _M_local_buf: a length past
+        # the buffer (or a bool/float spelling of one) built a
+        # string whose bytes() silently truncated to the buffer
+        # while equality still compared the claimed length, so
+        # two different names could certify as the same string.
+        # A list of byte values is likewise not the stored buf.
+        if type(length) is not int or length < 0:
+            raise ValueError("SsoString length must be an exact non-negative int")
+        if type(buf) not in (bytes, bytearray):
+            raise ValueError("SsoString buf must be exact bytes")
+        if length > len(buf):
+            raise ValueError("SsoString length exceeds its buffer")
         self.ptr = ptr
         self.length = length
         self.buf = bytes(buf)
