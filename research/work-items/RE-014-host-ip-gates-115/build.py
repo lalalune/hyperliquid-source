@@ -9,7 +9,7 @@ def run(cmd,log,**kwargs):
  return result.stdout
 
 def build(rustc,out):
- source=native.ROOT/'src/node115-host-ip-gates';original=(source/'lib.rs').read_text()
+ source=native.ROOT/'src/node115-host-ip-gates';original=(source/'lib.rs').read_text(encoding="utf-8")
  changes=[('length-limit','if length > 15','if length > 14'),('return-low-bit','parser_al & 1 != 0','parser_al != 0'),('remaining-check','remaining == 0','remaining <= 1'),('override-word','override_word == (1u64 << 63)','override_word & (1u64 << 63) != 0'),('leading-zero',"(at - start > 1 && bytes[start] == b'0')",'false'),('octet-upper-bound','value > 255','value > 256'),('cursor-store','*cursor = &bytes[at..];','*cursor = &bytes[at.saturating_sub(1)..];')]
  variants=[('original',original)]
  for name,anchor,replacement in changes:
@@ -22,7 +22,7 @@ def build(rustc,out):
  results=[]
  for name,text in variants:
   for filename in ('target-smoke.tsv','parser-smoke.tsv'):text=text.replace('../../research/work-items/RE-014-host-ip-gates-115/'+filename,str(native.PACKET/filename))
-  candidate=out/(name+'.rs');candidate.write_text(text)
+  candidate=out/(name+'.rs');candidate.write_text(text, encoding="utf-8")
   for opt in (['0','3'] if name=='original' else ['3']):
    stem=name+'-o'+opt;flags=['--edition=2021','-D','warnings','-C','opt-level='+opt];rlib=out/('lib'+stem+'.rlib')
    run([rustc,*flags,'--crate-name','node115_host_ip_gates','--crate-type','rlib',candidate,'-o',rlib],out/(stem+'-library.log'))
@@ -38,6 +38,6 @@ def build(rustc,out):
     if run([exe],out/'own-rlib-repeat.tsv',input=inputs)!=actual:raise ValueError('repeat differs')
    results.append(dict(variant=name,opt=opt,rows=len(expected.splitlines()),mismatches=mismatches,smoke_exit=smoke.returncode,actual_sha256=hashlib.sha256(actual).hexdigest()))
  report=dict(target_sha256=native.SHA,pre_rust_raw_freeze_commit='ba1d5653',pre_rust_parser_freeze_commit='4179b8a1',source_sha256=hashlib.sha256((source/'lib.rs').read_bytes()).hexdigest(),driver_sha256=hashlib.sha256((source/'input_only_driver.rs').read_bytes()).hexdigest(),input_sha256=hashlib.sha256(inputs).hexdigest(),expected_sha256=hashlib.sha256(expected).hexdigest(),compiler=compiler,runs=results,captured_process_executed=False,whole_caller_or_ABI_equivalence=False)
- (out/'results.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+ (out/'results.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8");print(json.dumps(report))
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--rustc',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();build(a.rustc.resolve(),a.output.resolve())
