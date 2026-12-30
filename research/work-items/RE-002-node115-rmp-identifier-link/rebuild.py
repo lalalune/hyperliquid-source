@@ -21,7 +21,7 @@ FMT = "str$u20$as$u20$serde_core..de..Expected$GT$3fmt"
 
 
 def cohort(args,p,archive):
-    data = (args.tables/"placements.tsv").read_text()
+    data = (args.tables/"placements.tsv").read_text(encoding="utf-8")
     tables = {int(t["start"],16):t for t in csv.DictReader(data.splitlines(),delimiter="\t")
               if t["subtables"]!="225+18" and "rmp-anynum-" not in t["id"] and t["remaining_relocations"]!="1"}
     require(len(tables)==67,"other numeric decoders")
