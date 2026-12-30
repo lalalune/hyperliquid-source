@@ -374,19 +374,20 @@ def decode(read, va):
         # (66 0F38 7D W0), pp01,
         # m-mmmm=02, masked
         # register-source form,
-        # dest/index xmm16-31 via
+        # dest/table1 xmm16-31 via
         # EVEX.R'=0, writemask
         # aaa=k1-k7, z merging or
         # zeroing, EVEX.128
         # (L'L=00), b=0. P0
         # inverted R extends dest
-        # reg, inverted X/B extend
-        # table2 src rm, reserved
+        # (table1) reg, inverted
+        # X/B extend table2 src
+        # rm, reserved
         # bits 0, m-mmmm 0F38; P1
-        # W=0, vvvv inverted table1
+        # W=0, vvvv inverted index
         # src low bits, U=1,
         # pp=01; P2 z, L'L=00,
-        # b=0, V' inverted table1
+        # b=0, V' inverted index
         # src bit4, aaa=k1-k7.
         # Table2 source is r/m xmm
         # reg only (mod == 3,
@@ -397,13 +398,13 @@ def decode(read, va):
         # W/U/pp/mm or opcode
         # mismatch, legacy/REX
         # before EVEX fall
-        # through. cc packs table1
+        # through. cc packs index
         # src | aaa << 5 |
         # z << 8; width 16.
         evex_r = 0 if window[pos] & 0x80 else 8
         evex_x = 0 if window[pos] & 0x40 else 16
         evex_b = 0 if window[pos] & 0x20 else 8
-        table1 = ((~window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        index_reg = ((~window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
         aaa = window[pos + 2] & 7
         z = window[pos + 2] >> 7
         pos += 4
@@ -411,7 +412,7 @@ def decode(read, va):
         pos += 1
         mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
         operand = ("x", rm | evex_x | evex_b)
-        cc = table1 | aaa << 5 | z << 8
+        cc = index_reg | aaa << 5 | z << 8
         return finish("vpermt2b", ("x", reg | evex_r | 16), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
@@ -1493,20 +1494,23 @@ class Machine:
             # byte permute, masked
             # register-source form
             # dest above 15 (row.cc
-            # packs table1 src reg |
+            # packs index src reg |
             # aaa << 5 | z << 8,
             # width 16, b=0,
-            # EVEX.128). Dest xmm is
-            # also the index source:
-            # byte lane i with its
-            # writemask bit set gets
-            # byte (index byte i &
-            # 31) of the 32-byte
-            # concatenation table1
-            # (xmm[cc & 31]) followed
-            # by table2 (row.b);
+            # EVEX.128). Intel
+            # VPERMT2B dest, index,
+            # src: dest xmm is also
+            # table1, vvvv (cc & 31)
+            # is the index source,
+            # row.b is table2. Byte
+            # lane i with writemask
+            # bit set gets byte
+            # (index byte i & 31) of
+            # the 32-byte concat of
+            # table1 (old dest)
+            # followed by table2;
             # masked-off byte keeps
-            # old dest (index) byte
+            # old dest (table1) byte
             # (merging) or zero
             # ({z}); upper bits
             # zeroed. Writemask,
@@ -1519,8 +1523,9 @@ class Machine:
                 self.k = [0] * 8
             if len(self.xmm) < 32:
                 self.xmm += [0] * (32 - len(self.xmm))
-            index = self.xmm[row.a[1]]
-            table = self.xmm[row.cc & 31] | self.xmm[row.b[1]] << 128
+            old_dest = self.xmm[row.a[1]]
+            index = self.xmm[row.cc & 31]
+            table = old_dest | self.xmm[row.b[1]] << 128
             mask = self.k[row.cc >> 5 & 7]
             result = 0
             for i in range(16):
@@ -1530,7 +1535,7 @@ class Machine:
                 elif row.cc >> 8 & 1:
                     lane = 0
                 else:
-                    lane = (index >> (8 * i)) & 0xFF
+                    lane = (old_dest >> (8 * i)) & 0xFF
                 result |= lane << (8 * i)
             self.xmm[row.a[1]] = result
         elif op == "andpd":
