@@ -143,7 +143,7 @@ def verify(image, objects):
     rows = {}
     for start, (root, _, _) in ROOTS.items():
         tree = trace(image, objects, slots, start, root)
-        print(f"{start:#x} {root}: {len(tree)} functions, {sum(r['end']-r['start'] for r in tree.values())} bytes")
+        print(f"{start:#x} {root}: {len(tree)} functions, {sum(r['end']-r['start'] for r in tree.values())} bytes", flush=True)
         for addr, row in tree.items():
             require(addr not in rows, "duplicate FDE")
             rows[addr] = row
@@ -157,7 +157,7 @@ def verify(image, objects):
         for field in ("source_body_sha256", "relocations", "bindings"):
             require(row[field] == other[field], "different alternative")
         row["alternative_symbol"] = other["symbol"]
-    print("Both four-byte array keys reproduce the same seven bodies.")
+    print("Both four-byte array keys reproduce the same seven bodies.", flush=True)
 
     # All three wrong roots still pass the parent comparison.
     for addr, wrong in [(start, "K4_V8B"), (0x4da8860, "K8_V84"), (0x4da8a00, "K21_V8")]:
@@ -179,7 +179,7 @@ def verify(image, objects):
             require(str(e) == error, f"control {pos}: {e}")
         else:
             raise ValueError("accepted mutation")
-    print("Rejected three incompatible tree helpers and four mutations.")
+    print("Rejected three incompatible tree helpers and four mutations.", flush=True)
 
     previous = json.loads((HERE.parents[1] / "byte-windows.json").read_bytes())
     old = {w["start"]: w for w in previous["windows"] if w["target"] == "node115"
@@ -192,7 +192,7 @@ def verify(image, objects):
             rechecked.append(dict(row, prior_id=old[addr]["id"]))
         else:
             records.append(row)
-    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes in all.")
+    print(f"{len(records)} new, {len(rechecked)} rechecked, {len(code)} bytes in all.", flush=True)
     return dict(target_sha256=SHA256, records=records, rechecked=rechecked), code
 
 
