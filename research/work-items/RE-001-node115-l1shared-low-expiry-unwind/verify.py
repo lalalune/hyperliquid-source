@@ -148,7 +148,7 @@ def check_replay(r, *, links=None):
         va, body, text = first
         original['comparison'].update(compiled_start=va, compiled_hex=body, text_sha256=text)
         require(r == original, 'fresh expiry unwind report drift')
-        print('live expiry', hex(va), 'body', digest(bytes.fromhex(body)), 'text', text)
+        print('live expiry', hex(va), 'body', digest(bytes.fromhex(body)), 'text', text, flush=True)
         return
     if r == original:
         return
@@ -191,9 +191,9 @@ def main():
         (HERE / 'records.json').write_text(json.dumps(r,indent=2)+'\n')
     else:
         check_replay(r, links=links)
-    print(SHA, '804 bytes; 152/160 instructions equal; 8 register swaps')
-    print('CIE and CFA equal; LSDA differs at 3 fields across 2 of 6 call-site rows')
-    print('mutations rejected:',r['mutations_rejected'],'; no registration')
+    print(SHA, '804 bytes; 152/160 instructions equal; 8 register swaps', flush=True)
+    print('CIE and CFA equal; LSDA differs at 3 fields across 2 of 6 call-site rows', flush=True)
+    print('mutations rejected:',r['mutations_rejected'],'; no registration', flush=True)
 
 if __name__ == '__main__':
     main()
