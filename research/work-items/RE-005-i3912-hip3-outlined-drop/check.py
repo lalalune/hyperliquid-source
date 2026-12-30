@@ -50,7 +50,7 @@ def collect(root):
 def check(doc, blob):
     rec, = R.unpack(doc)
     assert doc['target_sha256'] == R.SHA and rec['start'] == DROP and len(blob) == SIZE
-    old, = R.unpack(json.loads((PRIOR/'comparison.json').read_text()))
+    old, = R.unpack(json.loads((PRIOR/'comparison.json').read_text(encoding="utf-8")))
     assert old['start'] == PEER and blob == (PRIOR/'bodies.bin').read_bytes()
     assert rec['relocations'] == old['relocations'] and rec['symbol'] == old['symbol']
     assert not R.other_callees([old, rec])
@@ -135,7 +135,7 @@ def register(doc):
     R.PREFIX = "node115-aw-hip3-outlined-drop-"
     readers = R.unpack(doc)
     assert R.register(image, readers) == (1, SIZE)
-    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+    pins = json.loads((R.ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))["evidence_sha256"]
     for name in ("bodies.bin", "comparison.json"):
         pins[R.REL + "/" + name] = R.digest((HERE / name).read_bytes())
     base["replace_windows"](R.ROOT, {}, pins)
@@ -152,11 +152,11 @@ if __name__ == "__main__":
         doc, blob = collect(args.build)
         check(doc, blob)
         if args.write:
-            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
             data.write_bytes(blob)
-        assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
+        assert json.loads(meta.read_text(encoding="utf-8")) == doc and data.read_bytes() == blob
     else:
-        doc = json.loads(meta.read_text())
+        doc = json.loads(meta.read_text(encoding="utf-8"))
         check(doc, data.read_bytes())
     if args.register:
         register(doc)
