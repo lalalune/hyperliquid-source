@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 with redirect_stdout(io.StringIO()) as log:
     chain = runpy.run_path(str(here.parent/'i3928-profile-output/chain.py'))
 lines = log.getvalue().splitlines()
-assert lines[8:] == (here.parent/'i3928-profile-output/offline.log').read_text().splitlines()[8:]
+assert lines[8:] == (here.parent/'i3928-profile-output/offline.log').read_text(encoding="utf-8").splitlines()[8:]
 print(*lines[:8],lines[-10],sep='\n')
 x, image, Search, leaf, source = (chain[k] for k in ('x','image','Search','leaf','source'))
 for f in ['profiles/consume.rs','profile_build/release.rs']:
