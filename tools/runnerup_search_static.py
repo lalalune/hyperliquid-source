@@ -30,6 +30,27 @@ import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -1090,13 +1111,13 @@ def _branch_sites(data, secs, target):
         base = sec['address']
         for op, acc in ((0xE8, direct), (0xE9, tail)):
             needle = bytes((op,))
-            i = body.find(needle)
+            i = _search_strict(body, 'find', needle)
             while i != -1:
                 if i + 5 <= len(body):
                     disp = struct.unpack_from('<i', body, i + 1)[0]
                     if base + i + 5 + disp == target:
                         acc.add(base + i)
-                i = body.find(needle, i + 1)
+                i = _search_strict(body, 'find', needle, i + 1)
     return direct, tail
 
 
@@ -1127,7 +1148,7 @@ def _consumption_on_hit(rows, flag_addr, goal, flag_form):
     # flag-preserving instructions later (site 0x26c9a6d defers its jne
     # across a movabs and six loads); scan forward over mov/lea/nop only.
     jcc = None
-    for a in addrs[addrs.index(flag_addr) + 1:][:13]:
+    for a in addrs[_search_strict(addrs, 'index', flag_addr) + 1:][:13]:
         mn = rows[a][1].split(' ', 1)[0].split('\t')[0]
         if mn.startswith('j'):
             jcc = a
@@ -1142,10 +1163,10 @@ def _consumption_on_hit(rows, flag_addr, goal, flag_form):
     if not m:
         raise PacketError(f'no conditional jump after the flag test at {flag_addr:#x}')
     mnemonic, target = m.group(1), int(m.group(2), 16)
-    fall = addrs[addrs.index(jcc) + 1]
+    fall = addrs[_search_strict(addrs, 'index', jcc) + 1]
 
     def reaches(start, goal_):
-        i = addrs.index(start)
+        i = _search_strict(addrs, 'index', start)
         for a in addrs[i:]:
             if a == goal_:
                 return True
