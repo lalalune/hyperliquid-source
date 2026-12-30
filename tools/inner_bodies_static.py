@@ -36,6 +36,30 @@ from fde_extents import fde_extents  # noqa: E402
 from foundation_millis import decode_export as _foundation_decode  # noqa: E402
 
 
+def _strict_mkdir(path, parents=False):
+    """mkdir(exist_ok=True) refusing a pre-existing symlink.
+
+    Plain ``path.mkdir(parents=True, exist_ok=True)`` silently
+    accepts a symlinked directory at the output path, so every
+    evidence write under it is redirected to wherever the link
+    points instead of the directory the caller named. A
+    pre-existing real directory is still accepted (the legitimate
+    rerun case exist_ok exists for) and missing parents are still
+    created when requested; a symlink (to a directory, a file, or
+    nothing) or a non-directory is refused, before and after the
+    mkdir, so a swapped-in link cannot pass either.
+    """
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    path.mkdir(parents=parents, exist_ok=True)
+    if path.is_symlink() or not path.is_dir():
+        raise FileExistsError(
+            f"refusing symlinked/non-directory output path: {path}")
+    return path
+
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -1174,7 +1198,7 @@ def generate(data, out_dir):
     _require_fields('BODIES', 'Path', '_body_export', '_export_name', '_frames', 'analyze', 'json')
     records = analyze(data)
     out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    _strict_mkdir(out_dir, parents=True)
     (out_dir / 'records.json').write_text(
         json.dumps(records, indent=1, sort_keys=True) + '\n')
     (out_dir / 'frames.txt').write_text(_frames(data))
