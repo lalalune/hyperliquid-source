@@ -45,7 +45,7 @@ WITH_RELOCATIONS = ('close', 'ptoken')
 MATCHED = ('ptoken',)
 # Ordered call destinations of the matched function; all three are registered windows of the same library functions.
 CALLEES = {'ptoken': [(0x47172c0, '4hash17h'), (0x3ec9fe0, '11insert_full17h'), (0x3902c90, '6remove17h')] * 2}
-SPECS = json.loads((HERE / 'specs.json').read_text())
+SPECS = json.loads((HERE / 'specs.json').read_text(encoding="utf-8"))
 
 
 def sha(b):
@@ -145,13 +145,13 @@ def rebuild():
         if rel is not None:
             records[-1].update(start=int(s['start'], 16), end=int(s['end'], 16), relocations=rel)
     (HERE / 'bodies.bin').write_bytes(bytes(out))
-    (HERE / 'records.json').write_text(json.dumps({'records': records}, indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps({'records': records}, indent=1) + '\n', encoding="utf-8")
 
 
 def verify():
     data, text, ends = load_target()
     bodies = (HERE / 'bodies.bin').read_bytes()
-    records = json.loads((HERE / 'records.json').read_text())['records']
+    records = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records']
     specs = dict((int(s['start'], 16), s) for s in SPECS['windows'])
     ok, matched = True, 0
     for r in records:
