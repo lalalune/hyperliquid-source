@@ -18,13 +18,13 @@ flags = ["rustc", "--edition=2024", "-O", "-Coverflow-checks=yes", "-Ccodegen-un
 def metadata():
     return (chain.source().replace("#[used]", "").replace("    pairs:", "    pub pairs:")
             .replace("other: [usize; 6]", "pub tokens: Vec<[u8;344]>, reserved: [usize;3]")
-            .replace("fn main() {}", (here/"input.rs").read_text()))
+            .replace("fn main() {}", (here/"input.rs").read_text(encoding="utf-8")))
 
 
 def compile_pair(tmp, main):
-    sources = {"metadata.rs": metadata(), "run.rs": main, "spot.rs": (here/"spot.rs").read_text()}
+    sources = {"metadata.rs": metadata(), "run.rs": main, "spot.rs": (here/"spot.rs").read_text(encoding="utf-8")}
     for name, text in sources.items():
-        (tmp/name).write_text(text)
+        (tmp/name).write_text(text, encoding="utf-8")
         print(name, elf.sha(text.encode()))
     builds = []
     for i in range(2):
@@ -143,11 +143,11 @@ def exercise(exe, rows, expected):
 if __name__ == "__main__":
     print("RE-004 #3908 python3 -B",here/"check.py")
     with tempfile.TemporaryDirectory(dir="work") as td:
-        exe = compile_pair(Path(td),(here/"run.rs").read_text())
+        exe = compile_pair(Path(td),(here/"run.rs").read_text(encoding="utf-8"))
         check(exe)
         exercise(exe,list(cases()),oracle)
         src = exe.parent/"spot.rs"
-        src.write_text(src.read_text().replace("100_000","100_001"))
+        src.write_text(src.read_text(encoding="utf-8").replace("100_000","100_001"), encoding="utf-8")
         sp.run(flags+["--extern","metadata=libmetadata.rlib","run.rs"],cwd=exe.parent,check=True)
         row = (0,1,0,1,0,1,100000)
         bad = sp.check_output([exe],text=True,input=" ".join(map(str,row))+"\n").strip()
