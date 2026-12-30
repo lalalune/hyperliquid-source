@@ -2044,7 +2044,7 @@ def write_cases():
         rng = random.Random(115200 + gi)
         all_rows.extend(_gen_group(rng, group, 600))
     PACKET.mkdir(parents=True, exist_ok=True)
-    with open(CASES, "w") as fh:
+    with open(CASES, "w", encoding="utf-8") as fh:
         fh.write("group\tcase_id\tinputs_json\texpected_json\n")
         for group, case_id, inputs, expected in all_rows:
             fh.write("%s\t%s\t%s\t%s\n" % (
@@ -2056,7 +2056,7 @@ def write_cases():
 
 def verify_cases():
     rows = []
-    with open(CASES) as fh:
+    with open(CASES, encoding="utf-8") as fh:
         header = fh.readline().rstrip("\n").split("\t")
         for line in fh:
             rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
@@ -2112,7 +2112,7 @@ def _fde_hashes(data, secs):
     legs = []
     census = json.load(open(
         Path(__file__).resolve().parents[1] / "research" / "work-items" /
-        "RE-002-node115-vendor-census" / "census.json"))["records"]
+        "RE-002-node115-vendor-census" / "census.json", encoding="utf-8"))["records"]
     rec = {r["start"]: r for r in census}
     for label, start, end, body_sha, source_sha, relocs, symbol in [
             ("main", START, END, BODY_SHA256, SOURCE_SHA256,
