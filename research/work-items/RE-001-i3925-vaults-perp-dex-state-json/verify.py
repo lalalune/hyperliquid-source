@@ -194,7 +194,7 @@ def main():
     data = load_target()
     if args.rebuild or args.write:
         found = [f for f in rebuild() if len(f[1]) == SIZE]
-        print('rebuilt PerpDexState serialize bodies of', SIZE, 'B:', len(found))
+        print('rebuilt PerpDexState serialize bodies of', SIZE, 'B:', len(found), flush=True)
         assert len(found) == 1, 'expected one JSON PerpDexState::serialize body of the target size'
         sym, body, relocs = found[0]
     if args.write:
@@ -217,21 +217,21 @@ def main():
     assert sha(body) == rec['body_sha256'] == rec['source_body_sha256'] and rec['source_offset'] == 0
     if args.rebuild:
         assert body == found[0][1] and rec['relocations'] == found[0][2], 'rebuild differs from committed body'
-        print('rebuild reproduces committed body and relocations')
+        print('rebuild reproduces committed body and relocations', flush=True)
     res, dests, neg = check(data, body, rec['relocations'])
     assert [hex(d) for d in dests] == rec['target_relocation_destinations']
     assert neg == rec['negative_controls']
-    print('target extent', hex(START), SIZE, 'B; masked occurrences in target: 1')
+    print('target extent', hex(START), SIZE, 'B; masked occurrences in target: 1', flush=True)
     print('comparison', {k: res[k] for k in ('bytes', 'raw_equal_bytes', 'relocation_bytes', 'equal_non_relocation_bytes',
-                                              'raw_equal', 'relocation_qualified')})
-    print('relocation destinations', rec['target_relocation_destinations'])
-    print('negative controls', neg)
+                                              'raw_equal', 'relocation_qualified')}, flush=True)
+    print('relocation destinations', rec['target_relocation_destinations'], flush=True)
+    print('negative controls', neg, flush=True)
     if args.callers:
-        print('rel32 sites into', hex(START), direct_callers(data, START))
-        print('rel32 sites into 0x2ec0ff0', direct_callers(data, 0x2EC0FF0))
+        print('rel32 sites into', hex(START), direct_callers(data, START), flush=True)
+        print('rel32 sites into 0x2ec0ff0', direct_callers(data, 0x2EC0FF0), flush=True)
         for va, n in ((0x6441C6, 9), (0x6441CF, 13)):
-            print('rodata', hex(va), va_bytes(data, va, n))
-    print('VERIFIED', REL + ': 1/1 FDE relocation-qualified,', SIZE, 'B, 0 non-relocation differences')
+            print('rodata', hex(va), va_bytes(data, va, n), flush=True)
+    print('VERIFIED', REL + ': 1/1 FDE relocation-qualified,', SIZE, 'B, 0 non-relocation differences', flush=True)
 
 
 if __name__ == '__main__':
