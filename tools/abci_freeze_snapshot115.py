@@ -11,6 +11,26 @@ import sys
 
 import elf_index
 import fde_extents
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -319,7 +339,7 @@ def frames_for(data, secs, table, selected):
     indexed = {row['start']: row for row in table}
     ordered = []
     for label, start in selected:
-        matches = by_start.get(start, [])
+        matches = _get_strict(by_start, start, [])
         require(len(matches) == 1 and start in indexed, 'selected FDE is missing or ambiguous')
         fde = matches[0]
         require(indexed[start]['fde'] == fde['fde'] and fde['end'] > start,
@@ -403,7 +423,7 @@ def relative_relocations(data, secs):
 
 
 def one_relative(relocs, slot):
-    rows = relocs.get(slot, [])
+    rows = _get_strict(relocs, slot, [])
     require(len(rows) == 1 and rows[0][0] == 8 and rows[0][1] == 0,
             'missing, duplicate or non-relative relocation')
     return rows[0]
@@ -1027,7 +1047,7 @@ def upper_join_evidence(data, secs, relocs):
     fixed(0x2b1e519, bytes.fromhex('48b80000000000000080'))
 
     memcpy_slot = 0x64df508
-    rows = relocs.get(memcpy_slot, [])
+    rows = _get_strict(relocs, memcpy_slot, [])
     require(len(rows) == 1 and rows[0][0] == 6 and rows[0][1] != 0 and rows[0][2] == 0,
             'external copy relocation changed')
     typ, sym_index, addend, reloc_offset = rows[0]
