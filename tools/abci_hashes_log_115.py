@@ -237,10 +237,21 @@ def render(result):
             return
         raise ValueError('render requires exact evidence values')
 
-    check(result)
-    if type(result) is not dict:
-        raise ValueError('hashes-log render requires an exact dict result')
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    # The cycle guard bounds revisiting a container, not the
+    # depth of an acyclic one: a few thousand nested lists
+    # recursed check (and would recurse json.dumps) until
+    # RecursionError escaped instead of the ValueError every
+    # other malformed evidence shape gets. Refuse a result
+    # nested past the interpreter's recursion budget the
+    # same way; ordinary shallow evidence renders unchanged.
+    try:
+        check(result)
+        return (json.dumps(result, indent=2, sort_keys=True)
+                + '\n').encode()
+    except RecursionError:
+        raise ValueError(
+            'render requires evidence nested within the '
+            'recursion budget') from None
 
 
 def generate(binary=TARGET, output=PACKET):
