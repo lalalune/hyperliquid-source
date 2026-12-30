@@ -22,8 +22,8 @@ with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
     (stage / shard.parent).mkdir(parents=True)
     (stage / shard).write_bytes((ROOT / shard).read_bytes())
     (stage / "research/byte-windows.json").write_text(json.dumps(
-        {"schema_version": 1, "shards": [str(shard)], "windows": [window]}))
+        {"schema_version": 1, "shards": [str(shard)], "windows": [window]}), encoding="utf-8")
     if shard_registry(stage)["shards"] != [str(shard)]:
         sys.exit("unexpected shard split")
     (ROOT / shard).write_bytes((stage / shard).read_bytes())
-index.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+index.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
