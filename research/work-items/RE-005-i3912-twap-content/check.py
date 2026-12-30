@@ -124,7 +124,7 @@ def register(image, doc):
     R.PREFIX = 'node115-aw-twap-content-'
     R.CRATE = 'twap..Twap'
     require(R.register(image, R.unpack(doc)) == (1, SIZE), 'overlap')
-    pins = json.loads((ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
+    pins = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))['evidence_sha256']
     for f in ('comparison.json', 'bodies.bin'):
         pins[R.REL + '/' + f] = R.digest((HERE / f).read_bytes())
     replace_windows(ROOT, {}, pins)
@@ -143,12 +143,12 @@ if __name__ == '__main__':
         check(image, doc, data)
         negative(image, args.objects)
         if args.write:
-            meta.write_text(json.dumps(doc, indent=2) + '\n')
+            meta.write_text(json.dumps(doc, indent=2) + '\n', encoding="utf-8")
             bodies.write_bytes(data)
-        require(doc == json.loads(meta.read_text()) and data == bodies.read_bytes(), 'rebuild')
+        require(doc == json.loads(meta.read_text(encoding="utf-8")) and data == bodies.read_bytes(), 'rebuild')
         print('object replay equal')
     else:
-        doc = json.loads(meta.read_text())
+        doc = json.loads(meta.read_text(encoding="utf-8"))
         check(image, doc, bodies.read_bytes())
     if args.register:
         register(image, doc)
