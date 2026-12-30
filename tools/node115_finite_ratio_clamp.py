@@ -11,6 +11,28 @@ import sys
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _startswith_strict(value, prefix, *args):
+    """startswith() that refuses an empty computed prefix.
+
+    value.startswith(prefix) with a computed prefix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".startswith("") is True, so a prefix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the prefix was
+    produced. Reject an empty prefix; a non-empty prefix (including
+    a tuple of non-empty prefixes and the optional start/end slice
+    arguments) delegates unchanged to value.startswith.
+    """
+    prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
+    if not prefixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in prefixes):
+        raise ValueError(
+            "startswith prefix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.startswith(prefix, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-finite-ratio-clamp'
@@ -89,7 +111,7 @@ def decode(code, start):
     while p < len(code):
         row = {'va': start + p}
         tail = code[p:]
-        matched = next((x for x in FIXED_BYTES if tail.startswith(x[0])), None)
+        matched = next((x for x in FIXED_BYTES if _startswith_strict(tail, x[0])), None)
         if matched:
             raw, mnemonic, operands = matched
             n = len(raw)
@@ -117,7 +139,7 @@ def decode(code, start):
                      (b'\x48\x8d\x3d', 'lea', 'rdi', 7),
                      (b'\xff\x15', 'call', '', 6),
                      (b'\xff\x25', 'jmp_indirect', '', 6))
-            form = next((x for x in forms if tail.startswith(x[0])), None)
+            form = next((x for x in forms if _startswith_strict(tail, x[0])), None)
             require(form is not None, f'unsupported instruction at {start + p:#x}')
             prefix, mnemonic, reg, n = form
             require(len(tail) >= n, 'truncated RIP-relative instruction')
