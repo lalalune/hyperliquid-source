@@ -216,6 +216,7 @@ def main():
     # MANIFEST, when present.
     man = os.path.join(PACKET, "MANIFEST.sha256")
     if os.path.exists(man):
+        assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in open(man, encoding="utf-8").read().split("\n") if line.strip() and not line.strip().startswith("#")) == ['../../../tests/test_node115_mutexes_reset.py', '../../../tools/node115_mutexes_reset.py', 'EVIDENCE.md', 'README.md', 'dispatcher.hex', 'dispatcher.objdump.txt', 'node_mutexes.hex', 'node_mutexes.objdump.txt', 'node_reset.hex', 'node_reset.objdump.txt', 'node_root.hex', 'node_root.objdump.txt', 'node_stats.hex', 'node_stats.objdump.txt', 'records.json']
         ok = True
         with open(man) as f:
             for line in f:
