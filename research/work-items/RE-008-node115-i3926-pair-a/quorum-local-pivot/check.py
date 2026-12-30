@@ -9,7 +9,7 @@ import subprocess
 p = Path(__file__).parent.parent / 'quorum-drift-cycle'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     old = runpy.run_path(str(p / 'check.py'))
-assert log.getvalue() == (p / 'trace.log').read_text()
+assert log.getvalue() == (p / 'trace.log').read_text(encoding="utf-8")
 wide, g, refs, read = (old[k] for k in ('wide', 'g', 'refs', 'read'))
 print('RE-008 #3926 Linux x86-64', wide['ctx']['digest'])
 pivot = wide['edge'](old['quick'], 0x112, 'median3_rec')
