@@ -389,7 +389,7 @@ def decode(image, va):
 
 
 class Machine:
-    """Interpreter for the decoded subset.  Flags kept: ZF, CF, SF and OF."""
+    """Interpreter for the decoded subset.  Flags kept: ZF, CF, SF, OF and AF."""
 
     def __init__(self, image, stubs):
         if not isinstance(image, Image) or type(stubs) is not dict:
@@ -400,6 +400,7 @@ class Machine:
         self.xmm = {n: 0 for n in range(16)}
         self.mem = {}
         self.zf = self.cf = self.sf = self.of = False
+        self.af = False
         self.calls = []
         self.trace = []
 
@@ -514,24 +515,41 @@ class Machine:
                 else:
                     a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 top = 1 << (8 * size - 1)
+                # AF: add/adc define the bit-3 carry, sub/cmp/sbb the
+                # bit-3 borrow (including carry-in); AND/OR/XOR/TEST
+                # leave AF undefined (Intel SDM: OF/CF cleared, SF/ZF/PF
+                # from the result), so poison it instead of keeping a
+                # stale/uninitialised value.
                 if op in ('add', 'adc'):
-                    r = a + b + (1 if op == 'adc' and self.cf else 0)
+                    if op == 'adc' and self.cf is None:
+                        self.af = None
+                        raise Reject('adc with undefined carry flag')
+                    carry = 1 if op == 'adc' and self.cf else 0
+                    r = a + b + carry
+                    self.af = (a & 0xF) + (b & 0xF) + carry > 0xF
                     self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & top))
                     self.put(dst, r, size)
                 elif op == 'sbb':
+                    if self.cf is None:
+                        self.af = None
+                        raise Reject('sbb with undefined carry flag')
                     carry = 1 if self.cf else 0
                     r = (a - b - carry) & m
+                    self.af = (a & 0xF) < (b & 0xF) + carry
                     self.setflags(r, size, a < b + carry, bool((a ^ b) & (a ^ r) & top))
                     self.put(dst, r, size)
                 elif op in ('sub', 'cmp'):
                     r = (a - b) & m
+                    self.af = (a & 0xF) < (b & 0xF)
                     self.setflags(r, size, a < b, bool((a ^ b) & (a ^ r) & top))
                     if op == 'sub':
                         self.put(dst, r, size)
                 elif op == 'test':
+                    self.af = None
                     self.setflags(a & b, size)
                 else:
                     r = {'xor': a ^ b, 'or': a | b, 'and': a & b}[op]
+                    self.af = None
                     self.setflags(r, size)
                     self.put(dst, r, size)
             elif op == 'cbw':
@@ -590,6 +608,7 @@ class Machine:
                 # INT_MIN - 1) and leave CF unchanged; jle/jg read OF.
                 top = 1 << (8 * size - 1)
                 self.of = a == (top - 1 if op == 'inc' else top)
+                self.af = (a & 0xF) == (0xF if op == 'inc' else 0)
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
                 le = self.zf or (self.sf != self.of)
