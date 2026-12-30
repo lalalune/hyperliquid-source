@@ -102,11 +102,11 @@ def target_facts():
     fde, calls, pads = decode_fde(data, VA)
     assert fde["range"] == SIZE
     assert pads == [0x366B324, 0x366B329]
-    print("node sha256", SHA)
-    print("target", hex(VA), SIZE, "B,", len(insns), "insns; body sha256", digest(body))
-    print("target 0x158 residual offsets:", err_sites(insns))
-    print("target LSDA calls:", [(hex(a), length, hex(pad) if pad else 0) for a, length, pad in calls])
-    print("target distinct landing pads:", len(pads), [hex(pad) for pad in pads])
+    print("node sha256", SHA, flush=True)
+    print("target", hex(VA), SIZE, "B,", len(insns), "insns; body sha256", digest(body), flush=True)
+    print("target 0x158 residual offsets:", err_sites(insns), flush=True)
+    print("target LSDA calls:", [(hex(a), length, hex(pad) if pad else 0) for a, length, pad in calls], flush=True)
+    print("target distinct landing pads:", len(pads), [hex(pad) for pad in pads], flush=True)
     return data, body, insns
 
 
@@ -133,7 +133,7 @@ def build(control=False):
                "x86_64-unknown-linux-gnu", "--manifest-path", str(source / "Cargo.toml")]
         env = dict(os.environ, RUSTFLAGS="-C save-temps", CARGO_TARGET_DIR=str(target_dir))
         print("$ RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=<fresh> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml",
-              "(original-source control)" if control else "")
+              "(original-source control)" if control else "", flush=True)
         subprocess.run(cmd, env=env, check=True, capture_output=True)
         objects = sorted(glob.glob(str(target_dir / "x86_64-unknown-linux-gnu/release/deps/hl_i3925_b1_bin-*.rcgu.o")))
         selected = [(obj, symbol_section(obj)) for obj in objects]
@@ -190,15 +190,15 @@ def metrics(candidate, target):
 
 def print_result(name, result, target):
     result_metrics = metrics(result, target)
-    print(name, "body", len(result["body"]), "B; sha256", digest(result["body"]))
+    print(name, "body", len(result["body"]), "B; sha256", digest(result["body"]), flush=True)
     print(name, "insns", result_metrics["candidate_instructions"], "target", result_metrics["target_instructions"],
-          "normalized equal", result_metrics["normalized_equal_instructions"])
-    print(name, "0x158 residual offsets:", err_sites([(0, x) for x in result["insns"]]))
-    print(name, "distinct landing pads:", len(result["pads"]), [hex(x) for x in result["pads"]])
-    print(name, "relocations:", len(result["relocations"]))
-    print(name, "non-equal opcode groups:", len(result_metrics["non_equal_opcode_groups"]))
+          "normalized equal", result_metrics["normalized_equal_instructions"], flush=True)
+    print(name, "0x158 residual offsets:", err_sites([(0, x) for x in result["insns"]]), flush=True)
+    print(name, "distinct landing pads:", len(result["pads"]), [hex(x) for x in result["pads"]], flush=True)
+    print(name, "relocations:", len(result["relocations"]), flush=True)
+    print(name, "non-equal opcode groups:", len(result_metrics["non_equal_opcode_groups"]), flush=True)
     for group in result_metrics["non_equal_opcode_groups"]:
-        print(" ", group["op"], group["candidate"][:6], "||", group["target"][:6])
+        print(" ", group["op"], group["candidate"][:6], "||", group["target"][:6], flush=True)
     return result_metrics
 
 
@@ -214,7 +214,7 @@ def registry_check():
             overlapping.append(item["id"])
     # The later exact rebuild (RE-010-i3925-vaults-rename-exits) holds the only window.
     assert overlapping == ["node115-i3925-vaults-rename-366b0d0"], overlapping
-    print("registry windows overlapping 0x366b0d0..0x366b350:", overlapping)
+    print("registry windows overlapping 0x366b0d0..0x366b350:", overlapping, flush=True)
 
 
 def main():
@@ -226,7 +226,7 @@ def main():
     second = build()
     assert first["body"] == second["body"]
     assert first["relocations"] == second["relocations"]
-    print("two fresh candidate builds: byte-identical body and relocation records")
+    print("two fresh candidate builds: byte-identical body and relocation records", flush=True)
     result_metrics = print_result("candidate", first, target)
     assert len(first["body"]) == 573
     assert result_metrics["candidate_instructions"] == 145
@@ -268,7 +268,7 @@ def main():
         assert records["candidate"]["body_sha256"] == digest(first["body"])
         assert records["candidate"]["relocations"] == first["relocations"]
         assert records["control"]["landing_pad_offsets"] == control["pads"]
-        print("committed candidate bytes, disassembly, records and controls: OK")
+        print("committed candidate bytes, disassembly, records and controls: OK", flush=True)
 
 
 if __name__ == "__main__":
