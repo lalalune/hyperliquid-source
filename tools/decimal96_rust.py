@@ -25,6 +25,11 @@ fn main() {
 '''
 
 def controls(data):
+    # The counterfactual patches eight bytes at the mapped
+    # offset: a non-bytes image or a negative/overrun offset
+    # slice-assigned the buffer tail instead of the named VA.
+    native.need(type(data) is bytes and len(data) >= 8,
+                'controls require an exact bytes image')
     results = []
     # These are lower-layer operand counterfactuals; production always requires the full identity.
     for name, va, value, witness in [
@@ -33,6 +38,8 @@ def controls(data):
     ]:
         changed = bytearray(data)
         off, _ = native.mapped(data, native.sections(data), va, 8)
+        native.need(type(off) is int and 0 <= off <= len(data) - 8,
+                    'mapped control offset outside image')
         changed[off:off+8] = value.to_bytes(8, 'little')
         expected = native.limb_relation(*witness, native.parameters(data))
         observed = native.limb_relation(*witness, native.parameters(changed))
