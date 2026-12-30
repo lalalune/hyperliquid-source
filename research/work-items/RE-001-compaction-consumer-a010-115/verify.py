@@ -43,7 +43,7 @@ FAILURES = []
 
 
 def check(name, ok, detail=""):
-    print(("PASS " if ok else "FAIL ") + name + (" " + detail if detail else ""))
+    print(("PASS " if ok else "FAIL ") + name + (" " + detail if detail else ""), flush=True)
     if not ok:
         FAILURES.append(name)
 
@@ -127,7 +127,7 @@ def main():
             if off is None or data[off:off + len(raw)] != raw:
                 n_bad += 1
                 if n_bad <= 5:
-                    print("  byte mismatch %s:%#x" % (path.name, addr))
+                    print("  byte mismatch %s:%#x" % (path.name, addr), flush=True)
     check("excerpt bytes vs binary", n_bad == 0,
           "%d lines, %d bad" % (n_lines, n_bad))
 
@@ -247,14 +247,14 @@ def main():
             (0x43E67D, b"L")):
         if read_vaddr(addr, len(want_bytes)) != want_bytes:
             lit_ok = False
-            print("  literal mismatch at %#x" % addr)
+            print("  literal mismatch at %#x" % addr, flush=True)
     for addr, want in ((0x4599A0, 1000000.0),
                        (0x459C48, 9.313225746154785e-10),
                        (0x459638, 9.5367431640625e-07)):
         got = struct.unpack("<d", read_vaddr(addr, 8))[0]
         if got != want:
             lit_ok = False
-            print("  double mismatch at %#x: %r" % (addr, got))
+            print("  double mismatch at %#x: %r" % (addr, got), flush=True)
     table_rec = records["decimal_conversion"]["digit_pair_table"]
     want_pairs = list(zip(
         [int(c, 16) for c in table_rec["chunks"]],
@@ -272,7 +272,7 @@ def main():
           "lit=%s pairs=%s table=%s" % (lit_ok, pairs_ok, table_ok))
 
     print("ALL CHECKS PASSED" if not FAILURES
-          else "FAILURES: %s" % ", ".join(FAILURES))
+          else "FAILURES: %s" % ", ".join(FAILURES), flush=True)
     sys.exit(1 if FAILURES else 0)
 
 
