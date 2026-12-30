@@ -58,8 +58,8 @@ def check_sum(code, site, loc):
 
 
 def target():
-    inv = json.loads((ITEMS/"RE-002-node115-vendor-inventory/inventory.json").read_text())
-    prov = json.loads((ITEMS/"RE-002-build-provenance/provenance-115.json").read_text())
+    inv = json.loads((ITEMS/"RE-002-node115-vendor-inventory/inventory.json").read_text(encoding="utf-8"))
+    prov = json.loads((ITEMS/"RE-002-build-provenance/provenance-115.json").read_text(encoding="utf-8"))
     path = ROOT / inv["target"]["path"]
     b = path.read_bytes()
     require(digest(b) == SHA == prov["sha256"] == inv["target"]["sha256"], "target")
@@ -105,7 +105,7 @@ def target():
 
     starts = {0x2962aa0, 0x29a1290, 0x433e7a0, 0x4345480, 0x54647c0}
     helper = 0x1681da0
-    records = [r for r in json.loads((W2/"records.json").read_text())["records"]
+    records = [r for r in json.loads((W2/"records.json").read_text(encoding="utf-8"))["records"]
                if r["crate"] == "revm-handler"]
     wanted = starts | {helper} | {r["start"] for r in records}
     bounds = {}
@@ -172,7 +172,7 @@ def sources(coords, paths):
     pins = [(W2/"w2_revm40", "20.0.3"), (W3/"w3_revm41", "41.0.0")]
     copies = []
     for (folder, version), archive in zip(pins, paths, strict=True):
-        lock = tomllib.loads((folder/"Cargo.lock").read_text())
+        lock = tomllib.loads((folder/"Cargo.lock").read_text(encoding="utf-8"))
         pin, = [p for p in lock["package"] if p["name"] == "revm-handler"]
         require(version == pin["version"] and digest(Path(archive).read_bytes())
                 == pin["checksum"], "archive lock")
@@ -188,11 +188,11 @@ def sources(coords, paths):
         for line, col in coords[name]:
             print(line, col, data.splitlines()[line-1][col-1:col+20].decode().rstrip())
     line = copies[0]["src/post_execution.rs"].decode().splitlines()[89]
-    template = (HERE/"probe.rs").read_text()
+    template = (HERE/"probe.rs").read_text(encoding="utf-8")
     head, tail = template.split("    // INSERT")
     source = head + "\n"*(89-head.count("\n")) + line + tail
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
-        Path(tmp, "post_execution.rs").write_text(source)
+        Path(tmp, "post_execution.rs").write_text(source, encoding="utf-8")
         for checks in ("yes", "no"):
             subprocess.run(["rustc", "+1.95.0", "--crate-type", "lib", "-O",
                             "-C", "overflow-checks="+checks, "--emit", "obj",
