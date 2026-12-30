@@ -100,9 +100,9 @@ def main() -> int:
     s = verify_all(target_bytes, compiled_bytes, doc)
     controls = run_controls(target_bytes, compiled_bytes, doc)
     objs, bts, rels = s["objects"], s["bytes"], s["relocations"]
-    print(f"VERIFIED jemalloc descriptors: {objs} objects, {bts:,} B raw-equal, {rels} R_X86_64_RELATIVE relocations")
+    print(f"VERIFIED jemalloc descriptors: {objs} objects, {bts:,} B raw-equal, {rels} R_X86_64_RELATIVE relocations", flush=True)
     for c in controls:
-        print(" ", c)
+        print(" ", c, flush=True)
     return 0
 
 
