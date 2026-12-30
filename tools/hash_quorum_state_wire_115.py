@@ -25,6 +25,30 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _join_fields_strict(parts):
+    """Join fields with commas, refusing embedded separators.
+
+    A plain ",".join(fields) embeds any comma sitting inside a
+    computed field: the joined text then reads back as one extra
+    field (",".join(["a,b", "c"]) == ",".join(["a", "b,c"])), and
+    a tab or line break inside a field likewise shifts the columns
+    or splits the record line this field list is embedded in,
+    instead of the corruption failing at write time. Reject any
+    field carrying ",", "\t", "\n" or "\r"; clean fields join
+    exactly as ",".join joined them, including the empty and
+    single-field cases.
+    """
+    items = list(parts)
+    for field in items:
+        if isinstance(field, str):
+            bad = [ch for ch in ",\t\n\r" if ch in field]
+            if bad:
+                raise ValueError(
+                    "joined field contains embedded %r; refusing to "
+                    "shift the comma-joined field list" % bad[0])
+    return ",".join(items)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1226,7 +1250,7 @@ def fmt_log(log):
         if e[0] == 'grow':
             parts.append('grow(%d,+%d)' % (e[1], e[2]))
         else:
-            parts.append('%s(%s)' % (e[1], ','.join(e[2])))
+            parts.append('%s(%s)' % (e[1], _join_fields_strict(e[2])))
     return ' '.join(parts)
 
 
@@ -1504,7 +1528,7 @@ def build(data, seeds=SEEDS):
         negative_controls=len(negatives), negative_detected=detected,
         decoded_instructions=len(insn_rows), field_count=FIELD_COUNT,
         keys=[k.decode() for k in ADDITIONAL_FIELD_KEYS], sixth_field_key='h')
-    path_rows = [(k[0], k[1], v[0], ','.join(str(x) for x in sorted(v[1], key=str))) for k, v in sorted(paths.items())]
+    path_rows = [(k[0], k[1], v[0], _join_fields_strict(str(x) for x in sorted(v[1], key=str))) for k, v in sorted(paths.items())]
     return dict(summary=summary, functions=functions, instructions=insn_rows, roles=role_rows, keys=keyrows,
                 helper_keys=helper_rows,
                 cases=cases, negatives=negatives, paths=path_rows)
