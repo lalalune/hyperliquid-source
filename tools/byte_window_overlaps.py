@@ -49,6 +49,12 @@ def _parse(path, raw):
     """
     try:
         value = json.loads(raw, object_pairs_hook=_unique_object)
+    except RecursionError:
+        # A registry nested past the parser's recursion limit is
+        # malformed input like any other unparseable JSON: it
+        # crashed with a raw RecursionError traceback instead of
+        # the documented exit 2 for an unreadable registry.
+        malformed(path, 'is nested too deeply to parse')
     except ValueError as error:
         malformed(path, f'is not valid JSON: {error}')
     if not isinstance(value, dict):
