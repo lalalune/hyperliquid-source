@@ -27,6 +27,15 @@ COPIES = [0x50cd9b0, 0x50cee10, 0x50d0cc0, 0x50d20a0, 0x46d0470, 0x46cde00, 0x46
 ODO = 'Serialize for OutcomeDeployOperation'
 
 
+def _strict_object_pairs_215_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Image:
     def __init__(self):
         self.data = NODE.read_bytes()
@@ -150,7 +159,7 @@ def main():
     found = derive(image, registry, COPIES)
     if '--write' in sys.argv:
         (HERE / 'records.json').write_text(json.dumps(found, indent=1) + '\n')
-    stored = json.loads((HERE / 'records.json').read_text())
+    stored = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_215_2204)
     problems = check(found, stored)
     for p in problems:
         print('FAIL', p)
