@@ -15,6 +15,15 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 
 
+def _strict_object_pairs_218_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def load(name):
     spec = importlib.util.spec_from_file_location(name, HERE.parent / "RE-009-i3923-abci-dec24-vote-step/verify.py")
     module = importlib.util.module_from_spec(spec)
@@ -101,7 +110,7 @@ def stored():
     raw = (HERE / "bodies.bin").read_bytes()
     return [{"code": raw[r["source_offset"]:r["source_offset"] + r["source_length"]], "relocations": r["object_relocations"],
              "lsda": bytes.fromhex(r["lsda"]), "arms": r["arms"]}
-            for r in json.loads((HERE / "records.json").read_bytes())["records"]]
+            for r in json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_218_2334)["records"]]
 
 
 def controls(node, windows, bodies):
