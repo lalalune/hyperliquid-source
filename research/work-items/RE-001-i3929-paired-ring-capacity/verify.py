@@ -211,11 +211,11 @@ for s, table, parent, calls, ring, tree, tag, shift_bits, other in [
     expected = [table, 0x3025e80, ring, free, tree, free, 0x63f0a50]
     check(all(k in ends for k in [0x3025e80, ring, tree]), "helpers")
     width = 3 << shift_bits
-    print(hex(s), hex(table), len(calls), width, diff)
+    print(hex(s), hex(table), len(calls), width, diff, flush=True)
     register(s, name, f"{width}-byte ring", expected, dict(calls=calls, cases=cases, control=diff))
 print("compared", len(records), "registered", len(selected), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
