@@ -29,6 +29,27 @@ import re
 import struct
 import subprocess
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -1137,7 +1158,7 @@ def main(argv=()):
     ordered = sorted(by_addr)
     for site in [0x6358792, 0x6358935, 0x635967F, 0x635971B, 0x6359781,
                  0x635989A, 0x6359AAE, 0x6359BBC, 0x635A5D7, 0x635A67D]:
-        k = ordered.index(site)
+        k = _search_strict(ordered, 'index', site)
         before = ordered[max(0, k - 8):k]
         check("2nd-handler %s lea rdx 0x64da4b0 before" % hex(site),
               any("lea" in by_addr[a] and "64da4b0" in by_addr[a] for a in before),
@@ -1159,7 +1180,7 @@ def main(argv=()):
               "xor" in by_addr[addr] and "%esi,%esi" in by_addr[addr])
     check("2nd-handler 0x635a5d7 rsi r14",
           "mov" in by_addr[0x635A5A9] and "%r14,%rsi" in by_addr[0x635A5A9])
-    k = ordered.index(0x635A67D)
+    k = _search_strict(ordered, 'index', 0x635A67D)
     before12 = ordered[max(0, k - 12):k]
     check("2nd-handler 0x635a67d rsi not established",
           not any(re.search(r"%rsi\b|%esi\b", by_addr[a]) and
