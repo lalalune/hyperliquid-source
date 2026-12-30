@@ -24,12 +24,12 @@ elf = ELFFile(io.BytesIO(data))
 assert elf["e_machine"] == "EM_X86_64"
 print("RE-002 #3929 Linux AMD64 node #115", sha)
 print("python", sys.version.split()[0], "capstone", cs.__version__, "pyelftools", elftools.__version__)
-inv = json.loads((root / "RE-002-node115-vendor-inventory/inventory.json").read_text())
+inv = json.loads((root / "RE-002-node115-vendor-inventory/inventory.json").read_text(encoding="utf-8"))
 assert inv["target"]["sha256"] == sha
 assert [x for x in inv["vendored"] if x["directory"] == "alloy-evm"] == [
     dict(directory="alloy-evm", crate="alloy-evm", version_in_path=None,
          source_files=["src/eth/env.rs"])]
-facts = json.loads((root / "RE-002-build-provenance/provenance-115.json").read_text())["facts"]
+facts = json.loads((root / "RE-002-build-provenance/provenance-115.json").read_text(encoding="utf-8"))["facts"]
 assert [x["evidence"] for x in facts if x["key"] == "crate.z_vendor_dir"
         and x["value"] == dict(dir="alloy-evm", version_in_path=None)] == [
             dict(file_offset="0x435cad", occurrences=1, section=".rodata")]
@@ -156,7 +156,7 @@ line = "            number: parent.number() + 1,"
 if sys.argv[1:] == ["--archives"]:
     for version, folder in pins.items():
         lock = root / ("RE-002-node115-" + folder) / "Cargo.lock"
-        pkg, = [x for x in tomllib.loads(lock.read_text())["package"] if x["name"] == "alloy-evm"]
+        pkg, = [x for x in tomllib.loads(lock.read_text(encoding="utf-8"))["package"] if x["name"] == "alloy-evm"]
         archive = Path(f"work/alloy-{version}.crate").read_bytes()
         digest = hashlib.sha256(archive).hexdigest()
         assert pkg["version"] == version and digest == pkg["checksum"]
@@ -201,7 +201,7 @@ rust = ["rustc", "+1.95.0"]
 print(subprocess.check_output(rust + ["-V"], text=True).strip())
 with tempfile.TemporaryDirectory(dir="work") as temp:
     source = Path(temp) / "env.rs"
-    source.write_text(stub + "\n" * (135 - stub.count("\n")) + line + tail)
+    source.write_text(stub + "\n" * (135 - stub.count("\n")) + line + tail, encoding="utf-8")
     exe = Path(temp) / "probe"
     for flag in ["yes", "no"]:
         subprocess.run(rust + ["-O", "-C", "overflow-checks=" + flag, source, "-o", exe], check=True)
