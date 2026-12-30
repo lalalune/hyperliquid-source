@@ -13,11 +13,11 @@ cases += [c+bytes([i, allow]) for c in a["p"]["cases"][:832]
 for table in (0x60a7a8, 0x60a800, 0x60a848):
     print("table[3]", hex(table), o.data[table+12:table+16].hex())
 expected = replay(ctx, cases)
-prefix = b["body"]+a["fragment"].read_text()+(o.src/"admission_gate.rs").read_text()
+prefix = b["body"]+a["fragment"].read_text(encoding="utf-8")+(o.src/"admission_gate.rs").read_text(encoding="utf-8")
 main = b["main"].split("        let mut called = false;")[0].replace("chunks_exact(109)", "chunks_exact(111)")
-code = prefix+main+(here/"observe.rs").read_text()+"    }\n}\n"+b["probe"]
+code = prefix+main+(here/"observe.rs").read_text(encoding="utf-8")+"    }\n}\n"+b["probe"]
 exe = root/"gate"
-src.write_text(code)
+src.write_text(code, encoding="utf-8")
 print("source", o.sha(src.read_bytes()), "cases", len(cases), o.sha(b"".join(cases)))
 o.run(*b["args"], "-o", exe)
 got = subprocess.run([exe], input=b"".join(cases), capture_output=True, check=True).stdout
