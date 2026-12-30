@@ -91,7 +91,7 @@ def main() -> int:
     rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.write:
         (HERE / "verification.json").write_text(rendered, encoding="utf-8")
-    print(rendered, end="")
+    print(rendered, end="", flush=True)
     return 0
 
 
