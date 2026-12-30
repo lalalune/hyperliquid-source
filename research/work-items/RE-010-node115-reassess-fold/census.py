@@ -48,23 +48,23 @@ def build(mode):
         path = Path(tmp) / "probe"
         (path / "src").mkdir(parents=True)
         (path / "jem").mkdir()
-        manifest = (base / "Cargo.toml").read_text().replace(
+        manifest = (base / "Cargo.toml").read_text(encoding="utf-8").replace(
             '"vendor/', '"../../../research/work-items/RE-002-node115-rayon-bridge-jobs/vendor/')
-        (path / "Cargo.toml").write_text(manifest + '\n[lib]\ncrate-type = ["cdylib"]\n')
+        (path / "Cargo.toml").write_text(manifest + '\n[lib]\ncrate-type = ["cdylib"]\n', encoding="utf-8")
         (path / "Cargo.lock").write_bytes((base / "Cargo.lock").read_bytes())
         jem = base.parent / "RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.rs"
         (path / "jem/Cargo.toml").write_text(
-            (base / "jem/Cargo.toml").read_text().split("path =")[0] + 'path = "lib.rs"\n')
-        (path / "jem/lib.rs").write_text(jem.read_text() + """
+            (base / "jem/Cargo.toml").read_text(encoding="utf-8").split("path =")[0] + 'path = "lib.rs"\n', encoding="utf-8")
+        (path / "jem/lib.rs").write_text(jem.read_text(encoding="utf-8") + """
 type Entry = ([u8; 20], Vec<[u64; 19]>);
 pub fn extend(rows: &mut Vec<Entry>, r: Entry) { rows.push(r) }
-""")
-        src = (HERE / "fold.rs").read_text()
+""", encoding="utf-8")
+        src = (HERE / "fold.rs").read_text(encoding="utf-8")
         if mode == "native":
-            src = src.split("use rayon::iter::plumbing::Folder;")[0] + (HERE / "native.rs").read_text()
+            src = src.split("use rayon::iter::plumbing::Folder;")[0] + (HERE / "native.rs").read_text(encoding="utf-8")
         if mode == "control":
             src = src.replace('extern "C" fn release', 'fn release')
-        (path / "src/lib.rs").write_text(src)
+        (path / "src/lib.rs").write_text(src, encoding="utf-8")
         env = dict(os.environ, CARGO_TARGET_DIR=str(path / "target"), RUSTFLAGS="")
         if mode == "test":
             subprocess.run(CARGO + ["test", *FLAGS], cwd=path, env=env, check=True)
