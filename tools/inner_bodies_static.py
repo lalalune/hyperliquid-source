@@ -646,7 +646,7 @@ def _decode(data, secs, start, end):
         handle.close()
         out = subprocess.check_output(
             ['objdump', '-D', '-b', 'binary', '-m', 'i386:x86-64',
-             f'--adjust-vma={start:#x}', handle.name], text=True)
+             f'--adjust-vma={start:#x}', handle.name], text=True, encoding="utf-8")
     finally:
         Path(handle.name).unlink()
     _foundation_decode(out, start, end, body)
@@ -1019,7 +1019,7 @@ def _frames(data):
         handle.write(data)
         handle.close()
         out = subprocess.check_output(
-            ['readelf', '--debug-dump=frames', handle.name], text=True)
+            ['readelf', '--debug-dump=frames', handle.name], text=True, encoding="utf-8")
     finally:
         Path(handle.name).unlink()
     lines = []
@@ -1045,7 +1045,7 @@ def _body_export(data, start, end):
         out = subprocess.check_output(
             ['objdump', '-d', '-M', 'intel', '--insn-width=16',
              f'--start-address={start:#x}', f'--stop-address={end:#x}',
-             handle.name], text=True)
+             handle.name], text=True, encoding="utf-8")
     finally:
         Path(handle.name).unlink()
     return out.replace(handle.name, '<authenticated-node115>')
