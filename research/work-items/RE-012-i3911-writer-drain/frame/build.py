@@ -10,10 +10,10 @@ WORK = Path.cwd()/'work/frame-3911'
 
 def event(report, plain=False):
     # Keep the same data types, hash drain, rotation and output algorithms.
-    old = (HERE.parent/'joined/event.rs').read_text()
+    old = (HERE.parent/'joined/event.rs').read_text(encoding="utf-8")
     assert report.count(old) == 1 and report.count('impl Serialize for Table') == 1
     report = report[:report.index('impl Serialize for Table')]
-    code = (HERE/'event.rs').read_text()
+    code = (HERE/'event.rs').read_text(encoding="utf-8")
     if plain:
         code = code[:code.index('        struct Pairs')] + '        serializer.collect_seq(entries)\n    }\n}\n'
     report = report.replace(old, code)
@@ -24,7 +24,7 @@ def tests(work=WORK):
     out = work/'a'
     deps = JOIN['SEQ']['WORK']/'net/release/deps'
     source = work/'cases.rs'
-    source.write_text((out/'report_rows.rs').read_text()+'\n'+(HERE/'cases.rs').read_text())
+    source.write_text((out/'report_rows.rs').read_text(encoding="utf-8")+'\n'+(HERE/'cases.rs').read_text(encoding="utf-8"), encoding="utf-8")
     args = ['rustc', '+1.95.0', '--edition=2021', '--test', '-Copt-level=3', '-Clto=thin',
             '-Coverflow-checks=yes', '-L', 'dependency='+str(deps),
             '--extern', 'location='+str(out/'liblocation.rlib')]
