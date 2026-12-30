@@ -28,11 +28,11 @@ WINDOW_PREFIX = "node115-staking-expiry-collector-3d6e9d0"
 
 
 def source():
-    text = PROBE.read_text()
+    text = PROBE.read_text(encoding="utf-8")
     start = text.index("#[global_allocator]")
     end = text.index("use std::collections")
     text = text[:start] + f'#[path="{ALLOC.resolve()}"] mod allocator;\n' + text[end:]
-    return text + (HERE / "users.rs").read_text()
+    return text + (HERE / "users.rs").read_text(encoding="utf-8")
 
 
 def build(src):
@@ -166,7 +166,7 @@ def main():
                slots={hex(k): hex(v) for k, v in SLOTS.items()})
     packet, body = HERE / "census.json", HERE / "bodies.bin"
     if sys.argv[1:] == ["--write"]:
-        packet.write_text(json.dumps(doc, indent=2)+"\n")
+        packet.write_text(json.dumps(doc, indent=2)+"\n", encoding="utf-8")
         body.write_bytes(bytes.fromhex(r["raw"]))
     check(json.loads(packet.read_bytes()) == doc and body.read_bytes().hex() == r["raw"], "records")
     build_delta([r], sha(body.read_bytes()), sha(packet.read_bytes()))
@@ -177,7 +177,7 @@ def main():
     print("Unmatched", {k: len(v["raw"])//2 for k,v in r["gaps"].items()})
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         p = Path(tmp) / "probe.rs"
-        p.write_text(source())
+        p.write_text(source(), encoding="utf-8")
         exe = p.with_suffix("")
         subprocess.run(["rustc", "+1.95.0", "--edition=2024", "--test", p, "-o", exe], check=True)
         subprocess.run([exe, "--test-threads=1"], check=True)
