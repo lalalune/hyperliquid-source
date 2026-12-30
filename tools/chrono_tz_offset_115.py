@@ -1121,9 +1121,9 @@ def main(argv=None):
     for name, lines in sorted(files.items()):
         write_lines(out / name, lines)
     if summary["negative_detected"] != summary["negative_controls"]:
-        print("a negative control was missed: %r" % summary, file=sys.stderr)
+        print("a negative control was missed: %r" % summary, file=sys.stderr, flush=True)
         return 1
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
     return 0
 
 
