@@ -1046,6 +1046,12 @@ class Machine:
                 self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
                 self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
+        elif op == 0x0fbd and f["rep"]:  # lzcnt: count leading zeros
+            src = self.get(f["rm"], size, f, va)
+            count = size if src == 0 else size - src.bit_length()
+            self.set_reg(f["reg"], size, count, f)
+            self.cf = src == 0
+            self.zf = count == 0
         elif op == 0x0fbd:  # bsr: a zero source sets ZF and leaves the destination unchanged
             if f["rep"]:
                 fail("lzcnt is outside the supported subset")
