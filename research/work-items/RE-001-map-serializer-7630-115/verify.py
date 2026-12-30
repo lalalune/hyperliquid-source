@@ -27,7 +27,7 @@ CHECKS = []
 
 def check(name, ok, detail=""):
     CHECKS.append((name, bool(ok), detail))
-    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" -- {detail}" if detail and not ok else ""))
+    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" -- {detail}" if detail and not ok else ""), flush=True)
 
 
 def va_to_off(va):
@@ -128,7 +128,7 @@ def main() -> int:
         got = read_bytes(va, len(want))
         if got != want:
             all_spots = False
-            print(f"  spot mismatch at {va:#x}: got {got.hex()} want {want.hex()}")
+            print(f"  spot mismatch at {va:#x}: got {got.hex()} want {want.hex()}", flush=True)
     check("raw-binary spot bytes (30 sites)", all_spots)
 
     # 6. Literals from .rodata.
@@ -174,7 +174,7 @@ def main() -> int:
     check("model tests pass", res.returncode == 0, res.stdout.replace("artifacts/node/115/hl-node", "work/hl-node-115.bin") + res.stderr)
 
     failed = [c for c in CHECKS if not c[1]]
-    print(f"\n{len(CHECKS) - len(failed)}/{len(CHECKS)} checks passed")
+    print(f"\n{len(CHECKS) - len(failed)}/{len(CHECKS)} checks passed", flush=True)
     return 1 if failed else 0
 
 
