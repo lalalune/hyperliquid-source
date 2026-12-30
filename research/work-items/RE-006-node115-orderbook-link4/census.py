@@ -44,7 +44,7 @@ MAX_DIFF = 16  # same-extent candidates: at most this many bytes may differ outs
 PINNED = ('README.md', 'windows.json', 'bodies.bin')
 
 # target FDE -> symbol pattern, label, and the address of a direct call to it in #115 (call_site)
-TARGETS = json.loads((HERE / 'targets.json').read_text())
+TARGETS = json.loads((HERE / 'targets.json').read_text(encoding="utf-8"))
 
 
 def sha(b):
@@ -206,14 +206,14 @@ def generate():
         'windows': windows, 'relocations': relocs, 'records': records,
     }
     (HERE / 'bodies.bin').write_bytes(bytes(bodies))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n', encoding="utf-8")
     print('GENERATED', json.dumps(doc['summary']))
 
 
 def verify(rebuild=False, doc=None, bodies=None, quiet=False):
     data, text, ends = load_target()
     closure, occ = closure_fdes(), occupied()
-    doc = doc or json.loads((HERE / 'windows.json').read_text())
+    doc = doc or json.loads((HERE / 'windows.json').read_text(encoding="utf-8"))
     bodies = (HERE / 'bodies.bin').read_bytes() if bodies is None else bodies
     sm, ws = doc['summary'], doc['windows']
     if doc['target']['sha256'] != TARGET_SHA256 or sha(bodies) != sm['bodies_bin_sha256']:
