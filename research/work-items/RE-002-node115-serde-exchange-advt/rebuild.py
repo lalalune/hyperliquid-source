@@ -89,7 +89,7 @@ def verify(root, previous, build):
     old = tools["Objects"](api, previous/"direct")
     new = tools["Objects"](api, build/"direct")
     check(old.code == new.code == (items/VISITOR/"bodies.bin").read_bytes(), "parent")
-    parents = json.loads((items/VISITOR/"records.json").read_text())["records"]
+    parents = json.loads((items/VISITOR/"records.json").read_text(encoding="utf-8"))["records"]
     sites = []
     check(dyn[SLOT] == CTOR, "constructor GOT")
     for row in parents:
