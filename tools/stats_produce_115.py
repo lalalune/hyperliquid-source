@@ -91,6 +91,7 @@ def _format_f(x):
     # glibc __snprintf_chk("%f") prints "-nan" for negative-sign QNaN
     # (0x6070971), whereas Python "%f" prints "nan" (affecting both the
     # formatted text and the 0xc7 byte-length gate at 0x6070978).
+    x = _double(x, "value")
     if math.isnan(x):
         return "-nan" if math.copysign(1.0, x) < 0 else "nan"
     if math.isinf(x):
@@ -99,6 +100,8 @@ def _format_f(x):
 
 
 def _byte_len(text):
+    if type(text) is not str:
+        raise ValueError("text must be an exact string")
     return len(text.encode("utf-8", errors="surrogateescape"))
 
 
@@ -123,6 +126,8 @@ def _c_string(text):
 def _append(out, line):
     """The binary's _M_append gate: remaining capacity is
     0x3fffffffffffffff - byte_len(out); a longer line throws."""
+    if type(out) is not str or type(line) is not str:
+        raise ValueError("append operands must be exact strings")
     if _byte_len(line) > MAX_LEN - _byte_len(out):
         raise LengthError("basic_string: _M_append")
     return out + line
@@ -136,12 +141,16 @@ def ticker_sum(shards, shard_bits, ticker):
         raise ValueError("shard_bits must be an exact non-negative integer")
     # 0x6070434: mov %esi,%esi zero-extends the uint32_t ticker id.
     ticker = _exact(ticker, "ticker", 0xFFFFFFFF)
+    if type(shards) not in (list, tuple):
+        raise ValueError("shards must be an exact list/tuple")
     total = 0
     # 0x607046e..0x6070471: mov 0x68(%rdi),%ecx; shl %cl,%rax masks shift count by 0x3f.
     for shard in range(1 << (shard_bits & 0x3F)):
         # Shard keys are ticker ids: a bool/float key hashes and
         # compares equal to the exact ticker, so scan keys exactly
         # instead of using dict membership.
+        if type(shards[shard]) is not dict:
+            raise ValueError("shard must be an exact dict")
         for key, count in shards[shard].items():
             if type(key) is not int:
                 raise ValueError("ticker key must be an exact integer")
@@ -219,11 +228,22 @@ def statistics_to_string(tickers, histograms, shard_bits):
     dict for the merged histogram. Returns the string. The
     mutex lock/unlock bracketing is recorded on the trace
     list returned second."""
+    if type(tickers) not in (list, tuple) \
+            or type(histograms) not in (list, tuple):
+        raise ValueError("tickers/histograms must be exact lists/tuples")
     trace = ["lock:+0x38"]
     out = ""
-    for name, ticker_id, shards in tickers:
+    for entry in tickers:
+        if type(entry) not in (list, tuple) or len(entry) != 3:
+            raise ValueError("ticker entry must be an exact triple")
+        name, ticker_id, shards = entry
         out = _append(out, ticker_line(name, ticker_sum(shards, shard_bits, ticker_id)))
-    for name, hist_type, shards, oracle in histograms:
+    for entry in histograms:
+        if type(entry) not in (list, tuple) or len(entry) != 4:
+            raise ValueError("histogram entry must be an exact quadruple")
+        name, hist_type, shards, oracle = entry
+        if not callable(oracle):
+            raise ValueError("percentile oracle must be callable")
         data = oracle(hist_type, shards)
         line = histogram_line(name, data)
         if line:
@@ -300,6 +320,9 @@ def stats_copy_site(dst, src):
     # Offset keys are native field addresses: a float key such as
     # 672.0 hashes and compares equal to 0x2a0, so refuse any
     # non-exact key before reading through it.
+    if type(dst) is not dict or type(src) is not dict or any(
+            type(key) is not int for key in dst):
+        raise ValueError("dst/src must be exact offset dicts")
     for key in src:
         if type(key) is not int:
             raise ValueError("src offset key must be an exact integer")
