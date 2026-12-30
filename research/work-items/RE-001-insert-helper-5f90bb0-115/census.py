@@ -92,7 +92,7 @@ def main():
         "sha256_0x5da0640": hashlib.sha256(b).hexdigest(),
         "differing_offsets": [hex(i) for i in diff],
     }
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(json.dumps(result, indent=2, sort_keys=True), flush=True)
     return 0
 
 
