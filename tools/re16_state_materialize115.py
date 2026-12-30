@@ -299,6 +299,8 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op in (0x0f2c, 0x0f2d):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1041,6 +1043,23 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f2c, 0x0f2d):  # cvtt/cvt ss/sd to signed int (f3/f2), truncating for 0f2c
+            if f["p66"] or f["rep"] == f["f2"]:
+                fail(f"unsupported {op:#x} form at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                b = self.load(self.ea(rm, f, va), 4 if f["rep"] else 8)
+            if f["rep"]:
+                v = struct.unpack("<f", struct.pack("<I", b & 0xFFFFFFFF))[0]
+            else:
+                v = struct.unpack("<d", struct.pack("<Q", b & 0xFFFFFFFFFFFFFFFF))[0]
+            dst_size = 64 if f["rex"] & 8 else 32
+            iv = int(v) if op == 0x0f2c else round(v)
+            if v != v or not -(1 << (dst_size - 1)) <= iv < (1 << (dst_size - 1)):
+                iv = -(1 << (dst_size - 1))
+            self.set_reg(f["reg"], dst_size, iv, f)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
