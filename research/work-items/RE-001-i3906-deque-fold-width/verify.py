@@ -134,7 +134,7 @@ check(body == prior[612:] and len(body) == len(alt) == 654, "same-size control")
 check(any("Iterator8try_fold" in k and b == prior[:612] for k, (b, _) in funcs.items()), "sibling")
 diff = compare(alt, data(s), fields)["non_relocation_difference_offsets"]
 check(diff == [137, 194, 437, 497, 627, 641], diff)
-print("narrow control", *diff)
+print("narrow control", *diff, flush=True)
 layout = [(147, 9), (176, 9), (447, 9), (476, 9), (616, 2), (622, 9), (636, 9), (650, 9)]
 for rows in (rel, fields):
     check([(r["offset"], r["kind"]) for r in rows] == layout, rows)
@@ -168,7 +168,7 @@ register(s, name, "48-byte rows with eight-byte elements", [0x64df480, 0x64df508
          calls=[0x24f2e79, 0x24f2eaf], control_sha256=sha(alt), control_offsets=diff))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
