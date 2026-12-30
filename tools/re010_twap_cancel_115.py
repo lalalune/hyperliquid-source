@@ -967,12 +967,12 @@ def main():
     args = parser.parse_args()
     data = BINARY.read_bytes()
     result = generate(Image(data), args.out)
-    print(json.dumps(result, sort_keys=True))
+    print(json.dumps(result, sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as exc:
-        print('re010_twap_cancel_115:', str(exc), file=sys.stderr)
+        print('re010_twap_cancel_115:', str(exc), file=sys.stderr, flush=True)
         raise SystemExit(1)
