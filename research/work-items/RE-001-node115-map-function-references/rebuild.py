@@ -149,7 +149,7 @@ def options(module, objects, names):
 def prepare(folder, kind, data, index, regions, bindings):
     module = runpy.run_path(str(packet(kind) / "verify.py"))
     objects, roots = module["inputs"](folder / kind)
-    archive = bytes.fromhex((packet(kind) / "rebuilt.hex").read_text())
+    archive = bytes.fromhex((packet(kind) / "rebuilt.hex").read_text(encoding="utf-8"))
     by_shape = defaultdict(list)
     for case, sym in roots.items():
         by_shape[shape(*module["source"](objects, sym))].append(case)
@@ -195,7 +195,7 @@ def check_archives(folder, image, docs):
     for name, original in docs.items():
         harness = runpy.run_path(str(packet(name) / "verify.py"))
         fresh, code = harness["verify"](image, *harness["inputs"](folder / name))
-        assert code == bytes.fromhex((packet(name) / "rebuilt.hex").read_text())
+        assert code == bytes.fromhex((packet(name) / "rebuilt.hex").read_text(encoding="utf-8"))
         changed_ids, aliases = [], {}
         for old, new in zip(original["rechecked"], fresh["rechecked"], strict=True):
             if old["prior_id"] != new["prior_id"]:
