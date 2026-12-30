@@ -66,6 +66,8 @@ class TestAuxChannelSamplerUtils115(unittest.TestCase):
             self.assertEqual(int(fde["end_va"], 16) - int(fde["start_va"], 16), fde["size_bytes"])
 
     def test_manifest_sha256_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-aux-channel-sampler-utils/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'compare_elapsed.py', 'elapsed-results.json', 'observe.rs', 'records.json'])
         lines = [ln.strip() for ln in MANIFEST_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
         expected = {"README.md", "records.json", "observe.rs", "compare_elapsed.py", "elapsed-results.json"}
         self.assertEqual(len(lines), len(expected))
