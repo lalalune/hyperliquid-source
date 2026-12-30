@@ -65,9 +65,9 @@ with TemporaryDirectory() as tmp:
                         ("Stop::MissingMetadata","Stop::InvalidSnapshot")]:
             if opt=="0" and old:
                 continue
-            code=unit.read_text()
+            code=unit.read_text(encoding="utf-8")
             assert not old or code.count(old)==1, old
-            (out/"tier_binding.rs").write_text(code.replace(old,new))
+            (out/"tier_binding.rs").write_text(code.replace(old,new), encoding="utf-8")
             lib=out/"libtier_binding.rlib"
             run(args+["--crate-type=rlib",out/"tier_binding.rs","-o",lib])
             run(args+["--extern",f"tier_binding={lib}",here/"driver.rs","-o",out/"driver"])
