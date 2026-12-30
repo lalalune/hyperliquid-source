@@ -156,11 +156,11 @@ for s, parent, pc in [(0x1da9ac0, 0x1dd1f80, 0x1dd23b3), (0x1daa7e0, 0x1dc6700, 
         check(ops[j-1].mnemonic == "lea" and ops[j-1].op_str == "rdi, [rsp + 0x78]", hex(call))
     diff = compare(control, data(s), fields)["non_relocation_difference_offsets"]
     check(diff == [129, 133], diff)
-    print(hex(s), hex(pc), hex(pc + 15), "control", diff, "tree", hex(edges[2]))
+    print(hex(s), hex(pc), hex(pc + 15), "control", diff, "tree", hex(edges[2]), flush=True)
     register(s, name, "96-byte rows, fixed error branch", edges, dict(parent=parent, sites=[pc, pc+15]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
