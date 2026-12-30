@@ -1409,7 +1409,7 @@ def _validate_evidence(evidence):
         raise ValueError('evidence FDEs do not match the selected functions')
     _exact_fde_list(fdes, roles=True)
     bodies, deltas = {}, {}
-    for fde, (role, start, end, digest) in zip(fdes, FUNCTIONS):
+    for fde, (role, start, end, digest) in zip(fdes, FUNCTIONS, strict=True):
         _exact_record(fde, ('role', 'start', 'end', 'fde', 'cie', 'lsda',
                             'file_offset', 'body_sha256', 'body_hex'),
                       'evidence FDE')
@@ -1427,7 +1427,7 @@ def _validate_evidence(evidence):
     windows = evidence['windows']
     if type(windows) is not list or len(windows) != len(WINDOWS):
         raise ValueError('evidence windows do not match the selected windows')
-    for row, (label, scope, start, end) in zip(windows, WINDOWS):
+    for row, (label, scope, start, end) in zip(windows, WINDOWS, strict=True):
         _exact_record(row, ('label', 'scope', 'start_va', 'end_va_exclusive',
                             'file_offset', 'bytes_hex'), 'evidence window')
         raw = _hexbytes(row['bytes_hex'], 'window bytes')
@@ -1449,7 +1449,7 @@ def _validate_evidence(evidence):
     transfers = evidence['transfers']
     if type(transfers) is not list or len(transfers) != len(TRANSFERS):
         raise ValueError('evidence transfers do not match the selected transfers')
-    for row, (label, site, target) in zip(transfers, TRANSFERS):
+    for row, (label, site, target) in zip(transfers, TRANSFERS, strict=True):
         _exact_record(row, ('label', 'role', 'va', 'file_offset', 'bytes',
                             'kind', 'target'), 'evidence transfer')
         _name(row['role'], 'transfer role')
