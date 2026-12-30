@@ -156,7 +156,7 @@ def model_and_differential():
     except ImportError:
         print("note: unicorn unavailable in this interpreter; "
               "differential step skipped (rerun verify.py with an "
-              "interpreter that has unicorn to execute it)")
+              "interpreter that has unicorn to execute it)", flush=True)
         return
     proc = run([sys.executable, os.path.join(P, "differential.py")], cwd=R)
     assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-1000:]
@@ -192,7 +192,7 @@ def main():
     records()
     model_and_differential()
     manifest()
-    print("RE-001 arena grow 0x605d000-115 packet verified")
+    print("RE-001 arena grow 0x605d000-115 packet verified", flush=True)
 
 if __name__ == "__main__":
     main()
