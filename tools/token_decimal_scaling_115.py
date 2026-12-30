@@ -82,7 +82,7 @@ class Machine(cpu.Machine):
                     raise cpu.ToolError("unaligned m128 source at %#x" % at)
                 lo, hi = self.load(at, 8), self.load(at + 8, 8)
                 src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
-            self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src))
+            self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src, strict=True))
             return
         if two == 0x60 and insn.wide16 and not insn.rep:
             # 66 0F 60 punpcklbw: the low eight bytes of dest and of
@@ -121,7 +121,7 @@ class Machine(cpu.Machine):
                     raise cpu.ToolError("unaligned m128 source at %#x" % here)
                 lo, hi = self.load(at, 8), self.load(at + 8, 8)
                 src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
-            self.xmm[reg] = None if dest is None or src is None else bytes(a & b for a, b in zip(dest, src))
+            self.xmm[reg] = None if dest is None or src is None else bytes(a & b for a, b in zip(dest, src, strict=True))
             return
         if two == 0xfd and insn.wide16 and not insn.rep:
             # 66 0F FD paddw: eight word lanes add with wraparound
@@ -143,7 +143,7 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = None
             else:
                 a, b = struct.unpack("<8H", dest), struct.unpack("<8H", src)
-                self.xmm[reg] = struct.pack("<8H", *[(x + y) & 0xFFFF for x, y in zip(a, b)])
+                self.xmm[reg] = struct.pack("<8H", *[(x + y) & 0xFFFF for x, y in zip(a, b, strict=True)])
             return
         if two == 0xeb and insn.wide16:
             a, b = struct.unpack("<QQ", dest), struct.unpack("<QQ", self.x128(self.operand(insn)))
@@ -151,7 +151,7 @@ class Machine(cpu.Machine):
             return
         if two == 0x76 and insn.wide16:
             a, b = struct.unpack("<4I", dest), struct.unpack("<4I", self.x128(self.operand(insn)))
-            self.xmm[reg] = struct.pack("<4I", *[0xffffffff if x == y else 0 for x, y in zip(a, b)])
+            self.xmm[reg] = struct.pack("<4I", *[0xffffffff if x == y else 0 for x, y in zip(a, b, strict=True)])
             return
         if two == 0x50 and not insn.rep:
             # 0F 50 movmskps (4 dword sign bits) vs 66 0F 50 movmskpd
