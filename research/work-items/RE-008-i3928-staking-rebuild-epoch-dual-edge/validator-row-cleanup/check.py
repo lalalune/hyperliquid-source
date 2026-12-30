@@ -8,7 +8,7 @@ import struct
 prior = Path(__file__).resolve().parent.parent/'delegation-snapshot'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     ds = runpy.run_path(str(prior/'check.py'))
-assert log.getvalue() == (prior/'offline.log').read_text()
+assert log.getvalue() == (prior/'offline.log').read_text(encoding="utf-8")
 f,node,it,pair = (ds[k] for k in ('f','node','it','pair'))
 row,step,span = 0x45367e0,0x3905690,0x452bde0
 pair['r']['RANGES']['validator_row'] = (row,155)
