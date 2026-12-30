@@ -322,10 +322,10 @@ def main():
         if RESULT.read_text() != text:
             raise x.EvidenceError("stored result differs")
     for crate, lines_ in rows.items():
-        print("%s: %d rows" % (crate, len(lines_)))
+        print("%s: %d rows" % (crate, len(lines_)), flush=True)
     for start, body in bodies.items():
-        print("%s: %d/%d instructions interpreted" % (start, body["interpreted"], body["instructions"]))
-    print("controls: %d" % len(controls))
+        print("%s: %d/%d instructions interpreted" % (start, body["interpreted"], body["instructions"]), flush=True)
+    print("controls: %d" % len(controls), flush=True)
 
 
 if __name__ == "__main__":
