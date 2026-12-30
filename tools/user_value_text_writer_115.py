@@ -183,6 +183,13 @@ def position_keys(data):
 
 
 def table(data, base, index):
+    # A negative index silently read the dword before the
+    # table and returned it as a jump-table arm, and a bool
+    # index spelled entry 1. The matcher only ever indexes
+    # entries from the table base forward.
+    if type(base) is not int or type(index) is not int \
+            or base < 0 or index < 0:
+        raise ValueError('table requires a non-negative base and index')
     return base + struct.unpack('<i', read_va(data, base + 4 * index, 4))[0]
 
 
