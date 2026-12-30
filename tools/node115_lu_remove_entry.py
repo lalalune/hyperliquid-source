@@ -872,7 +872,12 @@ def rel32_call(site, raw=None):
         raise ValueError("call site escapes the image: %#x" % site)
     if raw[o] != 0xE8:
         return None
-    return site + 5 + struct.unpack("<i", raw[o + 1:o + 5])[0]
+    target = site + 5 + struct.unpack("<i", raw[o + 1:o + 5])[0]
+    # The signed displacement can land below 0 or past the
+    # top of the address space; that is not a call target.
+    if not 0 <= target <= _U64:
+        raise ValueError("call target outside address space: %#x" % site)
+    return target
 
 
 def rel32_jump(site, width, raw=None):
@@ -893,14 +898,18 @@ def rel32_jump(site, width, raw=None):
     if width == 6:
         if b[0] != 0x0F:
             return None
-        return site + 6 + struct.unpack("<i", b[2:6])[0]
-    if width == 5:
+        target = site + 6 + struct.unpack("<i", b[2:6])[0]
+    elif width == 5:
         if b[0] != 0xE9:
             return None
-        return site + 5 + struct.unpack("<i", b[1:5])[0]
-    if b[0] != 0xEB and not (0x70 <= b[0] <= 0x7F):
-        return None
-    return site + 2 + struct.unpack("<b", b[1:2])[0]
+        target = site + 5 + struct.unpack("<i", b[1:5])[0]
+    else:
+        if b[0] != 0xEB and not (0x70 <= b[0] <= 0x7F):
+            return None
+        target = site + 2 + struct.unpack("<b", b[1:2])[0]
+    if not 0 <= target <= _U64:
+        raise ValueError("jump target outside address space: %#x" % site)
+    return target
 
 
 def _sections(data):
