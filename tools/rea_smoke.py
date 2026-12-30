@@ -184,7 +184,7 @@ def main(root=ROOT):
         except ValueError as error:
             raise SystemExit(str(error)) from error
         (out / f'node-{release}-rust.json').write_text(output, encoding='utf-8', newline='\n')
-        print(f"REA {version}: #{release} static input verified ({evidence['evidence_id']})")
+        print(f"REA {version}: #{release} static input verified ({evidence['evidence_id']})", flush=True)
 
 
 if __name__ == '__main__':
