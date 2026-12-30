@@ -167,23 +167,23 @@ def main():
     records = json.loads(path.read_text())
     live = build(records['windows'])
     check(records, live)
-    print(f"{len(records['windows'])} windows")
+    print(f"{len(records['windows'])} windows", flush=True)
     for name, found in records['data_addresses'].items():
-        print(f'  {name}: {len(found)} addresses')
+        print(f'  {name}: {len(found)} addresses', flush=True)
     for start, found in records['jump_tables'].items():
         for t in found:
             print(f"  {start} table {t['table']}: {t['entries']} entries, "
-                  f"{len(set(t['targets']))} targets, length from {t['length_from']}")
+                  f"{len(set(t['targets']))} targets, length from {t['length_from']}", flush=True)
     rows = records['exception_tables'].values()
     print(f"  exception tables: {len(rows)}, {sum(r['call_sites'] for r in rows)} call sites, "
           f"{sum(r['landing_pads'] for r in rows)} landing pads, {sum(r['catching_sites'] for r in rows)} with an action, "
-          f"{sum(r['has_type_table'] for r in rows)} with a type table")
-    print(f'Negative controls rejected ({controls(records, live)}/5).')
+          f"{sum(r['has_type_table'] for r in rows)} with a type table", flush=True)
+    print(f'Negative controls rejected ({controls(records, live)}/5).', flush=True)
 
 
 if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError) as error:
-        print(f'verify: {error}', file=sys.stderr)
+        print(f'verify: {error}', file=sys.stderr, flush=True)
         sys.exit(1)
