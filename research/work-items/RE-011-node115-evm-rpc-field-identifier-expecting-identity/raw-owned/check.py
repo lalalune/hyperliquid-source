@@ -83,7 +83,7 @@ def compare(tmp, crate, key, constructor):
     print("single byte controls",len(ref)-len(offsets))
     return dict(label=label,address=hex(start),size=len(ref),target=sha(b),
                 source_sha256=sha((src/"raw_type.rs").read_bytes()) if crate=="typed3922" else
-                re.search(r'name = "serde_json".*?checksum = "(\w+)"',(packet/"Cargo.lock").read_text(),re.S)[1],
+                re.search(r'name = "serde_json".*?checksum = "(\w+)"',(packet/"Cargo.lock").read_text(encoding="utf-8"),re.S)[1],
                 dependency="shared error conversion" if crate=="typed3922" else "serde_json 1.0.154 package",
                 compiler_hex=code.hex(),compiler_size=len(code),offset=0,raw_equal=not diff,
                 target_body_sha256=sha(ref),raw_difference_offsets=diff,relocations=fields,
