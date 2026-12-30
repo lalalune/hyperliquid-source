@@ -398,9 +398,9 @@ def verify():
         "len300_pattern_seedDEAD": hashlong_128b_with_seed(
             bytes((j * 13 + 5) & 0xFF for j in range(300)), 0xDEADBEEF),
     }
-    print("%d cases agree (%d mismatches)" % (len(cases), mismatches))
+    print("%d cases agree (%d mismatches)" % (len(cases), mismatches), flush=True)
     for key, value in checks.items():
-        print("  %s = (0x%016x, 0x%016x)" % (key, value[0], value[1]))
+        print("  %s = (0x%016x, 0x%016x)" % (key, value[0], value[1]), flush=True)
     return mismatches
 
 
@@ -466,7 +466,7 @@ def main():
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "result.json").write_text(json.dumps(result, indent=1) + "\n")
         print("wrote %s (%d cases, %d mismatches)"
-              % (args.out / "result.json", len(cases), mismatches))
+              % (args.out / "result.json", len(cases), mismatches), flush=True)
         raise SystemExit(1 if mismatches else 0)
     parser.print_help()
     raise SystemExit(2)
