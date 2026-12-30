@@ -159,7 +159,7 @@ def main(argv):
     doc = census(locations(b), {p for *_, p in locations(b, True)})
     text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     if "--write" in argv:
-        (HERE / "census.json").write_text(text)
+        (HERE / "census.json").write_text(text, encoding="utf-8")
     for w in doc["windows"]:
         print(f"{w['window']:8s} core {w['core'][0]}..{w['core'][1]} records {w['records']} "
               f"max copies {w['max_copies']} ({w['max_content']['file'].split('/')[-1]}:"
