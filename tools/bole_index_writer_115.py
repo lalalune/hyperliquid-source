@@ -356,6 +356,52 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x03 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x70 == 0x00 and window[pos + 2] & 7 and window[pos + 3] == 0x25 and window[pos + 4] >> 6 == 3:
+        # AVX512F/VL vpternlogq
+        # (66 0F3A 25 W1 ib),
+        # pp01, m-mmmm=03,
+        # masked register-
+        # source imm8 form,
+        # writemask aaa=k1-k7,
+        # z merging/zeroing,
+        # EVEX.128 (L'L=00),
+        # b=0, destination
+        # xmm16-31 via R'=0
+        # (the above-15 dest
+        # slice; dest is also
+        # first ternary input).
+        # P0 inverted R extends
+        # dest reg bit3, X/B
+        # extend src2 rm bits
+        # 4/3, R'=0 dest bit4,
+        # reserved bits 0,
+        # m-mmmm 0F3A; P1 W=1,
+        # vvvv inverted src1
+        # low bits, U=1, pp=01;
+        # P2 z, L'L=00, b=0,
+        # V' inverted src1
+        # bit4, aaa=k1-k7.
+        # Source2 is r/m xmm
+        # reg only (mod == 3).
+        # Unmasked, dest 0-15
+        # (R'=1), memory src,
+        # b=1, L'L!=00, W/U/pp
+        # or opcode mismatch,
+        # legacy/REX before
+        # EVEX fall through.
+        # cc packs src1 |
+        # aaa << 5 | z << 8 |
+        # imm8 << 9; width 16,
+        # size 7 with imm8.
+        dest = ((window[pos + 4] >> 3) & 7) | (0 if window[pos] & 0x80 else 8) | 16
+        src2 = (window[pos + 4] & 7) | (0 if window[pos] & 0x20 else 8) | (0 if window[pos] & 0x40 else 16)
+        src1 = ((~window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        imm8 = window[pos + 5]
+        pos += 6
+        cc = src1 | aaa << 5 | z << 8 | imm8 << 9
+        return finish("vpternlogq", ("x", dest), ("x", src2), 16, cc=cc)
     if byte == 0xC3:
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
@@ -777,7 +823,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1443,6 +1490,56 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpternlogq":
+            # AVX512F/VL packed
+            # qword ternary logic
+            # imm8, masked reg-
+            # source form, dest
+            # above 15 (row.cc
+            # packs src1 | aaa
+            # << 5 | z << 8 |
+            # imm8 << 9, width
+            # 16, b=0, EVEX.128).
+            # Per qword lane i,
+            # if writemask bit i
+            # set, each result
+            # bit is imm8 bit
+            # (old-dest bit << 2
+            # | src1 bit << 1 |
+            # src2 bit); masked-
+            # off lanes keep old
+            # dest (z=0 merging)
+            # or zero (z=1).
+            # All sources read
+            # before dest write
+            # (aliasing allowed),
+            # native-verified.
+            # Vector file 32.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            old = self.xmm[row.a[1]]
+            src1 = self.xmm[row.cc & 31]
+            src2 = self.xmm[row.b[1]]
+            imm = row.cc >> 9 & 0xFF
+            result = 0
+            for i in range(2):
+                a = (old >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                if self.k[row.cc >> 5 & 7] >> i & 1:
+                    b = (src1 >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                    c = (src2 >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                    lane = 0
+                    for idx in range(8):
+                        if imm >> idx & 1:
+                            lane |= (a if idx & 4 else ~a) & (b if idx & 2 else ~b) & (c if idx & 1 else ~c)
+                    lane &= 0xFFFFFFFFFFFFFFFF
+                elif row.cc >> 8 & 1:
+                    lane = 0
+                else:
+                    lane = a
+                result |= lane << (64 * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
