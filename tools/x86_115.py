@@ -459,6 +459,26 @@ def decode(read, va):
     if byte in (0xF5, 0xF8, 0xF9, 0xFC, 0xFD):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc",
                        0xFC: "cld", 0xFD: "std"}[byte], w=1)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_map == 3 and evex_pp == 1 and not evex_ll
+                and evex_op in (0x54, 0x55)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = ("vfixupimm" + ("sd" if evex_w else "ss") if evex_op == 0x55
+                    else "vfixupimm" + ("pd" if evex_w else "ps"))
+            return finish(name, ("x", reg), rm, 16, cc=evex_v, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1522,6 +1542,59 @@ class Machine:
             value = self.get(row.b, source)
             self.put(row.a, width,
                      value - (1 << (8 * source)) if value & SIGN[source] else value)
+        elif op in ("vfixupimmps", "vfixupimmpd", "vfixupimmss", "vfixupimmsd"):
+            double = op in ("vfixupimmpd", "vfixupimmsd")
+            size = 8 if double else 4
+            bits = 8 * size
+            count = 1 if op in ("vfixupimmss", "vfixupimmsd") else 16 // size
+            source = self.xmm[row.cc]
+            table = self.vector(row.b)
+            result = source if count == 1 else 0
+            sign_bit = 1 << (bits - 1)
+            exp_mask = (0x7FF if double else 0xFF) << (52 if double else 23)
+            mant_mask = (1 << (52 if double else 23)) - 1
+            quiet = 1 << (51 if double else 22)
+            constants = {7: sign_bit, 8: 0,
+                         9: sign_bit | (0x3FF if double else 0x7F) << (52 if double else 23),
+                         10: (0x3FF if double else 0x7F) << (52 if double else 23),
+                         11: (0x3FE if double else 0x7E) << (52 if double else 23),
+                         12: 0x4056800000000000 if double else 0x42B40000,
+                         13: 0x3FF921FB54442D18 if double else 0x3FC90FDB,
+                         14: exp_mask - (1 << (52 if double else 23)) | mant_mask,
+                         15: sign_bit | exp_mask - (1 << (52 if double else 23)) | mant_mask}
+            for lane in range(count):
+                raw = source >> (bits * lane) & MASK[size]
+                sign = raw & sign_bit
+                exponent = raw & exp_mask
+                mantissa = raw & mant_mask
+                if exponent == exp_mask and mantissa:
+                    kind = 0 if mantissa & quiet else 1
+                elif exponent == exp_mask:
+                    kind = 4 if sign else 5
+                elif not exponent and not mantissa:
+                    kind = 2
+                else:
+                    kind = 6 if sign else 7
+                token = table >> (bits * lane + 4 * kind) & 15
+                if token == 0:
+                    value = self.xmm[row.a[1]] >> (bits * lane) & MASK[size]
+                elif token == 1:
+                    value = raw
+                elif token == 2:
+                    value = sign | exp_mask | quiet
+                elif token == 3:
+                    value = sign_bit | exp_mask | quiet
+                elif token == 4:
+                    value = sign_bit | exp_mask
+                elif token == 5:
+                    value = exp_mask
+                elif token == 6:
+                    value = sign | exp_mask
+                else:
+                    value = constants[token]
+                result = (result & ~(MASK[size] << (bits * lane))
+                          | value << (bits * lane))
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
