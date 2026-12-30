@@ -12,6 +12,15 @@ from fde_extents import eh_frame_records
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 START,END=0x234e4a0,0x234e5ed
 MD=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
+def _strict_object_pairs_211_2004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(b): return hashlib.sha256(b).hexdigest()
 def run(cmd,success=True):
  p=subprocess.run(cmd,cwd=ROOT,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
@@ -79,6 +88,6 @@ def main():
  if args.record:
   (HERE/'records.json').write_text(json.dumps(records,indent=2)+'\n');(HERE/'original.txt').write_text(dis)
  else:
-  assert records==json.loads((HERE/'records.json').read_text());assert dis==(HERE/'original.txt').read_text()
+  assert records==json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_211_2004);assert dis==(HERE/'original.txt').read_text()
  print('PASS: 18 positive test executions, 3 rejected Rust mutants, 4 rejected native mutations; 0 byte credit')
 if __name__=='__main__':main()
