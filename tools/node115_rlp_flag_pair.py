@@ -50,11 +50,23 @@ def gnu_rows(text):
     for line in text.splitlines():
         parts=line.split("\t")
         if len(parts)>=3 and re.fullmatch(r"\s*[0-9a-f]+:",parts[0]):
+            # A GNU instruction row is exactly address, byte
+            # field, and mnemonic/operands, and the rows of one
+            # function partition its extent: each address is
+            # the previous address plus its byte length.
+            # Unchecked, a fourth tab field was silently
+            # dropped and duplicate/overlapping/gapped rows
+            # were returned as the independent partition.
+            if len(parts)!=3:
+                raise ValueError("Malformed GNU byte row")
             if not re.fullmatch(r"(?:[0-9a-f]{2} +)+",parts[1]+" "):
                 raise ValueError("Malformed GNU byte row")
             raw=bytes.fromhex(parts[1])
             if not raw: raise ValueError("Empty GNU instruction")
-            rows.append((int(parts[0].strip()[:-1],16),raw.hex()))
+            address=int(parts[0].strip()[:-1],16)
+            if rows and address!=rows[-1][0]+len(bytes.fromhex(rows[-1][1])):
+                raise ValueError("GNU rows do not partition the extent")
+            rows.append((address,raw.hex()))
     return rows
 
 def relocations(data):
