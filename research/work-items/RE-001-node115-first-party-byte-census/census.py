@@ -490,12 +490,12 @@ def main():
         for name in ('README.md', 'bodies.bin', 'census.json', 'census.py', 'wave3_specs.json'):
             manifest_lines.append(f'{sha((HERE / name).read_bytes())}  {name}')
         (HERE / 'MANIFEST.sha256').write_text('\n'.join(manifest_lines) + '\n', encoding='utf-8')
-        print(json.dumps(census['totals'], indent=2))
+        print(json.dumps(census['totals'], indent=2), flush=True)
     elif args.verify:
         census = verify_committed(ROOT, rebuild=args.rebuild)
         print(f"Verified {census['totals']['windows']} first-party windows "
               f"({census['totals']['bytes']:,} bytes, {census['totals']['raw_equal_bytes']:,} raw-equal, "
-              f"{census['totals']['components']} components; rebuild={args.rebuild}).")
+              f"{census['totals']['components']} components; rebuild={args.rebuild}).", flush=True)
     else:
         parser.error('Specify --generate or --verify')
 
