@@ -277,7 +277,7 @@ def va_slice(data, secs, va, size):
 def fde_table():
     text = subprocess.run(
         ['readelf', '--debug-dump=frames', str(TARGET)],
-        capture_output=True, text=True, check=True).stdout
+        capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL).stdout
     table = []
     for line in text.splitlines():
         m = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
@@ -335,7 +335,7 @@ def rip_census(data, secs, table, globals_map):
 def rela_map():
     text = subprocess.run(['readelf', '-rW', str(TARGET)],
                           capture_output=True, text=True,
-                          check=True).stdout
+                          check=True, stdin=subprocess.DEVNULL).stdout
     out = {}
     for line in text.splitlines():
         parts = line.split()
@@ -495,7 +495,7 @@ def exports(role):
     out = subprocess.run(
         ['objdump', '-d', f'--start-address={va:#x}',
          f'--stop-address={fde[1]:#x}', str(TARGET)],
-        capture_output=True, text=True, check=True).stdout
+        capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL).stdout
     lines = out.splitlines()
     lines[0] = f'{SNAPSHOT}:     file format elf64-x86-64'
     return '\n'.join(lines) + '\n'
@@ -504,7 +504,7 @@ def exports(role):
 def frame_lines():
     text = subprocess.run(
         ['readelf', '--debug-dump=frames', str(TARGET)],
-        capture_output=True, text=True, check=True).stdout
+        capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL).stdout
     keep = []
     wanted = {hex(va)[2:].zfill(16) for va in BODIES.values()}
     for line in text.splitlines():
