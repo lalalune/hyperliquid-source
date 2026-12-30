@@ -72,7 +72,7 @@ FAILS = []
 
 def fail(msg):
     FAILS.append(msg)
-    print("FAIL:", msg)
+    print("FAIL:", msg, flush=True)
 
 
 def segments(data):
@@ -180,7 +180,7 @@ def main():
             fail("raw binary mismatch at %#x" % vaddr)
         if by_addr.get(vaddr) != expect:
             fail("excerpt mismatch at %#x" % vaddr)
-    print("gate spots: " + ", ".join(hex(a) for a, _b in picks))
+    print("gate spots: " + ", ".join(hex(a) for a, _b in picks), flush=True)
 
     # 5. FDE ranges
     frames = objdump(["--dwarf=frames"])
@@ -340,9 +340,9 @@ def main():
         fail("model test count != 29: " + out.stderr)
 
     if FAILS:
-        print("%d CHECK(S) FAILED" % len(FAILS))
+        print("%d CHECK(S) FAILED" % len(FAILS), flush=True)
         return 1
-    print("ALL CHECKS PASSED")
+    print("ALL CHECKS PASSED", flush=True)
     return 0
 
 
