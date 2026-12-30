@@ -482,7 +482,7 @@ def generate():
     records = build_records(data)
     PACKET.mkdir(parents=True, exist_ok=True)
     RECORDS.write_text(canonical(records))
-    print('wrote', RECORDS)
+    print('wrote', RECORDS, flush=True)
 
 
 def check():
@@ -491,7 +491,7 @@ def check():
     recorded = load_records()
     if canonical(records) != canonical(recorded):
         raise ValueError('records.json does not match the artifact')
-    print('records.json matches the authenticated artifact')
+    print('records.json matches the authenticated artifact', flush=True)
 
 
 if __name__ == '__main__':
