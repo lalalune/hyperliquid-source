@@ -196,8 +196,8 @@ def collect(image, output):
             'sign_zero_conversion_sites': [hex(va) for va, _ in signs],
             'decoded_instruction_count': len(decoded), 'disassembly_file': output_name,
         })
-        (output / output_name).write_text(raw)
-    (output / 'memcmp-relocation.txt').write_text('\n'.join(' '.join(row) for row in memcmp_relocs) + '\n')
+        (output / output_name).write_text(raw, encoding="utf-8")
+    (output / 'memcmp-relocation.txt').write_text('\n'.join(' '.join(row) for row in memcmp_relocs) + '\n', encoding="utf-8")
     record = {
         'target': 'Linux x86-64 node #115', 'target_sha256': digest,
         'scope': 'Two fixed selector GOT slots: RELA initialization, pointed-to objects, the two code targets, and direct references.',
@@ -216,11 +216,11 @@ def collect(image, output):
         ]
     }
     output.mkdir(parents=True, exist_ok=True)
-    (output / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(record, indent=2) + '\n', encoding="utf-8")
     (output / 'xref-instructions.txt').write_text('\n'.join(
         f"{row['site']} {row['instruction_bytes']} {row['instruction']} -> {row['slot']} FDE {row['fde_start']}..{row['fde_end']}"
-        for row in xrefs) + '\n')
-    (output / 'tool-versions.json').write_text(json.dumps({'objdump': version, 'readelf': readelf_version}, indent=2) + '\n')
+        for row in xrefs) + '\n', encoding="utf-8")
+    (output / 'tool-versions.json').write_text(json.dumps({'objdump': version, 'readelf': readelf_version}, indent=2) + '\n', encoding="utf-8")
     return record
 
 
@@ -232,7 +232,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     result = collect(args.image.read_bytes(), args.output)
     if args.check:
-        require(result == json.loads((PACKET / 'records.json').read_text()), 'retained record changed')
+        require(result == json.loads((PACKET / 'records.json').read_text(encoding="utf-8")), 'retained record changed')
     print(json.dumps({'target_sha256': result['target_sha256'],
                       'direct_references': len(result['direct_references']),
                       'callback_targets': len(result['callback_targets']),
