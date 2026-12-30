@@ -73,6 +73,10 @@ class LengthError_(Exception):
 
 
 def _wrap64(value):
+    # MASK64 is the qword wrap: rebound, cursor/limit
+    # values wrapped foreign.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("MASK64 constant is not pinned")
     # Exact native qword: an int subclass is not a qword spelling --
     # its __and__ could report a different masked value than it
     # holds -- so refuse it like bool/non-int.
@@ -186,6 +190,12 @@ def filter_pass(obj, predicate):
     (predicate 1) and falsy for append (predicate 0). Returns None;
     the scan list on obj is mutated in place.
     """
+    # Scan cap/geometry are pinned: rebound, the heap
+    # grew to a foreign record maximum.
+    if globals().get("MAX_RECORDS") != 0x7FFFFFFFFFFFFFF or \
+            globals().get("INLINE_SCAN_CAPACITY") != 8 or \
+            globals().get("ELEMENT_STRIDE") != 0x50:
+        raise ValueError("filter pass constants are not pinned")
     _check_obj(obj)
     if not callable(predicate):
         raise ValueError("predicate must be callable")
