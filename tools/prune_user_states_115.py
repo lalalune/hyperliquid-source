@@ -1977,7 +1977,7 @@ def entry(number, r=0, b=0, u=0, **more):
 
 
 def slot(number, state=0):
-    return {"user": user_id(number) if isinstance(number, int) else number, "state": state}
+    return {"user": user_id(number) if (isinstance(number, int) and not isinstance(number, bool)) else number, "state": state}
 
 
 def book(entries=(), slab=(), slab_len=None, height=None, **more):
