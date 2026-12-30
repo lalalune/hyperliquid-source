@@ -21,6 +21,15 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 SHARD_REL = "research/data-windows/agy-fees-closure-data.json"
 
 
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok: bool, msg: str) -> None:
     if not ok:
         raise ValueError(f"FAIL: {msg}")
@@ -52,7 +61,7 @@ def parse_node(root: Path):
 
 def verify_all(root: Path = ROOT, *, flip_idx=None, bad_addend_idx=None, drop_reloc_idx=None, bad_jt_idx=None):
     raw, secs, rela_dyn = parse_node(root)
-    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_212_2034)
     data_bin = (HERE / "data.bin").read_bytes()
     shard = json.loads((root / SHARD_REL).read_text(encoding="utf-8"))
     recs = doc["records"]
