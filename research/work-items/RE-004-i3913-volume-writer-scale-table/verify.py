@@ -282,8 +282,8 @@ def check(write=False):
     text = tsv(rows, hashes)
     path = HERE / "vectors.tsv"
     if write:
-        path.write_text(text)
-    require(path.read_text() == text, "vectors.tsv differs from the interpreted cases")
+        path.write_text(text, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == text, "vectors.tsv differs from the interpreted cases")
     branch = (0x448977B, 0x44897EE)
     tail = (0x448A034, 0x448A0CE)
     return {
