@@ -254,14 +254,14 @@ def save(path, value):
     if sys.argv[1:] == ['--write']:
         (HERE/path).write_bytes(value)
     check((HERE/path).read_bytes() == value, path)
-    print(path, sha(value))
+    print(path, sha(value), flush=True)
 
 
 if __name__ == '__main__':
     im = own.Image(own.TARGET.read_bytes())
     check(sha(im.data) == own.SHA, 'node')
     fdes = {r['start']: r for r in own.fde_extents(im.data)[1] if r['section'] == '.text'}
-    print(own.SHA, subprocess.check_output(['rustc','+1.95.0','--version'], text=True).strip())
+    print(own.SHA, subprocess.check_output(['rustc','+1.95.0','--version'], text=True).strip(), flush=True)
     records, controls, bodies = [], [], b''
     for a in EXPECTED:
         row = inspect(im, fdes, a, 'first')
@@ -273,7 +273,7 @@ if __name__ == '__main__':
         records.append(row)
         print(hex(a), row['bytes'], row['raw_equal_bytes'], row['non_relocation_bytes'],
               len(row['relocations']), 'control', len(control['source_hex'])//2,
-              len(control.get('non_relocation_difference_offsets', [])))
+              len(control.get('non_relocation_difference_offsets', [])), flush=True)
     extra = helpers(im,fdes,records,'first')
     check(extra==helpers(im,fdes,records,'second'), 'helper rebuild')
     for row in extra:
@@ -281,7 +281,7 @@ if __name__ == '__main__':
         bodies += bytes.fromhex(row['source_hex'])
         records.append(row)
         print(hex(row['start']), row['bytes'], row['raw_equal_bytes'], row['non_relocation_bytes'],
-              len(row['relocations']), 'wrong sequence', row.get('other_sequence_differences', '-'))
+              len(row['relocations']), 'wrong sequence', row.get('other_sequence_differences', '-'), flush=True)
     for a,seq in zip(BATCHES,extra[:2],strict=True):
         row = inspect(im,fdes,a,'first')
         check(row == inspect(im,fdes,a,'second'), 'batch rebuild')
@@ -290,7 +290,7 @@ if __name__ == '__main__':
         bodies += bytes.fromhex(row['source_hex'])
         records.append(row)
         print(hex(a), row['bytes'], row['raw_equal_bytes'], row['non_relocation_bytes'],
-              len(row['relocations']), 'runtime caller')
+              len(row['relocations']), 'runtime caller', flush=True)
     save('bodies.bin', bodies)
     doc = dict(sha256=own.SHA, records=records, controls=controls)
     save('comparison.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())
