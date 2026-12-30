@@ -58,7 +58,7 @@ def identify(sym):
 
 
 def source_text(mode):
-    text = (HERE / "probe.rs").read_text()
+    text = (HERE / "probe.rs").read_text(encoding="utf-8")
     if mode == "plain":
         text = text.replace(".rev().rev()", "")
     if mode == "number":
@@ -76,7 +76,7 @@ def compile_probe(mode=None):
     records, sizes = {}, {}
     with TemporaryDirectory() as tmp:
         out = Path(tmp)
-        (out / "app.rs").write_text(source_text(mode))
+        (out / "app.rs").write_text(source_text(mode), encoding="utf-8")
         subprocess.run([*flags, "--crate-type=rlib", "--crate-name=jem_shim", str(SHIM.resolve())],
                        cwd=tmp, check=True)
         subprocess.run([*flags, "--crate-type=cdylib", "--crate-name=app", "-Clto=thin",
@@ -212,7 +212,7 @@ def main():
         require((HERE / filename).read_bytes() == data, filename)
     registry = register(placed)
     if args.capture:
-        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n")
+        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n", encoding="utf-8")
     else:
         require(json.loads(Path(SHARD).read_bytes()) == registry, "registry")
     print(SHA256)
