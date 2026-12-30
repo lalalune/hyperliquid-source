@@ -160,7 +160,7 @@ def references(code, fields, peers):
 def prior_output(raw, refs, peers):
     # Read only the compiler metadata of the earlier stand-in. In particular
     # operand_data and destinations in that record do not participate.
-    result = json.loads((UPSTREAM / "records.json").read_text())
+    result = json.loads((UPSTREAM / "records.json").read_text(encoding="utf-8"))
     r = one(result["records"])
     other = (UPSTREAM / "bodies.bin").read_bytes()
     require(result["target"]["sha256"] == SHA and r["start"] == START and r["end"] == END
@@ -280,13 +280,13 @@ def main():
         raw, obj = extract(args.deps)
     else:
         require(not args.record, "record requires --deps")
-        raw = bytes.fromhex(body.read_text())
-        obj = json.loads(record.read_text())["source"]
+        raw = bytes.fromhex(body.read_text(encoding="utf-8"))
+        obj = json.loads(record.read_text(encoding="utf-8"))["source"]
     placed, result = report(raw, obj)
     for file, text in ((body, raw.hex()), (bound, placed.hex()), (record, json.dumps(result, indent=2))):
         if args.record:
-            file.write_text(text + "\n")
-        require(file.read_text() == text + "\n", "retained result " + file.name)
+            file.write_text(text + "\n", encoding="utf-8")
+        require(file.read_text(encoding="utf-8") == text + "\n", "retained result " + file.name)
     print("RE-009 #3910 archive scan, Linux x86-64 #115", SHA)
     print("0x2698000..0x26985cc", TARGET_LEN, "bytes", result["target_sha256"])
     print("native and stand-in", len(raw), "bytes", result["source_sha256"])
