@@ -129,6 +129,15 @@ RELATIVE = {0x64E7310: 0x5B56320, 0x64E7490: 0x581F7A0, 0x6401498: 0x469C28, FOR
 STATIC_WORDS = [(0x64014A0, 0x18)]  # length word of the &str at 0x6401498
 
 
+def _strict_object_pairs_217_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Census:
     def __init__(self, image):
         self.im = image
@@ -439,7 +448,7 @@ def main():
         for e in errors:
             print("FAIL", e)
         sys.exit(1)
-    stored = json.loads((HERE / "records.json").read_text())
+    stored = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_217_2304)
     if stored != json.loads(json.dumps(rec)):
         print("FAIL records.json differs from the re-derived census")
         sys.exit(1)
