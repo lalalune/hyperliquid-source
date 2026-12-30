@@ -363,7 +363,7 @@ def main():
     expected = expected_unwind_count(ROOT / inventory)
     summary = generate(ROOT / rel, args.output_dir / prefix,
                        expected_count=expected, expected_artifact=item)
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2), flush=True)
     return 0
 
 
@@ -371,5 +371,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (ValueError, OSError) as error:
-        print(f'fde_extents: {error}', file=sys.stderr)
+        print(f'fde_extents: {error}', file=sys.stderr, flush=True)
         raise SystemExit(1)
