@@ -1054,7 +1054,7 @@ def main():
     if (PACKET / 'rows.tsv').read_text() != table:
         raise SystemExit('rows.tsv differs from the re-derived census')
     print('census ok: %d box-access rows, %d FDEs analysed, base writers %s' % (
-        len(rows), facts['dataflow']['fdes'], [w[1] for w in facts['base_writers']]))
+        len(rows), facts['dataflow']['fdes'], [w[1] for w in facts['base_writers']]), flush=True)
 
 
 if __name__ == '__main__':
