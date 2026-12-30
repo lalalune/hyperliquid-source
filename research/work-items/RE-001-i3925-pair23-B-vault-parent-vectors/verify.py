@@ -304,7 +304,7 @@ def main():
         require(raw[:2] == b"\xff\x15" and relative[slot] == target, hex(va))
         xrefs[hex(va)] = [raw.hex(), hex(slot), hex(target)]
     require(relative[0x64eaae0] == v.MAXWD, "max slot")
-    print(json.dumps(dict(target=TARGET, xrefs=xrefs, coverage=metrics, rows=rows, mutations=mutations), indent=2))
+    print(json.dumps(dict(target=TARGET, xrefs=xrefs, coverage=metrics, rows=rows, mutations=mutations), indent=2), flush=True)
 
 
 if __name__ == "__main__":
