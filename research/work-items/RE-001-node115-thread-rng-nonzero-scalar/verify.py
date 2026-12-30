@@ -332,7 +332,7 @@ def main():
               'rejected' % (metrics['bytes'], metrics['raw_equal_bytes'], metrics['relocation_bytes'], len(fields),
                             metrics['relocation_qualified'], len(document['controls']), len(document['controls']))
     if args.variant:
-        print('variant %s: %s' % (facts['symbol'], summary))
+        print('variant %s: %s' % (facts['symbol'], summary), flush=True)
         return
     if args.write:
         require(args.objects is not None, '--write needs --objects')
@@ -347,7 +347,7 @@ def main():
         live = {k: v for k, v in recorded['build'].items() if k != 'toolchain'}
         require(live == json.loads(json.dumps({k: v for k, v in facts.items() if k != 'toolchain'})),
                 'records.json build facts differ')
-    print('0x273fe80 NonZeroScalar::random: %s' % summary)
+    print('0x273fe80 NonZeroScalar::random: %s' % summary, flush=True)
 
 
 if __name__ == '__main__':
