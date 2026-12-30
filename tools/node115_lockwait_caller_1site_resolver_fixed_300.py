@@ -1498,7 +1498,7 @@ def main():
                 bad.append((m, p))
                 break
     check("disjointness NONE", not bad, str(bad[:3]))
-    print("priors scanned: %d" % len(priors))
+    print("priors scanned: %d" % len(priors), flush=True)
     # The recorded next candidate is a historical frontier. Later packets
     # may claim it, so only its geometry relative to this packet is checked.
     # next candidate must also be disjoint from this window
@@ -1582,11 +1582,11 @@ def main():
     check("README.md present",
           os.path.exists(os.path.join(PACKET, "README.md")))
 
-    print("PASS %d FAIL %d" % (PASS, FAIL))
+    print("PASS %d FAIL %d" % (PASS, FAIL), flush=True)
     if FAILURES:
-        print("FAILURES:")
+        print("FAILURES:", flush=True)
         for f in FAILURES:
-            print(" - " + f)
+            print(" - " + f, flush=True)
     sys.exit(0 if FAIL == 0 else 1)
 
 if __name__ == "__main__":
