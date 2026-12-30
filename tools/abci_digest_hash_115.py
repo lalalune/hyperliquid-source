@@ -137,7 +137,9 @@ def field_table(data):
     if type(data) is not bytes:
         raise ValueError('field table requires exact bytes data')
     base, code = text(data)
-    if not base <= 0x4e34d06 <= base + len(code):
+    # Only the range start was checked, so a .text ending before
+    # 0x4e35155 silently truncated the census to a partial table.
+    if not base <= 0x4e34d06 or not 0x4e35155 <= base + len(code):
         raise ValueError('field table range is outside .text')
     seg = code[0x4e34d06 - base:0x4e35155 - base]
     offsets = []
