@@ -3,6 +3,27 @@ from pathlib import Path
 import hashlib,itertools,json,random,subprocess,time
 import evm_amount_scale as engine
 import nonce_ordering_static as native
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 CRATE=ROOT/'src/node115-nonce-ring'
 PACKET=ROOT/'research/work-items/RE-001-node115-nonce-ring-rust'
@@ -184,7 +205,7 @@ def verify(rustc,output,*,live_195=False):
         ('equal','previous >= current','previous > current',[1,1],0,2),
         ('wrap','previous >= current','index != 0 && previous >= current',[0,1],1,2),
         ('first_pair','count - 1','count - 2',[2,1],0,2)):
-        if source.count(old)!=1:raise ValueError('Review changed source and controls')
+        if _search_strict(source, 'count', old)!=1:raise ValueError('Review changed source and controls')
         changed=source.replace(old,new);obj=build(name,changed);mutant,mutant_body,_=own_machine(obj)
         full_mutant=build(name+'-live',changed,full=True).read_bytes()
         check_live_section(full_mutant,mutant_body)
