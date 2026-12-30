@@ -34,7 +34,7 @@ def build(out, source):
             args += ["--extern", crate + "=" + str(lib)]
     with tempfile.TemporaryDirectory(dir=out.parent) as d:
         p = Path(d) / "read.rs"
-        p.write_text(source)
+        p.write_text(source, encoding="utf-8")
         subprocess.run(args + ["read.rs"], cwd=d, check=True)
         return p.with_suffix(".o").read_bytes()
 
@@ -87,7 +87,7 @@ if __name__ == "__main__":
     image = tx.v.Image(tx.v.TARGET.read_bytes())
     print("RE-011 node #115", tx.v.TARGET_SHA)
     out = tx.build()
-    source = (HERE / "read.rs").read_text()
+    source = (HERE / "read.rs").read_text(encoding="utf-8")
     result, body = validate(image, build(out, source))
     print(result["records"][0]["comparison"])
     print(result["records"][0]["unwind"])
