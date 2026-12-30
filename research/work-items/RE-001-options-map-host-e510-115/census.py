@@ -78,20 +78,20 @@ def main() -> int:
     for target, role in sorted(TARGETS.items()):
         for site in call_sites(data, target):
             rows.append(f"{target:#x}\t{target:#x}\t{site:#x}\t{role}")
-    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "callers.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     lea = lea_sites(data, BSS_STRING)
     rows = ["address\tlea_site\trole"]
     for site in lea:
         rows.append(f"{BSS_STRING:#x}\t{site:#x}\t.bss string referenced (default name, identity open)")
-    (HERE / "bss-string-lea.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "bss-string-lea.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     rows = ["target\tcount\tin_packet_site\tnote"]
     for target, note in sorted(SHARED_HELPERS.items()):
         sites = call_sites(data, target)
         in_packet = "0x609ef91" if target == 0x5D35070 else "0x609e939"
         rows.append(f"{target:#x}\t{len(sites)}\t{in_packet}\t{note}")
-    (HERE / "shared-helper-counts.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "shared-helper-counts.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     out = subprocess.run(["readelf", "-rW", str(BIN)],
                          capture_output=True, text=True, check=True).stdout
@@ -119,7 +119,7 @@ def main() -> int:
                 note = slot_notes[slot]
             rows.append(f"{vaddr:#x}\t{slot}\t{slot * 8:#x}\t"
                         f"{tgt if tgt is None else hex(tgt)}\t{note}")
-    (HERE / "vtables.tsv").write_text("\n".join(rows) + "\n")
+    (HERE / "vtables.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print("callers.tsv:", sum(1 for _ in open(HERE / "callers.tsv")) - 1, "sites")
     print("bss-string-lea.tsv:", len(lea), "sites")
     print("shared-helper-counts.tsv written")
