@@ -170,6 +170,146 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def lane_values(value, size):
+    mask = (1 << (8 * size)) - 1
+    return [(value >> (8 * size * i)) & mask for i in range(16 // size)]
+
+
+def pack_lanes(values, size):
+    mask = (1 << (8 * size)) - 1
+    return sum((v & mask) << (8 * size * i) for i, v in enumerate(values))
+
+
+def signed_lane(value, size):
+    bits = 8 * size
+    return value - (1 << bits) if value >> (bits - 1) & 1 else value
+
+
+import fractions
+
+
+def round_fraction(value, prec, emin, emax):
+    """Round an exact Fraction to a binary float format, returning
+    (sign, exponent-field value, mantissa) pieces are folded by the
+    caller through float_bits().  emin/emax are the unbiased
+    exponent bounds for normals."""
+    if value == 0:
+        return 0, 0
+    sign = 1 if value < 0 else 0
+    value = abs(value)
+    # Scale so the leading bit sits at position prec-1.
+    exp = value.numerator.bit_length() - value.denominator.bit_length()
+    scaled = value / fractions.Fraction(2) ** (exp - prec + 1) if exp >= prec - 1 else value * fractions.Fraction(2) ** (prec - 1 - exp)
+    while scaled >= (1 << prec):
+        scaled /= 2
+        exp += 1
+    while scaled < (1 << (prec - 1)):
+        scaled *= 2
+        exp -= 1
+    if exp > emax:
+        return sign, None  # overflow to infinity
+    if exp < emin:
+        # Subnormal (or zero): fewer mantissa bits.
+        shift = emin - exp
+        if shift > prec + 1:
+            return sign, 0
+        mant = scaled / (1 << shift)
+        whole = mant.numerator // mant.denominator
+        rem = mant - whole
+        if rem > fractions.Fraction(1, 2) or (rem == fractions.Fraction(1, 2) and whole & 1):
+            whole += 1
+        return sign, whole  # exponent field 0, mantissa = whole
+    whole = scaled.numerator // scaled.denominator
+    rem = scaled - whole
+    if rem > fractions.Fraction(1, 2) or (rem == fractions.Fraction(1, 2) and whole & 1):
+        whole += 1
+        if whole >> prec:
+            whole >>= 1
+            exp += 1
+            if exp > emax:
+                return sign, None
+    return sign, (exp, whole)
+
+
+def float_bits(value, size):
+    """Exact Fraction -> IEEE bits at size 2 (half), 4 or 8."""
+    prec, emin, emax, bias = {2: (11, -14, 15, 15), 4: (24, -126, 127, 127),
+                              8: (53, -1022, 1023, 1023)}[size]
+    sign, result = round_fraction(value, prec, emin, emax)
+    sign_bit = sign << (8 * size - 1)
+    if result is None:
+        return sign_bit | ((2 * bias + 1) << (prec - 1))
+    if isinstance(result, int):
+        return sign_bit | result
+    exp, mant = result
+    return sign_bit | (exp + bias) << (prec - 1) | (mant & ((1 << (prec - 1)) - 1))
+
+
+def lane_fraction(bits, size):
+    """(kind, Fraction-or-None, sign) for one FP lane on raw bits.
+    kind is 'nan', 'inf', 'zero' or 'num'."""
+    prec, bias = {2: (11, 15), 4: (24, 127), 8: (53, 1023)}[size]
+    sign = bits >> (8 * size - 1) & 1
+    exp = bits >> (prec - 1) & (2 * bias + 1)
+    mant = bits & ((1 << (prec - 1)) - 1)
+    if exp == 2 * bias + 1:
+        return ("nan" if mant else "inf"), None, sign
+    if exp == 0 and mant == 0:
+        return "zero", fractions.Fraction(0), sign
+    if exp == 0:
+        value = fractions.Fraction(mant, 1 << (prec - 1)) * fractions.Fraction(2) ** (1 - bias)
+    else:
+        value = fractions.Fraction((1 << (prec - 1)) | mant, 1 << (prec - 1)) * fractions.Fraction(2) ** (exp - bias)
+    return "num", -value if sign else value, sign
+
+
+def fma_lane(size, a_bits, b_bits, c_bits, neg_prod=False, neg_add=False):
+    """a*b (+/-) c with one rounding; first NaN operand (in
+    multiplicand, multiplicand, addend order) wins and is quieted,
+    a fresh NaN is the indefinite value."""
+    prec = {2: 11, 4: 24, 8: 53}[size]
+    quiet = 1 << (prec - 2)
+    indefinite = {2: 0xFE00, 4: 0xFFC00000, 8: INDEFINITE}[size]
+    parts = [lane_fraction(bits, size) for bits in (a_bits, b_bits, c_bits)]
+    for bits, (kind, _, _) in zip((a_bits, b_bits, c_bits), parts):
+        if kind == "nan":
+            return bits | quiet
+    (ka, va, sa), (kb, vb, sb), (kc, vc, sc) = parts
+    prod_sign = sa ^ sb ^ (1 if neg_prod else 0)
+    add_sign = sc ^ (1 if neg_add else 0)
+    if "inf" in (ka, kb):
+        if "zero" in (ka, kb):
+            return indefinite
+        if kc == "inf" and add_sign != prod_sign:
+            return indefinite
+        return prod_sign << (8 * size - 1) | ((2 * {2: 15, 4: 127, 8: 1023}[size] + 1) << (prec - 1))
+    if kc == "inf":
+        return add_sign << (8 * size - 1) | ((2 * {2: 15, 4: 127, 8: 1023}[size] + 1) << (prec - 1))
+    total = va * vb * (-1 if neg_prod else 1) + vc * (-1 if neg_add else 1)
+    if total == 0:
+        # Exact zero: sign is the AND of the term signs (round to
+        # nearest), so -0 + -0 stays negative, x + -x is +0.
+        same = prod_sign == add_sign and (va == 0 or vc == 0 or True)
+        sign = prod_sign if (va * vb == 0 and vc == 0 and prod_sign == add_sign) else 0
+        return sign << (8 * size - 1)
+    return float_bits(total, size)
+
+
+def half_value(bits):
+    return struct.unpack("<e", struct.pack("<H", bits & 0xFFFF))[0]
+
+
+def half_bits(value):
+    try:
+        return struct.unpack("<H", struct.pack("<e", value))[0]
+    except OverflowError:
+        return 0xFC00 if value < 0 else 0x7C00
+
+
+def half_is_nan(bits):
+    return (bits >> 10) & 0x1F == 0x1F and bits & 0x3FF
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -274,6 +414,34 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62:
+        # EVEX prefix: only valid at the very start (62 is BOUND in
+        # legacy mode, invalid in 64-bit mode). Only the 128-bit,
+        # unmasked, non-broadcast forms with registers below xmm16
+        # are decoded; LL != 0, an opmask, broadcast, or a register
+        # at or above xmm16 (the inverted R' and V' bits) stays
+        # undecodable, like VEX.L=1 in the VEX decoder. Bits 3:2 of
+        # the first payload byte are the FP16 extension selector
+        # (01b) and must be 00b for ordinary EVEX forms.
+        if pos != 1:
+            raise EvidenceError("EVEX prefix not at start at %#x" % va)
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        vex_map = p0 & 3
+        evex_ext = p0 >> 2 & 3
+        vex_r, vex_x, vex_b = p0 >> 7, p0 >> 6 & 1, p0 >> 5 & 1
+        vex_w = p1 >> 7
+        vex_v = ~p1 >> 3 & 15
+        vex_l, vex_pp = 0, p1 & 3
+        if p2 >> 5 & 3 or p2 & 7 or p2 >> 4 & 1 or p2 >> 7 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+            raise EvidenceError("unsupported EVEX form at %#x" % va)
+        rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
+        opcode = window[pos]
+        pos += 1
+        if evex_ext == 1 and vex_map == 1 and vex_pp in (0, 2) and opcode in (0x51, 0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F):
+            reg, rm = modrm(True)
+            return finish("vevexfp16arith", ("x", reg), rm, 16, cc=vex_v, target=opcode | vex_pp << 8)
+        raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=stack)
     if 0x58 <= byte <= 0x5F:
@@ -1791,6 +1959,57 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "vevexfp16arith":
+            code, pp = row.target & 0xFF, row.target >> 8
+            scalar = pp == 2
+            dest = self.xmm[row.a[1]]
+            first = lane_values(self.xmm[row.cc], 2)
+            second = lane_values(self.vector(row.b), 2)
+            out = []
+            for i in range(8):
+                a, b = first[i], second[i]
+                if code == 0x51:
+                    if half_is_nan(b):
+                        out.append(b | 0x200)
+                    elif half_value(b) < 0:
+                        out.append(0xFE00)
+                    else:
+                        out.append(half_bits(math.sqrt(half_value(b))))
+                    continue
+                if code in (0x5D, 0x5F):
+                    av, bv = half_value(a), half_value(b)
+                    if (av < bv if code == 0x5D else av > bv):
+                        out.append(a)
+                    else:
+                        out.append(b | (0x200 if half_is_nan(b) else 0))
+                    continue
+                if half_is_nan(a):
+                    out.append(a | 0x200)
+                elif half_is_nan(b):
+                    out.append(b | 0x200)
+                else:
+                    ka, va, sa = lane_fraction(a, 2)
+                    kb, vb, sb = lane_fraction(b, 2)
+                    if "inf" in (ka, kb) or (code == 0x5E and kb == "zero"):
+                        av, bv = half_value(a), half_value(b)
+                        result = {0x58: av + bv, 0x5C: av - bv, 0x59: av * bv}.get(code)
+                        if code == 0x5E:
+                            result = fdiv(av, bv)
+                        out.append(0xFE00 if result != result else half_bits(result))
+                    else:
+                        total = {0x58: va + vb, 0x5C: va - vb, 0x59: va * vb,
+                                 0x5E: va / vb if vb else fractions.Fraction(0)}[code]
+                        if total == 0:
+                            sign = sa if code in (0x58, 0x5C) and va == 0 and vb == 0 else 0
+                            if code in (0x59, 0x5E):
+                                sign = sa ^ sb
+                            out.append(sign << 15)
+                        else:
+                            out.append(float_bits(total, 2))
+            result = pack_lanes(out, 2)
+            if scalar:
+                result = (self.xmm[row.cc] & ~0xFFFF) | (result & 0xFFFF)
+            self.xmm[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
