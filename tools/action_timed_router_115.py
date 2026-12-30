@@ -2366,7 +2366,7 @@ def main(argv=None):
         names = sorted(p.name for p in out.iterdir() if p.name != "MANIFEST.sha256")
         (out / "MANIFEST.sha256").write_text("".join("%s  %s\n" % (hashlib.sha256((out / n).read_bytes()).hexdigest(), n)
                                                     for n in names))
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
