@@ -194,18 +194,18 @@ def controls(node, record):
 if __name__ == "__main__":
     rust = subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()
     require(rust == "rustc 1.95.0 (59807616e 2026-04-14)", rust)
-    print(HERE.name, tag3.SHA, rust)
+    print(HERE.name, tag3.SHA, rust, flush=True)
     for cmd in (LIB,BIN):
-        print(" ".join(cmd))
+        print(" ".join(cmd), flush=True)
     node = tag3.Image(tag3.NODE, True)
     a, b = build(node), build(node)
     require(a == b, "two-build drift")
     body, data = a
     data["rejected"] = controls(node, data)
-    print("two builds agree", digest(body), "rejected", data["rejected"])
-    print(hex(START), data["comparison"])
+    print("two builds agree", digest(body), "rejected", data["rejected"], flush=True)
+    print(hex(START), data["comparison"], flush=True)
     for name, row in data["witnesses"].items():
-        print(name, hex(row["target"]), row["comparison"]["equal_non_relocation_bytes"])
+        print(name, hex(row["target"]), row["comparison"]["equal_non_relocation_bytes"], flush=True)
     for filename, payload in [("records.json", (json.dumps(data, indent=2)+"\n").encode()),
                               ("body.bin", body)]:
         path = HERE / filename
