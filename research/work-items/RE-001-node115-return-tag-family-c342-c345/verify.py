@@ -22,4 +22,4 @@ for family in DATA["families"]:
     for key in ("call", "terminal", "ret"):
         assert read(family[key], len(family[key + "_bytes"]) // 2) == family[key + "_bytes"]
 
-print(json.dumps({"target_sha256": actual, "families_verified": 4, "captured_code_executed_or_emulated": False}, sort_keys=True))
+print(json.dumps({"target_sha256": actual, "families_verified": 4, "captured_code_executed_or_emulated": False}, sort_keys=True), flush=True)
