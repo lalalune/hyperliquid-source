@@ -24,6 +24,28 @@ import re
 import struct
 import subprocess
 import sys
+def _endswith_strict(value, suffix, *args):
+    """endswith() that refuses an empty computed suffix.
+
+    value.endswith(suffix) with a computed suffix that happens to
+    be "" (or b"", an empty tuple, or a tuple containing "") matches
+    every value: "anything".endswith("") is True, so a suffix that
+    silently collapsed to empty -- a missing field, a stripped
+    marker, an empty config entry -- turns this check into an
+    unconditional pass instead of failing where the suffix was
+    produced. Reject an empty suffix; a non-empty suffix (including
+    a tuple of non-empty suffixes and the optional start/end slice
+    arguments) delegates unchanged to value.endswith.
+    """
+    suffixes = suffix if isinstance(suffix, tuple) else (suffix,)
+    if not suffixes or any(isinstance(p, (str, bytes)) and not p
+                           for p in suffixes):
+        raise ValueError(
+            "endswith suffix is empty; refusing an unconditional "
+            "match for %r" % (value,))
+    return value.endswith(suffix, *args)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
@@ -317,7 +339,7 @@ def main():
             ok(data[nameva:nm_end].decode() == name,
                "%s name addend resolves to %r" % (name, data[nameva:nm_end]))
         size, cmp_line, store_line, slot, fval = EXPECT[name]
-        ok(leaf["value"].endswith(hex(slot)),
+        ok(_endswith_strict(leaf["value"], hex(slot)),
            "%s records value slot mismatch" % name)
         ok(leaf["file_value"] == hex(fval),
            "%s records file value mismatch" % name)
