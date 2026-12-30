@@ -27,6 +27,27 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _search_strict(value, method, needle, *args):
+    """find/rfind/index/rindex/count that refuse an empty needle.
+
+    On str/bytes, an empty needle never means "not found":
+    "abc".find("") is 0, "abc".index("") is 0 and "abc".count("")
+    is 4, so a computed needle that silently collapsed to ""
+    (a missing marker, a stripped field, an empty config entry)
+    reports a match at position 0 / a count of len(value)+1
+    instead of failing where the needle was produced. Reject an
+    empty str/bytes needle on a str/bytes value; every other
+    call (non-empty needle, optional start/end, and non-text
+    containers such as list.index) delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) \
+            and isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError(
+            "%s needle is empty; refusing to report a match "
+            "throughout %r" % (method, value))
+    return getattr(value, method)(needle, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -754,7 +775,7 @@ def shape_key(insns):
         elif ins.b and isinstance(ins.b, tuple) and ins.b[0] == 'm' and ins.b[5] or \
                 ins.a and isinstance(ins.a, tuple) and ins.a[0] == 'm' and ins.a[5]:
             m = ins.b if isinstance(ins.b, tuple) and ins.b[0] == 'm' else ins.a
-            pos = ins.raw.find(struct.pack('<i', m[4]))
+            pos = _search_strict(ins.raw, 'find', struct.pack('<i', m[4]))
             raw[pos:pos + 4] = b'\0\0\0\0'
         h.update(bytes(raw))
     # jump-table offsets are relative to their table, so they are position independent
@@ -818,7 +839,7 @@ def generate(out_dir):
             if kind == 'exact':
                 store = next(pc for pc in reversed(m.trace) if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16)
                 stores.setdefault(store, []).append(s)
-                arm = m.trace[m.trace.index(insns[10].va) + 1]
+                arm = m.trace[_search_strict(m.trace, 'index', insns[10].va) + 1]
                 word = cache[store].b[1]
                 name_rows.append(f'{label}\t{got[1]}\t{s.decode()}\t{len(s)}\t{arm:#x}\t{store:#x}\t{word:#06x}\t{len(m.trace)}')
         unwind_mismatch = 0
