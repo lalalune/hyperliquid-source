@@ -79,7 +79,12 @@ def new_capacity_for_size(size):
         raise ReallocInsertError("size must be an exact integer")
     if size < 0:
         raise ReallocInsertError("negative size")
-    if size == MAX_ELEMENTS:
+    # The maximum is the largest size the container can hold:
+    # a size above it is past the length-error arm, not a
+    # capacity the doubling cap can spell -- returning the
+    # maximum silently shrank a container larger than any
+    # the helper can grow.
+    if size >= MAX_ELEMENTS:
         raise LengthError("vector::_M_realloc_insert: size at maximum")
     if size == 0:
         return 1
