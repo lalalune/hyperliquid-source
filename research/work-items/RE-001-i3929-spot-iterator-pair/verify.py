@@ -149,12 +149,12 @@ for pc in loops:
     check(inner[pc+length] == ("jne", hex(s+pc-6)), pc)
 expected = [advance]*5 + [0x63f0a50, 0x64df4c0, 0x64df4c0]
 check([int(x, 16) for x in row["targets"]] == expected, "destinations")
-print("pair", stride, 2*stride, "direct sites", sum(map(len, sites.values())))
-print("advance", loops)
+print("pair", stride, 2*stride, "direct sites", sum(map(len, sites.values())), flush=True)
+print("advance", loops, flush=True)
 register(s, name, "paired spot iterators", expected, dict(sites=sites, stride=stride, loops=loops))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
