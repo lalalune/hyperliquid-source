@@ -16,9 +16,9 @@ ROOT = Path.cwd()
 def main():
     windows_path = f"{PACKET}/windows.json"
     bodies_path = f"{PACKET}/bodies.bin"
-    document = json.loads((ROOT / windows_path).read_text())
+    document = json.loads((ROOT / windows_path).read_text(encoding="utf-8"))
     registry_file = ROOT / "research/byte-windows.json"
-    registry = json.loads(registry_file.read_text())
+    registry = json.loads(registry_file.read_text(encoding="utf-8"))
     for path in (windows_path, bodies_path):
         registry["evidence_sha256"][path] = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
     mine = {record["id"] for record in document["records"]}
@@ -38,16 +38,16 @@ def main():
             "relocations": {"path": windows_path, "pointer": ["records", index, "relocations"]},
         })
     registry["windows"] = kept
-    registry_file.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False) + "\n")
+    registry_file.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
     components_file = ROOT / "research/components.json"
-    text = components_file.read_text()
+    text = components_file.read_text(encoding="utf-8")
     components = json.loads(text)
     rows = components["components"] if isinstance(components, dict) else components
     staking = next(row for row in rows if row["id"] == "staking")
     if CRATE not in staking["implementation_paths"]:
         staking["implementation_paths"].append(CRATE)
-        components_file.write_text(json.dumps(components, indent=2, ensure_ascii=False) + "\n")
+        components_file.write_text(json.dumps(components, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"registered {len(document['records'])} staking windows from {PACKET}")
 
 
