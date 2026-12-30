@@ -271,7 +271,7 @@ def _objdump(path, start, end):
     return subprocess.check_output(
         ['objdump', '-d', '-M', 'intel', '--insn-width=16',
          f'--start-address={start:#x}', f'--stop-address={end:#x}',
-         str(path)], text=True)
+         str(path)], text=True, stdin=subprocess.DEVNULL)
 
 
 def _decoded(data, start, end):
@@ -654,7 +654,7 @@ def generate(binary, output):
         snapshot = Path(directory) / 'node115.elf'
         snapshot.write_bytes(data)
         native = subprocess.check_output(['readelf', '-wf', str(snapshot)],
-                                         text=True)
+                                         text=True, stdin=subprocess.DEVNULL)
         for role, (a, b, _) in list(OWNERS.items()) + \
                 list(BOUNDARIES.items()):
             rows = [l for l in native.splitlines()
