@@ -129,5 +129,13 @@ def resolve_and_store(host_width, out, value=None, first=b"",
         )
     if nbytes is None:
         return False, resolved
+    # The hash callee ran after the slot was validated and
+    # may have resized it: storing into a shrunken slot
+    # under slice assignment silently regrew it, inventing
+    # slot bytes the caller no longer supplied -- exactly
+    # what the pre-resolution check refuses. Re-check the
+    # slot on the store arm before writing.
+    if type(out) is not bytearray or len(out) < 8:
+        raise ValueError("out must be a bytearray of at least 8 bytes")
     out[0:nbytes] = (resolved & MASK64).to_bytes(8, "little")[:nbytes]
     return True, resolved
