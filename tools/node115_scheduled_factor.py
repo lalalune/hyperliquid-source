@@ -891,7 +891,7 @@ def main(argv=None):
     for name, content in result.items():
         (args.out / name).write_bytes(content)
     if comparison is not None:
-        print(json.dumps(comparison, indent=2, sort_keys=True))
+        print(json.dumps(comparison, indent=2, sort_keys=True), flush=True)
     return 0
 
 
@@ -899,5 +899,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (ValueError, OSError, struct.error) as error:
-        print('node115_scheduled_factor:', error, file=sys.stderr)
+        print('node115_scheduled_factor:', error, file=sys.stderr, flush=True)
         raise SystemExit(1)
