@@ -20,6 +20,15 @@ SOURCE = ITEMS / "RE-008-alt-state-type-decoders/harness/state/l/src/votes.rs"
 START, END = 0x1f9ad20, 0x1f9ba38
 
 
+def _strict_object_pairs_212_2034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(ok, reason):
     if not ok:
         raise ValueError(reason)
@@ -118,7 +127,7 @@ def main():
     parser.add_argument("--object", type=Path, help="candidate.o produced by the matched reader build")
     args = parser.parse_args()
     blob = (HERE / "data.bin").read_bytes()
-    saved = json.loads((HERE / "records.json").read_bytes())
+    saved = json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_212_2034)
     objects = [dict(section=r["input_section"], fields=r["fields"]) for r in saved["records"]]
     if args.object:
         need(extract(args.object) == (blob, objects), "compiler object differs")
