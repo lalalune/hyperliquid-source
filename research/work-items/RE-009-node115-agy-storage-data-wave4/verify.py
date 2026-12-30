@@ -596,8 +596,8 @@ def main() -> int:
             items=records,
             total=dict(items=len(records), bytes=len(blob)),
         )
-        (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
-        (ROOT / SHARD_REL).write_text(json.dumps(make_shard(records), indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        (ROOT / SHARD_REL).write_text(json.dumps(make_shard(records), indent=2) + "\n", encoding="utf-8")
         print(f"WROTE {len(records)} items ({len(blob)} B)")
 
     if args.rebuild:
@@ -611,16 +611,16 @@ def main() -> int:
             (b1, r1), (b2, r2) = f1.result(), f2.result()
         check(b1 == b2 and r1 == r2, "non-deterministic rebuild")
         comm_blob = (HERE / "compiled.bin").read_bytes()
-        comm_doc = json.loads((HERE / "records.json").read_text())
+        comm_doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
         check(b1 == comm_blob and r1 == comm_doc["items"], "rebuild differs from committed artifacts")
         print(f"REBUILD PASS: 2 deterministic zero-Cargo builds + Rust tests, {len(r1)} items, {len(b1)} B")
 
     if args.check:
         blob = (HERE / "compiled.bin").read_bytes()
-        doc = json.loads((HERE / "records.json").read_text())
+        doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
         records = doc["items"]
         rel_n = verify_records(img, blob, records)
-        shard = json.loads((ROOT / SHARD_REL).read_text())
+        shard = json.loads((ROOT / SHARD_REL).read_text(encoding="utf-8"))
         check(shard == make_shard(records), "shard JSON differs from records.json")
         flips, shifts, truncs, rt = run_controls(img, blob, records)
         print(
