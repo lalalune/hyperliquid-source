@@ -75,9 +75,17 @@ def decode(code, va):
         p += 1
     p += 1 if 0x40 <= code[p] <= 0x4f else 0
     if code[p] == 0x0f and code[p + 1] in (0xeb, 0x50):
+        prefixes = code[:p]
+        if code[p + 1] == 0xeb and (0x66 not in prefixes or any(b in (0xf2, 0xf3) for b in prefixes)):
+            fail(f"por without a sole 66 mandatory prefix at {va:#x}")
+        if code[p + 1] == 0x50 and any(b in (0xf2, 0xf3) for b in prefixes):
+            fail(f"movmsk with an F2/F3 prefix at {va:#x}")
         swap = {0xeb: 0xef, 0x50: 0xd7}[code[p + 1]]
         form = ev.decode(code[:p + 1] + bytes([swap]) + code[p + 2:], va)
         form["op"] = 0x0f00 | code[p + 1]
+        if form["len"] > 15:
+            fail(f"instruction over the 15-byte length limit at {va:#x}")
+        form["pd"] = 0x66 in prefixes
         form["bytes"] = code[:form["len"]]
         return form
     if code[p] == 0xf6 and (code[p + 1] >> 3) & 7 == 2:
@@ -110,7 +118,7 @@ class Mach(ev.TraceMachine):
             self.xmm[f["reg"]] |= self.xmm[f["rm"][1]]
         elif op == 0x0f50:
             v = self.xmm[f["rm"][1]]
-            self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
+            self.set_reg(f["reg"], 32, sum(1 << i for i in range(2 if f.get('pd') else 4) if (v >> ((64 * i + 63) if f.get('pd') else (32 * i + 31))) & 1), f)
         else:
             self.put(f["rm"], 8, ~self.get(f["rm"], 8, f, va) & 0xff, f, va)
         return (va + f["len"]) & M64
