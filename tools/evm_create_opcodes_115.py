@@ -250,6 +250,29 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0xc4, 0xc5):  # VEX prefix: vpacksswb-ymm-c4-63
+        if op == 0xc5:
+            v = code[p]; p += 1
+            rex = 4 if not v & 0x80 else 0
+            form["vvvv"] = (~(v >> 3)) & 15
+            form["vl"] = (v >> 2) & 1
+            form["vpp"] = v & 3
+            form["vm"] = 1
+            form["vw"] = 0
+        else:
+            v, w = code[p], code[p + 1]; p += 2
+            rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+                   | (1 if not v & 0x20 else 0))
+            form["vm"] = v & 31
+            form["vw"] = (w >> 7) & 1
+            form["vvvv"] = (~(w >> 3)) & 15
+            form["vl"] = (w >> 2) & 1
+            form["vpp"] = w & 3
+        form["rex"] = rex
+        form["vop"] = code[p]; p += 1
+        if form["vop"] not in (0x63,) or form["vm"] != 1 or form["vpp"] != 1:
+            fail(f"unsupported VEX form {form['vop']:#x} at {va:#x}")
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +798,22 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0xc4, 0xc5):  # vpacksswb-ymm-c4-63
+            if not f["vl"]:
+                fail(f"unsupported VEX.L form {f['vop']:#x} at {va:#x}")
+            if not hasattr(self, "ymm"):
+                self.ymm = [v & M128 for v in self.xmm]
+            rm = f["rm"]
+            b = self.ymm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 32)
+            a = self.ymm[f["vvvv"]]
+            la = struct.unpack("<16h", a.to_bytes(32, "little"))
+            lb = struct.unpack("<16h", b.to_bytes(32, "little"))
+            vals = []
+            for base in range(0, 16, 8):
+                vals += [max(-128, min(127, v)) for v in la[base:base + 8] + lb[base:base + 8]]
+            r = int.from_bytes(struct.pack("<32b", *vals), "little")
+            self.ymm[f["reg"]] = r
+            self.xmm[f["reg"]] = r & M128
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
