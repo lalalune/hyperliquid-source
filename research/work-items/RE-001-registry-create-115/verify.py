@@ -133,6 +133,7 @@ def main():
 
     # 2. Manifest (recursive: every file under the packet).
     manifest = {}
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'callers.tsv', 'census.py', 'excerpts/creator.txt', 'excerpts/factory_matches.txt', 'excerpts/factory_name.txt', 'excerpts/find_wrapper.txt', 'excerpts/host.txt', 'excerpts/manager.txt', 'excerpts/match_helper.txt', 'excerpts/pattern_matches.txt', 'excerpts/pattern_name.txt', 'excerpts/stats_ctor.txt', 'excerpts/stats_dtor.txt', 'excerpts/stats_dtor_delete.txt', 'excerpts/status_builder.txt', 'excerpts/submatch.txt', 'excerpts/translator.txt', 'export_excerpts.py', 'frames.txt', 'records.json', 'relocations.txt', 'verify.py', 'vtables.tsv']
     for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
         if not line.strip():
             continue
