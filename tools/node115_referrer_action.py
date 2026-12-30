@@ -781,6 +781,26 @@ def literal_rows(data, secs, relocations):
 
 
 def render_tsv(header, rows):
+    # The evidence TSVs are read back column-wise, but a cell
+    # carrying a tab or newline was written verbatim, silently
+    # splitting one field into extra columns/rows, a ragged
+    # row shifted every later field, and a bare str header or
+    # row was split into one column per character.
+    def check_row(row):
+        if type(row) not in (list, tuple) or len(row) != len(header):
+            raise ValueError('render_tsv rows must match the header width')
+        for cell in row:
+            if type(cell) not in (str, int, bool):
+                raise ValueError('render_tsv cells must be exact str/int/bool')
+            if type(cell) is str and any(c in cell for c in '\t\r\n'):
+                raise ValueError('render_tsv cell contains a delimiter')
+    if type(header) not in (list, tuple) or not header:
+        raise ValueError('render_tsv requires a header row')
+    check_row(header)
+    if type(rows) not in (list, tuple):
+        raise ValueError('render_tsv requires a row list')
+    for row in rows:
+        check_row(row)
     import io
     output = io.StringIO(newline='')
     writer = csv.writer(output, delimiter='\t', lineterminator='\n')
