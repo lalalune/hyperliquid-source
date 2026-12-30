@@ -152,6 +152,9 @@ def decode(code, va):
     if op == 0x0f:
         op = 0x0f00 | code[p]
         p += 1
+        if op in (0x0f38, 0x0f3a):  # three-byte SSE map
+            op = (op << 8) | code[p]
+            p += 1
     form = {"op": op, "rex": rex, "size": opsize, "rep": rep, "fs": fs, "f2": f2, "p66": p66}
 
     def modrm(q):
@@ -250,6 +253,8 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op in (0x0f38cb,):
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +780,35 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op in (0x0f38cb,):  # sha256rnds2: two SHA-256 rounds, WK from implicit xmm0 low dwords
+            if f["p66"] or f["rep"] or f["f2"]:
+                fail(f"unsupported SSE form {op:#x} at {va:#x}")
+            rm = f["rm"]
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
+            a = self.xmm[f["reg"]]
+            dw = lambda v, i: (v >> (32 * i)) & 0xFFFFFFFF
+            pack = lambda ws: sum((w & 0xFFFFFFFF) << (32 * i) for i, w in enumerate(ws))
+            rol = lambda v, n: ((v << n) | (v >> (32 - n))) & 0xFFFFFFFF
+            ror = lambda v, n: ((v >> n) | (v << (32 - n))) & 0xFFFFFFFF
+            av, bv, ev, fv = dw(b, 3), dw(b, 2), dw(b, 1), dw(b, 0)
+            cv, dv, gv, hv = dw(a, 3), dw(a, 2), dw(a, 1), dw(a, 0)
+            wk = (dw(self.xmm[0], 0), dw(self.xmm[0], 1))
+            for i in range(2):
+                ch = (ev & fv) ^ (~ev & gv)
+                maj = (av & bv) ^ (av & cv) ^ (bv & cv)
+                s1 = ror(ev, 6) ^ ror(ev, 11) ^ ror(ev, 25)
+                s0 = ror(av, 2) ^ ror(av, 13) ^ ror(av, 22)
+                t1 = (hv + s1 + ch + wk[i]) & 0xFFFFFFFF
+                na = (t1 + s0 + maj) & 0xFFFFFFFF
+                ne = (dv + t1) & 0xFFFFFFFF
+                hv, gv, fv, ev, dv, cv, bv, av = gv, fv, ev, ne, cv, bv, av, na
+            self.xmm[f["reg"]] = pack([fv, ev, bv, av])
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
