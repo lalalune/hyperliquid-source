@@ -98,7 +98,7 @@ def check():
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for a, (suffix, parent, pc, label) in CASES.items():
         packet = ITEMS/("RE-006-i3915-"+suffix)
-        doc = json.loads((packet/"windows.json").read_text())
+        doc = json.loads((packet/"windows.json").read_text(encoding="utf-8"))
         assert doc["target"]["sha256"] == reader.SHA
         c = doc.get("condition", doc)
         blob = (packet/"unplaced.bin").read_bytes()
