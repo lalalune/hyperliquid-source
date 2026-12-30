@@ -1700,7 +1700,7 @@ class Rules:
     """The #115 rule list for the update body, written as straight code. `variant` names deliberate mistakes used as negative controls."""
 
     def __init__(self, record, variant=frozenset()):
-        self.rec = dict(zip(FIELDS, record))
+        self.rec = dict(zip(FIELDS, record, strict=True))
         self.events = []
         self.v = variant
 
