@@ -141,7 +141,7 @@ for width in (16, 24, 20):
         delta = compare(b, data(step), r)["non_relocation_difference_offsets"]
         check(bool(delta) == (width == 24), delta)
         result = len(delta)
-    print("key", width, "collector", len(body), "step", len(b), "differences", result)
+    print("key", width, "collector", len(body), "step", len(b), "differences", result, flush=True)
     controls.append(dict(width=width, collector_sha256=sha(body), step_sha256=sha(b),
                          step_length=len(b), result=result))
 check(len({x["collector_sha256"] for x in controls}) == 1, "same collector")
@@ -170,7 +170,7 @@ register(s, name, "collect key references", [0x64df498, 0x64df480, step, 0x64df4
          0x63f0a50], dict(callers=callers, controls=controls))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
