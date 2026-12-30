@@ -162,16 +162,16 @@ def register(report):
            'source_kind': 'first-party clean-room rebuild',
            'boundary_basis': 'Complete FDE equal to the compiler function outside its relocation fields',
            'evidence': evidence, 'relocations': {'path': evidence, 'pointer': ['records', 0, 'relocations']}}
-    shard.write_text(json.dumps({'schema_version': 1, 'windows': [win]}, separators=(',', ':')) + '\n')
+    shard.write_text(json.dumps({'schema_version': 1, 'windows': [win]}, separators=(',', ':')) + '\n', encoding="utf-8")
     index = ROOT / 'research/byte-windows.json'
-    raw = index.read_text()
+    raw = index.read_text(encoding="utf-8")
     value = json.loads(raw)
     name = shard.relative_to(ROOT).as_posix()
     if name not in value['shards']:
         value['shards'] = sorted(value['shards'] + [name])
     for f in ('rebuilt.bin', 'records.json'):
         value['evidence_sha256'][rel + '/' + f] = sha((HERE / f).read_bytes())
-    index.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+    index.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''), encoding="utf-8")
 
 
 if __name__ == '__main__':
