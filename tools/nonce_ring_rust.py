@@ -235,4 +235,4 @@ if __name__=='__main__':
     parser.add_argument('--out-dir',type=Path,required=True)
     parser.add_argument('--live-195',action='store_true',help='use direct Rust 1.95.0 for the separate live replay')
     args=parser.parse_args();record=verify(args.rustc,args.out_dir,live_195=args.live_195)
-    print(json.dumps({k:record[k] for k in ('evaluation_counts','mismatches','own_object_reproducible')}))
+    print(json.dumps({k:record[k] for k in ('evaluation_counts','mismatches','own_object_reproducible')}), flush=True)
