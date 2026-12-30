@@ -332,9 +332,9 @@ def main():
         ev = json.loads(json.dumps(ev))
         check(t, rows, ev)
         if args.record:
-            rejects.write_text(json.dumps(bad, indent=2) + '\n')
-            records.write_text(json.dumps(rows, indent=2) + '\n')
-            evidence.write_text(json.dumps(ev, indent=2) + '\n')
+            rejects.write_text(json.dumps(bad, indent=2) + '\n', encoding="utf-8")
+            records.write_text(json.dumps(rows, indent=2) + '\n', encoding="utf-8")
+            evidence.write_text(json.dumps(ev, indent=2) + '\n', encoding="utf-8")
         else:
             require(bad == json.loads(rejects.read_bytes()), 'rejection evidence changed')
             require(rows == json.loads(records.read_bytes()), 'records changed')
