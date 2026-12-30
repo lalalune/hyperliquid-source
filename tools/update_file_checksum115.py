@@ -242,7 +242,7 @@ def gen_cases():
 
 def write_cases(path=CASES):
     rows = gen_cases()
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write("group\tcase_id\tinputs_json\texpected_json\n")
         for group, case_id, inputs, expected in rows:
             fh.write(f"{group}\t{case_id}\t"
@@ -256,7 +256,7 @@ def verify_cases(path=CASES):
     rows = gen_cases()
     by_id = {r[1]: r for r in rows}
     mismatches = []
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         header = fh.readline()
         assert header.startswith("group\tcase_id\t"), header
         for line in fh:
