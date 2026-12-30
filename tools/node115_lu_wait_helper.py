@@ -829,7 +829,7 @@ def check(name, ok, extra=""):
         raise TypeError('check requires exact str name')
     if type(ok) is not bool:
         raise TypeError('check requires exact bool condition')
-    print(("ok: " if ok else "FAIL: ") + name + ((" " + str(extra)) if extra else ""))
+    print(("ok: " if ok else "FAIL: ") + name + ((" " + str(extra)) if extra else ""), flush=True)
     if not ok:
         failures.append(name)
 
@@ -1615,7 +1615,7 @@ def main():
               0x63B92E3 in e8 and 0x63B92FB in e8)
         check("census E9 empty", e9 == [], e9)
         check("census LEA empty", lea == [], lea)
-        print("note: census E8 sites %d" % len(e8))
+        print("note: census E8 sites %d" % len(e8), flush=True)
         check("rela.dyn hits 0",
               format(LO, "x") not in relmap.values())
         # Neighbour disjointness over repo packet records only,
@@ -1642,18 +1642,18 @@ def main():
                 if a < ehi and elo < b:
                     overlaps.append((hex(a), hex(b)))
         print("note: disjointness unique ranges checked %d"
-              % len(claimed))
+              % len(claimed), flush=True)
         check("no neighbour overlap", overlaps == [], overlaps[:3])
         check("MANIFEST entries", _check_manifest(packet) == 16, 16)
         check("MANIFEST hashes match", True)
     except ValueError as exc:
         check("identity reader", False, str(exc))
     if failures:
-        print("verifier: FAILED (%d)" % len(failures))
+        print("verifier: FAILED (%d)" % len(failures), flush=True)
         sys.exit(1)
     print("verifier: all checks passed (5 excerpts, 329 bytes, "
           "84 strict, census %d E8 sites, MANIFEST 16 entries)"
-          % len(e8))
+          % len(e8), flush=True)
 
 
 if __name__ == "__main__":
