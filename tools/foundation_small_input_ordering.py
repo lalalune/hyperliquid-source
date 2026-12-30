@@ -146,6 +146,16 @@ def hex_bytes(value, name="recorded bytes"):
 
 def _exact_keys(record, keys, name):
     require(type(record) is dict, "%s is not a JSON object" % name)
+    # The mismatch message sorts both key sets, and that message is
+    # built before require() runs: a record (or expected key list)
+    # carrying mixed-type keys such as {1: ..., "va": ...} crashed
+    # raw with TypeError from sorted() instead of the CheckError
+    # every other malformed evidence shape gets. JSON object keys
+    # are exact strings, so refuse any other key spelling first.
+    require(type(keys) in (list, tuple)
+            and all(type(key) is str for key in record)
+            and all(type(key) is str for key in keys),
+            "%s keys are not exact strings" % name)
     require(set(record) == set(keys),
             "%s keys %r are not exactly %r" % (name, sorted(record), sorted(keys)))
     return record
