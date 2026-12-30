@@ -231,11 +231,11 @@ def main() -> None:
         assert (int(s, 16), int(e, 16)) in fdes, f"FDE mismatch: {row}"
     (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n")
     print(f"wrote callers.tsv ({len(sites)} sites), literals.tsv, "
-          f"vtables.tsv ({len(slots)} slots), frames.txt")
+          f"vtables.tsv ({len(slots)} slots), frames.txt", flush=True)
     for t, ss in lea.items():
-        print(f"  lea {t:#x}: {[hex(s) for s in ss]}")
+        print(f"  lea {t:#x}: {[hex(s) for s in ss]}", flush=True)
     for t, ss in callers.items():
-        print(f"  callers {t:#x}: {[hex(s) for s in ss]}")
+        print(f"  callers {t:#x}: {[hex(s) for s in ss]}", flush=True)
 
 
 if __name__ == "__main__":
