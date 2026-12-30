@@ -137,9 +137,9 @@ def collect():
 def main():
  record,raw=collect()
  if '--write' in sys.argv:
-  (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n');(HERE/'selected.tsv').write_text(raw)
+  (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8");(HERE/'selected.tsv').write_text(raw, encoding="utf-8")
  else:
-  require(record==json.loads((HERE/'observations.json').read_text()),'stored evidence mismatch')
-  require(raw==(HERE/'selected.tsv').read_text(),'raw mismatch')
+  require(record==json.loads((HERE/'observations.json').read_text(encoding="utf-8")),'stored evidence mismatch')
+  require(raw==(HERE/'selected.tsv').read_text(encoding="utf-8"),'raw mismatch')
  print(json.dumps({'status':'PASS','capstone':capstone.__version__,'fdes':len(record['functions']),'bytes':sum(r['bytes'] for r in record['functions']),'edges':len(record['edges']),'facts':record['facts'],'rejected_byte_mutations':len(record['mutated_instruction_controls']),'scope':'static evidence only'}))
 if __name__=='__main__':main()
