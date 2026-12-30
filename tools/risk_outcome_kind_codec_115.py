@@ -845,6 +845,8 @@ def recon_reader(kind, text, pool, expected, codes, names=NAMES, ws=JSON_WS, fix
     Returns (status, value, final index).  `value` is the tag on success and a
     nested error description otherwise.  Keyword arguments only exist for the
     negative controls."""
+    if colon != b':':
+        raise ValueError('recon_reader requires the one-byte colon separator')
     fix_scan = (kind == 'key') if fix_scan is None else fix_scan
     classify = classify or (lambda t: recon_classify(t, names))
     i = 0
