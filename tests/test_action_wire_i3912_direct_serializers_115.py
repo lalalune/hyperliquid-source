@@ -13,6 +13,8 @@ SHARD = ROOT / "research/byte-windows/action-wire-i3912-direct-serializers.json"
 
 class TestActionWireI3912Wave5(unittest.TestCase):
     def test_manifest_and_zero_registry_lock(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3912-direct-action-serializers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/bin/containers.rs', 'harness/src/bin/containers2.rs', 'harness/src/bin/sd_only.rs', 'harness/src/bin/vg_only.rs', 'harness/src/main.rs', 'offline.log', 'rebuild.py', 'records.json'])
         manifest = PKG / "MANIFEST.sha256"
         self.assertTrue(manifest.exists())
         entries = [ln.strip() for ln in manifest.read_text().splitlines() if ln.strip()]
