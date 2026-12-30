@@ -392,7 +392,7 @@ def main(argv=None):
     if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print(f"getters={len(result['getters'])} record_calls={result['record_calls']['total']} "
-          f"scan={result['record']['rbx_operand_modrm_bytes']}")
+          f"scan={result['record']['rbx_operand_modrm_bytes']}", flush=True)
     return 0
 
 
