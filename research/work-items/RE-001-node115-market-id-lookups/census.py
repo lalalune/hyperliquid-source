@@ -98,9 +98,9 @@ def check():
             path = Path(tmp) / label
             if label in ("borrowed", "inclusive"):
                 src = path.with_suffix(".rs")
-                text = (HERE / "lookup.rs").read_text()
+                text = (HERE / "lookup.rs").read_text(encoding="utf-8")
                 src.write_text(text.replace("&{ id }", "&id") if label == "borrowed"
-                               else text.replace("id >= state.limit", "id > state.limit"))
+                               else text.replace("id >= state.limit", "id > state.limit"), encoding="utf-8")
             subprocess.run(FLAGS + ["--crate-name", "market_ids", str(src), "-o", str(path)], check=True)
             data.append(path.read_bytes())
         require(data[0] == data[1], "non-reproducible object")
