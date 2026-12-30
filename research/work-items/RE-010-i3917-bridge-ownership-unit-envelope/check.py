@@ -179,10 +179,10 @@ def main():
     except ValueError as e:need(str(e)=='digest','negative digest')
     else:raise AssertionError('digest accepted')
     if '--record' in sys.argv:
-        (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(P/'selected.tsv').write_text(raw)
+        (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8");(P/'selected.tsv').write_text(raw, encoding="utf-8")
     else:
-        need(result==json.loads((P/'observations.json').read_text()),'observation replay')
-        need(raw==(P/'selected.tsv').read_text(),'raw replay')
+        need(result==json.loads((P/'observations.json').read_text(encoding="utf-8")),'observation replay')
+        need(raw==(P/'selected.tsv').read_text(encoding="utf-8"),'raw replay')
     print(json.dumps({'result':'PASS','functions':6,'suffix_arms':18,'caller_edges':len(result['incoming']),
         'instruction_assertions':result['instruction_assertions'],'boundary_controls':6,'digest_controls':1,'mutation_controls':len(controls)}))
 if __name__=='__main__':main()
