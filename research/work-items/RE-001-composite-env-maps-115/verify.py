@@ -60,6 +60,7 @@ def main():
     check("artifact sha256", hashlib.sha256(data).hexdigest() == DIGEST)
 
     # 2. Manifest.
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'census.py', 'export_excerpts.py', 'fn-5d405b0-map-insert-helper.objdump.txt', 'fn-5fe0760-static-initializer.objdump.txt', 'frames.txt', 'gen_records.py', 'literals.tsv', 'maps.tsv', 'records.json', 'verify.py']
     manifest = (HERE / "MANIFEST.sha256").read_text().splitlines()
     ok = True
     for line in manifest:
