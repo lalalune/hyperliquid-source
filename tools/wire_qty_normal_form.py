@@ -339,14 +339,14 @@ def generate(binary,output):
     report=analyze(data);output.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
-        frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
+        frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         rows=[l for l in frames.splitlines() if f'pc={START:016x}..{END:016x}' in l]
         frame_len=len(bytes.fromhex(report['frames']['fde']['bytes_hex']))-4
         if len(rows)!=1 or re.fullmatch(
                 rf'[0-9a-f]{{8}} {frame_len:016x} [0-9a-f]{{8}} FDE '
                 rf'cie=[0-9a-f]{{8}} pc={START:016x}\.\.{END:016x}',rows[0]) is None:
             raise ValueError('native WireQty FDE disagreement')
-        asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={START:#x}',f'--stop-address={END:#x}',str(snapshot)],text=True)
+        asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={START:#x}',f'--stop-address={END:#x}',str(snapshot)],text=True, stdin=subprocess.DEVNULL)
         if f'{snapshot}:     file format elf64-x86-64' not in asm.splitlines():
             raise ValueError('native disassembly does not name the snapshot')
         ins=decode_export(asm,START,END,read(data,START,END-START)[1])
