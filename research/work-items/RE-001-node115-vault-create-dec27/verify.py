@@ -32,8 +32,8 @@ def image(root):
     check(len(raw) == item['size'] and hashlib.sha256(raw).hexdigest() == item['sha256'] == SHA, 'node identity')
     elf = ELFFile(io.BytesIO(raw))
     check(elf.elfclass == 64 and elf.little_endian and elf['e_machine'] == 'EM_X86_64', 'machine')
-    print('RE-001 #3925 Linux x86-64 node #115', NODE, SHA)
-    print('ELF VA, ends exclusive. Replay: python3 -B "$W/verify.py" --root "$R"')
+    print('RE-001 #3925 Linux x86-64 node #115', NODE, SHA, flush=True)
+    print('ELF VA, ends exclusive. Replay: python3 -B "$W/verify.py" --root "$R"', flush=True)
     return elf
 
 
@@ -57,7 +57,7 @@ def decode(va, prefix=None):
     n = prefix or length
     ins = list(md.disasm(data(va, n), va))
     check(sum(i.size for i in ins) == n, 'incomplete decode')
-    print(f'FDE {f:#x} {va:#x}..{va+length:#x} decoded {n}/{length} B {len(ins)} insns')
+    print(f'FDE {f:#x} {va:#x}..{va+length:#x} decoded {n}/{length} B {len(ins)} insns', flush=True)
     return ins
 
 
@@ -95,7 +95,7 @@ def schema(s):
     fields[literal(s[j-4], s[j-2])] = 0
     check(typ == 'CreateVaultAction' and tuple(fields) == KEYS, 'struct/keys')
     print(f'{s[h].address:#x} {typ} 5-[tag<1]', ' '.join(
-        f'{s[k].address:#x}:{name}+{off:#x}' for k, (name, off) in zip(calls, fields.items())))
+        f'{s[k].address:#x}:{name}+{off:#x}' for k, (name, off) in zip(calls, fields.items())), flush=True)
     return fields
 
 
@@ -125,8 +125,8 @@ def projection(s, fields):
     ops(s, j-8, 'test r13, r13', f'je {s[j+4].address:#x}')
     key = literal(s[j-5], s[j-3], 'rdx', 'ecx')
     check(key == KEYS[-1] and fields[key] == 0 and disp(s[j-6], 'r15', 'r9') == 8, 'fee slot')
-    print(*lines, sep='\n')
-    print(f'{s[10].address:#x} tag +0, {s[j-7].address:#x} zero skips {s[j-6].address:#x} +8 -> {s[j].address:#x} {key}')
+    print(*lines, sep='\n', flush=True)
+    print(f'{s[10].address:#x} tag +0, {s[j-7].address:#x} zero skips {s[j-6].address:#x} +8 -> {s[j].address:#x} {key}', flush=True)
 
 
 def handoff():
@@ -146,7 +146,7 @@ def handoff():
     check([i.mnemonic for i in p[7:76] if 'r15' in i.op_str] == ['mov','mov','add','mov']
           and p[71].op_str.startswith('r15, '), 'pair base')
     shift = p[71].operands[1].imm
-    print(f'{f[-1].address:#x} rsi->rdx pair, {p[29].address:#x} element 0, {p[75].address:#x} element 1 rsi=pair+{shift:#x}')
+    print(f'{f[-1].address:#x} rsi->rdx pair, {p[29].address:#x} element 0, {p[75].address:#x} element 1 rsi=pair+{shift:#x}', flush=True)
     return shift
 
 
@@ -243,12 +243,12 @@ def verify_fields(s, fields, shift, clone=False):
         check(len(expected) == 10 and all(stores.get((root,base+d)) == v for d,v in expected.items()), 'record definitions')
         if not any(flags):
             print('clone' if clone else 'entry', 'nonempty reads VA:base+offset/bytes',
-                  *(f'{a:#x}:{r}+{d:#x}/{n}' for a,(r,d,n) in reads.items()))
+                  *(f'{a:#x}:{r}+{d:#x}/{n}' for a,(r,d,n) in reads.items()), flush=True)
             coverage = {x for r,d,n in reads.values() if r == 'req' for x in range(d, d+n)}
             missing = sorted(set(range(fee, fee+16)) - coverage)
             check(missing == ([] if clone else list(range(8))), 'fee coverage')
-            print(f'  {len(coverage)}/80 input record bytes, omitted fee bytes {missing}')
-    print(f'  {root}+{base:#x} all 10 words, tag={expected[fee]}, 4 string path combinations')
+            print(f'  {len(coverage)}/80 input record bytes, omitted fee bytes {missing}', flush=True)
+    print(f'  {root}+{base:#x} all 10 words, tag={expected[fee]}, 4 string path combinations', flush=True)
 
 
 def baseline(root):
@@ -260,7 +260,7 @@ def baseline(root):
     w, = [w for w in json.loads(raw)['windows'] if w['start'] == ENTRY]
     digest = hashlib.sha256(data(ENTRY, 399)).hexdigest()
     check(w['target'] == 'node115' and w['end'] == ENTRY+399 and w['target_body_sha256'] == digest, 'window')
-    print('registry', w['id'], w['component'], digest)
+    print('registry', w['id'], w['component'], digest, flush=True)
     folder = research / 'work-items'
     types = folder / 'RE-001-node115-function-owners/type-owners.tsv'
     row, = [l.split('\t') for l in types.read_text().splitlines() if l.startswith('CreateVaultAction\t')]
@@ -268,7 +268,7 @@ def baseline(root):
     rules = (folder / 'RE-001-node115-ownership-rules/rules.md').read_text()
     ruling, = [l for l in rules.splitlines() if l.startswith('| `0x46dba10`')]
     check('R7' in ruling and w['component'] == 'vaults', 'review current ruling')
-    print('type table', *row[:3], '| specific ruling R7 weak')
+    print('type table', *row[:3], '| specific ruling R7 weak', flush=True)
 
 
 def vault_control(fields):
@@ -283,7 +283,7 @@ def vault_control(fields):
     check(alt == {'name':32, 'description':56, 'user_states':80}, 'Vault control')
     diff = {alt[k] - fields[k] for k in KEYS[:2]}
     check(diff == {16} and alt['user_states']-16 == fields['initialUsd'], 'shifted layout')
-    print('reject Vault: name +0x20 description +0x38. Rebase by 0x10 collides with user_states +0x50')
+    print('reject Vault: name +0x20 description +0x38. Rebase by 0x10 collides with user_states +0x50', flush=True)
 
 
 def controls(s, fields, shift, direct):
@@ -300,7 +300,7 @@ def controls(s, fields, shift, direct):
         try:
             verify_fields(s, fields, shift)
         except ValueError as e:
-            print(f'reject {va:#x} {why}: {e}')
+            print(f'reject {va:#x} {why}: {e}', flush=True)
         else:
             raise ValueError('accepted ' + why)
         finally:
@@ -311,7 +311,7 @@ def controls(s, fields, shift, direct):
         try:
             test()
         except ValueError as e:
-            print(f'reject {why}: {e}')
+            print(f'reject {why}: {e}', flush=True)
         else:
             raise ValueError('accepted ' + why)
 
@@ -333,7 +333,7 @@ if __name__ == '__main__':
     info, _ = rel[0x64df508]
     check(info & 0xffffffff == 6 and elf.get_section_by_name('.dynsym').get_symbol(info>>32).name == 'memcpy'
           and rel[0x64df480] == (8,0x6355830), 'copy edges')
-    print('slots 0x64df480 -> 0x6355830, 0x64df508 -> memcpy')
+    print('slots 0x64df480 -> 0x6355830, 0x64df508 -> memcpy', flush=True)
     fields, second = [schema(decode(a)) for a in NAMED]
     check(fields == second, 'writer disagreement')
     direct = decode(DIRECT)
@@ -344,8 +344,8 @@ if __name__ == '__main__':
     check(len(entry) == 105 and entry[-1].address+entry[-1].size == ENTRY+399, 'entry bounds')
     refs = [i for i in entry if 'rip' in i.op_str]
     check(len(refs) == 9 and all(i.mnemonic == 'call' for i in refs), 'entry data reference')
-    print('entry: 9 RIP-relative references, all indirect calls. No direct literal or Location via RIP.')
+    print('entry: 9 RIP-relative references, all indirect calls. No direct literal or Location via RIP.', flush=True)
     verify_fields(entry, fields, shift)
     vault_control(fields)
     controls(entry, fields, shift, direct)
-    print('PASS: input fee tag unread, payload copied, new tag zero. Complete nested write. R7 weak keep.')
+    print('PASS: input fee tag unread, payload copied, new tag zero. Complete nested write. R7 weak keep.', flush=True)
