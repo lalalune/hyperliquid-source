@@ -26,6 +26,8 @@ _SPEC.loader.exec_module(mod)
 
 class ConsensusI3926RelocationsWave2115Tests(unittest.TestCase):
     def test_manifest_integrity(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-i3926-consensus-relocations-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'comparison.json', 'eligible-ids.json', 'placed.bin', 'rebuild.py', 'rejected.bin'])
         entries = verify_packets.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 5)
         for expected, rel in entries:
