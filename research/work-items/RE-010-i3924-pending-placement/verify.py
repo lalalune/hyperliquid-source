@@ -27,7 +27,9 @@ def require(ok, message):
 
 
 def compiler():
-    return json.loads((SOURCE / "records.json").read_bytes())["objects"][0]
+    objects = json.loads((SOURCE / "records.json").read_bytes())["objects"]
+    require(len(objects) == 1, "compiler objects")
+    return objects[0]
 
 
 def unique(values, name):
@@ -51,7 +53,8 @@ def matches(data, literal, base):
 
 
 def jump_table(data, base, cases):
-    require(len(cases) == 5 and all(0 <= v < SIZE for v in cases), "cases")
+    require(len(cases) == 5 and len(set(cases)) == 5
+            and all(0 <= v < SIZE for v in cases), "cases")
     result = []
     for i, (delta,) in enumerate(struct.iter_unpack("<i", data)):
         addr = base + i * 4
