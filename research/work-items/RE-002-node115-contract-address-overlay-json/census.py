@@ -110,7 +110,7 @@ class Target:
                     p = st[4]+struct.unpack_from('<I', d, ds[4]+24*(info >> 32))[0]
                     self.imp[o] = d[p:d.index(0, p)].decode()
         self.end = {}
-        for line in (Path(root)/'work/index/node-115-fde.tsv').read_text().splitlines():
+        for line in (Path(root)/'work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines():
             if line.startswith('0x'):
                 r = line.split('\t')
                 self.end[int(r[0], 16)] = int(r[1], 16)
@@ -303,7 +303,7 @@ class Check:
 
 
 def spec():
-    return json.loads((HERE/'packet.json').read_text())
+    return json.loads((HERE/'packet.json').read_text(encoding="utf-8"))
 
 
 WINDOW_PREFIX = spec()['prefix'] if (HERE/'packet.json').exists() else 'x'
@@ -345,12 +345,12 @@ def generate(out):
         rows.append(first)
     doc = dict(target_sha256=SHA, records=rows)
     (HERE/'bodies.bin').write_bytes(bodies)
-    (HERE/'census.json').write_text(json.dumps(doc, indent=1, sort_keys=True)+'\n')
+    (HERE/'census.json').write_text(json.dumps(doc, indent=1, sort_keys=True)+'\n', encoding="utf-8")
 
 
 def recheck():
     p, t = spec(), Target()
-    doc = json.loads((HERE/'census.json').read_text())
+    doc = json.loads((HERE/'census.json').read_text(encoding="utf-8"))
     bodies = (HERE/'bodies.bin').read_bytes()
     sys.path.insert(0, 'tools')
     from byte_progress import compare
@@ -392,7 +392,7 @@ def recheck():
 
 def windows():
     p = spec()
-    doc = json.loads((HERE/'census.json').read_text())
+    doc = json.loads((HERE/'census.json').read_text(encoding="utf-8"))
     base = HERE.relative_to(Path.cwd()).as_posix()
     rows = []
     for i, (w, r) in enumerate(zip(p['windows'], doc['records'], strict=True)):
