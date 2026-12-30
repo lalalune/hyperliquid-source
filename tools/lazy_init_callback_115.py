@@ -67,6 +67,13 @@ def _is_null_qword(value):
     if isinstance(value, int) and type(value) is not int:
         raise ValueError("pointer qword is not an exact integer: %r"
                          % (value,))
+    # A float spelling of the null qword is likewise not an
+    # opaque token: 0.0 hash-equals the null pointer yet read
+    # as live, so the callback subtracted on a null [inner]
+    # instead of returning on its null arm.
+    if type(value) is float:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
