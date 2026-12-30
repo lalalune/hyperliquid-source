@@ -25,6 +25,15 @@ SHARD_REL = "research/data-windows/agy-infoapi-closure-data.json"
 RUSTC_DEFAULT = "/Users/nubs/.rustup/toolchains/1.95.0-aarch64-apple-darwin/bin/rustc"
 
 
+def _strict_object_pairs_214_2134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok: bool, msg: str) -> None:
     if not ok:
         raise ValueError(f"FAIL: {msg}")
@@ -78,7 +87,7 @@ def verify_all(
     tamper_src=False,
 ):
     raw, secs, rela_dyn = parse_node(root)
-    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_214_2134)
     data_bin = (HERE / "data.bin").read_bytes()
     src_bytes = (HERE / "src.rs").read_bytes()
     src_text = src_bytes.decode("utf-8")
