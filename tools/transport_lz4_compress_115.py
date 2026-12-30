@@ -2341,9 +2341,9 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     IMAGE = load_image()
     summary = {"cases": 0, "agree": 0, "helper_agree": 0, "steps": 0}
-    with open(out / "cases.tsv", "w", newline="\n") as handle:
+    with open(out / "cases.tsv", "w", newline="\n", encoding="utf-8") as handle:
         machine = run_cases(handle, summary)
-    with open(out / "helper-cases.tsv", "w", newline="\n") as handle:
+    with open(out / "helper-cases.tsv", "w", newline="\n", encoding="utf-8") as handle:
         run_helper_cases(handle, summary)
     seen = set(machine.seen)
     probe = build_machine(IMAGE)
@@ -2353,9 +2353,9 @@ def main(argv=None):
     seen |= probe.seen
     for entry in sorted(SIG_EXPECT):
         pass
-    with open(out / "signatures.tsv", "w", newline="\n") as handle:
+    with open(out / "signatures.tsv", "w", newline="\n", encoding="utf-8") as handle:
         write_signatures(handle)
-    with open(out / "coverage.tsv", "w", newline="\n") as handle:
+    with open(out / "coverage.tsv", "w", newline="\n", encoding="utf-8") as handle:
         write_coverage(handle, seen)
     if detects_patch(IMAGE, []) or any(detects_model(kind, Flags()) for kind in (SMALL, LARGE)):
         raise EvidenceError("baseline control: the unmodified model and bytes must never be flagged")
@@ -2369,23 +2369,23 @@ def main(argv=None):
         controls.append(("code-byte", name, ",".join("%#x" % a for a, _ in patches), detects_patch(IMAGE, patches)))
     for name, ok in range_controls():
         controls.append(("range", name, "-", ok))
-    with open(out / "controls.tsv", "w", newline="\n") as handle:
+    with open(out / "controls.tsv", "w", newline="\n", encoding="utf-8") as handle:
         handle.write("kind\tname\taddress\tdetected\n")
         for kind, name, address, found in controls:
             handle.write("%s\t%s\t%s\t%d\n" % (kind, name, address, found))
             if not found:
                 equivalent.append((kind, name, address))
     detected = sum(1 for row in controls if row[3])
-    with open(out / "equivalent-mutants.tsv", "w", newline="\n") as handle:
+    with open(out / "equivalent-mutants.tsv", "w", newline="\n", encoding="utf-8") as handle:
         handle.write("mutant\taddress\treason\n")
         for kind, name, address in equivalent:
             handle.write("%s:%s\t%s\t%s\n" % (kind, name, address, EQUIVALENT_REASON.get(name, "UNEXPLAINED")))
     explained = sum(1 for _, name, _ in equivalent if name in EQUIVALENT_REASON)
     summary.update(negative_controls=len(controls), negative_detected=detected, row_chain_sha256_16=CHAIN.hexdigest()[:16])
-    with open(out / "summary.json", "w", newline="\n") as handle:
+    with open(out / "summary.json", "w", newline="\n", encoding="utf-8") as handle:
         json.dump(summary, handle, indent=1, sort_keys=True)
         handle.write("\n")
-    with open(out / "measure.json", "w", newline="\n") as handle:
+    with open(out / "measure.json", "w", newline="\n", encoding="utf-8") as handle:
         json.dump({"cases": summary["cases"], "negative_controls": len(controls), "negative_detected": detected,
                    "equivalent": explained}, handle, indent=1, sort_keys=True)
         handle.write("\n")
