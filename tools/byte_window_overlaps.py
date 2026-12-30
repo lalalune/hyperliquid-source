@@ -218,7 +218,7 @@ def main(argv):
     if rev is not None:
         r = subprocess.run(
             ['git', 'rev-parse', '--verify', '--quiet', rev + '^{tree}'],
-            capture_output=True, text=True)
+            capture_output=True, text=True, encoding="utf-8")
         if r.returncode != 0:
             print(f'byte_window_overlaps: unknown revision {rev}',
                   file=sys.stderr)
