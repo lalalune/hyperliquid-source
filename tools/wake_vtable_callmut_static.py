@@ -315,7 +315,7 @@ def _objdump_range(path, start, end):
     out = subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(path)],
-        capture_output=True, text=True, check=True).stdout
+        capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL).stdout
     lines = []
     for line in out.splitlines():
         m = _LINE_RE.match(line)
