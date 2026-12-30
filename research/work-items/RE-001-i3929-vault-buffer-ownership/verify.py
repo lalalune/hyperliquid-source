@@ -152,11 +152,11 @@ for pc in (261,355):
     bad=bytearray(body)
     bad[pos]=112
     check(compare(bad,data(s),fields)["non_relocation_difference_offsets"]==[pos],"wrong stride")
-print(hex(s),len(callers),hex(free),hex(relative[free]))
+print(hex(s),len(callers),hex(free),hex(relative[free]), flush=True)
 register(s,name,"capacity times 120",expected,dict(callers=callers,exits=[285,365]))
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
-      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records), flush=True)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
