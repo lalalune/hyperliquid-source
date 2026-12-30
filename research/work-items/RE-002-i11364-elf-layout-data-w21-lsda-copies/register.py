@@ -205,12 +205,12 @@ class Node:
 
 
 def rows(index, key, skip=()):
-    d = json.loads(index.read_text())
+    d = json.loads(index.read_text(encoding="utf-8"))
     r = [(None, w) for w in d.get(key, [])]
     for s in d.get('shards', []):
         if s in skip:
             continue
-        x = json.loads((ROOT / s).read_text())
+        x = json.loads((ROOT / s).read_text(encoding="utf-8"))
         r += [(s, w) for w in x.get(key, x.get('windows', x.get('data_windows', [])))]
     return r
 
@@ -366,16 +366,16 @@ def build(node):
 
 
 def write_index(files):
-    d = json.loads(INDEX.read_text())
+    d = json.loads(INDEX.read_text(encoding="utf-8"))
     if SHARD not in d['shards']:
         d['shards'].append(SHARD)
     for name in ('records.tsv', 'tables.bin'):
         d['evidence_sha256'][PACKET + '/' + name] = sha(files[name])
-    INDEX.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
+    INDEX.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding="utf-8")
 
 
 def read_committed():
-    return [l.split('\t') for l in (HERE / 'records.tsv').read_text().splitlines()[1:]]
+    return [l.split('\t') for l in (HERE / 'records.tsv').read_text(encoding="utf-8").splitlines()[1:]]
 
 
 def verify(node, tables, recs, shard):
@@ -411,7 +411,7 @@ def verify(node, tables, recs, shard):
 
 
 def load():
-    return (HERE / 'tables.bin').read_bytes(), read_committed(), json.loads((ROOT / SHARD).read_text())
+    return (HERE / 'tables.bin').read_bytes(), read_committed(), json.loads((ROOT / SHARD).read_text(encoding="utf-8"))
 
 
 def self_test(node):
@@ -460,7 +460,7 @@ def main():
     if '--check' in sys.argv:
         tables, recs, shard = load()
         verify(node, tables, recs, shard)
-        d = json.loads(INDEX.read_text())
+        d = json.loads(INDEX.read_text(encoding="utf-8"))
         for name in ('tables.bin', 'records.tsv'):
             if d['evidence_sha256'].get(PACKET + '/' + name) != sha((HERE / name).read_bytes()):
                 raise SystemExit('pin differs: ' + name)
@@ -477,7 +477,7 @@ def main():
              'summary.json': (json.dumps(summary, indent=1) + '\n').encode()}
     for name, b in files.items():
         (HERE / name).write_bytes(b)
-    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': [], 'data_windows': wins}, indent=1) + '\n')
+    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': [], 'data_windows': wins}, indent=1) + '\n', encoding="utf-8")
     write_index(files)
     print(json.dumps(summary, indent=1))
 
