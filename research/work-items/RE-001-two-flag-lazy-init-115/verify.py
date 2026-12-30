@@ -119,6 +119,7 @@ def main():
     digests = {f["path"]: f["sha256"] for f in prov["files"]}
     if digests.get("artifacts/node/115/hl-node") != SHA256:
         return fail("provenance digest mismatch")
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")) == ['README.md', 'census.py', 'export_excerpts.py', 'frames.txt', 'function_0x605e8a0.txt', 'function_0x605e8f0.txt', 'function_0x606a890.txt', 'records.json', 'relocations.txt', 'verify.py']
     manifest = (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines()
     import hashlib as _h
     for line in manifest:
