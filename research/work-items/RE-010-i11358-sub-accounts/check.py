@@ -285,7 +285,7 @@ def main():
     image = X.load_image()
     for entry in (ADMIT, TRANSFER):
         require(image.exact_fde(entry)[0] == entry, "a function")
-    known = [line.split() for line in KNOWN.read_text().splitlines()]
+    known = [line.split() for line in KNOWN.read_text(encoding="utf-8").splitlines()]
     for owner, count, days, seconds, nanos, data, digest in known:
         ms = max(0, ((int(days) - 719_163) * 86_400 + int(seconds)) * 1000 + int(nanos) // 10**6)
         require(derive(bytes.fromhex(owner), int(count), ms) == (bytes.fromhex(data), bytes.fromhex(digest)[:20]),
@@ -294,14 +294,14 @@ def main():
     text = table(image)
     path = HERE / "vectors.tsv"
     if sys.argv[1:] == ["--write"]:
-        path.write_text(text)
-    require(path.read_text() == text, "vectors.tsv")
+        path.write_text(text, encoding="utf-8")
+    require(path.read_text(encoding="utf-8") == text, "vectors.tsv")
     print("%d creations, %d transfers, %d addresses" % (len(CREATE), len(TRANSFERS), len(ADDRESSES)))
     controls(image, ADMIT_CONTROLS, admit, CREATE)
     controls(image, TRANSFER_CONTROLS, transfer, TRANSFERS)
     found = readers(image)
     want = {}
-    for line in (HERE / "readers.tsv").read_text().splitlines()[1:]:
+    for line in (HERE / "readers.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         field, entry = line.split("\t")[:2]
         want.setdefault(int(field, 16), set()).add(int(entry, 16))
     for field, entries in want.items():
