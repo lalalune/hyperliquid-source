@@ -39,7 +39,7 @@ def attribution(function):
 
 
 def windows(root=Path(".")):
-    report = json.loads((root / ITEM / "records.json").read_text())
+    report = json.loads((root / ITEM / "records.json").read_text(encoding="utf-8"))
     out = []
     for i, r in enumerate(report["records"]):
         f = report["functions"][r["function"]]
@@ -67,16 +67,16 @@ def main():
     digests = {"%s/%s" % (ITEM, n): hashlib.sha256(Path(ITEM, n).read_bytes()).hexdigest()
                for n in ("records.json", "bodies.bin")}
     registry = Path("research/byte-windows.json")
-    reg = json.loads(registry.read_text())
+    reg = json.loads(registry.read_text(encoding="utf-8"))
     if "--write" in sys.argv:
-        Path(SHARD).write_text(shard)
+        Path(SHARD).write_text(shard, encoding="utf-8")
         if SHARD not in reg["shards"]:
             reg["shards"].append(SHARD)
         reg["evidence_sha256"].update(digests)
-        pretty = registry.read_text().startswith("{\n")  # keep the layout the file has
+        pretty = registry.read_text(encoding="utf-8").startswith("{\n")  # keep the layout the file has
         registry.write_text((json.dumps(reg, indent=2, ensure_ascii=False) if pretty
-                             else json.dumps(reg, separators=(",", ":"), ensure_ascii=False)) + "\n")
-    if Path(SHARD).read_text() != shard:
+                             else json.dumps(reg, separators=(",", ":"), ensure_ascii=False)) + "\n", encoding="utf-8")
+    if Path(SHARD).read_text(encoding="utf-8") != shard:
         raise SystemExit("the shard is stale")
     if SHARD not in reg["shards"] or any(reg["evidence_sha256"].get(k) != v for k, v in digests.items()):
         raise SystemExit("the registry does not pin this packet")
