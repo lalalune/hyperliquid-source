@@ -968,12 +968,23 @@ def authenticate(data):
 
 
 def section_bytes(data, secs, start, end):
+    # A reversed range satisfied end <= section end and the
+    # negative-length slice returned bytes from elsewhere in
+    # the image (or a short read past EOF returned truncated
+    # bytes) instead of refusing a range that is not a
+    # forward file-backed span.
+    if type(start) is not int or type(end) is not int \
+            or end <= start:
+        raise PacketError('section range must be forward exact ints')
     for section in secs:
         if (section['type'] != 8
                 and section['address'] <= start
                 and end <= section['address'] + section['size']):
             offset = section['offset'] + (start - section['address'])
-            return data[offset:offset + (end - start)]
+            raw = data[offset:offset + (end - start)]
+            if len(raw) != end - start:
+                raise PacketError('section range is truncated')
+            return raw
     raise PacketError(f'range {start:#x}..{end:#x} is not file-backed')
 
 
