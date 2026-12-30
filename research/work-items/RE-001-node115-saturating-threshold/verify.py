@@ -15,4 +15,4 @@ for line, name in zip(lines, expected_files):
     digest, separator, filename = line.partition('  ')
     if separator != '  ' or filename != name or digest != hashlib.sha256((folder/name).read_bytes()).hexdigest():
         raise SystemExit('manifest mismatch')
-print('Packet whitelist and manifest verified')
+print('Packet whitelist and manifest verified', flush=True)
