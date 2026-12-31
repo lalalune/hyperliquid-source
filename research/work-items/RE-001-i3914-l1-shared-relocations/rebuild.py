@@ -1064,7 +1064,7 @@ def stage_check(root: Path, delta: dict) -> dict:
             bw_copy["windows"].append(w)
     tmp = root / "work/i3914/_staged_bw_batch2.json"
     tmp.parent.mkdir(parents=True, exist_ok=True)
-    tmp.write_text(json.dumps(bw_copy), encoding="utf-8")
+    tmp.write_text(json.dumps(bw_copy, sort_keys=True), encoding="utf-8")
     try:
         cov = bp.load_coverage(root, str(tmp.relative_to(root)), components)
     finally:
@@ -1111,7 +1111,7 @@ def main() -> int:
         (PACKET_DIR / "rejected.bin").write_bytes(rejected_bytes)
         (PACKET_DIR / "comparison.json").write_bytes(comp_bytes)
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"GENERATED: {summary_line}")
         print(f"  rules: {s['rule_counts']}")
 
