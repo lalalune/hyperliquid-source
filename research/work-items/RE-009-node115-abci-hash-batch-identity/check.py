@@ -201,7 +201,7 @@ def debug_table(target, out, records):
 
 def save(bodies, result, prefix, write):
     for path, data in [(HERE / (prefix + "bodies.bin"), bodies),
-                       (HERE / (prefix + "compiled.json"), (json.dumps(result,indent=2)+"\n").encode())]:
+                       (HERE / (prefix + "compiled.json"), (json.dumps(result,indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             path.write_bytes(data)
         require(data == path.read_bytes(), path.name + " drift")
