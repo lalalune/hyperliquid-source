@@ -1280,6 +1280,8 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--old-elf', type=Path, help='optionally authenticate and check the historical #94 anchor')
     args = p.parse_args()
+    if args.out is not None and not args.out.parts:
+        p.error('--out must not be empty')
     data = TARGET.read_bytes()
     evidence = build_evidence(data)
     if args.old_elf:
