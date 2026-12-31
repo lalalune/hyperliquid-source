@@ -31,7 +31,7 @@ class StakingDataObjects(unittest.TestCase):
         records, payload = place.build(self.node, self.doc, self.out, keep)
         self.assertEqual(records, self.records)
         tables = json.loads((PACKET / "records.json").read_text())["pointer_tables"]
-        self.assertEqual(tables, json.loads(json.dumps(place.pointer_tables(self.out))))
+        self.assertEqual(tables, json.loads(json.dumps(place.pointer_tables(self.out), sort_keys=True)))
         self.assertFalse({t["va"] for t in tables} & {r["va"] for r in records})
         self.assertEqual(payload, (PACKET / "placed.bin").read_bytes())
         rows = json.loads((ROOT / place.SHARD).read_text())["data_windows"]
