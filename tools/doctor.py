@@ -124,7 +124,14 @@ def _ghidra_version_key(directory):
     match = _GHIDRA_DIR.fullmatch(directory.name)
     if match is None:
         return None
-    return tuple(int(part) for part in match.group(1).split('.')), directory.name
+    # Trailing zero components do not make a newer release:
+    # (11, 2, 0) compared greater than (11, 2), so an
+    # 11.2.0 tree was preferred over the identical 11.2 one
+    # purely for spelling the same version longer.
+    parts = [int(part) for part in match.group(1).split('.')]
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts), directory.name
 
 
 def locate_ghidra():
