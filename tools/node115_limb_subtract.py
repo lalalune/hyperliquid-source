@@ -268,13 +268,13 @@ rg -n '90490928' research/ ../open_prs.txt ../merged_prs.txt ../closed_unmerged_
 
 
 def generate(out, target=TARGET):
-    with Path(target).open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
+    with Path(target).open('rb', newline="\n") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = extract(data)
     payload = {'README.md': readme(record), 'records.json': json.dumps(record, indent=2) + '\n', 'verify.py': VERIFY}
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     for name, value in payload.items():
-        (out / name).write_text(value, encoding='utf-8')
-    (out / 'MANIFEST.sha256').write_text(''.join(hashlib.sha256(value.encode()).hexdigest() + '  ' + name + '\n' for name, value in payload.items()), encoding='utf-8')
+        (out / name).write_text(value, encoding='utf-8', newline="\n")
+    (out / 'MANIFEST.sha256').write_text(''.join(hashlib.sha256(value.encode()).hexdigest() + '  ' + name + '\n' for name, value in payload.items()), encoding='utf-8', newline="\n")
 
 
 if __name__ == '__main__':
