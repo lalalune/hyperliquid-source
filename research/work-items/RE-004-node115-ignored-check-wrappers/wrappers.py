@@ -50,7 +50,7 @@ def write(lib):
     (HERE / 'bodies.bin').write_bytes(pool)
     doc = {'crate': 'node115_ignored_check', 'windows_total': len(rows), 'bytes_total': sum(w['end'] - w['start'] for w in rows),
            'raw_equal_bytes': sum(w['raw_equal_bytes'] for w in rows), 'windows': rows}
-    (HERE / 'census.json').write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / 'census.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
 
 
 def verify(lib=None):
