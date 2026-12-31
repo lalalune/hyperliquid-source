@@ -93,11 +93,11 @@ def main():
     doc={'target_sha256':inv.SHA,'compiler':elf.RUSTC_VERSION,'records':[record]}
     if '--write' in sys.argv:
         (HERE/'bodies.bin').write_bytes(body)
-        (HERE/'records.json').write_text(json.dumps(doc,indent=2)+'\n')
+        (HERE/'records.json').write_text(json.dumps(doc,indent=2, sort_keys=True)+'\n')
     else:
         check((HERE/'bodies.bin').read_bytes()==body,'committed body')
         check(json.loads((HERE/'records.json').read_text())==doc,'committed records')
-    print(json.dumps(doc,indent=2))
+    print(json.dumps(doc,indent=2, sort_keys=True))
     print('PASS: two clean builds; six negative controls; one exact-FDE-bound relocation; no first-party credit')
 
 if __name__ == '__main__': main()
