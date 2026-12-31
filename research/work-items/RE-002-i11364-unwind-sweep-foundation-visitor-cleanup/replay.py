@@ -160,11 +160,11 @@ def main():
         if args.write:
             file.write_text(data)
         require(file.read_text() == data, file.name)
-    print("Linux x86-64 #115", uc.SHA256)
+    print("Linux x86-64 #115", uc.SHA256, flush=True)
     print("Fresh objects" if args.objects else "Saved records", len(edges), "visitors,", sum(SIZES.values()),
-          "bytes,", sum(len(r["relocations"]) for r in doc["rows"]), "placements, all frames exact")
+          "bytes,", sum(len(r["relocations"]) for r in doc["rows"]), "placements, all frames exact", flush=True)
     print(sum(map(len, edges.values())), "protected calls,", sum(r[4] for e in edges.values() for r in e),
-          "nested cleanup calls")
+          "nested cleanup calls", flush=True)
 
 
 if __name__ == "__main__":
