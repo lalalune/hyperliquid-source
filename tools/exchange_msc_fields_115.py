@@ -35,6 +35,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import read_va, fixed, rip_target, relative_relocations, direct_calls
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -113,13 +133,13 @@ def bind(data, fdes):
         if rip_target(data, va, prefix, length) != target:
             raise ValueError(f'reference at {va:#x} changed')
     rel = relative_relocations(data)
-    if rel.get(EXPECTING_RECORD) != EXPECTING_STR[0]:
+    if _get_strict(rel, EXPECTING_RECORD) != EXPECTING_STR[0]:
         raise ValueError('expecting record changed')
     if struct.unpack('<Q', read_va(data, EXPECTING_RECORD + 8, 8))[0] != len(EXPECTING_STR[1]):
         raise ValueError('expecting length changed')
     if read_va(data, EXPECTING_STR[0], len(EXPECTING_STR[1])) != EXPECTING_STR[1]:
         raise ValueError('expecting string changed')
-    if rel.get(IDENT_SLOT) is None:
+    if _get_strict(rel, IDENT_SLOT) is None:
         raise ValueError('identifier slot not relocated')
 
     fields = []
