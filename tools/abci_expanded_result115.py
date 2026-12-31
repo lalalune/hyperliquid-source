@@ -15,6 +15,25 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
 
+
+def _exact_bytes(value):
+    # bytes(2) is two zero bytes and bytes({1: .., 2: ..})
+    # spells dict keys as bytes, so a count or a record
+    # reads as evidence bytes it does not hold instead of
+    # refusing like any other non-bytes field.
+    if type(value) in (int, bool, dict, set, frozenset, str):
+        raise TypeError('bytes field is not exact byte data')
+    return bytes(value)
+
+def _exact_bytearray(value):
+    # bytearray(2) is two zero bytes and bytearray({1: ..})
+    # spells dict keys as bytes, so a count or a record
+    # reads as evidence bytes it does not hold.
+    if type(value) in (int, bool, dict, set, frozenset, str):
+        raise TypeError('bytes field is not exact byte data')
+    return bytearray(value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA115 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -879,7 +898,7 @@ def compact_rows(raw, input_stride, output_stride):
     """Synthetic byte model, not a captured execution or ownership simulation."""
     if type(input_stride) is not int or type(output_stride) is not int or not (0 < output_stride <= input_stride) or len(raw) % input_stride:
         raise ValueError('invalid row framing')
-    data = bytearray(raw)
+    data = _exact_bytearray(raw)
     dest = 0
     for source in range(0, len(data), input_stride):
         chunk = bytes(data[source:source + output_stride])
