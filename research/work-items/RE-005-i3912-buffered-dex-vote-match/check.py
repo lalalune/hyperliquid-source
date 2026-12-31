@@ -177,7 +177,7 @@ def check(document, blob):
     assert [r['start'] for r in stored] == sorted(READERS)
     assert len({r['source_body_sha256'] for r in stored}) == len(READERS)
     print('node #115', R.SHA)
-    print('totals', json.dumps(R.measure(image, stored, blob)))
+    print('totals', json.dumps(R.measure(image, stored, blob), sort_keys=True))
     fixed_total = fields_total = 0
     names = collections.defaultdict(set)
     for r in stored:
@@ -285,7 +285,7 @@ def main():
     if args.build:
         first, second = map(collect, args.build)
         assert first == second, 'the two builds differ'
-        text = json.dumps(first[0], separators=(',', ':')) + '\n'
+        text = json.dumps(first[0], separators=(',', ':'), sort_keys=True) + '\n'
         if args.write:
             js.write_text(text)
             binary.write_bytes(first[1])
