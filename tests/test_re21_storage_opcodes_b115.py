@@ -87,7 +87,7 @@ class StorageOpcodes(unittest.TestCase):
         self.assertEqual(len(consts["checked_bytes"]), len(tool.CHECKED))
         self.assertEqual(consts["functions"]["0x4331150"]["direct_calls"], ["0x4326080", "0x433c830", "0x433cac0"])
         if FOLDER.exists():
-            self.assertEqual(json.loads((FOLDER / "constants.json").read_text()), json.loads(json.dumps(consts)))
+            self.assertEqual(json.loads((FOLDER / "constants.json").read_text()), json.loads(json.dumps(consts, sort_keys=True)))
 
     def test_wrong_pinned_bytes_are_refused(self):
         saved = tool.CHECKED
