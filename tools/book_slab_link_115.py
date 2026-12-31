@@ -2708,6 +2708,8 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     parser.add_argument("--quick", type=int, default=0)
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     image = load_image_checked()
     results = run_all(image, args.quick or PER_COPY)
     measure, survived = write_outputs(image, results, args.out)
