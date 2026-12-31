@@ -133,13 +133,13 @@ def corruptions(sources):
     fields = meta['fields']
     flipped = bytearray(code)
     flipped[0] ^= 1
-    moved = json.loads(json.dumps(meta))
+    moved = json.loads(json.dumps(meta, sort_keys=True))
     moved['fields'][3]['symbol'] = moved['fields'][0]['symbol'] + '_split'
     lsda = dict(meta, lsda='00' + meta['lsda'][2:])
-    pool = json.loads(json.dumps(meta))
+    pool = json.loads(json.dumps(meta, sort_keys=True))
     key = next(k for k, v in pool['objects'].items() if 'pool' in v)
     pool['objects'][key]['pool'] = 'ff' * (len(pool['objects'][key]['pool']) // 2)
-    swapped = json.loads(json.dumps(meta))
+    swapped = json.loads(json.dumps(meta, sort_keys=True))
     glue = [f for f in swapped['fields'] if 'drop_in_place' in f['symbol']]
     a, b = glue[0]['symbol'], next(f['symbol'] for f in glue if f['symbol'] != glue[0]['symbol'])
     for field in glue:
@@ -168,7 +168,7 @@ def main():
             result = measure(sources)
             if args.write:
                 (HERE / 'bodies.bin').write_bytes(result[0])
-                (HERE / 'records.json').write_text(json.dumps(result[1], indent=1) + '\n')
+                (HERE / 'records.json').write_text(json.dumps(result[1], indent=1, sort_keys=True) + '\n')
         else:
             sources = committed()[2]
             result = measure(sources)
