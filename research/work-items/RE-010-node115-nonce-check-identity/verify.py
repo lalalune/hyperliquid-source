@@ -165,13 +165,13 @@ def main():
     report = dict(target_sha256=SHA, cargo=CARGO, profile=toml[toml.index("[profile.release]"):].strip(),
                   builds=2, rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   windows=windows)
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", blob)]:
+    for name, value in [("records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()), ("body.bin", blob)]:
         path = HERE / name
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
-    print(json.dumps(dict(link_layout=layout)))
-    print(json.dumps(results))
+    print(json.dumps(dict(link_layout=layout), sort_keys=True))
+    print(json.dumps(results, sort_keys=True))
 
 
 if __name__ == "__main__":
