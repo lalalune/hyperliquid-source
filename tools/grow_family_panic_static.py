@@ -74,6 +74,24 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_DISPLAY = 'artifacts/node/115/hl-node'
@@ -446,7 +464,7 @@ CLASSIFY = {
 def _sections(data):
     secs = {}
     for section in sections(data):
-        secs.setdefault(section['name'], section)
+        _setdefault_strict(secs, section['name'], section)
     return secs
 
 
@@ -658,7 +676,7 @@ def _direct_calls(text_bytes, text_va, targets):
             disp = struct.unpack_from('<i', text_bytes, i + 1)[0]
             target = site + 5 + disp
             if target in targets:
-                found.setdefault(target, []).append(site)
+                _setdefault_strict(found, target, []).append(site)
         i = text_bytes.find(b'\xe8', i + 1)
     return found
 
