@@ -12,7 +12,7 @@ from verify import TARGET, SHA, MD, ELFFile, show, dest, imported, cs, elftools
 
 def load():
     assert hashlib.sha256(TARGET.read_bytes()).hexdigest() == SHA
-    print("RE-001 #3906 #115", SHA, cs.__version__, elftools.__version__)
+    print("RE-001 #3906 #115", SHA, cs.__version__, elftools.__version__, flush=True)
     with TARGET.open("rb") as f:
         elf = ELFFile(f)
         code = pair.body(elf, 0x3865ec, 0x634f0b0, 0x825)
@@ -23,7 +23,7 @@ def load():
         for pc, symbol in [(0x634f2dd, "sched_getaffinity"), (0x634f2ea, "__sched_cpucount")]:
             addr = dest(code[pc])
             assert imported(elf, addr) == symbol
-            print(hex(addr), symbol)
+            print(hex(addr), symbol, flush=True)
         for pc in [0x634f306, 0x63bf6a5]:
             i = code[pc]
             assert i.reg_name(i.operands[int(pc == 0x63bf6a5)].mem.base) == "rip"
