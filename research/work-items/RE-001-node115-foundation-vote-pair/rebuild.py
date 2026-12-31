@@ -275,7 +275,7 @@ if __name__ == "__main__":
         _, fn = choose(control, a)
         assert len(fn[1]) == expected != target.fde[a]-a
         print("control", hex(a), expected, key.sha(fn[1]))
-    for filename, blob in [("bodies.bin",body), ("census.json",json.dumps(doc, indent=2).encode()+b"\n")]:
+    for filename, blob in [("bodies.bin",body), ("census.json",json.dumps(doc, indent=2, sort_keys=True).encode()+b"\n")]:
         if args.write:
             (P/filename).write_bytes(blob)
         assert (P/filename).read_bytes() == blob
