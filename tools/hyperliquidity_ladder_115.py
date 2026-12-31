@@ -20,6 +20,24 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -277,7 +295,7 @@ class Recorder(Machine):
         elif target == PROBE:
             key = self.load(g(cpu.RDX), 8)
             t.append(("probe", g(cpu.RSI), key, g(cpu.RDI) - CTX))
-            _, rax, rdx = self.calls.pop(0) if self.calls else (0, 0, 0)
+            _, rax, rdx = _pop_strict(self.calls, 0) if self.calls else (0, 0, 0)
             self.clobber(rax, rdx)
         elif target == GROW:
             vec = g(cpu.RDI)
@@ -482,7 +500,7 @@ def spec_tick(case, price, tok, calls, t, mut=()):
         t.append(("hash", case["k0"], case["k1"], first))
         h = calls[0][0] if calls else 0
         t.append(("probe", h, first, 0x48))
-        _, rax, idx = calls.pop(0) if calls else (0, 0, 0)
+        _, rax, idx = _pop_strict(calls, 0) if calls else (0, 0, 0)
         if (rax != 0) if m("found_any") else (rax & 1):
             if idx > n if m("idx_gt") else idx >= n:
                 raise Panic("map_oob")
