@@ -168,7 +168,7 @@ def main():
                   inputs={str(p.relative_to(ROOT)):digest(p.read_bytes()) for p in sorted(set(inputs))}, records=rows)
     out = HERE / 'records.json'
     if args.write:
-        out.write_text(json.dumps(result, indent=2) + '\n')
+        out.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     u.require(json.loads(out.read_text()) == result, 'committed records differ')
     print('PASS: 2 unwind comparisons; 0 new code windows; identity unchanged')
 
