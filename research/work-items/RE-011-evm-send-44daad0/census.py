@@ -225,7 +225,7 @@ if __name__ == "__main__":
     print("node115", elf.SHA)
     code, report = measure(target, args.folder)
     controls(target, args.folder, code, report["records"][0])
-    for filename, content in [("bodies.bin", code), ("census.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for filename, content in [("bodies.bin", code), ("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE/filename
         if args.write:
             path.write_bytes(content)
