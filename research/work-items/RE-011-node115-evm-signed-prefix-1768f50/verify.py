@@ -194,7 +194,7 @@ def main():
     node = target()
     candidate = builds()
     result = compare(candidate, node)
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, sort_keys=True))
     for label, key, pos in [('stride', 'prefix', 57), ('element call', 'prefix', 65),
                             ('unwind call', 'prefix', 125), ('element opcode', 'element', 0),
                             ('element table', 'table', 4)]:
@@ -209,7 +209,7 @@ def main():
         else:
             raise ValueError('accepted ' + label)
     outputs = {'prefix.bin': candidate['prefix'][1]}
-    outputs['records.json'] = (json.dumps(result, indent=2)+'\n').encode()
+    outputs['records.json'] = (json.dumps(result, indent=2, sort_keys=True)+'\n').encode()
     for name, value in outputs.items():
         if args.write:
             (HERE / name).write_bytes(value)
