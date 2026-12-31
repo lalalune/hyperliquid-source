@@ -150,7 +150,7 @@ if __name__ == "__main__":
     for rec in result["records"]:
         print(hex(rec["start"]), rec["source_size"], "bytes,", len(rec["bindings"]), "fields,",
               rec["comparison"]["raw_equal_bytes"], "raw equal,", rec["comparison"]["equal_non_relocation_bytes"], "outside fields")
-    for name, content in [("records.json", json.dumps(result, indent=2) + "\n"), ("rebuilt.hex", binary.hex() + "\n")]:
+    for name, content in [("records.json", json.dumps(result, indent=2, sort_keys=True) + "\n"), ("rebuilt.hex", binary.hex() + "\n")]:
         if args.write:
             (HERE / name).write_text(content)
         else:
