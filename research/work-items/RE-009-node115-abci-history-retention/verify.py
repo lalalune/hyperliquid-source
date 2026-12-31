@@ -283,5 +283,5 @@ if __name__ == '__main__':
         result = run(t, Path(tmp))
     path = HERE/'compiled.json'
     if '--write' in sys.argv:
-        path.write_text(json.dumps(result, indent=2)+'\n')
+        path.write_text(json.dumps(result, indent=2, sort_keys=True)+'\n')
     require(json.loads(path.read_bytes()) == result, 'record drift')
