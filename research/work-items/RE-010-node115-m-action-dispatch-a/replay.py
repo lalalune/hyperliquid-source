@@ -190,8 +190,8 @@ for name, start, wrapper, router, data, path, extra in (
            relocations=dict(path=str(p/"records.json"),pointer=[name,"relocations"])))
 files = {"display.hex":b.hex()+"\n","display-recording.hex":rb.hex()+"\n","offline.log":"\n".join(log)+"\n",
          "records.json":json.dumps(dict(relocations=reloc,timed=dict(relocations=timed_reloc),
-                                        recording=dict(relocations=rec_reloc)),indent=2)+"\n",
-         "generated-candidate.json":json.dumps(dict(schema_version=1,windows=[row,*copies]),indent=2)+"\n"}
+                                        recording=dict(relocations=rec_reloc)),indent=2, sort_keys=True)+"\n",
+         "generated-candidate.json":json.dumps(dict(schema_version=1,windows=[row,*copies]),indent=2, sort_keys=True)+"\n"}
 for name,data in files.items():
     if sys.argv[1:] == ["--record"]:
         (p/name).write_text(data)
