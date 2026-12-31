@@ -79,7 +79,7 @@ def xrefs(node, linked, q, image):
                     and any(o.type == capstone.x86.X86_OP_MEM and o.mem.base == capstone.x86.X86_REG_RIP
                             for o in i.operands), f"operand {line} {i} disp {i.disp_size} {i.disp}")
             if i.disp_size != 4:
-                print(hex(pc), i.mnemonic, "decoder width", i.disp_size, "encoded field", field.hex())
+                print(hex(pc), i.mnemonic, "decoder width", i.disp_size, "encoded field", field.hex(), flush=True)
             refs[block].append([hex(f), hex(pc), i.bytes.hex(), hex(addr)])
     return refs
 
@@ -91,8 +91,8 @@ def main(args):
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         q, linked, symbols = build(args, Path(tmp))
     refs = xrefs(node, linked, q, image)
-    print(prior.TARGET, "node #115")
-    print(prior.ARCHIVE, "blst 0.3.17")
+    print(prior.TARGET, "node #115", flush=True)
+    print(prior.ARCHIVE, "blst 0.3.17", flush=True)
     ro = prior.ELFFile(BytesIO(image)).get_section_by_name(".rodata")
     rows, records, compiled = [], [], bytearray()
     for key, section, label, count in (("constants", ".rodata", "server.c", 186),
@@ -109,7 +109,7 @@ def main(args):
             bad[off] ^= 1
             require(bp.compare_data(bad, data, [], {}, a)["raw_difference_offsets"] == [off],
                     "bit control")
-        print(label, hex(a), n, h, len(set(r[0] for r in refs[key])), "consumers", count, "xrefs")
+        print(label, hex(a), n, h, len(set(r[0] for r in refs[key])), "consumers", count, "xrefs", flush=True)
         records.append(dict(address=hex(a), size=n, source=label, sha256=h, refs=refs[key]))
         rows.append(dict(id=f"node115-blst-{a:x}", target="node115", component="foundation",
                          dependency="native-libraries", section=".rodata", address=a, size=n,
@@ -120,9 +120,9 @@ def main(args):
                          source=dict(path=SOURCE, encoding="binary", offset=len(compiled),
                                      length=n, body_sha256=h)))
         compiled.extend(data)
-    print(len(symbols), "sized C symbols")
-    print(len(rows), "blocks,", len(compiled), "bytes")
-    print(digest(compiled), "compiled.bin")
+    print(len(symbols), "sized C symbols", flush=True)
+    print(len(rows), "blocks,", len(compiled), "bytes", flush=True)
+    print(digest(compiled), "compiled.bin", flush=True)
     report = (json.dumps(dict(target_sha256=prior.TARGET, archive_sha256=prior.ARCHIVE,
                               symbols=symbols, sections=records), indent=2)+"\n").encode()
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
@@ -143,7 +143,7 @@ def main(args):
     checked = [r for r in coverage["data_windows"] if r["evidence"] == REPORT]
     require(len(checked) == len(rows) and all(r["raw_equal"] and not r["relocation_bytes"]
             for r in checked), "coverage")
-    print("Raw equal without masks. Both shifts and three bit flips rejected for every section.")
+    print("Raw equal without masks. Both shifts and three bit flips rejected for every section.", flush=True)
 
 
 if __name__ == "__main__":
