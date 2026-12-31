@@ -235,7 +235,7 @@ def main():
     require(obj == compile_object(), "independent object rebuild")
     records, bodies = rebuild(parser, obj, fdes, image, sections[".text"])
     result = dict(sha256=SHA, command=FLAGS, anchors=evidence, records=records)
-    for file, data in [("records.json", json.dumps(result, indent=2)+"\n"), ("rebuilt.hex", bodies)]:
+    for file, data in [("records.json", json.dumps(result, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", bodies)]:
         if args.write:
             (HERE / file).write_text(data)
         require((HERE / file).read_bytes() == data.encode(), file)
