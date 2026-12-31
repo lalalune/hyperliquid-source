@@ -266,6 +266,8 @@ def main():
     p.add_argument('--release', choices=['115', 'visor'], required=True)
     p.add_argument('--output-dir', type=Path, default=ROOT / 'work/index')
     args = p.parse_args()
+    if not args.output_dir.parts:
+        p.error('--output-dir must not be empty')
     from artifacts import check, manifest_item
     rel, inventory, prefix = target_for(args.release)
     item = manifest_item(ROOT, rel)
