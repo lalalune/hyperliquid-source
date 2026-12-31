@@ -198,7 +198,7 @@ def extract(image, target):
 
 def stable(document):
     """Cargo hashes the absolute paths into instantiation names. Keep all bytes and edges."""
-    result = json.loads(json.dumps(document))
+    result = json.loads(json.dumps(document, sort_keys=True))
     for rec in result['records']:
         rec['instance'] = R.short(rec['instance'])
         for helper in rec['helpers'].values():
