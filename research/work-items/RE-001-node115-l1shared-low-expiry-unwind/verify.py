@@ -188,7 +188,7 @@ def main():
                             for f in sorted((PRIOR / 'harness').rglob('*')) if f.is_file()})
     require(r['compiler'] == 'rustc 1.95.0 (59807616e 2026-04-14)', 'compiler')
     if args.write:
-        (HERE / 'records.json').write_text(json.dumps(r,indent=2)+'\n')
+        (HERE / 'records.json').write_text(json.dumps(r,indent=2, sort_keys=True)+'\n')
     else:
         check_replay(r, links=links)
     print(SHA, '804 bytes; 152/160 instructions equal; 8 register swaps')
