@@ -208,12 +208,12 @@ def main():
                 keep.add(a)
                 last = b
     records, payload = build(node, doc, out, keep)
-    text = json.dumps(dict(target_sha256=SHA256, records=records, pointer_tables=pointer_tables(out)), indent=1) + "\n"
+    text = json.dumps(dict(target_sha256=SHA256, records=records, pointer_tables=pointer_tables(out)), indent=1, sort_keys=True) + "\n"
     if args.write:
         (HERE / "records.json").write_text(text)
         (HERE / "placed.bin").write_bytes(payload)
     require((HERE / "records.json").read_text() == text and (HERE / "placed.bin").read_bytes() == payload, "stored records differ")
-    shard = json.dumps(dict(schema_version=1, windows=[], data_windows=shard_rows(records, payload, PACKET + "/records.json")), indent=1) + "\n"
+    shard = json.dumps(dict(schema_version=1, windows=[], data_windows=shard_rows(records, payload, PACKET + "/records.json")), indent=1, sort_keys=True) + "\n"
     if args.register:
         (ROOT / SHARD).write_text(shard)
         path = ROOT / INDEX
@@ -222,7 +222,7 @@ def main():
             index["evidence_sha256"][f] = digest(b)
         if SHARD not in index["shards"]:
             index["shards"].append(SHARD)
-        path.write_text(json.dumps(index, indent=2) + "\n")
+        path.write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
     if args.check:
         require((ROOT / SHARD).read_text() == shard, "stored shard differs")
     kinds = {}
