@@ -110,7 +110,7 @@ def main():
                sources=[sha(s.encode()) for s in (up, down)], records=records, peers=peers, slots=slots,
                gaps=gaps, tests=tests, copy_after_chain=control)
     bodies = b"".join(bytes.fromhex(r["raw"]) for r in records)
-    for name, data in (("bodies.bin", bodies), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, data in (("bodies.bin", bodies), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if sys.argv[1:] == ["--write"]:
             (HERE/name).write_bytes(data)
         check((HERE/name).read_bytes() == data, name)
