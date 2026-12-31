@@ -130,9 +130,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         other = WIDE if a == NARROW else NARROW
         for idx in (3, 5, 13):
@@ -143,7 +143,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected sibling target', hex(EXPECTED[other][idx]), 'at', hex(a+pos))
+                print('rejected sibling target', hex(EXPECTED[other][idx]), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted incorrect width')
         for r in rel:
@@ -161,7 +161,7 @@ def compare(t, target, frames, directory):
                     and 'Unvalidated' in f[0] and model in census.demangle([f[0]])[0]]
         json_target = target.body(0x374d8a0 if a == NARROW else 0x37502a0)
         assert len(json_fn[1]) != len(json_target)
-        print('excluded JSON', model, digest(json_fn[1]), len(json_fn[1]), len(json_target))
+        print('excluded JSON', model, digest(json_fn[1]), len(json_fn[1]), len(json_target), flush=True)
     assert windows[0]['names'][2] == windows[1]['names'][2]
     assert windows[0]['names'][3] != windows[1]['names'][3]
     doc = dict(target_sha256=census.SHA, windows_total=len(windows), bytes_total=len(pool),
@@ -192,7 +192,7 @@ def edges(t, target):
         (0x37502a0, 0x3750588, EXPECTED[WIDE][13]),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for a, off, op, arg in [
         (NARROW, 0x1a, 'cmp', 'r12d, 0x8000'),
         (WIDE, 0x17, 'cmp', 'r12d, 0x8000'),
@@ -210,7 +210,7 @@ def edges(t, target):
         (0x43bbe20, 0x2c, 'mov', 'r9d, 0x20'),
     ]:
         assert any(p == a+off and i == op and operand == arg for p, _, i, operand in ins(a)), hex(a+off)
-        print(hex(a+off), op, arg)
+        print(hex(a+off), op, arg, flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -221,7 +221,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -233,7 +233,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
