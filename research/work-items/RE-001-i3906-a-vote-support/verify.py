@@ -135,7 +135,7 @@ def main():
     verify_node(node, body, row, copy_slot(path))
     doc = dict(target_sha256=shared.SHA, component="foundation", identity=False,
                total_function_windows=None, records=[row])
-    for name, data in [("body.bin", body), ("records.json", (json.dumps(doc, indent=2) + "\n").encode())]:
+    for name, data in [("body.bin", body), ("records.json", (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode())]:
         if args.write:
             (HERE / name).write_bytes(data)
         else:
