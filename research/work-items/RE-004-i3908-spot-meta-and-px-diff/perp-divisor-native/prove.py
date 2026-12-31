@@ -87,7 +87,7 @@ def build(tmp, driver):
         sp.run(flags, cwd=tmp, check=True)
         builds.append({f:elf.sha((tmp/f).read_bytes()) for f in ("perp.rs","run.rs","run.o","run")})
     assert builds[0] == builds[1]
-    print("two builds",json.dumps(builds[0]))
+    print("two builds",json.dumps(builds[0], sort_keys=True))
     return tmp/"run"
 
 
@@ -140,7 +140,7 @@ def validate(exe):
         print(json.dumps(dict(label="perp",dependency=None,target_sha256=elf.sha(elf.target),
             va=hex(v),size=len(target),body_sha256=elf.sha(target),source_length=len(raw),
             source_sha256=elf.sha(raw),offset=0,section=".text.perp",relocations=offsets,
-            result="extent-mismatch")))
+            result="extent-mismatch"), sort_keys=True))
         for side,body in enumerate([raw,target]):
             survivors = []
             for i in range(len(body)):
