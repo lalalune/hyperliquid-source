@@ -46,6 +46,7 @@ def evaluate(image,status,basis,first,second):
   m.step()
  raise ValueError('step bound')
 def model(status,basis,first,second):
+ if type(status) is not int or type(basis) is not int or not 0<=status<=cpu.U64 or not 0<=basis<=cpu.U64 or type(first) not in (list,tuple) or type(second) not in (list,tuple) or any(type(v) is not int or not 0<=v<=cpu.U64 for v in (*first,*second)):raise ValueError('model requires u64 status, basis and weights')
  total=sum(first)+sum(second)
  return str(int(total<=cpu.U64 and status==1 and 2*total<3*basis))
 
