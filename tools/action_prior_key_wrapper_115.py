@@ -17,6 +17,32 @@ import random
 import struct
 import sys
 
+
+def _exact_list(value):
+    # list(text) spells a string as its characters, so a
+    # respelled record reads as rows it does not hold
+    # instead of refusing like any other non-record.
+    if type(value) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not a list of rows')
+    return list(value)
+
+def _exact_tuple(value):
+    # tuple(text) spells a string as its characters, so a
+    # respelled record reads as rows it does not hold
+    # instead of refusing like any other non-record.
+    if type(value) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not a tuple of rows')
+    return tuple(value)
+
+def _exact_sorted(value, *args, **kwargs):
+    # sorted(text) spells a string as its sorted characters,
+    # so a respelled record reads as rows it does not hold
+    # instead of refusing like any other non-record.
+    if type(value) in (str, bytes, bytearray):
+        raise TypeError('record is not a list of rows')
+    return sorted(value, *args, **kwargs)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import elf_index  # noqa: E402
 
@@ -553,10 +579,10 @@ class Node:
 def build(rng, keys, height):
     _require_fields('CAP', 'Node', 'build')
     if height == 0:
-        return Node(list(keys))
+        return Node(_exact_list(keys))
     n = len(keys)
     if n < 12:  # sparse internal node: every key is a separator, children are empty subtrees
-        return Node(list(keys), [build(rng, [], height - 1) for _ in range(n + 1)])
+        return Node(_exact_list(keys), [build(rng, [], height - 1) for _ in range(n + 1)])
     for _ in range(40):
         groups = rng.randint(2, 12)
         if n < groups - 1:
