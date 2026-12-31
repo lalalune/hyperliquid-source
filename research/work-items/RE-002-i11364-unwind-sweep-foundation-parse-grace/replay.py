@@ -168,8 +168,8 @@ def main():
     path = HERE/"records.json"
     doc = rebuild(args.objects) if args.objects else json.loads(path.read_bytes())
     ledger, calls = compare(doc, uc.load_target())
-    for file, data in [(path, json.dumps(doc, indent=2)+"\n"), (HERE/"results.tsv", ledger),
-                       (HERE/"branches.json", json.dumps(calls, indent=2)+"\n")]:
+    for file, data in [(path, json.dumps(doc, indent=2, sort_keys=True)+"\n"), (HERE/"results.tsv", ledger),
+                       (HERE/"branches.json", json.dumps(calls, indent=2, sort_keys=True)+"\n")]:
         if args.write:
             file.write_bytes(data.encode())
         require(file.read_bytes() == data.encode(), file.name)
