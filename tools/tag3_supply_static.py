@@ -122,6 +122,28 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT  # noqa: E402
@@ -639,12 +661,12 @@ def _verified_sites(data, extents, sites, kind_mask):
     cache = {}
     out = set()
     for va in sites:
-        extent = owners.get(va)
+        extent = _get_strict(owners, va)
         if extent is None:
             continue
         if extent not in cache:
             cache[extent] = disasm_rows(data, *extent)
-        row = cache[extent].get(va)
+        row = _get_strict(cache[extent], va)
         if row is None:
             continue
         raw, text = row
@@ -723,14 +745,14 @@ def got_slot_census(data, extents):
             continue
         if extent not in cache:
             cache[extent] = disasm_rows(data, *extent)
-        row = cache[extent].get(va)
+        row = _get_strict(cache[extent], va)
         if row is None:
             continue
         raw, text = row
         if raw[:2] != b'\xff\x15' or \
                 not text.startswith('call'):
             continue
-        role = by_start.get(extent[0], (None, None))[0]
+        role = _get_strict(by_start, extent[0], (None, None))[0]
         out.append({'site': hex(va), 'body': role})
     return out
 
@@ -790,7 +812,7 @@ def tail_census(data):
     rows = disasm_rows(data, *OWNERS['driver_ctor'])
     verified = {}
     for va in sorted(raw_hits):
-        row = rows.get(va)
+        row = _get_strict(rows, va)
         if row is None:
             continue
         raw, text = row
@@ -798,7 +820,7 @@ def tail_census(data):
                 (raw[0] == 0x0F and 0x80 <= raw[1] <= 0x8F) or \
                 0x70 <= raw[0] <= 0x7F or raw[0] == 0xEB:
             verified[hex(va)] = text.split()[0]
-    pred = rows.get(0x5CE069A)
+    pred = _get_strict(rows, 0x5CE069A)
     if pred is None:
         raise AssertionError('tail fall-through pred missing')
     praw, ptext = pred
@@ -863,7 +885,7 @@ def parse_rela(data):
     secs = {s['name']: s for s in sections(data)}
     entries = []
     for name in ('.rela.dyn', '.rela.plt'):
-        sec = secs.get(name)
+        sec = _get_strict(secs, name)
         if not sec:
             continue
         for off in range(sec['offset'], sec['offset']
