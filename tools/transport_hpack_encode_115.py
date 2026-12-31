@@ -16,6 +16,23 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1925,7 +1942,7 @@ def evaluate(image, table, patches=None, table_patch=None, selection=None, stop_
         except (Halt, Panic, EvidenceError, struct.error, KeyError, IndexError) as error:
             got, kept, steps, ok = ("error: " + type(error).__name__).encode(), b"", 0, False
         summary["cases"] += 1
-        row = summary["by_kind"].setdefault(case["kind"], [0, 0, 0])
+        row = _setdefault_strict(summary["by_kind"], case["kind"], [0, 0, 0])
         row[0] += 1
         row[1] += steps
         summary["steps"] += steps
