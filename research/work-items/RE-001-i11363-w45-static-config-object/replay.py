@@ -98,5 +98,5 @@ def main():
     else:
         assert metrics==json.loads((P/'measurements.json').read_text())
         assert evidence==(P/'raw-evidence.txt').read_text()
-    print('PASS: 88/88 file bytes equal; 80 non-relocation bytes; 8 relocation bytes; 1 initializer target unresolved; 2 identical builds; 95 negative controls rejected')
+    print('PASS: 88/88 file bytes equal; 80 non-relocation bytes; 8 relocation bytes; 1 initializer target unresolved; 2 identical builds; 95 negative controls rejected', flush=True)
 if __name__=='__main__': main()
