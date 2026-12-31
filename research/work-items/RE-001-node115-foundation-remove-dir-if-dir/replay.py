@@ -80,7 +80,7 @@ def main():
                     fixed = {f["offset"] + j for f in m["fields"] for j in range(4)}
                     diff = sum(1 for i in range(min(n, len(body))) if i not in fixed and body[i] != code[i])
                     print("callee", hex(c["target"]), c["role"], "length", len(body), "target", n,
-                          "differing outside relocations", diff if n == len(body) else None)
+                          "differing outside relocations", diff if n == len(body) else None, flush=True)
         return
     if args.control:
         for build in args.builds:
@@ -91,12 +91,12 @@ def main():
             diff = [i for i in range(min(len(body), len(code))) if i not in fixed and body[i] != code[i]]
             require(match(m, code, START, image) is None, "control matches")
             print("control", build.name, "length", len(body), "bytes differing outside relocations", len(diff),
-                  "first at", hex(diff[0]) if diff else None)
+                  "first at", hex(diff[0]) if diff else None, flush=True)
         return
     for build in args.builds:
         m, models = model_of(build)
         proof = dict(target_sha256=SHA, model=m, record=record(m, models, image))
-        print(build.name, "length", len(bytes.fromhex(m["body"])), "matches")
+        print(build.name, "length", len(bytes.fromhex(m["body"])), "matches", flush=True)
         if args.write:
             records.write_text(json.dumps(proof, separators=(",", ":")) + "\n")
             bodies.write_bytes(bytes.fromhex(m["body"]))
@@ -105,14 +105,14 @@ def main():
     require(bodies.read_bytes() == bytes.fromhex(proof["model"]["body"]), "bodies drift")
     recheck(proof, image)
     r = proof["record"]
-    print(HERE.name, SHA, "builds", len(args.builds))
+    print(HERE.name, SHA, "builds", len(args.builds), flush=True)
     print("window", hex(r["start"]), hex(r["end"]), "bytes", r["end"] - r["start"], "outside relocations",
-          r["outside"], "raw equal", r["raw_equal"], "relocation fields", len(r["relocations"]))
+          r["outside"], "raw equal", r["raw_equal"], "relocation fields", len(r["relocations"]), flush=True)
     known = [c for c in r["callees"] if c["equal"] is not None]
     print("referenced functions", len(r["callees"]), "defined by the build", len(known),
-          "with the body of the compiled function", sum(c["equal"] for c in known))
+          "with the body of the compiled function", sum(c["equal"] for c in known), flush=True)
     for c in r["callees"]:
-        print(" ", hex(c["target"]), c["equal"], c["role"])
+        print(" ", hex(c["target"]), c["equal"], c["role"], flush=True)
 
 
 if __name__ == "__main__":
