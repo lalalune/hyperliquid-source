@@ -1305,6 +1305,8 @@ def main(argv=None):
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args(argv)
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     try:
         result = build(args.binary.read_bytes())
         if (type(result) is not dict
