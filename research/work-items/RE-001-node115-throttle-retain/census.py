@@ -266,7 +266,7 @@ def analyze(data, objects, constants):
     for va in slots:
         record, body, raw = verify(va)
         print(hex(va), record["raw_equal_bytes"], "/", record["bytes"], "raw equal,",
-              len(record["relocations"]), "fields,", record["equal_non_relocation_bytes"], "outside fields")
+              len(record["relocations"]), "fields,", record["equal_non_relocation_bytes"], "outside fields", flush=True)
         if va not in REGISTER:
             helpers.append(record)
             continue
@@ -296,7 +296,7 @@ def analyze(data, objects, constants):
             check(len(gap["non_relocation_difference_offsets"]) == 14, "drop control")
         else:
             check(sec.data_size == 3337 and size == 954, "leaf control")
-        print(hex(va), "open helper", sec.data_size, "vs", size)
+        print(hex(va), "open helper", sec.data_size, "vs", size, flush=True)
         gaps.append(gap)
     return blob, dict(records=records, helpers=helpers, open_helpers=gaps, caller=caller,
                       context=context, growth=grow)
@@ -353,7 +353,7 @@ if __name__ == "__main__":
     off, = ELFFile(BytesIO(data)).address_offsets(FLAT)
     ctrl = compare(sec.data(), data[off:off+2108], masks)
     check(len(ctrl["non_relocation_difference_offsets"]) == 226, "plain deadline control")
-    print("without inline hint, 226 deque differences outside fields")
+    print("without inline hint, 226 deque differences outside fields", flush=True)
     files = [HERE/"probe.rs", HERE/"keys.rs", COMMON,
              HARNESS/"Cargo.lock", HARNESS/"Cargo.toml", HARNESS/"base/src/lib.rs",
              HARNESS/"support/src/lib.rs", HARNESS/"support/Cargo.toml", HARNESS/"base/Cargo.toml", GROWTH/"linked-comparison.json", GROWTH/"linked-code.bin"]
@@ -366,8 +366,8 @@ if __name__ == "__main__":
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
-    print("RE-001 #115", DIGEST, "two identical builds per probe")
-    print("opcode, truncation, plain deadline and all 43 root redirect controls passed")
+    print("RE-001 #115", DIGEST, "two identical builds per probe", flush=True)
+    print("opcode, truncation, plain deadline and all 43 root redirect controls passed", flush=True)
     if args.register:
         from register_census_delta import register
         register(HERE)
