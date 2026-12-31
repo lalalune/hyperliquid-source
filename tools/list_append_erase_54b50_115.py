@@ -162,6 +162,11 @@ def install_handle(slot, node):
         raise ValueError("slot must hold None or an exact Cell")
     if type(node) is not Node:
         raise ValueError("handle must hold an exact Node")
+    # A node erase already freed (sized delete 0x18) is dead
+    # storage: installing it minted a live handle to freed
+    # memory that a later erase would free a second time.
+    if _field(node, "freed", "node") is not False:
+        raise ValueError("handle must hold a live Node")
     slot.cell = Cell(node)
     if _is_null_qword(old):
         return []
