@@ -293,7 +293,7 @@ if __name__ == "__main__":
     doc = dict(target_sha256=DIGEST, command=BUILD, cargo=CARGO, compiler=version, builds=2,
                inputs={str(f.relative_to(ROOT)):sha(f.read_bytes()) for f in files},
                records=results, helpers=helpers)
-    for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / name
         if args.generate:
             path.write_bytes(payload)
@@ -320,6 +320,6 @@ if __name__ == "__main__":
             check(path in reg["shards"], "missing shard")
             shard = json.loads((ROOT/path).read_bytes())
             shard["windows"].append(row)
-            (ROOT/path).write_text(json.dumps(shard,separators=(",",":"))+"\n")
+            (ROOT/path).write_text(json.dumps(shard,separators=(",",":"), sort_keys=True)+"\n")
         del reg["windows"][-2:]
-        root.write_text(json.dumps(reg,separators=(",",":"))+"\n")
+        root.write_text(json.dumps(reg,separators=(",",":"), sort_keys=True)+"\n")
