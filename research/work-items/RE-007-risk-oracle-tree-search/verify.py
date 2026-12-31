@@ -141,7 +141,7 @@ def main():
                   source_body_sha256=sha(body), symbols=sorted(v[0] for v in first.values()),
                   calls=CALLS, relocations=[], raw_equal_bytes=SIZE, cfi=rules,
                   control_48_byte_value=smaller.hex(), control_offsets=diff)
-    for name, content in [('search.bin', body), ('records.json', (json.dumps(result, indent=2)+'\n').encode())]:
+    for name, content in [('search.bin', body), ('records.json', (json.dumps(result, indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(content)
         require((HERE/name).read_bytes() == content, name)
