@@ -203,7 +203,7 @@ def main():
     mismatch = dict(source_hex=outer.hex(), source_sha256=sha(outer), relocations=calls,
                     source_fde=outer_obj.hex(), source_lsda=outer_lsda.hex(), targets=callers)
     data = dict(target_sha256=DIGEST, records=[record], caller_extent_mismatch=mismatch)
-    for file, payload in [("census.json", (json.dumps(data, indent=2)+"\n").encode()),
+    for file, payload in [("census.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()),
                           ("bodies.bin", body)]:
         if sys.argv[2:] == ["--generate"]:
             (HERE / file).write_bytes(payload)
