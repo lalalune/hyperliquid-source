@@ -76,7 +76,7 @@ def extract(deps):
 
 def stable(meta):
     # rustc crate disambiguators and anonymous labels change with build paths.
-    meta = json.loads(json.dumps(meta))
+    meta = json.loads(json.dumps(meta, sort_keys=True))
     for r in meta['relocations']:
         r['symbol'] = re.sub(r'17h[0-9a-f]{16}E$', '', r['symbol'])
         r['symbol'] = re.sub(r'^\.Lanon\.[0-9a-f]{32}\.', '.Lanon.', r['symbol'])
@@ -226,7 +226,7 @@ if __name__ == '__main__':
             path.write_bytes(content)
         require(path.read_bytes() == content, name)
     def encoded(obj):
-        return (json.dumps(obj, indent=2) + '\n').encode()
+        return (json.dumps(obj, indent=2, sort_keys=True) + '\n').encode()
     if args.generate:
         require(args.objects, 'need objects')
         record('object.json', encoded(extract(args.objects)))
