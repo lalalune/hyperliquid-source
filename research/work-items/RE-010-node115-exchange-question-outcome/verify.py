@@ -92,7 +92,7 @@ def main():
     base.require(2078 not in single.values(), "one-unit control has the target extent")
     print("two builds agree, one-unit control", single)
     proof = {"target_sha256": base.TARGET, "rustc": "1.95.0", "records": rows, "one_unit_control": single}
-    for name, text in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", data.hex())):
+    for name, text in (("bindings.json", json.dumps(proof, indent=2, sort_keys=True)), ("rebuilt.hex", data.hex())):
         if args.save:
             (HERE / name).write_text(text + "\n")
         base.require((HERE / name).read_text() == text + "\n", "archive differs: " + name)
