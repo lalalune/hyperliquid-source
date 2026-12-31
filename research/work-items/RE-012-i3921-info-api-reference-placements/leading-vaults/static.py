@@ -53,7 +53,7 @@ def select(base, row, invert=None):
         (row[offset(10,0)] == i[10].operands[1].imm) ^ (invert == 11))
 out = []
 for j in range(25):
-    print(j,200,json.dumps(out,ensure_ascii=False,separators=(',',':')))
+    print(j,200,json.dumps(out,ensure_ascii=False,separators=(',',':'), sort_keys=True))
     if j == 24: break
     row = bytearray(184)
     if j < 20: row[160+j] = 1
