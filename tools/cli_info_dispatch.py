@@ -150,7 +150,8 @@ def allocated_section(sections, name):
     section = sections.get(name)
     if section is None:
         raise AssertionError('target has no %s section' % name)
-    if not section['flags'] & 0x2 or section['type'] == 8:
+    # .rodata/.text/.eh_frame are SHT_PROGBITS by identity (elf_index).
+    if not section['flags'] & 0x2 or section['type'] != 1:
         raise AssertionError('%s is not a file-backed allocated section' % name)
     if section['addr'] == 0 or section['size'] == 0:
         raise AssertionError('%s has an empty address range' % name)
