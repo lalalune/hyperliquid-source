@@ -151,9 +151,9 @@ def main(argv):
         require(all(r == results[0] for r in results), "builds differ")
         (HERE / "bodies.bin").write_bytes(results[0][0])
         (HERE / "census.json").write_text(json.dumps(results[0][1], separators=(",", ":")) + "\n")
-        print(len(results), "identical builds")
+        print(len(results), "identical builds", flush=True)
     doc = json.loads((HERE / "census.json").read_bytes())
-    print("verified", json.dumps(verify(doc, (HERE / "bodies.bin").read_bytes())))
+    print("verified", json.dumps(verify(doc, (HERE / "bodies.bin").read_bytes())), flush=True)
 
 
 if __name__ == "__main__":
