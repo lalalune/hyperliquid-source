@@ -117,8 +117,8 @@ def build(rustc, output):
     report = {'freeze_commit': '15b4cfe8', 'profiles': profiles, 'compiled_mutants': controls,
               'raw_own_rlib_equal': True, 'source_sha256': sha(source.encode()), 'rlib_sha256': sha(raw),
               'rustc': version, 'commands': commands, 'captured_process_executed': False, 'helper_calls': 0}
-    (output / 'build-result.json').write_text(json.dumps(report, indent=2) + '\n')
-    print(json.dumps({k: report[k] for k in ('profiles', 'compiled_mutants', 'raw_own_rlib_equal')}))
+    (output / 'build-result.json').write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
+    print(json.dumps({k: report[k] for k in ('profiles', 'compiled_mutants', 'raw_own_rlib_equal')}, allow_nan=False))
 
 
 if __name__ == '__main__':
