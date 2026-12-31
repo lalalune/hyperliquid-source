@@ -290,7 +290,7 @@ def main() -> int:
         bodies, doc = _build_and_extract(helper, text, tva)
         if args.write:
             (HERE / "bodies.bin").write_bytes(bodies)
-            (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+            (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
             print(f"WROTE bodies.bin ({len(bodies)} B, sha256={doc["bodies_sha256"]}) and records.json")
         else:
             require(bodies == (HERE / "bodies.bin").read_bytes(), "rebuilt bodies.bin differs from committed bodies.bin")
