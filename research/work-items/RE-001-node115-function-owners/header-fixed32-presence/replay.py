@@ -32,7 +32,7 @@ for v,folder,meta,bindings in [
     n = r['end']-v
     raw = blob[off:off+n]
     assert a.sha(raw)==r['source_body_sha256']
-    print(folder,a.sha(doc),a.sha(blob),off,a.sha(raw),raw.hex())
+    print(folder,a.sha(doc),a.sha(blob),off,a.sha(raw),raw.hex(), flush=True)
     ins = a.body(v,n)
     a.trace(ins)
     ix.update({i.address:i for i in ins})
@@ -50,7 +50,7 @@ for v,folder,meta,bindings in [
             assert i.mnemonic in ('call','jmp') and i.address+i.imm_offset==v+k
             assert dest in a.frames
         struct.pack_into('<i',out,k,dest-v-k-4)
-        print('bind',hex(i.address),kind,hex(dest))
+        print('bind',hex(i.address),kind,hex(dest), flush=True)
     assert out==target
     for j in range(n):
         bad = out.copy()
@@ -61,7 +61,7 @@ for v,folder,meta,bindings in [
         k = rel['offset']
         struct.pack_into('<i',bad,k,dest+1-v-k-4)
         assert bad!=target
-    print('result',hex(v),sum(x==y for x,y in zip(raw,target)),n,n+len(bindings))
+    print('result',hex(v),sum(x==y for x,y in zip(raw,target)),n,n+len(bindings), flush=True)
 
 for v in (fixed,string,plan[0],plan[1]):
     a.body(v)
@@ -73,7 +73,7 @@ for v,key in zip([x for x in plan if x<0x1000000],
     if size.op_str=='rdi, rsp':
         size = ix[size.address+size.size]
     assert size.operands[1].imm==len(key)
-    print(hex(v),key,len(key))
+    print(hex(v),key,len(key), flush=True)
 assert ix[0x233b404].op_str=='r15' and ix[0x233b404].mnemonic=='inc'
 assert ix[0x233b40a].op_str=='rsi, r15' and ix[0x233b86b].op_str=='rsi, rbx'
 # For valid tags, evaluate the length arithmetic separately from the eight skips.
@@ -123,7 +123,7 @@ for i in ops(0x22db227,0x22db355):
         assert (field.operands[0].imm==optional)==(branch.mnemonic=='jne')
         checks[field.address] = i.address
         guards.append((base,field.address,field.operands[0].imm))
-        print('guard',hex(base),hex(field.address),hex(end))
+        print('guard',hex(base),hex(field.address),hex(end), flush=True)
 assert [g[0] for g in guards]==[0,0x27c,16,32,0x29d,0x2be,0x2df,48]
 hist = collections.Counter()
 for bits in itertools.product((0,1),repeat=8):
@@ -138,7 +138,7 @@ for bits in itertools.product((0,1),repeat=8):
         mutated = omitted ^ {site}
         assert sum(i.address not in mutated for i in fields)!=length
     hist[length,calls.count(optional)+6] += 1
-print('length,fixed-writes -> cases',sorted(hist.items()))
+print('length,fixed-writes -> cases',sorted(hist.items()), flush=True)
 # Every valid combination was checked.
 assert sum(hist.values())==256
 # Check the four Some edges consume the very pointer tested by the parent.
@@ -149,4 +149,4 @@ for off,site,dest in guards:
         assert all('r8' not in i.op_str for i in seq[1:])
 assert ix[0x233b3db].op_str=='r15, r8' and ix[0x233b3fe].op_str=='byte ptr [r15], 1'
 assert ix[0x233b402].mnemonic=='jne' and ix[0x233b402].op_str=='0x233b420'
-print('valid tag vectors 256, independent guard inversions rejected 2048')
+print('valid tag vectors 256, independent guard inversions rejected 2048', flush=True)
