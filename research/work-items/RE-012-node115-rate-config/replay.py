@@ -206,12 +206,12 @@ def expected(with_cache):
         rows[i].update(source_size=len(body), source_body_sha256=sha(body))
         for row in rows[i+1:]:
             row['source_offset'] += delta
-    return json.dumps(result, indent=2)+'\n', ''.join(code)
+    return json.dumps(result, indent=2, sort_keys=True)+'\n', ''.join(code)
 
 
 def compared(report):
     """Everything but the sizes of bodies that never had a comparable extent."""
-    report = json.loads(json.dumps(report))
+    report = json.loads(json.dumps(report, sort_keys=True))
     for row in report['records']:
         del row['source_offset']
         if row['comparison'] is None:
@@ -228,7 +228,7 @@ if __name__ == '__main__':
     report, raw = replay(args.directory)
     size, = (r['source_size'] for r in report['records'] if r['start'] == 0x57d32a0)
     current = size != 344
-    data = json.dumps(report, indent=2)+'\n'
+    data = json.dumps(report, indent=2, sort_keys=True)+'\n'
     if args.write:
         require(not current, 'keep the original comparison and the argument cache delta separate')
         (HERE / 'records.json').write_text(data)
