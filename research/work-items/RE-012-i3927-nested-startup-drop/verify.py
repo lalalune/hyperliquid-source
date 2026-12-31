@@ -184,7 +184,7 @@ def main():
     result["shift_differences"] = differences
     for name, record in [("compiler.json", records), ("shift.json", control),
                          ("records.json", result), ("placed.bin", code), ("tables.bin", data)]:
-        content = record if isinstance(record, bytes) else (json.dumps(record, indent=2)+"\n").encode()
+        content = record if isinstance(record, bytes) else (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             (HERE/name).write_bytes(content)
         require((HERE/name).read_bytes() == content, name)
