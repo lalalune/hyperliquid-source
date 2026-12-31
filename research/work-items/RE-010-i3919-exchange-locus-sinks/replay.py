@@ -211,7 +211,7 @@ def main():
         pool += a[1]
     doc = dict(target_sha256=SHA, windows=windows, windows_total=len(windows), bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows), calls=calls)
-    for file, data in [('census.json', (json.dumps(doc, indent=1)+'\n').encode()), ('bodies.bin', pool)]:
+    for file, data in [('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()), ('bodies.bin', pool)]:
         if args.write:
             (HERE / file).write_bytes(data)
         require((HERE / file).read_bytes() == data, 'drift ' + file)
