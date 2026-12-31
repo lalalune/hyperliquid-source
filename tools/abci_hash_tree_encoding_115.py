@@ -189,10 +189,20 @@ def _enc_tree(tree, seen, depth):
     seen.add(id(tree))
     try:
         out = enc_array_len(len(tree))
+        indexes = set()
         for entry in tree:
             if type(entry) is not tuple or len(entry) != 2:
                 raise ValueError('tree element requires an exact (index, subtree) tuple')
             index, child = entry
+            # A node element is (slot index, subtree) from the
+            # 59-slot builder, so one index names one child:
+            # encoding the same index twice invents a tree the
+            # builder cannot produce and the root hash would
+            # bind two children to a single slot.
+            if type(index) is int:
+                if index in indexes:
+                    raise ValueError('tree node has a duplicate child index')
+                indexes.add(index)
             out += enc_array_len(2) + enc_uint(index) + _enc_tree(child, seen, depth + 1)
         return out
     finally:
