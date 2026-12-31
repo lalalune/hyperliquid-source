@@ -125,9 +125,9 @@ def check(code, verbose=False):
             keys = list(p)+[99]*(h-4)+list(reversed(p))+[98]*(n-h-4)
             calls = network(ops,keys,h)
             if verbose and n == 8:
-                print('order',*p,'pairs',*(f'{x}>{y}' for x,y in calls))
+                print('order',*p,'pairs',*(f'{x}>{y}' for x,y in calls), flush=True)
         if verbose:
-            print('length',n,'half',h,'orders per network',len(orders),'lanes per pair',40)
+            print('length',n,'half',h,'orders per network',len(orders),'lanes per pair',40, flush=True)
 
 
 if __name__ == '__main__':
