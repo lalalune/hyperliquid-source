@@ -191,7 +191,7 @@ def verify(mod):
                 controls += 1
             else:
                 raise ValueError('body mutation accepted')
-    print(f'Current sharded ownership verified; {len(aliases)} proven label aliases; {controls} mutations rejected')
+    print(f'Current sharded ownership verified; {len(aliases)} proven label aliases; {controls} mutations rejected', flush=True)
 
 
 if __name__ == '__main__':
