@@ -169,4 +169,4 @@ if __name__ == '__main__':
     elf = ELFFile(io.BytesIO(data))
     a, b = [run(image, elf, Path(d)) for d in sys.argv[1:]]
     require(a == b, 'two-build drift')
-    print(json.dumps(a, indent=2))
+    print(json.dumps(a, indent=2, sort_keys=True))
