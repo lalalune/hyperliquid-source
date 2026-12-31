@@ -61,7 +61,8 @@ def specification():
 def reader(data):
     ss=sections(data)
     def read(a,n):
-        ms=[s for s in ss if s['type']!=8 and s['address']<=a and a+n<=s['address']+s['size']]
+        # SHF_ALLOC only: a non-allocated section is not mapped at sh_addr.
+        ms=[s for s in ss if s['type']!=8 and s.get('flags',2)&2 and s['address']<=a and a+n<=s['address']+s['size']]
         require(len(ms)==1,'expected one complete file-backed mapping')
         s=ms[0];o=s['offset']+a-s['address'];return bytes(data[o:o+n])
     return ss,read
@@ -177,7 +178,7 @@ def extract(data):
         frames=subprocess.check_output(['readelf','-wf',str(path)],text=True)
         for owner in spec['functions']:
             a,b=owner['start'],owner['end'];found=[f for f in fs if (f['start'],f['end'])==(a,b)];require(len(found)==1,'numeric owner FDE changed');f=found[0]
-            require(sum(s['type']==1 and bool(s['flags']&4) and s['address']<=a and b<=s['address']+s['size'] for s in ss)==1,'owner outside unique executable section')
+            require(sum(s['type']==1 and s['flags']&6==6 and s['address']<=a and b<=s['address']+s['size'] for s in ss)==1,'owner outside unique executable section')
             body=read(a,b-a);asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(path)],text=True)
             decode_export(asm,a,b,body);calls={};rip={};rows=[]
             for line in asm.splitlines():
