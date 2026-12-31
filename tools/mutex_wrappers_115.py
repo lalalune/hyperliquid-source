@@ -43,6 +43,13 @@ def run_wrapper(op, mutex, result, error_text):
     # instead of the model's ValueError, and a str subclass whose
     # __eq__/__hash__ match "lock" while __str__ prints something
     # else would report a fatal path for an op that never ran.
+    # ACCEPTED_RESULTS/MASK32/ERROR_FORMAT are pinned by the
+    # wrapper bodies: a rebound accepted set turned a fatal
+    # pthread result into "ok" and skipped the abort path.
+    if globals().get("ACCEPTED_RESULTS") != frozenset((0, 16, 110)) or \
+            globals().get("MASK32") != (1 << 32) - 1 or \
+            globals().get("ERROR_FORMAT") != "pthread %s: %s\n":
+        raise ValueError("mutex wrapper constants are not the pinned values")
     if type(op) is not str or op not in OPS:
         # Static refusal: formatting the rejected op with %r
         # invoked its __repr__, so a raising repr replaced this
