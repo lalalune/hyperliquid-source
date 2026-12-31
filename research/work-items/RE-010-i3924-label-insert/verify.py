@@ -225,7 +225,7 @@ def main():
             results.append(qualify(node, elf, compile_probe(Path(tmp).resolve(), alloc)))
     first, second = results
     check(first == second, "repeatability")
-    out = json.dumps(dict(target=SHA, context=info, records=[first]), indent=2)+"\n"
+    out = json.dumps(dict(target=SHA, context=info, records=[first]), indent=2, sort_keys=True)+"\n"
     code = bytes.fromhex(first["object"])
     if sys.argv[1:] == ["--write"]:
         (HERE/"census.json").write_text(out)
