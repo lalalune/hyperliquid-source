@@ -113,12 +113,12 @@ def register(rec):
     for w in others:
         assert not (w['start'] < END and START < w['end']) or w.get('target') != 'node115', w['id']
     shard['windows'] = others + [window]
-    path.write_text(json.dumps(shard, separators=(',', ':')) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(shard, separators=(',', ':'), sort_keys=True) + '\n', encoding='utf-8')
     index_path = ROOT / "research/byte-windows.json"
     index = json.loads(index_path.read_text(encoding="utf-8"))
     for name in ("records.json", "unlock.o.bin", "unlock.placed.bin"):
         index["evidence_sha256"][rel + "/" + name] = sha((HERE / name).read_bytes())
-    index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def main():
@@ -191,14 +191,14 @@ def main():
                                      destination=hex(dest[r['binding']]), symbol=r['symbol']) for r in rows])
         files['unlock.o.bin'] = body
         files['unlock.placed.bin'] = placed
-    files['records.json'] = (json.dumps(report, indent=2) + '\n').encode()
+    files['records.json'] = (json.dumps(report, indent=2, sort_keys=True) + '\n').encode()
     for name, value in files.items():
         if args.write:
             (HERE / name).write_bytes(value)
         assert (HERE / name).read_bytes() == value, name + ' drift'
     if args.register:
         register(report['builds']['harness'])
-    print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk != 'relocations'} for k, v in report['builds'].items()}, indent=1))
+    print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk != 'relocations'} for k, v in report['builds'].items()}, indent=1, sort_keys=True))
     print('VERIFY_PASS')
 
 
