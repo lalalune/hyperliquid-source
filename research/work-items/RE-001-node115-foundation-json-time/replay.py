@@ -216,7 +216,7 @@ def compare(t, target, frames, directory):
     doc = dict(target_sha256=census.SHA, windows_total=2, bytes_total=len(pool),
                raw_equal_bytes=sum(r['raw_equal_bytes'] for r in rows[:2]),
                windows=rows[:2], unregistered_helpers=rows[2:])
-    return bytes(pool), json.dumps(doc, indent=2).encode() + b'\n'
+    return bytes(pool), json.dumps(doc, indent=2, sort_keys=True).encode() + b'\n'
 
 
 if __name__ == '__main__':
