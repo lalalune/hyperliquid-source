@@ -247,7 +247,7 @@ def main():
     candidate = build(source)
     check(candidate == build(source), 'second build differs')
     result = compare(candidate, node)
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, sort_keys=True))
     for label, old, new in [
         ('force inlining', '#[inline]\n    fn from(tx: TxEip7702)',
          '#[inline(always)]\n    fn from(tx: TxEip7702)'),
@@ -289,7 +289,7 @@ def main():
     else:
         raise ValueError('accepted wrong hash variants')
     outputs = {key+'.bin': candidate[key][1] for key in UNITS}
-    outputs['records.json'] = (json.dumps(result, indent=2)+'\n').encode()
+    outputs['records.json'] = (json.dumps(result, indent=2, sort_keys=True)+'\n').encode()
     for name, value in outputs.items():
         if args.write:
             (HERE / name).write_bytes(value)
