@@ -156,7 +156,7 @@ def check_recorded(rows):
             expected_offset += sr['size']
     if expected_offset != len(blob):
         raise SystemExit('placed.bin length differs from registered sections')
-    expected_shard = json.dumps(shard(saved_rows), indent=1) + '\n'
+    expected_shard = json.dumps(shard(saved_rows), indent=1, sort_keys=True) + '\n'
     if (ROOT / SHARD).read_text() != expected_shard:
         raise SystemExit('shard differs from records.json')
     return saved_rows
@@ -169,8 +169,8 @@ def main():
     rows, blob = compute()
     if args.write:
         records = json.dumps(dict(target_sha256=jt.SHA, issue=3916, source=SRC, source_sha256=sha((ROOT / SRC).read_bytes()),
-                                  minimum_literal_bytes=MIN, sections=rows), indent=1) + '\n'
-        doc = json.dumps(shard(rows), indent=1) + '\n'
+                                  minimum_literal_bytes=MIN, sections=rows), indent=1, sort_keys=True) + '\n'
+        doc = json.dumps(shard(rows), indent=1, sort_keys=True) + '\n'
         (HERE / 'records.json').write_text(records)
         (HERE / 'placed.bin').write_bytes(blob)
         (ROOT / SHARD).write_text(doc)
@@ -180,7 +180,7 @@ def main():
             reg['shards'].append(SHARD)
         for name in ('records.json', 'placed.bin'):
             reg['evidence_sha256'][REL + '/' + name] = sha((HERE / name).read_bytes())
-        path.write_text(json.dumps(reg, indent=2) + '\n')
+        path.write_text(json.dumps(reg, indent=2, sort_keys=True) + '\n')
         report_rows = rows
     else:
         report_rows = check_recorded(rows)
