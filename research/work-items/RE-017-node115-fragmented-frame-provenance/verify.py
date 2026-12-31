@@ -75,7 +75,7 @@ def tests(scratch, operations, original):
     print(json.dumps({key: actual[key] for key in (
         "capture_sha256", "source_fragments", "frame_source_ranges",
         "selected_wire_header", "selected_root_comparison",
-    )}))
+    )}, sort_keys=True))
     for label, manifest, expected in (
         ("wrong-order", source | {"fragments": [entries[1], entries[0], *entries[2:]]},
          "wrong joined frame-stream SHA-256"),
@@ -108,6 +108,6 @@ if __name__ == "__main__":
                 result = run(args.case.resolve(), args.case_sha, scratch, *operations)
             except (ValueError, KeyError, TypeError, OverflowError, OSError, subprocess.SubprocessError) as error:
                 parser.error(str(error))
-            print(json.dumps(result))
+            print(json.dumps(result, sort_keys=True))
             raise SystemExit(0 if result["selected_root_comparison"]["selected_checks_pass"] else 1)
         tests(scratch, operations, fixture)
