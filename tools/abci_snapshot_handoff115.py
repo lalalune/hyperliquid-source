@@ -568,7 +568,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def write_json(path, obj):
     _refuse_surrogate_text(obj)
-    path.write_text(json.dumps(obj, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(obj, sort_keys=True, indent=2) + '\n', encoding='utf-8', newline="\n")
 
 
 def validate_layout(vals):
