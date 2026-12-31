@@ -39,6 +39,15 @@ RELOC_TARGETS = [
 ]
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def load():
     data = TARGET.read_bytes()
     assert hashlib.sha256(data).hexdigest() == SHA, "target digest mismatch"
@@ -178,7 +187,7 @@ def main():
         (HERE / "source.hex").write_text(code.hex() + "\n")
         (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
     assert (HERE / "source.hex").read_text().strip() == code.hex(), "source.hex is stale"
-    assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
+    assert json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_223_0204) == records, "records.json is stale"
     print(json.dumps(report, indent=1))
     return 0
 
