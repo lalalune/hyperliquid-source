@@ -218,7 +218,7 @@ def compare(sv2,wave5,non_lto):
     locks = {p:digest((PACKET.parent/p).read_bytes()) for p in (A["LOCK"],W5+"/w5_evm_alloy_revm41/Cargo.lock",
                                  "RE-002-node115-vendor-census/gcc-revm4003/Cargo.lock")}
     report = dict(target_sha256=TARGET,locks=locks,g2_candidates=g2,records=records)
-    return {"linked-code.bin":bytes(output),"linked-comparison.json":(json.dumps(report,indent=2)+"\n").encode()}
+    return {"linked-code.bin":bytes(output),"linked-comparison.json":(json.dumps(report,indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__=="__main__":
