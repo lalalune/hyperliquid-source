@@ -121,7 +121,7 @@ def main():
         records.append(item)
     windows = [dict(start=r["start"], end=r["end"]) for r in records]
     result = dict(target_sha256=SHA256, scans=scans, error_table=table, records=records, windows=windows)
-    for name, content in [("records.json", json.dumps(result, indent=2)+"\n"), ("rebuilt.hex", raw.hex()+"\n")]:
+    for name, content in [("records.json", json.dumps(result, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", raw.hex()+"\n")]:
         path = HERE / name
         if args.write:
             path.write_text(content)
