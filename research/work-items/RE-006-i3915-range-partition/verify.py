@@ -134,7 +134,7 @@ def main():
     print(hex(BASE), stats["raw_equal_bytes"], "raw equal, 226 flips, <= variant and 2 swapped calls rejected")
     record = dict(target_sha256=SHA, start=BASE, end=END, edges=EDGES, symbol=name,
                   relocations=[], comparison=stats, body_sha256=sha(raw))
-    files = {"body.bin": raw, "records.json": (json.dumps(record, indent=2)+"\n").encode()}
+    files = {"body.bin": raw, "records.json": (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()}
     entry = dict(id="node115-range-partition-57f2fb0",
                  label="VecDeque partition_point, strict u64 lower bound on 24-byte rows",
                  component="orderbook", dependency="rust-alloc", target="node115",
@@ -149,12 +149,12 @@ def main():
         shard = ROOT / "research/byte-windows/dep-rust-alloc-02.json"
         reg = json.loads(shard.read_bytes())
         reg["windows"].append(entry)
-        shard.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False)+"\n")
+        shard.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
         index = ROOT / "research/byte-windows.json"
         reg = json.loads(index.read_bytes())
         for file, content in files.items():
             reg["evidence_sha256"][PREFIX+"/"+file] = sha(content)
-        index.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False)+"\n")
+        index.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
     for file, content in files.items():
         check((HERE / file).read_bytes() == content, file)
     overlap(entry, False)
