@@ -10,6 +10,24 @@ import struct
 import subprocess
 import sys
 
+
+def _is_symlink_strict(value):
+    """value.is_symlink() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").is_symlink() is False for the current
+    directory, so an empty packet/output directory passes the
+    not-a-symlink safety check (paired with is_dir()/exists(),
+    which the current directory also passes) and the caller
+    reads or writes the current directory itself instead of
+    failing where the empty path was supplied. Reject a path
+    with no parts; every other call delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.is_symlink()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -338,11 +356,11 @@ def derive(target):
 
 def _packet_names(packet, complete):
     packet = Path(packet)
-    if packet.is_symlink() or not packet.is_dir():
+    if _is_symlink_strict(packet) or not packet.is_dir():
         raise AssertionError('missing packet: %s' % packet)
     names = []
     for entry in packet.iterdir():
-        if entry.is_symlink() or not entry.is_file():
+        if _is_symlink_strict(entry) or not entry.is_file():
             raise AssertionError('packet entry is not a regular file: %s' % entry.name)
         names.append(entry.name)
     allowed = set(REQUIRED) if complete else set(REQUIRED)
