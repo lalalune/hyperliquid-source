@@ -70,7 +70,7 @@ def rel32_target(data, site):
 def strict_count(path):
     pat = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S")
     n = 0
-    with open(path) as f:
+    with open(path, newline="\n") as f:
         for line in f:
             if pat.match(line):
                 n += 1
@@ -84,7 +84,7 @@ def main():
     check("binary size", len(data) == BASE_SIZE, f"got {len(data)}")
     check("binary sha256",
           hashlib.sha256(data).hexdigest() == BASE_SHA)
-    with open(os.path.join(PACKET, "records.json")) as f:
+    with open(os.path.join(PACKET, "records.json"), newline="\n") as f:
         rec = json.load(f)
     check("records packet slug", rec["packet"] == OWN_SLUG)
 
@@ -104,7 +104,7 @@ def main():
             ["objdump", "-d", f"--start-address={hex(s)}",
              f"--stop-address={hex(en)}", BIN],
             capture_output=True, text=True).stdout
-        with open(os.path.join(PACKET, name + ".objdump.txt")) as f:
+        with open(os.path.join(PACKET, name + ".objdump.txt"), newline="\n") as f:
             saved = f.read()
         # Ignore the filename header; objdump starts with a blank line.
         check(f"{name} objdump regeneration",
@@ -232,7 +232,7 @@ def main():
             if not os.path.isfile(rp):
                 continue
             try:
-                with open(rp) as f:
+                with open(rp, newline="\n") as f:
                     other = json.load(f)
             except (ValueError, OSError):
                 continue
@@ -251,7 +251,7 @@ def main():
 
     # MANIFEST: every entry hashes OK, and no unlisted packet file.
     man = {}
-    with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
+    with open(os.path.join(PACKET, "MANIFEST.sha256"), newline="\n") as f:
         for line in f:
             line = line.strip()
             if not line:
