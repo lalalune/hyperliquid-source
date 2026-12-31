@@ -158,7 +158,7 @@ def main():
                   source_body_sha256=sha(body), source_length=len(body), target_cfi=rows,
                   target_calls=list(map(hex, DEST)), source_rela=fields, mode='extent-mismatch')
     result = verify_report(result, helpers, HELPERS, REPORT_SHA)
-    for name, payload in [('prune.bin',body),('records.json',(json.dumps(result,indent=2)+'\n').encode())]:
+    for name, payload in [('prune.bin',body),('records.json',(json.dumps(result,indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (PACKET / name).write_bytes(payload)
         assert (PACKET / name).read_bytes() == payload
