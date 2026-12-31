@@ -27,6 +27,28 @@ vtables.
 
 import struct
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 WALKER = 0x5D4D490
 TAG_MASK = {3: 0x02, 4: 0x01, 5: 0x04, 6: 0x08, 13: 0x10}
 MAX_STRING = 0x3FFFFFFFFFFFFFFF
@@ -166,7 +188,7 @@ def gate(obj, tag):
     tag = _byte(tag, "tag")
     if limit_check(obj):
         return False
-    mask = TAG_MASK.get(tag)
+    mask = _get_strict(TAG_MASK, tag)
     if mask is not None and _qword(obj.flags18, "flag bits") & mask:
         return False
     counter = (_qword(obj.counter30, "throttle counter") + 1) & MASK64
