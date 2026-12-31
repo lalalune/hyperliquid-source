@@ -2019,7 +2019,7 @@ def render(result):
     if summary['negatives_caught'] != caught:
         raise Reject('summary negatives_caught does not match its rows')
     return {
-        'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True) + '\n',
+        'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True, allow_nan=False) + '\n',
         'functions.tsv': tsv(('family', 'role', 'entry', 'fde_bytes'), result['functions']),
         'instructions.tsv': tsv(('family', 'role', 'va', 'bytes', 'op', 'target'), result['instructions']),
         'name-pools.tsv': tsv(('family', 'pool_kind', 'pool', 'index', 'literal', 'text'), result['pools']),
@@ -2067,7 +2067,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     for name, text in sorted(render(result).items()):
         (out / name).write_text(text, encoding='utf-8', newline='\n')
-    print(json.dumps(result['summary'], sort_keys=True))
+    print(json.dumps(result['summary'], sort_keys=True, allow_nan=False))
     return 0
 
 
