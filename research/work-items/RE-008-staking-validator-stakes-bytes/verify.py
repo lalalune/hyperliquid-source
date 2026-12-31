@@ -134,7 +134,7 @@ if __name__ == "__main__":
     assert visitors.matches(control, t.read(0x184f210, 577), writers.masks(fields, control))
     assert not visitors.matches(control, t.read(START, 701), writers.masks(fields, control))
     report = dict(target_sha256=state.SHA, records=[record], without_rows=control.hex())
-    for file, content in [("census.json", (json.dumps(report, indent=2)+"\n").encode()), ("bodies.bin", code)]:
+    for file, content in [("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", code)]:
         if args.write:
             (HERE/file).write_bytes(content)
         assert (HERE/file).read_bytes() == content
