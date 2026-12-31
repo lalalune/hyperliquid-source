@@ -133,7 +133,7 @@ def audit(image, result):
     report = dict(sha256=ad.SHA256, builds=[build], controls=controls,
                   writer=dict(start=hex(wstart), end=hex(wend), sha256=digest(writer),
                               sites={hex(k): v for k, v in stores.items()}))
-    return {'records.json': json.dumps(report, indent=2) + '\n', 'rebuilt.hex': body.hex() + '\n'}
+    return {'records.json': json.dumps(report, indent=2, sort_keys=True) + '\n', 'rebuilt.hex': body.hex() + '\n'}
 
 
 if __name__ == '__main__':
