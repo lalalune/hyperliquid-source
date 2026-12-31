@@ -269,7 +269,7 @@ def main():
     text, summary = render(still_open(join.rows)), join.summary()
     if args.write:
         (HERE / 'open.tsv').write_text(text)
-        (HERE / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
+        (HERE / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
     for name, row in summary['all'].items():
         print(f"{name}: {row['functions']} functions, {row['fde_bytes']} FDE bytes, {row['tables']} tables, {row['table_bytes']} table bytes")
     if (HERE / 'open.tsv').read_text() == text and json.loads((HERE / 'summary.json').read_text()) == summary:
