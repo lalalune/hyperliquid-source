@@ -2625,7 +2625,7 @@ def main(argv=None):
     image = load_image()
     files, unexplained = render(image, args.cases)
     if unexplained:
-        print("unexplained survivors: %r" % (unexplained,), file=sys.stderr)
+        print("unexplained survivors: %r" % (unexplained,), file=sys.stderr, flush=True)
     write_outputs(args.out, files)
     return 1 if unexplained else 0
 
