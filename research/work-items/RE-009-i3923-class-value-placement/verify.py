@@ -18,6 +18,15 @@ STARTS = (0x5575680, 0x5575f60)
 SIZE = 2269
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, why):
     if not ok:
         raise ValueError(why)
@@ -140,5 +149,5 @@ def calculate(image):
 if __name__ == "__main__":
     linked, report = calculate(uc.load_target())
     require((HERE / "linked.bin").read_bytes() == linked, "linked output")
-    require(json.loads((HERE / "records.json").read_bytes()) == report, "report")
+    require(json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_223_0204) == report, "report")
     print("Class values: 4087 -> 4538/4538, 134 peer fields and two unique jump tables")
