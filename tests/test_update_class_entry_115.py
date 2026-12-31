@@ -14,6 +14,8 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class UpdateClassEntry(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-update-class-entry/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'main.rs', 'offline.log', 'records.json', 'verify.py'])
         files = {p.name for p in PACKET.iterdir() if p.is_file()} - {"MANIFEST.sha256"}
         rows = [line.split() for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
         self.assertEqual(files, {name for _, name in rows})
