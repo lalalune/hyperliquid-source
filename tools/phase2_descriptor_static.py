@@ -71,6 +71,26 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -404,12 +424,12 @@ def slot_bindings(data):
     by_offset = relocations(data)
     out = {}
     for role, (slot, rtype, addend) in SLOT_BINDINGS.items():
-        if by_offset.get(slot, []) != [(rtype, 0, addend)]:
+        if _get_strict(by_offset, slot, []) != [(rtype, 0, addend)]:
             raise ValueError('slot binding changed')
         out[role] = {'slot': hex(slot), 'type': rtype,
                      'type_name': 'R_X86_64_RELATIVE',
                      'addend': hex(addend)}
-    entries = by_offset.get(ISATTY_SLOT, [])
+    entries = _get_strict(by_offset, ISATTY_SLOT, [])
     if len(entries) != 1 or entries[0][0] != ISATTY_RELOCATION[0] \
             or entries[0][1] != ISATTY_RELOCATION[1] or entries[0][2] != 0:
         raise ValueError('isatty binding changed')
