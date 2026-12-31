@@ -660,6 +660,9 @@ def parse_lsda(data, secs, fde):
     if address is None:
         return []
     sec = unique_section(secs, '.gcc_except_table')
+    # SHF_ALLOC only: a non-allocated section is not mapped at sh_addr.
+    if not sec.get('flags', 2) & 2:
+        raise ValueError('exception table is not allocated')
     if sec['offset'] < 0 or sec['size'] < 0 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('exception table is truncated')
     if not sec['address'] <= address < sec['address'] + sec['size']:
