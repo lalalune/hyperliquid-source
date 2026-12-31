@@ -375,7 +375,7 @@ def main():
         doc, blob = measure(image, json.loads(args.objects.read_text()))
         path.write_text(json.dumps(doc, sort_keys=True, indent=1) + "\n")
         bodies.write_bytes(blob)
-        SHARD.write_text(json.dumps(shard(doc), indent=2) + "\n")
+        SHARD.write_text(json.dumps(shard(doc), indent=2, sort_keys=True) + "\n")
     saved, blob = json.loads(path.read_text()), bodies.read_bytes()
     source = read_sources(saved, blob)
     if args.objects:
