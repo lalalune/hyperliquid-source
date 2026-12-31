@@ -304,8 +304,12 @@ def read(data, va, n):
 
 
 def va_to_offset(data, va):
+    # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+    # debug) is not mapped at its sh_addr, so resolving a VA
+    # through it fabricates bytes for unmapped memory (cf.
+    # the flags & 2 gate in sibling VA-mapping helpers).
     for s in sections(data):
-        if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
+        if s['type'] != 8 and s.get('flags', 2) & 2 and s['address'] <= va < s['address'] + s['size']:
             return s['offset'] + va - s['address']
     raise ValueError(f'unmapped va {va:#x}')
 
