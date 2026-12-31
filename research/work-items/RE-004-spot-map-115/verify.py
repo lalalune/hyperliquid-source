@@ -209,7 +209,7 @@ def report(folder):
 
 if __name__ == "__main__":
     print("RE-004 #115", d.SHA)
-    content = (json.dumps(report(Path(sys.argv[1])), indent=2)+"\n").encode()
+    content = (json.dumps(report(Path(sys.argv[1])), indent=2, sort_keys=True)+"\n").encode()
     if sys.argv[2:] == ["--write"]:
         (HERE/"records.json").write_bytes(content)
     assert content == (HERE/"records.json").read_bytes()
