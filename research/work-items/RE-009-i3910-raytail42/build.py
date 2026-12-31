@@ -30,7 +30,7 @@ def build(where, name, flags, wanted):
             code = obj.body(sec, start, size)[0]
             frame = obj.frame(sec, start)
             out.append(dict(function=selected, length=size, code=code.hex(),
-                            fields=fields, frame=json.loads(json.dumps(frame, default=bytes.hex))))
+                            fields=fields, frame=json.loads(json.dumps(frame, default=bytes.hex, sort_keys=True))))
     require(out, f"no object functions for {name}")
     for r in out:
         print(r["function"][0], r["length"], sha(bytes.fromhex(r["code"])), len(r["fields"]))
