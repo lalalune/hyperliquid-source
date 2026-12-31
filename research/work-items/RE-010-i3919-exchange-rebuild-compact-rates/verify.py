@@ -153,12 +153,12 @@ def main():
         'tools':{'rustc':subprocess.check_output(['rustc','+1.95.0','-vV'],text=True).strip(),'capstone':capstone.__version__},
         'limitations':['Rust owned compact stores; native hybrid tag dispatch excluded','Valid unique-key sorted rates required','Caller cold diagnostics/allocators/unwinding not compared','Unequal complete bodies: no identity or aligned-window credit','No captured execution or emulation; no full-ELF xref claim'],
     }
-    (args.out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+    (args.out/'comparison.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     (args.out/'rebuilt.hex').write_text(source.hex()+'\n')
     rows=[]
     for label,group in [('target_helper',trows),('compiled_helper',srows),('caller_binding',[r for r in decode(caller,CALLER) if 0x42055b0<=r.address<0x420561d or 0x4205ce7<=r.address<0x4205d34])]:
         rows.append(label)
         rows.extend(f'{r.address:x}\t{r.bytes.hex()}\t{r.mnemonic} {r.op_str}'.rstrip() for r in group)
     (args.out/'observations.tsv').write_text('\n'.join(rows)+'\n')
-    print(json.dumps({k:result[k] for k in ['task','target','source','comparison','first_differing_offset','two_build_body_equal','static_semantic_controls_rejected']},indent=2))
+    print(json.dumps({k:result[k] for k in ['task','target','source','comparison','first_differing_offset','two_build_body_equal','static_semantic_controls_rejected']},indent=2, sort_keys=True))
 if __name__=='__main__':main()
