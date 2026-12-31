@@ -48,7 +48,7 @@ def one(rows):
 
 def compare_copy(path, new):
     if args.record:
-        path.write_text(json.dumps(new, indent=2) + '\n')
+        path.write_text(json.dumps(new, indent=2, sort_keys=True) + '\n')
     require(read(path) == new, path.name + ' changed')
 
 
