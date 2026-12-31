@@ -223,7 +223,7 @@ def main():
                   target_body_sha256=sha(node), source_body_sha256=sha(body),
                   relocations=rows, destinations=DEST, comparison=result)
     for file, data in [('visitor.bin', body), ('records.json', (json.dumps(
-            {hex(VA): record}, indent=2)+'\n').encode())]:
+            {hex(VA): record}, indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/file).write_bytes(data)
         require((HERE/file).read_bytes() == data, file)
