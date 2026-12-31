@@ -168,7 +168,7 @@ def main():
     print("Rejected truncation, extension and one low-bit flip at each byte including all operands")
     record = dict(start=START, end=END, source_offset=0, source_body_sha256=digest(raw), target_body_sha256=digest(target),
                   relocations=fields, destinations=[hex(d) for _, _, _, d in EDGES], comparison=stats)
-    out = json.dumps(dict(target_sha256=SHA, records=[record]), indent=2) + "\n"
+    out = json.dumps(dict(target_sha256=SHA, records=[record]), indent=2, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         Path(BODIES).write_bytes(raw)
         Path(CENSUS).write_text(out)
