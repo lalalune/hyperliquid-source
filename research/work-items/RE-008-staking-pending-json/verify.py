@@ -158,7 +158,7 @@ if __name__ == "__main__":
     records[0].update(control=code.hex(), control_symbols=ctl)
     doc = dict(target_sha256=state.SHA, records=records)
     print("node #115 Linux x86-64", state.SHA)
-    for filename, content in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=1)+"\n").encode())]:
+    for filename, content in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=1, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/filename).write_bytes(content)
         assert (HERE/filename).read_bytes() == content
