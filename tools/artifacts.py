@@ -13,6 +13,21 @@ import tempfile
 import unicodedata
 import urllib.request
 
+
+def _casefold_strict(value):
+    """value.casefold() refusing empty text.
+
+    A computed string that silently collapsed to "" casefolds to ""
+    just as quietly, so an empty name/path flows on as a valid
+    normalised key and compares equal to every other collapsed
+    value instead of failing where it was produced. Reject empty
+    str text; every other call delegates unchanged.
+    """
+    if isinstance(value, str) and not value:
+        raise ValueError("casefold text is empty; refusing silent empty fold")
+    return value.casefold()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -99,7 +114,7 @@ def manifest_path_key(relative):
     so both are duplicates there even though POSIX keeps them distinct.
     """
     return unicodedata.normalize(
-        'NFC', canonical_manifest_path(relative).as_posix().casefold())
+        'NFC', _casefold_strict(canonical_manifest_path(relative).as_posix()))
 
 
 def _relative_artifact_path(relative):
