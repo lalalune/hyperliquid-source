@@ -35,6 +35,9 @@ class LatencyProjectionTests(unittest.TestCase):
         self.assertEqual((self.report['bytes'],self.report['instructions']),(573,143))
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory);subject.generate(subject.TARGET,out)
+            generated={p.name for p in out.iterdir() if p.is_file()}
+            self.assertEqual(generated,{'entry.objdump.txt','frames.txt','records.json','selected-relocations.txt'})
+            self.assertEqual(len(list(out.iterdir())),len(generated))
             for p in out.iterdir():self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
 
     def test_normalization_exact_rational_identity_and_finite_projection(self):
@@ -77,6 +80,8 @@ class LatencyProjectionTests(unittest.TestCase):
     def test_actual_source_relocations_and_unwind_extent(self):
         sec=next(s for s in self.secs if s['name']=='.rela.dyn')
         offsets={struct.unpack_from('<Q',self.data,p)[0]:p for p in range(sec['offset'],sec['offset']+sec['size'],24)}
+        self.assertEqual(sec['size']%24,0)
+        self.assertEqual(len(offsets),sec['size']//24)
         for slot in subject.BINDINGS:
             changed=bytearray(self.data);changed[offsets[slot]+16]^=1
             with self.assertRaisesRegex(ValueError,'relocation changed'):subject.analyze(bytes(changed))
