@@ -80,7 +80,7 @@ for r in records['functions']:
     require(decoded[-1].address+decoded[-1].size == z, f'complete decode {a:x}')
 require(call_sites(elf,extents,0x4e0dbf0) == [(0x4d95850,0x4d95c6b)], 'wrapper direct callers')
 require(call_sites(elf,extents,0x4d95850) == [(0x52d4c90,0x52d4f24),(0x5679120,0x5679462)], 'state writer direct callers')
-print('5 complete FDE/body records and direct caller sets verified')
+print('5 complete FDE/body records and direct caller sets verified', flush=True)
 # Data coordinates and caller-owned struct offsets, not neighbourhood attribution.
 for address,value in [(0x9166ba,b'p'),(0x916814,b'm'),(0x9160e4,b'l'),(0x916815,b'L'),
                       (0x916816,b'M'),(0x916817,b'b'),(0x9166b7,b'c'),(0x9160e0,b's'),
@@ -96,7 +96,7 @@ with tempfile.TemporaryDirectory(prefix='counter-field-',dir=work) as temp:
     command = ['rustc','+1.95.0','--edition=2024','-C','opt-level=3','-C','panic=abort',
                '-C','relocation-model=static','--crate-type=lib','--emit=obj',str(P/'candidate.rs'),'-o',str(obj)]
     subprocess.run(command,check=True)
-    print(subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip())
+    print(subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip(), flush=True)
     compiled = ELFFile(io.BytesIO(obj.read_bytes()))
     section = compiled.get_section_by_name('.text.counter_field')
     code = section.data()
@@ -105,11 +105,11 @@ with tempfile.TemporaryDirectory(prefix='counter-field-',dir=work) as temp:
     rels = [(r['r_offset'],r['r_info_type'],r['r_addend'],symbols.get_symbol(r['r_info_sym']).name) for r in relsec.iter_relocations()]
     require(rels == [(35,4,-4,'emit_key'),(60,4,-4,'emit_value')], 'exact relocation contracts')
     require(normalized(code) == normalized(body), 'native comparison')
-    print('complete native comparison: target=91 candidate=91; raw unequal; only PLT32 operands [35:39],[60:64] normalized')
-    print('target sha256='+hashlib.sha256(body).hexdigest())
-    print('candidate sha256='+hashlib.sha256(code).hexdigest())
-    print('normalized sha256='+hashlib.sha256(normalized(code)).hexdigest())
-    print(subprocess.check_output(['objdump','-dr','-Mintel',str(obj)],text=True).replace(str(obj),'<candidate.o>'))
+    print('complete native comparison: target=91 candidate=91; raw unequal; only PLT32 operands [35:39],[60:64] normalized', flush=True)
+    print('target sha256='+hashlib.sha256(body).hexdigest(), flush=True)
+    print('candidate sha256='+hashlib.sha256(code).hexdigest(), flush=True)
+    print('normalized sha256='+hashlib.sha256(normalized(code)).hexdigest(), flush=True)
+    print(subprocess.check_output(['objdump','-dr','-Mintel',str(obj)],text=True).replace(str(obj),'<candidate.o>'), flush=True)
     # Every unmasked byte must affect the comparison; every target displacement byte
     # must affect the separately enforced helper-routing contract.
     rejected = 0
@@ -127,8 +127,8 @@ with tempfile.TemporaryDirectory(prefix='counter-field-',dir=work) as temp:
         try: normalized(corrupt)
         except AssertionError: rejected += 1
         else: raise AssertionError('extent corruption accepted')
-    print(f'{rejected} corruption controls rejected (91 byte mutations, 2 extent mutations)')
+    print(f'{rejected} corruption controls rejected (91 byte mutations, 2 extent mutations)', flush=True)
     testbin=temp/'candidate-tests'
     subprocess.run(['rustc','+1.95.0','--edition=2024','-C','opt-level=3','--test',str(P/'candidate.rs'),'-o',str(testbin)],check=True)
     subprocess.run([str(testbin),'--nocapture'],check=True)
-print('PASS: static replay; only independently authored test executable ran')
+print('PASS: static replay; only independently authored test executable ran', flush=True)
