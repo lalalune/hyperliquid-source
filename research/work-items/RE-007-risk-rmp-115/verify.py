@@ -597,7 +597,7 @@ def main():
     require(built == build(test=False), 'clean builds disagree')
     print('Two clean release builds agree on symbols, raw bodies, references and unwind')
     records = measure(built)
-    files = {'records.json': (json.dumps(records, indent=2) + '\n').encode(),
+    files = {'records.json': (json.dumps(records, indent=2, sort_keys=True) + '\n').encode(),
              'collector.bin': built[1][1]}
     for filename, raw in files.items():
         path = HERE / filename
