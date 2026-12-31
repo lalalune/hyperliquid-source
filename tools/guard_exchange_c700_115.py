@@ -166,4 +166,10 @@ def release(state, slot):
     _exact_dict(state, "state", {"gate", "object"})
     if not (_exact(_field(state, "gate", "state"), "gate") & MASK64):
         return 0
+    # The exchange value is likewise unread when the gated
+    # getter finds no object (null slot or clear flag): a
+    # missing slot value on that arm must return 0 like the
+    # closed-gate arm, not refuse for a dword never swapped.
+    if gated_object(state) is None:
+        return 0
     return guard_exchange(state, _field(slot, "value", "slot"))
