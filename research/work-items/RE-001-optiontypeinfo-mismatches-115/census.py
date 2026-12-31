@@ -181,10 +181,10 @@ def main():
     named = [r for r in rows if r[1]]
     with_off = [r for r in rows if r[3] is not None]
     print(f"blocks={len(blocks)} named={len(named)} "
-          f"with_offset={len(with_off)}")
+          f"with_offset={len(with_off)}", flush=True)
     for r in rows:
         if r[5] != "ok":
-            print(f"  non-ok: block {r[0]} name={r[1]!r} note={r[5]}")
+            print(f"  non-ok: block {r[0]} name={r[1]!r} note={r[5]}", flush=True)
     return 0
 
 
