@@ -173,7 +173,7 @@ def main():
     print(HERE.name, v.SHA)
     print('PARTIAL: compiled', len(source), 'bytes; target', SIZE, 'bytes; no registration.')
     print('Rejected mutations:', controls(record, source, target))
-    text = json.dumps(record, indent=2) + '\n'
+    text = json.dumps(record, indent=2, sort_keys=True) + '\n'
     if args.write:
         path.write_text(text)
         body_path.write_text(source.hex() + '\n')
