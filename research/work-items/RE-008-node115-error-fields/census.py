@@ -210,7 +210,7 @@ def run(folder, write):
     check(len(longer) == 384, "length control")
     print("key control", wrong[3][0x5f2449], "length control", len(longer), cert.sha(longer))
     report = dict(target_sha256=SHA, records=records)
-    for file, blob in [("bodies.bin", bodies), ("census.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for file, blob in [("bodies.bin", bodies), ("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/file).write_bytes(blob)
         check((HERE/file).read_bytes() == blob, file)
