@@ -35,7 +35,7 @@ class ConnectionReports(unittest.TestCase):
     def test_producer_transfers(self):
         sources = origins.producers()
         self.assertEqual(len(sources), 15)
-        self.assertEqual(json.loads(json.dumps(sources)), self.origins)
+        self.assertEqual(json.loads(json.dumps(sources, sort_keys=True)), self.origins)
         self.assertEqual({r["row"] for r in sources}, set(m.ROWS))
         self.assertEqual(len({r["producer"] for r in sources}), 6)
         for a, paths in origins.SITES.items():
