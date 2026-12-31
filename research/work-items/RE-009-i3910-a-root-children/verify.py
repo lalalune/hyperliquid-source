@@ -13,6 +13,15 @@ spec.loader.exec_module(v)
 CASES = [(0x26e5530, 'children_two', 2), (0x3d29f50, 'children_sixteen', 16)]
 
 
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def verify(target, row, source):
     start = row['start']
     table = {0x26e5530: 0x644b320, 0x3d29f50: 0x644b2d0}[start]
@@ -84,7 +93,7 @@ def main():
         if args.generate:
             (HERE / 'rebuilt.hex').write_text(data.hex() + '\n')
             (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=v.SHA, rows=rows), indent=2) + '\n')
-    records = json.loads((HERE / 'records.json').read_text())
+    records = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_226_0334)
     v.check(records['target_sha256'] == v.SHA, 'target identity')
     data = bytes.fromhex((HERE / 'rebuilt.hex').read_text())
     for row in records['rows']:
