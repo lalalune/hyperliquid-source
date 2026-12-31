@@ -254,7 +254,7 @@ def main():
             len(jumps), " ".join("%#x" % j for j in jumps),
             len(leas), " ".join("%#x" % l for l in leas),
             len(qw), " ".join("%#x" % q for q in qw),
-            len(rel), " ".join("%#x" % r for r in rel)))
+            len(rel), " ".join("%#x" % r for r in rel)), flush=True)
         for site in calls:
             rows.append((site, target, "call"))
         for site in jumps:
@@ -292,7 +292,7 @@ def main():
         handle.write("  record at 0x64c9160); its vtable 0x64c92d0 holds, by RELATIVE records,\n")
         handle.write("  slots 0x5d484b0, 0x5d484c0, 0x5d484d0, 0x5d54f10 and 0x5d54f30, with\n")
         handle.write("  the typeinfo pointer 0x64c9158 at 0x64c92c8.\n")
-    print("relocations kept: %d" % len(kept))
+    print("relocations kept: %d" % len(kept), flush=True)
 
 
 if __name__ == "__main__":
