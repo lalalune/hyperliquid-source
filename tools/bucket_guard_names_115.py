@@ -491,9 +491,9 @@ def bind(data, fdes):
     pairs = collections.Counter()
     for row in sites:
         if row['kind'] == 'static':
-            pairs[json.dumps(row['pair'])] += 1
+            pairs[json.dumps(row['pair'], sort_keys=True)] += 1
         for c in row.get('wrapper_callers', ()):
-            pairs[json.dumps(c['pair'])] += 1
+            pairs[json.dumps(c['pair'], sort_keys=True)] += 1
     return {
         'sha256': SHA256,
         'task': 'RE-008',
