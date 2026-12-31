@@ -24,6 +24,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_modulo(value, divisor):
+    # -1 % 256 is 255 and True % 256 is 1, so a negative or
+    # bool field wraps into the unsigned range instead of
+    # refusing like any other out-of-range field. Evidence
+    # values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(divisor) is not int or divisor <= 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value % divisor
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1835,7 +1846,7 @@ def tick_cases():
 def spec_tick_run(asset, price, decimals, assets, market_dex):
     if type(asset) is not int or type(price) is not int or type(decimals) is not int or type(assets) is not int or type(market_dex) is not int:
         raise ValueError('spec_tick_run requires exact int asset/price/decimals/assets/market_dex')
-    dex, local = asset // 10000, asset % 10000
+    dex, local = asset // 10000, _exact_modulo(asset, 10000)
     if dex != market_dex or local >= assets:
         return {"stop": ("panic", LOCATION_TICK_MARKET)}
     if decimals >= 7:
