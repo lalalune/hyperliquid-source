@@ -67,7 +67,7 @@ def main():
         assert not changed, "census.json symbols do not follow the formatter callees"
         print("symbols consistent")
     elif changed:
-        path.write_text(json.dumps(data, indent=1) + "\n")
+        path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
