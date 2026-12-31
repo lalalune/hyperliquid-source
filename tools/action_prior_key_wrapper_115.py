@@ -1098,10 +1098,10 @@ def write_outputs(out_dir, data, text):
         'offsets_outside_decoded_fields': sorted('%#x' % i for i in outside),
         'diff_outside_decoded_fields': {'%#x' % r[0]: r[3] for r in rebase},
     }
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n')
     (out / 'measure.json').write_text(json.dumps(
         {'cases': stats['cases'], 'negative_controls': len(ctl), 'negative_detected': detected},
-        indent=1, sort_keys=True) + '\n')
+        indent=1, sort_keys=True, allow_nan=False) + '\n')
     return stats, ctl
 
 
