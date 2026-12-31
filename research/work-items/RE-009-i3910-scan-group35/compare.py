@@ -51,7 +51,7 @@ def delta(before, after):
     return dict(before=first,after=last,change=dict(changes),classes=altered)
 
 def compare(rows, target):
-    encoded='[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in rows)+'\n]\n'
+    encoded='[\n'+',\n'.join(json.dumps(r,separators=(',',':'), sort_keys=True) for r in rows)+'\n]\n'
     assert sha256(encoded.encode()).hexdigest()==INCOMING
     assert sha256(target.elf.data).hexdigest()==NODE
     raw=read(group29/'measurements.json.xz','f9169712fbfe7f0bc95b3a4ded73c2b7bef1ac94395271a9967a7c9b8858b03b')
