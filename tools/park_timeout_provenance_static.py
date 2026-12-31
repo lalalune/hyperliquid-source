@@ -757,7 +757,7 @@ def generate():
         (OUT / f'{role}.objdump.txt').write_text(
             exports(data, *OWNERS[role]))
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=2) + '\n')
+        json.dumps(records, indent=2, allow_nan=False) + '\n')
     spans = set(ALL_BODIES.values())
     (OUT / 'frames.txt').write_text(
         '\n'.join(frame_lines(spans)) + '\n')
@@ -782,7 +782,7 @@ def main():
     records = analyze(data)
     on_disk = json.loads((OUT / 'records.json').read_text())
     print(json.dumps({'matches': records == on_disk},
-                     indent=2))
+                     indent=2, allow_nan=False))
 
 
 if __name__ == '__main__':
