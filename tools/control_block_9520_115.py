@@ -103,6 +103,7 @@ class Block:
         self.vptr = None
         self.target = target
         self.freed = False
+        self.reset_done = False
 
 
 def make_control_block(out, target):
@@ -156,12 +157,18 @@ def reset_control_block(block):
         raise ValueError("block target must be an exact Target")
     if type(freed) is not bool:
         raise ValueError("block freed flag must be an exact bool")
+    if _field(block, "reset_done", "block"):
+        # One construction owns one decrement: a second
+        # reset wrapped the use count below zero instead of
+        # refusing like the freed-block arm below.
+        raise ValueError("block cannot be reset twice")
     if freed:
         # The deleting destructor already returned this block to
         # operator delete; resetting it again would decrement the
         # target's use count a second time for one construction.
         raise ValueError("freed block cannot be reset again")
     count = _count(_field(target, "use_count", "target"))
+    block.reset_done = True
     block.vptr = VTABLE_ADDRESS
     target.use_count = (count - 1) & COUNT_MASK
     return target.use_count
