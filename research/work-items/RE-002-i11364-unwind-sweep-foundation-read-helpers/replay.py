@@ -233,8 +233,8 @@ def main():
     image = uc.load_target()
     doc = rebuild(args.objects) if args.objects else json.loads((HERE/"records.json").read_bytes())
     ledger, report = compare(doc, image)
-    for name, data in [("records.json", json.dumps(doc, indent=2)+"\n"),
-                       ("placements.json", json.dumps(report, indent=2)+"\n"), ("results.tsv", ledger)]:
+    for name, data in [("records.json", json.dumps(doc, indent=2, sort_keys=True)+"\n"),
+                       ("placements.json", json.dumps(report, indent=2, sort_keys=True)+"\n"), ("results.tsv", ledger)]:
         if args.write:
             (HERE/name).write_text(data)
         require((HERE/name).read_text() == data, name)
