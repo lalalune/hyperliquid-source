@@ -39,7 +39,7 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
             with self.assertRaises(mod.Halt):
                 m.condition(0)
             with self.assertRaises(mod.Halt):
-                m.condition(6)
+                m.condition(12)
 
     def test_multi_bit_rotate_and_shld_poison_of(self):
         for mod in MODULES:
@@ -56,9 +56,12 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
             m = machine(mod)
             step(mod, m, "shr", 2)
             self.assertIsNone(m.of, mod.__name__)
-            for code in (0, 6, 7):
+            # condition() takes raw cc: table index is code >> 1, so OF readers
+            # are 0/1 (jo/jno) and 12-15 (jl/jge/jle/jg), not internal 6/7.
+            for code in (0, 1, 12, 13, 14, 15):
                 with self.assertRaises(mod.Halt):
                     m.condition(code)
+            self.assertIsInstance(m.condition(6), bool)  # jbe: cf|zf, no OF
 
     def test_pushf_halts_while_of_undefined(self):
         for mod in PUSHF_MODULES:
