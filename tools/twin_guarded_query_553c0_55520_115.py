@@ -33,6 +33,9 @@ wrapping to it), for the holder flag and for the returned pointer
 alike: probe_call frees nothing for such a spelling.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 
 class Triple:
     """A 16-byte record: int32 code, uint16 tag, pointer."""
@@ -52,6 +55,15 @@ _UNSET = object()
 
 
 def _is_null(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # A pointer slot holding the qword 0 is null, however spelled.
     return value is None or (type(value) is int
                              and value & ((1 << 64) - 1) == 0)
