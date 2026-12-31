@@ -170,5 +170,5 @@ def main():
         raw_fdes_equal=sum(r["fde_raw_equal"] for r in output["records"]),
         normalized_fdes_equal=sum(r["fde_normalized_equal"] for r in output["records"]),
         cies_equal=sum(r["cie_raw_equal"] for r in output["records"]),
-        two_builds_identical=True), sort_keys=True))
+        two_builds_identical=True), sort_keys=True), flush=True)
 if __name__ == "__main__": main()
