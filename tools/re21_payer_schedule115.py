@@ -17,6 +17,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -353,7 +373,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1258,7 +1278,7 @@ def evaluate(image, override=None, mut=frozenset(), consts=None, stop_on_first=F
             got, steps, ok = {"stop": f"error:{exc}"}, m.steps, False
         key = ("alloc_error" if fail_at else f"panic-{exp['kind']}" if exp["stop"] == "panic"
                else f"tag-{exp['tag']:#x}")
-        res["payer_outcomes"][key] = res["payer_outcomes"].get(key, 0) + 1
+        res["payer_outcomes"][key] = _get_strict(res["payer_outcomes"], key, 0) + 1
         res["payer"].append(
             f"p{i}\t{label}\t{tx[0x111]}\t{tx[0] & 1}\t{ctx[0] & 1}\t{u(tx, 0xd8, 8):#x}\t{u(tx, 0x50, 16):#x}\t"
             f"{u(tx, 0x60, 32):#x}\t{u(tx, 0x10, 16):#x}\t{u(ctx, 0x98, 8):#x}\t{u(tx, 0x80, 16):#x}\t"
@@ -1307,7 +1327,7 @@ def evaluate(image, override=None, mut=frozenset(), consts=None, stop_on_first=F
             got, steps = run_cost(m, bodies[mode], data, create, accesses, keys, auths)
             ok = got == exp
             key = "return" if exp["stop"] == "return" else f"panic-{exp['panic'][1]}@{exp['panic'][0]:#x}"
-            res["compose_outcomes"][key] = res["compose_outcomes"].get(key, 0) + 1
+            res["compose_outcomes"][key] = _get_strict(res["compose_outcomes"], key, 0) + 1
             shown = ",".join(str(w) for w in exp["words"]) if exp["stop"] == "return" else key
             res["compose"].append(f"m{mode}-{label}\t{mode}\t{label}\t{shown}\t{steps}\t{'match' if ok else 'MISMATCH'}")
             if not ok:
