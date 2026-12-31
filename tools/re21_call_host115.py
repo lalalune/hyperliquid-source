@@ -1099,6 +1099,8 @@ def main(argv=None):
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--legacy", type=Path, help="optional separately authenticated historical node")
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     result = analyze(data)
     legacy = check_legacy(args.legacy.read_bytes()) if args.legacy is not None else None
