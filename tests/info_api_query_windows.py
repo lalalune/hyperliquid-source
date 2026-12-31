@@ -10,6 +10,8 @@ from replaced_rows import ReplacedRows, require  # noqa: E402
 
 def query_window(packet, start, end):
     """Return the original record only after replaying any newer placements."""
+    if type(start) is not int or type(end) is not int or not 0 <= start < end:
+        raise AssertionError(f"window must be exact ints with 0 <= start < end: {start!r}..{end!r}")
     registry = load_registry(ROOT)
     overlapping = [row for row in registry["windows"] if row["target"] == "node115"
                    and row["start"] < end and row["end"] > start]
