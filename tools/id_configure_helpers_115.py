@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Model of the node #115 id-configure helper 0x609a410, the slot-9 entry
 0x6097150/0x6097110, and their shared vtable slot 9 (0x609d0e0).
 
@@ -55,7 +66,7 @@ def _qword(value, name):
 def _byte(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
-    return value & 0xFF
+    return _exact_mask(value, 0xFF)
 
 
 def _exact_str(value, name):
