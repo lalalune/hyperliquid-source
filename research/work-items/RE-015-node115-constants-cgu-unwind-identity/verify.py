@@ -196,16 +196,16 @@ def main() -> None:
     if a.rebuild or a.app:
         app = a.app or D.build(DATA / "harness", ROOT / "work/re015-cgu-unwind-identity")
         rec, blob = analyse(app)
-        js = json.dumps(rec, indent=1) + "\n"
+        js = json.dumps(rec, indent=1, sort_keys=True) + "\n"
         if a.write:
             (HERE / "records.json").write_text(js)
             (HERE / "ours-unwind.bin").write_bytes(blob)
         else:
             assert (HERE / "records.json").read_text() == js, "records.json differs from rebuild"
             assert (HERE / "ours-unwind.bin").read_bytes() == blob, "ours-unwind.bin differs from rebuild"
-        print(json.dumps(rec["summary"], indent=1))
+        print(json.dumps(rec["summary"], indent=1, sort_keys=True))
         return
-    print(json.dumps(check_committed(), indent=1))
+    print(json.dumps(check_committed(), indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":
