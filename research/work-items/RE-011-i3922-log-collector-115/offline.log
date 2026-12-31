@@ -1,0 +1,27 @@
+Linux x86-64, offline. Selected output of the static report and independent tests.
+The first draft failed in the rustc diagnostic renderer. The model now retains
+a function pointer from main without an exported symbol. One exploratory
+profile sweep hit a private tmpfs size limit. Splitting that sweep allowed
+the remaining profiles to run. The 1,541-byte parent below stays unmatched.
+The vendored allocator emitted warnings for mipsel and powerpc64le.
+rustc 1.95.0 (59807616e 2026-04-14)
+3.12.3 5.0.7
+parent 1541 1526 raw aligned 324 2f01d0a20648710688bf49cb99ce81cab99acf6f6fd6bab0c0cb229b3e0c8fcf
+6f2d3df7a05309016cb4234d68dd4b9ed5de099c388bb5cd5978285f23274db6
+41 cleanup traces match
+34 scans 100 calls
+63d8a29b9fc8d56629a7eca3b634fd3eb328df99305b44c996231e86f2dad101
+test cases::missing_transaction_and_later_failure ... ok
+test cases::per_block_results ... ok
+test cases::lazy_header_and_transaction_cache ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Altered Rust models in separate build directories
+rustc 1.95.0 (59807616e 2026-04-14)
+3.12.3 5.0.7
+34 scans 100 calls
+rejected base cost
+rejected topic cost
+rejected index
+rejected no cached transaction
+rejected omit missing tx
