@@ -18,7 +18,7 @@ class FreezeWriterLayout(unittest.TestCase):
 
     def test_two_observations(self):
         rows = V["measure"](self.image, self.writer)
-        self.assertEqual(json.loads(json.dumps(rows)), [
+        self.assertEqual(json.loads(json.dumps(rows, sort_keys=True)), [
             json.loads(line) for line in (PACKET / "cases.jsonl").read_bytes().splitlines()])
         flags = Counter()
         for (height, _), _, _, code, trace in rows:
