@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Python model of node #115's FragmentedRangeTombstoneIterator (RE-001).
 
 Faithful model of the 33 windows in
@@ -30,7 +41,7 @@ def _is_null_qword(value):
 def _i32(value):
     # Comparator virtual calls return a 32-bit int in %eax, tested via
     # `test %eax,%eax` with signed branches (js/jle/jg).
-    v = value & 0xFFFFFFFF
+    v = _exact_mask(value, 0xFFFFFFFF)
     return v - (1 << 32) if v & 0x80000000 else v
 
 
