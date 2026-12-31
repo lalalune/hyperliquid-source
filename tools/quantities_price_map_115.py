@@ -1786,7 +1786,7 @@ def tree_children(count, height):
 
 
 def tree_fits(count, height):
-    return count <= LEAF_KEYS if height == 0 else tree_children(count, height) is not None
+    return count <= LEAF_KEYS if (type(height) is int and height == 0) else tree_children(count, height) is not None
 
 
 class Layout:
