@@ -1495,7 +1495,7 @@ def main():
     used_cache = False
     if cache_path:
         try:
-            with open(cache_path) as f:
+            with open(cache_path, newline="\n") as f:
                 cache = json.load(f)
             if cache.get("fingerprint") == fp:
                 priors = [tuple(x) for x in cache["priors"]]
@@ -1506,13 +1506,13 @@ def main():
     if not used_cache:
         for d in cand:
             try:
-                with open(d) as f:
+                with open(d, newline="\n") as f:
                     collect_ranges(json.load(f), priors, pskipped)
             except Exception:
                 pass
         if cache_path:
             try:
-                with open(cache_path, "w") as f:
+                with open(cache_path, "w", newline="\n") as f:
                     json.dump({"fingerprint": fp, "priors": priors,
                                "pskipped": pskipped}, f)
             except Exception:
@@ -1555,7 +1555,7 @@ def main():
                 continue
             same_window = False
             try:
-                with open(os.path.join(d, "records.json")) as f:
+                with open(os.path.join(d, "records.json"), newline="\n") as f:
                     r2 = json.load(f)
                 ranges2 = []
                 collect_ranges(r2, ranges2, [])
