@@ -123,19 +123,19 @@ class ExchangeOrchestrationMapNode115Tests(unittest.TestCase):
             self.assertEqual(got, want)
 
         # Negative control 1: corrupt stake-table Mainnet amount.
-        bad_stake = json.loads(json.dumps(self.evidence))
+        bad_stake = json.loads(json.dumps(self.evidence, sort_keys=True))
         bad_stake["stake_requirement_chain_table"]["variants"][0]["chains_u64"][3] += 1
         with self.assertRaises(AssertionError):
             _verify_evidence(self.data, self.secs, self.relas, bad_stake)
 
         # Negative control 2: corrupt jump-table arm target.
-        bad_jt = json.loads(json.dumps(self.evidence))
+        bad_jt = json.loads(json.dumps(self.evidence, sort_keys=True))
         bad_jt["stake_requirement_jump_table"]["arms"][2]["target"] = "0x2c58c70"
         with self.assertRaises(AssertionError):
             _verify_evidence(self.data, self.secs, self.relas, bad_jt)
 
         # Negative control 3: corrupt anchored slice digest.
-        bad_slice = json.loads(json.dumps(self.evidence))
+        bad_slice = json.loads(json.dumps(self.evidence, sort_keys=True))
         bad_slice["anchored_slices"][0]["sha256"] = "f" * 64
         with self.assertRaises(AssertionError):
             _verify_evidence(self.data, self.secs, self.relas, bad_slice)
