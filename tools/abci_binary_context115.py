@@ -749,8 +749,12 @@ def _flow_values(v, keys):
             if type(stored) is str and stored == key:
                 value = v[stored]
                 break
-        if type(value) is not int:
-            raise ValueError('flow projection value must be an exact int: ' + key)
+        # Every flow value is a byte offset/length in a
+        # record: a negative value satisfied the offset
+        # equations by shifting both sides and was emitted
+        # as a negative hex offset instead of being refused.
+        if type(value) is not int or value < 0:
+            raise ValueError('flow projection value must be an exact non-negative int: ' + key)
 
 
 def derive_flow(v):
