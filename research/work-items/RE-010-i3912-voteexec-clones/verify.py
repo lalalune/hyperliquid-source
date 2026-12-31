@@ -103,7 +103,7 @@ def evidence(image, objects):
                            source_offset=obj.sh[i][4], source_length=size, source_body_sha256=digest(body),
                            target_body_sha256=digest(target), target_hex=target.hex(), comparison=result,
                            fde=captured["fde"], cie=captured["cie_va"], relocations=rel, references=refs,
-                           unwind={k: v.hex() if isinstance(v, bytes) else json.loads(json.dumps(v))
+                           unwind={k: v.hex() if isinstance(v, bytes) else json.loads(json.dumps(v, sort_keys=True))
                                    for k, v in source.items() if k in uw.FIELDS})
     parent = rows[DEQUE]
     expected = [0x64df498, 0x64df480, 0x5963a10, 0x64df568, 0x64df508, FOLD,
@@ -163,7 +163,7 @@ def main():
     for file, data in objects.items():
         require(data == (HERE / file).read_bytes(), "object drift")
     if args.candidate:
-        args.candidate.write_text(json.dumps(candidate(record), separators=(",", ":")) + "\n")
+        args.candidate.write_text(json.dumps(candidate(record), separators=(",", ":"), sort_keys=True) + "\n")
     print("candidate 4fdbd10 length 1290 raw 1282 other 1282/1282 fields 2 unwind equal")
     print("controls 5845e40 561b850 5b40120, source and target edges verified")
 
