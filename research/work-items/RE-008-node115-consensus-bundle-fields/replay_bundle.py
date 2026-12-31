@@ -312,7 +312,7 @@ def main():
     integer = args.itoa or next(cache.glob(f"*/{verify_integer.CRATE}.crate"))
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as temp:
         result, binary = verify(compile_fields(Path(temp), archive, integer))
-    for filename, raw in (("records.json", (json.dumps(result, indent=2)+"\n").encode()),
+    for filename, raw in (("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()),
                           ("bodies.bin", binary)):
         path = HERE/filename
         if args.write:
