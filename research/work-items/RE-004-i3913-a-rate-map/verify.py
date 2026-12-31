@@ -23,6 +23,15 @@ RATES = [(0x36a2a0d, 0x4593d0, 5.), (0x36a2a1b, 0x459490, .5),
          (0x36a2f2b, 0x459af0, .001)]
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, message):
     if not ok:
         raise ValueError(message)
@@ -124,7 +133,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--build', action='store_true')
     args = parser.parse_args()
-    records = json.loads((HERE / 'records.json').read_text())
+    records = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_222_0134)
     check(json.loads(json.dumps(analyze(*saved()))) == records, 'saved comparison')
     window, = [unfilled(w) for path in sorted(SHARDS.glob('*.json'))
                for w in json.loads(path.read_text()).get('windows', [])
