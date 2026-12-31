@@ -844,6 +844,11 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            # OF is undefined after a shift/rotate with masked count
+            # greater than 1 (Intel SDM); a condition reading it must
+            # halt instead of consuming an invented/stale value.
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1009,6 +1014,8 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                else:
+                    self.of = None  # OF undefined for count > 1 (Intel SDM)
         elif op in ("bt", "btsr", "btr", "btc"):
             raw = self.get(row.b, width)
             if row.a[0] == "m" and row.b[0] == "r":
@@ -1116,6 +1123,8 @@ class Machine:
                     self.cf = bool(source >> (count - 1) & 1)
                 if count == 1:
                     self.of = bool((value ^ result) & SIGN[width])
+                else:
+                    self.of = None  # OF undefined for count > 1 (Intel SDM)
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -1207,6 +1216,8 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+                else:
+                    self.of = None  # OF undefined for count > 1 (Intel SDM)
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
