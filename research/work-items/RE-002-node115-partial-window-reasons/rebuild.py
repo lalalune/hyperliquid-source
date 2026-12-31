@@ -50,7 +50,7 @@ def main():
     rows, blob = extract(Path(a.out))
     if a.write:
         (PACKET / "probes.bin").write_bytes(blob)
-        (PACKET / "probes.json").write_text(json.dumps({"bodies": "probes.bin", "functions": rows}, indent=1) + "\n")
+        (PACKET / "probes.json").write_text(json.dumps({"bodies": "probes.bin", "functions": rows}, indent=1, sort_keys=True) + "\n")
     else:
         old = json.loads((PACKET / "probes.json").read_text())["functions"]
         if (PACKET / "probes.bin").read_bytes() != blob or [r["sha256"] for r in old] != [r["sha256"] for r in rows]:
