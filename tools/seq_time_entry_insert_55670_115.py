@@ -132,6 +132,13 @@ def insert(holder, producer, resolver, consumer, events):
                          (consumer, "consumer")):
         if not callable(callee):
             raise ValueError("%s must be callable" % name)
+    # The resolver arm is decided by the inner slot: refuse a
+    # non-callable resolver before the producer runs/frees, like
+    # the producer/consumer preflight above. The fallback arm
+    # never reads the resolver.
+    if _qword(_field(holder, "inner_slot")) != RESOLVER_SLOT \
+            and not callable(resolver):
+        raise ValueError("resolver must be callable")
     index, _, node = _select(_chain(_field(holder, "chain_head")))
     events.append(("producer", index))
     produced = producer(node)
