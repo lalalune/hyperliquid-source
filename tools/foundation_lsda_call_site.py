@@ -23,6 +23,26 @@ import os
 import re
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET = os.path.join('artifacts', 'node', '115', 'hl-node')
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -191,7 +211,7 @@ def _validate_section(data, section, name):
     if type(align) is not int or align <= 0 or align & (align - 1):
         raise ValueError(name + ' alignment is not a power of two')
     for field in ('va', 'offset', 'size'):
-        _exact_int(section.get(field), name + ' ' + field)
+        _exact_int(_get_strict(section, field), name + ' ' + field)
     if section['size'] <= 0:
         raise ValueError(name + ' is empty')
     if section['va'] <= 0:
