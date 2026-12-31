@@ -18,6 +18,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1858,7 +1869,7 @@ def generated_row(rng, profile):
 
 def generated_cases(count):
     rng = Rng(0x9E3779B97F4A7C15)
-    for index in range(count):
+    for index in _exact_range(count):
         profile = index % 4
         year, ordinal = rng.pick(CLOCKS)
         now = time_word(year, ordinal, ordinary(rng, 0, 86400), ordinary(rng, 0, 10 ** 9))
