@@ -8,6 +8,15 @@ from fde_extents import eh_frame_records
 from capstone import Cs,CS_ARCH_X86,CS_MODE_64,__version__
 from capstone.x86 import X86_OP_IMM,X86_OP_MEM,X86_REG_RIP
 SPEC=json.loads((P/'scope.json').read_text());TARGET=R/'artifacts/node/115/hl-node'
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(v,m):
  if not v:raise ValueError(m)
 def sha(d):return hashlib.sha256(d).hexdigest()
@@ -61,7 +70,7 @@ if __name__=='__main__':
   (P/'records.json').write_text(dump(r))
   for n,t in e.items():(P/n).write_text(t)
  else:
-  need(r==json.loads((P/'records.json').read_text()),'record drift')
+  need(r==json.loads((P/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_220_0034),'record drift')
   for n,t in e.items():need(t==(P/n).read_text(),'native export drift '+n)
   # Public retained-record corruption controls, in addition to actual input
   # digest controls. These never execute a mutated captured instruction.
