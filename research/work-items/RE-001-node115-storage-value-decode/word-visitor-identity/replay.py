@@ -21,7 +21,7 @@ def sha(data):
 
 target = Path("artifacts/node/115/hl-node").read_bytes()
 assert sha(target) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("node115", sha(target), "python", sys.version.split()[0], "pyelftools", elftools.__version__)
+print("node115", sha(target), "python", sys.version.split()[0], "pyelftools", elftools.__version__, flush=True)
 image = ELFFile(io.BytesIO(target))
 frames = {r["start"]: r for r in eh_frame_records(target)[1]}
 segments = [s for s in image.iter_segments() if s["p_type"] == "PT_LOAD"]
@@ -34,14 +34,14 @@ def read(va, size):
 def relative(va, dest):
     records = struct.iter_unpack("<QQq", image.get_section_by_name(".rela.dyn").data())
     assert [(info, add) for site, info, add in records if site == va] == [(8, dest)]
-    print("RELATIVE", hex(va), hex(dest))
+    print("RELATIVE", hex(va), hex(dest), flush=True)
 
 src = Path("src/node115-storage-value-decode")
 for name in ["lib.rs", "visitor.rs"]:
-    print(name, sha((src / name).read_bytes()))
+    print(name, sha((src / name).read_bytes()), flush=True)
 cmd = ["rustc", "+1.95.0", "--edition=2021", "--crate-type", "lib", "-O",
        "-C", "relocation-model=pie", "--emit=obj", str(src / "lib.rs")]
-print(subprocess.check_output(cmd[:2] + ["-V"], text=True).strip(), *cmd)
+print(subprocess.check_output(cmd[:2] + ["-V"], text=True).strip(), *cmd, flush=True)
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     builds = []
     for n in range(2):
@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         subprocess.run(cmd + ["-o", out], check=True)
         builds.append(out.read_bytes())
     assert builds[0] == builds[1]
-print("two equal objects", sha(builds[0]))
+print("two equal objects", sha(builds[0]), flush=True)
 obj = ELFFile(io.BytesIO(builds[0]))
 symtab = obj.get_section_by_name(".symtab")
 
@@ -75,38 +75,38 @@ def compare(key, va, expected):
     frame = frames[va]
     body = read(va, frame["end"] - va)
     assert len(code) == symbol["st_size"] == len(body) and symbol["st_value"] == 0
-    print(key, hex(va), hex(frame["end"]), "FDE", hex(frame["fde"]), len(code))
-    print("target", sha(body), body.hex())
-    print("object", sha(code), code.hex())
+    print(key, hex(va), hex(frame["end"]), "FDE", hex(frame["fde"]), len(code), flush=True)
+    print("target", sha(body), body.hex(), flush=True)
+    print("object", sha(code), code.hex(), flush=True)
     sites = {}
     for pos, kind, add, name, sym in relocations(section):
         typ, label, dest = expected[pos]
         assert kind == typ and add == -4 and label in name
         sites[pos] = dest - (va + pos + 4)
-        print(hex(pos), kind, add, name, "=>", hex(dest))
+        print(hex(pos), kind, add, name, "=>", hex(dest), flush=True)
         if label == ".data.rel.ro":
             table = obj.get_section(sym["st_shndx"])
             assert table.data() == read(dest, 32) == struct.pack("<4Q", 0, 0, 1, 0)
             (slot, typ, addend, method, _), = relocations(table)
             assert (slot, typ, addend) == (24, 1, 0) and "Word" in method and "Display" in method
-            print("vtable", table.data().hex(), method)
+            print("vtable", table.data().hex(), method, flush=True)
             relative(dest + slot, 0x43513c0)
         if label == ".Lanon":
             data = obj.get_section(sym["st_shndx"]).data()
             start = sym["st_value"]
             literal = data[start:start + sym["st_size"]]
             assert literal == read(dest, len(literal)) == b"\x0finvalid length \xc0\x0b, expected \xc0\0"
-            print("template", literal.hex())
+            print("template", literal.hex(), flush=True)
     assert sites.keys() == expected.keys() and match(code, body, sites)
     for i in range(len(body)):
         corrupt = bytearray(body)
         corrupt[i] ^= 1
         assert not match(code, corrupt, sites)
     print("raw equal", sum(a == b for a,b in zip(code,body)), "resolved", len(body),
-          "one-bit corruptions rejected", len(body))
+          "one-bit corruptions rejected", len(body), flush=True)
 
 assert read(0x3152307, 5) == b"\xe8" + struct.pack("<i", 0x43ca520 - 0x315230c)
-print("reader call", hex(0x3152307), read(0x3152307, 5).hex())
+print("reader call", hex(0x3152307), read(0x3152307, 5).hex(), flush=True)
 compare("10visit_word", 0x43ca520, {
     0x46: (2, ".data.rel.ro", 0x6485b08), 0x59: (4, "14invalid_length", 0x2f7fe90)})
 compare("14invalid_length", 0x2f7fe90, {
@@ -117,4 +117,4 @@ relative(0x64df6c8, 0x1689420)
 relative(0x64df6f0, 0x1680500)
 assert read(0x459040, 8) == struct.pack("<Q", 256)
 assert read(0x4369b8, 43) == b"\xc0\x28 bits of binary data in big endian order\0"
-print("formatter", read(0x43513c0, 58).hex(), read(0x459040, 8).hex(), read(0x4369b8, 43).hex())
+print("formatter", read(0x43513c0, 58).hex(), read(0x459040, 8).hex(), read(0x4369b8, 43).hex(), flush=True)
