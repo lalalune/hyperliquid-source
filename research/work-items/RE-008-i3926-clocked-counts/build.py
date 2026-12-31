@@ -137,7 +137,7 @@ def main():
         body, reload, record = build(Path(tmp), args.controls, args.repeat)
     from verify_counts import r, require
     files = {"writer.bin": body, "reload.bin": reload,
-             "records.json": (json.dumps(record, indent=2)+"\n").encode()}
+             "records.json": (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()}
     for name, data in files.items():
         path = HERE / name
         if args.write:
