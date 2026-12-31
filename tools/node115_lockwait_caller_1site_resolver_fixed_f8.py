@@ -38,6 +38,18 @@ import struct
 import subprocess
 import sys
 
+
+def _exact_lower(value):
+    # str.lower() silently folds case, so an upper-case
+    # respelling reads as the lower-case code it does not
+    # spell instead of refusing like any other non-member.
+    # Evidence codes are exact lower-case; anything else
+    # refuses.
+    if type(value) not in (str, bytes) or value.lower() != value:
+        raise ValueError('code is not exact lower-case')
+    return value
+
+
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-fixed-f8"
 NAME = "lockwait_caller_1site_resolver_fixed_f8"
 START = 0x63A41D0
@@ -763,7 +775,7 @@ def canon(reg):
         return None
     if type(reg) is not str or not reg or reg != reg.strip():
         raise ValueError("register operand is not exact: %r" % (reg,))
-    r = reg[1:].lower() if reg.startswith("%") else reg.lower()
+    r = reg[1:].lower() if reg.startswith("%") else _exact_lower(reg)
     if not r or "%" in r:
         raise ValueError("register operand is not exact: %r" % (reg,))
     if r in _REG_CANON:
