@@ -226,7 +226,7 @@ def main() -> None:
     parser.add_argument("--write", action="store_true", help="regenerate records.json from the authenticated target")
     args = parser.parse_args()
     observed = build()
-    rendered = json.dumps(observed, indent=2) + "\n"
+    rendered = json.dumps(observed, indent=2, sort_keys=True) + "\n"
     output = PACKET / "records.json"
     if args.write:
         output.write_text(rendered)
