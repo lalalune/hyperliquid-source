@@ -212,6 +212,37 @@ def collect(data):
 
 
 def render(records):
+    # Only the exact evidence record bind()/collect() returns may
+    # render, as in the hardened sibling renders
+    # (digest_quorum_store_115, begin_block_cursor_115):
+    # json.dumps alone renders a list/str/None as the packet,
+    # coerces int/bool keys to text, aliases a tuple as a list,
+    # emits NaN/Infinity as invalid JSON, and a cyclic exact
+    # dict/list recursed until RecursionError instead of
+    # refusing like every other malformed spelling.
+    if type(records) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value, active=()):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires acyclic evidence')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires acyclic evidence')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(records)
     return (json.dumps(records, indent=2) + '\n').encode()
 
 
