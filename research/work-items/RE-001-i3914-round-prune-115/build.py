@@ -52,7 +52,7 @@ def excerpt(obj, sec, pos, size):
     frame = obj.frame(sec, pos)
     unwind = {k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items()
               if k in uc.FIELDS or k == "sites"}
-    return body, fields, json.loads(json.dumps(unwind))
+    return body, fields, json.loads(json.dumps(unwind, sort_keys=True))
 
 
 def compile_case(root, inline=None, tests=False):
