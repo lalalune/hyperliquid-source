@@ -57,8 +57,9 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
     digest = hashlib.sha256(binary).hexdigest()
     if digest != DIGEST:
         raise EvidenceError(f"target digest mismatch: {digest}")
+    # SHT_PROGBITS only: a wrong-type .text is not the code section.
     texts = [section for section in sections(binary)
-             if section["name"] == ".text" and section["type"] != 8]
+             if section["name"] == ".text" and section["type"] == 1]
     if len(texts) != 1:
         raise EvidenceError("expected one file-backed .text section")
     text = texts[0]
@@ -103,7 +104,7 @@ def build_rows(binary: bytes) -> tuple[list[dict[str, str]], dict[str, object]]:
     sites_by_target: dict[int, list[int]] = {}
     fde_groups: dict[int, set[tuple[int, int]]] = {}
     texts = [section for section in sections(binary)
-             if section["name"] == ".text" and section["type"] != 8]
+             if section["name"] == ".text" and section["type"] == 1]
     if len(texts) != 1:
         raise EvidenceError("expected one file-backed .text section")
     text = texts[0]
