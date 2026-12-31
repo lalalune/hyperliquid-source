@@ -232,6 +232,10 @@ def call_census(data):
     _summary, extents, _records = fde_extents(data)
     starts = sorted(e['start'] for e in extents)
     ends = {e['start']: e['end'] for e in extents}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(ends) != len(extents):
+        raise ValueError('duplicate FDE start')
     import bisect
     targets = {CALLER_A[0]: 'caller_a', CALLER_B[0]: 'caller_b', SERIALIZER[0]: 'serializer'}
     found = {role: [] for role in targets.values()}
@@ -257,6 +261,10 @@ def analyze(data):
         raise ValueError('expected pinned node115')
     _summary, extents, _records = fde_extents(data)
     by_start = {e['start']: e for e in extents}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(by_start) != len(extents):
+        raise ValueError('duplicate FDE start')
     text_sec = next(s for s in sections(data) if s['name'] == '.text')
     owners = {}
     bodies = {}
