@@ -17,6 +17,24 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _is_symlink_strict(value):
+    """value.is_symlink() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").is_symlink() is False for the current
+    directory, so an empty packet/output directory passes the
+    not-a-symlink safety check (paired with is_dir()/exists(),
+    which the current directory also passes) and the caller
+    reads or writes the current directory itself instead of
+    failing where the empty path was supplied. Reject a path
+    with no parts; every other call delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.is_symlink()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'adjacent-key-last'
 NAME = 'node115_adjacent_key_last'
@@ -676,8 +694,8 @@ def generate(binary, out):
     out = Path(out)
     if out.exists():
         require({p.name for p in out.iterdir()} <= set(payloads), 'Unexpected output file')
-        require(not any(p.is_symlink() for p in out.iterdir()), 'Symlink output rejected')
-    require(not out.is_symlink(), 'Symlink output directory rejected')
+        require(not any(_is_symlink_strict(p) for p in out.iterdir()), 'Symlink output rejected')
+    require(not _is_symlink_strict(out), 'Symlink output directory rejected')
     out.mkdir(parents=True, exist_ok=True)
     for name, blob in payloads.items():
         (out / name).write_bytes(blob)
@@ -688,7 +706,7 @@ def verify_packet(packet=PACKET):
     packet = Path(packet)
     allowed = set(PACKET_FILES) | set(EXTERNAL_FILES)
     require({p.name for p in packet.iterdir()} == set(PACKET_FILES) | {'MANIFEST.sha256'}, 'Packet file whitelist mismatch')
-    require(not packet.is_symlink(), 'Symlink packet rejected')
+    require(not _is_symlink_strict(packet), 'Symlink packet rejected')
     seen = set()
     for line in (packet / 'MANIFEST.sha256').read_text().splitlines():
         fields = line.split('  ')
@@ -697,7 +715,7 @@ def verify_packet(packet=PACKET):
         require(name in allowed and name not in seen, 'Manifest whitelist/duplicate mismatch')
         require(len(sha) == 64 and all(c in '0123456789abcdef' for c in sha), 'Invalid digest')
         path = packet / name if name in PACKET_FILES else ROOT / name
-        require(path.is_file() and not path.is_symlink(), 'Missing file or symlink')
+        require(path.is_file() and not _is_symlink_strict(path), 'Missing file or symlink')
         require(digest(path.read_bytes()) == sha, 'Manifest digest mismatch')
         seen.add(name)
     require(seen == allowed, 'Manifest missing whitelisted file')
