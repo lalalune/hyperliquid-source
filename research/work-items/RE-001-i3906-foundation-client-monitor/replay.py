@@ -189,9 +189,9 @@ def main():
             (HERE/name).write_text(content)
         else:
             require((HERE/name).read_text() == content, name)
-    print(uc.SHA256, capstone.__version__, len(target.splitlines())-1, "target instructions")
+    print(uc.SHA256, capstone.__version__, len(target.splitlines())-1, "target instructions", flush=True)
     for mode, row in json.loads(report).items():
-        print(mode, row)
+        print(mode, row, flush=True)
 
 
 if __name__ == "__main__":
