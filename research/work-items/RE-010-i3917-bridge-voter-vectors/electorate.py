@@ -155,7 +155,7 @@ def inspect(n, control, candidate):
 
 def report(result, write):
     path = HERE/'electorate.json'
-    raw = json.dumps(result, indent=1)+'\n'
+    raw = json.dumps(result, indent=1, sort_keys=True)+'\n'
     if write:
         path.write_text(raw)
     require(path.read_text() == raw, 'record drift')
