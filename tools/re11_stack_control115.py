@@ -32,6 +32,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -387,7 +407,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1398,10 +1418,10 @@ PS_CHECKED = (
 def ps_opcode_slots(image):
     rows = {}
     for table in OP_TABLES:
-        if image.relative.get(table + 8 * SLOAD_OP) not in SLOAD_BODIES:
+        if _get_strict(image.relative, table + 8 * SLOAD_OP) not in SLOAD_BODIES:
             fail(f"opcode table {table:#x} is not anchored by the SLOAD slot")
         for op in list(PS_OPS) + list(PS_EXCLUDED):
-            got = image.relative.get(table + 8 * op)
+            got = _get_strict(image.relative, table + 8 * op)
             want = PS_BODIES[op] if op in PS_BODIES else PS_EXCLUDED[op][0]
             if got != want:
                 fail(f"opcode table {table:#x} slot {op:#x} is {got}")
@@ -1763,7 +1783,7 @@ def cf_run_case(m, c):
     except Boundary as exc:
         if exc.kind != "panic":
             raise
-        return {"panic": True, "at": CF_PANIC_ARMS.get(c["body"]), "ret": None, "n": u(it, CF_I_STACK_LEN, 8),
+        return {"panic": True, "at": _get_strict(CF_PANIC_ARMS, c["body"]), "ret": None, "n": u(it, CF_I_STACK_LEN, 8),
                 "ip": u(it, CF_I_IP, 8), "stack_raw": bytes(stk), "regs_ok": True, "interp_ok": bytes(it) == c["interp"],
                 "side_ok": True}
     rest = bytearray(it)
@@ -1932,15 +1952,15 @@ CF_CHECKED = (
 def cf_opcode_slots(image):
     rows, undefined = {}, {}
     for table in OP_TABLES:
-        if image.relative.get(table + 8 * SLOAD_OP) not in SLOAD_BODIES:
+        if _get_strict(image.relative, table + 8 * SLOAD_OP) not in SLOAD_BODIES:
             fail(f"opcode table {table:#x} is not anchored by the SLOAD slot")
         for op, (body, _) in sorted(CF_BODIES.items()):
-            got = image.relative.get(table + 8 * op)
+            got = _get_strict(image.relative, table + 8 * op)
             if got != body:
                 fail(f"opcode table {table:#x} slot {op:#x} is {got}")
             rows[f"{table:#x}+{8 * op:#x}"] = {"opcode": f"{op:#x}", "target": f"{got:#x}"}
         undefined[f"{table:#x}"] = [f"{op:#x}" for op in range(256)
-                                    if image.relative.get(table + 8 * op) == CF_UNDEFINED_BODY]
+                                    if _get_strict(image.relative, table + 8 * op) == CF_UNDEFINED_BODY]
     if len(set(tuple(v) for v in undefined.values())) != 1:
         fail("the two opcode tables disagree on the undefined opcodes")
     return rows, undefined[f"{OP_TABLES[0]:#x}"]
@@ -2053,7 +2073,7 @@ def cf_outcome(c, want, got):
         return name + "/error"
     if got["panic"]:
         return name + "/panic"
-    out = name + "/" + CF_TAGS.get(got["ret"], f"r{got['ret']:#x}")
+    out = name + "/" + _get_strict(CF_TAGS, got["ret"], f"r{got['ret']:#x}")
     op, n, w = c["op"], c["n"], c["words"]
     if op == 0x57 and got["ret"] == CF_R_OK and n >= 2:
         out += "-not-taken" if w[n - 2] == 0 else "-taken"
@@ -2097,7 +2117,7 @@ def ps_row(i, c, want, got, ok, oc):
         if fam == "PUSH" and n:
             res += f",read={len(got['code_reads'])}"
     imm = c["code"][c["ptr"]:c["ptr"] + n].hex() if fam == "PUSH" and n else "-"
-    top = wtag(c["words"].get(c["len"] - 1))
+    top = wtag(_get_strict(c["words"], c["len"] - 1))
     return (f"{i}\t{c['op']:#x}\t{ps_name(c['op'])}\t{c['mode']}\t{c['spec']:#x}\t{c['len']}\t{c['ptr']}\t"
             f"{imm}\t{top}\t{oc}\t{res}\t{'yes' if ok else 'NO'}")
 
@@ -2111,7 +2131,7 @@ def cf_row(i, c, want, got, ok, oc):
         res = f"ret={got['ret']:#x},n={got['n']},ip+{(got['ip'] - CF_BYTES_AT) & M64:#x}"
         if want is not None and want["writes"]:
             res += ",words=" + "/".join(f"{k}:{wtag(v)}" for k, v in sorted(want["writes"].items()))
-    top = c["words"].get(c["n"] - 1) if c["n"] else None
+    top = _get_strict(c["words"], c["n"] - 1) if c["n"] else None
     return (f"{i}\t{c['op']:#x}\t{CF_BODIES[c['op']][1]}\t{c['mode']}\t{c['interp'][CF_I_SPEC]:#x}\t"
             f"{c['imm']:#04x}\t{c['n']}\t{wtag(top)}\t{oc}\t{res}\t{'yes' if ok else 'NO'}")
 
@@ -2209,7 +2229,7 @@ def generate(out):
         fam_classes = {}
         for i, c, want, got, ok in rows:
             oc = fam.outcome(c, want, got)
-            fam_classes[oc] = fam_classes.get(oc, 0) + 1
+            fam_classes[oc] = _get_strict(fam_classes, oc, 0) + 1
             full.append(fam.row(i, c, want, got, ok, oc))
         text = "\n".join(full) + "\n"
         (out / f"{fam.key}-cases-sample.tsv").write_text(
