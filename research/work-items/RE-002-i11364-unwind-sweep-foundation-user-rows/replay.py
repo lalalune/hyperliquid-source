@@ -220,8 +220,8 @@ if __name__ == "__main__":
         if args.write:
             (HERE/name).write_text(text)
         require((HERE/name).read_text() == text, name)
-    print(uc.SHA256, "compiler objects" if args.objects else "saved records")
-    print(ledger.rstrip())
+    print(uc.SHA256, "compiler objects" if args.objects else "saved records", flush=True)
+    print(ledger.rstrip(), flush=True)
     for a, r in report.items():
         print(a, r["literal"], len(r["calls"]), "direct calls,", len(r["cleanup"]),
-              "cleanup sites, control", r["control"])
+              "cleanup sites, control", r["control"], flush=True)
