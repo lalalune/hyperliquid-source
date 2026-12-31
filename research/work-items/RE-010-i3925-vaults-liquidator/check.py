@@ -479,7 +479,7 @@ def main():
         return compare((built,parent),data,fs,proofs)
     doc,placed = run('a','e')
     second,other = run('b','f')
-    files = {'records.json':(json.dumps(doc,indent=1)+'\n').encode(),'placed.bin':placed}
+    files = {'records.json':(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode(),'placed.bin':placed}
     assert placed==other and lib['stable'](doc)==lib['stable'](second)
     verify_helpers(data,fs,proofs)
     replacements = windows(doc,placed)
