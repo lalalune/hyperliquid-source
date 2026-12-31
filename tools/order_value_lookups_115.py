@@ -25,6 +25,26 @@ import pathlib
 import struct
 import sys
 import types
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -122,7 +142,7 @@ class Machine(cpu.Machine):
         return super().reload(reg, at, size)
 
     def call(self, target, where):
-        hook = self.hooks.get(target)
+        hook = _get_strict(self.hooks, target)
         if hook is None:
             return super().call(target, where)
         result = hook(self)
@@ -140,17 +160,17 @@ class Machine(cpu.Machine):
             self.seen.add(here)
             self.pc = here + insn.size
             if insn.rex & 8:
-                low = self.get(RAX, 32)
+                low = _get_strict(self, RAX, 32)
                 if low is None:
                     fail(f"cltq of an unknown value at {here:#x}")
                 self.set_reg(RAX, low | (U64 ^ 0xffffffff) if low >> 31 else low)
             elif insn.wide16:
-                low = self.get(RAX, 8)
+                low = _get_strict(self, RAX, 8)
                 if low is None:
                     fail(f"cbw of an unknown value at {here:#x}")
                 self.put(RAX, 16, (low | 0xff00) if low >> 7 else low)
             else:
-                low = self.get(RAX, 16)
+                low = _get_strict(self, RAX, 16)
                 if low is None:
                     fail(f"cwde of an unknown value at {here:#x}")
                 self.put(RAX, 32, (low | 0xffff0000) if low >> 15 else low)
@@ -158,7 +178,7 @@ class Machine(cpu.Machine):
         if key == 0xff and data[insn.modrm] >> 6 == 3 and (data[insn.modrm] >> 3) & 7 == 2:
             self.seen.add(here)
             self.pc = here + insn.size
-            target = self.get((data[insn.modrm] & 7) | ((insn.rex & 1) << 3), 64)
+            target = _get_strict(self, (data[insn.modrm] & 7) | ((insn.rex & 1) << 3), 64)
             if target is None:
                 fail(f"call through an unknown register at {here:#x}")
             self.call(target, here)
@@ -194,8 +214,8 @@ class Machine(cpu.Machine):
         two, data = key[1], self.image.data
         operand = self.operand(insn)
         reg = ((data[insn.modrm] >> 3) & 7) | rexr
-        count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else self.get(RCX, 8)
-        value, fill = self.read(operand, bits), self.get(reg, bits)
+        count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else _get_strict(self, RCX, 8)
+        value, fill = self.read(operand, bits), _get_strict(self, reg, bits)
         if value is None or fill is None or count is None:
             fail(f"double shift of an unknown value at {here:#x}")
         count &= 63 if bits == 64 else 31
@@ -439,12 +459,12 @@ def build_lookup_world(image, case, body, start):
     hooks = {}
 
     def hash_hook(m):
-        args = tuple(m.get(r, 64) for r in (RDI, RSI, RDX))
+        args = tuple(_get_strict(m, r, 64) for r in (RDI, RSI, RDX))
         m.log.append(("hash",) + args)
         return hash_of(bytes(m.mem[args[2] + i] for i in range(20)), args[0], args[1])
 
     def probe_hook(m):
-        args = tuple(m.get(r, 64) for r in (RDI, RSI, RDX))
+        args = tuple(_get_strict(m, r, 64) for r in (RDI, RSI, RDX))
         frame = tuple(m.load(args[2] + 8 * i, 8) for i in range(3))
         m.log.append(("probe",) + args + frame)
         idx = probe_answer(case)
@@ -454,11 +474,11 @@ def build_lookup_world(image, case, body, start):
         return BUCKET + 8
 
     def once_hook(m):
-        m.log.append(("once",) + tuple(m.get(r, 64) for r in (RDI, RSI, RCX, R8)))
+        m.log.append(("once",) + tuple(_get_strict(m, r, 64) for r in (RDI, RSI, RCX, R8)))
         return None
 
     def panic_hook(m):
-        m.log.append(("panic",) + tuple(m.get(r, 64) for r in (RDI, RSI, RDX)))
+        m.log.append(("panic",) + tuple(_get_strict(m, r, 64) for r in (RDI, RSI, RDX)))
         raise cpu.Done("panic", m.pc)
 
     hooks[name_hash], hooks[name_probe] = hash_hook, probe_hook
@@ -525,7 +545,7 @@ def lookup_actual(image, case, body, start):
             log.append(("probe", entry[1], entry[2], "frame" if frame_ok else entry[4:7]))
         else:
             log.append(entry)
-    return how, (None if how == "panic" else m.get(RAX, 64)), log, m
+    return how, (None if how == "panic" else _get_strict(m, RAX, 64)), log, m
 
 
 # ---------------------------------------------------------------- total / ring world
@@ -648,7 +668,7 @@ ALLOC = Alloc()
 
 
 def memcmp_hook(m):
-    a, b, n = (m.get(r, 64) for r in (RDI, RSI, RDX))
+    a, b, n = (_get_strict(m, r, 64) for r in (RDI, RSI, RDX))
     m.log.append(("cmp", n))
     for i in range(n):
         x, y = m.mem[a + i], m.mem[b + i]
@@ -698,7 +718,7 @@ def container_value(box, key):
     pairs = _exact_pairs(box)
     if len({k for k, _ in pairs}) != len(pairs):
         raise ValueError('container requires exact list of (bytes key, u64 value) pairs without duplicate keys')
-    return dict(pairs).get(key, 0)
+    return _get_strict(dict(pairs), key, 0)
 
 
 def total_expected(case, flaw=None):
@@ -722,7 +742,7 @@ def total_actual(image, case, start):
     m.set_reg(RDI, TOTAL)
     m.set_reg(RSI, KEY)
     run(m, start)
-    return m.get(RAX, 64), m
+    return _get_strict(m, RAX, 64), m
 
 
 def ring_case(rng):
@@ -753,7 +773,7 @@ def ring_actual(image, case, start):
     m.set_reg(RDI, RING)
     m.set_reg(RSI, KEY)
     run(m, start)
-    return (m.get(RAX, 8), m.get(RDX, 64)), m
+    return (_get_strict(m, RAX, 8), _get_strict(m, RDX, 64)), m
 
 
 # ---------------------------------------------------------------- case battery
@@ -767,7 +787,7 @@ def body_consts(image, body):
     lo, hi = body_extent(image, START[body])
     out = {"panic": None, "once_rcx": None, "once_r8": None}
     for reg, target in lea_targets(image, sweep(image, lo, hi)):
-        key = {2: "panic", 1: "once_rcx", 8: "once_r8"}.get(reg)
+        key = _get_strict({2: "panic", 1: "once_rcx", 8: "once_r8"}, reg)
         if key:
             out[key] = target
     if body.startswith("state_map"):
