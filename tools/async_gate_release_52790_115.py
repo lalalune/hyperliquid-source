@@ -11,6 +11,24 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _iter_unpack_strict(fmt, data, section):
+    """struct.iter_unpack over a section slice, refusing truncation.
+
+    data[offset:offset + size] silently returns fewer bytes when the
+    file is truncated; when the shortfall is a multiple of the entry
+    size, iter_unpack then silently yields fewer relocation entries
+    instead of failing where the truncation happened. Reject a slice
+    whose length differs from the declared section size; an intact
+    section delegates to struct.iter_unpack unchanged.
+    """
+    blob = data[section["offset"]:section["offset"] + section["size"]]
+    if len(blob) != section["size"]:
+        raise ValueError(
+            "relocation section is truncated: slice has %d of %d declared bytes"
+            % (len(blob), section["size"]))
+    return struct.iter_unpack(fmt, blob)
+
+
 
 def _require_fields(*names):
     for name in names:
@@ -168,7 +186,7 @@ def produce(data=None):
     instructions = check_body(body)
 
     rela = secmap['.rela.dyn']
-    relocs = list(struct.iter_unpack('<QQq', data[rela['offset']:rela['offset'] + rela['size']]))
+    relocs = list(_iter_unpack_strict('<QQq', data, rela))
 
     def relocation_at(va):
         found = [dict(offset=slot, info=info, addend=addend)
@@ -208,8 +226,7 @@ def produce(data=None):
     dynstr = secmap['.dynstr']
     relaplt = secmap['.rela.plt']
     resume_name = None
-    for r_off, r_info, _ in struct.iter_unpack(
-            '<QQq', data[relaplt['offset']:relaplt['offset'] + relaplt['size']]):
+    for r_off, r_info, _ in _iter_unpack_strict('<QQq', data, relaplt):
         if r_off == RESUME_SLOT:
             sym = r_info >> 32
             name_off = struct.unpack_from('<I', data, dynsym['offset'] + sym * 24)[0]
