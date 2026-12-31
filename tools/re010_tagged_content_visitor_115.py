@@ -1295,6 +1295,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
+    if not Path(a.out).parts:
+        ap.error('--out must not be empty')
     s = generate(a.out)
     print(json.dumps(s, sort_keys=True))
     bad = s['mismatches'] or s['model_mutants'][0] != s['model_mutants'][1] or s['image_mutants'].get('survived')
