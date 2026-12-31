@@ -106,6 +106,12 @@ def distinct_sum(head):
     the + 0x10 value of every element whose + 0x08 key has not been
     seen before, wrapping at 64 bits.
     """
+    # Keys and the total wrap at the pinned qword width:
+    # a rebound MASK64 made keys differing above the new
+    # width collide (or stop colliding) and truncated
+    # the sum at a width the binary never uses.
+    if MASK64 != (1 << 64) - 1:
+        raise ValueError("pinned MASK64 changed")
     seen = set()
     total = 0
     for node in _exact_list(_field(_exact_dict(head, "head"), "chain"), "chain"):
