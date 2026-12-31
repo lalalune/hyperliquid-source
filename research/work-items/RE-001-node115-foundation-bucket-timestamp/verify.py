@@ -185,7 +185,7 @@ def main():
         summary = (f"{m['raw_equal_bytes']} raw, {len(m['non_relocation_difference_offsets'])} non-relocation differences"
                    if m else f"rebuilt size {r['source_size']}")
         print(f"{r['start']:#x} {r['end']-r['start']} bytes: {summary}")
-    for name, content in {"records.json": json.dumps(results, indent=2)+"\n", "rebuilt.hex": body.hex()+"\n"}.items():
+    for name, content in {"records.json": json.dumps(results, indent=2, sort_keys=True)+"\n", "rebuilt.hex": body.hex()+"\n"}.items():
         if args.save:
             (HERE / name).write_text(content)
         else:
