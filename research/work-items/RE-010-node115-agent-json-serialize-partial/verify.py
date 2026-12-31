@@ -406,7 +406,7 @@ def main():
                   got=dict((hex(k), v) for k, v in sorted(GOT.items())),
                   functions=detail, comparison=result)
     path = HERE / "records.json"
-    value = (json.dumps(report, indent=2) + "\n").encode()
+    value = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
     if write:
         require(saved == rebuilt, "cannot replace the original linked layout")
         path.write_bytes(value)
