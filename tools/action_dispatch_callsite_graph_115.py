@@ -11,6 +11,24 @@ import struct
 import sys
 from types import MappingProxyType
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections  # noqa: E402
@@ -134,7 +152,7 @@ def build_rows(binary: bytes) -> tuple[list[dict[str, str]], dict[str, object]]:
                 "caller_fde_end": f"0x{fde['end']:x}",
                 "instruction_hex": raw.hex(),
             })
-            fde_groups.setdefault(target, set()).add((fde["start"], fde["end"]))
+            _setdefault_strict(fde_groups, target, set()).add((fde["start"], fde["end"]))
     rows.sort(key=lambda row: (int(row["target_va"], 16), int(row["call_site_va"], 16)))
     decoder_fdes = fde_groups[FOCAL["action_decoder"]]
     router_fdes = fde_groups[FOCAL["action_router"]]
