@@ -714,7 +714,7 @@ def canonical(doc):
             else:
                 result[k] = walk(v)
         return result
-    return walk(json.loads(json.dumps(doc)))
+    return walk(json.loads(json.dumps(doc, sort_keys=True)))
 
 
 if __name__ == '__main__':
