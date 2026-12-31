@@ -31,6 +31,9 @@ performs no canary check. Phases, in order:
 The holder itself is never freed. See RE-001-node115-wal-manager-teardown.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 PLT_DELETE = 0x63F0D80
 PLT_ABORT = 0x63F0BF0
 PLT_MEMSET = 0x63F0A90
@@ -76,6 +79,15 @@ def _field(obj, name, label):
 
 
 def _is_null_qword(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # 0x5d5b3b4 / 0x5d5b452 / 0x5d5b463 / 0x5d5b474: test %rdi,%rdi treats 64-bit zero pointers as null.
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
