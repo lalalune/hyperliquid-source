@@ -107,7 +107,7 @@ def scan():
         out.append(dict(address=hex(a), count=n, names=[x[0] for x in run[:n]],
                         name_addresses=[hex(x[1]) for x in run[:n]], run=len(run), functions=[hex(f) for f in sorted(refs[a])],
                         function_windows=[w[0] for w in windows], target_body_sha256=digest(body)))
-    (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=SHA, records=out), indent=1) + NL)
+    (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=SHA, records=out), indent=1, sort_keys=True) + NL)
     for r in out:
         print(r['address'], r['count'], 'of run', r['run'], r['names'], 'referenced by', ' '.join(r['functions']))
     print(len(out), 'name arrays referenced only by risk code windows;', len({tuple(r['names']) for r in out}),
@@ -121,7 +121,7 @@ def build(directory):
                                                    'edition = "2021"', '', '[lib]', 'path = "src/lib.rs"', '']))
     q = chr(39)
     src = ''.join(chr(35) + '[inline(never)] pub fn a%d() -> &%sstatic [&%sstatic str] { &[%s] }' % (
-        i, q, q, ', '.join(json.dumps(x) for x in names)) + NL for i, names in enumerate(arrays))
+        i, q, q, ', '.join(json.dumps(x, sort_keys=True) for x in names)) + NL for i, names in enumerate(arrays))
     (directory / 'src/lib.rs').write_text(src)
     env = dict(os.environ, CARGO_INCREMENTAL='0', RUSTFLAGS='-C save-temps')
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline'], cwd=directory, env=env, check=True)
@@ -172,7 +172,7 @@ def objects(directory):
                                       for i, t in enumerate(r['name_addresses'])]))
     (HERE / 'probe.bin').write_bytes(blob)
     (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, probe_sha256=digest(blob), probe_records=len(found),
-                                                       records=rows), indent=1) + NL)
+                                                       records=rows), indent=1, sort_keys=True) + NL)
     print('probe name arrays', len(found), 'for', len(rows), '#115 records')
 
 
@@ -250,14 +250,14 @@ def register():
             boundary_basis='array of %d (pointer, length) pairs; the element count is the immediate every referencing function loads with the address' % n,
             evidence=REL + '/records.json',
             relocations=dict(path=REL + '/records.json', pointer=['records', i, 'relocations'])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':')) + NL)
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':'), sort_keys=True) + NL)
     path = ROOT / 'research/data-windows.json'
     reg = json.loads(path.read_text())
     if SHARD not in reg['shards']:
         reg['shards'].append(SHARD)
     for name in ('probe.bin', 'records.json'):
         reg['evidence_sha256'][REL + '/' + name] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(reg, indent=2) + NL)
+    path.write_text(json.dumps(reg, indent=2, sort_keys=True) + NL)
     for a, hit in skipped:
         print(a, 'skipped: already registered by', ','.join(hit))
     print('registered', len(windows), 'data windows', sum(w['size'] for w in windows), 'B')
