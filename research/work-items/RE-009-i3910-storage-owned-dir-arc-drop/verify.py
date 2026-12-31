@@ -42,6 +42,15 @@ REG_TARGETS = {
 }
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
@@ -578,7 +587,7 @@ def main() -> None:
             print("GENERATED bodies.bin, placed.bin, lsda.bin, records.json")
         body, rels, lsda = body1, rels1, lsda1
     else:
-        rec = json.loads((HERE / "records.json").read_text())
+        rec = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_223_0204)
         w = rec["window"]
         body = (HERE / "bodies.bin").read_bytes()
         placed_stored = (HERE / "placed.bin").read_bytes()
