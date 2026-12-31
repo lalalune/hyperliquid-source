@@ -425,7 +425,7 @@ def compare_traversal(target, raw, fields, frame):
                 (0x174e, 13, 0x17c3, 0) in linked["sites"], "separate cleanup")
         for key in (*uc.FIELDS, "sites"):
             v = linked[key]
-            actual = v.hex() if isinstance(v, bytes) else json.loads(json.dumps(v))
+            actual = v.hex() if isinstance(v, bytes) else json.loads(json.dumps(v, sort_keys=True))
             require(frame[key] == actual, "frame " + key)
         placed = bytearray(raw)
         destinations = []
@@ -461,7 +461,7 @@ def main():
         import build
         (body, fields, definitions, clones), (base, _), (array, _), refined, control = build.rebuild()
         traversal, refs, frame = refined
-        frame = json.loads(json.dumps(frame))
+        frame = json.loads(json.dumps(frame, sort_keys=True))
         controls = dict(unrestricted=signature(base), array=signature(array))
         try:
             signer(decode(array), True)
@@ -497,7 +497,7 @@ def main():
     files["linked.bin"] = linked
     if args.stdout:
         require(args.rebuild, "rebuild required")
-        print(json.dumps({k: b.hex() for k, b in files.items()}))
+        print(json.dumps({k: b.hex() for k, b in files.items()}, sort_keys=True))
         return
     for name, raw in files.items():
         require(raw == (HERE / name).read_bytes(), "changed " + name)
