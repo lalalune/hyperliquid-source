@@ -120,6 +120,6 @@ if __name__ == "__main__":
     print("4 selector and displacement mutations rejected")
     print(SHA)
     print(len(rows), "callback runs,", 2*len(rows), "share reads and", 2*len(rows), "conversions")
-    print("sha256", hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest())
+    print("sha256", hashlib.sha256(json.dumps(rows, separators=(",", ":"), sort_keys=True).encode()).hexdigest())
     for row in rows[:len(CASES)]:
         print(*row)
