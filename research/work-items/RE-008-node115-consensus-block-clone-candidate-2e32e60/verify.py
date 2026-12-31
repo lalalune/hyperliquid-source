@@ -138,7 +138,7 @@ def main(argv):
         check(len(wide) != SIZE, "codegen-unit control")
         if "--write" in argv:
             (HERE / "rebuilt.bin").write_bytes(body)
-            (HERE / "records.json").write_text(json.dumps(rec, indent=1)+"\n")
+            (HERE / "records.json").write_text(json.dumps(rec, indent=1, sort_keys=True)+"\n")
             doc = rec
         check((HERE / "rebuilt.bin").read_bytes() == body and doc == rec, "committed body and records")
         print(f"rebuild: same body twice, {sha(body)}; control: 16 node codegen units give {len(wide)} bytes")
