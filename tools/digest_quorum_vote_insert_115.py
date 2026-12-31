@@ -133,7 +133,10 @@ def relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
-        for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        blob = data[sec['offset']:sec['offset'] + sec['size']]
+        if sec['size'] % 24 or len(blob) != sec['size']:
+            raise ValueError('relocation section is truncated')
+        for va, info, addend in struct.iter_unpack('<QQq', blob):
             if info & 0xffffffff == 8:
                 rel[va] = addend
     return rel
