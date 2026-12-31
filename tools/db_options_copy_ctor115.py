@@ -237,6 +237,24 @@ import tempfile
 from pathlib import Path
 
 
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -423,8 +441,8 @@ def _validate_fields(fields):
     for what, value in shared:
         if value is None:
             continue
-        if by_ctrl.setdefault(value["ctrl"], value["obj"]) != value["obj"] \
-                or by_obj.setdefault(value["obj"], value["ctrl"]) \
+        if _setdefault_strict(by_ctrl, value["ctrl"], value["obj"]) != value["obj"] \
+                or _setdefault_strict(by_obj, value["obj"], value["ctrl"]) \
                 != value["ctrl"]:
             raise ValueError(
                 what + ' control block aliases a different object')
