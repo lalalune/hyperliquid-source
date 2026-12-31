@@ -35,6 +35,8 @@ class TestBridgeI3917ArbitrumContractRegistry115(unittest.TestCase):
         self.records = json.loads((PACKET / "records.json").read_text())
 
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'chain_names.py', 'contract_addresses.o.bin', 'control/Cargo.lock', 'control/Cargo.toml', 'control/probe.rs', 'evm_chain_display.o.bin', 'fde_sizes.py', 'from_iter.o.bin', 'inner_fold.o.bin', 'lto/Cargo.lock', 'lto/Cargo.toml', 'lto/lib.rs', 'lto/main.rs', 'offline.log', 'outer_collect.o.bin', 'outer_fold.o.bin', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/ext/Cargo.toml', 'probe/ext/lib.rs', 'probe/probe.rs', 'records.json', 'register.py', 'verify.py'])
         rows = parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertGreaterEqual(len(rows), 12)
         for digest, rel in rows:
