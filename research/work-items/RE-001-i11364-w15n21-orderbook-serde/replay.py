@@ -136,7 +136,7 @@ def main():
         command = ['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked',
                    '--manifest-path', str(HERE / 'harness/Cargo.toml')]
         build = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
-        print(build.stderr.replace(str(tmp), '@BUILD@').replace(str(ROOT), '@ROOT@'), file=sys.stderr)
+        print(build.stderr.replace(str(tmp), '@BUILD@').replace(str(ROOT), '@ROOT@'), file=sys.stderr, flush=True)
         require(build.returncode == 0, 'offline build failed')
         # Independently validate paths in rustc dep-info; Cargo package hashes do
         # not establish which source bytes the compiler actually opened.
@@ -194,7 +194,7 @@ def main():
     report = dict(target_sha256=u.SHA256, compiler=version, records=results,
                   compiler_source_paths=sorted(used), controls=dict(sorted(all_controls.items())))
     expected = HERE / 'expected.json'
-    print(json.dumps(report, indent=2, sort_keys=True))
+    print(json.dumps(report, indent=2, sort_keys=True), flush=True)
     require(report == json.loads(expected.read_text()), 'replay results/path drift')
 
 
