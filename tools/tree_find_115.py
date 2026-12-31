@@ -42,6 +42,28 @@ because the binary dereferences unchecked there and no live tree
 goes there.
 """
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 INT32_MAX = 0x7FFFFFFF
 INT32_MIN = -0x80000000
 
@@ -212,7 +234,7 @@ def tree_find(tree, key):
         if node_id in seen:
             raise ValueError("cyclic walk at %#x" % node_id)
         seen.add(node_id)
-        node = tree.nodes.get(node_id)
+        node = _get_strict(tree.nodes, node_id)
         if node is None:
             raise ValueError("dangling node %#x" % node_id)
         if type(node) is not Node:
