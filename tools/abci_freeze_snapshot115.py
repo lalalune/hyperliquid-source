@@ -1226,43 +1226,43 @@ def write_evidence(out, e):
          'file_offset', 'length', 'sha256'],
         [(r['label'], hex(r['start']), hex(r['end']), hex(r['fde']), hex(r['cie']),
           hex_or_dash(r['lsda']), hex(r['offset']), r['end']-r['start'], r['sha256'])
-         for r in frames]), encoding='utf-8')
+         for r in frames]), encoding='utf-8', newline="\n")
     (out / 'windows.tsv').write_text(tsv(
         ['label', 'start_va', 'file_offset', 'owner_fde_start', 'raw_hex', 'sha256'],
         [(r['label'], hex(r['va']), hex(r['offset']), hex(r['owner']), r['raw'], r['sha256'])
-         for r in e['windows']]), encoding='utf-8')
+         for r in e['windows']]), encoding='utf-8', newline="\n")
     (out / 'transfers.tsv').write_text(tsv(
         ['label', 'site_va', 'file_offset', 'owner_fde_start', 'kind', 'target_va_or_slot', 'raw_hex'],
         [(r['label'], hex(r['va']), hex(r['offset']), hex(r['owner']), r['kind'],
-          hex(r['target']), r['raw']) for r in e['edges']]), encoding='utf-8')
-    (out / 'locations.json').write_text(json_text(e['locations']), encoding='utf-8')
+          hex(r['target']), r['raw']) for r in e['edges']]), encoding='utf-8', newline="\n")
+    (out / 'locations.json').write_text(json_text(e['locations']), encoding='utf-8', newline="\n")
     (out / 'constants.json').write_text(json_text(dict(freeze=e['constants'], maps=e['map_info'],
                                                        context_mutations=e['mutations'])),
-                                        encoding='utf-8')
-    (out / 'relocations.json').write_text(json_text(e['relocations']), encoding='utf-8')
-    (out / 'root.json').write_text(json_text(e['root_info']), encoding='utf-8')
-    (out / 'upper.json').write_text(json_text(e['upper']), encoding='utf-8')
-    (out / 'task.json').write_text(json_text(e['task']), encoding='utf-8')
-    (out / 'collection.json').write_text(json_text(e['collection']), encoding='utf-8')
-    (out / 'collection-cases.json').write_text(json_text(e['collection_models']), encoding='utf-8')
+                                        encoding='utf-8', newline="\n")
+    (out / 'relocations.json').write_text(json_text(e['relocations']), encoding='utf-8', newline="\n")
+    (out / 'root.json').write_text(json_text(e['root_info']), encoding='utf-8', newline="\n")
+    (out / 'upper.json').write_text(json_text(e['upper']), encoding='utf-8', newline="\n")
+    (out / 'task.json').write_text(json_text(e['task']), encoding='utf-8', newline="\n")
+    (out / 'collection.json').write_text(json_text(e['collection']), encoding='utf-8', newline="\n")
+    (out / 'collection-cases.json').write_text(json_text(e['collection_models']), encoding='utf-8', newline="\n")
     (out / 'captures.tsv').write_text(tsv(
         ['index', 'instruction_va', 'store_va', 'state_offset', 'stack_offset', 'raw_hex'],
         [(r['index'], hex(r['site']), hex(r['store_site']), hex(r['state_offset']),
-          hex(r['stack_offset']), r['raw']) for r in e['captures']]), encoding='utf-8')
+          hex(r['stack_offset']), r['raw']) for r in e['captures']]), encoding='utf-8', newline="\n")
     (out / 'synthetic-cases.tsv').write_text(tsv(
         ['kind', 'tag_u64', 'payload_u64', 'height_u64', 'mode_u64', 'interval_u64',
          'entry_decision', 'end_decision', 'root_visitor_choice', 'field_bytes_hex_or_unresolved'],
         [(r['kind'], hex(r['tag']), hex(r['target']), hex(r['height']), hex(r['mode']),
           hex(r['interval']), r['entry'], r['end'], r['root'], r['bytes'])
-         for r in e['cases']]), encoding='utf-8')
+         for r in e['cases']]), encoding='utf-8', newline="\n")
     (out / 'change-cases.tsv').write_text(tsv(
         ['old_tag_u64', 'old_payload_u64', 'new_tag_u64', 'new_payload_u64', 'result_byte_hex'],
         [(hex(r['old_tag']), hex(r['old_value']), hex(r['new_tag']), hex(r['new_value']),
-          f"{r['result']:02x}") for r in e['changes']]), encoding='utf-8')
+          f"{r['result']:02x}") for r in e['changes']]), encoding='utf-8', newline="\n")
     (out / 'mutation-cases.tsv').write_text(tsv(
         ['context_header_u64', 'count_u64', 'lookup_result_u64', 'selected_stores'],
         [(hex(r['header']), hex(r['count']), hex(r['lookup']), r['decision'])
-         for r in e['mutation_models']]), encoding='utf-8')
+         for r in e['mutation_models']]), encoding='utf-8', newline="\n")
     summary = dict(target_release='115', target_sha256=SHA115,
                    fdes=len(frames), windows=len(e['windows']), transfers=len(e['edges']),
                    locations=len(e['locations']), relocation_witnesses=len(e['relocations']),
@@ -1271,7 +1271,7 @@ def write_evidence(out, e):
                    collection_cases=sum(len(x) for x in e['collection_models'].values()),
                    mutation_cases=len(e['mutation_models']),
                    scope='Selected static observations only; no execution or equivalence claim.')
-    (out / 'summary.json').write_text(json_text(summary), encoding='utf-8')
+    (out / 'summary.json').write_text(json_text(summary), encoding='utf-8', newline="\n")
     return summary
 
 
