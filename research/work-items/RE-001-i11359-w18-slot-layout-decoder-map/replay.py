@@ -153,7 +153,7 @@ def main():
     subprocess.run([sys.executable,'-B',str(WORK/FIELD_PACKET/'verify.py')],check=True)
     result=build()
     if '--write' in sys.argv:
-        (PACKET/'measurements.json').write_text(json.dumps(result,indent=2)+'\n')
+        (PACKET/'measurements.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else:
         assert result == json.loads((PACKET/'measurements.json').read_text())
     controls(result['rows'])
