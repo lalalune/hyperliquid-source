@@ -109,7 +109,7 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     table, records = build()
-    outputs = {"data.tsv": render(table), "records.json": json.dumps(records, indent=1) + "\n"}
+    outputs = {"data.tsv": render(table), "records.json": json.dumps(records, indent=1, sort_keys=True) + "\n"}
     for name, text in outputs.items():
         if args.write:
             (HERE / name).write_text(text)
