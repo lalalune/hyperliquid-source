@@ -108,6 +108,18 @@ import sys
 from pathlib import Path
 
 
+def _exact_get(value, key, *default):
+    # dict.get(key, default) silently substitutes the
+    # default for a missing field, so a record missing a
+    # field reads as a record holding the default instead
+    # of refusing like any other malformed record.
+    try:
+        return value[key]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise ValueError('record is missing exact field %r' % (key,)) from exc
+
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -700,7 +712,7 @@ def _status_dict(status):
 def _opts(inputs):
     _require_fields('default_cf_options')
     cf_opts = default_cf_options()
-    cf_opts.update(inputs.get("cf_overrides", {}))
+    cf_opts.update(_exact_get(inputs, "cf_overrides", {}))
     return cf_opts
 
 
