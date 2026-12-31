@@ -191,7 +191,7 @@ def main():
         print('alternative', hex(a), n, 'vs', m, 'fixed differences', len(diff) if diff else 'extent')
     print('peers', doc['peers'], 'nearest', [(n, hex(a)) for n, a in doc['closest']])
     print('controls', doc['controls'])
-    for file, data in [('census.json', (json.dumps(doc, indent=1)+'\n').encode()), ('bodies.bin', raw)]:
+    for file, data in [('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()), ('bodies.bin', raw)]:
         if args.write:
             (HERE/file).write_bytes(data)
         require((HERE/file).read_bytes() == data, file)
