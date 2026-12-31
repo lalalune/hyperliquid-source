@@ -66,6 +66,15 @@ CONTROLS = [
 ]
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check_pairs(image):
     rows = []
     for copy, base in sorted(PAIRS.items()):
@@ -324,7 +333,7 @@ def main():
             raise SystemExit("vectors.tsv differs from the replay")
         if (HERE / "chunks.tsv").read_text() != chunk_tsv:
             raise SystemExit("chunks.tsv differs from the replay")
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_223_0204)
         if retained["chunk_cases"] != json.loads(json.dumps(chunk_rows)):
             raise SystemExit("records.json chunk cases differ from the replay")
         if retained["cases"] != json.loads(json.dumps(records)):
