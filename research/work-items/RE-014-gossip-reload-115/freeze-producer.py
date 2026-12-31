@@ -28,7 +28,7 @@ for name,va,value,new,old in [('first-signedness',0x57d3010,0x97,(0x80000000,0,0
  controls.append({'name':name,'va':hex(va),'before_byte':previous,'after_byte':value,'new':new,'cached':old,'original':before,'mutant':after})
 record={'target_sha256':native.SHA,'base':'8fd8db680ec4bfef40996e5616bce3d5156d0b86','rows':len(expected.splitlines()),'input_sha256':hashlib.sha256(inputs).hexdigest(),'expected_sha256':hashlib.sha256(expected).hexdigest(),'visited_addresses':sorted(visited),'new115_rust_source_exists':Path('src/node115-gossip-reload/lib.rs').exists(),'historical_MIT_metadata_function_preexisted':True,'captured_process_executed':False,'helper_calls_in_interpretation':0,'scope':'gate only; post-normal metadata helper success, pre-parser handoff; no helper stubs'}
 assert not record['new115_rust_source_exists']
-for name,obj in [('FREEZE.json',record),('owner.json',owner),('calls.json',calls),('caller-locations.json',locations),('native-controls.json',controls)]: (P/name).write_text(json.dumps(obj,indent=2)+'\n')
+for name,obj in [('FREEZE.json',record),('owner.json',owner),('calls.json',calls),('caller-locations.json',locations),('native-controls.json',controls)]: (P/name).write_text(json.dumps(obj,indent=2, sort_keys=True)+'\n')
 (P/'owner.capstone.tsv').write_text(''.join(exports))
 out=Path('../low-cpu-drafts/gossip-reload-115');out.mkdir(exist_ok=True);(out/'inputs.tsv').write_bytes(inputs);(out/'expected.tsv').write_bytes(expected)
 # Every selected smoke expectation is frozen before the component is authored.
@@ -36,4 +36,4 @@ smoke=[]
 for line,result in zip(inputs.decode().splitlines(),expected.decode().splitlines()):
  vals=list(map(int,line.split('\t')))
  if vals[:3] in ([0,0,0],[0x80000000,0,0],[0,0x80000000,0],[0,0,0xffffffff]) and vals[3:] in ([0,0,0],[1,0,0],[0,0x80000000,0],[0,0,0xffffffff]):smoke.append(line+'\t'+result+'\n')
-(P/'target-smoke.tsv').write_text(''.join(smoke));print(json.dumps(record));print('native-controls',len(controls),'smoke',len(smoke))
+(P/'target-smoke.tsv').write_text(''.join(smoke));print(json.dumps(record, sort_keys=True));print('native-controls',len(controls),'smoke',len(smoke))
