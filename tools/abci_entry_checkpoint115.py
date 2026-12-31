@@ -651,7 +651,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def as_json(value):
     _refuse_surrogate_text(value)
-    return json.dumps(value, indent=2, sort_keys=True) + '\n'
+    return json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n'
 
 
 def generate(data):
@@ -712,7 +712,7 @@ def main(argv=None):
     authenticate(data)
     if args.historical is not None:
         historical = check_historical(args.historical)
-        print('historical anchor verified:', json.dumps(historical, sort_keys=True))
+        print('historical anchor verified:', json.dumps(historical, sort_keys=True, allow_nan=False))
     files = generate(data)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, body in files.items():
