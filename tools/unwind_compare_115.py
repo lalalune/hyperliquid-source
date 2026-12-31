@@ -24,6 +24,24 @@ from byte_progress import relaxation_bytes
 from elf_index import sections
 from fde_extents import INDIRECT_PCREL_SDATA4, PCREL_SDATA4, eh_frame_records, parse_cie, sdata4, sleb, uleb
 
+def _iter_unpack_strict(fmt, data, offset, size):
+    """struct.iter_unpack over a section slice, refusing truncation.
+
+    data[offset:offset + size] silently returns fewer bytes when the
+    file is truncated; when the shortfall is a multiple of the entry
+    size, iter_unpack then silently yields fewer relocation entries
+    instead of failing where the truncation happened. Reject a slice
+    whose length differs from the declared section size; an intact
+    section delegates to struct.iter_unpack unchanged.
+    """
+    blob = data[offset:offset + size]
+    if len(blob) != size:
+        raise ValueError(
+            "relocation section is truncated: slice has %d of %d declared bytes"
+            % (len(blob), size))
+    return struct.iter_unpack(fmt, blob)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -183,7 +201,7 @@ class Image:
         if '.rela.dyn' in self.secs:
             s = self.secs['.rela.dyn']
             require(s['size'] % 24 == 0, '.rela.dyn size is not a multiple of 24')
-            for at, info, add in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']]):
+            for at, info, add in _iter_unpack_strict('<QQq', data, s['offset'], s['size']):
                 kind = info & 0xffffffff
                 if kind == R_RELATIVE:
                     name = self.names.get(add, f'{add:#x}')
@@ -358,7 +376,7 @@ class Object:
             s, out = self.rela.get(i), {}
             if s:
                 require(s[5] % 24 == 0, 'relocation section size is not a multiple of 24')
-                for at, info, add in struct.iter_unpack('<QQq', self.data[s[4]:s[4] + s[5]]):
+                for at, info, add in _iter_unpack_strict('<QQq', self.data, s[4], s[5]):
                     # A field has one relocation in compiled code; a
                     # second one would silently decide which symbol
                     # the field names.
