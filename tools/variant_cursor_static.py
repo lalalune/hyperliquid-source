@@ -31,6 +31,28 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT
@@ -1010,13 +1032,13 @@ def decode_body(data, secs, start, end):
 
 def check_pins(name, pins, rows):
     for addr, want in pins.items():
-        require(rows.get(addr) == bytes.fromhex(want),
+        require(_get_strict(rows, addr) == bytes.fromhex(want),
                 f'{name} pin bytes changed at {addr:#x}')
 
 
 def check_calls(name, calls, rows):
     for addr, target in calls.items():
-        raw = rows.get(addr)
+        raw = _get_strict(rows, addr)
         require(raw is not None and len(raw) == 5 and raw[0] == 0xE8,
                 f'{name} call changed at {addr:#x}')
         actual = addr + 5 + struct.unpack_from('<i', raw, 1)[0]
@@ -1115,7 +1137,7 @@ def analyze(data, binary):
     owners = {}
     for name, spec in OWNERS.items():
         start, end = spec['range']
-        require(by_start.get(start) == end, f'{name} FDE range changed')
+        require(_get_strict(by_start, start) == end, f'{name} FDE range changed')
         rows, _texts = decode_body(data, secs, start, end)
         check_pins(name, spec['pins'], rows)
         body = section_bytes(data, secs, start, end)
@@ -1135,7 +1157,7 @@ def analyze(data, binary):
     # Boundaries: digest-pinned caller FDEs and the sibling search.
     boundaries = {}
     for name, (start, end, digest) in BOUNDARIES.items():
-        require(by_start.get(start) == end, f'{name} FDE range changed')
+        require(_get_strict(by_start, start) == end, f'{name} FDE range changed')
         body = section_bytes(data, secs, start, end)
         require(sha(body) == digest, f'Boundary body hash changed: {name}')
         boundaries[name] = {
@@ -1193,11 +1215,11 @@ def analyze(data, binary):
 
     flag_tests = {}
     for site, test in FLAG_TESTS.items():
-        caller = (CALL_SITES['variant_search_a'].get(site)
-                  or CALL_SITES['variant_search_b'].get(site))
+        caller = (_get_strict(CALL_SITES['variant_search_a'], site)
+                  or _get_strict(CALL_SITES['variant_search_b'], site))
         name = name_by_start[caller]
         _rows, texts = decoded[name]
-        text = texts.get(test, '')
+        text = _get_strict(texts, test, '')
         base = RECORD_BASES[name]
         require(text.startswith('cmp')
                 and f'{base:#x}(%rsp)' in text,
@@ -1210,7 +1232,7 @@ def analyze(data, binary):
         caller = CALL_SITES['variant_search_b'][site]
         name = name_by_start[caller]
         rows, _texts = decoded[name]
-        raw = rows.get(call)
+        raw = _get_strict(rows, call)
         require(raw is not None and len(raw) == 5 and raw[0] == 0xE8
                 and call + 5 + struct.unpack_from('<i', raw, 1)[0]
                 == SIBLING,
@@ -1266,7 +1288,7 @@ def analyze(data, binary):
     members = []
     for member in FAMILY:
         start, end = member['range']
-        require(by_start.get(start) == end,
+        require(_get_strict(by_start, start) == end,
                 f"{member['name']} FDE range changed")
         for addr, want in member['pins'].items():
             raw = section_bytes(data, secs, addr,
@@ -1297,7 +1319,7 @@ def analyze(data, binary):
         members.append(entry)
 
     istart, iend = INLINED_INSTANCE['fde']
-    require(by_start.get(istart) == iend, 'inlined instance FDE changed')
+    require(_get_strict(by_start, istart) == iend, 'inlined instance FDE changed')
     ibody = section_bytes(data, secs, istart, iend)
     require(sha(ibody) == INLINED_INSTANCE['sha256'],
             'inlined instance body hash changed')
