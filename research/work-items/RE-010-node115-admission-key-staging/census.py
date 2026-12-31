@@ -276,7 +276,7 @@ def main():
                   if p.is_file() and p.suffix in (".rs", ".lock", ".toml") and "target" not in p.parts)
     doc = dict(target_sha256=x86_115.SHA256, rust=rust, flags=FLAGS,
                inputs={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in inputs}, records=records)
-    for name, data in [("census.json", (json.dumps(doc, indent=2, default=bytes.hex)+"\n").encode()),
+    for name, data in [("census.json", (json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True)+"\n").encode()),
                        ("bodies.bin", payload)]:
         if args.write:
             (HERE/name).write_bytes(data)
