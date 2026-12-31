@@ -214,8 +214,8 @@ def main():
     for r in rows:
         print(r['name'],r['target_start'], 'FDE',r['fde']['comparison']['normalized_equal'],
               'CIE',r['cie']['comparison']['normalized_equal'],'LSDA raw',r['lsda']['comparison']['raw_equal'],
-              'call sites',len(r['lsda']['target_decoded'][1]), 'controls',len(r['controls']))
-    print('Rebuilt and statically compared both functions; captured and rebuilt ELFs never executed.')
+              'call sites',len(r['lsda']['target_decoded'][1]), 'controls',len(r['controls']), flush=True)
+    print('Rebuilt and statically compared both functions; captured and rebuilt ELFs never executed.', flush=True)
 
 if __name__ == '__main__':
     main()
