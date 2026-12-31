@@ -309,7 +309,7 @@ def rebuild(node, targets, write):
                    note="bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
                    records=records)
         (HERE / "bodies.bin").write_bytes(bytes(blob))
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + chr(10))
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
     check((HERE / "bodies.bin").read_bytes() == bytes(blob), "rebuild differs from the committed bodies.bin")
 
 
