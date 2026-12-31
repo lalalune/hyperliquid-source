@@ -428,7 +428,7 @@ def main() -> None:
     if args.generate:
         (HERE / "placed.bin").write_bytes(placed_bytes)
         (HERE / "rejected.bin").write_bytes(rejected_bytes)
-        comp_text = json.dumps(comparison, indent=2) + "\n"
+        comp_text = json.dumps(comparison, indent=2, sort_keys=True) + "\n"
         (HERE / "comparison.json").write_text(comp_text, encoding="utf-8")
         delta = build_delta(
             comparison["records"],
@@ -437,7 +437,7 @@ def main() -> None:
             digest(comp_text.encode("utf-8")),
         )
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"Generated placed.bin, rejected.bin, comparison.json, and {args.delta_out}")
 
     if args.self_test or not args.generate:
