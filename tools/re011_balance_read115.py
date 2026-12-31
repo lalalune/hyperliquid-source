@@ -420,7 +420,8 @@ def map_offset(secs, va, size, *, executable=False):
     require(type(va) is int and type(size) is int and va >= 0 and size > 0,
             'invalid virtual address or length')
     require(va + size <= 1 << 64, 'address range overflow')
-    matches = [s for s in secs if s['type'] != 8 and s['address'] <= va
+    # SHF_ALLOC only: a non-allocated section is not mapped at sh_addr.
+    matches = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['address'] <= va
                and va + size <= s['address'] + s['size']
                and (not executable or s['flags'] & 4)]
     require(len(matches) == 1, 'range has no unique file-backed section')
