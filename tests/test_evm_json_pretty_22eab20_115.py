@@ -60,7 +60,7 @@ class EvmJsonPretty22eab20Test(unittest.TestCase):
         self.assertEqual(r["unmasked_unequal_offsets"], [0])
 
     def test_wrong_literal_rejected(self):
-        obj = json.loads(json.dumps(self.obj["native"]))
+        obj = json.loads(json.dumps(self.obj["native"], sort_keys=True))
         row = next(x for x in obj["relocations"] if "data" in x)
         row["data"] = "00" + row["data"][2:]
         self.assertEqual(qualify.compare(self.image, 0x22EAB20, obj)["data_literals_unequal"], 1)
