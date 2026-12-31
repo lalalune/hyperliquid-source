@@ -160,7 +160,7 @@ def main():
         path.write_text(json.dumps(records, indent=2) + "\n")
         blob.write_bytes(raw)
     require(records == json.loads(path.read_text()) and blob.read_bytes() == raw, "record drift")
-    print(f"{DIGEST} | 4 LazyLocks, {len(raw)} exact file bytes, 4 RELATIVE slots, 3 placed callbacks")
+    print(f"{DIGEST} | 4 LazyLocks, {len(raw)} exact file bytes, 4 RELATIVE slots, 3 placed callbacks", flush=True)
 
 
 if __name__ == "__main__":
