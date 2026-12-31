@@ -267,7 +267,7 @@ def main():
           'slots', sum(len(r['slots']) for r in rows))
     cross_check(data, rows)
     doc = dict(target_sha256=v.TARGET_SHA256, records=rows)
-    files = {'bodies.bin': bodies, 'records.json': (json.dumps(doc,indent=1)+'\n').encode()}
+    files = {'bodies.bin': bodies, 'records.json': (json.dumps(doc,indent=1, sort_keys=True)+'\n').encode()}
     for name, content in files.items():
         if args.write:
             (HERE/name).write_bytes(content)
