@@ -296,7 +296,7 @@ def main():
         ],
     }
     with open(HERE / "records.json", "w") as f:
-        json.dump(records, f, indent=1)
+        json.dump(records, f, indent=1, sort_keys=True)
         f.write("\n")
     print("records.json: gate + distribution over "
           f"{DISTRIBUTION['total_entries']} entries")
