@@ -199,7 +199,7 @@ def generate():
                        "raw_equal_bytes": sum(r["raw_equal_bytes"] for r in records), "bodies_sha256": sha(bytes(bodies))},
            "windows": windows, "relocations": relocs, "records": records}
     (HERE / "bodies.bin").write_bytes(bytes(bodies))
-    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / "windows.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
     print("GENERATED %(windows)d windows, %(bytes)d B, %(raw_equal_bytes)d raw-equal" % doc["summary"])
 
 
@@ -247,7 +247,7 @@ def negative():
     doc, bodies = load()
 
     def rejected(change):
-        d, b = json.loads(json.dumps(doc)), bytearray(bodies)
+        d, b = json.loads(json.dumps(doc, sort_keys=True)), bytearray(bodies)
         change(d, b)
         try:
             verify(quiet=True, t=t, doc=d, bodies=bytes(b))
