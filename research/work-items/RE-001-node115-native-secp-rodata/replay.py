@@ -215,12 +215,12 @@ def main():
             and all(r["raw_equal"] and not r["relocation_bytes"] for r in checked), "coverage drift")
     result = json.loads(report)
     refs = [r for group in result["references"].values() for r in group]
-    print("node #115", link.TARGET)
-    print(len(checked), "windows,", len(blob), "raw equal bytes, 0 masked", digest(blob))
-    print(len(result["block_objects"]), "objects,", len(rows)-1, "merged constants")
-    print(len(refs), "references from", len({r[0] for r in refs}), "registered functions")
-    print("RELA types", sorted(Counter(r[4] for r in refs).items()))
-    print("first/middle/last flips and +/-1 byte shifts rejected for all windows")
+    print("node #115", link.TARGET, flush=True)
+    print(len(checked), "windows,", len(blob), "raw equal bytes, 0 masked", digest(blob), flush=True)
+    print(len(result["block_objects"]), "objects,", len(rows)-1, "merged constants", flush=True)
+    print(len(refs), "references from", len({r[0] for r in refs}), "registered functions", flush=True)
+    print("RELA types", sorted(Counter(r[4] for r in refs).items()), flush=True)
+    print("first/middle/last flips and +/-1 byte shifts rejected for all windows", flush=True)
 
 
 if __name__ == "__main__":
