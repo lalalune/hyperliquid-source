@@ -167,12 +167,12 @@ def main():
         if args.write:
             path.write_bytes(content)
         require(path.read_bytes() == content, path.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("Fresh objects" if args.objects else "Saved records", "match the packet.")
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("Fresh objects" if args.objects else "Saved records", "match the packet.", flush=True)
     for addr, item in report.items():
         print(addr, SPECS[int(addr, 16)][0], "bytes, 12 placements, unwind equal,",
-              len(item["differences"]), "differences,", item["placed_sha256"])
-    print(len(EXACT), "exact functions,", len(placed), "bytes. Vault spill differences excluded.")
+              len(item["differences"]), "differences,", item["placed_sha256"], flush=True)
+    print(len(EXACT), "exact functions,", len(placed), "bytes. Vault spill differences excluded.", flush=True)
 
 
 if __name__ == "__main__":
