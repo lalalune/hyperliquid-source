@@ -12,6 +12,17 @@ import re
 import struct
 import sys
 
+
+def _exact_fspath(value):
+    # os.fspath(Path('a/b')) is 'a/b' and os.fspath(b'a/b')
+    # is b'a/b', so a path object or bytes spelling reads as
+    # the exact text path it does not spell instead of
+    # refusing like any other non-text field.
+    if type(value) is not str:
+        raise TypeError('path field is not exact text')
+    return value
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -105,7 +116,7 @@ def _label(value, what="label"):
 
 def _path(value, what="path"):
     if isinstance(value, os.PathLike):
-        value = os.fspath(value)
+        value = _exact_fspath(value)
     _text(value, what)
     if not value or "\x00" in value:
         raise ValueError("%s must be a non-empty path: %r" % (what, value))
