@@ -84,7 +84,9 @@ class Memory:
 def load_text_window(data, sections):
     """Return the bytes of the executable region used by the helpers (file bytes, no NOBITS)."""
     for sec in sections:
-        if sec['type'] != 8 and sec['flags'] & 4 and sec['address'] <= CODE_BASE and CODE_END <= sec['address'] + sec['size']:
+        # SHF_ALLOC too: a non-allocated executable section is not
+        # mapped at its sh_addr, so it cannot back the code window.
+        if sec['type'] != 8 and sec.get('flags', 2) & 2 and sec['flags'] & 4 and sec['address'] <= CODE_BASE and CODE_END <= sec['address'] + sec['size']:
             start = sec['offset'] + (CODE_BASE - sec['address'])
             return data[start:start + (CODE_END - CODE_BASE)]
     raise ValueError('code window is not inside one file-backed executable section')
