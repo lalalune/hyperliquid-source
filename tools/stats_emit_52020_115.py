@@ -157,6 +157,7 @@ def stats_emit(obj, produce, emit, events):
     # non-exact spelling and mask a wide one before emit, the
     # same read _delete_size applies at disposal.
     temp_pointer = _pointer(temp.pointer, "temp pointer")
+    _delete_size(temp)  # refuse a malformed capacity before emit runs
     events.append("produce called (vtable slot 0xe8)")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
