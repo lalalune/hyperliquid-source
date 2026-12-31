@@ -489,11 +489,11 @@ def main() -> int:
     specs = json.loads(SPECS_PATH.read_text(encoding="utf-8"))
 
     comp1, placed1 = run_once(elf, text_va, text_off, plt_va, plt_sz, glob_dat_vas, specs)
-    comp_bytes1 = (json.dumps(comp1, separators=(",", ":")) + "\n").encode("utf-8")
+    comp_bytes1 = (json.dumps(comp1, separators=(",", ":"), sort_keys=True) + "\n").encode("utf-8")
 
     if args.double_build:
         comp2, placed2 = run_once(elf, text_va, text_off, plt_va, plt_sz, glob_dat_vas, specs)
-        comp_bytes2 = (json.dumps(comp2, separators=(",", ":")) + "\n").encode("utf-8")
+        comp_bytes2 = (json.dumps(comp2, separators=(",", ":"), sort_keys=True) + "\n").encode("utf-8")
         if placed1 != placed2 or comp_bytes1 != comp_bytes2:
             raise RuntimeError("Double-build nondeterminism detected")
 
