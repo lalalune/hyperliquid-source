@@ -102,5 +102,5 @@ def main():
             negatives.append(dict(mutation=name,body_sha256=[sha(b) for b in bodies],test_exit=bad.returncode))
     result=dict(target_sha256=SHA,rows=rows,compiler_sha256=[sha(b) for b in first],raw_equal_bytes=468,denominator_bytes=468,relocations=[],masks=[],boundary_queries=count,byte_corruption_controls=468,extent_controls=4,negative_compilations=negatives)
     assert result==json.loads((P/'observations.json').read_text())
-    print(json.dumps(result,indent=2))
+    print(json.dumps(result,indent=2), flush=True)
 if __name__=='__main__':main()
