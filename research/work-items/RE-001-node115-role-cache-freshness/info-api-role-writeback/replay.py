@@ -11,8 +11,8 @@ import capstone
 elf = Path("artifacts/node/115/hl-node").read_bytes()
 digest = sha256(elf).hexdigest()
 assert __debug__ and digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("RE-012 #3921 #115", digest, sys.version.split()[0], capstone.__version__)
-print(check_output(["rustc", "-V"], text=True).strip())
+print("RE-012 #3921 #115", digest, sys.version.split()[0], capstone.__version__, flush=True)
+print(check_output(["rustc", "-V"], text=True).strip(), flush=True)
 index = Path("work/index/node-115-fde.tsv").read_text().splitlines()
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 md.detail = True
@@ -25,17 +25,17 @@ for start, end, slices in [
     (0x24a5e80,0x24a619c,[(0x24a5e8d,0x24a5e99),(0x24a5edf,0x24a5f0d),
                           (0x24a6015,0x24a6047),(0x24a60f1,0x24a6128)])]:
     row, = [x for x in index if x.startswith(f"{start:#x}\t{end:#x}\t")]
-    print(row)
+    print(row, flush=True)
     for ins in md.disasm(elf[start-4096:end-4096],start):
         ops[ins.address] = ins
         if any(lo <= ins.address < hi for lo,hi in slices):
-            print(hex(ins.address),ins.bytes.hex(),ins.mnemonic,ins.op_str or "-")
+            print(hex(ins.address),ins.bytes.hex(),ins.mnemonic,ins.op_str or "-", flush=True)
     assert ins.address+ins.size == end
 for site,target in [(0x296a0bc,0x29cd450),(0x29cd4ca,0x2a5d0f0),(0x2a5d328,0x24a5e80)]:
     assert ops[site].mnemonic=="call" and ops[site].operands[0].imm==target
 table = 0x2969e72 + ops[0x2969e6b].disp
 resume = table + unpack_from("<i",elf,table+4*ops[0x2969fc5].operands[1].imm)[0]
-print("dispatch",hex(table),elf[table:table+16].hex(),"pending resume",hex(resume))
+print("dispatch",hex(table),elf[table:table+16].hex(),"pending resume",hex(resume), flush=True)
 assert resume==0x2969faa
 base = ops[0x2a5d323].disp
 count, date, ns, role, tail = [ops[a].disp-base for a in
@@ -68,7 +68,7 @@ for tag,n,second,fraction,new in product(range(miss+1),[0,59,60,61,maximum-1,max
     record[role:role+16] = fresh[:16]
     record[tail:tail+8] = fresh[13:]
     expected.extend(bytes([3])+fresh+key+record)
-print("rows",len(inputs)//82,"reuse",hits,"writes",len(inputs)//82-hits)
+print("rows",len(inputs)//82,"reuse",hits,"writes",len(inputs)//82-hits, flush=True)
 src = Path("src/info-api/src/role_cache.rs").read_text()
 driver = Path(__file__).with_name("check.rs").read_text()
 with TemporaryDirectory() as tmp:
@@ -83,5 +83,5 @@ with TemporaryDirectory() as tmp:
         result = check_output([path/"probe"],input=inputs)
         assert len(result)==len(expected)
         errors = sum(result[i:i+83]!=expected[i:i+83] for i in range(0,len(expected),83))
-        print(after or "original", "mismatches",errors,sha256(result).hexdigest())
+        print(after or "original", "mismatches",errors,sha256(result).hexdigest(), flush=True)
         assert bool(errors)==bool(before)
