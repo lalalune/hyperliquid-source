@@ -93,6 +93,6 @@ if __name__ == "__main__":
     result = rebuild()
     path = HERE / "records.json"
     if args.save:
-        path.write_text(json.dumps(result, indent=2) + "\n")
+        path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     require(result == json.loads(path.read_bytes()), "comparison drift")
     print(result["sha256"], result["compiler"], result["source_sha256"])
