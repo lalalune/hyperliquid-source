@@ -250,6 +250,8 @@ class Allocator:
         # cursor, so a malformed slot refuses without a write.
         size = _exact(size, "size")
         block = _exact(_slot(self, "next_block"), "next block")
+        if block == 0 or block + max(size, 8) > (1 << 64):
+            raise ValueError("next block wraps the address space")
         calls = self._calls()
         self.next_block = (block + max(size, 8)) & MASK64
         calls.append(("arena", size))
