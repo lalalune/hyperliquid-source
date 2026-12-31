@@ -57,13 +57,21 @@ def parse_decimal_u64(text):
     # different digits through __bytes__, and a memoryview over
     # wider elements reinterprets its storage as digit bytes;
     # neither is the byte view the parser reads.
-    if type(text) not in (bytes, bytearray, memoryview) or (
-            type(text) is memoryview and (text.itemsize != 1
-                                          or text.ndim != 1
-                                          or not text.c_contiguous)):
-        # bytes() flattens a multi-dimensional view into digit
-        # text the caller never supplied as one byte view.
+    if type(text) not in (bytes, bytearray, memoryview):
         raise TypeError("text must be bytes-like")
+    if type(text) is memoryview:
+        try:
+            # bytes() flattens a multi-dimensional view into digit
+            # text the caller never supplied as one byte view.
+            bad_shape = (text.itemsize != 1 or text.ndim != 1
+                         or not text.c_contiguous)
+        except ValueError:
+            # A released view raises ValueError from the probes
+            # above; refuse it with the same static refusal as
+            # any other malformed text instead of leaking it.
+            raise TypeError("text must be bytes-like") from None
+        if bad_shape:
+            raise TypeError("text must be bytes-like")
     text = bytes(text)
     if len(text) == 0:
         return False, 0, b""
