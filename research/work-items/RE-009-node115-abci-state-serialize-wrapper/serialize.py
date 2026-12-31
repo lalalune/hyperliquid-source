@@ -77,7 +77,7 @@ def audit(folder, write):
         role="state_serialize_wrapper", symbol=symbol, start=START, end=START + len(native),
         target_body_sha256=sha(native), source_offset=0, source_length=len(body), source_body_sha256=sha(body),
         relocations=relocs, links=links, comparison=comparison, caller=hex(CALLER[0]), call_sites=sites)])
-    for name, data in (("bodies.bin", body), ("compiled.json", (json.dumps(result, indent=2) + "\n").encode())):
+    for name, data in (("bodies.bin", body), ("compiled.json", (json.dumps(result, indent=2, sort_keys=True) + "\n").encode())):
         path = HERE / name
         if write:
             path.write_bytes(data)
