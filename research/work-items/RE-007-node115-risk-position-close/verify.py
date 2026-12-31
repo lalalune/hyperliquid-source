@@ -48,6 +48,15 @@ SPECS = [
 ]
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(c, m):
     if not c:
         raise SystemExit("FAIL: " + m)
@@ -97,7 +106,7 @@ def compare(code, rel, tg):
 
 
 def check():
-    recs = json.loads((HERE / "records.json").read_text())["records"]
+    recs = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_223_0204)["records"]
     blob = (HERE / "bodies.bin").read_bytes()
     need(len(recs) == len(SPECS), "record count")
     for spec, rec in zip(SPECS, recs):
