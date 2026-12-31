@@ -59,7 +59,7 @@ def extract():
             rows.setdefault(start, {'start': row.pop('start'), 'build': folder.name, **row})
         print(folder.name, len(found), ' '.join(hex(s) for s in sorted(found)), flush=True)
     (HERE / 'compiled.jsonl').write_text(''.join(json.dumps(rows[s], separators=(',', ':')) + '\n' for s in sorted(rows)))
-    print('left:', ' '.join(hex(s) for s, _ in wanted() if s not in rows))
+    print('left:', ' '.join(hex(s) for s, _ in wanted() if s not in rows), flush=True)
 
 
 def fill(row, layout, owner=('l1-shared', None)):
@@ -98,7 +98,7 @@ def write():
             owners[start] = windows[start][1:]
     for path, blob in outputs(layout, rows, owners).items():
         path.write_bytes(blob)
-    print((HERE / 'results.tsv').read_text(), 'frame records registered here:', ' '.join(map(hex, owners)))
+    print((HERE / 'results.tsv').read_text(), 'frame records registered here:', ' '.join(map(hex, owners)), flush=True)
 
 
 def check():
@@ -113,7 +113,7 @@ def check():
     for path, blob in outputs(layout, rows, owners).items():
         R.unwind.require(path.read_bytes() == blob, f'{path.name} differs')
     equal = sum(line.split('\t')[2] == 'equal' for line in text.splitlines()[1:])
-    print(f'{equal} of {len(wanted())} compiled records equal the node after filling; {len(owners)} registered here; files reproduce')
+    print(f'{equal} of {len(wanted())} compiled records equal the node after filling; {len(owners)} registered here; files reproduce', flush=True)
 
 
 def self_test():
@@ -127,7 +127,7 @@ def self_test():
         for bad in changed:
             R.unwind.require(isinstance(fill(bad, layout), str), f'{row["start"]:#x}: a changed record is accepted')
             refused += 1
-    print(f'{refused} changed records refused')
+    print(f'{refused} changed records refused', flush=True)
     return refused
 
 
