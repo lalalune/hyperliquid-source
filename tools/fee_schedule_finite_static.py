@@ -341,5 +341,7 @@ if __name__ == '__main__':
     p.add_argument('--binary', type=Path, default=gate.TARGET)
     p.add_argument('--output', type=Path, default=gate.ROOT/'work/fee-schedule-finite115')
     args = p.parse_args()
+    if not args.output.parts:
+        p.error('--output must not be empty')
     r = generate(args.binary, args.output)
     print(json.dumps({'slices_finite': r['slices_fully_checked_finite'], 'executed': False}))
