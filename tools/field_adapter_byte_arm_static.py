@@ -296,7 +296,7 @@ def generate(binary,output):
             raise ValueError('byte-arm evidence site not native instruction start')
         (output/'byte_arm.objdump.txt').write_bytes(asm.replace(str(snapshot),'<authenticated-node115>').encode('utf-8'))
         (output/'frames.txt').write_bytes((rows[0]+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode('utf-8'))
+    (output/'records.json').write_bytes((json.dumps(report,indent=2, sort_keys=True)+'\n').encode('utf-8'))
     return report
 
 
@@ -305,4 +305,4 @@ if __name__=='__main__':
     p.add_argument('--binary',type=Path,default=TARGET)
     p.add_argument('--output',type=Path,default=ROOT/'work/field-adapter-byte-arm')
     args=p.parse_args();report=generate(args.binary,args.output)
-    print(json.dumps({'functions':1,'bytes':report['owner']['bytes'],'executed':False}))
+    print(json.dumps({'functions':1,'bytes':report['owner']['bytes'],'executed':False}, sort_keys=True))
