@@ -1591,7 +1591,7 @@ def _fde_hashes(data, secs):
         "RE-002-node115-vendor-census" / "census.json"
     census = _canonical_json(
         census_path.read_bytes().decode('utf-8'), 'vendor census') \
-        if False else json.loads(census_path.read_text())
+        if False else json.loads(census_path.read_text(encoding="utf-8"))
     recs = census if type(census) is list else \
         census.get("records") if type(census) is dict else None
     if type(recs) is not list or not recs:
