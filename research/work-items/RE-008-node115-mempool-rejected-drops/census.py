@@ -119,7 +119,7 @@ def run(folder, write):
                             comparison=stats, relocations=rows))
         archive.extend(body)
     report = dict(target_sha256=SHA, records=records)
-    for name, blob in [("bodies.bin", archive), ("census.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for name, blob in [("bodies.bin", archive), ("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/name).write_bytes(blob)
         check((HERE/name).read_bytes() == blob, name)
