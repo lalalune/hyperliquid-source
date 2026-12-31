@@ -12,7 +12,7 @@ slot(0x64df4a0, 0x635de30)
 edge(0x63f0a50, 0x64ee178)
 line, = [x for x in h["relocs"].splitlines() if x.startswith("00000000064ee178 ")]
 assert line.split()[2:] == ["R_X86_64_JUMP_SLOT", "0000000000000000", "_Unwind_Resume@GCC_3.0", "+", "0"]
-print(line)
+print(line, flush=True)
 for delta, start, fde in [(0, 0x5cf1a20, 0x72d2e8), (3, 0x5cee460, 0x72cd0c)]:
     target = h["body"](start, start + 206 + delta, "w20-unattributed-b")
     flags = ["--cfg", "pointer"] if delta else []
@@ -20,7 +20,7 @@ for delta, start, fde in [(0, 0x5cf1a20, 0x72d2e8), (3, 0x5cee460, 0x72cd0c)]:
         obj = h["build"]("../" + root.name + "/error.rs", flags + (
             ["-Cllvm-args=-inline-cold-callsite-threshold=500"] if tuned else []))
         sec, = [s for s in obj.iter_sections() if s.name.startswith(".text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$")]
-        print(sec.name, len(sec.data()), sec.data().hex())
+        print(sec.name, len(sec.data()), sec.data().hex(), flush=True)
         if not tuned:
             assert len(sec.data()) == 170 + delta
     spec = [(i + delta, 9, "release", 0x64df4a0) for i in (104, 131, 178, 194)]
@@ -31,7 +31,7 @@ for delta, start, fde in [(0, 0x5cf1a20, 0x72d2e8), (3, 0x5cee460, 0x72cd0c)]:
     assert window(field-1, 1) == b"\x04"
     addr = field + struct.unpack("<i", window(field, 4))[0]
     table = obj.get_section_by_name(".gcc_except_table" + sec.name[5:]).data()
-    print("LSDA", hex(addr), table.hex(), "cleanup", hex(start+135+delta))
+    print("LSDA", hex(addr), table.hex(), "cleanup", hex(start+135+delta), flush=True)
     assert table[:9] == bytes([255,255,1,10,59+delta,5,135+delta,1,0])
     controls(table, window(addr, len(table)))
 
@@ -56,4 +56,4 @@ with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp)/"fixture"
     subprocess.run(["rustc","--edition=2021","--test",root/"error.rs","-o",exe],check=True)
     subprocess.run([exe,"--quiet"],check=True,capture_output=True)
-    print("12 replacement cases including six unwind paths passed")
+    print("12 replacement cases including six unwind paths passed", flush=True)
