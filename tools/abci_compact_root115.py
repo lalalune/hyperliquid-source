@@ -354,8 +354,11 @@ def relative_relocations(data, secs, wanted):
     found = {}
     for i, (slot, info, addend) in enumerate(struct.iter_unpack('<QQq', raw)):
         if slot in wanted:
-            if slot in found or info != 8:
-                raise ValueError('ambiguous or non-relative relocation')
+            # A relative relocation's addend is the target VA
+            # callers read and dereference: a negative addend
+            # was returned as if it were an address.
+            if slot in found or info != 8 or not 0 <= addend <= (1 << 64) - 1:
+                raise ValueError('ambiguous, non-relative, or out-of-range relocation')
             found[slot] = (addend, sec['offset'] + 24 * i)
     if set(found) != wanted:
         raise ValueError('missing selected relocation')
