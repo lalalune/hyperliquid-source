@@ -14,6 +14,15 @@ SOURCE = ROOT / "research/work-items/RE-010-i3924-ad23-liquidate-plan"
 START, END = 0x3ddbe40, 0x3ddc57e
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, message):
     if not ok:
         raise ValueError(message)
@@ -204,5 +213,5 @@ def calculate(image):
 if __name__ == "__main__":
     b, report = calculate(uc.load_target())
     check(b == (HERE / "linked.bin").read_bytes(), "stored bytes")
-    check(report == json.loads((HERE / "records.json").read_bytes()), "report")
+    check(report == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_222_0134), "report")
     print("Plan: 33 fields placed, 1736 -> 1854 raw-equal bytes")
