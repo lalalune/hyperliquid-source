@@ -16,6 +16,23 @@ import random
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -1269,7 +1286,7 @@ def run_controls(img, cases):
     rows = []
     by_func = {}
     for case in cases:
-        by_func.setdefault(case.func, []).append(case)
+        _setdefault_strict(by_func, case.func, []).append(case)
     STEP_LIMIT[0] = 20000
     by_func['LZ4_loadDict'] = [c for c in by_func['LZ4_loadDict']
                                if c.args[2] <= 600 or c.args[2] >= 0x7ffffff0]
@@ -1377,7 +1394,7 @@ def generate(out):
         except Fault as exc:
             got = (FAULT, str(exc))
         want = run_spec(case, SPEC[case.func])
-        stats = per_func.setdefault(case.func, [0, 0])
+        stats = _setdefault_strict(per_func, case.func, [0, 0])
         stats[1] += 1
         if got == want:
             agree += 1
