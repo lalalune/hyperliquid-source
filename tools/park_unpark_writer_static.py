@@ -148,6 +148,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT  # noqa: E402
@@ -496,7 +513,7 @@ def _verified_sites(data, extents, sites, kind_mask):
     for start, end in extents:
         for va in sites:
             if start <= va < end:
-                owners.setdefault(va, (start, end))
+                _setdefault_strict(owners, va, (start, end))
     cache = {}
     out = set()
     for va in sites:
@@ -578,7 +595,7 @@ def _lea_map(data):
                 continue
             disp = struct.unpack_from('<i', blob, idx + 2)[0]
             site = base + idx - 1
-            out.setdefault(site + 7 + disp, set()).add(site)
+            _setdefault_strict(out, site + 7 + disp, set()).add(site)
     _LEA_MAP = out
     return out
 
@@ -592,7 +609,7 @@ def lea_census(data, extents, static_va):
     for start, end in extents:
         for va in found:
             if start <= va < end:
-                owners.setdefault(va, (start, end))
+                _setdefault_strict(owners, va, (start, end))
     cache = {}
     out = set()
     for va in found:
@@ -633,7 +650,7 @@ def xchg3_census(data, extents):
     for start, end in extents:
         for va in found:
             if start <= va < end:
-                owners.setdefault(va, (start, end))
+                _setdefault_strict(owners, va, (start, end))
     cache = {}
     out = set()
     for va in found:
