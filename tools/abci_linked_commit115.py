@@ -957,7 +957,7 @@ def render_tsv(head, rows):
 
 def render_json(value):
     _exact_json_value(value)
-    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('ascii')
+    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
 
 
 def extract(data):
@@ -1127,7 +1127,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name, contents in files.items():
         (args.out / name).write_bytes(contents)
-    print(json.dumps({'generated_files': len(files), 'historical_check': history}, sort_keys=True))
+    print(json.dumps({'generated_files': len(files), 'historical_check': history}, sort_keys=True, allow_nan=False))
     return 0
 
 
