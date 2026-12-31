@@ -201,7 +201,7 @@ def main():
     print('node', NODE)
     raw, rows = verify(target, mixed(target, objects) + pointer_arrays(target))
     print('program initializer 331/331; argument callback here 2448 vs 2364, no match')
-    for name, data in [('cells.bin', raw), ('records.json', (json.dumps(rows, indent=2) + '\n').encode())]:
+    for name, data in [('cells.bin', raw), ('records.json', (json.dumps(rows, indent=2, sort_keys=True) + '\n').encode())]:
         if opt.write:
             (HERE / name).write_bytes(data)
         else:
