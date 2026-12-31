@@ -45,7 +45,7 @@ def encode(templates):
     for (name, digest), (body, pairs) in sorted(templates.items()):
         index.append([name, digest, len(body), pairs])
         archive.extend(body)
-    return {'objects.json': (json.dumps(index, separators=(',', ':'))+'\n').encode(),
+    return {'objects.json': (json.dumps(index, separators=(',', ':'), sort_keys=True)+'\n').encode(),
             'objects.bin': bytes(archive)}
 
 
