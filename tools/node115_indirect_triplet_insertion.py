@@ -59,7 +59,7 @@ def digest(data):
 
 
 def json_bytes(value):
-    return (json.dumps(value, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    return (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
 
 
 REGS = {
@@ -734,7 +734,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     record = generate(args.binary, args.out)
-    print(json.dumps(metrics(record), indent=2))
+    print(json.dumps(metrics(record), indent=2, allow_nan=False))
 
 
 if __name__ == '__main__':
