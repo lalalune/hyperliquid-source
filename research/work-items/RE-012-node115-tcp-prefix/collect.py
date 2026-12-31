@@ -202,8 +202,8 @@ def _collect_authenticated(data, output, native_target):
               'eof_material': read(data, 0x94d48e, 9)[1].decode(),
               'total_bytes': sum(row['bytes'] for row in rows),
               'total_instructions': sum(row['instructions'] for row in rows)}
-    (output / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
-    (output / 'tool-versions.json').write_text(json.dumps(versions, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
+    (output / 'tool-versions.json').write_text(json.dumps(versions, indent=2, sort_keys=True) + '\n')
     return record
 
 
@@ -227,4 +227,4 @@ if __name__ == '__main__':
         expected = json.loads((PACKET / 'records.json').read_text())
         require(record == expected, 'retained prefix record differs')
     print(json.dumps({'bytes': record['total_bytes'], 'instructions': record['total_instructions'],
-                      'captured_node_executed': False, 'record_check': args.check}))
+                      'captured_node_executed': False, 'record_check': args.check}, sort_keys=True))
