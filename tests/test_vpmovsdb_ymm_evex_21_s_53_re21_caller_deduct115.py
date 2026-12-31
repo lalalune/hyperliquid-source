@@ -1,0 +1,26 @@
+import pathlib, sys, unittest
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import re21_caller_deduct115 as target  # noqa: E402
+
+class FakeImage:
+    relative = {}
+    def __init__(self, code):
+        self._code = code
+    def code(self, va, n):
+        return (self._code + b"\x90" * n)[:n]
+    def section_of(self, at):
+        return (None, None)
+    def read(self, at, size):
+        return bytes(size)
+
+class ThemeTests(unittest.TestCase):
+    def test_vpmovsdb_ymm_evex(self):
+        m = target.Machine(FakeImage(b"\x62\xf2\x7e\x28\x21\xc1"))
+        m.ymm = [0] * 16
+        m.ymm[1] = 0x186a00000800000007fff00000000ffffffffffff8000ffff7ffffffe7960
+        m.step(0x1000)
+        self.assertEqual(m.ymm[0], 0x7f7f7f00ff808080)
+
+if __name__ == "__main__":
+    unittest.main()
