@@ -275,6 +275,8 @@ def temp_bytes(off, size):
     """Raw little-endian bytes of the temp at [off, off+size)."""
     off = _exact_offset(off, "temp offset")
     size = _exact_offset(size, "temp size")
+    if off > 232 or size > 232 - off:
+        raise ValueError('temp read outside the 232-byte stack temp')
     buf = bytearray(size)
     for store_off, store_size, value in TEMP_STORES:
         if isinstance(value, tuple):
