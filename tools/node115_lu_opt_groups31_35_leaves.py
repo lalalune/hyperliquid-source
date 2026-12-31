@@ -47,7 +47,7 @@ def ok(cond, msg):
 
 
 def parse_records():
-    with open(os.path.join(PACKET, "records.json")) as f:
+    with open(os.path.join(PACKET, "records.json"), newline="\n") as f:
         return json.load(f)
 
 
@@ -60,7 +60,7 @@ STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 
 
 def strict_lines(path):
-    with open(path) as f:
+    with open(path, newline="\n") as f:
         return sum(1 for line in f if STRICT_RE.match(line))
 
 
@@ -235,7 +235,7 @@ def prior_ranges():
         if not os.path.exists(rec_path):
             continue
         try:
-            with open(rec_path) as f:
+            with open(rec_path, newline="\n") as f:
                 collect_ranges(json.load(f), priors)
         except Exception:
             continue
@@ -275,14 +275,14 @@ def main():
         ok(got_strict == e["strict_instructions"],
            "%s strict %d != records %d" % (name, got_strict, e["strict_instructions"]))
         regen = objdump_lines(s, en)
-        stored = [l for l in open(os.path.join(PACKET, e["objdump"])).read().splitlines()
+        stored = [l for l in open(os.path.join(PACKET, e["objdump"]), newline="\n").read().splitlines()
                   if l.strip() and "file format" not in l]
         ok(regen == stored, "%s objdump regen mismatch" % name)
         ok(fde_starts.get(s) == en, "%s FDE bounds %s != %s" %
            (name, fde_starts.get(s), hex(en)))
         total_bytes += en - s
         total_strict += e["strict_instructions"]
-        text = open(os.path.join(PACKET, e["objdump"])).read()
+        text = open(os.path.join(PACKET, e["objdump"]), newline="\n").read()
         rets = len(re.findall(r"\tret\b", text))
         ok(rets == 1, "%s ret count %d != 1" % (name, rets))
         leaf = leaf_by_name.get("opt/" + name)
@@ -369,7 +369,7 @@ def main():
             ok(not (a < q and p < b), "self-overlap %#x..%#x" % (a, b))
 
     # MANIFEST hashes
-    man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
+    man = open(os.path.join(PACKET, "MANIFEST.sha256"), newline="\n").read().splitlines()
     ok(len(man) == 15, "MANIFEST entries %d != 15" % len(man))
     for line in man:
         h, path = line.split("  ", 1)
