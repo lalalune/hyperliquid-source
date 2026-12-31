@@ -438,7 +438,7 @@ def main() -> int:
 
     if args.write:
         (PACKET_DIR / "placed.bin").write_bytes(placed_blob)
-        (PACKET_DIR / "comparison.json").write_text(json.dumps(summary, indent=2) + "\n")
+        (PACKET_DIR / "comparison.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
 
     if args.verify:
         committed_bin = (PACKET_DIR / "placed.bin").read_bytes()
