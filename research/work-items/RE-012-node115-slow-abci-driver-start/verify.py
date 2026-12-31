@@ -143,7 +143,7 @@ def main():
         check(rejected(lambda: collect(target, changed)), "source control must differ")
         doc = dict(target_sha256=SHA, source_sha256={f: sha((HERE / f).read_bytes()) for f in SOURCES}, **known,
                    control=dict(file=CONTROL[0], edit=list(CONTROL[1:]), result="rejected"), records=records)
-        for name, text in (("records.json", json.dumps(doc, indent=1)), ("rebuilt.hex", code.hex())):
+        for name, text in (("records.json", json.dumps(doc, indent=1, sort_keys=True)), ("rebuilt.hex", code.hex())):
             if sys.argv[1:] == ["--write"]:
                 (HERE / name).write_text(text + "\n")
             check((HERE / name).read_text() == text + "\n", name)
