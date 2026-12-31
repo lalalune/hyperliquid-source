@@ -107,6 +107,9 @@ bodies with an eight-byte trailer. It does not model invalid pointers
 or the caller's use of a null result from the length decoder.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 HASH_SEED = 0xBC9F1D34
@@ -145,6 +148,15 @@ DETAIL_COPY = 0x61CF610
 
 
 def _is_null_qword(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # The probe table (cmpq $0x0,0x28(%rbx) at 0x5f0911b) and the
     # timer start (cmpq $0x0 at 0x5f0944b and 0x5f09753) are tested
     # as whole qwords: zero is null, like None.
