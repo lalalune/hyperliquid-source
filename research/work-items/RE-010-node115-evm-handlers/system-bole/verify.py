@@ -116,7 +116,7 @@ def main(write, directories):
     report = dict(target_sha256=d.SHA, flags=evm.FLAGS, source_sha256=sources,
                   previous_sha256=d.digest((OLD/'records.json').read_bytes()),
                   slots=evm.slots(image), sites=evm.check_sites(image), builds=builds)
-    for name, content in [('records.json', json.dumps(report, indent=2)+'\n'),
+    for name, content in [('records.json', json.dumps(report, indent=2, sort_keys=True)+'\n'),
                           ('rebuilt.hex', raw.hex()+'\n')]:
         if write:
             (HERE/name).write_text(content)
