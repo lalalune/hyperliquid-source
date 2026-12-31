@@ -80,7 +80,7 @@ def main():
                 row = recover_object(folder, va, target, directory, dict(source, end=va + size))
                 records.append(dict(row, variant=variant))
             print(variant, len(starts), flush=True, file=sys.stderr)
-    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2, sort_keys=True) + "\n"
     if args.stdout:
         print(data, end="")
     else:
