@@ -189,7 +189,7 @@ def main():
         print(label, {k: hex(v) for k, v in rows[0][label].items()})
     packet = dict(target_sha256=SHA, compiler=version, caller=CALLER, call_site=SITE,
                   records=rows[:1], iterator_witness=rows[1])
-    for name, data in [("records.json", (json.dumps(packet, indent=2) + "\n").encode()),
+    for name, data in [("records.json", (json.dumps(packet, indent=2, sort_keys=True) + "\n").encode()),
                        ("bodies.bin", src[START]), ("iterator.bin", src[CHILD])]:
         path = HERE / name
         if args.write:
