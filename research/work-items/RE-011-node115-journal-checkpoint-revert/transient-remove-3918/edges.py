@@ -90,7 +90,7 @@ def run(graph):
     t = v.Target()
     first, second = (inspect(t, path, graph) for path in paths)
     v.require(first == second, "builds disagree")
-    print(json.dumps(dict(target=v.TARGET_SHA, builds=2, functions=first), indent=2))
+    print(json.dumps(dict(target=v.TARGET_SHA, builds=2, functions=first), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
