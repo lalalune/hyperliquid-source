@@ -191,6 +191,13 @@ def index_leas(base, code, *, byte_scan=False):
 
 
 def _exact_field(record, name):
+    # Only an exact dict is the documented record: a dict
+    # subclass can lie through __getitem__/__iter__ about the
+    # fields it spells (cf. hourly_line_framing_115 and
+    # slow_abci_block_sender_115 _exact_field, and the
+    # _exact_dict helpers in sibling models).
+    if type(record) is not dict:
+        raise ValueError('record must be an exact dict')
     # A modelled field must be stored under its exact name: a
     # str-subclass key hash-equal to the field name in the fde
     # record was read through dict lookup as if it were the
