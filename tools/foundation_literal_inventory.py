@@ -473,7 +473,7 @@ def main(argv=None):
         out = Path(args.output)
         report = _output_report(out)
         out.mkdir(parents=True, exist_ok=True)
-        report.write_text(json.dumps(derived, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+        report.write_text(json.dumps(derived, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
         print('wrote: %s' % report)
     return 0
 
