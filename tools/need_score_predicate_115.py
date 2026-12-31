@@ -181,6 +181,11 @@ def predicate(obj):
             # is equivalent and avoids lossy float conversion.
             meets_threshold = int.__ge__(score, 1)
         else:
+            # The threshold is the pinned 1.0 double: rebound
+            # to NaN it cleared every score, and to 0.0 it
+            # admitted scores the predicate never accepted.
+            if type(SCORE_THRESHOLD) is not float or SCORE_THRESHOLD != 1.0:
+                raise ValueError("pinned score threshold changed")
             meets_threshold = float.__ge__(score, SCORE_THRESHOLD)
         if meets_threshold:
             return 1
