@@ -18,11 +18,11 @@ with contextlib.redirect_stdout(log):
     evidence = runpy.run_path(str(prior / "replay.py"))
 assert log.getvalue() == (prior / "edges.log").read_text()
 image, frames, windows, sha = (evidence[k] for k in ("image", "frames", "windows", "sha"))
-print("node115", sha(image), "caller/formatter replay OK", sha(log.getvalue().encode()))
+print("node115", sha(image), "caller/formatter replay OK", sha(log.getvalue().encode()), flush=True)
 start = 0x260ee30
 ins = evidence["body"](start, 185)
 target = b"".join(i.bytes for i in ins)
-print("target", target.hex())
+print("target", target.hex(), flush=True)
 
 
 def compiled(directory):
@@ -37,12 +37,12 @@ def compiled(directory):
 
 obj, section = compiled(sys.argv[1])
 raw = section.data()
-print("object", sha(raw), raw.hex())
+print("object", sha(raw), raw.hex(), flush=True)
 refs = obj.get_section_by_name(".rela" + section.name)
 symbols = obj.get_section(refs["sh_link"])
 slot, kind, formatter = struct.unpack("<QQq", evidence["record"])
 assert (slot, kind, formatter) == (0x64e4d08, 8, 0x2eabb50)
-print("R_X86_64_RELATIVE", evidence["record"].hex())
+print("R_X86_64_RELATIVE", evidence["record"].hex(), flush=True)
 write = (4, "9write_str", 0x25e8bf0)
 plan = [(36, *write), (99, 9, "10to_hex_raw", slot), (110, *write),
         (175, 4, "21do_reserve_and_handle", 0x231e050)]
@@ -55,14 +55,14 @@ for r, (off, k, token, dest) in zip(refs.iter_relocations(), plan, strict=True):
     name = symbol.name or obj.get_section(symbol["st_shndx"]).name
     assert token in name
     if k == 4:
-        print("local helper extent", token, obj.get_section(symbol["st_shndx"]).data_size)
+        print("local helper extent", token, obj.get_section(symbol["st_shndx"]).data_size, flush=True)
     w = windows[formatter if k == 9 else dest]
     assert token in w["label"]
     stop = start + off + 4
     call, = [i for i in ins if i.mnemonic == "call" and i.address + i.size == stop]
     assert call.size == (6 if k == 9 else 5)
     struct.pack_into("<i", placed, off, dest-stop)
-    print(hex(call.address), call.bytes.hex(), off, k, token, hex(dest), w["id"])
+    print(hex(call.address), call.bytes.hex(), off, k, token, hex(dest), w["id"], flush=True)
     mask.update(range(off, off+4))
 assert placed == target
 assert all(x == y or n in mask for n, (x, y) in enumerate(zip(raw, target)))
@@ -73,7 +73,7 @@ for s, frame in frames.items():
         sizes += 1
         if all(i in mask or image[s-4096+i] == x for i, x in enumerate(raw)):
             hits.append(s)
-print("same length", sizes, "fixed-byte matches", list(map(hex, hits)))
+print("same length", sizes, "fixed-byte matches", list(map(hex, hits)), flush=True)
 assert hits == [start]
 for n in range(len(raw)):
     bad = bytearray(target)
@@ -82,7 +82,7 @@ for n in range(len(raw)):
     if n in mask:
         off, _, _, dest = next(row for row in plan if row[0] <= n < row[0]+4)
         assert start + off + 4 + struct.unpack_from("<i", bad, off)[0] != dest
-print("raw", sum(x == y for x, y in zip(raw, target)), "placed", len(raw), "rejected fixed/operand", len(raw)-len(mask), len(mask))
+print("raw", sum(x == y for x, y in zip(raw, target)), "placed", len(raw), "rejected fixed/operand", len(raw)-len(mask), len(mask), flush=True)
 
 parent = evidence["body"](0x25ddf30, 1401)
 sites = [m.start()+4096 for m in re.finditer(b"[\xe8\xe9]", image)
@@ -95,4 +95,4 @@ evidence["trace"](args)
 key = evidence["ref"](args[1])
 assert image[key:key+5] == b"cloid" and args[3].op_str == "ecx, 5"
 assert args[0].op_str == "r14, 0x94" and args[-1].op_str == "r8, r14"
-print("key", hex(key), image[key:key+5], "offset", 148)
+print("key", hex(key), image[key:key+5], "offset", 148, flush=True)
