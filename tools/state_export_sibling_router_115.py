@@ -24,6 +24,28 @@ import json
 import struct
 import sys
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -100,7 +122,7 @@ class Env:
 
     def read(self, at, n):
         _require_fields(self, "case", "log", "next_heap", "mem", "blobs", "queue")
-        return bytes(self.mem.get(at + i, 0) for i in range(n))
+        return bytes(_get_strict(self.mem, at + i, 0) for i in range(n))
 
     def alloc(self, data):
         _require_fields(self, "case", "log", "next_heap", "mem", "blobs", "queue")
@@ -355,7 +377,7 @@ class Rig(cpu.Machine):
         super().two_byte(insn, key, bits, rexr, here)
 
     def a(self, reg):
-        v = self.get(reg, 64)
+        v = _get_strict(self, reg, 64)
         if v is None:
             raise ToolError("unknown argument register")
         return v
@@ -387,7 +409,7 @@ class Rig(cpu.Machine):
             self.blob(vec[1])
 
     def bytes_at(self, at, n):
-        return bytes(self.mem.get(at + i, 0) for i in range(n))
+        return bytes(_get_strict(self.mem, at + i, 0) for i in range(n))
 
     def call(self, target, where):
         e, t, a = self.env, self.t, self.a
@@ -426,7 +448,7 @@ class Rig(cpu.Machine):
             dst, src, n = a(cpu.RDI), a(cpu.RSI), a(cpu.RDX)
             e.memcpy(dst, src, n)
             for i in range(n):
-                self.mem[dst + i] = self.mem.get(src + i, 0)
+                self.mem[dst + i] = _get_strict(self.mem, src + i, 0)
             self.ret()
         elif self.body == "A" and target == t["rmp"]:
             res, ser, val = a(cpu.RDI), a(cpu.RSI), a(cpu.RDX)
