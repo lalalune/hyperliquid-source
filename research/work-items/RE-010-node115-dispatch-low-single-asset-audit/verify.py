@@ -140,11 +140,11 @@ def main():
     inputs += [HERE.parent/'RE-010-node115-dispatch-low-asset-scopes/lib/Cargo.toml']
     inputs += [HERE.parent/'RE-004-i3908-b19-wire-asset-and-scaled-product/harness/l1/src'/x for x in ['resolve.rs','meta.rs','dexes.rs']]
     result['inputs']={str(x.relative_to(v.ROOT)):v.sha(x.read_bytes()) for x in inputs}
-    text=json.dumps(result,indent=2)+'\n'
+    text=json.dumps(result,indent=2, sort_keys=True)+'\n'
     if a.write:(HERE/'records.json').write_text(text)
     v.check((HERE/'records.json').read_text()==text,'packet drift')
     print(v.SHA)
-    for row in result['records']: print(hex(row['start']),json.dumps(row['comparisons']), 'controls',row['rejected_controls'])
+    for row in result['records']: print(hex(row['start']),json.dumps(row['comparisons'], sort_keys=True), 'controls',row['rejected_controls'])
     print('No registered windows; identity remains false.')
 
 if __name__=='__main__':main()
