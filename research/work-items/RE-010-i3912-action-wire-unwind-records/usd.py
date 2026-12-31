@@ -37,7 +37,7 @@ def write(folder):
     (body, fields, name, result), = found
     (HERE / 'usd.bin').write_bytes(body)
     (HERE / 'usd.json').write_text(json.dumps(dict(start=START, end=START + SIZE, symbol=name, unwind=result, compiled_sha256=sha(body),
-                                                   fields=fields), indent=1) + '\n')
+                                                   fields=fields), indent=1, sort_keys=True) + '\n')
 
 
 def placed():
@@ -81,7 +81,7 @@ def rows(path):
         new = {k: v for k, v in old.items() if k not in ('prior_candidate', 'relocations')}
         new.update(source=dict(path=f'{REL}/usd-placed.bin', encoding='binary', offset=0, length=SIZE, body_sha256=old['target_body_sha256']),
                    evidence=f'{REL}/usd.json', prior_candidate=old)
-        Path(path).write_text(json.dumps({SHARD.relative_to(ROOT).as_posix(): [new]}, indent=1) + '\n')
+        Path(path).write_text(json.dumps({SHARD.relative_to(ROOT).as_posix(): [new]}, indent=1, sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
