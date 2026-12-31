@@ -124,7 +124,7 @@ if __name__ == "__main__":
         result = run(Path(a), *args)
         check(result == run(Path(b), *args), "repeat")
     path = HERE / "joint.json"
-    text = json.dumps(result, indent=2) + "\n"
+    text = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if sys.argv[1:] == ["--write"]:
         path.write_text(text)
     check(path.read_text() == text, "record drift")
