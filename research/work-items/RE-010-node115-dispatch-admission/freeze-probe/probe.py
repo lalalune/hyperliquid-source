@@ -159,7 +159,7 @@ def main():
         print("mir-probe wild -UnreachableEnumBranching size %4d hunks %2d tag-test %s" % (
             r["size"], r["hunks"], ",".join(r["tag_tests"])))
         result["mir_probe"] = mir
-    (Q / "probe.json").write_text(json.dumps(result, indent=1) + "\n")
+    (Q / "probe.json").write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
