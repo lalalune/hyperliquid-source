@@ -2614,7 +2614,7 @@ def generate(out):
     # byte mutants that the battery cannot reach are counted as equivalent only after the reachability census below
     measure["negative_detected"] = detected
     measure["equivalent"] = equivalent_count
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return measure
 
 
@@ -2631,7 +2631,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     measure = generate(args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
