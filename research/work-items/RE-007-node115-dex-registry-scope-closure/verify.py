@@ -124,7 +124,7 @@ def main():
     for k, v in s.items():
         print(k, v)
     path = HERE / "scope.json"
-    text = json.dumps(doc, indent=1) + "\n"
+    text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         path.write_text(text)
         print("wrote scope.json")
