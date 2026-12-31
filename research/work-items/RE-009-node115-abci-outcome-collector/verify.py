@@ -213,7 +213,7 @@ def run(write):
         doc["controls"].append(dict(m,control=name,offset=len(raw),comparison=result))
         raw.extend(body)
         print("rejected",name,len(body),sha(body))
-    output = (json.dumps(doc,indent=2,default=bytes.hex)+"\n").encode()
+    output = (json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True)+"\n").encode()
     for filename,data in [("bodies.bin",bytes(raw)),("census.json",output)]:
         path = HERE / filename
         if write:
