@@ -333,7 +333,7 @@ def propose(history, result):
         windows.append(row)
     evidence = {STUB+'comparison.json': sha(canonical(result)), STUB+'placed.bin': result['placed_sha256']}
     payload = dict(prior_shard_sha256=shards, windows=windows, data_windows=[], evidence_sha256=evidence)
-    opts.propose.write_text(json.dumps(payload, indent=2)+'\n')
+    opts.propose.write_text(json.dumps(payload, indent=2, sort_keys=True)+'\n')
     print('PASS unchanged owners and complete prior candidates', len(windows), sha(opts.propose.read_bytes()))
 
 
