@@ -159,7 +159,7 @@ def main():
  first['controls']['compiled_source_mutations']=3
  first['flags']=FLAGS;first['tools']={'rustc':version,'capstone':capstone.__version__}
  first['input_hashes']={f:sha((HERE/f).read_bytes()) for f in ['probe.rs','checks.rs','inputs.json']}
- output=json.dumps(first,indent=2)+'\n';(OUT/'results.json').write_text(output)
+ output=json.dumps(first,indent=2, sort_keys=True)+'\n';(OUT/'results.json').write_text(output)
  saved=HERE/'results.json'
  if saved.exists():assert saved.read_text()==output,'saved result drift'
  raw='\n'.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in decode(node.read(START,SIZE),START)[0])+'\n'
