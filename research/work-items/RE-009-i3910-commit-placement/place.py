@@ -248,7 +248,7 @@ def verify(blobs):
                fde=t.fdes[START], frame={k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items()},
                alignment_nops=[i.address for i in unused])
     return {"placed.bin": placed, "bounded.bin": cautious,
-            "records.json": (json.dumps(doc, indent=1) + "\n").encode()}
+            "records.json": (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode()}
 
 
 def main():
