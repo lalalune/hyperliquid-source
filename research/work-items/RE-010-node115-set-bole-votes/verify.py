@@ -262,7 +262,7 @@ def main():
               "rows": {str(path.relative_to(ROOT)): {"count": len(rows[path]),
                                                      "sha256": hashlib.sha256(table.encode()).hexdigest()}
                        for path, table in tables.items()}}
-    shown = json.dumps(result, indent=1) + "\n"
+    shown = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if write:
         for path, table in tables.items():
             path.write_text(table)
