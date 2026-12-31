@@ -33,6 +33,15 @@ MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 MD.detail = True
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise SystemExit("FAIL: " + message)
@@ -228,7 +237,7 @@ def main():
         if args.write:
             (HERE / "candidate.bin").write_bytes(candidate)
             (HERE / "records.json").write_text(json.dumps(dict(node_sha256=SHA256, record=record), indent=2) + "\n")
-        saved = json.loads((HERE / "records.json").read_text())["record"]
+        saved = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_222_0134)["record"]
         require(record == saved, "rebuilt record differs")
         require(candidate == (HERE / "candidate.bin").read_bytes(), "rebuilt bytes differ")
     else:
