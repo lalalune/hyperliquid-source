@@ -14,7 +14,7 @@ def run(args):
     if p.returncode: raise RuntimeError(str(args)+'\n'+p.stdout)
     return p.stdout
 def save(name,value):
-    text=json.dumps(value,indent=2)+'\n'
+    text=json.dumps(value,indent=2, sort_keys=True)+'\n'
     if RECORD:(P/name).write_text(text)
     else:assert (P/name).read_text()==text,name
 if not RECORD:
@@ -109,5 +109,5 @@ with tempfile.TemporaryDirectory(prefix='explicit-last-key-',dir=work) as td:
         txt='\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in listing)+'\n'
         if RECORD:(P/name).write_text(txt)
         else:assert (P/name).read_text()==txt,name
-    print(json.dumps({k:v for k,v in report.items() if k not in ['source_transfers','source_relocations','source_rip_references']},indent=2))
+    print(json.dumps({k:v for k,v in report.items() if k not in ['source_transfers','source_relocations','source_rip_references']},indent=2, sort_keys=True))
     print('target FDE, caller boundaries, CFG, PLT bindings, dependency and nine compiled negative controls passed (manifest checked on normal replay)')
