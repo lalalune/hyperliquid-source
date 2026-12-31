@@ -17,6 +17,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2007,7 +2023,7 @@ def lookup_model(state, key, o=LK_DEFAULT):
     hash_ = siphash13(state['k0'], state['k1'], key, o)
     table = Table(state['buckets'], o)
     table.ctrl, table.bucket, table.growth, table.items = list(state['ctrl']), list(state['bucket']), state['growth'], state['items']
-    hit = table.find(hash_, lambda i: state['entries'][i][2] == key, state['entries'])
+    hit = _find_strict(table, hash_, lambda i: state['entries'][i][2] == key, state['entries'])
     if hit is not None:
         return table.bucket[hit] + o['hit_off'], new
     slot = table.insert_slot(hash_)
