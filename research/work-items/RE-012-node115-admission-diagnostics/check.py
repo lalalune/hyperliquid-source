@@ -419,7 +419,7 @@ def expected(pruned):
             later['source_offset'] += delta
         raw[i] = (directory / 'rebuilt.hex').read_text().splitlines(keepends=True)[0]
         report['summary'] = summarize([r['comparison'] for r in report['records'] if r['comparison']])
-    return json.dumps(report, indent=2) + '\n', ''.join(raw)
+    return json.dumps(report, indent=2, sort_keys=True) + '\n', ''.join(raw)
 
 
 if __name__ == '__main__':
@@ -429,7 +429,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     result, data = check(args.directory)
     pruned = any(r['start'] == 0x476c260 and r['comparison'] for r in result['records'])
-    contents = json.dumps(result, indent=2) + '\n'
+    contents = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if args.write:
         require(not pruned, 'retain the original comparison, regenerate the registry packet separately')
         (HERE / 'records.json').write_text(contents)
