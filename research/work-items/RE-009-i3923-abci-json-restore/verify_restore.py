@@ -276,7 +276,7 @@ def main(a,b):
         print('helper',hex(h['va']),h['size'],h['native'],h['comparison'] and h['comparison']['relocation_qualified'])
     doc = dict(node115=SHA,caller=dict(site=call.address,code=call.bytes.hex(),target=ENTRY),
                records=records,constants=data,helpers=helpers)
-    for name,blob in [('census.json',(json.dumps(doc,indent=2)+'\n').encode()),('bodies.bin',output)]:
+    for name,blob in [('census.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode()),('bodies.bin',output)]:
         if sys.argv[3:]==['--save']:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes()==blob,name)
