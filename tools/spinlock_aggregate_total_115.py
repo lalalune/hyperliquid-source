@@ -136,6 +136,8 @@ def spin_acquire(lock, on_pause=None, on_yield=None):
         ok, _actual = result
         if type(ok) is not bool:
             raise ValueError("cmpxchg ok flag must be a bool")
+        if type(_actual) is not int or not 0 <= _actual <= 0xFF or (ok and _actual != observed) or (not ok and _actual == observed):
+            raise ValueError("cmpxchg actual byte contradicts its ok flag")
         if ok:
             return pauses, yields
         # Lost the race between the read and the cmpxchg: pause and
