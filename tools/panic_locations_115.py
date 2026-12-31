@@ -27,13 +27,27 @@ def locs(s, n):
             ln, l, c = struct.unpack('<QII', T.at(dst + 8, 16))
             out.append((T.at(p, ln).decode(errors='replace'), l, c))
     return out
+def _unique_object(pairs):
+    # Plain json.loads keeps only the last value of a duplicated key,
+    # silently dropping the shadowed one (cf. census_evidence).
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError('duplicate JSON key: ' + key)
+        out[key] = value
+    return out
+
+
+def _reject_constant(name):
+    raise ValueError('non-JSON constant: ' + name)
+
 def harness_lines(pk, f):
     """Lines of harness/<f>, or of the file a packet.json crate writes to path f (place_at_line marks applied)."""
     for h in (os.path.join(pk, 'harness', f), os.path.join(pk, f)):
         if os.path.exists(h):
             return open(h).read().split('\n')
     cfg = os.path.join(pk, 'packet.json')
-    for c in (json.load(open(cfg)).get('crates', []) if os.path.exists(cfg) else []):
+    for c in (json.loads(open(cfg).read(), object_pairs_hook=_unique_object, parse_constant=_reject_constant).get('crates', []) if os.path.exists(cfg) else []):
         if c.get('path') == f and os.path.exists(os.path.join(pk, 'harness', c.get('source', ''))):
             text = open(os.path.join(pk, 'harness', c['source'])).read()
             for mark, line in c.get('place_at_line', {}).items():
