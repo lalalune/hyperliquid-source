@@ -212,4 +212,4 @@ def additions(records, tail=False):
 if __name__ == "__main__":
     data = (HERE / "records.json").read_bytes()
     require(json.loads(data)["source_sha256"] == sha((HERE / "layout.bin").read_bytes()), "layout digest")
-    print(json.dumps(additions(data), indent=2))
+    print(json.dumps(additions(data), indent=2, sort_keys=True))
