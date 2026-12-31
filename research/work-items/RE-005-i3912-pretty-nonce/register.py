@@ -20,5 +20,5 @@ doc["windows"] = [w for w in doc["windows"] if not w["id"].startswith(WINDOW_PRE
 assert all(w["dependency"] == "vendored-crates" for w in new)
 rows = json.loads((root / shard).read_text())
 rows["windows"].extend(new)
-(root / shard).write_text(json.dumps(rows, separators=(",", ":")) + "\n")
-index.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+(root / shard).write_text(json.dumps(rows, separators=(",", ":"), sort_keys=True) + "\n")
+index.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
