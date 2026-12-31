@@ -195,7 +195,7 @@ def report(image, compiled, control):
                sources={f: digest((HERE / f).read_bytes()) for f in ("delay.rs", "scheduler.rs")},
                bindings=symbols, slots=GOT, records=[record], control_raw=altered.hex(),
                control_fixed_diff=list(diff))
-    return linked, (json.dumps(doc, indent=2)+"\n").encode()
+    return linked, (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
 
 
 if __name__ == "__main__":
