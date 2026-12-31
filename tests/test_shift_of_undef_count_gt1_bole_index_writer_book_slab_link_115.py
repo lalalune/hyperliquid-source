@@ -42,6 +42,15 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
         m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("i", 0), 8))
         self.assertIs(m.of, True)
         self.assertEqual(m.regs[0], 5)
+        # Masked count wrapping to 0 (64 & 63 on a 64-bit operand)
+        # is a no-op: flags are preserved, including a previously
+        # poisoned OF, for both rotate and shift forms.
+        for wrap_op in ("rol", "shl"):
+            m = self.machine(mod); m.regs[0] = 5; m.of = None; m.cf = True
+            m.step(mod.Insn(0x1000, 4, wrap_op, ("r", 0), ("i", 64), 8))
+            self.assertIsNone(m.of)
+            self.assertIs(m.cf, True)
+            self.assertEqual(m.regs[0], 5)
 
     def test_first_tool(self):
         self.check(a, "rol")
