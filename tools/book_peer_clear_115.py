@@ -136,7 +136,7 @@ MARK_BASE = 0x7700000000
 def load_image(path=BINARY, expected=SHA256):
     # Stream the identity check, then map the file read-only.  The parsers
     # touch only section metadata and the relevant unwind/code pages.
-    with pathlib.Path(path).open("rb") as handle:
+    with pathlib.Path(path).open("rb", newline="\n") as handle:
         digest = hashlib.sha256()
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
@@ -3084,7 +3084,7 @@ def generate(image, folder, cases_per_body=CASES_PER_BODY):
     measure = {"cases": case_count, "negative_controls": control_count,
                "negative_detected": detected, "equivalent": 0}
     (folder / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n",
-                                         encoding="utf-8")
+                                         encoding="utf-8", newline="\n")
     coverage_stats = []
     for body in BODIES:
         instructions = decoded[body["entry"]]
@@ -3107,7 +3107,7 @@ def generate(image, folder, cases_per_body=CASES_PER_BODY):
                 "boundary_inputs": {group: dict(sorted(counts.items()))
                                     for group, counts in boundaries.items()}}
     (folder / "results.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n",
-                                         encoding="utf-8")
+                                         encoding="utf-8", newline="\n")
     if detected != control_count:
         raise EvidenceError("%d negative controls were not detected" % (control_count - detected))
     return measure
