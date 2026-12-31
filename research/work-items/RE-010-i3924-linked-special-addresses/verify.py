@@ -329,7 +329,7 @@ def main():
         record = compare(Path(a), *args)
         check(record == compare(Path(b), *args), "two builds differ")
     saved = HERE / "records.json"
-    content = json.dumps(record, indent=2) + "\n"
+    content = json.dumps(record, indent=2, sort_keys=True) + "\n"
     if sys.argv[1:] == ["--write"]:
         saved.write_text(content)
     check(content == saved.read_text(), "record drift")
