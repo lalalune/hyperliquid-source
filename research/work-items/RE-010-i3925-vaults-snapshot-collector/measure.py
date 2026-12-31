@@ -107,7 +107,7 @@ def main(first, second):
         a["text_sha256"] = digest(x.get_section_by_name(".text").data())
         result[name] = a
         print(name, [digest(raw) for raw in images], "different sections", changed, file=sys.stderr)
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
