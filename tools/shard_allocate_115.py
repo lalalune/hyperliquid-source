@@ -131,6 +131,8 @@ def bump_allocate(cursor, remaining, size):
     size = _exact(size, "size")
     if remaining < size:
         return None
+    if size and (cursor == 0 or cursor + size > (1 << 64)):
+        raise ValueError("bump allocation wraps the address space")
     return (cursor, (cursor + size) & MASK64,
             (remaining - size) & MASK64)
 
