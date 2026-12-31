@@ -157,7 +157,7 @@ def run():
     print("Two identical builds, 1582 Rust and static target comparisons per build")
     print("Rejected all byte mutations, 23 shifted bindings, 92 table changes and two truncations")
     meta = dict(target_sha256=model.SHA256, compiler=compiler, rust=RUST+FLAGS, records=records)
-    return {"records.json": json.dumps(meta, indent=2)+"\n", "rebuilt.hex": rebuilt.hex()+"\n"}
+    return {"records.json": json.dumps(meta, indent=2, sort_keys=True)+"\n", "rebuilt.hex": rebuilt.hex()+"\n"}
 
 
 if __name__ == "__main__":
