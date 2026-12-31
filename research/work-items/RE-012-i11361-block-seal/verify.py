@@ -250,7 +250,7 @@ def main():
             dict(tx=dict(spec, r=f"{spec['r']:064x}", s=f"{spec['s']:064x}"), status=status, gas=gas, logs=logs) for spec, status, gas, logs in block["rows"]], hashes=hashes,
             full=full))
         parent = digest
-    text = json.dumps(dict(chain_id=CHAIN, blocks=blocks), indent=1) + "\n"
+    text = json.dumps(dict(chain_id=CHAIN, blocks=blocks), indent=1, sort_keys=True) + "\n"
     target = HERE / "vectors.json"
     if "--write" in sys.argv[1:]:
         target.write_text(text)
