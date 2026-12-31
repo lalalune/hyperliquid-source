@@ -224,6 +224,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     report, archive = generate()
     args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / "comparisons.json").write_text(json.dumps(report, indent=2) + "\n")
+    (args.output / "comparisons.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     (args.output / "bodies.bin").write_bytes(archive)
     print(f'{len(report["insert_edges"])} insert paths; {len(report["matches"])} complete method matches')
