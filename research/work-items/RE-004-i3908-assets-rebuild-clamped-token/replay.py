@@ -136,9 +136,9 @@ def main():
    tb=code(target,bounds)[0];sb=code(compiled,selected[name])[0]
    # No byte metric for different extents. CFG and calls are checked instruction by instruction.
    print(name,'target_length',len(tb),'compiler_length',len(sb),'instructions',len(ts),'semantic_CFG_equal',True)
-   print(name,'target_references',json.dumps(tr));print(name,'compiler_body_sha256',sha(sb))
+   print(name,'target_references',json.dumps(tr, sort_keys=True));print(name,'compiler_body_sha256',sha(sb))
    if len(tb)==len(sb):print(name,'raw_equal',sum(a==b for a,b in zip(tb,sb)),'denominator',len(tb))
-   print(name,'target_CFG',json.dumps([[hex(i.address),hex(i.operands[0].imm)] for i in code(target,bounds)[1] if i.group(cs.CS_GRP_JUMP)]))
+   print(name,'target_CFG',json.dumps([[hex(i.address),hex(i.operands[0].imm)] for i in code(target,bounds)[1] if i.group(cs.CS_GRP_JUMP)], sort_keys=True))
    for i in range(len(ts)):
     bad=ss.copy();bad[i]=('corrupt',);rejected(lambda:check_equal(ts,bad))
   print('corruption_controls every instruction signature; extent and call-role controls')
