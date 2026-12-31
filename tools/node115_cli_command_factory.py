@@ -125,7 +125,8 @@ def lsda_table(blob, secs, function):
     if function['lsda'] is None:
         return None
     va = int(function['lsda'], 16)
-    sec = next(s for s in secs if s['type'] != 8 and s['address'] <= va < s['address'] + s['size'])
+    sec = next((s for s in secs if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']), None)
+    require(sec is not None, 'LSDA section')
     start = sec['offset'] + va - sec['address']
     end = sec['offset'] + sec['size']
     pos = start
