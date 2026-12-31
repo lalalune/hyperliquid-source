@@ -139,7 +139,7 @@ def main():
     require([i for i in range(1260) if bodies[i] != bodies[1260+i]] == [0x297, 0x441], "tags")
     doc = dict(target_sha256=SHA, same_size_fdes=len(peers), records=rows)
     for name, data in [("bodies.bin", bodies),
-                       ("census.json", json.dumps(doc, indent=2, default=bytes.hex).encode()+b"\n")]:
+                       ("census.json", json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True).encode()+b"\n")]:
         if sys.argv[3:] == ["--write"]:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
