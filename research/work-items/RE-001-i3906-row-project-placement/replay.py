@@ -154,14 +154,14 @@ def main():
                field_bindings=[dict(**field, destination=call[2]) for field, call in zip(rel, CALLS)],
                frame={k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items()},
                caller_sites=image.frame(PARENT)["sites"], slice_sites=image.frame(SLICE)["sites"])
-    print(SHA256, "0x44dcd90", digest(linked))
-    print("raw 467/481 fixed 465/465 placed 481/481")
+    print(SHA256, "0x44dcd90", digest(linked), flush=True)
+    print("raw 467/481 fixed 465/465 placed 481/481", flush=True)
     for (pos, role, dest, _), field in zip(CALLS, rel):
-        print(hex(VA + pos - 1), role, hex(dest), linked[pos-1:pos+4].hex(), field["symbol"])
-    print("CIE and CFA match, no callback LSDA")
-    print("caller", hex(PARENT), image.frame(PARENT)["sites"])
-    print("slice", hex(SLICE), image.frame(SLICE)["sites"])
-    print("rejected mode at 232 and", swaps, "callee permutations")
+        print(hex(VA + pos - 1), role, hex(dest), linked[pos-1:pos+4].hex(), field["symbol"], flush=True)
+    print("CIE and CFA match, no callback LSDA", flush=True)
+    print("caller", hex(PARENT), image.frame(PARENT)["sites"], flush=True)
+    print("slice", hex(SLICE), image.frame(SLICE)["sites"], flush=True)
+    print("rejected mode at 232 and", swaps, "callee permutations", flush=True)
     for path, data in (("placed.bin", linked), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
         if sys.argv[1:] == ["--write"]:
             (HERE / path).write_bytes(data)
