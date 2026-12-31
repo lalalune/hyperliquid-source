@@ -144,7 +144,7 @@ def main():
             else:
                 require(altered != expected, 'control accepted')
             tests += 1
-    text = json.dumps(dict(target_sha256=close.unwind.SHA256, tables=rows), indent=1) + '\n'
+    text = json.dumps(dict(target_sha256=close.unwind.SHA256, tables=rows), indent=1, sort_keys=True) + '\n'
     index, binary = HERE / 'tables.json', HERE / 'tables.bin'
     if args.write:
         index.write_text(text)
