@@ -39,6 +39,18 @@ class ShiftOfUndefCountGt1(unittest.TestCase):
             for code in (0, 1, 12, 13, 14, 15):
                 with self.assertRaises(mod.Halt, msg=(mod.__name__, code)):
                     m.condition(code)
+    def test_pushf_halts_when_of_poisoned(self):
+        for mod in MODULES:
+            m = machine(mod); step(mod, m, "shl", 3)
+            with self.assertRaises(mod.Halt, msg=mod.__name__):
+                m.step(mod.Insn(0, 1, "pushf", None, None, 8))
+    def test_pushf_after_count_one_shift_pushes_defined_of(self):
+        for mod in MODULES:
+            m = machine(mod); m.regs[mod.RSP] = mod.STACK_TOP
+            step(mod, m, "sar", 1)  # SAR count 1 defines OF=False
+            m.step(mod.Insn(0, 1, "pushf", None, None, 8))
+            self.assertEqual(m.regs[mod.RSP], mod.STACK_TOP - 8, mod.__name__)
+            self.assertEqual(m.memory.read(m.regs[mod.RSP], 8) & 0x800, 0, mod.__name__)
     def test_count_one_and_zero_unchanged(self):
         for mod in MODULES:
             m = machine(mod); step(mod, m, "sar", 1)
