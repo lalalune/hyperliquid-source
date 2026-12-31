@@ -250,7 +250,7 @@ def main():
     doc = run(n, prior, records, args.build/'first')
     require(doc == run(n, prior, records, args.build/'second'), 'repeat')
     out = HERE / 'records.json'
-    payload = json.dumps(doc, indent=2) + '\n'
+    payload = json.dumps(doc, indent=2, sort_keys=True) + '\n'
     if args.write:
         out.write_text(payload)
     require(out.read_text() == payload, 'replay')
