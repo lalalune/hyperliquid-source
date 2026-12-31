@@ -33,6 +33,9 @@ class SnapshotSelectionTests(unittest.TestCase):
         self.assertEqual((sum(x['bytes'] for x in self.report['owners']),sum(x['instructions'] for x in self.report['owners'])),(9917,2057))
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory);subject.generate(subject.TARGET,out)
+            generated={p.name for p in out.iterdir() if p.is_file()}
+            self.assertEqual(generated,{f"{o['start']:x}.objdump.txt" for o in self.spec['owners']} | {'frames.txt','records.json','selected-relocations.txt'})
+            self.assertEqual(len(list(out.iterdir())),len(generated))
             for p in out.iterdir():self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
 
     def test_neg_overflow_selector_and_unsigned_count_boundaries(self):
@@ -80,6 +83,8 @@ class SnapshotSelectionTests(unittest.TestCase):
     def test_real_source_relocations_and_seven_fde_bounds(self):
         sec=next(s for s in self.secs if s['name']=='.rela.dyn')
         offsets={struct.unpack_from('<Q',self.data,p)[0]:p for p in range(sec['offset'],sec['offset']+sec['size'],24)}
+        self.assertEqual(sec['size']%24,0)
+        self.assertEqual(len(offsets),sec['size']//24)
         for slot in self.spec['relocations']:
             changed=bytearray(self.data);changed[offsets[int(slot)]+16]^=1
             with self.assertRaisesRegex(ValueError,'relocation changed'):subject.analyze(bytes(changed))
