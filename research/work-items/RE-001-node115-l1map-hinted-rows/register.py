@@ -31,4 +31,4 @@ for shard in index["shards"]:
         changed += 1
     if rows:
         path.write_text(json.dumps(data, separators=(",", ":")) + chr(10), encoding="utf-8")
-print("labelled", changed)
+print("labelled", changed, flush=True)
