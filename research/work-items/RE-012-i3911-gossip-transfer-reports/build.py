@@ -156,7 +156,7 @@ def main():
             print("second compilation agrees")
         if args.controls:
             controls(src, link, out, check)
-    for name, content in (("bodies.bin", data), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, content in (("bodies.bin", data), ("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / name
         if args.write:
             path.write_bytes(content)
