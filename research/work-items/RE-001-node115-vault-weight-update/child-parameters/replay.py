@@ -68,9 +68,9 @@ for rows in groups.values():
         expected.append(f'{result} {events} {flags} {weights[0]} {weights[1]}')
         group = (stop,result,events.count('C'))
         if not counts[group]:
-            print('example',len(inputs)-1,group,expected[-1])
+            print('example',len(inputs)-1,group,expected[-1], flush=True)
         counts[group] += 1
-print('counts',sorted(counts.items()))
+print('counts',sorted(counts.items()), flush=True)
 assert counts[0,'ok',3] and any(s and c for s,_,c in counts)
 def build(source, inputs, expected, level, mutation=None):
     with tempfile.TemporaryDirectory() as tmp:
@@ -86,7 +86,7 @@ def build(source, inputs, expected, level, mutation=None):
         sp.run(flags + [source, "--extern", "weights=libweights.rlib", "-o", "probe"], cwd=root, check=True)
         out = sp.check_output([root/"probe"], input="".join(inputs), text=True)
         diff = sum(a != b for a, b in zip(out.splitlines(), expected, strict=True))
-        print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest())
+        print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest(), flush=True)
         assert bool(diff) == bool(mutation)
 
 
