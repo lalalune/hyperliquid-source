@@ -229,7 +229,7 @@ def generate(binary, out):
     with binary.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = inspect(data)
     out.mkdir(parents=True, exist_ok=True)
-    (out/'records.json').write_text(json.dumps(record, indent=2, sort_keys=True)+'\n', encoding='utf-8')
+    (out/'records.json').write_text(json.dumps(record, indent=2, sort_keys=True, allow_nan=False)+'\n', encoding='utf-8')
     for name in ('README.md', 'verify.py'):
         (out/name).write_bytes((PACKET/name).read_bytes())
     names = ('README.md', 'records.json', 'verify.py')
