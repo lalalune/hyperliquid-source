@@ -494,7 +494,7 @@ def collect(data):
 
 
 def collect_path(binary):
-    with Path(binary).open('rb') as f:
+    with Path(binary).open('rb', newline="\n") as f:
         demand(f.seek(0, 2) == 105896032, 'Node #115 digest mismatch')
         f.seek(0)
         with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
