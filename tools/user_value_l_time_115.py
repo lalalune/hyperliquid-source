@@ -119,8 +119,8 @@ def relocation(data, slot):
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('relocation needs exact bytes and int slot')
     slot &= MASK64
-    rela = [s for s in sections(data) if s['name'] == '.rela.dyn']
-    if len(rela) != 1 or rela[0]['size'] % 24:
+    rela = [s for s in sections(data) if type(s) is dict and s.get('name') == '.rela.dyn']
+    if len(rela) != 1 or type(rela[0].get('offset')) is not int or type(rela[0].get('size')) is not int or rela[0]['offset'] < 0 or rela[0]['size'] < 0 or rela[0]['size'] % 24 or rela[0]['offset'] + rela[0]['size'] > len(data):
         raise ValueError('invalid relocation table')
     hits = []
     for off in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
