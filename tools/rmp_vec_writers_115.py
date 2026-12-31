@@ -856,6 +856,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     if hashlib.sha256(BINARY.read_bytes()).hexdigest() != SHA256:
         raise SystemExit("binary digest differs from node #115")
     out = pathlib.Path(args.out)
