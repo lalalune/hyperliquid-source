@@ -93,6 +93,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -567,7 +587,7 @@ def decode_body(data, start, end):
 
 def check_pins(name, spec, rows):
     for address, expected in spec.get('pins', {}).items():
-        raw = rows.get(address)
+        raw = _get_strict(rows, address)
         require(raw is not None,
                 f'{name} pin is not an instruction start: '
                 f'{hx(address)}')
@@ -575,7 +595,7 @@ def check_pins(name, spec, rows):
                 f'{name} pin bytes changed at {hx(address)}: '
                 f'{raw.hex()} != {expected}')
     for address, target in spec.get('calls', {}).items():
-        raw = rows.get(address)
+        raw = _get_strict(rows, address)
         require(raw is not None,
                 f'{name} call is not an instruction start: '
                 f'{hx(address)}')
@@ -689,7 +709,7 @@ def call_site_census(data, starts, by_start):
 
     for target, site_map in sites.items():
         for site, caller in site_map.items():
-            raw = caller_lines(caller).get(site)
+            raw = _get_strict(caller_lines(caller), site)
             require(raw is not None,
                     f'Call site is not an instruction start: '
                     f'{hx(site)}')
@@ -719,7 +739,7 @@ def find_result_tests(data, caller_lines):
             if site in site_map:
                 caller = site_map[site]
         require(caller is not None, f'Unknown find site {hx(site)}')
-        raw = caller_lines(caller).get(test_va)
+        raw = _get_strict(caller_lines(caller), test_va)
         require(raw is not None,
                 f'Result test is not an instruction start: '
                 f'{hx(test_va)}')
@@ -822,7 +842,7 @@ def analyze(data, binary):
     owners = {}
     for name, spec in OWNERS.items():
         start, end = spec['range']
-        fde = by_start.get(start)
+        fde = _get_strict(by_start, start)
         require(fde is not None and fde['end'] == end,
                 f'Owner FDE changed: {name}')
         body = data[start - TEXT_FILE_OFFSET_DIFFERENCE:
@@ -843,7 +863,7 @@ def analyze(data, binary):
     boundaries = {}
     for name, spec in BOUNDARIES.items():
         start, end = spec['range']
-        fde = by_start.get(start)
+        fde = _get_strict(by_start, start)
         require(fde is not None and fde['end'] == end,
                 f'Boundary FDE changed: {name}')
         body = data[start - TEXT_FILE_OFFSET_DIFFERENCE:
@@ -887,7 +907,7 @@ def analyze(data, binary):
         start = spec['range'][0]
         require(start not in by_addend,
                 f'Unexpected rela slot for {name}')
-    require(relas.get(FREE_SLOT) == FREE_TARGET,
+    require(_get_strict(relas, FREE_SLOT) == FREE_TARGET,
             'Free slot relocation changed')
 
     call_sites = {}
