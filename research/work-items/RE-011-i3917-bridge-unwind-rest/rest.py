@@ -39,7 +39,7 @@ def main():
         new = {r["start"] for r in rows}
         rows += [r for r in json.loads(path.read_text())["records"] if r["start"] not in new] if path.exists() else []
         rows.sort(key=lambda r: int(r["start"], 16))
-        path.write_text(json.dumps(dict(schema_version=1, issue=3917, target_sha256=ue.SHA, records=rows), indent=1) + "\n")
+        path.write_text(json.dumps(dict(schema_version=1, issue=3917, target_sha256=ue.SHA, records=rows), indent=1, sort_keys=True) + "\n")
     records, node = json.loads(path.read_text())["records"], ue.Node()
     done = set()
     for r in records:
