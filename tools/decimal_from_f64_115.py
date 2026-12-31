@@ -661,7 +661,7 @@ def write_evidence(out, image, data):
         json.dump({"cases": cases, "negative_controls": controls, "negative_detected": detected,
                    "kernel_cases": summary["kernel_cases"], "kernel_refusals": summary["kernel_refused"],
                    "caller_cases": summary["caller_cases"], "class_counts": per_class,
-                   "binary_sha256": SHA}, mf, indent=1, sort_keys=True)
+                   "binary_sha256": SHA}, mf, indent=1, sort_keys=True, allow_nan=False)
         mf.write("\n")
     return summary, controls, detected
 
