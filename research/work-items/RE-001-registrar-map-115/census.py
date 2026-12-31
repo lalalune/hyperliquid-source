@@ -173,27 +173,27 @@ def main():
     calls, tails, lea_cands, imm_hits, qwords = scan(data)
     fdes = fde_map()
     relocs = relocations()
-    print("census for RE-001-registrar-map-115")
+    print("census for RE-001-registrar-map-115", flush=True)
     for t in CODE_TARGETS:
         good_calls = [c for c in calls[t] if confirm_call(c, t)]
         good_tails = [c for c in tails[t] if confirm_tail(c, t)]
         print("%#x calls=%d %s tails=%d %s qwords=%d %s" % (
             t, len(good_calls), [hex(c) for c in good_calls],
             len(good_tails), [hex(c) for c in good_tails],
-            len(qwords[t]), [hex(h) for h in qwords[t]]))
+            len(qwords[t]), [hex(h) for h in qwords[t]]), flush=True)
         if len(good_calls) != len(calls[t]) or len(good_tails) != len(tails[t]):
             print("  NOTE: %d call / %d tail candidates rejected by objdump confirmation"
-                  % (len(calls[t]) - len(good_calls), len(tails[t]) - len(good_tails)))
+                  % (len(calls[t]) - len(good_calls), len(tails[t]) - len(good_tails)), flush=True)
     good_leas = [a for a in lea_cands if confirm_lea(a, MAP_ADDR)]
     print("%#x lea sites=%d %s imm32=%d qwords=%d %s" % (
         MAP_ADDR, len(good_leas), [hex(a) for a in good_leas],
-        len(imm_hits), len(qwords[MAP_ADDR]), [hex(h) for h in qwords[MAP_ADDR]]))
+        len(imm_hits), len(qwords[MAP_ADDR]), [hex(h) for h in qwords[MAP_ADDR]]), flush=True)
     if len(good_leas) != len(lea_cands):
         print("  NOTE: %d lea candidates rejected by objdump confirmation"
-              % (len(lea_cands) - len(good_leas)))
-    print("relocations of interest:")
+              % (len(lea_cands) - len(good_leas)), flush=True)
+    print("relocations of interest:", flush=True)
     for off, typ, addend, sym in relocs:
-        print("  %#x %s addend=%s %s" % (off, typ, addend, sym))
+        print("  %#x %s addend=%s %s" % (off, typ, addend, sym), flush=True)
     rows = []
     for t in CODE_TARGETS:
         for c in [x for x in calls[t] if confirm_call(x, t)]:
@@ -218,7 +218,7 @@ def main():
         for off, typ, addend, sym in relocs:
             fh.write("%#x\t%s\t%s\t%s\n" % (off, typ, addend, sym))
     print("wrote callers.tsv (%d rows) and relocations.txt (%d rows)"
-          % (len(rows), len(relocs)))
+          % (len(rows), len(relocs)), flush=True)
     return 0
 
 
