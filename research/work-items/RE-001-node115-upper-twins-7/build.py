@@ -101,7 +101,7 @@ def main():
                method="sibling source-body reuse over relocation-masked identical #115 FDEs",
                site_values_columns=["source_offset", "sibling_resolved", "twin_resolved"],
                records=recs)
-    (HERE / "comparison.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "comparison.json").write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
     print("records", len(recs), "bytes", sum(r["bytes"] for r in recs), "bodies", len(at), len(blob))
 
 
