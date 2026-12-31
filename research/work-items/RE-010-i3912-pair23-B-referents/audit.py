@@ -290,7 +290,7 @@ def main():
               {field: sum(x[field] for x in selected) for field in ("size", "raw", "compiled_raw", "fields", "filled")},
               "raw windows", sum(x["raw"] == x["size"] for x in selected), "non-field differences 0")
     result = dict(target_sha256=SHA, issue_revision=ISSUE, baseline=BASE, withheld=entries, registered=windows)
-    blob = (json.dumps(result, separators=(",", ":")) + "\n").encode()
+    blob = (json.dumps(result, separators=(",", ":"), sort_keys=True) + "\n").encode()
     path = HERE / "decisions.json"
     if args.write:
         path.write_bytes(blob)
