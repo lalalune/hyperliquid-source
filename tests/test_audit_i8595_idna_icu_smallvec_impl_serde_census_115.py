@@ -163,7 +163,7 @@ class IdnaIcuSmallvecImplSerdeCensus115Tests(unittest.TestCase):
         (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=ROOT / "work", suffix=".json", mode="w", delete=False) as tmp:
             tmp_path = Path(tmp.name)
-            json.dump(bw, tmp)
+            json.dump(bw, tmp, sort_keys=True)
         try:
             cov = byte_progress.load_coverage(ROOT, tmp_path.relative_to(ROOT).as_posix(), components)
         finally:
@@ -255,7 +255,7 @@ class IdnaIcuSmallvecImplSerdeCensus115Tests(unittest.TestCase):
             (root / rebuilt).write_bytes((ROOT / rebuilt).read_bytes())
             self.assertFalse(occupied([owner]))
             doc["records"][5]["bindings"][0]["target"] = "0x0"
-            (root / records).write_text(json.dumps(doc))
+            (root / records).write_text(json.dumps(doc, sort_keys=True))
             self.assertTrue(occupied([owner]))
             pins[records] = _sha((root / records).read_bytes())
             self.assertTrue(occupied([owner]))
@@ -277,11 +277,11 @@ class IdnaIcuSmallvecImplSerdeCensus115Tests(unittest.TestCase):
                 (root / rel).write_text("{}")
 
             def occupied(window=lambda w: w, pinned=True, **change):
-                (root / cmp_rel).write_text(json.dumps(dict(target_sha256=TARGET_SHA256, records=[dict(record, **change)])))
+                (root / cmp_rel).write_text(json.dumps(dict(target_sha256=TARGET_SHA256, records=[dict(record, **change)]), sort_keys=True))
                 pins = {rel: _sha((root / rel).read_bytes()) if pinned else "0" * 64
                         for rel in (row["evidence"], cmp_rel, bin_rel)}
                 registry = dict(schema_version=1, windows=[window(copy.deepcopy(row))], evidence_sha256=pins)
-                (root / "research/byte-windows.json").write_text(json.dumps(registry))
+                (root / "research/byte-windows.json").write_text(json.dumps(registry, sort_keys=True))
                 return self.mod.overlaps_any(self.mod.load_occupied_intervals(), row["start"], row["end"])
 
             def prior(**change):
