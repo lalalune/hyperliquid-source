@@ -963,6 +963,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     s = generate(args.out)
     for c in s['copies']:
         print(f"copy {c['label']} {c['start']}: {c['cases']} cases, {c['mismatches']} mismatches, "
