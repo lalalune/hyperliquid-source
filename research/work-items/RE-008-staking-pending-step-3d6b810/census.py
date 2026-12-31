@@ -155,7 +155,7 @@ def main():
                source_sha256=sha(src.encode()), base_sha256=sha(BASE.read_bytes()), records=[row], peers=peers,
                gaps=gaps, tests=tests, masked_hits=hits, slots=slots, edges=edges,
                inline=dict(raw=other.hex(), relocations=fields(inline)))
-    for file, buf in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for file, buf in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE/file).write_bytes(buf)
         check((HERE/file).read_bytes() == buf, file)
