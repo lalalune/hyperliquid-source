@@ -220,7 +220,7 @@ def main():
     live = dict(schema_version=1, issue=3914, target_sha256=SHA, rustc=rustc, records=rows)
     path = PACKET / "records.json"
     if args.write:
-        path.write_text(json.dumps(live, indent=1) + "\n")
+        path.write_text(json.dumps(live, indent=1, sort_keys=True) + "\n")
     if json.loads(path.read_text()) != live:
         raise ValueError("records.json differs from the rebuild")
     for r in rows:
