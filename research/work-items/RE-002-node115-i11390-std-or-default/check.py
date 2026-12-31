@@ -99,7 +99,7 @@ def main():
     if a.register:
         path, reg = register(rows)
         reg["evidence_sha256"].update({str(q.relative_to(Path.cwd())): C.digest(q.read_bytes()) for q in (BIN, DOC)})
-        path.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+        path.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
         print("registered", len(rows), "windows in", path)
 
 
