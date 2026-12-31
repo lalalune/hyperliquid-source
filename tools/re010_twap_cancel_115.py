@@ -947,7 +947,7 @@ def generate(image, out):
                  'post_high_shift': shift, 'inferred_divisor': divisor,
                  'reciprocal_error': error, 'certificate_max_u64_times_error': ((1 << 64) - 1) * error,
                  'certificate_scale': scale, 'type_name': image.read(0x453820, 16).decode('ascii')}
-    (out / 'constants.json').write_text(json.dumps(constants, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'constants.json').write_text(json.dumps(constants, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
     summary = {'binary_sha256': TARGET, 'selected_fdes': len(fdes), 'selected_windows': len(windows),
                'selected_branches': len(branches), 'selected_calls': len(calls),
                'selected_jumps': len(jumps), 'ordered_name_candidates': 2,
@@ -957,7 +957,7 @@ def generate(image, out):
                'raw_differing_positions': len(diff_rows), 'record_indexing_paths': len(metadata_rows),
                'shift_slot_references': len(slot_refs), 'shift_dynamic_imports': 1,
                'record_arithmetic_paths': len(arithmetic_rows)}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
     return summary
 
 
@@ -967,7 +967,7 @@ def main():
     args = parser.parse_args()
     data = BINARY.read_bytes()
     result = generate(Image(data), args.out)
-    print(json.dumps(result, sort_keys=True))
+    print(json.dumps(result, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
