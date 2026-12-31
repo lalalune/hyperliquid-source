@@ -236,10 +236,10 @@ def main():
                unresolved=["allocator implementation identity", "concat helper identity in this build",
                            "unwind/LSDA identity", "runtime prefix", "whole ELF"])
     if write:
-        (HERE/"comparison.json").write_text(json.dumps(doc,indent=2)+"\n")
+        (HERE/"comparison.json").write_text(json.dumps(doc,indent=2, sort_keys=True)+"\n")
     else:
         assert json.loads((HERE/"comparison.json").read_text()) == doc
-    print(json.dumps({k:doc[k] for k in ("source_length","target_length","mapped_instruction_count","whole_body_comparison","double_build","controls")},indent=2))
+    print(json.dumps({k:doc[k] for k in ("source_length","target_length","mapped_instruction_count","whole_body_comparison","double_build","controls")},indent=2, sort_keys=True))
 
 if __name__ == "__main__":
     main()
