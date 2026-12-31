@@ -219,7 +219,7 @@ def measure():
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--write",action="store_true");args=p.parse_args()
     code,doc=measure()
-    for name,text in [("source.hex",code.hex()+"\n"),("comparison.json",json.dumps(doc,indent=2)+"\n")]:
+    for name,text in [("source.hex",code.hex()+"\n"),("comparison.json",json.dumps(doc,indent=2, sort_keys=True)+"\n")]:
         if args.write:(HERE/name).write_text(text)
         require((HERE/name).read_text()==text,name+" drift")
     print("Full extent mismatch: 437 source / 450 target; 35-byte prefix and 350-byte suffix compared")
