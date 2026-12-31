@@ -1657,7 +1657,7 @@ FILL = 0xA5
 
 
 def capacity(height):
-    return 11 if height == 0 else 12 * capacity(height - 1) + 11
+    return 11 if (type(height) is int and height == 0) else 12 * capacity(height - 1) + 11
 
 
 def minimum(height):
