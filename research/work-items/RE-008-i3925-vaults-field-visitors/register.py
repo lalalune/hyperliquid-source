@@ -51,7 +51,7 @@ def main():
     vaults = next(row for row in rows if row["id"] == "vaults")
     if CRATE not in vaults["implementation_paths"]:
         vaults["implementation_paths"].append(CRATE)
-        components_file.write_text(json.dumps(components, indent=2, ensure_ascii=False) + "\n")
+        components_file.write_text(json.dumps(components, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
     print(f"vaults field visitors: {added} windows added, {replaced} replaced from {PACKET}")
 
 
