@@ -100,13 +100,13 @@ def register(records):
     shard = json.loads(SHARD.read_text()) if SHARD.exists() else dict(schema_version=1, windows=[])
     shard["windows"] = [w for w in shard["windows"] if not w["id"].startswith(PREFIX)]
     shard["windows"] += windows(records)
-    SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False) + "\n")
+    SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     index = json.loads(INDEX.read_text())
     if SHARD.relative_to(ROOT).as_posix() not in index["shards"]:
         index["shards"].append(SHARD.relative_to(ROOT).as_posix())
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][REL + "/" + name] = harness.sha((HERE / name).read_bytes())
-    INDEX.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+    INDEX.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     kept = [r for r in records if r["start"] not in ALREADY]
     print("registered", len(kept), "windows,", sum(r["end"] - r["start"] for r in kept), "bytes")
 
