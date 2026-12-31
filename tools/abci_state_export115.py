@@ -766,8 +766,11 @@ def rows_tsv(columns, rows):
     writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
     writer.writerow(columns)
     for row in rows:
-        if type(row) is not dict or any(
-                col not in row or type(row[col]) not in (str, int, type(None)) for col in columns):
+        # A row key outside the columns was silently
+        # dropped from the evidence table instead of
+        # being refused as a mismatched record.
+        if type(row) is not dict or set(row) != set(columns) or any(
+                type(row[col]) not in (str, int, type(None)) for col in columns):
             raise ValueError('invalid TSV rows')
         writer.writerow([row[col] for col in columns])
     return stream.getvalue()
