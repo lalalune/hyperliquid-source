@@ -146,6 +146,8 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
     if type(nodes) is not list or any(
             type(node) is not str or not node for node in nodes):
         raise ValueError("nodes must be exact non-empty strings")
+    if len(set(nodes)) != len(nodes):
+        raise ValueError("nodes must not repeat: each node is freed once")
     buf_size = (_qword("buf_count", buf_count) * 8) & MASK64
     if buf_begin is not None:
         buf_begin = _qword("buf_begin", buf_begin)
