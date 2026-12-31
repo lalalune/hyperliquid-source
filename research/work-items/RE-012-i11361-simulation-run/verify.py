@@ -220,7 +220,7 @@ def params(request, balance, block):
         shown[name] = (hex(value) if isinstance(value, int) else ["0x" + row.hex() for row in value] if isinstance(value, list)
                        else value and "0x" + value.hex())
     state = {"0x" + A.hex(): {"balance": hex(balance)}, "0x" + B.hex(): {"code": "0x" + PROBE.hex()}, "0x" + C.hex(): {"code": "0x" + NESTED.hex()}}
-    return json.dumps([shown, None, state] + ([{name: hex(value) for name, value in block.items()}] if block else []), separators=(",", ":"))
+    return json.dumps([shown, None, state] + ([{name: hex(value) for name, value in block.items()}] if block else []), separators=(",", ":"), sort_keys=True)
 
 
 def run(image, request, balance, block, patches=None):
@@ -259,14 +259,14 @@ def time_limit(image):
         nanos = round(limit * 10**9)
         for elapsed in sorted({max(nanos - 1000, 0), nanos, nanos + 1000}):
             _, got = loop_run(image, straight(3), limit=limit, clock=lambda n, e=elapsed: e)
-            print("  %.6f s of %s s: %s" % (elapsed / 10**9, limit, json.dumps(got)))
+            print("  %.6f s of %s s: %s" % (elapsed / 10**9, limit, json.dumps(got, sort_keys=True)))
     print("time limit: passed from one read on")
     for name, end in {"success": b"\0", "revert": ops(P(0), P(0), 0xFD), "halt": b"\xfe"}.items():
         for first in range(5):
             sim, got = loop_run(image, b"\x5b" * 1500 + end, clock=lambda n, f=first: 10**9 if n >= f else 0)
-            print("  %s, read %d: %s, %s" % (name, first, " ".join(sim.checks), json.dumps(got)))
+            print("  %s, read %d: %s, %s" % (name, first, " ".join(sim.checks), json.dumps(got, sort_keys=True)))
     sim, got = loop_run(image, LOOP, gas=CAP, clock=lambda n: n * 10**7)
-    print("  endless loop, each read 10 ms after the last: %d reads, %s" % (len(sim.checks), json.dumps(got)))
+    print("  endless loop, each read 10 ms after the last: %d reads, %s" % (len(sim.checks), json.dumps(got, sort_keys=True)))
 
 
 def load(name, packet):
@@ -325,7 +325,7 @@ def main():
         sim, got = run(image, request, balance, block)
         types[getattr(sim, "type", None)] = types.get(getattr(sim, "type", None), 0) + 1
         rows.append([params(request, balance, block), got])
-    text = "[\n" + ",\n".join(json.dumps(row) for row in rows) + "\n]\n"
+    text = "[\n" + ",\n".join(json.dumps(row, sort_keys=True) for row in rows) + "\n]\n"
     if "--write" in sys.argv:
         (HERE / "vectors.json").write_text(text)
     require((HERE / "vectors.json").read_text() == text, "vectors.json")
