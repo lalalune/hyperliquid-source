@@ -19,6 +19,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1429,7 +1440,7 @@ def exhaustive_cases(fam, k0=0):
 def random_cases(fam, n, k0=0):
     stream = Stream(f"rnd-{fam}")
     out = []
-    for i in range(n):
+    for i in _exact_range(n):
         shape = i % 6
         if shape == 0:
             cap = stream.below(40)
