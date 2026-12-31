@@ -10,7 +10,7 @@ pair = runpy.run_path(str(HERE.parent / "spin-readback/replay.py"))["pair"]
 from verify import ELFFile, TARGET, SHA, read, show, imported, dest, cs, elftools
 
 assert hashlib.sha256(TARGET.read_bytes()).hexdigest() == SHA
-print("RE-001 #3906 #115", SHA, cs.__version__, elftools.__version__)
+print("RE-001 #3906 #115", SHA, cs.__version__, elftools.__version__, flush=True)
 catalogue = json.loads(Path("research/catalogue/byte-coverage.json").read_bytes())
 windows = {w["start"]: w for w in catalogue["windows"]
            if w["target"] == "node115" and "jemalloc" in w["label"]}
@@ -54,12 +54,12 @@ def record(addr):
     raw = read(elf, ".data.rel.ro", addr, stride)
     assert raw[0] == 1
     buf = bytearray(raw)
-    print("record", hex(addr), raw.hex())
+    print("record", hex(addr), raw.hex(), flush=True)
     for pos in range(0, stride, 8):
         if addr + pos in rel:
             t, value = rel[addr + pos]
             assert t == 8 and not any(raw[pos:pos+8])
-            print("rela", struct.pack("<QQq", addr + pos, t, value).hex())
+            print("rela", struct.pack("<QQq", addr + pos, t, value).hex(), flush=True)
             struct.pack_into("<Q", buf, pos, value)
     return {i: struct.unpack_from("<Q", buf, i)[0] for i in range(0, stride, 8)}
 
@@ -72,7 +72,7 @@ def children(parent):
         raw = read(elf, ".rodata", row[name_off], 64)
         name = raw[:raw.index(0)]
         assert name and name not in rows
-        print("name", index, hex(row[name_off]), name.decode(), name.hex()+"00")
+        print("name", index, hex(row[name_off]), name.decode(), name.hex()+"00", flush=True)
         rows[name] = index, row
     return rows
 
@@ -92,11 +92,11 @@ for key, (idx, row) in options.items():
     w = windows[pc]
     assert w["end"] == pc + size and w["target_body_sha256"] == digest
     print("route", index, idx, key.decode(), hex(pc), size, hex(at), data[at:at+16].hex(),
-          digest, w["id"], w["label"].split()[-1], w["raw_equal"])
+          digest, w["id"], w["label"].split()[-1], w["raw_equal"], flush=True)
     routes[key] = pc
 assert len(set(routes.values())) == 65
 assert options[b"mutex_max_spin"][0] == 22 and routes[b"mutex_max_spin"] == 0x6370d10
-print("routes", len(routes), "existing raw equal", sum(windows[x]["raw_equal"] for x in routes.values()))
+print("routes", len(routes), "existing raw equal", sum(windows[x]["raw_equal"] for x in routes.values()), flush=True)
 
 
 def agrees(key, pc):
@@ -111,7 +111,7 @@ for left, right in [(b"utrace", b"xmalloc"), (b"experimental_infallible_new", b"
     same = read(elf, ".text", a, fdes[a][1]) == read(elf, ".text", b, fdes[b][1])
     assert same == (left != b"mutex_max_spin")
     assert not agrees(left, b) and not agrees(right, a)
-    print("rejected swapped addends", left, right, hex(a), hex(b), "body_equal", same)
+    print("rejected swapped addends", left, right, hex(a), hex(b), "body_equal", same, flush=True)
 
 
 def resolve(raw):
@@ -135,6 +135,6 @@ for key, pc in routes.items():
     for bad in [b"." + path, path + b".", path + b".extra", b"opt.." + key,
                 b"opt." + key.upper(), path + b"!"]:
         assert resolve(bad) is None
-print("named routes 130 accepted 390 rejected")
-print("spin", resolve(b"opt.mutex_max_spin"))
+print("named routes 130 accepted 390 rejected", flush=True)
+print("spin", resolve(b"opt.mutex_max_spin"), flush=True)
 stream.close()
