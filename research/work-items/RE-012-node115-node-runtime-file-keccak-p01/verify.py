@@ -298,7 +298,7 @@ def main():
         need(strip(new.pop("records")) == strip(doc["records"]), "records")
         need(all(new[k] == doc[k] for k in new), "record header")
         need(all(new["negative_controls"].values()), "negative controls")
-        print(json.dumps(new, indent=1))
+        print(json.dumps(new, indent=1, sort_keys=True))
         return
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
         elf = build(a.target_dir or tmp + "/a")
@@ -316,7 +316,7 @@ def main():
     if a.write:
         (PACKET / "bodies.bin").write_bytes(blob)
         (PACKET / "placed.bin").write_bytes(placed)
-        (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (PACKET / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     elif not a.list:
         need(blob == (PACKET / "bodies.bin").read_bytes(), "fresh build differs from bodies.bin")
         need(placed == (PACKET / "placed.bin").read_bytes(), "placed.bin")
@@ -324,7 +324,7 @@ def main():
         named = sum(1 for d in r["destinations"] if d["registered_window"])
         print("%x %4d %-12s %-10s %d/%d destinations are registered windows  %s" % (
             r["start"], r["length"], r["component"], r["dependency"] or "-", named, len(r["destinations"]), r["label"]))
-    print(json.dumps(doc["summary"]), json.dumps(doc["negative_controls"]))
+    print(json.dumps(doc["summary"], sort_keys=True), json.dumps(doc["negative_controls"], sort_keys=True))
 
 
 if __name__ == "__main__":
