@@ -777,7 +777,7 @@ class Machine:
         # SF/ZF/PF are undefined after MUL/IMUL (poisoned to None there);
         # a condition that reads one must halt instead of consuming a
         # fabricated value.
-        if ((code in (4, 5, 14, 15) and self.zf is None)
+        if ((code in (4, 5, 6, 7, 14, 15) and self.zf is None)
                 or (code in (8, 9, 12, 13, 14, 15) and self.sf is None)
                 or (code in (10, 11) and self.pf is None)):
             raise Halt("condition reads a flag left undefined by mul/imul")

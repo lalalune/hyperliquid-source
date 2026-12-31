@@ -89,7 +89,7 @@ class MulImulUndefSfZfPf(unittest.TestCase):
             m.regs[1] = 7
             m.step(mod.Insn(0x1000, 7, "imul3", ("r", 1), ("r", 1), 8,
                             target=0x110))
-            for code in (4, 5, 8, 9, 10, 11, 12, 13, 14, 15):
+            for code in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15):
                 with self.assertRaises(mod.Halt,
                                        msg="%s cc=%d" % (mod.__name__, code)):
                     m.condition(code)
