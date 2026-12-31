@@ -158,7 +158,7 @@ def rule(row, pdi):
 def main():
     image = X.load_image()
     found = replies(image, cases())
-    text = "[\n" + ",\n".join(json.dumps(row) for row in found) + "\n]\n"
+    text = "[\n" + ",\n".join(json.dumps(row, sort_keys=True) for row in found) + "\n]\n"
     if "--write" in sys.argv:
         (HERE / "vectors.json").write_text(text)
     require((HERE / "vectors.json").read_text() == text, "vectors.json")
