@@ -151,7 +151,7 @@ def register(doc, body, files):
 if __name__ == '__main__':
     assert __debug__ and sys.argv[1:] in ([], ['--register'])
     doc, body = check()
-    files = {HERE/'comparison.json': (json.dumps(doc, default=bytes.hex, indent=2)+'\n').encode(),
+    files = {HERE/'comparison.json': (json.dumps(doc, default=bytes.hex, indent=2, sort_keys=True)+'\n').encode(),
              HERE/'body.bin': body}
     if sys.argv[1:]:
         register(doc, body, files)
