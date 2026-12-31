@@ -231,7 +231,7 @@ def replay(write=False):
     stats = dict(windows=len(records), bytes=len(linked), gain=sum(r["gain"] for r in records),
                  fields=sum(len(r["fields"]) for r in records))
     result = dict(target_sha256=DIGEST, rustc=ELF["RUSTC_VERSION"], stats=stats, records=records)
-    for name, data in [(REPORT, (json.dumps(result, indent=2)+"\n").encode()), (CODE, linked)]:
+    for name, data in [(REPORT, (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()), (CODE, linked)]:
         if write:
             (ROOT / name).write_bytes(data)
             registry["evidence_sha256"][name] = sha(data)
@@ -239,8 +239,8 @@ def replay(write=False):
             require((ROOT / name).read_bytes() == data and registry["evidence_sha256"][name] == sha(data), name)
     if write:
         for name in sorted(n for n in dirty if n is not None):
-            (ROOT / name).write_text(json.dumps(shards[name], separators=(",", ":"), ensure_ascii=False)+"\n")
-        path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+            (ROOT / name).write_text(json.dumps(shards[name], separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
+        path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
     print(HERE.name, DIGEST, stats, "shift, opcode and reversal controls passed")
     return result
 
