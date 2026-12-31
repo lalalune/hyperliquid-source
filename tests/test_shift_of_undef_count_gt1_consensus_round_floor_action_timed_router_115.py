@@ -45,9 +45,11 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
 
     def test_first_tool(self):
         self.check(a, "rol")
+        self.check(a, "shl")
 
     def test_second_tool(self):
         self.check(b, "rol")
+        self.check(b, "shl")
 
 
 if __name__ == "__main__":
