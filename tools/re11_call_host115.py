@@ -30,6 +30,26 @@ import hashlib
 import json
 import pathlib
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -138,7 +158,7 @@ class HostMachine(base.Machine):
             nxt2 = super().step(va)
             if (0x70 <= op <= 0x7f or 0x0f80 <= op <= 0x0f8f) and HOST_RANGE[0] <= va < HOST_RANGE[1]:
                 key = (va, nxt2 != nxt)
-                self.branches[key] = self.branches.get(key, 0) + 1
+                self.branches[key] = _get_strict(self.branches, key, 0) + 1
             return nxt2
         return nxt
 
@@ -330,7 +350,7 @@ def model(c, keccak_empty, mut=frozenset()):
         out["flag"] = int(rbx == 0) if "flagneg" in mut else int(rbx != 0)
         return res
     except Panic as p:
-        res["kind"] = "panic:" + {"cace": "64df570", "caf8": "64df520", "cb10": "64df520", "cb19": "64df520", "cb01": "64df878"}.get(str(p), str(p))
+        res["kind"] = "panic:" + _get_strict({"cace": "64df570", "caf8": "64df520", "cb10": "64df520", "cb19": "64df520", "cb01": "64df878"}, str(p), str(p))
         return res
 
 
@@ -653,8 +673,8 @@ def generate(out_dir, n_cases=6400, pool=300):
             for i, c in stream_cases(1500, "call-host-cov-" + which, keccak):
                 m, ev, kind = run.run(c)
                 for key, v in m.branches.items():
-                    tot[key] = tot.get(key, 0) + v
-            cov[which] = [(va, tot.get((va, False), 0), tot.get((va, True), 0)) for va, _, _ in sites]
+                    tot[key] = _get_strict(tot, key, 0) + v
+            cov[which] = [(va, _get_strict(tot, (va, False), 0), _get_strict(tot, (va, True), 0)) for va, _, _ in sites]
             # controls: model mutants
             pool_cases = [c for _, c in stream_cases(pool, "call-host-ctl-" + which, keccak)]
             obs_pool = [run.observe(c) for c in pool_cases]
