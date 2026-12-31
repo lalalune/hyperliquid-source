@@ -73,6 +73,8 @@ def record_teardown(holder):
         if elements:
             raise ValueError("null buffer with a non-empty range")
         return ["return_null_buffer"]
+    if _qword("buffer", buffer) < len(elements) * STRIDE:
+        raise ValueError("holder buffer below record span")
     ops = []
     for index, element in enumerate(elements):
         if type(element) is not list:
