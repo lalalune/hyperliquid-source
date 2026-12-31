@@ -94,6 +94,9 @@ calls the value lookup and stores its result but is not
 modelled here.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 SMALL_LIMIT = 20
@@ -113,6 +116,15 @@ def _require(mapping, field):
 
 
 def _null_or(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # Chain heads, successors and bucket slots are tested as whole
     # qwords (test %rbx,%rbx at 0x5d8cf93/0x5d8cfb3, test %r15,%r15
     # at 0x5d8d031, test %rsi,%rsi at 0x5d8d043, test %rcx,%rcx at
