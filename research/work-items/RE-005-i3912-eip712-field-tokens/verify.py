@@ -17,6 +17,15 @@ PACKET = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def _load(name: str, rel: str):
     spec = importlib.util.spec_from_file_location(name, ROOT / rel)
     mod = importlib.util.module_from_spec(spec)
@@ -166,7 +175,7 @@ def generate(build: Path, delta: Path) -> None:
 
 def self_test() -> None:
     node, sec, frames, rel = B.load_node()
-    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_224_0234)
     rebuilt = (PACKET / "rebuilt.bin").read_bytes()
     assert doc["target_sha256"] == B.TARGET_SHA256 and B.sha(rebuilt) == doc["rebuilt_sha256"]
     mut = shifted = 0
