@@ -678,7 +678,7 @@ def run_build(args: argparse.Namespace) -> dict:
         "records": records,
     }
 
-    comparison_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comparison_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
     comparison_sha = bp.digest(comparison_bytes)
 
     if args.write:
@@ -699,7 +699,7 @@ def run_build(args: argparse.Namespace) -> dict:
         }
         delta_path = Path(args.delta_out)
         delta_path.parent.mkdir(parents=True, exist_ok=True)
-        delta_path.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        delta_path.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     # Staged byte_progress.load_coverage verification (never touches research/byte-windows.json!)
     staged_reg = copy.deepcopy(registry)
@@ -714,7 +714,7 @@ def run_build(args: argparse.Namespace) -> dict:
 
     if args.write:
         staged_path = work_root / "staged-byte-windows.json"
-        staged_path.write_text(json.dumps(staged_reg, indent=2) + "\n", encoding="utf-8")
+        staged_path.write_text(json.dumps(staged_reg, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         components = json.loads(COMPONENTS_PATH.read_text(encoding="utf-8"))["components"]
         cov = bp.load_coverage(ROOT, staged_path.relative_to(ROOT), components)
         ex_cov = cov["components"]["exchange"]
@@ -754,7 +754,7 @@ def main() -> int:
         f"{sm['reversals_verified']} reversals verified."
     )
     if "staged_exchange_coverage" in res:
-        print("Staged exchange component coverage:", json.dumps(res["staged_exchange_coverage"]))
+        print("Staged exchange component coverage:", json.dumps(res["staged_exchange_coverage"], sort_keys=True))
     return 0
 
 
