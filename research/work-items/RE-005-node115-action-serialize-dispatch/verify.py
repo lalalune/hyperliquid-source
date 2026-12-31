@@ -853,8 +853,8 @@ def generate(build: Path) -> None:
         'rebuilt_sha256': sha(bytes(rebuilt)), 'rebuilt_bytes': len(rebuilt),
         'arm_kinds': tables['kinds'], 'jump_table': jump, 'records': records, 'unmatched': unmatched,
         'build_profiles': profiles, 'cgu_name_order': name_order, 'summary': summary(records)}
-    (PACKET / 'records.json').write_text(json.dumps(doc, indent=2) + '\n', encoding='utf-8')
-    (PACKET / 'windows.json').write_text(json.dumps(registry_windows(doc), indent=2) + '\n', encoding='utf-8')
+    (PACKET / 'records.json').write_text(json.dumps(doc, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (PACKET / 'windows.json').write_text(json.dumps(registry_windows(doc), indent=2, sort_keys=True) + '\n', encoding='utf-8')
     print(f'generated records.json and rebuilt.bin ({len(rebuilt)} B) from {build}')
 
 
@@ -1034,7 +1034,7 @@ def verify(build: Path | None) -> None:
     entry_hits = check_sweep(doc, sweep)
     # Controls: a profile or sweep row claiming that serialize_entry's caller also matches is rejected.
     for va in (ENTRY_CALLER, *ENTRY_CALLEES):
-        bad = json.loads(json.dumps(doc))
+        bad = json.loads(json.dumps(doc, sort_keys=True))
         next(p for p in bad['build_profiles']['entry-context'] if p['start_va'] == va)['matched'] = True
         bad_rows = [dict(r, matched='yes') if (r['codegen_units'], r['start_va']) == ('5', va) else r for r in sweep]
         for fn, args in ((check_profiles, (bad,)), (check_sweep, (bad, bad_rows))):
