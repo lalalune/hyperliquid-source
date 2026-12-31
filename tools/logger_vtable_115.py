@@ -319,11 +319,17 @@ def buffer_growth(capacity, needed):
     """
     capacity = _exact(capacity, "capacity")
     needed = _exact(needed, "needed")
-    if capacity <= 0 or needed < 0:
+    if capacity <= 0 or needed < 0 or capacity >= (1 << 64) \
+            or needed >= (1 << 64):
+        # Capacities are u64 sizes: a needed past that domain
+        # doubled into a capacity no native buffer can hold.
         raise ValueError("outside the initialized positive-capacity model")
     cap = capacity
     while cap < needed:
         cap *= 2
+        if cap >= (1 << 64):
+            raise ValueError(
+                "outside the initialized positive-capacity model")
     return cap
 
 
