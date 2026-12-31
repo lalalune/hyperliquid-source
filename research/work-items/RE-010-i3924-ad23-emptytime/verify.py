@@ -65,7 +65,7 @@ DEC.detail = True
 
 
 def freeze(data):
-    return json.loads(json.dumps(data, default=bytes.hex))
+    return json.loads(json.dumps(data, default=bytes.hex, sort_keys=True))
 
 
 def material(node, section, address, length):
@@ -312,7 +312,7 @@ def main():
     if args.write:
         raw_file.write_text(data[0].hex() + "\n")
         log.write_text(json.dumps(fresh, indent=2, sort_keys=True) + "\n")
-        (ROOT / args.shard).write_text(json.dumps(shard(fresh), indent=2) + "\n")
+        (ROOT / args.shard).write_text(json.dumps(shard(fresh), indent=2, sort_keys=True) + "\n")
     require(bytes.fromhex(raw_file.read_text()) == data[0] and json.loads(log.read_bytes()) == fresh,
             "frozen comparison differs")
     require(load_registry(ROOT, args.shard) == shard(fresh), "registration")
