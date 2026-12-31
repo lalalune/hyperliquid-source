@@ -29,6 +29,26 @@ import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -1806,7 +1826,7 @@ def _decode(sections_, data, start, end):
 
 def _check_pins(rows, pins, what):
     for addr, (raw, text) in sorted(pins.items()):
-        row = rows.get(addr)
+        row = _get_strict(rows, addr)
         if row is None:
             raise PacketError(f'{what}: no decoded instruction at pinned address {addr:#x}')
         if row != (raw, text):
@@ -1815,7 +1835,7 @@ def _check_pins(rows, pins, what):
 
 def _check_calls(rows, calls, what):
     for addr, target in sorted(calls.items()):
-        row = rows.get(addr)
+        row = _get_strict(rows, addr)
         if row is None or not row[1].startswith('call'):
             raise PacketError(f'{what}: retained call missing at {addr:#x}')
         if int(row[1].split()[-1], 16) != target:
@@ -1915,7 +1935,7 @@ def analyze(data):
     # --- caller boundaries
     caller_rows = {}
     for start, ((bs, be), digest) in sorted(BOUNDARIES.items()):
-        if extents.get(start) != (bs, be):
+        if _get_strict(extents, start) != (bs, be):
             raise PacketError(f'caller {start:#x} extent differs from the unwind table')
         raw = _section_bytes(secs, data, bs, be)
         if _sha256(raw) != digest:
@@ -1953,7 +1973,7 @@ def analyze(data):
             raise PacketError(f'site {site:#x} window escapes its caller FDE')
         _check_pins(rows, win['pins'], f'site {site:#x}')
         _check_calls(rows, win['calls'], f'site {site:#x}')
-        call_row = rows.get(site)
+        call_row = _get_strict(rows, site)
         if call_row is None or call_row[1] != 'call   0x35bf460':
             raise PacketError(f'site {site:#x} is not a sibling call in its caller decode')
         flag_row = rows[info['flag']]
