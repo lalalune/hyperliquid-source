@@ -16,6 +16,23 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+
+def _iterdir_strict(path):
+    """path.iterdir() refusing an empty/collapsed directory path.
+
+    A computed directory that silently collapsed to "" becomes
+    Path("") == Path("."), so iterdir() quietly lists the current
+    working directory instead of the intended output/packet
+    directory: entries from the wrong directory are then judged,
+    compared, or even unlinked as if they were the output's own.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("iterdir path is empty/collapsed to '.'; refusing to list the current directory")
+    return path.iterdir()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = Path('artifacts/node/115/hl-node')
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -340,7 +357,7 @@ def native_crosscheck(image, records, executable, cwd, artifact):
 
 def generate(out, artifact=ROOT/ARTIFACT, objdump='objdump'):
     out = Path(out)
-    need(not out.exists() or not any(out.iterdir()), 'Output directory must be empty')
+    need(not out.exists() or not any(_iterdir_strict(out)), 'Output directory must be empty')
     data = Path(artifact).read_bytes()
     records = collect(data)
     # The normal repository-relative artifact argument keeps raw native exports
