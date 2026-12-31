@@ -151,7 +151,7 @@ def main():
     print('Without outer iterator root 1299. Locations', list(doc['locations'].values()))
     for root, end, site, op, dest in doc['callers']:
         print(hex(root), hex(end), hex(site), op, hex(dest))
-    for file, blob in [('census.json', (json.dumps(doc, indent=1)+'\n').encode()), ('bodies.bin', raw)]:
+    for file, blob in [('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()), ('bodies.bin', raw)]:
         if args.write:
             (HERE/file).write_bytes(blob)
         require((HERE/file).read_bytes() == blob, file)
