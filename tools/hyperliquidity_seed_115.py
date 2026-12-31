@@ -18,6 +18,24 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -354,10 +372,10 @@ class Recorder(Machine):
             self.clobber()
         elif site == "tick":
             t.append((site, g(cpu.RDI) - ST, g(cpu.RSI), g(cpu.RDX)))
-            self.clobber(c["ticks"].pop(0) if c["ticks"] else 1)
+            self.clobber(_pop_strict(c["ticks"], 0) if c["ticks"] else 1)
         elif site == "price_ok":
             t.append((site, g(cpu.RDI), g(cpu.RSI), g(cpu.RDX), g(cpu.RCX) - ST))
-            self.clobber(c["price_ok"].pop(0) if c["price_ok"] else 0, c["mcaps"].pop(0) if c["mcaps"] else 0)
+            self.clobber(_pop_strict(c["price_ok"], 0) if c["price_ok"] else 0, _pop_strict(c["mcaps"], 0) if c["mcaps"] else 0)
         elif site == "cap_ok":
             t.append((site, g(cpu.RDI), g(cpu.RSI), g(cpu.RDX)))
             super().call(target, where)
@@ -962,12 +980,12 @@ def spec(image, case, consts, mut=()):
         if price >= PRICE_MAX if m("price_ge") else price > PRICE_MAX:
             return err("price", (lcap,))
         t.append(("tick", 0x10, tok, price))
-        tick = ticks.pop(0) if ticks else 1
+        tick = _pop_strict(ticks, 0) if ticks else 1
         if price % tick != 0:
             return err("price", (lcap,))
         t.append(("price_ok", case["supply_value"], row0, price, 0x10))
-        ok = pok.pop(0) if pok else 0
-        mcap = mcaps.pop(0) if mcaps else 0
+        ok = _pop_strict(pok, 0) if pok else 0
+        mcap = _pop_strict(mcaps, 0) if mcaps else 0
         passed = False
         if ok == 1:
             t.append(("cap_ok", lo, hi, mcap))
