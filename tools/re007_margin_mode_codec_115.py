@@ -742,7 +742,7 @@ def lossy(text):
         text.decode('utf-8')
         return text, False
     except UnicodeDecodeError:
-        return text.decode('utf-8', 'replace').encode('utf-8'), True
+        return text.decode('utf-8', 'strict').encode('utf-8'), True
 
 
 def recon_visitor(kind, form, text, classify=recon_classify):
