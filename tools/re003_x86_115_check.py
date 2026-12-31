@@ -27,6 +27,26 @@ import pathlib
 import struct
 import sys
 import types
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -60,7 +80,7 @@ class CheckError(Exception):
 # --------------------------------------------------------------------------------------------------------------------------------
 
 def canon(row):
-    return (row.va, row.size, ALIAS.get(row.op, row.op), row.a, row.b, row.width, row.cc, row.target, row.next, row.imm_at,
+    return (row.va, row.size, _get_strict(ALIAS, row.op, row.op), row.a, row.b, row.width, row.cc, row.target, row.next, row.imm_at,
             row.imm_size, row.rip_at)
 
 
@@ -129,7 +149,7 @@ def survey(image, decode=X.decode):
 def canon_any(row):
     names = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at")
     values = [getattr(row, name, None) for name in names]
-    values[2] = ALIAS.get(values[2], values[2])
+    values[2] = _get_strict(ALIAS, values[2], values[2])
     return tuple(values)
 
 
@@ -736,7 +756,7 @@ def render(result):
     totals = result["totals"]
     files["decode-survey-summary.tsv"] = table(("item", "count"), [(k, totals[k]) for k in ("functions", "instructions", "complete", "stopped", "overran")])
     files["decode-survey-ops.tsv"] = table(("op", "survey_count", "reached_by_tools"),
-                                         [(op, n, result["executed_ops"].get(op, 0)) for op, n in sorted(result["ops"].items())])
+                                         [(op, n, _get_strict(result["executed_ops"], op, 0)) for op, n in sorted(result["ops"].items())])
     files["decode-survey-stops.tsv"] = table(("opcode_bytes", "functions"), sorted(result["stops"].items(), key=lambda item: (-item[1], item[0]))[:60])
     files["decode-survey-functions.tsv"] = table(("start", "size", "instructions", "decoded_bytes", "stop_bytes"),
                                                 [("%#x" % row[0],) + row[1:] for row in result["survey_rows"]])
