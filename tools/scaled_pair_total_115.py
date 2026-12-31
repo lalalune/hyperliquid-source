@@ -75,8 +75,11 @@ class Subobject:
     @property
     def is_default(self):
         slot_fn = _field(self, "slot_fn", "subobject")
+        # The sentinel is the pinned address 0x5f04d70, not the
+        # rebindable module global: a rebound SENTINEL un-skipped
+        # a genuine sentinel slot and summed its contribution.
         return slot_fn is None or \
-            _exact_qword(slot_fn, "slot_fn") == SENTINEL
+            _exact_qword(slot_fn, "slot_fn") == 0x5F04D70
 
     def call(self, arg1, arg2):
         if self.is_default:
