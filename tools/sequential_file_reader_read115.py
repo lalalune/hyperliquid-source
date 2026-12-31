@@ -1880,11 +1880,11 @@ def main(argv=None):
     outdir.mkdir(parents=True, exist_ok=True)
     cases = generate_cases()
     rows = cases_tsv_rows(cases)
-    with open(outdir / "cases.tsv", "w", encoding="utf-8") as f:
+    with open(outdir / "cases.tsv", "w", encoding="utf-8", newline="\n") as f:
         f.write("id\tgroup\tscenario\tparam\texpected\n")
         for row in rows:
             f.write("\t".join(str(v) for v in row) + "\n")
-    with open(outdir / "cases.json", "w", encoding="utf-8") as f:
+    with open(outdir / "cases.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(cases, f, indent=2, sort_keys=True)
     print(f"generated {len(cases)} cases, {len(rows)} cases.tsv rows")
     print(f"wrote {outdir / 'cases.tsv'}")
