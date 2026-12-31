@@ -224,6 +224,10 @@ def simulate_write(capacity,current_length,source_length,events=None):
     boundary and is modelled only as the event, with the length
     unchanged across it (the method reloads the same length word
     after the call)."""
+    if type(capacity) is not int or type(current_length) is not int or type(source_length) is not int \
+            or capacity<0 or current_length<0 or source_length<0 \
+            or (events is not None and type(events) is not list):
+        raise ValueError('simulate_write requires exact non-negative capacity/current/source lengths and a list or None events')
     length=current_length
     if source_length>capacity-length:
         if events is not None:
