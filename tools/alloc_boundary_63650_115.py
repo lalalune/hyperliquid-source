@@ -82,7 +82,7 @@ def _tzcnt(value):
     """Trailing zero count as the binary's tzcnt computes it;
     only called with values the plain test already rejected, but
     defined for 0 as well (64)."""
-    if value == 0:
+    if (type(value) is int and value == 0):
         return 64
     count = 0
     while value & 1 == 0:
