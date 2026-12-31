@@ -219,7 +219,7 @@ def target(image, tasks):
                 print("recent decodes", *[hex(pc) for pc in list(r.cpu.cache)[-8:]], flush=True)
                 raise
         observed.update(r.cpu.cache)
-        trace = json.dumps(traces).encode()
+        trace = json.dumps(traces, sort_keys=True).encode()
         (OUT/f"{entry:x}.trace").write_bytes(trace)
         data = "".join(reply+"\n" for reply in replies).encode()
         (OUT/f"{entry:x}.target").write_bytes(data)
