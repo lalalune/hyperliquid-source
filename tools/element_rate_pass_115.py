@@ -204,11 +204,15 @@ def apply_element_rate_pass(obj):
     # pass. An element whose +0x78 is nonzero is skipped by the
     # native loop, so its other fields stay unread here too.
     pending = []
+    seen_elements = set()
     for group in groups[:count]:
         if type(group) not in (list, tuple):
             raise ElementRatePassError(
                 "group is not an element sequence")
         for element in group:
+            if id(element) in seen_elements:
+                raise ElementRatePassError("element is shared across the pass")
+            seen_elements.add(id(element))
             if _element_value(element, "e78") != 0:
                 continue
             pending.append((element,
