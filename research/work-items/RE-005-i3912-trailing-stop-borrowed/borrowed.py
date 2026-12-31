@@ -144,7 +144,7 @@ if __name__ == '__main__':
         owned.build(args.directory, False)
     rec, body, linked = run(R.Image(R.NODE.read_bytes()), *owned.extract(args.directory))
     doc = dict(target_sha256=R.SHA, records=[rec])
-    for f, data in [('comparison.json', (json.dumps(doc, indent=1)+'\n').encode()),
+    for f, data in [('comparison.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()),
                     ('unlinked.bin', body), ('bodies.bin', linked)]:
         if args.write:
             (HERE / f).write_bytes(data)
