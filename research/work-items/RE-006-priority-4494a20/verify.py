@@ -228,7 +228,7 @@ def replay(objects):
               if p.suffix in ('.toml', '.lock', '.rs')}
     result = dict(target=dict(path=level.TARGET, sha256=v.SHA), inputs=inputs, units=16,
                   objects=objects, records=records, windows=windows)
-    return {'windows.json': (json.dumps(result, indent=2)+'\n').encode(), 'bodies.bin': blob}
+    return {'windows.json': (json.dumps(result, indent=2, sort_keys=True)+'\n').encode(), 'bodies.bin': blob}
 
 
 def register():
@@ -243,7 +243,7 @@ def register():
     if (ROOT / 'research/byte-windows.json').read_text().startswith('{\n  "'):
         def dump(doc, newline, asc):
             if 'evidence_sha256' in doc:
-                return json.dumps(doc, indent=2, ensure_ascii=asc) + ('\n' if newline else '')
+                return json.dumps(doc, indent=2, ensure_ascii=asc, sort_keys=True) + ('\n' if newline else '')
             return compact(doc, newline, asc)
         reg.dump = dump
     reg.main()
