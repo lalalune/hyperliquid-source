@@ -110,15 +110,15 @@ def check(cases, patches):
                                      if pair[0] != pair[1]), 'length')
     assert {0x44730a3, 0x447dd43, 0x3709013, 0x3709089} <= vm.seen
     assert {0x4473267, 0x447df09, 0x4717f6d, 0x4717f88} <= vm.seen
-    print(sum(o[0] for o in outputs), 'overflow reports')
+    print(sum(o[0] for o in outputs), 'overflow reports', flush=True)
     print(cpu.SHA256, len(cases), 'cases', len(actual), 'equal bytes',
-          hashlib.sha256(expected).hexdigest())
+          hashlib.sha256(expected).hexdigest(), flush=True)
     for va, old, new in patches:
         assert vm.read_code(va, 1) == bytes([old])
         mutant = machine({va: new})
         changes = sum(fixture(mutant, *case)[1] != output for case, output in zip(cases, outputs))
         assert changes
-        print(hex(va), hex(old), '->', hex(new), 'changed', changes, 'snapshots')
+        print(hex(va), hex(old), '->', hex(new), 'changed', changes, 'snapshots', flush=True)
 
 
 lo, hi = -(1 << 63), (1 << 63)-1
