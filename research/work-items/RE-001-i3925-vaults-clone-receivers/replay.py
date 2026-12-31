@@ -339,7 +339,7 @@ def run(image):
 if __name__ == "__main__":
     result = run(x.load_image(expected=SHA))
     path = HERE / "records.json"
-    text = json.dumps(result, indent=2) + "\n"
+    text = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if sys.argv[1:] == ["--write"]:
         path.write_text(text)
     require(path.read_text() == text, "replay drift")
