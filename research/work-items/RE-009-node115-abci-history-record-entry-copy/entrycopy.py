@@ -131,7 +131,7 @@ def audit(write):
         source_path="research/work-items/RE-009-node115-abci-history-record-entry/bodies.bin", source_offset=0,
         source_length=SIZE, source_body_sha256=sha(body), symbol=first["symbol"], relocations=relocs, links=links,
         bound=bound, comparison=comparison, callers=callers)])
-    data = (json.dumps(result, indent=2) + "\n").encode()
+    data = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
     path = HERE / "compiled.json"
     if write:
         path.write_bytes(data)
