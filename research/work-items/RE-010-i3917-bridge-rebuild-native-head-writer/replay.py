@@ -77,7 +77,7 @@ for name,change in [('baseline',None),*mutants.items()]:
     wrong=sum(a!=b for a,b in zip(actual,expected));results[name]=wrong
     assert (wrong==0) if change is None else (wrong>0)
 summary={'cases':len(fixtures),'mutant_mismatches':results,'integrity_controls':170,'two_builds_identical':True,'captured_execution':False}
-outputs={'records.json':json.dumps(records,indent=2)+'\n','comparison.json':json.dumps(comparison,indent=2)+'\n','results.json':json.dumps(summary,indent=2)+'\n','observations.asm':asm}
+outputs={'records.json':json.dumps(records,indent=2, sort_keys=True)+'\n','comparison.json':json.dumps(comparison,indent=2, sort_keys=True)+'\n','results.json':json.dumps(summary,indent=2, sort_keys=True)+'\n','observations.asm':asm}
 for name,value in outputs.items():
     if '--record' in sys.argv:(P/name).write_text(value)
     else:assert (P/name).read_text()==value,name
