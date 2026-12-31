@@ -186,8 +186,8 @@ def main():
     require(not args.write or args.objects, "writing requires compiler output")
     doc = rebuild(args.objects) if args.objects else json.loads((HERE/"records.json").read_bytes())
     ledger, report = compare(doc, uc.load_target())
-    for file, data in [("records.json", json.dumps(doc, indent=2)+"\n"),
-                       ("placements.json", json.dumps(report, indent=2)+"\n"), ("results.tsv", ledger)]:
+    for file, data in [("records.json", json.dumps(doc, indent=2, sort_keys=True)+"\n"),
+                       ("placements.json", json.dumps(report, indent=2, sort_keys=True)+"\n"), ("results.tsv", ledger)]:
         if args.write:
             (HERE/file).write_text(data)
         require((HERE/file).read_text() == data, file)
