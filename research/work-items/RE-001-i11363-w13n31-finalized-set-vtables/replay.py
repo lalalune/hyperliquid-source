@@ -171,7 +171,7 @@ def main():
         first=build(a);second=build(b);check(first==second)
         test=td/'tests'
         run(['rustc','+1.95.0','--edition','2021','--test',str(PACKET/'probe.rs'),'-o',str(test)])
-        testlog=run([str(test)]);print(testlog.strip())
+        testlog=run([str(test)]);print(testlog.strip(), flush=True)
     rows=inspect_target();placed=[compare(r,first) for r in rows]
     prior=json.loads((PACKET/'prior-records.json').read_text())['records']
     check(len(prior)==len(rows))
@@ -185,5 +185,5 @@ def main():
     if '--record' in sys.argv:record.write_text(json.dumps(result,indent=2)+'\n')
     else:check(result==json.loads(record.read_text()))
     print(json.dumps({'complete_vtables':len(rows),'method_copies_rechecked':len(rows),
-        'corruption_controls_rejected':result['negative_controls'],'fresh_builds_equal':True}))
+        'corruption_controls_rejected':result['negative_controls'],'fresh_builds_equal':True}), flush=True)
 if __name__=='__main__':main()
