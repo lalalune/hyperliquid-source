@@ -173,7 +173,7 @@ def compare_body(body, captured, fde, tlocs, plocs):
                   relocations=rows, target_locations=tlocs,
                   probe_location_lines=[list(l[1:]) for l in plocs], target_body_sha256=digest(captured),
                   source_body_sha256=digest(body), comparison=result, rejected_mutations=rejected)
-    return (json.dumps(report, indent=2) + "\n").encode()
+    return (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
 
 
 def check_layout(body, saved):
@@ -207,7 +207,7 @@ def main():
         require(body == second, "build drift")
         if args.controls:
             for name in CONTROLS:
-                print(json.dumps(control(name, captured, tmp)))
+                print(json.dumps(control(name, captured, tmp), sort_keys=True))
     require(tlocs == [("l1/src/spot_meta.rs", 125, 37)], "target Location")
     report = compare_body(body, captured, fde, tlocs, plocs)
     path = HERE / "body.bin"
@@ -227,7 +227,7 @@ def main():
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
     result = json.loads(report)["comparison"]
-    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
+    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]], sort_keys=True))
 
 
 if __name__ == "__main__":
