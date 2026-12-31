@@ -352,7 +352,7 @@ def main():
     }
 
     with open(HERE / "records.json", "w") as f:
-        json.dump(records, f, indent=2)
+        json.dump(records, f, indent=2, sort_keys=True)
         f.write("\n")
     with open(HERE / "entries.tsv", "w") as f:
         f.write("map\tname\toffset\ttype\ttype_name\tverification\t"
