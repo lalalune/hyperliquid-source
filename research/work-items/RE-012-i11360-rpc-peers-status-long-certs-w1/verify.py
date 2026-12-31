@@ -291,7 +291,7 @@ def main():
         ctrls = run_controls(image, rows)
         (HERE / "vectors.tsv").write_text(vec_text)
         (HERE / "fdes.tsv").write_text(fde_text)
-        (HERE / "controls.json").write_text(json.dumps(ctrls, indent=2) + "\n")
+        (HERE / "controls.json").write_text(json.dumps(ctrls, indent=2, sort_keys=True) + "\n")
         print(f"Wrote {len(rows)} vectors, {len(fde_text.splitlines()) - 1} FDEs, {len(ctrls)} controls")
         return
 
