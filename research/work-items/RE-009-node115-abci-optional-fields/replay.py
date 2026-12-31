@@ -297,8 +297,8 @@ def main():
         ("RE-001-node115-state-json-readers", WIRE.name, "RE-010-node115-l1-shared-hash-byte-matches")})
     for path, expected in [
         (HERE/"bodies.bin", data),
-        (HERE/"census.json", json.dumps(doc, indent=2, default=bytes.hex).encode()+b"\n"),
-        (SHARD, json.dumps(shard(records), separators=(",", ":")).encode()+b"\n"),
+        (HERE/"census.json", json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True).encode()+b"\n"),
+        (SHARD, json.dumps(shard(records), separators=(",", ":"), sort_keys=True).encode()+b"\n"),
     ]:
         if args.write:
             path.write_bytes(expected)
