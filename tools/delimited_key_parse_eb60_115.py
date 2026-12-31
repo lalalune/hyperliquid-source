@@ -110,9 +110,11 @@ def _extract_suffix(text, pos):
         raise TypeError("text must be a string")
     _require_utf8("text", text)
     if type(pos) is not int or pos < 0:
+        # Do not render the refused position: an object whose
+        # __repr__ raises escaped as that exception instead of
+        # the ValueError malformed spellings refuse with.
         raise ValueError(
-            "basic_string::substr: __pos %r is not an exact size"
-            % (pos,))
+            "basic_string::substr: __pos is not an exact size")
     if pos > len(text):
         raise ValueError(
             "basic_string::substr: __pos (%d) > this->size() (%d)"
