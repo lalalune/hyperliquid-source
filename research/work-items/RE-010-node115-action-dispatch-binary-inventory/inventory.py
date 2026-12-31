@@ -236,8 +236,8 @@ def write():
     for name, t in views(rows).items():
         (HERE / name).write_text(t)
     summary = summarize(rows)
-    (HERE / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
-    print(json.dumps(summary, indent=2))
+    (HERE / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+    print(json.dumps(summary, indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
