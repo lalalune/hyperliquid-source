@@ -182,7 +182,7 @@ def verify_record_dict(data: bytes, sections: list, bounds: set, relocs: dict, r
 
 def run_negative_controls(data, sections, bounds, relocs, record) -> int:
     def clone():
-        return json.loads(json.dumps(record))
+        return json.loads(json.dumps(record, sort_keys=True))
 
     controls = []
     c1 = clone()
@@ -221,7 +221,7 @@ def main() -> int:
     record = build_records() if args.write or not RECORDS_PATH.is_file() else json.loads(RECORDS_PATH.read_text())
     stats = verify_record_dict(data, sections, bounds, relocs, record)
     if args.write:
-        RECORDS_PATH.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     rejected = run_negative_controls(data, sections, bounds, relocs, record)
     print(
         f"RE-009-node115-abci-blake3-root verified: "
