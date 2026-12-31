@@ -727,5 +727,5 @@ if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as exc:
-        print('display_name_path_115: ' + str(exc), file=sys.stderr)
+        print('display_name_path_115: ' + str(exc), file=sys.stderr, flush=True)
         raise SystemExit(1)
