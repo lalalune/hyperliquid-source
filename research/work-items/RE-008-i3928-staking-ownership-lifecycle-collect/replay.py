@@ -59,9 +59,9 @@ record={'target_sha256':m.PIN,'start':hex(BASE),'end':hex(END),'file_offset':hex
         'unwind_parser_sha256':hashlib.sha256((ROOT/'tools/unwind_compare_115.py').read_bytes()).hexdigest(),
         'unwind':{k:v.hex() if isinstance(v,bytes) else v for k,v in target_frame.items()}}
 # Use JSON's representation consistently for tuple-valued parser records.
-record=json.loads(json.dumps(record))
+record=json.loads(json.dumps(record, sort_keys=True))
 if '--record' in sys.argv:
-    (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n')
+    (HERE/'observations.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
     (HERE/'original.txt').write_text(raw)
 else:
     assert record==json.loads((HERE/'observations.json').read_text())
@@ -135,7 +135,7 @@ assert reports[0]==reports[1], 'fresh builds differ'
 result={'rustc':version,'capstone':capstone.__version__,'target_sha256':m.PIN,'builds':reports,
         'dependency_policy':'Existing pinned repository vendor sources only; cargo offline locked, two jobs; no target execution.'}
 if '--record' in sys.argv:
-    (HERE/'offline.json').write_text(json.dumps(result,indent=2)+'\n')
+    (HERE/'offline.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
 else:
     assert result==json.loads((HERE/'offline.json').read_text())
-print(json.dumps(result,indent=2))
+print(json.dumps(result,indent=2, sort_keys=True))
