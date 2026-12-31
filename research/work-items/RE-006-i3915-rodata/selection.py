@@ -53,7 +53,7 @@ def main():
         rows = load_registry(Path(tmp), REGISTRY)["data_windows"]
         values = sorted((r["address"], r["size"]) for r in rows
                         if r["target"] == "node115" and r["section"] == ".rodata")
-    data = json.dumps(values, separators=(",", ":")).encode()
+    data = json.dumps(values, separators=(",", ":"), sort_keys=True).encode()
     print("prior .rodata intervals", len(values), hashlib.sha256(data).hexdigest())
     args.output.write_bytes(data)
 
