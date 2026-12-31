@@ -2320,6 +2320,8 @@ def main(argv=None):
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--per-body", type=int, default=PER_BODY)
     a = ap.parse_args(argv)
+    if a.out is not None and not a.out.parts:
+        ap.error('--out must not be empty')
     try:
         s = generate(a.out, a.per_body)
     except ToolError as e:
