@@ -139,7 +139,7 @@ def main(out, generate):
     bad = negative(node, out / "nested")
     data = dict(node_sha256=Q["SHA"], entry_call=caller.bytes.hex(), slots=P["SLOTS"],
                 external=D["external_edges"](node), records=rows, gap=gap, negative=bad)
-    for name, value in [("bodies.bin", blob), ("records.json", (json.dumps(data, indent=2)+"\n").encode())]:
+    for name, value in [("bodies.bin", blob), ("records.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode())]:
         if generate:
             (HERE / name).write_bytes(value)
         check((HERE / name).read_bytes() == value, "stale " + name)
