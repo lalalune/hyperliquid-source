@@ -190,7 +190,7 @@ def main():
             records.append(record)
             bodies += code
     doc = dict(packet=PACKET, target_sha256=v.TARGET_SHA256, records=records)
-    files.update({'bodies.bin': bodies, 'records.json': (json.dumps(doc, indent=1)+'\n').encode()})
+    files.update({'bodies.bin': bodies, 'records.json': (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()})
     for file, content in files.items():
         if args.write:
             (HERE/file).write_bytes(content)
