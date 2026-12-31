@@ -216,7 +216,7 @@ def main():
                                             body_sha256=sha(placed)), evidence=PATH+'/README.md', relocations=None))
     doc = dict(target=dict(path=NODE, sha256=SHA), windows=windows, results=results,
                collector_twin_of=0x5b83370, wrong_callback_controls=2)
-    files = {'windows.json': (json.dumps(doc, indent=2)+'\n').encode(), 'bodies.bin': out,
+    files = {'windows.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(), 'bodies.bin': out,
              'unplaced.bin': raw_all}
     for name, contents in files.items():
         p = HERE/name
