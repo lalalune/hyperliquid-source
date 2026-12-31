@@ -865,7 +865,7 @@ def collect(data):
         'joins.tsv': tsv(('relationship', 'left_value', 'right_value'), joins),
         'unwind.tsv': tsv(('fde_role', 'lsda_va', 'entry_file_offset', 'range_start_va', 'range_end_va', 'landing_va', 'action', 'raw_hex'), unwind),
         'unwind-witnesses.tsv': tsv(('call_label', 'call_va', 'fde_role', 'lsda_va', 'entry_file_offset', 'range_start_va', 'range_end_va', 'landing_va', 'action', 'raw_hex'), witnesses),
-        'summary.json': (json.dumps(summary, sort_keys=True, indent=2) + '\n').encode('utf-8'),
+        'summary.json': (json.dumps(summary, sort_keys=True, indent=2, allow_nan=False) + '\n').encode('utf-8'),
     }
 
 
@@ -935,7 +935,7 @@ def main(argv=None):
     for name, payload in payloads.items():
         (args.out / name).write_bytes(payload)
     if old is not None:
-        print(json.dumps(old, sort_keys=True))
+        print(json.dumps(old, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
