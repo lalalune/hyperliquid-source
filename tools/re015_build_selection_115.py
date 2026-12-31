@@ -645,7 +645,7 @@ def make_name_cases(data, secs, names):
 
 
 def write_json(out, name, value):
-    (out / name).write_text(json.dumps(value, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / name).write_text(json.dumps(value, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
 
 
 def write_tsv(out, name, columns, rows):
