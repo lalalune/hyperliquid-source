@@ -38,6 +38,8 @@ DIGEST = re.compile(r"^[0-9a-f]{64}$")
 
 
 def sha(data):
+    if type(data) is not bytes:
+        raise ValueError('sha requires exact bytes data')
     return hashlib.sha256(data).hexdigest()
 
 
