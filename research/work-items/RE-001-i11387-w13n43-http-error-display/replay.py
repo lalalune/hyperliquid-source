@@ -65,7 +65,7 @@ def execute_dispatch(e,body,addr,tag):
 
 def reject(label,fn):
     try:fn()
-    except (ValueError,KeyError,struct.error):print('REJECTED',label);return
+    except (ValueError,KeyError,struct.error):print('REJECTED',label, flush=True);return
     raise AssertionError('accepted negative control '+label)
 
 def validate(e,body,addr,table,expected_callbacks):
@@ -102,8 +102,8 @@ def main():
     check(b.hex()==r['body_hex'],'raw body differs')
     check(f['initial_location']==a and f['address_range']==len(b)==23,'FDE extent mismatch')
     check(pos==r['fde_section_offset'] and fb.hex()==r['fde_hex'],'FDE bytes differ')
-    print('target',SHA,'complete_FDE',hex(a),len(b),'body',b.hex())
-    for ins in decode(b,a):print(hex(ins.address),ins.bytes.hex(),ins.mnemonic,ins.op_str)
+    print('target',SHA,'complete_FDE',hex(a),len(b),'body',b.hex(), flush=True)
+    for ins in decode(b,a):print(hex(ins.address),ins.bytes.hex(),ins.mnemonic,ins.op_str, flush=True)
     for row,source in zip(r['entries'],focused['debug_ownership_records']):
         vt=e.word(r['table']+row['tag']*8);check(vt==row['vtable'],'table pointer differs')
         words=e.words(vt,11);check(words==row['words'],'vtable differs')
@@ -112,7 +112,7 @@ def main():
         check(row['debug_sha256']==source['target_body_sha256'],'compiled Debug evidence hash differs')
         for slot,key in [(3,'debug'),(4,'display')]:
             check(sha(e.read(words[slot],row[key+'_length']))==row[key+'_sha256'],'callback bytes differ')
-        print('target_tag',row['tag'],row['name'],'vtable',hex(vt),'Display',hex(words[4]))
+        print('target_tag',row['tag'],row['name'],'vtable',hex(vt),'Display',hex(words[4]), flush=True)
     anchor=r['debug_anchor'];ab=e.read(anchor['address'],anchor['length'])
     check(sha(ab)==anchor['body_sha256'],'debug anchor differs')
     check(e.read(anchor['string_address'],11)==b'http::Error','wrong outer error identity')
@@ -121,10 +121,10 @@ def main():
     for ref in r['outer_refs']:check(e.word(ref)==a,'outer vtable reference differs')
     callbacks=[row['words'][4] for row in r['entries']]
     validate(e,b,a,r['table'],callbacks)
-    print('PASS all seven target dispatch paths: selected Display, payload +1, unchanged formatter')
-    print('rustc',run(['rustc','--version']));print('python',run(['python3','--version']))
-    print('binutils',run(['objdump','--version']).splitlines()[0]);print('capstone',capstone.__version__)
-    import elftools;print('pyelftools',elftools.__version__)
+    print('PASS all seven target dispatch paths: selected Display, payload +1, unchanged formatter', flush=True)
+    print('rustc',run(['rustc','--version']), flush=True);print('python',run(['python3','--version']), flush=True)
+    print('binutils',run(['objdump','--version']).splitlines()[0], flush=True);print('capstone',capstone.__version__, flush=True)
+    import elftools;print('pyelftools',elftools.__version__, flush=True)
     check('1.95.0' in run(['rustc','--version']),'requires rustc 1.95.0')
     names=[row['name'] for row in r['entries']]
     scratch=P/'.scratch';scratch.mkdir(exist_ok=True)
@@ -132,11 +132,11 @@ def main():
         tmp=Path(tmp);src=(P/'probe.rs').read_text();flags=['rustc','--edition=2021','-O','-C','panic=abort']
         out=tmp/'probe';run(flags+[str(P/'probe.rs'),'-o',str(out)])
         ce=Image(out);ca,cb=candidate(ce,names)
-        print('candidate_complete_symbol',len(cb),'body',cb.hex(),'raw_equal',cb==b)
-        for ins in decode(cb,ca):print('candidate',ins.bytes.hex(),ins.mnemonic,ins.op_str)
-        print('PASS static dispatch semantics; byte identity NOT established; no byte masks')
+        print('candidate_complete_symbol',len(cb),'body',cb.hex(),'raw_equal',cb==b, flush=True)
+        for ins in decode(cb,ca):print('candidate',ins.bytes.hex(),ins.mnemonic,ins.op_str, flush=True)
+        print('PASS static dispatch semantics; byte identity NOT established; no byte masks', flush=True)
         test=tmp/'tests';run(['rustc','--edition=2021','-O','--test',str(P/'probe.rs'),'-o',str(test)])
-        print(run([str(test),'--test-threads=1']))
+        print(run([str(test),'--test-threads=1']), flush=True)
         # Preserve the ordinary enum-to-trait source as a compiled negative byte comparison.
         natural=src.replace('''    // Target-specific rustc 1.95 layout, checked for all seven valid variants below.
     let p=e as *const Kind as *const u8;
@@ -150,7 +150,7 @@ def main():
             no=tmp/('natural-'+model+'.o')
             run(flags+['-C','relocation-model='+model,'--emit=obj',str(ns),'-o',str(no)])
             ne=Image(no);nb=ne.elf.get_section_by_name('.text.dispatch').data()
-            print('natural_enum_model',model,'complete_section',len(nb),'raw',nb.hex(),'raw_equal',nb==b)
+            print('natural_enum_model',model,'complete_section',len(nb),'raw',nb.hex(),'raw_equal',nb==b, flush=True)
             check(nb!=b,'expected recorded natural-model mismatch changed')
         alternatives={
             'Debug_slot':src.replace('fmt::Display::fmt(inner, f)','fmt::Debug::fmt(inner, f)'),
@@ -160,7 +160,7 @@ def main():
         for label,text in alternatives.items():
             rs=tmp/(label+'.rs');rs.write_text(text);exe=tmp/label;run(flags+[str(rs),'-o',str(exe)])
             ae=Image(exe);aa,an=ae.symbol('dispatch')
-            print('compiled_alternative',label,'length',an,'raw',ae.read(aa,an).hex())
+            print('compiled_alternative',label,'length',an,'raw',ae.read(aa,an).hex(), flush=True)
             reject(label,lambda:candidate(ae,names))
         # The target-source default source slot is a direct discriminator against Error::source.
         bad=bytearray(b);bad[20]=0x30
@@ -173,5 +173,5 @@ def main():
         reject('corrupt_table_entry',lambda:validate(WrongTable(),b,a,r['table'],callbacks))
         reject('wrong_digest',lambda:Image(os.environ.get('NODE115_ELF','artifacts/node/115/hl-node'),'0'*64))
         reject('wrong_FDE_extent',lambda:check(f['address_range']==22,'extent mismatch'))
-    print('PASS ownership/dispatch replay; callbacks modeled, target never executed; version unresolved')
+    print('PASS ownership/dispatch replay; callbacks modeled, target never executed; version unresolved', flush=True)
 if __name__=='__main__':main()
