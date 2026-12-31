@@ -180,5 +180,5 @@ def main():
         need(saved['result']['unmatched_extract_next'][key]==record['result']['unmatched_extract_next'][key],'unmatched candidate drift')
     need((HERE/'observations.asm').read_text()==asm,'disassembly drift')
     print(json.dumps(dict(target=SHA,helper=hex(START),bytes=548,non_relocation_equal=532,table_edges=4,
-       builds=2,rust_tests=3,rejected_controls=results[0]['rejected_controls'],timestamp_next='unmatched',status='PASS')))
+       builds=2,rust_tests=3,rejected_controls=results[0]['rejected_controls'],timestamp_next='unmatched',status='PASS')), flush=True)
 if __name__=='__main__':main()
