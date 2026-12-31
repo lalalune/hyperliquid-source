@@ -121,7 +121,7 @@ def main():
                   row.get('raw_equal_bytes'), row.get('equal_non_relocation_bytes'),
                   row.get('relocation_qualified'))
     doc = dict(target_sha256=SHA, bodies_sha256=digest(data), records=rows)
-    for name, raw in [('bodies.bin', data), ('records.json', (json.dumps(doc, indent=1)+'\n').encode())]:
+    for name, raw in [('bodies.bin', data), ('records.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
         if sys.argv[3:] == ['--write']:
             (HERE/name).write_bytes(raw)
         else:
