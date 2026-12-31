@@ -4018,6 +4018,8 @@ def main(argv=None):
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--full", action="store_true", help="write the whole case listings instead of every 10th row")
     a = ap.parse_args(argv)
+    if a.out is not None and not a.out.parts:
+        ap.error('--out must not be empty')
     try:
         s = generate(a.out, full=a.full)
     except ToolError as exc:
