@@ -223,7 +223,7 @@ def main():
             print('rejected next_back tree step', len(raw), 'vs', len(before))
         records.update(target=SHA, objects=hashes, rustc=sp.check_output(CC+['-Vv'],text=True),
                        command=FLAGS, probe=digest((HERE/'probe.rs').read_bytes()), capstone=cs.__version__)
-        for name, text in [('records.json', json.dumps(records,indent=2)+'\n'), ('target.txt', asm)]:
+        for name, text in [('records.json', json.dumps(records,indent=2, sort_keys=True)+'\n'), ('target.txt', asm)]:
             if '--write' in sys.argv:
                 (HERE/name).write_text(text)
             check((HERE/name).read_text() == text, name)
