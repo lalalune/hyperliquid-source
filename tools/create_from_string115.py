@@ -1071,9 +1071,11 @@ def _va_to_off(va):
             p = line.split()
             if p and p[0] == "LOAD":
                 _LOADS.append(tuple(int(p[i], 16) for i in (2, 1, 4)))
-    for v, o, f in _LOADS:
-        if v <= va < v + f:
-            return o + (va - v)
+    # Exactly one PT_LOAD mapping (cf. node115_field_adapter_drift.virtual).
+    hits = [o + (va - v) for v, o, f in _LOADS if v <= va < v + f]
+    if len(hits) != 1:
+        raise ValueError(hex(va))
+    return hits[0]
     raise ValueError(hex(va))
 
 
