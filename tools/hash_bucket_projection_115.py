@@ -57,6 +57,11 @@ def scaled_count(span_bytes):
     by MAGIC with only the low 64 bits kept.
     """
     units = _signed64(span_bytes) >> 3
+    # MAGIC is the modular inverse of 7 and MASK64 the qword
+    # width: rebound, the scaled count was no entry count
+    # and the bucket landed outside the table.
+    if type(globals().get("MAGIC")) is not int or globals().get("MAGIC") != 0x6DB6DB6DB6DB6DB7 or type(globals().get("MASK64")) is not int or globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("magic constant is not the inverse of 7")
     return (units * MAGIC) & MASK64
 
 
@@ -103,6 +108,8 @@ def _checked_span(span_bytes):
     2**64 aliased its low qword. Refuse those spellings instead.
     """
     span = _exact(span_bytes, "span")
+    if type(globals().get("ENTRY_BYTES")) is not int or globals().get("ENTRY_BYTES") != 56:
+        raise ValueError("entry size constant is not 56")
     if span < 0 or span > (1 << 63) - 1 or span % ENTRY_BYTES:
         raise ValueError("span must be a positive whole-entry span")
     return span
