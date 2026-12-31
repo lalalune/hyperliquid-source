@@ -172,7 +172,14 @@ def matcher_indices(data):
             if tail != bytes.fromhex('6609ca0f94c2b11028d1884801c60009c3'):
                 raise ValueError('matcher last block changed')
             idx = 15
-        out[name.decode()] = idx
+        # Sixteen blocks spell sixteen distinct names at
+        # sixteen distinct indices: a duplicated name (or
+        # index) silently overwrote the earlier block, so
+        # the decoded table shrank instead of refusing.
+        decoded = name.decode()
+        if decoded in out or idx in out.values():
+            raise ValueError(f'matcher block {k} duplicates a name or index')
+        out[decoded] = idx
     return out
 
 
