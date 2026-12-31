@@ -396,6 +396,15 @@ MUST = {
 }
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(condition, label):
     if not condition:
         raise ValueError(label)
@@ -994,7 +1003,7 @@ def main():
         (HERE / "validation.txt").write_text(summary)
     # The shared interpreter gains instructions almost daily. The digest records the version that wrote this file;
     # the whole analysis is recomputed above and has to be equal, whichever version runs now.
-    written = json.loads((HERE / "records.json").read_text())
+    written = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_221_0104)
     require(re.fullmatch("[0-9a-f]{64}", written["x86_115_sha256"]) is not None, "x86_115 digest malformed")
     record["x86_115_sha256"] = written["x86_115_sha256"]
     out = json.dumps(record, indent=1, sort_keys=True) + "\n"
