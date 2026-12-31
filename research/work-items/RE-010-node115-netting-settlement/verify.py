@@ -3815,7 +3815,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    encoded = (json.dumps(render(), indent=2) + '\n').encode()
+    encoded = (json.dumps(render(), indent=2, sort_keys=True) + '\n').encode()
     path = HERE / 'records.json'
     if args.write:
         path.write_bytes(encoded)
