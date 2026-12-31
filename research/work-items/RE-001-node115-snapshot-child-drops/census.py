@@ -188,8 +188,8 @@ def register_drops():
     check(str(shard.relative_to(ROOT)) in reg["shards"], "missing shard")
     doc = json.loads(shard.read_bytes())
     doc["windows"].extend(rows)
-    shard.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
-    root.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+    shard.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
+    root.write_text(json.dumps(reg, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
@@ -221,7 +221,7 @@ if __name__ == "__main__":
                arrayvec_079_lengths=lengths,
                builds=2, object_sha256={k: sha(v) for k, v in sorted(objects.items())},
                inputs={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in files})
-    for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if args.generate:
             (HERE/name).write_bytes(payload)
         check((HERE/name).read_bytes() == payload, "stale "+name)
