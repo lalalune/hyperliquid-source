@@ -171,9 +171,18 @@ def _holder_plan(holder):
         "records", "phase2_inline", "phase2_heap", "phase2_count",
         "phase3_inline", "phase3_heap", "phase3_count", "tail_scalar",
         "phase2_heap_cleared", "phase3_heap_cleared"})
-    records = [_record_plan(record)
-               for record in _snapshot("records",
-                                       _field(holder, "records"))]
+    # One record object listed twice is one allocation:
+    # planning it twice deleted its heap items and pointer
+    # list twice (the second pass still found them, only
+    # inline_count had been zeroed). Refuse a repeated
+    # record identity before any event.
+    _seen_records = set()
+    records = []
+    for record in _snapshot("records", _field(holder, "records")):
+        if id(record) in _seen_records:
+            raise ValueError("records repeats a record")
+        _seen_records.add(id(record))
+        records.append(_record_plan(record))
     phase2 = _pointer_list_plan("phase2_inline", holder,
                                 "phase2_inline", "phase2_heap",
                                 "phase2_count")
