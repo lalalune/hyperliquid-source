@@ -98,6 +98,10 @@ def read_at(data, section, va, size):
     address = _exact_field(section, 'address')
     section_size = _exact_field(section, 'size')
     section_offset = _exact_field(section, 'offset')
+    try:
+        name.encode("utf-8") if type(name) is str else None
+    except UnicodeEncodeError:
+        raise ValueError('read_at requires exact section name/address/size/offset')
     if type(name) is not str or any(
             type(value) is not int or not 0 <= value < 1 << 64
             for value in (address, section_size, section_offset)):
