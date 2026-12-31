@@ -43,6 +43,28 @@ Behavior (one function, end to end)
 """
 from types import MappingProxyType
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 MASK64 = (1 << 64) - 1
 
 SEED_FIRST = 0x0000000000000000
@@ -91,7 +113,7 @@ def resolve_and_store(host_width, out, value=None, first=b"",
     width = _exact(host_width, "host width", 0xFFFFFFFF)
     if width == 0:
         return False, None
-    nbytes = WIDTH_BYTES.get(width)
+    nbytes = _get_strict(WIDTH_BYTES, width)
     if nbytes is not None and (type(out) is not bytearray
                                 or len(out) < 8):
         # The store writes into an existing 8-byte slot; a short
