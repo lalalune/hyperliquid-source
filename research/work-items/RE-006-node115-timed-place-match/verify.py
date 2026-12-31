@@ -37,6 +37,15 @@ CONTROLS = {
 }
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 
@@ -167,7 +176,7 @@ def main():
             (HERE / 'records.json').write_text(text)
         need((HERE / 'bodies.bin').read_bytes() == blob and (HERE / 'records.json').read_text() == text, 'not reproduced')
         print('PASS rebuild: bodies.bin', sha(blob))
-    blob, doc = (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'records.json').read_text())
+    blob, doc = (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_225_0304)
     named = check((ROOT / byte_progress_target()).read_bytes(), blob, doc)
     for r in doc['records']:
         n = 4 * len(r['relocations'])
