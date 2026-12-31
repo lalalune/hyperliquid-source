@@ -518,6 +518,8 @@ def decode(read, va):
                 raise EvidenceError("masked convert store has no zeroing form at %#x" % va)
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
+            if not value & 4 and value & 3:
+                raise EvidenceError("directed-rounding VCVTPS2PH imm8 unsupported at %#x" % va)
             return finish("vevex256cvtps2phmask", ("x", reg), rm, 32, cc=vex_v,
                           target=opcode | vex_pp << 8 | vex_w << 10 | value << 16 | evex_mask << 24)
         raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))

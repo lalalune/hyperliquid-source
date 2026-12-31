@@ -133,3 +133,7 @@ class Evex256cvtps2phmaskTests(unittest.TestCase):
                 xmm1=singles(2.5, 2.5, 2.5, 2.5))
         self.assertEqual(m.memory.read(HEAP, 2 * n),
                          lanes(2, *[0x4100] + [9] * (n - 1)))
+
+    def test_directed_rounding_imm_rejected(self):
+        with self.assertRaises(x86_115.EvidenceError):
+            run(evex(3, 1, 0, 0, 0x1D, 3, 1, imm=3, mask=1, ll=1))
