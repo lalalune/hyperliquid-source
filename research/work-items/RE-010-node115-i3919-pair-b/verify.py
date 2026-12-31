@@ -295,4 +295,4 @@ print(json.dumps(dict(
                 table_bytes=len(obj.section(table))*len(records), table_sha256=sha256(payload).hexdigest(),
                 distinct_constant_bytes=len(constants)*16, array_bytes=len(slices)*len(records),
                 relative_slots=sum(len(r['rela_dyn']) for r in records),
-                overlapping_data_windows=0, rejected_cross_copy_substitutions=1)), indent=2))
+                overlapping_data_windows=0, rejected_cross_copy_substitutions=1)), indent=2, sort_keys=True))
