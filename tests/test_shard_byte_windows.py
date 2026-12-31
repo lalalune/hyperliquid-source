@@ -29,7 +29,7 @@ class ShardByteWindows(unittest.TestCase):
         root = root or self.root
         (root / "research").mkdir(parents=True, exist_ok=True)
         registry = {"schema_version": 1, "windows": windows, **extra}
-        (root / "research/byte-windows.json").write_text(json.dumps(registry))
+        (root / "research/byte-windows.json").write_text(json.dumps(registry, sort_keys=True))
         return registry
 
     def snapshot(self, root=None):
