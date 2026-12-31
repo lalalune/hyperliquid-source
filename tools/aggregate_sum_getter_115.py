@@ -107,14 +107,15 @@ def aggregate_sum_getter(outer, out):
     1 unconditionally. There is no null check anywhere in this
     behavior; a missing field raises KeyError, mirroring a fault.
     """
-    _exact_shape(outer, dict, "outer object", {"field788"})
-    member = outer["field788"]
-    result = forwarding_stub(member)
-    # Validate the store target before mutating it: ``out`` is the
-    # documented one-element list, not any object accepting [0] = x
-    # (a dict would silently take the store at key 0).
+    # Validate the store target before the walk, as the sibling
+    # distinct-sum getter does: ``out`` is the documented
+    # one-element list, not any object accepting [0] = x (a dict
+    # would silently take the store at key 0), and refusing it
+    # only after the sum let a malformed outer mask it.
     _exact_shape(out, list, "out")
     if len(out) != 1:
         raise ValueError("out must be a one-element list")
-    out[0] = result
+    _exact_shape(outer, dict, "outer object", {"field788"})
+    member = outer["field788"]
+    out[0] = forwarding_stub(member)
     return 1
