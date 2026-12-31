@@ -64,6 +64,11 @@ def parse_decimal_u64(text):
         # bytes() flattens a multi-dimensional view into digit
         # text the caller never supplied as one byte view.
         raise TypeError("text must be bytes-like")
+    # OVERFLOW_THRESHOLD is (2**64-1)//10, the parser's
+    # overflow gate: rebound upward, a 20-digit text past
+    # u64 max parsed as an in-range index.
+    if type(globals().get('OVERFLOW_THRESHOLD')) is not int or globals().get('OVERFLOW_THRESHOLD') != 0x1999999999999999:
+        raise ValueError('overflow threshold constant changed')
     text = bytes(text)
     if len(text) == 0:
         return False, 0, b""
