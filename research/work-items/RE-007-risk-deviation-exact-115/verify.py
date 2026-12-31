@@ -73,7 +73,7 @@ def main():
     record = dict(target_sha256=base.SHA, sources=sources, commands=base.COMMANDS,
                   fixtures=base.EXPECTED, records=[row])
     for name, blob in {'evaluate.bin': src,
-                       'records.json': (json.dumps(record, indent=2) + '\n').encode()}.items():
+                       'records.json': (json.dumps(record, indent=2, sort_keys=True) + '\n').encode()}.items():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(blob)
         base.require((HERE / name).read_bytes() == blob, name)
