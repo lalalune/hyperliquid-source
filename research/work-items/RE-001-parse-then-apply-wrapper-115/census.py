@@ -86,9 +86,9 @@ def main() -> int:
         for site in lea_sites(data, target):
             rows.append(f"{target:#x}\t{site:#x}\t{role}")
     (HERE / "static-maps-lea.tsv").write_text("\n".join(rows) + "\n")
-    print("callers.tsv:", sum(1 for _ in open(HERE / "callers.tsv")) - 1, "sites")
-    print("shared-helper-counts.tsv written")
-    print("static-maps-lea.tsv:", sum(1 for _ in open(HERE / "static-maps-lea.tsv")) - 1, "sites")
+    print("callers.tsv:", sum(1 for _ in open(HERE / "callers.tsv")) - 1, "sites", flush=True)
+    print("shared-helper-counts.tsv written", flush=True)
+    print("static-maps-lea.tsv:", sum(1 for _ in open(HERE / "static-maps-lea.tsv")) - 1, "sites", flush=True)
     return 0
 
 
