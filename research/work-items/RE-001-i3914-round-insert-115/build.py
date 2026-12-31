@@ -232,7 +232,7 @@ def compile_case(root, trees=(), control="tuple"):
                 begin += offset
                 path = here.section(file_sec)[begin:begin+length].decode()
                 locations[str(at-pos)] = [Path(path).name, line, column]
-            return body, fields, json.loads(json.dumps(unwind)), children, locations
+            return body, fields, json.loads(json.dumps(unwind, sort_keys=True)), children, locations
         if control in ("local", "borrow"):
             frame = driver[0].frame(driver[1], driver[2])
             return body, fields, frame["sites"]
@@ -253,7 +253,7 @@ def compile_case(root, trees=(), control="tuple"):
                 raw, refs = extract(*definition)
                 drops[name] = dict(body=raw.hex(), fields=refs)
         frame = driver[0].frame(driver[1], driver[2])
-        drops["sites"] = json.loads(json.dumps(frame["sites"]))
+        drops["sites"] = json.loads(json.dumps(frame["sites"], sort_keys=True))
         return body, fields, helpers, drops
 
 
