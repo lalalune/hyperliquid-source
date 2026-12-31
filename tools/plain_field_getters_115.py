@@ -76,10 +76,14 @@ def _exact_dict(value, name, keys):
     return value
 
 
-_OUTER_KEYS = {"field788"}
-_MEMBER_KEYS = {"field30", "field8e8", "field928"}
-_SUB30_KEYS = {"fieldb30", "field1008"}
-_SUB8E8_KEYS = {"fieldcd0", "fielda70", "fielda78"}
+# Closed shapes are pinned frozensets: mutable set tables
+# let an importer add a key (e.g. _OUTER_KEYS.add('evil'))
+# and the getters then accepted an outer record carrying a
+# field the modelled object does not have.
+_OUTER_KEYS = frozenset({"field788"})
+_MEMBER_KEYS = frozenset({"field30", "field8e8", "field928"})
+_SUB30_KEYS = frozenset({"fieldb30", "field1008"})
+_SUB8E8_KEYS = frozenset({"fieldcd0", "fielda70", "fielda78"})
 
 
 def _store(out, value):
