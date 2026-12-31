@@ -479,7 +479,7 @@ def main():
         ("candidates.json", dict(schema_version=1, windows=candidate_rows)),
         ("bodies.bin", b"".join(bytes.fromhex(row["raw"]["hex"]) for row in rows)),
     ]:
-        data = value if isinstance(value, bytes) else (json.dumps(value, indent=2)+"\n").encode()
+        data = value if isinstance(value, bytes) else (json.dumps(value, indent=2, sort_keys=True)+"\n").encode()
         if sys.argv[1:]:
             (WORK/name).write_bytes(data)
         else:
