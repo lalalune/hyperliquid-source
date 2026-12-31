@@ -139,7 +139,7 @@ def main():
     print('unique scan, no new helper credit, rejected 13640 bit changes, 5 moved bindings, 4 shifted starts')
     doc = dict(target_sha256=target.SHA256, caller=parent, site_hex=site.hex(), records=[row],
                excluded_helper=helper, single_chain_control_hex=control.hex(), control_diff=diff)
-    for name, data in [('bodies.bin', code), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, data in [('bodies.bin', code), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
