@@ -56,6 +56,8 @@ class CentralOutcomeDeployTest(unittest.TestCase):
         return bytes(self.img.blob[self.img.offset(self.mod.START):self.img.offset(self.mod.END)])
 
     def test_manifest_and_fresh_offline_rebuild(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-central-outcome-deploy-tail-dup/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'baseline.hex', 'disassembly.tsv', 'offline.log', 'outcome_deploy.rs', 'records.json', 'tail-dup-0.hex', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         lines = [line for line in manifest.read_text().splitlines() if line]
         self.assertGreaterEqual(len(lines), 8)
