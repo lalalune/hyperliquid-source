@@ -89,7 +89,7 @@ def compare(obj, sym, addr, roles, frames, read):
         struct.pack_into("<i", bad, off, GOT[SORT]-addr-off-4)
         assert not accepts(bad)
     raw = sum(x == y for x, y in zip(code, target))
-    print(hex(addr), hex(frame["end"]), "raw", raw, "/", size, "outside", size-4*len(fields))
+    print(hex(addr), hex(frame["end"]), "raw", raw, "/", size, "outside", size-4*len(fields), flush=True)
     return dict(start=addr, end=frame["end"], frame=frame, raw_target=target.hex(), raw_equal=raw,
                 target_body_sha256=prior.sha(target), source_body_sha256=prior.sha(code),
                 symbol=sym.name, relocations=fields, symbols=names, destinations=dests,
@@ -114,7 +114,7 @@ def inspect(directory, frames, read):
         else:
             size = frames[addr]["end"]-addr
             assert len(code) != size
-            print(hex(addr), "miss", len(code), "vs", size)
+            print(hex(addr), "miss", len(code), "vs", size, flush=True)
             helper = dict(start=addr, end=frames[addr]["end"], symbol=fn.name, status="extent mismatch",
                           source_length=len(code), source_body_sha256=prior.sha(code),
                           target_body_sha256=prior.sha(read(addr, size)))
@@ -122,7 +122,7 @@ def inspect(directory, frames, read):
     _, control = units(directory/"flat")
     flat = function(*control).data()
     assert len(flat) == 373 and len(sec.data()) == 379
-    print("flat control", len(flat), prior.sha(flat))
+    print("flat control", len(flat), prior.sha(flat), flush=True)
     row.update(source_offset=0, helpers=helpers, flat=flat.hex(), caller=read(0x3bf7a96, 36).hex())
     return sec.data(), row
 
@@ -168,13 +168,13 @@ def main():
     assert pc+5 < frames[start]["end"]
     ins = list(decoder.disasm(read(start, pc+5-start), start))[-1]
     assert ins.address == pc and ins.bytes == b"\xe8"+struct.pack("<i", ROOT-pc-5)
-    print("caller", hex(start), hex(pc), ins.bytes.hex())
+    print("caller", hex(start), hex(pc), ins.bytes.hex(), flush=True)
     dyn = {r["r_offset"]: r for name in (".rela.dyn", ".rela.plt")
            for r in elf.get_section_by_name(name).iter_relocations()}
     for slot, addr in GOT.items():
         r = dyn[slot]
         assert (r["r_info_type"], r["r_info_sym"], r["r_addend"]) == (8, 0, addr)
-        print("RELATIVE", hex(slot), hex(addr))
+        print("RELATIVE", hex(slot), hex(addr), flush=True)
     for slot, name in [(0x64dfb50, "memcmp"), (0x64ee178, "_Unwind_Resume")]:
         r = dyn[slot]
         assert r["r_info_type"] == (7 if slot == 0x64ee178 else 6) and r["r_addend"] == 0
@@ -187,8 +187,8 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
-        print(name, prior.sha(data))
-    print(nested.SHA, "two builds, lengths, flips, shifts and sort slot redirect passed")
+        print(name, prior.sha(data), flush=True)
+    print(nested.SHA, "two builds, lengths, flips, shifts and sort slot redirect passed", flush=True)
 
 
 if __name__ == "__main__":
