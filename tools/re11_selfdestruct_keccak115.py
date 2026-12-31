@@ -1010,6 +1010,10 @@ def static_evidence(image, funcs):
     import fde_extents
     _, fdes = fde_extents.eh_frame_records(image.data, image.secs)
     rows = {f["start"]: f["end"] for f in fdes if f["start"] in funcs}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(rows) != sum(1 for f in fdes if f["start"] in funcs):
+        raise ValueError('duplicate FDE start')
     info, decoded = {}, {}
     for f in funcs:
         if f not in rows:
