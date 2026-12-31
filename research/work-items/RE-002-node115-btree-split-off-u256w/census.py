@@ -171,10 +171,10 @@ def main(argv):
         results = [extract(b) for b in argv[1:]]
         require(all(r == results[0] for r in results), "builds differ")
         (HERE / "bodies.bin").write_bytes(results[0][0])
-        (HERE / "census.json").write_text(json.dumps(results[0][1], separators=(",", ":")) + "\n")
+        (HERE / "census.json").write_text(json.dumps(results[0][1], separators=(",", ":"), sort_keys=True) + "\n")
         print(len(results), "identical builds")
     doc = json.loads((HERE / "census.json").read_bytes())
-    print("verified", json.dumps(verify(doc, (HERE / "bodies.bin").read_bytes())))
+    print("verified", json.dumps(verify(doc, (HERE / "bodies.bin").read_bytes()), sort_keys=True))
 
 
 if __name__ == "__main__":
