@@ -12,6 +12,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-derived-byte-callee'
@@ -75,7 +95,7 @@ def slot_bindings(data):
               GLOBAL_PAIR:GLOBAL_PAIR_VALUE,GLOBAL_RECORD:GLOBAL_RECORD_VALUE}
     out={}
     for slot,target in expected.items():
-        if by_offset.get(slot)!=[(8,target)]:
+        if _get_strict(by_offset, slot)!=[(8,target)]:
             raise ValueError('slot binding changed')
         out[hex(slot)]=hex(target)
     return out
