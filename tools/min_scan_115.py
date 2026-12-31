@@ -1,3 +1,18 @@
+
+
+def _exact_int_value(value):
+    # int(1.9) truncates to 1 and int(True) is 1, so an
+    # inexact or bool field reads as the integer it does
+    # not spell instead of refusing like any other
+    # malformed numeric field.
+    if type(value) in (bool, float):
+        raise TypeError('numeric field is not an exact integer')
+    if type(value) is str:
+        text = value[1:] if value[:1] in ('+', '-') else value
+        if not text or any(c not in '0123456789' for c in text):
+            raise ValueError('numeric text is not an exact decimal spelling')
+    return int(value)
+
 """Model of node #115 unmatched-node minimum scan 0x5f134b0, its
 value callee 0x5f0a1d0 and its null-query caller 0x5d8bd30.
 
@@ -235,7 +250,7 @@ def caller_min(flag_nonzero, field948, scan_nodes, record8e8_value):
     # int (or the bool spelling of the byte) only: a float/str or
     # int-subclass spelling is not the byte in the object.
     if type(flag_nonzero) is bool:
-        flag_nonzero = int(flag_nonzero)
+        flag_nonzero = _exact_int_value(flag_nonzero)
     if type(flag_nonzero) is not int:
         raise ValueError("flag must be an integer byte")
     if not flag_nonzero & 0xFF:
