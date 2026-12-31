@@ -179,7 +179,7 @@ def main():
                     else:
                         item['frame']=unwind(parts,row,read)
                 rows.append(item)
-    for name,raw in [('bodies.bin',blob),('records.json',(json.dumps(dict(node=NODE,rows=rows),separators=(',',':'))+'\n').encode())]:
+    for name,raw in [('bodies.bin',blob),('records.json',(json.dumps(dict(node=NODE,rows=rows),separators=(',',':'), sort_keys=True)+'\n').encode())]:
         p=HERE2/name
         if opts.write:p.write_bytes(raw)
         check(p.read_bytes()==raw,name)
