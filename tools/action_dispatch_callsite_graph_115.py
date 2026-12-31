@@ -54,6 +54,11 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
     if type(binary) is not bytes:
         raise ValueError('direct-call scan requires exact bytes binary')
     """Find E8 rel32 references to the focal addresses in the executable .text."""
+    # DIGEST is the pinned #115 capture hash: rebound to a
+    # foreign blob's hash, the scan authenticated that blob
+    # as the captured target.
+    if DIGEST != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301':
+        raise EvidenceError('pinned target digest changed')
     digest = hashlib.sha256(binary).hexdigest()
     if digest != DIGEST:
         raise EvidenceError(f"target digest mismatch: {digest}")
