@@ -500,7 +500,7 @@ def frame_lines():
 def generate(records):
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n')
     (OUT / 'frames.txt').write_text(
         '\n'.join(frame_lines()) + '\n')
     for name, va in BODIES.items():
@@ -517,7 +517,7 @@ def main(argv):
         generate(analyze(TARGET.read_bytes()))
         return 0
     records = analyze(TARGET.read_bytes())
-    print(json.dumps(records, indent=1, sort_keys=True))
+    print(json.dumps(records, indent=1, sort_keys=True, allow_nan=False))
     return 0
 
 
