@@ -133,7 +133,7 @@ def uleb(buf, i):
         raise ValueError('uleb requires exact bytes buf and int index')
     val = shift = 0
     while True:
-        if i >= len(buf):
+        if i < 0 or i >= len(buf):
             raise EvidenceError('truncated ULEB128')
         b = buf[i]
         i += 1
@@ -1569,7 +1569,7 @@ def model_entry(fn, c, v=None):
         return res
     cap, rows, table, slot, h = res[1]
     idx = table[2][slot]
-    if idx >= len(rows):
+    if idx < 0 or idx >= len(rows):
         return ('panic', LOC_BOUNDS_ENTRY)
     return ('ok', (cap, rows, table, idx))
 
