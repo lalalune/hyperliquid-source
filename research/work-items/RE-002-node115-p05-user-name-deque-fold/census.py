@@ -70,7 +70,7 @@ def record(dirs):
     (HERE / "bodies.bin").write_bytes(blob)
     doc = {"target_sha256": TARGET, "bodies_sha256": sha(blob), "records": rows}
     doc["totals"] = check(doc, blob, img)
-    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     windows = [{"id": r["id"], "label": WANTED[r["start"]][0],
         "component": WANTED[r["start"]][1], "dependency": WANTED[r["start"]][2], "target": "node115", "start": r["start"], "end": r["end"],
         "target_body_sha256": r["target_body_sha256"],
@@ -79,7 +79,7 @@ def record(dirs):
         "source_kind": (WANTED[r["start"]][3] if len(WANTED[r["start"]]) > 3 else "rustc 1.95.0 ThinLTO build (library codegen-units 2) of an MIT probe with tikv-jemallocator 0.6.0; User is a layout-equivalent [u8; 20] newtype"),
         "boundary_basis": "Complete node 115 .text FDE and complete post-ThinLTO compiler function", "evidence": NAME + "/census.json",
         "relocations": {"path": NAME + "/census.json", "pointer": ["records", i, "relocations"]}} for i, r in enumerate(rows)]
-    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":")) + "\n")
+    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":"), sort_keys=True) + "\n")
     print("recorded", doc["totals"])
 
 def check(doc, blob, img=None):
