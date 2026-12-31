@@ -393,7 +393,7 @@ def main(left,right):
     records.append(rec)
     doc = dict(target=dict(path='artifacts/node/115/hl-node',sha256=v.TARGET_SHA256),
                windows=windows,records=records,fields=FIELDS,helpers=helpers)
-    for name,data in [('bodies.bin',buf),('windows.json',(json.dumps(doc,indent=1)+'\n').encode())]:
+    for name,data in [('bodies.bin',buf),('windows.json',(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes()==data
