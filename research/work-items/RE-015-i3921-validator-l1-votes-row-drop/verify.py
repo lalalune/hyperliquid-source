@@ -38,6 +38,15 @@ VEC_DROP = 0x2F02100
 ROW_SYMBOL, ROW_TABLE_LEA, ROW_ARMS = "_ZN4core3ptr55drop_in_place$LT$info_reply..types..ValidatorL1Vote$GT$17h", 0x74, 12
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -300,7 +309,7 @@ def main():
         doc, bodies = generate(node, args.target_dir)
         (HERE / "bodies.bin").write_bytes(bodies)
         (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_223_0204)
     bodies = (HERE / "bodies.bin").read_bytes()
     check(doc, bodies, node)
     if args.rebuild:
