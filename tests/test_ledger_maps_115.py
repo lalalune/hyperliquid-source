@@ -339,6 +339,8 @@ class TestEvidenceFiles(unittest.TestCase):
         self.assertTrue(all(i % 9 in (0, 3, 6) for i in idx))
 
     def test_manifest_hashes(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/fees-ledger-maps-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'controls.tsv', 'evidence.json', 'instructions.tsv', 'measure.json', 'vectors.tsv'])
         for line in (WORK / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((WORK / name).read_bytes()).hexdigest(), digest, name)
