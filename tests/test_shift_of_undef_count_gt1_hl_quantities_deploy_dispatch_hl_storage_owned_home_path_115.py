@@ -43,11 +43,23 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
         self.assertIs(m.of, True)
         self.assertEqual(m.regs[0], 5)
 
+        # Masking precedes the multi-bit decision: 65 & 63 == 1
+        # defines OF (no poison, jo does not halt), 64 & 63 == 0
+        # leaves flags and register untouched.
+        m = self.machine(mod); m.regs[0] = 1 << 62; m.of = None
+        m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("i", 65), 8))
+        self.assertIs(m.of, True)
+        self.assertIs(m.condition(0), True)
+        m = self.machine(mod); m.regs[0] = 5
+        m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("i", 64), 8))
+        self.assertIs(m.of, True)
+        self.assertEqual(m.regs[0], 5)
+
     def test_first_tool(self):
-        self.check(a, "rol")
+        self.check(a, "rol"); self.check(a, "shl")
 
     def test_second_tool(self):
-        self.check(b, "shl")
+        self.check(b, "rol"); self.check(b, "shl")
 
 
 if __name__ == "__main__":
