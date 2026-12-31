@@ -274,6 +274,8 @@ def model(left, right):
 
 def limb_relation(rule, left, right):
     """Algebraic recurrence extracted from the instructions; no PC/memory emulator."""
+    demand(type(left) is int and type(right) is int and 0 <= left < U256 and 0 <= right < U256, 'unsigned 256-bit inputs required')
+    demand(type(rule) is dict and type(rule.get('chain')) is list and len(rule['chain']) == 4 and all(type(t) is dict and t.get('lhs', {}).get('displacement') == 8 * i and t.get('rhs', {}).get('displacement') == 8 * i and t.get('consume_borrow') is (i > 0) for i, t in enumerate(rule['chain'])) and rule.get('condition') == 'setb', 'limb chain rule changed')
     result, borrow = 0, 0
     for term in rule['chain']:
         a = (left >> (8 * term['lhs']['displacement'])) % U64
