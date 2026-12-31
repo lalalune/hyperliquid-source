@@ -260,14 +260,14 @@ def main():
         if args.write:
             path.write_bytes(data.encode())
         require(path.read_bytes() == data.encode(), path.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("Recompiled objects" if args.objects else "Saved records", "match this packet.")
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("Recompiled objects" if args.objects else "Saved records", "match this packet.", flush=True)
     for row in doc["rows"]:
         a = row["start"]
         print(hex(a), row["model"], row["frame"]["range"], "bytes, unwind equal,",
-              summary[hex(a)]["fields"], "fields,", summary[hex(a)]["calls"], "caller site(s)")
+              summary[hex(a)]["fields"], "fields,", summary[hex(a)]["calls"], "caller site(s)", flush=True)
     print("18 whole symbols,", sum(r["frame"]["range"] for r in doc["rows"]), "placed bytes,",
-          "29 caller sites and 342 fields. Sixteen controls have four extra CFA bytes.")
+          "29 caller sites and 342 fields. Sixteen controls have four extra CFA bytes.", flush=True)
 
 
 if __name__ == "__main__":
