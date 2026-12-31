@@ -242,7 +242,7 @@ print("Packet manifest and whitelist OK")
 def generate(data, out):
     r = inspect(data)
     out.mkdir(parents=True, exist_ok=True)
-    files = {'README.md': readme(r), 'records.json': json.dumps(r, indent=2) + '\n',
+    files = {'README.md': readme(r), 'records.json': json.dumps(r, indent=2, allow_nan=False) + '\n',
              'verify.py': verify_script()}
     for name, contents in files.items():
         (out / name).write_text(contents, encoding='utf-8')
@@ -256,7 +256,7 @@ def main():
     p.add_argument('--binary', type=Path, default=TARGET)
     a = p.parse_args()
     r = generate(a.binary.read_bytes(), a.out)
-    print(json.dumps(r['counts'], sort_keys=True))
+    print(json.dumps(r['counts'], sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
