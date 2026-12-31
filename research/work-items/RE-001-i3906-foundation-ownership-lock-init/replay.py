@@ -134,7 +134,7 @@ def main():
     except (AssertionError,KeyError,ValueError,IndexError):same=False
     assert not same
     checks=out/'checks';run(['rustc','--edition=2021','--test','-C','opt-level=3',str(P/'tests.rs'),'-o',str(checks)])
-    print(run([str(checks)]).strip())
+    print(run([str(checks)]).strip(), flush=True)
     report={'target_sha256':SHA,'bodies':bodies,'initializer':{'target_bytes':77,'source_bytes':77,'raw_equal':sum(a==b for a,b in zip(src,target)),'bound_relocations':rs,'equal_after_binding':77},'callback':{'target_bytes':212,'source_bytes':220,'byte_identity':False,'complete_cfg_equal':True,'blocks':len(canonical),'instances':[hex(x) for x in [0x15d2ed0,0x15d8450]],'source_relocations':cr},'negative_controls':{'single_bit_target_mutations':rejected,'compiled_flag_mutant_rejected':True},'two_build_object_sha256':outputs,'rustc':run(['rustc','-Vv']).strip(),'capstone':capstone.__version__,'helpers':{hex(k):hex(v) for k,v in EXPECTED_RELS.items()}}
     (out/'result.json').write_text(json.dumps(report,indent=2)+'\n')
     (out/'cfg.json').write_text(json.dumps(canonical,indent=2)+'\n')
@@ -144,5 +144,5 @@ def main():
         dumps.extend(f'{i.address:08x} {i.bytes.hex():24s} {i.mnemonic} {i.op_str}'.rstrip() for i in MD.disasm(read(a,n),a))
     (out/'target-disassembly.txt').write_text('\n'.join(dumps)+'\n')
     (out/'compiler-disassembly.txt').write_text(run(['objdump','-dr','-M','intel',str(out/'initialize-a.o'),str(out/'consume-a.o')]))
-    print(json.dumps(report,indent=2));print('OUTPUT',out.relative_to(ROOT))
+    print(json.dumps(report,indent=2), flush=True);print('OUTPUT',out.relative_to(ROOT), flush=True)
 if __name__=='__main__':main()
