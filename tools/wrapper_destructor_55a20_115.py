@@ -30,6 +30,23 @@ object +0x38, which is why the inline path is exactly the derived
 destructor (0x5d55970) applied at +0x10.
 """
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 DERIVED_DESTRUCTOR = 0x5D55970
 DERIVED_TABLE = 0x64D08A8
 MIDDLE_TABLE = 0x64CF200
@@ -42,7 +59,7 @@ def _field(obj, name):
     # A deleted modelled field crashed raw with AttributeError
     # instead of refusing like every other malformed spelling.
     try:
-        return getattr(obj, name)
+        return _getattr_strict(obj, name)
     except AttributeError:
         raise ValueError("%s is missing field %r"
                          % (type(obj).__name__, name)) from None
