@@ -2136,7 +2136,7 @@ def generate_rows(image: x.Image, main_non_nop: set[int]) -> tuple[list[dict[str
 
 
 def format_jsonl(rows: list[dict[str, object]]) -> str:
-    return "".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n" for row in rows)
+    return "".join(json.dumps(row, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n" for row in rows)
 
 
 def main(argv: list[str] | None = None) -> int:
