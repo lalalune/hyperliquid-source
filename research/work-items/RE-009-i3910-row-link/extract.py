@@ -192,7 +192,7 @@ if __name__ == "__main__":
     parser.add_argument("--record", action="store_true")
     opts = parser.parse_args()
     inputs = extract(opts.root)
-    doc = json.dumps(inputs, indent=2)+"\n"
+    doc = json.dumps(inputs, indent=2, sort_keys=True)+"\n"
     dest = HERE/"objects.json"
     if opts.record:
         dest.write_text(doc)
