@@ -1,3 +1,15 @@
+
+
+def _exact_get(value, key, *default):
+    # dict.get(key, default) silently substitutes the
+    # default for a missing field, so a record missing a
+    # field reads as a record holding the default instead
+    # of refusing like any other malformed record.
+    try:
+        return value[key]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise ValueError('record is missing exact field %r' % (key,)) from exc
+
 """Model of node #115's named-enum registries (RE-001).
 
 The twelve .bss registries built by the static initializer
@@ -121,7 +133,7 @@ def _hash_lookup(registry, name):
     # Same observable result as the hash path; the bucket walk is
     # internal to the container and cannot change the hit/miss or
     # the value returned.
-    return registry.get(name)
+    return _exact_get(registry, name)
 
 
 def serialize(option_type, value):
