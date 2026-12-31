@@ -53,7 +53,7 @@ def main() -> int:
             raise SystemExit(f"missing reconstructed file: {rel}")
 
     if args.self_test:
-        bad = json.loads(json.dumps(data))
+        bad = json.loads(json.dumps(data, sort_keys=True))
         bad["replay_coverage"]["exchange_slots_verified"] = 58
         try:
             check_report(bad)
@@ -62,7 +62,7 @@ def main() -> int:
         else:
             raise SystemExit("self-test failed: accepted 58/59 slots")
 
-        bad2 = json.loads(json.dumps(data))
+        bad2 = json.loads(json.dumps(data, sort_keys=True))
         bad2["negative_controls"][0]["mutated"] = True
         try:
             check_report(bad2)
