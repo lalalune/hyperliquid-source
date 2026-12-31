@@ -173,8 +173,16 @@ def str_record(data, rel, va):
         raise ValueError(f'record {va:#x} has no relocation')
     if type(ptr) is not int or not 0 <= ptr < (1 << 64):
         raise ValueError('str_record requires an exact qword relocation target')
-    length = struct.unpack('<Q', read_va(data, va + 8, 8))[0]
-    return read_va(data, ptr, length)
+    raw = read_va(data, va + 8, 8)
+    if type(raw) is not bytes or len(raw) != 8:
+        raise ValueError('str_record length word read is truncated')
+    length = struct.unpack('<Q', raw)[0]
+    if ptr + length > (1 << 64):
+        raise ValueError('str_record span is outside the address space')
+    body = read_va(data, ptr, length)
+    if type(body) is not bytes or len(body) != length:
+        raise ValueError('str_record body read is truncated')
+    return body
 
 
 def call_target(data, va):
