@@ -26,7 +26,7 @@ def digest(data):
 
 
 def plain(record):
-    return json.loads(json.dumps(record, default=bytes.hex))
+    return json.loads(json.dumps(record, default=bytes.hex, sort_keys=True))
 
 
 def frame(record):
@@ -230,13 +230,13 @@ def main():
                   outer_sha256=digest(outer), node_sha256=SHA256, addresses="ELF VA", bindings=reference(records, image),
                   target_frame=plain(image.frame(PART)), source=records, control=control, placed_sha256=digest(code),
                   source_sha256=digest((HERE/"probe.rs").read_bytes()), shim_sha256=digest(SHIM.read_bytes()))
-    for filename, data in (("records.json", (json.dumps(result, indent=2)+"\n").encode()),
+    for filename, data in (("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()),
                            ("placed.bin", code), ("outer.bin", outer)):
         if args.capture:
             (HERE/filename).write_bytes(data)
         require((HERE/filename).read_bytes() == data, filename)
     if args.capture:
-        (HERE/"window.json").write_text(json.dumps(register(code, outer), indent=2)+"\n")
+        (HERE/"window.json").write_text(json.dumps(register(code, outer), indent=2, sort_keys=True)+"\n")
     else:
         require(json.loads(Path(SHARD).read_bytes()) == register(code, outer), "registry")
     print(SHA256)
