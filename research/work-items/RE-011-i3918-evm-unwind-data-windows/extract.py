@@ -137,7 +137,7 @@ def run(root, only, keep):
         got = X.records(blobs, wanted, target)
         rows = [got[s] for s in sorted(got)]
         found |= set(got)
-        dest.write_text(json.dumps(dict(build=name, packet=packet, kind=kind, argument=arg, env=extra, note=note, records=rows), indent=1) + "\n")
+        dest.write_text(json.dumps(dict(build=name, packet=packet, kind=kind, argument=arg, env=extra, note=note, records=rows), indent=1, sort_keys=True) + "\n")
         print(name, "objects", len(blobs), "records kept", len(rows), ("note " + note) if note else "", flush=True)
         if not keep and name not in needed:
             shutil.rmtree(out, ignore_errors=True)
