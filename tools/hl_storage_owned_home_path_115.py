@@ -15,6 +15,24 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2296,7 +2314,7 @@ def main(argv=None):
         error, executed = check_ctor(rig, hay, cap, fail)
         seen |= executed
         for pc in executed:
-            covers.setdefault(pc, []).append(("b" if kind in ALWAYS else "c", number))
+            _setdefault_strict(covers, pc, []).append(("b" if kind in ALWAYS else "c", number))
         total += 1
         got_route = ctor_model(hay, cap, fail)[0]
         families[(kind, got_route)] = families.get((kind, got_route), 0) + 1
@@ -2314,7 +2332,7 @@ def main(argv=None):
         r, ex = run_verify(rig, hay, rest, offset, mask, flag, FILLS[0])
         seen |= ex
         for pc in ex:
-            covers.setdefault(pc, []).append(("v", number))
+            _setdefault_strict(covers, pc, []).append(("v", number))
     glue_list = list(glue_cases()) + list(pipeline_cases(rig, ctor_list))
     for number, case in enumerate(glue_list):
         error = check_glue(rig, case)
@@ -2325,7 +2343,7 @@ def main(argv=None):
         _, ex = run_glue(rig, *case)
         seen |= ex
         for pc in ex:
-            covers.setdefault(pc, []).append(("g", number))
+            _setdefault_strict(covers, pc, []).append(("g", number))
     if failures:
         raise EvidenceError("model and interpreter disagree: %s" % failures[0])
     for n in range(0, 301):
