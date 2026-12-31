@@ -15,7 +15,7 @@ records(ext+[(0x2b91f90,0x2b92582)],[(0x64e6a68,0x446af70),(0x64df4a0,0x635de30)
         ext+[(0x2b92084,0x2b920a5)])
 print(next(l for l in run(['readelf','-rW',node]).decode().splitlines() if l.startswith('00000000064df9f8 ') and 'bcmp@' in l))
 for a,b in ext:
-    print(json.dumps(dict(start=hex(a),end=hex(b),target_sha256=sha256(elf[a-4096:b-4096]).hexdigest())))
+    print(json.dumps(dict(start=hex(a),end=hex(b),target_sha256=sha256(elf[a-4096:b-4096]).hexdigest()), sort_keys=True))
 for va in (0x2a46fa1,0x2a47368,0x297bbf5):
     raw=elf[va-4096:va-4096+5]
     dest=va+5+int.from_bytes(raw[1:],'little',signed=True)
