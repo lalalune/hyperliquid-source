@@ -131,7 +131,7 @@ def main():
         report.append(dict(start=hex(start), end=hex(target.fdes[start]['end']), label=registered[start]['label'],
                            status=best, target_code_sha256=digest(target.body(start, target.fdes[start]['end']-start)), candidates=rows))
     print(json.dumps(dict(target_sha256=u.SHA256, rustc=subprocess.check_output(['rustc', '+1.95.0', '--version'], text=True).strip(),
-                         controls=dict(controls), statuses=dict(collections.Counter(r['status'] for r in report)), windows=report), indent=2))
+                         controls=dict(controls), statuses=dict(collections.Counter(r['status'] for r in report)), windows=report), indent=2), flush=True)
     assert all(r['status'] == 'equal' for r in report), 'missing exact correspondence'
     pair = next(r for r in report if r['start'] == '0x46deb90')
     a = next(c for c in pair['candidates'] if c['result'] == 'padding')
