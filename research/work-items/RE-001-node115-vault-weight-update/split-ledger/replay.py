@@ -8,7 +8,7 @@ here = Path(__file__).resolve().parent
 prior = runpy.run_path(str(here.parent/'split-stops/replay.py'))
 s, weight, image, builds, Base = (prior[k] for k in ('s','weight','image','builds','JoinedSplit'))
 builds.__globals__['here'] = here
-print('credit FDE', *map(hex,image.exact_fde(s.CREDIT)))
+print('credit FDE', *map(hex,image.exact_fde(s.CREDIT)), flush=True)
 table = {}
 Base.on_amount.__globals__['table'] = table
 inner = weight['shared']['Shared'](weight['image'])
@@ -62,16 +62,16 @@ rows = [(start,0,key,left,right,2,balance,mode,s.to_bits(rate))
                 [0,1000000],range(3),[0.,0.1,2.,float('inf')])]
 good = Ledger()
 expected = [good.sample(row) for row in rows]
-print(Counter(x.split()[0] for x in expected))
+print(Counter(x.split()[0] for x in expected), flush=True)
 for token in ['B0=', 'D0=', 'C7=', 'C3=', 'Debit', 'Leader', 'Depositor']:
-    print(token, sum(token in line for line in expected))
+    print(token, sum(token in line for line in expected), flush=True)
 for token in ['second ', 'error ', 'Debit', 'Leader', 'Depositor', 'C3=0@', '@3000000017']:
     i = next(i for i,line in enumerate(expected) if token in line)
-    print(rows[i], expected[i])
+    print(rows[i], expected[i], flush=True)
 builds([' '.join(map(str,row))+'\n' for row in rows], expected)
 for pc,old,new in [(0x44afbce,0x29,0x01),(0x44aff06,0x01,0x29),(0x44aff7d,0x01,0x29)]:
     assert image.blob[image.offset(pc)]==old
     bad = Ledger({pc:new})
     changed = sum(bad.sample(row)!=out for row,out in zip(rows,expected,strict=True))
     assert changed
-    print(hex(pc),old,new,changed,'changed')
+    print(hex(pc),old,new,changed,'changed', flush=True)
