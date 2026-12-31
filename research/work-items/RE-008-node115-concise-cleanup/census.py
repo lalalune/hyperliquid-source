@@ -217,7 +217,7 @@ def run(folder, write):
                             comparison=stats, relocations=fields))
         archive.extend(src)
     doc = dict(target="node115", sha256=SHA, records=records)
-    for filename, buf in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", archive)]:
+    for filename, buf in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", archive)]:
         path = HERE/filename
         if write:
             path.write_bytes(buf)
