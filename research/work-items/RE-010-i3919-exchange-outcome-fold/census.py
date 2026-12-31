@@ -122,7 +122,7 @@ def main():
                   rejected=rejected, xrefs=edges, unwind=frames,
                   caller=dict(symbol=caller, source_hex=parent.hex(), calls=refs),
                   forwarded=dict(source_hex=other.hex(), operands=fields))
-    raw = json.dumps(dict(target_sha256=c.TARGET, records=[record]), indent=2) + "\n"
+    raw = json.dumps(dict(target_sha256=c.TARGET, records=[record]), indent=2, sort_keys=True) + "\n"
     for filename, data in [("census.json", raw.encode()), ("bodies.bin", body)]:
         if args.save:
             (HERE / filename).write_bytes(data)
