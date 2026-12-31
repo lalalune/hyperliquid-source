@@ -164,5 +164,5 @@ def main():
     (BUILD/'result.json').write_text(text)
     (BUILD/'target.disasm.txt').write_text('\n'.join(f'{i.address:08x}  {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n')
     if (P/'result.json').exists(): assert json.loads((P/'result.json').read_text())==report, 'recorded result drift'
-    print(json.dumps({'target':hex(START),'target_length':LENGTH,'candidate_lengths':{k:v['length'] for k,v in results.items()},'two_fresh_builds':True,'controls':controls,'tests_per_build':5,'comparison':'extent mismatch; structural ownership discrimination only'},indent=2))
+    print(json.dumps({'target':hex(START),'target_length':LENGTH,'candidate_lengths':{k:v['length'] for k,v in results.items()},'two_fresh_builds':True,'controls':controls,'tests_per_build':5,'comparison':'extent mismatch; structural ownership discrimination only'},indent=2, sort_keys=True))
 if __name__=='__main__': main()
