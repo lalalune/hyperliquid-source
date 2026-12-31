@@ -688,7 +688,7 @@ def main() -> int:
         run_rust_unit_tests(HARNESS / "Cargo.toml", tmp / "target", cargo_home)
 
     if args.generate:
-        (HERE / "records.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        (HERE / "records.json").write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         (HERE / "bodies.bin").write_bytes(bodies)
         write_manifest()
         print(
