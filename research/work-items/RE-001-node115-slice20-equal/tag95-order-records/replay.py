@@ -25,7 +25,7 @@ def decode(blob, show=False):
     code = {}
     for i in md.disasm(blob,start):
         if show:
-            print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+            print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
         args = []
         for o in i.operands:
             if o.type == 1:
@@ -213,20 +213,20 @@ tmp = Path(sys.argv[1]).parent
 header = runpy.run_path(str(here.parent/'tag95-order-cursors/check.py'))
 section,_,raw = header['symbol']('5order')
 assert len(raw)==1699 and len(target)==1780
-print('extent-mismatch',len(target),len(raw),sha(raw),raw.hex())
+print('extent-mismatch',len(target),len(raw),sha(raw),raw.hex(), flush=True)
 for line in header['lines']('objdump','-r','-j',section,sys.argv[1]):
     if 'R_X86' in line:
-        print(line)
-print(digest,cs.__version__,sha(target))
+        print(line, flush=True)
+print(digest,cs.__version__,sha(target), flush=True)
 for opt,needle in [('-wf',f'pc={start:016x}..{end:016x}'),('-Wr','00000000064dfb50 ')]:
     row, = [r for r in sp.check_output(['readelf',opt,node],text=True).splitlines() if needle in r]
     if opt=='-Wr':
         assert 'memcmp@GLIBC_2.2.5' in row
-    print(row)
+    print(row, flush=True)
 site = 0x4e02e2d
 call = next(md.disasm(data[site-4096:site-4091],site))
 assert call.mnemonic=='call' and call.operands[0].imm==start
-print(hex(site),call.bytes.hex(),call.op_str)
+print(hex(site),call.bytes.hex(),call.op_str, flush=True)
 code = decode(target,True)
 source,expected = bytearray(),bytearray()
 seen,stats = set(),Counter()
@@ -252,17 +252,17 @@ for name in ('runa','runb','modela','modelb'):
     actual = sp.check_output([tmp/name],input=source)
     assert len(actual)==len(expected)
     assert actual==expected,next((j,x,y) for j,(x,y) in enumerate(zip(actual,expected)) if x!=y)
-    print(name,len(actual),sha(source),sha(actual),Counter(actual))
-print(stats)
+    print(name,len(actual),sha(source),sha(actual),Counter(actual), flush=True)
+print(stats, flush=True)
 ref = runpy.run_path(str(here.parent/'tag95-records/replay.py'))
 def trials(c):
     return [decide(c,a,b,image,seen if c is code else set()) for a,b,image in ref['fixtures']()]
 baseline = trials(code)
-print('depth and error traces',len(baseline),Counter(map(hex,baseline)),len(seen),len(code))
+print('depth and error traces',len(baseline),Counter(map(hex,baseline)),len(seen),len(code), flush=True)
 for pos in [0x4e5c60b,0x4e5cae4,0x4e5cb51,0x4e5cba9]:
     bad = bytearray(target)
     bad[pos-start] ^= 1 if pos!=0x4e5cba9 else 0x30
     deviating = trials(decode(bad))
     n = sum(a!=b for a,b in zip(baseline,deviating))
     assert n
-    print('detected',hex(pos),n)
+    print('detected',hex(pos),n, flush=True)
