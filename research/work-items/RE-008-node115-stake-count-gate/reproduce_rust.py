@@ -61,8 +61,8 @@ def main():
                 str(dest / "Cargo.toml")]
         run(name + "-compiles", argv + ["--no-run"], 0, base)
         run(name + "-rejected", argv, 101, base)
-    (out / "results.json").write_text(json.dumps(records, indent=2)+"\n")
-    print(json.dumps({"checks":len(records),"allExpected":True}))
+    (out / "results.json").write_text(json.dumps(records, indent=2, sort_keys=True)+"\n")
+    print(json.dumps({"checks":len(records),"allExpected":True}, sort_keys=True))
 
 if __name__ == "__main__":
     main()
