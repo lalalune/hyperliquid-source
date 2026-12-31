@@ -53,7 +53,7 @@ def symbols(out, pattern, folder="obj"):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -102,7 +102,7 @@ def run(out):
     mask = {r["r_offset"]+j for r in rels.iter_relocations() for j in range(4)}
     misses = sum(x != y and i not in mask for i, (x, y) in enumerate(zip(local.data(), read(TREE, 938))))
     assert misses > 0
-    print("dying_next local differences outside fields", misses, "of 938, Wave 20 linked match")
+    print("dying_next local differences outside fields", misses, "of 938, Wave 20 linked match", flush=True)
     helpers = []
     for dest, size, table_va, expected in [
         (NEXT, 551, 0x3a881c, [tree, release, (0x5630000, "Error$u20$as"), resume]),
@@ -132,9 +132,9 @@ def run(out):
                 assert str(err) == "instruction"
             else:
                 raise AssertionError("accepted wrong length bound")
-            print("strict bound rejected", changed)
+            print("strict bound rejected", changed, flush=True)
         cmp = check(dest, data, refs, ex, read(dest, size), read(table_va, len(ex)) if ex else b"")
-        print(hex(dest), cmp, "LSDA", len(ex))
+        print(hex(dest), cmp, "LSDA", len(ex), flush=True)
         helpers.append(dict(start=dest, end=dest+size, symbol=cs.name, source_hex=data.hex(),
                             source_sha256=sha(data), target_sha256=sha(read(dest, size)),
                             relocations=refs, comparison=cmp, lsda_va=table_va, lsda=ex.hex()))
@@ -142,7 +142,7 @@ def run(out):
     native = read(a, end-a)
     exception = read(lsda, len(table)) if lsda else b""
     metrics = check(a, raw, fields, table, native, exception)
-    print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table))
+    print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table), flush=True)
     cases = [(0, "instruction"), (None, "extent")] + [(-1, "exception table")] * bool(lsda)
     cases.extend((r["offset"], "destination") for r in fields)
     for pos, reason in cases:
@@ -159,7 +159,7 @@ def run(out):
             assert str(e) == reason
         else:
             raise AssertionError("accepted corruption")
-    print("rejected", len(cases), "mutations")
+    print("rejected", len(cases), "mutations", flush=True)
     record = dict(start=a, end=end, fde=fdes[a]["fde"], source_offset=0, symbol=sym.name,
                   target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                   relocations=fields, lsda_va=lsda, lsda=table.hex(), caller=PARENT,
