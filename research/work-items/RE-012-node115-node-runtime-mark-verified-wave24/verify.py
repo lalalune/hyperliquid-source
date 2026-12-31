@@ -279,7 +279,7 @@ def main():
     if args.write:
         doc = dict(target_sha256=TARGET_SHA256, toolchain="rustc 1.95.0 (59807616e 2026-04-14)", records=records)
         (PACKET / "bodies.bin").write_bytes(blob)
-        (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (PACKET / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     stored = json.loads((PACKET / "records.json").read_text())["records"]
     require(len(stored) == len(records), "record count")
     for a, b in zip(stored, records):
