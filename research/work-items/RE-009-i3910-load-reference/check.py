@@ -422,7 +422,7 @@ def main():
     print('delta', dict(changes))
     print('controls refused', controls(target, placed, old, data))
     if args.save:
-        RESULT.write_text('[\n'+',\n'.join(json.dumps(r, separators=(',', ':')) for r in data)+'\n]\n')
+        RESULT.write_text('[\n'+',\n'.join(json.dumps(r, separators=(',', ':'), sort_keys=True) for r in data)+'\n]\n')
         print('saved', RESULT.name, sha(RESULT.read_bytes()))
     elif args.link:
         require(portable(data) == portable(json.loads(RESULT.read_bytes())), 'rebuild mismatch')
