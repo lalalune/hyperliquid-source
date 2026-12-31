@@ -120,7 +120,7 @@ print('Map offsets', *(hex(r['map_offset']) for r in (yes, other, no, alt)))
 print('Handler call', hex(LOAD+76), 'lookup', hex(GET), 'GOT', hex(got), 'seed storage', hex(slots[got]))
 print('Wave 18 lookup lengths without/with rand', plain['source_size'], randomized['source_size'])
 print('Excluded writer', hex(WRITE), writer['source_size'], 'vs', len(target(WRITE)))
-for file, data in [('bodies.bin', body), ('records.json', (json.dumps(doc, indent=1)+'\n').encode())]:
+for file, data in [('bodies.bin', body), ('records.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
     print(digest(data), file)
     if sys.argv[1:] == ['--write']:
         (HERE/file).write_bytes(data)
