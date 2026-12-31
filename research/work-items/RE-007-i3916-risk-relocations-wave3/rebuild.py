@@ -570,7 +570,7 @@ def main() -> int:
     specs = json.loads(SPECS_PATH.read_text(encoding="utf-8"))
 
     comp, placed_all = run_once(elf, text_va, text_off, plt_set, glob_dat, got_rel_target, specs)
-    comp_bytes = (json.dumps(comp, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comp, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     if args.rebuild:
         PLACED_PATH.write_bytes(placed_all)
