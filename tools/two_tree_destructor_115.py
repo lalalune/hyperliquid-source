@@ -175,8 +175,13 @@ def destroy_object(obj):
     seen = set()
     for offset in TREE_OFFSETS:
         _check_list(obj["trees"][offset], seen)
+    seen_string_ids = set()
     for offset in STRING_OFFSETS:
-        _check_string(obj["strings"][offset])
+        field = obj["strings"][offset]
+        if id(field) in seen_string_ids:
+            raise ValueError("string field is shared across offsets")
+        seen_string_ids.add(id(field))
+        _check_string(field)
     deletes = []
     seen = set()
     for offset in TREE_OFFSETS:
