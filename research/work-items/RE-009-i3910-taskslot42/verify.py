@@ -241,7 +241,7 @@ def propose(path, folder, report):
         windows.append(row)
     digests = {PREFIX+k:sha(((folder if folder and k in ARTIFACTS[-3:] else HERE)/k).read_bytes())
                for k in ARTIFACTS}
-    path.write_text(json.dumps(dict(windows=windows,data_windows=[],evidence_sha256=digests),indent=2)+"\n")
+    path.write_text(json.dumps(dict(windows=windows,data_windows=[],evidence_sha256=digests),indent=2, sort_keys=True)+"\n")
     print("PASS",len(windows),"preserved owners and full priors",sha(path.read_bytes()))
 
 
