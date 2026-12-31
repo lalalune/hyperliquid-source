@@ -29,7 +29,7 @@ def configure(home):
         for vendor in VENDOR:
             path = ROOT / "src" / vendor
             name = tomllib.loads((path / "Cargo.toml").read_text())["package"]["name"]
-            print(name + " = { path = " + json.dumps(str(path)) + " }", file=stream)
+            print(name + " = { path = " + json.dumps(str(path), sort_keys=True) + " }", file=stream)
 
 
 def recover(target, out, wave, variant):
@@ -86,7 +86,7 @@ def main():
         for wave, variant in ((9, "logic-wave2"), (9, "logic-wave3"), (5, "jemalloc-thinlto")):
             records.extend(recover(target, Path(tmp) / "target", wave, variant))
     records.sort(key=lambda r: r["start"])
-    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2, sort_keys=True) + "\n"
     if args.stdout:
         print(data, end="")
     else:
