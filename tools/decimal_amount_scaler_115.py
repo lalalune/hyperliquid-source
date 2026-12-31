@@ -452,7 +452,12 @@ MUTANTS = ("digits_20", "digits_18", "no_mul_reduce", "mode1_as_2", "mode_ge2_no
 
 
 def program_extents(image, data):
-    ends = {row["start"]: row["end"] for row in fe.fde_extents(data)[1]}
+    rows = fe.fde_extents(data)[1]
+    ends = {row["start"]: row["end"] for row in rows}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(ends) != len(rows):
+        raise ValueError('duplicate FDE start')
     out = {}
     for start in FUNCTIONS:
         va, rows = start, []
