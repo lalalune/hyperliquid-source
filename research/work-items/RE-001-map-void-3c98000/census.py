@@ -144,7 +144,7 @@ def main():
     body, results = inspect(first, control, image, frames)
     require(inspect(second, control, image, frames) == (body, results), "build drift")
     doc = dict(target_sha256=model.SHA, records=results)
-    for name, data in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for name, data in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
