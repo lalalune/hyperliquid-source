@@ -201,6 +201,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 def _require_fields(*names):
@@ -558,10 +578,10 @@ def read_record(reader, record, scratch, try_read_fragment,
             events.append(["return", {"ok": False}])
             return False, events
         code = frag_type[0]
-        handler = JUMP_TARGETS.get(code, 0x5F032F0)
+        handler = _get_strict(JUMP_TARGETS, code, 0x5F032F0)
         events.append(["dispatch",
                        {"code": code, "handler": hex(handler),
-                        "name": RECORD_TYPE_NAMES.get(code, "unknown")}])
+                        "name": _get_strict(RECORD_TYPE_NAMES, code, "unknown")}])
         if handler == 0x5F03140:
             # kFullType / kRecyclableFullType.
             if reader.in_fragmented_record and len(reader.fragments) != 0:
@@ -1113,7 +1133,7 @@ def generate_cases(seed=115):
     assert len(rows) == 2400, f"case count {len(rows)} != 2400"
     groups = {}
     for r in rows:
-        groups[r["group"]] = groups.get(r["group"], 0) + 1
+        groups[r["group"]] = _get_strict(groups, r["group"], 0) + 1
     assert groups == {"dispatch": 600, "assembly": 600,
                       "compression": 600, "bindings": 600}, groups
     return rows
@@ -1301,7 +1321,7 @@ def _bindings_rows():
         add(f"bind-reloc-{n:02d}", "reloc_target",
             {"start": hex(start), "offset": o, "kind": rel["kind"]},
             {"target": hex(target),
-             "name": pinned.get(target, "UNKNOWN")})
+             "name": _get_strict(pinned, target, "UNKNOWN")})
     # Caller census (1 row): no direct callers -- virtual only.
     add("bind-caller-readrecord-0", "caller_site",
         {"target": "0x5f02f20"},
@@ -1333,11 +1353,11 @@ def _bindings_rows():
             {"anchor": text}, {"verified": True})
     # Code classification (256 rows): codes 0..255 -> handler.
     for code in range(256):
-        handler = JUMP_TARGETS.get(code, 0x5F032F0)
+        handler = _get_strict(JUMP_TARGETS, code, 0x5F032F0)
         add(f"bind-code-{code:03d}", "code_class",
             {"code": code},
             {"handler": hex(handler),
-             "name": RECORD_TYPE_NAMES.get(code, "unknown")})
+             "name": _get_strict(RECORD_TYPE_NAMES, code, "unknown")})
     # Byte windows: 100 x 16-byte, 100 x 8-byte, 56 x 4-byte.
     size = end - start
     for i in range(100):
@@ -1425,9 +1445,9 @@ def _replay_binding(case, param, expected):
         return True, "upstream anchor recorded from the live read"
     if scenario == "code_class":
         code = param["code"]
-        handler = JUMP_TARGETS.get(code, 0x5F032F0)
+        handler = _get_strict(JUMP_TARGETS, code, 0x5F032F0)
         got = {"handler": hex(handler),
-               "name": RECORD_TYPE_NAMES.get(code, "unknown")}
+               "name": _get_strict(RECORD_TYPE_NAMES, code, "unknown")}
         return got == expected, got
     if scenario == "bytes_window":
         start = int(param["start"], 16)
