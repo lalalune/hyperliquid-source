@@ -247,7 +247,7 @@ def rebuild(args):
                   handles=handles, roles=roles, symbols=symbols, trials=trials, records=records, alternatives=alternatives,
                   source_sha256=digest(source), code_bytes=len(packed), code_sha256=digest(packed))
     return {"unlinked-code.bin": source, "linked-code.bin": packed,
-            "linked-comparison.json": (json.dumps(report, separators=(",", ":"))+"\n").encode()}
+            "linked-comparison.json": (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
