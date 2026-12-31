@@ -73,7 +73,7 @@ def main():
                       if work_before.get(p) != (p.stat().st_mtime_ns, p.stat().st_size)
                       and p.read_bytes()[:4] == b'\x7fELF']
         row = ledger.add_objects(name, blobs, '; '.join(notes) + f'; {len(blobs)} objects', time.time() - began)
-        print(json.dumps(row), flush=True)
+        print(json.dumps(row, sort_keys=True), flush=True)
         ledger.save()
     shutil.rmtree(scratch, ignore_errors=True)
 
