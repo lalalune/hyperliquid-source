@@ -253,7 +253,7 @@ def main():
               *(sum(r[k] for r in group) for k in ('size', 'raw', 'unmasked')),
               sum(len(r['relocations']) for r in group),
               sum('callee' in link for r in group for link in r['relocations']))
-    data = (json.dumps(dict(sha256=SHA, builds=reports), indent=1)+'\n').encode()
+    data = (json.dumps(dict(sha256=SHA, builds=reports), indent=1, sort_keys=True)+'\n').encode()
     path = HERE/'promotion.json'
     if args.write:
         path.write_bytes(data)
