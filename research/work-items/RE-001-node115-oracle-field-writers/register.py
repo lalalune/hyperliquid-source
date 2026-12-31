@@ -86,7 +86,7 @@ def main():
         save(root / rel, sd, fmt)
     save(reg_path, reg, reg_fmt)
     total = sum(w["end"] - w["start"] for w in new)
-    print(f"register: {len(new)} windows / {total} B under {PREFIX}* in {home or reg_path.name}")
+    print(f"register: {len(new)} windows / {total} B under {PREFIX}* in {home or reg_path.name}", flush=True)
 
 
 if __name__ == "__main__":
