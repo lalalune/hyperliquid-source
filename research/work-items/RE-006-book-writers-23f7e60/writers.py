@@ -293,7 +293,7 @@ def main():
         blob.extend(out)
     print(json.dumps(stats, sort_keys=True))
     doc = dict(target_sha256=census.SHA, records=records, totals=stats)
-    for filename, data in [('placed.bin', blob), ('comparison.json', (json.dumps(doc, indent=1)+'\n').encode())]:
+    for filename, data in [('placed.bin', blob), ('comparison.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/filename).write_bytes(data)
         assert (HERE/filename).read_bytes() == data
