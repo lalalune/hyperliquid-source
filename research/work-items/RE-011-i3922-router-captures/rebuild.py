@@ -183,7 +183,7 @@ def compare(t, funcs):
         row = dict(start=a, end=end, fde=t.fdes[a], symbol=sym, source_body_sha256=digest(b),
                    target_body_sha256=digest(target), placed_sha256=digest(place(a, b, fields)),
                    relocations=fields, same_length=len(peers), matches=len(twins),
-                   matched_starts=twins if len(twins) < 30 else digest(json.dumps(twins).encode()),
+                   matched_starts=twins if len(twins) < 30 else digest(json.dumps(twins, sort_keys=True).encode()),
                    unwind=mode, cfa=want['cfa'].hex(), object_cfa=got['cfa'].hex(),
                    sites=want['sites'], filters=want['filters'], lsda=(want['lsda'] or b'').hex(), **stats)
         if a in LABEL:
