@@ -146,5 +146,5 @@ def main():
  result=json.loads(json.dumps(result))
  if (P/'observations.json').exists():require(json.loads((P/'observations.json').read_text())==result,'saved observations')
  else:(P/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
- print(f'PASS {len(result["cases"])} ownership fixtures; {len(result["controls"])} corruption controls; two identical builds; complete candidate mismatch {len(body)} vs {len(candidate)} bytes')
+ print(f'PASS {len(result["cases"])} ownership fixtures; {len(result["controls"])} corruption controls; two identical builds; complete candidate mismatch {len(body)} vs {len(candidate)} bytes', flush=True)
 if __name__=='__main__':main()
