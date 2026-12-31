@@ -1215,7 +1215,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def json_text(data):
     _refuse_surrogate_text(data)
-    return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
+    return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + '\n'
 
 
 def write_evidence(out, e):
