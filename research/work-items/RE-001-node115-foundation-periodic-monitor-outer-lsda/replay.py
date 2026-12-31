@@ -151,7 +151,7 @@ def replay(evidence=None, verify_sources=True):
 
 
 def main():
-    print(json.dumps(replay(), indent=2))
+    print(json.dumps(replay(), indent=2), flush=True)
 
 
 if __name__ == '__main__':
