@@ -752,14 +752,14 @@ def main():
     doc = dict(issue=3915, task='RE-006', target_sha256=TARGET, summary=stats,
                controls=negative, vtables=rows, slot_methods=review.bodies,
                nested_tables=review.nested, child_bodies=review.callees, tif=cases)
-    report = (json.dumps(doc, indent=1)+'\n').encode()
+    report = (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()
     portability.check_report(HERE, report, src, alt, args.write)
     if args.report:
         check(not args.report.resolve().is_relative_to(HERE), 'report must be outside packet')
         args.report.write_bytes(report)
     outputs = {
         HERE/'vtables.bin': bytes(blob),
-        SHARD: (json.dumps(shard(rows), indent=1)+'\n').encode(),
+        SHARD: (json.dumps(shard(rows), indent=1, sort_keys=True)+'\n').encode(),
     }
     for p, data in outputs.items():
         if args.write:
