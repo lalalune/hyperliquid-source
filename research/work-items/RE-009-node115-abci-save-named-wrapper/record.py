@@ -126,7 +126,7 @@ def audit(out, write):
                source_body_sha256=sha(body), relocations=relocs, comparison=comparison, links=links,
                call_sites=sites)
     result = dict(target_sha256=sha(target.data), records=[rec], census=cens, controls=controls(out, native))
-    for fname, data in (("bodies.bin", body), ("compiled.json", (json.dumps(result, indent=2) + "\n").encode())):
+    for fname, data in (("bodies.bin", body), ("compiled.json", (json.dumps(result, indent=2, sort_keys=True) + "\n").encode())):
         path = HERE / fname
         if write:
             path.write_bytes(data)
