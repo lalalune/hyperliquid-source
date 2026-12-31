@@ -2679,6 +2679,8 @@ def main(argv=None):
     ap.add_argument("--full", action="store_true", help="keep every case row instead of the committed sample")
     ap.add_argument("--workers", type=int, default=2, help="processes for the two families (1 = serial)")
     args = ap.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        ap.error('--out must not be empty')
     try:
         summary = generate(args.out, args.full, args.workers)
     except ToolError as exc:
