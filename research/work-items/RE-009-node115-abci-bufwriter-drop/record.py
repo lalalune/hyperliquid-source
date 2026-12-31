@@ -270,7 +270,7 @@ def audit(out, cache, write):
     }
     outputs = {
         "bodies.bin": blob,
-        "records.json": (json.dumps(result, indent=2) + "\n").encode(),
+        "records.json": (json.dumps(result, indent=2, sort_keys=True) + "\n").encode(),
         "Cargo.lock": first["lockfile"],
     }
     for name, data in outputs.items():
