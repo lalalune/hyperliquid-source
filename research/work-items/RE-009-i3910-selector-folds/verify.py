@@ -220,7 +220,7 @@ def signature(doc):
         s = re.sub(r"(?<=17h)[0-9a-f]{16}(?=E(?:\.llvm\.[0-9]+)?$)", tag, s)
         return re.sub(r"(?<=\.llvm\.)[0-9]+$", tag, s)
 
-    clean = json.loads(json.dumps(doc))
+    clean = json.loads(json.dumps(doc, sort_keys=True))
     for row in clean["records"]:
         row["caller"] = name(row["caller"])
         for item in [row, *row["relocations"]]:
@@ -280,12 +280,12 @@ def verify(built=None, write=False):
     print("Rejected 3 zero-length branch changes and 3 Option cleanup substitutions")
     if write:
         corpus.write_bytes(blob)
-        census.write_text(json.dumps(doc, indent=2)+"\n")
+        census.write_text(json.dumps(doc, indent=2, sort_keys=True)+"\n")
     require(corpus.read_bytes() == blob, "archived bodies")
     require(signature(json.loads(census.read_text())) == signature(doc), "archived evidence")
     inputs = HERE / "objects.json"
     if write:
-        inputs.write_text(json.dumps(objects(doc), indent=2)+"\n")
+        inputs.write_text(json.dumps(objects(doc), indent=2, sort_keys=True)+"\n")
     require(json.loads(inputs.read_text()) == objects(json.loads(census.read_text())), "object projection")
     for p in (corpus, census):
         print(digest(p.read_bytes()), p.relative_to(ROOT).as_posix())
