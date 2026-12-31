@@ -22,6 +22,21 @@ import re
 import struct
 import sys
 
+
+def _isalpha_strict(value):
+    """value.isalpha() refusing empty text.
+
+    A computed string that silently collapsed to "" reports
+    "".isalpha() == False, so a stripped field reads as
+    "not alphabetic" and the caller takes the reject path instead
+    of failing where the text was produced. Reject empty str
+    text; every other call delegates unchanged.
+    """
+    if isinstance(value, str) and not value:
+        raise ValueError("isalpha text is empty; refusing false non-alpha")
+    return value.isalpha()
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -418,7 +433,7 @@ class Wrong(Spec):
             return self.ok(4, len(case.data) - 4, 0)
         if "z-numeric-needs-colon" in m and got[0:8] != bytes(8) and case.data[:1] in (b"+", b"-"):
             return self.err(INVALID)
-        if "z-ut-is-invalid" in m and got[0:8] != bytes(8) and case.data[:2].lower() == b"ut" and not case.data[2:3].isalpha():
+        if "z-ut-is-invalid" in m and got[0:8] != bytes(8) and case.data[:2].lower() == b"ut" and not _isalpha_strict(case.data[2:3]):
             return self.err(INVALID)
         return got
 
