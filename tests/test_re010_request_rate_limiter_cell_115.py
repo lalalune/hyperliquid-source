@@ -29,7 +29,7 @@ class RequestRateLimiterCell(unittest.TestCase):
             for bit in (1, 0x80):
                 bad = bytearray(bodies)
                 bad[window["source"]["offset"] + at] ^= bit
-                changed = json.loads(json.dumps(doc))
+                changed = json.loads(json.dumps(doc, sort_keys=True))
                 changed["bodies_sha256"] = census.sha(bytes(bad))
                 changed["windows"][0]["source"]["body_sha256"] = census.sha(bytes(bad[:size]))
                 with self.assertRaisesRegex(ValueError, "outside relocations"):
@@ -38,11 +38,11 @@ class RequestRateLimiterCell(unittest.TestCase):
         bad[free[0]] ^= 1
         with self.assertRaisesRegex(ValueError, "bodies.bin digest"):
             census.verify(doc, bytes(bad), quiet=True)
-        shifted = json.loads(json.dumps(doc))
+        shifted = json.loads(json.dumps(doc, sort_keys=True))
         shifted["windows"][0]["end"] -= 1
         with self.assertRaisesRegex(ValueError, "bad extent"):
             census.verify(shifted, bodies, quiet=True)
-        moved = json.loads(json.dumps(doc))
+        moved = json.loads(json.dumps(doc, sort_keys=True))
         moved["windows"][0]["component"] = "exchange"
         with self.assertRaisesRegex(ValueError, "attribution"):
             census.verify(moved, bodies, quiet=True)
