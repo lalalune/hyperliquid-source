@@ -24,6 +24,26 @@ import re
 import struct
 import subprocess
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
@@ -306,11 +326,11 @@ def main():
             stored = [l for l in f.read().splitlines()
                       if l.strip() and "file format" not in l]
         ok(regen == stored, "%s objdump regeneration differs" % name)
-        ok(fde_starts.get(start) == end, "%s FDE end mismatch" % name)
+        ok(_get_strict(fde_starts, start) == end, "%s FDE end mismatch" % name)
         leaf = leaves[name]
         node = int(leaf["node"], 16)
-        ok(rel.get(node + 0x20) == start, "%s node+0x20 slot mismatch" % name)
-        nameva = rel.get(node + 0x08)
+        ok(_get_strict(rel, node + 0x20) == start, "%s node+0x20 slot mismatch" % name)
+        nameva = _get_strict(rel, node + 0x08)
         ok(nameva is not None, "%s node+0x08 slot missing" % name)
         if nameva is not None:
             nm_end = data.index(b"\x00", nameva)
