@@ -186,7 +186,7 @@ def main():
     parser.add_argument("--controls", action="store_true")
     args = parser.parse_args()
     captured, fde, tlocs = target()
-    print(json.dumps(dict(direct_callers=[hex(c) for c in CALLERS])))
+    print(json.dumps(dict(direct_callers=[hex(c) for c in CALLERS]), sort_keys=True))
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         body, plocs = build(Path(tmp) / "first")
@@ -194,7 +194,7 @@ def main():
         require(body == second, "build drift")
         if args.controls:
             for name in CONTROLS:
-                print(json.dumps(control(name, captured, tmp)))
+                print(json.dumps(control(name, captured, tmp), sort_keys=True))
     once_rs = "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
     require(tlocs == [(once_rs, 219, 20)], "target Location")
     require(plocs[0][0].endswith("/library/std/src/sync/once.rs") and plocs[0][1:] == tlocs[0][1:], "probe Once Location")
@@ -240,12 +240,12 @@ def main():
                 "linked comparison changed")
         print("verified alternate link", digest(body), "keeping archived body", digest(saved))
         report, result, body = archived, archived["comparison"], saved
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
+    for name, value in [("records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()), ("body.bin", body)]:
         path = HERE / name
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
-    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
+    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]], sort_keys=True))
 
 
 if __name__ == "__main__":
