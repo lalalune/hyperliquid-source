@@ -109,6 +109,22 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key.
+    Reject an empty str/bytes key; every other call delegates
+    unchanged, including the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("get key is empty; refusing silent default lookup on %r" % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
@@ -220,7 +236,7 @@ class CtxRegistry:
         freed = _field(self, "_freed", "registry")
         if handle in freed:
             raise DoubleFree(f"CCtx {handle:#x} already freed")
-        if live.get(handle) != "ccctx":
+        if _get_strict(live, handle) != "ccctx":
             raise DoubleFree(f"CCtx {handle:#x} not a live CCtx")
         ret = _load_lib().ZSTD_freeCCtx(handle)
         del live[handle]
@@ -234,7 +250,7 @@ class CtxRegistry:
         freed = _field(self, "_freed", "registry")
         if handle in freed:
             raise DoubleFree(f"DCtx {handle:#x} already freed")
-        if live.get(handle) != "dctx":
+        if _get_strict(live, handle) != "dctx":
             raise DoubleFree(f"DCtx {handle:#x} not a live DCtx")
         ret = _load_lib().ZSTD_freeDCtx(handle)
         del live[handle]
