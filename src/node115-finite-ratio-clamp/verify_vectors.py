@@ -12,10 +12,27 @@ FIXTURE = Path(__file__).resolve().parent / "target-vectors.tsv"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
+def _no_duplicate_keys(pairs):
+    record = {}
+    for key, value in pairs:
+        if key in record:
+            raise ValueError(f"duplicate JSON key: {key!r}")
+        record[key] = value
+    return record
+
+
 def main() -> None:
-    records = json.loads(RECORDS.read_text(encoding="utf-8"))
+    try:
+        records = json.loads(RECORDS.read_text(encoding="utf-8"),
+                             object_pairs_hook=_no_duplicate_keys)
+    except ValueError as error:
+        raise SystemExit(f"evidence records are not strict JSON: {error}") from error
+    if not isinstance(records, dict):
+        raise SystemExit("evidence records must be a JSON object")
     target = records.get("target", {})
-    if target.get("release") != 115 or target.get("sha256") != TARGET_SHA256:
+    if not isinstance(target, dict):
+        raise SystemExit("evidence target must be a JSON object")
+    if type(target.get("release")) is not int or target.get("release") != 115 or target.get("sha256") != TARGET_SHA256:
         raise SystemExit("evidence records do not identify the expected node #115 target")
 
     vectors = records.get("vectors")
