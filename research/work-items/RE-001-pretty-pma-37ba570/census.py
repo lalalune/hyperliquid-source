@@ -191,7 +191,7 @@ def main():
     row.update(source_offset=0, caller=frames[PARENT], site=SITE, call=read(SITE, 5).hex(),
                prior_load=old[461:468].hex(), control=control.hex(), load=pc[0x36997ed].bytes.hex())
     doc = dict(target_sha256=base.SHA, records=[row], integer_helper=number, got=SLOTS)
-    for filename, data in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for filename, data in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[3:]:
             (HERE/filename).write_bytes(data)
         assert (HERE/filename).read_bytes() == data
