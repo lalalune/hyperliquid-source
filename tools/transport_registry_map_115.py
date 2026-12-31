@@ -17,6 +17,24 @@ import pathlib
 import struct
 import sys
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1869,7 +1887,7 @@ class Model:
             self.set_ctrl(target, hashed >> H2_SHIFT)
             if previous == EMPTY:
                 self.set_ctrl(index, EMPTY)
-                self.slots[target] = self.slots.pop(index)
+                self.slots[target] = _pop_strict(self.slots, index)
                 index += 1
             else:
                 self.slots[index], self.slots[target] = self.slots[target], self.slots[index]
