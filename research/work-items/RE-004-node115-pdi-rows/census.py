@@ -170,7 +170,7 @@ def main(out, generate):
                 relocations=list(D["relocations"](elf, sec)))
     doc = dict(node_sha256=Q["SHA"], records=records, flow=check_flow(node, image),
                control=ctrl, external=D["external_edges"](node))
-    for file, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for file, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if generate:
             (HERE/file).write_bytes(data)
         check((HERE/file).read_bytes() == data, "stale "+file)
