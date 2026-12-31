@@ -225,7 +225,7 @@ def main():
     index, binary = HERE / 'bindings.json', HERE / 'helpers.bin'
     if args.objects:
         built, raw = extract(args.objects, node.unwind, case, code)
-        text = json.dumps(built, separators=(',', ':')) + '\n'
+        text = json.dumps(built, separators=(',', ':'), sort_keys=True) + '\n'
         if args.write:
             index.write_text(text)
             binary.write_bytes(raw)
