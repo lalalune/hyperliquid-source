@@ -251,9 +251,9 @@ def main():
               'postIdentityStructuralControlsRejected': controls, 'commands': commands,
               'linuxLibraryBuilt': args.linux_lib, 'capturedExecutedOrEmulated': False,
               'claim': 'Bounded encoder bytes from decoded static predicates; no decoder/native ABI/whole-ELF equivalence or gate.'}
-    (args.output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    (args.output / 'summary.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     print(json.dumps({'vectors': len(rows), 'positiveBuilds': len(builds), 'rejectedProductionMutants': len(mutations),
-                      'rejectedStructuralControls': len(controls), 'linuxLibraryBuilt': args.linux_lib}))
+                      'rejectedStructuralControls': len(controls), 'linuxLibraryBuilt': args.linux_lib}, sort_keys=True))
     return 0
 
 
