@@ -129,13 +129,13 @@ def compare_fixture(root_packet, rustc, directory, normalized, expected):
     )
     tree = json.loads(subprocess.check_output(
         [sys.executable, "-B", "-c", code, root_packet, helper],
-        input=json.dumps(expected), text=True))
+        input=json.dumps(expected, sort_keys=True), text=True))
     synthetic = {"height": 30, "abci_digest": "0x" + "64" * 32,
                  "exchange_abci_hash": [[0, [[0, tree]]]]}
     args = []
     for file, contents in (("context.json", normalized), ("reference.jsonl", synthetic)):
         path = directory / file
-        data = (json.dumps(contents) + "\n").encode()
+        data = (json.dumps(contents, sort_keys=True) + "\n").encode()
         path.write_bytes(data)
         args.extend((path, hashlib.sha256(data).hexdigest()))
     result = json.loads(subprocess.check_output(
