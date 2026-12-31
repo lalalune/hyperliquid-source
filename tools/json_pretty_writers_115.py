@@ -14,6 +14,17 @@ import random
 import struct
 import sys
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
@@ -594,7 +605,7 @@ def rand_bytes(rng, top):
 
 def gen_cases(group, count):
     rng = random.Random(f"json-pretty-115-{group}")
-    for i in range(count):
+    for i in _exact_range(count):
         prefix = bytes(rng.choice(b"abc{") for _ in range(rng.choice([0, 0, 1, 4])))
         cap = len(prefix) + rng.choice(CAPS)
         if group == "escape":
