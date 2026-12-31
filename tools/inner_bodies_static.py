@@ -28,6 +28,16 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _exact_str(value):
+    # str(b'abc') is the repr "b'abc'", so a bytes field
+    # reads as text it does not spell instead of refusing
+    # like any other non-text field.
+    if type(value) in (bytes, bytearray, memoryview):
+        raise TypeError('text field is not exact text')
+    return str(value)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT  # noqa: E402
@@ -967,7 +977,7 @@ def _fmt_bind(value):
         return 'reg:' + value[1]
     if value[0] == 'lea':
         return f'lea:{value[1]}+{value[2]:#x}'
-    return str(value)
+    return _exact_str(value)
 
 
 def _memcpy_args(rows, call_addr):
