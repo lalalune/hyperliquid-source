@@ -98,6 +98,12 @@ def model(count, source, cursor=0):
 def scan(data, text):
     _require_fields('TEXT_START', 'START')
     # Byte-wise rel32 census: candidates can be embedded in other instructions.
+    if type(data) not in (bytes, bytearray) or type(text) is not dict \
+            or type(text.get('offset')) is not int \
+            or type(text.get('size')) is not int \
+            or not 0 <= text['offset'] or not 0 <= text['size'] \
+            or text['offset'] + text['size'] > len(data):
+        raise ValueError('scan requires an exact .text extent inside data')
     found = []
     lo, hi = text['offset'], text['offset'] + text['size']
     for opcode in (0xe8, 0xe9):
