@@ -118,7 +118,7 @@ def main():
     proof = check(Path(sys.argv[1]))
     bodies, records = HERE / 'bodies.bin', HERE / 'records.json'
     files = {bodies: b''.join(bytes.fromhex(m['body']) for m in proof['models']),
-             records: (json.dumps(proof, separators=(',', ':')) + '\n').encode()}
+             records: (json.dumps(proof, separators=(',', ':'), sort_keys=True) + '\n').encode()}
     if '--record' in sys.argv:
         for path, data in files.items():
             path.write_bytes(data)
