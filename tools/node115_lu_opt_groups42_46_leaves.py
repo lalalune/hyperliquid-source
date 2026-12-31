@@ -52,7 +52,7 @@ def ok(cond, msg):
 
 
 def parse_records():
-    with open(os.path.join(PACKET, "records.json")) as f:
+    with open(os.path.join(PACKET, "records.json"), newline="\n") as f:
         return json.load(f)
 
 
@@ -65,7 +65,7 @@ STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 
 
 def strict_lines(path):
-    with open(path) as f:
+    with open(path, newline="\n") as f:
         return sum(1 for line in f if STRICT_RE.match(line))
 
 
@@ -243,7 +243,7 @@ def prior_ranges():
         if not os.path.exists(rec_path):
             continue
         try:
-            with open(rec_path) as f:
+            with open(rec_path, newline="\n") as f:
                 collect_ranges(json.load(f), priors)
         except Exception:
             continue
@@ -299,7 +299,7 @@ def main():
            "%s strict recount mismatch" % name)
         total_strict += e["strict_instructions"]
         regen = objdump_lines(start, end)
-        with open(txt_path) as f:
+        with open(txt_path, newline="\n") as f:
             stored = [l for l in f.read().splitlines()
                       if l.strip() and "file format" not in l]
         ok(regen == stored, "%s objdump regeneration differs" % name)
@@ -422,7 +422,7 @@ def main():
        "overlap with #261 group-36 tcache window")
 
     # MANIFEST hashes
-    with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
+    with open(os.path.join(PACKET, "MANIFEST.sha256"), newline="\n") as f:
         for line in f:
             line = line.strip()
             if not line:
