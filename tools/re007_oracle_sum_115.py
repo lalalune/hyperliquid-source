@@ -3276,6 +3276,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
     arguments = parser.parse_args()
+    if not pathlib.Path(arguments.out).parts:
+        parser.error('--out must not be empty')
     print(json.dumps(generate(arguments.out), sort_keys=True))
 
 
