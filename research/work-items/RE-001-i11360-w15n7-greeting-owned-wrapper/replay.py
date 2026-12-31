@@ -95,7 +95,7 @@ def main():
    actual=command([exe],input=''.join(' '.join(map(str,c))+'\n' for c in cases)).splitlines()
    assert len(actual)==len(expected)
    for case,a,e in zip(cases,actual,expected):assert a==e,(case,a,e)
-   print(f'PASS opt{opt}: {len(cases)} native-instruction/Rust boundary comparisons')
+   print(f'PASS opt{opt}: {len(cases)} native-instruction/Rust boundary comparisons', flush=True)
   for i in range(2):
    obj=tmp/f'wrapper{i}.o';command(['rustc','+1.95.0','--edition=2021','--crate-name=candidate','--crate-type=lib','--emit=obj','-Copt-level=3','-Coverflow-checks=yes',P/'candidate.rs','-o',obj])
    elf=ELFFile(io.BytesIO(obj.read_bytes()));sec=elf.get_section_by_name('.text.greeting_owned');body=sec.data();relsec=elf.get_section_by_name('.rela.text.greeting_owned');symbols=elf.get_section(relsec['sh_link']);rels=[];mask=set()
@@ -105,7 +105,7 @@ def main():
    comparisons.append(dict(body=body.hex(),relocations=rels,unmasked_differences=[n for n,(a,b) in enumerate(zip(body,target)) if a!=b and n not in mask],length=len(body)))
   assert comparisons[0]==comparisons[1]
   frozen=json.loads((P/'comparison.json').read_text());assert comparisons[0]==frozen
-  print(f"Compiler: complete {len(target)}-byte FDE / {len(body)}-byte Rust body; {len(frozen['unmasked_differences'])} non-relocation differences retained")
+  print(f"Compiler: complete {len(target)}-byte FDE / {len(body)}-byte Rust body; {len(frozen['unmasked_differences'])} non-relocation differences retained", flush=True)
   source=(P/'candidate.rs').read_text()
   mutations=[('allocation-size','allocate(3)','allocate(4)'),('release-predicate','self.capacity != 0','self.capacity == 0'),('error-payload','Err(e) => Err(e)','Err(_) => Err(Error::E0([0;3]))')]
   for name,old,new in mutations:
@@ -117,7 +117,7 @@ def main():
    command(['rustc','+1.95.0','--edition=2021','-Copt-level=3','-Coverflow-checks=yes',directory/'driver.rs','-o',exe])
    actual=command([exe],input=''.join(' '.join(map(str,c))+'\n' for c in cases)).splitlines()
    assert len(actual)==len(expected) and actual!=expected,name
-  print(f'PASS {len(mutations)} compiled wrapper corruption controls')
+  print(f'PASS {len(mutations)} compiled wrapper corruption controls', flush=True)
  # Mutations to executed instructions, not merely evidence digests.
  mutants=[('capacity',0x232b9c8,b'\x04',(0,1,1,0,0)),('success-tag',0x232ba2b,b'\x09',(0,1,0,0,0)),('skip-free',0x232ba4a,b'\xeb',(1,2,0,0,0)),('oom-size',0x232ba6c,b'\x04',(4,0,0,0,0))]
  for name,addr,new,case in mutants:
@@ -125,8 +125,8 @@ def main():
   try:mutant=interpret(image,case,{addr:new[0]})
   except (AssertionError,X.Halt,X.EvidenceError):mutant='rejected'
   assert mutant!=baseline,name
- print(f'PASS {len(mutants)} interpreted instruction corruption controls')
- print('PASS focused input hashes, FDEs, allocator bindings, caller instruction boundaries, repeated object builds')
+ print(f'PASS {len(mutants)} interpreted instruction corruption controls', flush=True)
+ print('PASS focused input hashes, FDEs, allocator bindings, caller instruction boundaries, repeated object builds', flush=True)
  digest=sha(('\n'.join(expected)+'\n').encode());assert digest=='3b61deff94227025d23d20757c479df7a8dce225879e8bba0019f49fc9365193'
- print('Rows SHA256 '+digest)
+ print('Rows SHA256 '+digest, flush=True)
 if __name__=='__main__':main()
