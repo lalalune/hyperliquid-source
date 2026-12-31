@@ -277,7 +277,7 @@ def main():
     print("totals", totals, "bodies.bin", twins.sha(blob))
     result = dict(target="node115", target_sha256=u.SHA256, totals=totals, records=rows)
     export("bodies.bin", blob, opts.write)
-    export("records.json", (json.dumps(result, indent=2, default=bytes.hex) + "\n").encode(), opts.write)
+    export("records.json", (json.dumps(result, indent=2, default=bytes.hex, sort_keys=True) + "\n").encode(), opts.write)
 
 
 if __name__ == "__main__":
