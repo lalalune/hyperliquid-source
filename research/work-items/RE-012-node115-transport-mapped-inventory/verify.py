@@ -738,7 +738,7 @@ def validate_committed(
 
 def generate() -> None:
     summary, inv_tsv, excl_tsv, dep_tsv, vt_tsv = build_inventory()
-    RECORDS_PATH.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
+    RECORDS_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     INVENTORY_TSV_PATH.write_text(inv_tsv, encoding="utf-8", newline="\n")
     EXCLUDED_TSV_PATH.write_text(excl_tsv, encoding="utf-8", newline="\n")
     DEPENDENCY_TSV_PATH.write_text(dep_tsv, encoding="utf-8", newline="\n")
