@@ -125,7 +125,7 @@ def commands(machine):
     for key in ['node-ip','disable-delegations','commission-bps','signer']:
         invalid = OPTIONAL[PROFILE][OPTIONAL[PROFILE].index(key):]
         require(run(PROFILE,normal(PROFILE)|dict.fromkeys(invalid,'X'))[:2]==['invalid',key],'precedence')
-    raw = ''.join(json.dumps(row,separators=(',',':'),ensure_ascii=False)+'\n' for row in rows).encode()
+    raw = ''.join(json.dumps(row,separators=(',',':'),ensure_ascii=False, sort_keys=True)+'\n' for row in rows).encode()
     pin('payloads.jsonl',raw)
     return dict(lookups=lookups,locations=locations,rows=len(rows),payloads_sha256=sha256(raw).hexdigest(),
                 outcomes=dict(Counter(str(row[1][0]) for row in rows)),ascii_probes=2*3*95)
@@ -201,7 +201,7 @@ def evidence(im):
 
 if __name__=='__main__':
     result = evidence(x.load_image())
-    pin('records.json',(json.dumps(result,indent=2)+'\n').encode())
+    pin('records.json',(json.dumps(result,indent=2, sort_keys=True)+'\n').encode())
     print(x.SHA256,result['cases']['rows'],result['cases']['outcomes'])
     print(result['negative'],'address probes',result['cases']['ascii_probes'])
     print('controls',len(result['controls']),'steps',result['steps'],'visited',result['visited'])
