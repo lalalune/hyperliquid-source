@@ -137,8 +137,10 @@ def table_binding(data):
                  for (_,_,v) in entries if v==METHOD)
     if slots!=[METHOD_SLOT]:
         raise ValueError('table binding changed')
-    section=next(s['name'] for s in sections(data)
-                 if s['type']!=8 and s['address']<=TABLE<s['address']+s['size'])
+    # SHF_ALLOC only: a non-allocated section is not mapped at sh_addr,
+    # so it cannot be the section containing the table.
+    section=next((s['name'] for s in sections(data)
+                 if s['type']!=8 and s.get('flags',2)&2 and s['address']<=TABLE<s['address']+s['size']),None)
     if section!=TABLE_SECTION:
         raise ValueError('table binding changed')
     return {'table':hex(TABLE),'section':section,'words':words,
