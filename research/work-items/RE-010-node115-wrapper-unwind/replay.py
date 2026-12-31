@@ -192,7 +192,7 @@ def main(write):
     print("Rejected", len(rows)*3, "CIE, frame program and LSDA mutations")
     print("Rejected", sum(len(r["edges"]) for r in rows), "each of drop redirects and shifted pads")
     data = dict(target_sha256=uw.SHA256, rows=rows)
-    encoded = json.dumps(data, default=bytes.hex, separators=(",", ":")).replace('},{"wave":', '},\n{"wave":') + "\n"
+    encoded = json.dumps(data, default=bytes.hex, separators=(",", ":"), sort_keys=True).replace('},{"wave":', '},\n{"wave":') + "\n"
     output = HERE/"frames.json"
     if write:
         output.write_text(encoded)
