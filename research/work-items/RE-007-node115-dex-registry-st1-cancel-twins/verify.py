@@ -17,6 +17,15 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sections(b):
     shoff = struct.unpack_from('<Q', b, 0x28)[0]
     size, count, names = struct.unpack_from('<HHH', b, 0x3A)
@@ -215,7 +224,7 @@ def main():
                 assert same and not any(q for _l, q in same), f'{flags} still qualifies'
                 print(f'control {flags}: {s["start"]:#x} lengths {sorted({l for l, _q in same})}'
                       f' against {len(target)}, not qualified')
-    doc = json.loads((HERE / 'records.json').read_text())
+    doc = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     blob = (HERE / 'bodies.bin').read_bytes()
     total = raw = fields = 0
     assert [r['id'] for r in doc['records']] == [s['id'] for s in specs['windows']]
