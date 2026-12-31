@@ -72,7 +72,7 @@ def functions(out):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -150,7 +150,7 @@ def run(out):
                         edges.append(edge(element, loc, "lea", ptr))
             fields.append(field)
         metrics = check(a, raw, fields, b"", native, b"")
-        print(hex(a), typ, codec, n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "outside relocations")
+        print(hex(a), typ, codec, n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "outside relocations", flush=True)
         for i in range(n+1):
             bad = bytearray(native)
             if i == n:
@@ -182,7 +182,7 @@ def run(out):
                 assert str(e) == "destination"
             else:
                 raise AssertionError("accepted exchanged calls")
-    print(len(rows), "FDEs", len(blob), "bytes", rejected, "mutations and six exchanged bindings rejected")
+    print(len(rows), "FDEs", len(blob), "bytes", rejected, "mutations and six exchanged bindings rejected", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows)
 def main():
     mode, out = sys.argv[1:]
