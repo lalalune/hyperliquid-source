@@ -82,13 +82,13 @@ def tests(scratch, operations):
         key, ident, _ = objects[index]
         return {"entries": [["0x" + key.hex(), ident]], "children": list(children)}
 
-    tree = save("tree.json", json.dumps({"depth": 1, "root": node(1, [node(0), node(2)])}).encode())
+    tree = save("tree.json", json.dumps({"depth": 1, "root": node(1, [node(0), node(2)])}, sort_keys=True).encode())
 
     def measured(name, site, source, records, input_wire=raw):
-        raw_manifest = json.dumps({"wire": input_wire, "store": {**site, "kind": source}, "bodies": records}).encode()
+        raw_manifest = json.dumps({"wire": input_wire, "store": {**site, "kind": source}, "bodies": records}, sort_keys=True).encode()
         entry = save(f"fixture-{name}.json", raw_manifest)
         report = run(scratch / entry["path"], entry["sha256"], scratch, scratch / name, *operations)
-        print(json.dumps(report))
+        print(json.dumps(report, sort_keys=True))
         return report
 
     for store, kind in ((ring, "ring"), (tree, "tree")):
@@ -134,6 +134,6 @@ if __name__ == "__main__":
         operations = prepare(args.repo.resolve(), scratch)
         if args.case:
             result = run(args.case.resolve(), args.case_sha, scratch, args.output, *operations)
-            print(json.dumps(result))
+            print(json.dumps(result, sort_keys=True))
             raise SystemExit(0 if result["body_custody"] is not None else 1)
         tests(scratch, operations)
