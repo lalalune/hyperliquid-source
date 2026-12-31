@@ -73,7 +73,7 @@ def builds(src, inputs, expected):
             subprocess.run(flags + [here/"probe.rs", "--extern", "weights="+lib, "-o", exe], check=True)
             out = subprocess.check_output([exe], input="".join(inputs), text=True)
             assert out.splitlines() == expected
-            print(level, "matches", len(expected), hashlib.sha256(out.encode()).hexdigest())
+            print(level, "matches", len(expected), hashlib.sha256(out.encode()).hexdigest(), flush=True)
 
 
 if __name__ == "__main__":
@@ -96,20 +96,20 @@ if __name__ == "__main__":
             # Capture R15 at the addition, independent of the tag model.
             extra = h.extra
             if i in (0, len(shapes_list)-1):
-                print(a, b, tag, h.held, h.called, extra, outcome, log)
+                print(a, b, tag, h.held, h.called, extra, outcome, log, flush=True)
             inputs.append(f"{','.join(map(str,a))} {val} {','.join(map(str,b))} {tag} 12345\n")
             expected.append(f"{h.held} {int(h.called)} {extra}")
     assert h.called and h.extra == 0
     bad = Capture(h.image)
     bad.machine.patches[0x44a9690] = 0
     bad.run(c)
-    print("tag mask 1 -> 0", h.extra, bad.extra)
+    print("tag mask 1 -> 0", h.extra, bad.extra, flush=True)
     assert bad.extra == 12345
     c.store2 = make((3, 3, 2, 1), 99)
     h.run(c)
     bad = Capture(h.image)
     bad.machine.patches[0x44a95ad] = 0
     bad.run(c)
-    print("payload displacement 8 -> 0", h.held, bad.held)
+    print("payload displacement 8 -> 0", h.held, bad.held, flush=True)
     assert (h.held, bad.held) == (99, 0)
     builds(base["src"], inputs, expected)
