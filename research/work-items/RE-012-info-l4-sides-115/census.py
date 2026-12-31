@@ -107,7 +107,7 @@ def census(build):
     sources.extend(Path(m["__file__"]) for m in (prior, dex, base, q, base["timing"]))
     doc = dict(target_sha256=q["SHA"], records=[pair], uncredited=helpers, route=route(node),
                control=control.hex(), sources={str(f.relative_to(ROOT)): sha(f.read_bytes()) for f in sources})
-    return (json.dumps(doc, indent=2)+"\n").encode(), s.data()
+    return (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode(), s.data()
 
 
 def build_delta(records, bodies_sha, census_sha):
