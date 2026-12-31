@@ -241,4 +241,4 @@ with tempfile.TemporaryDirectory(dir=W) as tmp:
     run(rc,'--edition=2021','--test','-O',P/'tests.rs','--extern',f'base={d}/libbase.rlib',
         '--extern',f'vote_quorum_probe={d}/libvote.rlib','-L',f'dependency={d}','-o',d/'tests')
     log(run(d/'tests','--test-threads=1').strip())
-print(json.dumps(result,indent=2))
+print(json.dumps(result,indent=2, sort_keys=True))
