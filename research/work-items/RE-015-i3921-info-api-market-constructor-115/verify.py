@@ -70,7 +70,7 @@ def main():
         # Equal literal symbols have a single base, though their relocation addends differ.
         doc=dict(target=dict(path=selector.NODE,sha256=selector.SHA),start=START,end=END,source_sha256=sha(source.encode()),body_sha256=sha(body),target_body_sha256=sha(node.read(START,END-START)),relocations=rows,comparison=result,collector_identity=False,registered_fdes=0,registered_bytes=0,claim='constructor-only candidate; collector equivalence unresolved',collector_source_bytes=len(bytes.fromhex(rows[2]['referenced_bytes'])),collector_target_bytes=node.fdes[0x2ee6460]-0x2ee6460)
         if args.generate:
-            (HERE/'records.json').write_text(json.dumps(doc,indent=2)+'\n');(HERE/'bodies.bin').write_bytes(body)
+            (HERE/'records.json').write_text(json.dumps(doc,indent=2, sort_keys=True)+'\n');(HERE/'bodies.bin').write_bytes(body)
         else:
             require(doc==json.loads((HERE/'records.json').read_text()),'record reproducibility')
             require(body==(HERE/'bodies.bin').read_bytes(),'body reproducibility')
