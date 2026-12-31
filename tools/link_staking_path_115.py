@@ -679,7 +679,7 @@ def generate(data, out):
     write_tsv(out / 'literals.tsv', ('label', 'site_va', 'instruction_hex', 'literal_va', 'literal_file_offset', 'length', 'ascii'), literals)
     write_tsv(out / 'constants.tsv', ('label', 'site_va', 'site_file_offset', 'instruction_hex', 'value'), constants)
     write_tsv(out / 'exception-sites.tsv', ('role', 'function_start_va', 'lsda_va', 'encoding_va', 'call_start_va', 'call_end_va_exclusive', 'landing_pad_va', 'action'), exception_sites)
-    (out / 'summary.json').write_text(json.dumps(summary, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(summary, sort_keys=True, indent=2) + '\n', encoding='utf-8', newline="\n")
     return summary
 
 
