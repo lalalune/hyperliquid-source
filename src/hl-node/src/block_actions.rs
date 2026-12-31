@@ -1005,7 +1005,7 @@ impl Plan {
             }
             if let Some(started) = started.as_mut().filter(|_| new_bucket) {
                 for user in schedule_cancel::take_due(scheduled_cancels, previous_ms, (time_ms, self.sub_ms_ns)) {
-                    started.orders.cancel_all(&user)?;
+                    started.orders.cancel_all(&user, time_ms)?;
                 }
             } else if new_bucket {
                 let spot_pairs = deployment
@@ -2265,7 +2265,7 @@ impl State<'_> {
         if is_hlp(user) {
             self.venue.hlp_cancel = Some(now);
         }
-        let cancelled = places.into_iter().map(|(place, id)| orders.cancel(user, place, id));
+        let cancelled = places.into_iter().map(|(place, id)| orders.cancel(user, place, id, self.time_ms));
         Ok(ActionResult::Cancelled(cancelled.collect::<Result<_, _>>()?))
     }
 

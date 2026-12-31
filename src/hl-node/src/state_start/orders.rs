@@ -31,7 +31,7 @@ use node115_abci::state::named_checkpoint_typed::clearing::{
 use node115_abci::state::named_checkpoint_typed::exchange::{SeqMap, Side};
 use node115_abci::state::named_checkpoint_typed::open_orders::OpenOrders;
 use node115_abci::state::named_checkpoint_typed::spot::{
-    Book, BookOrder, Books, Entry, LevelKey, Relationships, Untriggered,
+    Book, BookOrder, Books, Entry, LevelKey, PriorityKey, Relationships, Untriggered,
 };
 use node115_abci::state::named_checkpoint_typed::{NamedCheckpoint, Restriction};
 use node115_abci::state::state_records::User;
@@ -75,6 +75,9 @@ struct Pair {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Orders {
     open: OpenOrders,
+    /// Rounded Locus msc.apw for levels with priority state. Older local ledgers
+    /// do not carry the window and cannot resume an active priority queue.
+    pub(crate) priority_ms: Option<u64>,
     markets: Vec<Market>,
     pairs: Vec<Pair>,
     /// Size and leverage, for the accounts with orders.
@@ -135,14 +138,72 @@ fn links<'a>(book: &'a mut Book, user: &User, oid: u64) -> Result<Option<&'a mut
 }
 
 /// Take a resting order out of its level, the slab and the indexes.
-fn unlink(book: &mut Book, order: &BookOrder, key: u64) -> Result<(), String> {
+fn unlink(
+    book: &mut Book,
+    order: &BookOrder,
+    key: u64,
+    now_ms: u64,
+    priority_ms: Option<u64>,
+) -> Result<(), String> {
     const BROKEN: &str = "a level of a book does not fit its orders";
-    if order.priority_rate.is_some() {
-        return Err("cancelling an order with a priority is not implemented".into());
-    }
     let price = i64::try_from(order.core.limit_px.0.get()).map_err(|_| BROKEN)?;
     let (half, price) = if order.core.side == Side::B { (0, -price) } else { (1, price) };
     let price = LevelKey(NonZeroI64::new(price).ok_or(BROKEN)?);
+    // The expiry pass precedes unlinking, so it must see the original links.
+    // See PriorityLevelQueue::expire_priority and RE-012-i11358-state-priority-cancel.
+    let level = book.halfs[half].levels.get_mut(&price).ok_or(BROKEN)?;
+    if let Some(delay) = priority_ms {
+        let due = |time: u64| time.saturating_add(delay) <= now_ms;
+        let mut crossed = 0;
+        while let Some(slot) = level.z {
+            let index = usize::try_from(slot).map_err(|_| BROKEN)?;
+            let Some(Entry::Occupied(row)) = book.bod.entries.get(index) else {
+                return Err(BROKEN.into());
+            };
+            if !due(row.core.timestamp) {
+                break;
+            }
+            crossed += 1;
+            if crossed > level.summary.count || crossed > book.bod.entries.len() as u64 {
+                return Err(BROKEN.into());
+            }
+            level.z = row.next_key;
+        }
+        if crossed != 0 {
+            level.priorities.clear();
+            level.queue.clear();
+        } else {
+            // Expired entries can refer to already cancelled orders. Only a
+            // live entry takes the better-ranked prefix out of the index.
+            let mut expired = 0;
+            for entry in &level.queue {
+                let t = &entry.time;
+                if !due(super::millis((t.date.packed, t.seconds_of_day, t.nanoseconds))?) {
+                    break;
+                }
+                expired += 1;
+                if level.priorities.remove(&entry.key).is_some() {
+                    while level.priorities.first_key_value().is_some_and(|(k, _)| k < &entry.key) {
+                        level.priorities.pop_first();
+                    }
+                }
+            }
+            level.queue.drain(..expired);
+        }
+        // The time queue keeps the removed order until expiry. The sorted
+        // index loses only the exact (rate, oid) pair, which may be gone.
+        if let Some(rate) = order.priority_rate {
+            level.priorities.remove(&PriorityKey { rate, oid: order.oid });
+        }
+        if level.z == Some(key) {
+            level.z = order.next_key;
+        }
+    } else {
+        if order.priority_rate.is_some() || !level.priorities.is_empty() || !level.queue.is_empty() {
+            return Err("missing priority window for a state-file cancel".into());
+        }
+        level.z = None;
+    }
     if let Some(before) = order.prev_key {
         resting(book, Some(before))?.next_key = order.next_key;
     }
@@ -151,16 +212,12 @@ fn unlink(book: &mut Book, order: &BookOrder, key: u64) -> Result<(), String> {
     }
     let levels = &mut book.halfs[half].levels;
     let level = levels.get_mut(&price).ok_or(BROKEN)?;
-    if !level.priorities.is_empty() || !level.queue.is_empty() {
-        return Err("cancelling at a level with priorities is not implemented".into());
-    }
     if order.prev_key.is_none() {
         level.first = order.next_key;
     }
     if order.next_key.is_none() {
         level.last = order.prev_key;
     }
-    level.z = None;
     let size = order.resting_sz.0;
     level.summary.size.0 = level.summary.size.0.checked_sub(size).ok_or(BROKEN)?;
     level.summary.count = level.summary.count.checked_sub(1).ok_or(BROKEN)?;
@@ -183,7 +240,15 @@ impl Orders {
         let perp = dexs.next().map_or(Books(Vec::new()), |dex| dex.books.clone());
         let elsewhere = dexs.flat_map(|dex| &dex.books.0).flat_map(|book| book.user_states.keys()).map(|u| u.0);
         let spot = state.spot_books.clone();
+        let ms = (f64::from_bits(locus.msc.apw.0) * 1000.0).round();
+        let delay = if ms.is_finite() { ms as u64 } else { 0 };
+        let timed = perp.0.iter().chain(&spot.0).any(|book| {
+            book.halfs.iter().flat_map(|half| half.levels.values()).any(|level| {
+                !level.queue.is_empty() || !level.priorities.is_empty() || (delay != 0 && level.z.is_some())
+            }) || book.bod.entries.iter().any(|r| matches!(r, Entry::Occupied(o) if o.priority_rate.is_some()))
+        });
         let mut out = Self {
+            priority_ms: timed.then_some(delay),
             elsewhere: elsewhere.collect(),
             open: OpenOrders { perp, spot, tracker: OpenOrderTracker { user_to_data: SeqMap(Vec::new()) } },
             markets: Vec::new(),
@@ -301,7 +366,7 @@ impl Orders {
     }
 
     /// One row of a request.
-    pub(crate) fn cancel(&mut self, user: &Address, place: Place, id: OrderId) -> Result<Result<u64, CancelError>, String> {
+    pub(crate) fn cancel(&mut self, user: &Address, place: Place, id: OrderId, now_ms: u64) -> Result<Result<u64, CancelError>, String> {
         self.requested = self.requested.saturating_add(1);
         let user = User(*user);
         let oid = match id {
@@ -312,7 +377,7 @@ impl Orders {
             }
         };
         let Some(oid) = oid else { return Ok(Err(CancelError::NotFound)) };
-        if !self.remove(place, &user, oid, &mut BTreeSet::new())? {
+        if !self.remove(place, &user, oid, now_ms, &mut BTreeSet::new())? {
             return Ok(Err(CancelError::NotFound));
         }
         self.cancelled = self.cancelled.saturating_add(1);
@@ -321,7 +386,7 @@ impl Orders {
 
     /// All orders of an account, as a scheduled cancel takes them (`0x2bf9910`): the books in
     /// their order, and in each the orders in that of their IDs. The counters stay.
-    pub(crate) fn cancel_all(&mut self, user: &Address) -> Result<(), String> {
+    pub(crate) fn cancel_all(&mut self, user: &Address, now_ms: u64) -> Result<(), String> {
         if self.elsewhere.contains(user) {
             return Err("a scheduled cancel of orders of another DEX is not implemented".into());
         }
@@ -337,7 +402,7 @@ impl Orders {
             }
             ids.sort_unstable();
             for oid in ids {
-                self.remove(place, &user, oid, &mut BTreeSet::new())?;
+                self.remove(place, &user, oid, now_ms, &mut BTreeSet::new())?;
             }
             self.book(place)?.user_states.remove(&user);
         }
@@ -353,7 +418,7 @@ impl Orders {
     }
 
     /// Remove an order of `user` after its children. `false` if there is none.
-    fn remove(&mut self, place: Place, user: &User, oid: u64, path: &mut BTreeSet<u64>) -> Result<bool, String> {
+    fn remove(&mut self, place: Place, user: &User, oid: u64, now_ms: u64, path: &mut BTreeSet<u64>) -> Result<bool, String> {
         let Some(children) = links(self.book(place)?, user, oid)?.map(|links| links.children.clone()) else {
             return Ok(false);
         };
@@ -361,10 +426,11 @@ impl Orders {
             return Err("the orders of a book are children of each other".into());
         }
         for child in children {
-            self.remove(place, user, child, path)?;
+            self.remove(place, user, child, now_ms, path)?;
         }
         path.remove(&oid);
 
+        let priority_ms = self.priority_ms;
         let book = self.book(place)?;
         let own = links(book, user, oid)?.ok_or("an order went with its child")?;
         let (peer, parent) = (own.sibling.take(), own.parent.take());
@@ -376,7 +442,7 @@ impl Orders {
         }
         let cloid = if let Some(&key) = get(&book.oid_to_key, &oid) {
             let order = resting(book, Some(key))?.clone();
-            unlink(book, &order, key)?;
+            unlink(book, &order, key, now_ms, priority_ms)?;
             match place {
                 Place::Perp(index) => self.release_margin(user, index, &order)?,
                 Place::Spot(index) => self.release_hold(user, index, &order)?,
@@ -465,6 +531,13 @@ impl Orders {
     }
 
     pub(crate) fn encode(&self, out: &mut Vec<u8>) {
+        // The old local format starts with a nonempty encoded OpenOrders.
+        // A zero length tags the timed form, leaving the enclosing clock
+        // header and the named checkpoint representation unchanged.
+        if let Some(delay) = self.priority_ms {
+            put(out, Vec::<u8>::new());
+            put(out, delay);
+        }
         put(out, self.open.to_bytes().expect("the maps of the books have no key twice"));
         put(out, self.markets.iter().map(|m| (m.mark, m.leverage)).collect::<Vec<_>>());
         put(out, self.pairs.iter().map(|p| (p.base, p.quote, p.lot)).collect::<Vec<_>>());
@@ -479,10 +552,19 @@ impl Orders {
     }
 
     pub(crate) fn decode(input: &mut &[u8]) -> Result<Self, String> {
-        let open = OpenOrders::from_bytes(&take::<Vec<u8>>(input)?).ok_or("the open orders cannot be read")?;
+        let mut bytes = take::<Vec<u8>>(input)?;
+        let priority_ms = if bytes.is_empty() {
+            let delay = take::<u64>(input)?;
+            bytes = take(input)?;
+            Some(delay)
+        } else {
+            None
+        };
+        let open = OpenOrders::from_bytes(&bytes).ok_or("the open orders cannot be read")?;
         let markets = take::<Vec<(u64, u32)>>(input)?;
         let pairs = take::<Vec<(u64, u64, u64)>>(input)?;
         let mut out = Self {
+            priority_ms,
             open,
             markets: markets.into_iter().map(|(mark, leverage)| Market { mark, leverage }).collect(),
             pairs: pairs.into_iter().map(|(base, quote, lot)| Pair { base, quote, lot }).collect(),
