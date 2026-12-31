@@ -86,6 +86,26 @@ import struct
 import subprocess
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -206,7 +226,7 @@ def va_to_offset(secs, va, length=1):
             raise ValueError("va_to_offset requires exact dict sections")
         for field, limit in (("type", 2 ** 32), ("address", 2 ** 64),
                              ("offset", 2 ** 64), ("size", 2 ** 64)):
-            value = sec.get(field)
+            value = _get_strict(sec, field)
             if type(value) is not int or not 0 <= value < limit:
                 raise ValueError(
                     "va_to_offset requires exact native-width fields")
@@ -477,7 +497,7 @@ def loop_census(insns, head, back):
     for i in loop:
         if base_mnemonic(i.mnemonic) == "pshufd":
             imm = parse_operand(split_operands(i.operands)[-1])[1]
-            pshufd_imms[hx(imm)] = pshufd_imms.get(hx(imm), 0) + 1
+            pshufd_imms[hx(imm)] = _get_strict(pshufd_imms, hx(imm), 0) + 1
     return loop, {
         "paddd": count("paddd"),
         "pxor": count("pxor"),
@@ -616,7 +636,7 @@ def trace_body(data, secs, insns):
         raise ValueError(
             f"counter vpinsrd construction changed: {entry_pinsrd}")
 
-    gate = by_va.get(GATE)
+    gate = _get_strict(by_va, GATE)
     if gate is None or gate.mnemonic != "test" \
             or gate.operands != "esi,esi":
         raise ValueError("round-count gate changed")
@@ -644,13 +664,13 @@ def trace_body(data, secs, insns):
     loop_insns, census = loop_census(insns, LOOP_HEAD, LOOP_BACK)
     if census != EXPECTED_LOOP_CENSUS:
         raise ValueError(f"round-loop census changed: {census}")
-    dec = by_va.get(LOOP_DEC)
+    dec = _get_strict(by_va, LOOP_DEC)
     if dec is None or dec.mnemonic != "dec" or dec.operands != "esi":
         raise ValueError("loop counter decrement changed")
 
     # Post-loop: sigma loaded at 0x5bbb4b3, four adds into the
     # constant rows, then the jump into the shared epilogue.
-    sigma_add = by_va.get(0x5BBB4B3)
+    sigma_add = _get_strict(by_va, 0x5BBB4B3)
     if sigma_add is None or sigma_add.mnemonic != "vmovdqa" \
             or sigma_add.comment_target() != SIGMA_VA:
         raise ValueError("post-loop sigma load changed")
@@ -661,7 +681,7 @@ def trace_body(data, secs, insns):
                    hx(0x5BBB4C3), hx(0x5BBB4CE)]:
         raise ValueError(f"post-loop feed-forward adds changed: {ff_adds}")
 
-    zero_first = by_va.get(ZERO_PATH)
+    zero_first = _get_strict(by_va, ZERO_PATH)
     if zero_first is None or zero_first.mnemonic != "vmovdqa" \
             or zero_first.comment_target() != DOUBLE_SIGMA_VA:
         raise ValueError("zero-round doubled-sigma load changed")
@@ -782,7 +802,7 @@ def trace_f2_contract(data, secs, insns):
 
 def dispatcher_analysis(insns):
     by_va = {i.va: i for i in insns}
-    slot_load = by_va.get(0x5BBA80D)
+    slot_load = _get_strict(by_va, 0x5BBA80D)
     if slot_load is None or slot_load.comment_target() != 0x64DFA60:
         raise ValueError("dispatcher feature-slot load changed")
 
@@ -867,14 +887,14 @@ def direct_transfer_census(data, secs, snapshot, ranges, target):
     dis_cache = {}
     for kind in ("call", "jmp"):
         for va in raw[kind]:
-            fde = fde_of.get(va)
+            fde = _get_strict(fde_of, va)
             if fde is None:
                 raise ValueError(
                     f"direct transfer candidate {va:#x} is in no FDE")
             if fde not in dis_cache:
                 _t, dinsns = disassemble(snapshot, fde[0], fde[1])
                 dis_cache[fde] = {i.va: i for i in dinsns}
-            insn = dis_cache[fde].get(va)
+            insn = _get_strict(dis_cache[fde], va)
             if insn is None or insn.mnemonic != kind:
                 continue
             ops = split_operands(insn.operands)
