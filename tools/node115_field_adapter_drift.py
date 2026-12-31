@@ -13,6 +13,21 @@ import struct
 import elf_index
 from build_provenance import program_headers
 
+
+def _is_symlink_strict(path):
+    """path.is_symlink() refusing an empty/collapsed path.
+
+    A computed path that silently collapsed to "" becomes
+    Path("") == Path("."), so is_symlink() quietly judges the
+    current working directory instead of the intended path.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("is_symlink path is empty/collapsed to '.'; refusing to judge the current directory")
+    return path.is_symlink()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -374,7 +389,7 @@ def analyze(target, archive):
 
 def generate(binary, libcore, output):
     output = Path(output)
-    if output.exists() or output.is_symlink():
+    if output.exists() or _is_symlink_strict(output):
         raise FileExistsError('output already exists; preserve previous evidence')
     target, archive = Path(binary).read_bytes(), Path(libcore).read_bytes()
     result = analyze(target, archive)
