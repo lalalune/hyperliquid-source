@@ -186,7 +186,7 @@ def main():
                   raw=raw.hex(), raw_sha256=digest(raw), placed_sha256=digest(placed),
                   tls_offset=disp, tls_witness=0x4747b2b, bindings=BINDINGS, data=data,
                   frame={k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items()})
-    for filename, blob in (("placed.bin", placed), ("records.json", (json.dumps(record, indent=2)+"\n").encode())):
+    for filename, blob in (("placed.bin", placed), ("records.json", (json.dumps(record, indent=2, sort_keys=True)+"\n").encode())):
         if sys.argv[1:] == ["--write"]:
             (HERE / filename).write_bytes(blob)
         require((HERE / filename).read_bytes() == blob, filename)
