@@ -67,7 +67,7 @@ def build(target):
                 short = [dict(f, symbol=f['symbol'].split('17h')[0]) for f in fields]
                 # The first half of the chain reloads the captured table in the loop.
                 if body[0xac:0xb0] == bytes.fromhex('488b4b48'):
-                    found[body[SEARCH:SEARCH + 2]].add((body, json.dumps(short)))
+                    found[body[SEARCH:SEARCH + 2]].add((body, json.dumps(short, sort_keys=True)))
     result = []
     for _, _, _, opcode in WINDOWS:
         (body, fields), = found[opcode]
@@ -134,7 +134,7 @@ def register(document):
     shard = json.loads(path.read_text())
     shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
     shard['windows'] += [window(record) for record in document['records']]
-    path.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
 
 
 def replay():
@@ -156,7 +156,7 @@ def main():
     args = parser.parse_args()
     built = build(args.build) if args.build else replay()
     document = measure(built, NODE.read_bytes())
-    text = json.dumps(document, indent=1) + '\n'
+    text = json.dumps(document, indent=1, sort_keys=True) + '\n'
     if args.write:
         (HERE / 'bodies.bin').write_bytes(b''.join(b for b, _ in built))
         (HERE / 'comparison.json').write_text(text)
