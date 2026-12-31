@@ -157,10 +157,19 @@ def truth_table():
 
 
 def direct_callers(data):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    texts=[s for s in sections(data) if s['name']=='.text']
+    if len(texts)!=1:
+        raise ValueError('expected exactly one .text section')
+    text=texts[0]
+    if text['type']==8:
+        raise ValueError('.text section is NOBITS')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
+    if len(body)!=text['size']:
+        raise ValueError('.text section is truncated')
     count=0;index=body.find(b'\xe8')
     while index!=-1:
+        if index+5>len(body):
+            raise ValueError('direct call at end of .text is truncated')
         if base+index+5+struct.unpack_from('<i',body,index+1)[0]==OWNER[0]:
             count+=1
         index=body.find(b'\xe8',index+1)
