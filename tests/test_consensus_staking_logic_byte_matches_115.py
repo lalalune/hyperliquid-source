@@ -21,6 +21,8 @@ class TestConsensusStakingLogicByteMatches115(unittest.TestCase):
         sys.path.insert(0, str(REPO / "tools"))
         import verify_packets
 
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-consensus-staking-logic-byte-matches/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'fmt_pic.rs', 'logic.rs', 'records.json', 'verify.py'])
         entries = verify_packets.parse_manifest(MANIFEST)
         self.assertEqual(len(entries), 5)
         for expected_sha, rel_name in entries:
