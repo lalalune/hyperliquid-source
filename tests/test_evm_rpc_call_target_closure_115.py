@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-011-i3922-evm-rpc-call-targets"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "calltargets.py", "got.tsv", "leads.py", "offline.log", "report.py", "summary.json", "targets.tsv", "verify.py", "vtable-gaps.tsv", "vtable-targets.tsv", "vtables.py")
 STABLE = ("target_va", "size", "how", "counted_callers")
 
 
@@ -18,6 +19,9 @@ def stable(path):
 class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in lines if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         self.assertEqual(len(lines), 12)
         for line in lines:
             digest, name = line.split()
