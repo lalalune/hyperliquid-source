@@ -427,6 +427,41 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if 0xD8 <= byte <= 0xDF and not opsize and not rep and not repne:
+        modrm_byte = window[pos]
+        reg_field = (modrm_byte >> 3) & 7
+        arith = ("fadd", "fmul", "fcom", "fcomp", "fsub", "fsubr", "fdiv", "fdivr")
+        if modrm_byte >> 6 != 3:
+            mem_forms = {0xD8: (arith, 4, 0), 0xDC: (arith, 8, 0),
+                         0xD9: (("fld", None, "fst", "fstp"), 4, 0),
+                         0xDD: (("fld", None, "fst", "fstp"), 8, 0),
+                         0xDB: (("fild", None, "fist", "fistp"), 4, 1),
+                         0xDF: (("fild", None, "fist", "fistp"), 2, 1)}
+            if byte in mem_forms and reg_field < len(mem_forms[byte][0]) and mem_forms[byte][0][reg_field]:
+                names, size, mode = mem_forms[byte]
+                reg, rm = modrm()
+                return finish(names[reg_field], rm, w=size, cc=mode)
+            if byte == 0xDF and reg_field in (5, 7):
+                reg, rm = modrm()
+                return finish("fild" if reg_field == 5 else "fistp", rm, w=8, cc=1)
+        elif byte == 0xD8:
+            pos += 1
+            return finish(arith[reg_field], ("i", modrm_byte & 7), w=8, cc=1)
+        elif byte == 0xDC and reg_field in (0, 1, 4, 5, 6, 7):
+            pos += 1
+            return finish(arith[reg_field], ("i", modrm_byte & 7), w=8, cc=2)
+        elif byte == 0xD9 and modrm_byte in (0xD0, 0xE0, 0xE1, 0xE8, 0xEE, 0xFA):
+            pos += 1
+            return finish({0xD0: "fnop", 0xE0: "fchs", 0xE1: "fabs",
+                           0xE8: "fld1", 0xEE: "fldz", 0xFA: "fsqrt"}[modrm_byte], w=8)
+        elif byte == 0xD9 and reg_field in (0, 1):
+            pos += 1
+            return finish("fld" if reg_field == 0 else "fxch",
+                          ("i", modrm_byte & 7), w=8, cc=1)
+        elif byte == 0xDD and reg_field in (2, 3):
+            pos += 1
+            return finish("fst" if reg_field == 2 else "fstp",
+                          ("i", modrm_byte & 7), w=8, cc=1)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1298,6 +1333,103 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("fld", "fild", "fst", "fstp", "fist", "fistp", "fadd", "fmul",
+                    "fsub", "fsubr", "fdiv", "fdivr", "fcom", "fcomp", "fxch",
+                    "fchs", "fabs", "fsqrt", "fnop", "fld1", "fldz"):
+            if not hasattr(self, "fpu"):
+                self.fpu = []
+            stack = self.fpu
+            def top():
+                if not stack:
+                    stack.append(0.0)
+                return stack[-1]
+            def push(value):
+                stack.append(float(value))
+                if len(stack) > 8:
+                    del stack[0]
+            def operand_value():
+                if row.a[0] == "i":
+                    return stack[-1 - row.a[1]] if row.a[1] < len(stack) else 0.0
+                bits = self.memory.read(self.address(row.a), width)
+                if row.cc == 1:
+                    return float(bits - (1 << (8 * width)) if bits >> (8 * width - 1) else bits)
+                if width == 4:
+                    return struct.unpack("<f", struct.pack("<I", bits))[0]
+                return struct.unpack("<d", struct.pack("<Q", bits))[0]
+            if op in ("fld", "fild"):
+                push(operand_value())
+            elif op in ("fld1", "fldz"):
+                push(1.0 if op == "fld1" else 0.0)
+            elif op == "fxch":
+                index = row.a[1]
+                while len(stack) <= index:
+                    stack.insert(0, 0.0)
+                stack[-1], stack[-1 - index] = stack[-1 - index], stack[-1]
+            elif op in ("fst", "fstp", "fist", "fistp"):
+                value = top()
+                if row.a[0] == "i":
+                    index = row.a[1]
+                    while len(stack) <= index:
+                        stack.insert(0, 0.0)
+                    stack[-1 - index] = value
+                elif op in ("fist", "fistp"):
+                    self.memory.write(self.address(row.a), width,
+                                      int(round(value)) & MASK[width])
+                elif width == 4:
+                    self.memory.write(self.address(row.a), 4,
+                                      struct.unpack("<I", struct.pack("<f", value))[0])
+                else:
+                    self.memory.write(self.address(row.a), 8,
+                                      struct.unpack("<Q", struct.pack("<d", value))[0])
+                if op in ("fstp", "fistp") and stack:
+                    stack.pop()
+            elif op in ("fchs", "fabs", "fsqrt"):
+                value = top()
+                if op == "fchs":
+                    stack[-1] = -value
+                elif op == "fabs":
+                    stack[-1] = abs(value)
+                else:
+                    stack[-1] = float("nan") if value < 0 else value ** 0.5
+            elif op in ("fcom", "fcomp"):
+                left, right = top(), operand_value()
+                if left != left or right != right:
+                    self.fpu_status = 0x4500
+                elif left > right:
+                    self.fpu_status = 0
+                elif left < right:
+                    self.fpu_status = 0x0100
+                else:
+                    self.fpu_status = 0x4000
+                if op == "fcomp" and stack:
+                    stack.pop()
+            elif op != "fnop":
+                other = operand_value()
+                if row.cc == 2:
+                    left, right = other, top()
+                elif op in ("fsubr", "fdivr"):
+                    left, right = other, top()
+                else:
+                    left, right = top(), other
+                if op == "fadd":
+                    result = left + right
+                elif op == "fmul":
+                    result = left * right
+                elif op in ("fsub", "fsubr"):
+                    result = left - right
+                elif right == 0:
+                    if left == 0 or left != left:
+                        result = float("nan")
+                    else:
+                        negative = (left < 0) != (str(right).startswith("-"))
+                        result = float("-inf") if negative else float("inf")
+                else:
+                    result = left / right
+                if row.cc == 2:
+                    stack[-1 - row.a[1]] = result
+                else:
+                    top()
+                    stack[-1] = result
         else:
             self.step_vector(row, op)
         return row.next
