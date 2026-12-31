@@ -71,7 +71,7 @@ def compare(t, target, frames, directory):
     usd = rows['UserUsd'][1]
     prior = census.byte_progress.compare(usd[1], target.body(0x372f860), census.rows_for(usd))
     assert prior['relocation_qualified']
-    print('uncredited UserUsd', digest(usd[1]), prior['raw_equal_bytes'], len(usd[1]))
+    print('uncredited UserUsd', digest(usd[1]), prior['raw_equal_bytes'], len(usd[1]), flush=True)
     pool, windows = bytearray(), []
     for a, key, model, caller, site in [
         (DEPLOY, 'Address', 'DeployerState', 0x3c703a0, 0x3c705d2),
@@ -115,7 +115,7 @@ def compare(t, target, frames, directory):
         assert key not in value[1] and model in value[1]
         assert 'Vec<' in vector[1] and key in vector[1]
         assert EXPECTED[a][row[0]] == EXPECTED[a][again[0]] != EXPECTED[a][value[0]]
-        print('row/value/vector', *(hex(EXPECTED[a][idx]) for idx, _ in (row, value, vector)))
+        print('row/value/vector', *(hex(EXPECTED[a][idx]) for idx, _ in (row, value, vector)), flush=True)
         symbol, = census.demangle([fn[0]])
         f, = [f for f in frames if f['start'] == a]
         assert f['end'] == a + len(body)
@@ -128,9 +128,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         wrong = bytearray(code)
         pos = rel[row[0]]['offset']
@@ -139,7 +139,7 @@ def compare(t, target, frames, directory):
         try:
             resolve(t, a, wrong, rel)
         except AssertionError:
-            print('rejected value destructor in row loop', hex(a+pos))
+            print('rejected value destructor in row loop', hex(a+pos), flush=True)
         else:
             raise AssertionError('accepted incorrect cleanup')
         for r in rel:
@@ -176,7 +176,7 @@ def edges(t, target):
         (0x3763390, 0x37634ae, 0x33a7340),
     ]:
         assert (site, 5, 'call', hex(dest)) in ins(parent)
-        print(hex(site), 'calls', hex(dest))
+        print(hex(site), 'calls', hex(dest), flush=True)
     for site, operand in [(0x3f4c9db, 'al, 0x2f'), (0x3f4c9df, 'al, 0x39'),
                           (0x3f4ca06, 'byte ptr [rcx + rax], 0x22')]:
         assert any(p == site and m == 'cmp' and op == operand for p, _, m, op in ins(0x3f4c9b0))
@@ -187,7 +187,7 @@ def edges(t, target):
             assert any(p == site and m == 'lea' and 'rip' in op for p, _, m, op in ins(base))
             dest = site + 7 + struct.unpack('<i', t.read(site + 3, 4))[0]
             assert t.read(dest, len(name)) == name.encode()
-            print(hex(site), hex(dest), name)
+            print(hex(site), hex(dest), name, flush=True)
     assert any(m == 'mov' and op == 'r9d, 0x50' for _, _, m, op in ins(0x43bc0c0))
     assert (0x3d833bc, 4, 'mov', 'rax, qword ptr [rdi + 0x18]') in ins(0x3d833b0)
     assert (0x36df98c, 4, 'mov', 'rax, qword ptr [rdi + 0x10]') in ins(0x36df980)
@@ -200,7 +200,7 @@ def edges(t, target):
             assert any(p == site and m == 'lea' and 'rip' in op for p, _, m, op in ins(base))
             dest = site + 7 + struct.unpack('<i', t.read(site + 3, 4))[0]
             assert t.read(dest, len(name)) == name.encode()
-            print(hex(site), hex(dest), name)
+            print(hex(site), hex(dest), name, flush=True)
     assert any(m == 'mov' and op == 'r9d, 0x68' for _, _, m, op in ins(0x43bc210))
     assert (0x3d8696c, 4, 'mov', 'rsi, qword ptr [rdi + 0x18]') in ins(0x3d86960)
     assert (0x36e026c, 3, 'mov', 'rsi, qword ptr [rdi]') in ins(0x36e0260)
@@ -215,15 +215,15 @@ def control(target, directory):
     assert len(fn[1]) == len(target.body(START))
     r = census.byte_progress.compare(fn[1], target.body(START), census.rows_for(fn))
     assert not r['relocation_qualified']
-    print('without drops', digest(fn[1]), r['raw_equal_bytes'], r['non_relocation_difference_offsets'][:12])
+    print('without drops', digest(fn[1]), r['raw_equal_bytes'], r['non_relocation_difference_offsets'][:12], flush=True)
     other, = [f for p in deps.glob('row_reads-*.row_reads.*.rcgu.o')
               for f in census.Obj(p).funcs
               if all(s in f[0] for s in ('4Rows', 'visit_map', 'DeployerState', 'Address'))]
-    print('without drops deployer', digest(other[1]), len(other[1]), len(target.body(DEPLOY)))
+    print('without drops deployer', digest(other[1]), len(other[1]), len(target.body(DEPLOY)), flush=True)
     if len(other[1]) == len(target.body(DEPLOY)):
         result = census.byte_progress.compare(other[1], target.body(DEPLOY), census.rows_for(other))
         assert not result['relocation_qualified'] and result['raw_equal_bytes'] == 536
-        print('raw', result['raw_equal_bytes'], result['non_relocation_difference_offsets'][:12])
+        print('raw', result['raw_equal_bytes'], result['non_relocation_difference_offsets'][:12], flush=True)
 
 
 if __name__ == '__main__':
@@ -234,7 +234,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     control(target, args.control)
     cies, frames = eh_frame_records(t.raw)
@@ -247,7 +247,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
