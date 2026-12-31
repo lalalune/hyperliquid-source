@@ -35,7 +35,7 @@ def build(root):
         if c['features']:
             cmd += ['--features', ','.join(c['features'])]
         subprocess.run(cmd, env=env, check=True, stderr=subprocess.DEVNULL)
-        print('built', c['name'], 'features', c['features'])
+        print('built', c['name'], 'features', c['features'], flush=True)
 
 
 if __name__ == '__main__':
@@ -55,4 +55,4 @@ if __name__ == '__main__':
         m.register()
     if a.verify:
         d = m.verify(a.rebuild)
-        print('verified', d['windows_total'], 'windows', d['bytes_total'], 'bytes', d['raw_equal_bytes'], 'raw-equal')
+        print('verified', d['windows_total'], 'windows', d['bytes_total'], 'bytes', d['raw_equal_bytes'], 'raw-equal', flush=True)
