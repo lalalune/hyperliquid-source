@@ -97,8 +97,8 @@ def main():
     records = []
     call = read(0x457c85b,5)
     assert call == b"\xe8"+struct.pack("<i",0x3d3a190-0x457c860)
-    print("RE-001 #3906 node #115",digest,"capstone",capstone.__version__)
-    print("Two builds agree. Ranked test passed. Sign-negative-first insert retains 67 differences.")
+    print("RE-001 #3906 node #115",digest,"capstone",capstone.__version__, flush=True)
+    print("Two builds agree. Ranked test passed. Sign-negative-first insert retains 67 differences.", flush=True)
     for index,((label,a,n),(name,b,rel)) in enumerate(zip(windows,built)):
         frame, = [s for s in frames if " FDE " in s and f"pc={a:016x}..{a+n:016x}" in s]
         t = read(a,n)
@@ -132,7 +132,7 @@ def main():
             bad=fixed.copy()
             bad[j]^=1
             assert bad!=t
-        print(hex(a),n,"raw",stats["raw_equal_bytes"],"placed",n,"fields",len(rel))
+        print(hex(a),n,"raw",stats["raw_equal_bytes"],"placed",n,"fields",len(rel), flush=True)
         records.append(dict(frame=frame,name=name,source=b.hex(),target=t.hex(),rel=rel,
                             dests=dests,comparison=stats))
     result=dict(target=digest,flags=flags,source_sha256=sha(model.encode()),caller=call.hex(),
@@ -142,7 +142,7 @@ def main():
         (packet/"records.json").write_text(encoded)
     else:
         assert (packet/"records.json").read_text()==encoded
-    print("Rejected single-bit changes at every placed byte, including relocation fields.")
+    print("Rejected single-bit changes at every placed byte, including relocation fields.", flush=True)
 
 if __name__=="__main__":
     main()
