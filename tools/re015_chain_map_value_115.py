@@ -100,6 +100,8 @@ def load_codec():
 
 
 def extract(data, authenticate=True):
+    if type(authenticate) is not bool:
+        raise ValueError('authenticate must be an exact bool')
     _pinned('TARGET_SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     _pinned('CALLER_FDE', (0x2406120, 0x24064e4))
     _pinned('CALL_SITE', 0x24062c7)
