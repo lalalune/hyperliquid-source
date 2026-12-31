@@ -37,6 +37,26 @@ from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from freeze_snapshot_115 import read_va, fixed, rip_target, relative_relocations, direct_calls
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -222,7 +242,7 @@ def bind(data, fdes=None):
             raise ValueError(f'string at {va:#x} changed')
     rel = relative_relocations(data)
     for slot, target in RELOCS.items():
-        if rel.get(slot) != target:
+        if _get_strict(rel, slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
     n_diff, same, different = twin_diff(data)
     if different != {hex(0x2d2766f): [hex(STEP_C), hex(STEP_A)]}:
