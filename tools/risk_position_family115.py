@@ -25,6 +25,23 @@ import re
 import struct
 import sys
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -631,7 +648,7 @@ def _require_fields(obj, *names):
     # state had already moved -- instead of the ValueError every
     # other malformed state gets. Preflight before anything moves.
     for name in names:
-        if getattr(obj, name, _MISSING) is _MISSING:
+        if _getattr_strict(obj, name, _MISSING) is _MISSING:
             raise ValueError("state is missing field %r" % name)
 
 
@@ -1790,9 +1807,9 @@ class World:
         self.sites = Sites(image)
         for slot, name in SLOTS.items():
             machine.memory.statics[slot] = MARK_BASE + slot
-            machine.slots[MARK_BASE + slot] = getattr(self, "on_" + name)
+            machine.slots[MARK_BASE + slot] = _getattr_strict(self, "on_" + name)
         for target, name in DIRECT.items():
-            machine.calls[target] = getattr(self, "on_" + name)
+            machine.calls[target] = _getattr_strict(self, "on_" + name)
         self.case = None
         self.log = []
 
@@ -3088,11 +3105,11 @@ def location_rows(image, sites):
     rows = []
     for name in ("fold_sat_sum", "fold_sat_sub", "fold_sat_add", "fold_size", "fold_index", "check_key", "check_size", "check_sat", "check_index",
                  "test_sat_diff", "test_sat_mul", "test_size", "map_index", "probe_index"):
-        slot = getattr(sites, name)
+        slot = _getattr_strict(sites, name)
         path, line, column = image.location(slot, relative)
         rows.append((name, "%#x" % slot, path, line, column))
     for name in ("fold_fmt", "check_fmt", "test_fmt_a", "test_fmt_b"):
-        text, length = getattr(sites, name)[0], getattr(sites, name)[1]
+        text, length = _getattr_strict(sites, name)[0], _getattr_strict(sites, name)[1]
         rows.append((name, "%#x" % text, "message %r" % sites.text(text, length), length, "-"))
     for name, slot in (("once_state_word", ONCE), ("default_container", sites.default)):
         rows.append((name, "%#x" % slot, "static in .data", "-", "-"))
