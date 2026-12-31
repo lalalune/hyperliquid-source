@@ -38,6 +38,6 @@ def build(rustc,out):
     if run([exe],out/'own-rlib-repeat.tsv',input=inputs)!=actual:raise ValueError('repeat differs')
    results.append(dict(variant=name,opt=opt,rows=len(expected.splitlines()),mismatches=mismatches,smoke_exit=smoke.returncode,actual_sha256=hashlib.sha256(actual).hexdigest()))
  report=dict(target_sha256=native.SHA,pre_rust_raw_freeze_commit='ba1d5653',pre_rust_parser_freeze_commit='4179b8a1',source_sha256=hashlib.sha256((source/'lib.rs').read_bytes()).hexdigest(),driver_sha256=hashlib.sha256((source/'input_only_driver.rs').read_bytes()).hexdigest(),input_sha256=hashlib.sha256(inputs).hexdigest(),expected_sha256=hashlib.sha256(expected).hexdigest(),compiler=compiler,runs=results,captured_process_executed=False,whole_caller_or_ABI_equivalence=False)
- (out/'results.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+ (out/'results.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n');print(json.dumps(report, sort_keys=True))
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--rustc',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();build(a.rustc.resolve(),a.output.resolve())
