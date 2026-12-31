@@ -14,6 +14,24 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1882,7 +1900,7 @@ class Rig:
         def step(row):
             pc = plain(row)
             if row.op == "jcc":
-                seen = self.branches.setdefault(row.va, [0, 0])
+                seen = _setdefault_strict(self.branches, row.va, [0, 0])
                 seen[pc == row.target] += 1
             return pc
 
@@ -2167,7 +2185,7 @@ def evaluate_run_cases(image, sink):
         for name in MODEL_MUTANTS:
             if expected_run(rig, data, gas, scenario, parity, name) != actual:
                 detected[name] += 1
-                first_case.setdefault(name, index)
+                _setdefault_strict(first_case, name, index)
         sink(index, kind, data, gas, scenario, parity, actual, summary)
     return counter, detected, first_case, rig
 
