@@ -166,10 +166,10 @@ def main(argv=None):
     if args.negative:
         out = negative()
         require(not out["relocation_qualified"], "negative control must fail")
-        print(json.dumps(out))
+        print(json.dumps(out, sort_keys=True))
         return
     record, body = run()
-    text = json.dumps(record, indent=1) + "\n"
+    text = json.dumps(record, indent=1, sort_keys=True) + "\n"
     if args.write:
         (HERE / "records.json").write_text(text)
         (HERE / "rebuilt.hex").write_text(body.hex() + "\n")
@@ -178,7 +178,7 @@ def main(argv=None):
         require(bytes.fromhex((HERE / "rebuilt.hex").read_text()) == body, "rebuilt.hex is stale")
     print(json.dumps(dict(start=record["start"], raw_equal=record["raw_equal_bytes"], size=SIZE,
                           relocation_bytes=record["relocation_bytes"],
-                          fields=[(f["label"], f["destination"], f.get("got_entry", "direct")) for f in record["relocations"]])))
+                          fields=[(f["label"], f["destination"], f.get("got_entry", "direct")) for f in record["relocations"]]), sort_keys=True))
 
 
 if __name__ == "__main__":
