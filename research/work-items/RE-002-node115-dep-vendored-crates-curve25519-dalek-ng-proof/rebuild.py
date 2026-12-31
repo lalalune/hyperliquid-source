@@ -36,7 +36,7 @@ def prepare(cache, work, fetch):
         with tarfile.open(fileobj=BytesIO(data)) as archive:
             archive.extractall(source, filter='data')
         (source / path.stem / '.cargo-checksum.json').write_text(
-            json.dumps(dict(package=r['checksum'], files={})))
+            json.dumps(dict(package=r['checksum'], files={}), sort_keys=True))
         names.remove(name)
     check(not names, 'missing pins')
     (work / 'src').mkdir()
