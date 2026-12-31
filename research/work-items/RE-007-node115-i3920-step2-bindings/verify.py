@@ -188,7 +188,7 @@ def resolve(raw, obj):
 
 
 def encode(value):
-    return (json.dumps(value, indent=2) + '\n').encode()
+    return (json.dumps(value, indent=2, sort_keys=True) + '\n').encode()
 
 
 def main():
