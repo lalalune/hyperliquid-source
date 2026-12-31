@@ -244,7 +244,7 @@ def main():
                        (PAIR, pair['HELPER'], nv.HELPER, PAIR.parent.parent /
                         'RE-012-node115-runtime-high-nv-reject/model/src/lib.rs')})
     print('RE-012 #3927 Linux x86-64 node #115', w.SHA)
-    for name, blob in [('census.json', (json.dumps(doc, indent=2) + '\n').encode()),
+    for name, blob in [('census.json', (json.dumps(doc, indent=2, sort_keys=True) + '\n').encode()),
                        ('bodies.bin', source)]:
         if args.write:
             (HERE/name).write_bytes(blob)
