@@ -103,7 +103,10 @@ def _checked_span(span_bytes):
     2**64 aliased its low qword. Refuse those spellings instead.
     """
     span = _exact(span_bytes, "span")
-    if span < 0 or span > (1 << 63) - 1 or span % ENTRY_BYTES:
+    # Entries are a pinned 56 bytes: reading the rebindable
+    # ENTRY_BYTES global let a hash callee that rebound it
+    # refuse (or re-stride) a valid whole-entry span.
+    if span < 0 or span > (1 << 63) - 1 or span % 56:
         raise ValueError("span must be a positive whole-entry span")
     return span
 
@@ -117,7 +120,7 @@ def bucket_index(hash_value, span_bytes):
 def entry_address(base, hash_value, span_bytes):
     """Entry address for a table base, hash value and span."""
     base = _exact(base, "base") & MASK64
-    return (base + ENTRY_BYTES * bucket_index(hash_value, span_bytes)) & MASK64
+    return (base + 56 * bucket_index(hash_value, span_bytes)) & MASK64
 
 
 def project(host_base, host_end, key, hash_fn):
