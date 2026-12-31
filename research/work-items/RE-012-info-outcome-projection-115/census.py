@@ -255,7 +255,7 @@ def census(build):
                constants=constants(node, obj, funcs), response=wire(node), helpers=helpers,
                shared_role=dict(symbol=edge[2], raw=s.data().hex(), fields=[r[:4] for r in relocs(e, s.name)]),
                sources={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in files})
-    return (json.dumps(doc, indent=2) + "\n").encode(), body
+    return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(), body
 
 
 def build_delta(records, bodies_sha, census_sha):
