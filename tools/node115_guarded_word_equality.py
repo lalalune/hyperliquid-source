@@ -638,7 +638,7 @@ their tags before assigning source-level type or signature-tracking meaning.
 
 
 def json_bytes(record):
-    return (json.dumps(record, indent=2, sort_keys=True) + '\n').encode()
+    return (json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
 
 
 def generated_files(data):
