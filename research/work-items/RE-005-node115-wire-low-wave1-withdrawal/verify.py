@@ -12,6 +12,15 @@ spec.loader.exec_module(V)
 BASE = 'research/work-items/RE-010-i3912-action-wire-relocations-wave1/'
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check_row(node, row, blob):
     V.require(row['start'] < 0x43055b0, 'partition')
     target = node.body(row['start'])
@@ -33,7 +42,7 @@ def check_row(node, row, blob):
 
 
 def verify():
-    record = json.loads((HERE / 'records.json').read_text())
+    record = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_222_0134)
     V.require(record['target_sha256'] == V.SHA, 'artifact')
     node = V.Image(ROOT / 'artifacts/node/115/hl-node', True)
     blob = (ROOT / BASE / 'placed.bin').read_bytes()
