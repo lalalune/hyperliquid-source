@@ -54,7 +54,7 @@ def main():
     for name in ('records.json', 'bodies.bin'):
         index['evidence_sha256'][REL+'/'+name] = sha(REL+'/'+name)
     index_path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False)+'\n')
-    print(len(windows), 'windows', sum(w['end']-w['start'] for w in windows), 'bytes')
+    print(len(windows), 'windows', sum(w['end']-w['start'] for w in windows), 'bytes', flush=True)
 
 
 if __name__ == '__main__':
