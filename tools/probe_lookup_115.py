@@ -48,6 +48,9 @@ byte > 1 gate on the +0x120/+0x200/+0x208 counters is documented
 in the packet README.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 SEED = 0xBC9F1D34
 MASK_CONST = 0x9E3779B97F4A7C13
 HASH_MULT = 0xC6A4A793
@@ -64,6 +67,15 @@ def _exact(value, name, mask=MASK64):
 
 
 def _is_null_pointer(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # A pointer slot is a qword: None or an exact integer wrapping
     # to zero at 64 bits is the null pointer; opaque tokens and
     # nonzero values stay live.
