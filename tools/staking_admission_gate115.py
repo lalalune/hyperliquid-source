@@ -256,6 +256,60 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte in (0xC4, 0xC5) and not (opsize or rep or repne or rex):
+        if byte == 0xC5:
+            vex_w, vex_pp, vex_len = 0, window[pos] & 3, 2
+            vex_l = (window[pos] >> 2) & 1
+            vex_v = (~(window[pos] >> 3)) & 15
+            vex_r = (window[pos] >> 7) & 1
+            vex_x = vex_b = 1
+            vex_op = window[pos + 1]
+        else:
+            vex_w, vex_pp, vex_len = (window[pos + 1] >> 7) & 1, window[pos + 1] & 3, 3
+            vex_l = (window[pos + 1] >> 2) & 1
+            vex_v = (~(window[pos + 1] >> 3)) & 15
+            vex_r = (window[pos] >> 7) & 1
+            vex_x = (window[pos] >> 6) & 1
+            vex_b = (window[pos] >> 5) & 1
+            vex_op = window[pos + 2]
+        vex_names = {0x41: "kand", 0x45: "kor", 0x47: "kxor", 0x4A: "kadd",
+                     0x44: "knot", 0x98: "kortest", 0x99: "ktest"}
+        vex_bits = {(0, 0): 16, (1, 0): 8, (0, 1): 64, (1, 1): 32}
+        if ((byte == 0xC5 or window[pos] & 31 == 1) and vex_r and vex_pp in (0, 1)
+                and vex_op in vex_names
+                and vex_l == (1 if vex_op in (0x41, 0x45, 0x47, 0x4A) else 0)
+                and (vex_op in (0x41, 0x45, 0x47, 0x4A) or vex_v == 15)):
+            pos += vex_len
+            rex = (0 if vex_x else 2) | (0 if vex_b else 1)
+            reg, rm = modrm()
+            if rm[0] != "r" or rm[1] > 7:
+                raise EvidenceError("mask register operand at %#x" % va)
+            bits = vex_bits[(vex_pp, vex_w)]
+            suffix = {8: "b", 16: "w", 32: "d", 64: "q"}[bits]
+            return finish(vex_names[vex_op] + suffix, ("k", reg & 7), ("k", rm[1]),
+                          8, cc=bits | (vex_v << 8))
+        if ((byte == 0xC5 or window[pos] & 31 == 1) and vex_r and not vex_l
+                and vex_v == 15 and vex_op in (0x90, 0x91, 0x92, 0x93)
+                and (vex_pp in (0, 1) or (vex_pp == 3 and vex_w and vex_op in (0x92, 0x93)))):
+            bits = 64 if vex_pp == 3 else vex_bits[(vex_pp, vex_w)]
+            suffix = {8: "b", 16: "w", 32: "d", 64: "q"}[bits]
+            pos += vex_len
+            rex = (0 if vex_x else 2) | (0 if vex_b else 1)
+            reg, rm = modrm()
+            if vex_op == 0x90:
+                if rm[0] == "r" and rm[1] > 7:
+                    raise EvidenceError("mask register operand at %#x" % va)
+                return finish("kmov" + suffix, ("k", reg & 7),
+                              ("k", rm[1]) if rm[0] == "r" else rm, 8, cc=bits, target=0x90)
+            if vex_op == 0x91:
+                if rm[0] != "m":
+                    raise EvidenceError("kmov store memory operand at %#x" % va)
+                return finish("kmov" + suffix, rm, ("k", reg & 7), 8, cc=bits, target=0x91)
+            if rm[0] != "r":
+                raise EvidenceError("kmov general-purpose operand at %#x" % va)
+            if vex_op == 0x92:
+                return finish("kmov" + suffix, ("k", reg & 7), rm, 8, cc=bits, target=0x92)
+            return finish("kmov" + suffix, rm, ("k", reg & 7), 8, cc=bits, target=0x93)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
     if 0x58 <= byte <= 0x5F:
@@ -1162,6 +1216,47 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op.startswith(("kmov", "kand", "kortest", "ktest", "knot", "kor", "kxor", "kadd")):
+            if not hasattr(self, "kregs"):
+                self.kregs = [0] * 8
+            bits = row.cc & 0xFF
+            mask = (1 << bits) - 1
+            if op.startswith("kmov"):
+                if row.target == 0x90:
+                    value = (self.kregs[row.b[1]] if row.b[0] == "k"
+                             else self.memory.read(self.address(row.b), bits // 8))
+                    self.kregs[row.a[1]] = value & mask
+                elif row.target == 0x91:
+                    self.memory.write(self.address(row.a), bits // 8,
+                                      self.kregs[row.b[1]] & mask)
+                elif row.target == 0x92:
+                    self.kregs[row.a[1]] = self.regs[row.b[1]] & mask
+                else:
+                    self.put(row.a, 8 if bits == 64 else 4, self.kregs[row.b[1]] & mask)
+            elif op.startswith("kortest"):
+                temp = (self.kregs[row.a[1]] | self.kregs[row.b[1]]) & mask
+                self.zf = temp == 0
+                self.cf = temp == mask
+                self.of = self.sf = self.af = self.pf = False
+            elif op.startswith("ktest"):
+                left, right = self.kregs[row.a[1]] & mask, self.kregs[row.b[1]] & mask
+                self.zf = (left & right) == 0
+                self.cf = ((~left) & right & mask) == 0
+                self.of = self.sf = self.af = self.pf = False
+            elif op.startswith("knot"):
+                self.kregs[row.a[1]] = (~self.kregs[row.b[1]]) & mask
+            else:
+                left = self.kregs[(row.cc >> 8) & 15]
+                right = self.kregs[row.b[1]]
+                if op.startswith("kand"):
+                    result = left & right
+                elif op.startswith("kor"):
+                    result = left | right
+                elif op.startswith("kxor"):
+                    result = left ^ right
+                else:
+                    result = left + right
+                self.kregs[row.a[1]] = result & mask
         else:
             self.step_vector(row, op)
         return row.next
