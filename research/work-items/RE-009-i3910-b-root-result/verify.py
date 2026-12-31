@@ -138,7 +138,7 @@ if __name__ == "__main__":
     if args.elf:
         report, data = compare(node, args.elf)
         if args.record:
-            records.write_text(json.dumps(report, indent=2) + "\n")
+            records.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
             bodies.write_text(data.hex() + "\n")
         require(report == json.loads(records.read_text()) and data == bytes.fromhex(bodies.read_text()),
                 "build changed")
