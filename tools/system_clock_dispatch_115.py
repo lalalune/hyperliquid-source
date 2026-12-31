@@ -23,6 +23,28 @@ below uses an exact-match "TimeEmulatedSystemClock" creator to exercise
 the dispatch; it is a fixture, not a pinned creator.
 """
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 if __package__:
     from .registry_create_115 import PatternEntry
 else:
@@ -298,7 +320,7 @@ class ObjectLibrary:
         self.entries = {}  # type name -> [FactoryEntry]
 
     def map_get(self, type_name):
-        return self.entries.get(_text(type_name, "type name"))
+        return _get_strict(self.entries, _text(type_name, "type name"))
 
 
 class ObjectRegistry:
@@ -409,7 +431,7 @@ def dispatch(registry, name, out_slot, invokers,
         return (Status(K_NOT_SUPPORTED,
                        status_message("Could not load " + type_name, name)),
                 out_slot)
-    creator = invokers.get(_exact(record.invoker, "invoker"))
+    creator = _get_strict(invokers, _exact(record.invoker, "invoker"))
     if not callable(creator):
         raise ValueError("no callable creator for the invoker")
     raw_slot = [None]
