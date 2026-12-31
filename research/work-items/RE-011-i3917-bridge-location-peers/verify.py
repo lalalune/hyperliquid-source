@@ -162,7 +162,7 @@ def check():
 
 
 if __name__ == '__main__':
-    result = json.dumps(check(), indent=2) + '\n'
+    result = json.dumps(check(), indent=2, sort_keys=True) + '\n'
     output = HERE / 'locations.json'
     if sys.argv[1:] == ['--write']:
         output.write_text(result)
