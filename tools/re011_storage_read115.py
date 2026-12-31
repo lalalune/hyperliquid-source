@@ -1141,7 +1141,7 @@ def records(image):
         'decimal_chunk_digits': chunk_width, 'decimal_vectors': len(decimal_vectors), 'key_layout': sizes,
         'limitations': 'Static selected witnesses and synthetic models only; no target execution, complete function census, block selector behavior, wire serialization, persistent write proof or equivalence.',
     }
-    outputs['summary.json'] = (json.dumps(summary, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    outputs['summary.json'] = (json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
     return outputs
 
 
