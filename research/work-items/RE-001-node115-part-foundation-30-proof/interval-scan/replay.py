@@ -122,7 +122,7 @@ for size in range(4):
             cases[key] = results.pop()
 pair.probe(HERE / "probe.rs", cases)
 for key in ["0 100000000 - 1", "128 100000000 - 1", "0 - 0 1"]:
-    print(key, cases[key])
+    print(key, cases[key], flush=True)
 for site, pc, flag in [(0, 0x6367fdb, 0), (1, 0x6368627, 0),
                        (0, 0x6368013, 1), (0, 0x63682a9, 0),
                        (1, 0x636865b, 1), (1, 0x63689fa, 0)]:
@@ -132,4 +132,4 @@ for site, pc, flag in [(0, 0x6367fdb, 0), (1, 0x6368627, 0),
     altered = caller.copy()
     altered[pc] = changed
     assert lift(altered, site, flag, [100000000, 1], 1) != cases[f"{flag} 100000000 1"]
-    print("rejected", hex(pc), changed.mnemonic)
+    print("rejected", hex(pc), changed.mnemonic, flush=True)
