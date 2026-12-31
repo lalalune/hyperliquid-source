@@ -53,6 +53,15 @@ LOCATION = 0x6485ee0  # panic location of the slice index
 KECCAK_EMPTY = bytes.fromhex('c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470')
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def short_string(text):
     """A short Solidity string as a little-endian word."""
     return (text.ljust(31, b'\0') + bytes([2 * len(text)]))[::-1]
@@ -369,7 +378,7 @@ def main():
         bodies = rebuild()
         (PACKET / 'body.bin').write_bytes(b''.join(b for b, _ in bodies))
         (PACKET / 'records.json').write_text(json.dumps(build_records(image, bodies), indent=2) + '\n')
-    recorded = json.loads((PACKET / 'records.json').read_text())
+    recorded = json.loads((PACKET / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_223_0204)
     bodies = load(recorded)
     if args.rebuild:
         require(rebuild() == bodies, 'Rebuild differs from the committed bodies')
