@@ -16,6 +16,23 @@ import struct
 import subprocess
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = DEFAULT_ROOT
 PACKET = os.path.join(ROOT, "research", "work-items", "RE-001-node115-lu-leaf-write-class")
@@ -211,7 +228,7 @@ def main():
         m = re.match(r"^\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
             # readelf zero-pads offsets/addends; compare as integers.
-            rela_map.setdefault(int(m.group(2), 16), []).append(int(m.group(1), 16))
+            _setdefault_strict(rela_map, int(m.group(2), 16), []).append(int(m.group(1), 16))
     for leaf, entry in cen["leaf_handler_direct_entries"].items():
         h = int(entry["handler"], 16)
         slot = int(entry["rela_slot"], 16)
