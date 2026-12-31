@@ -13,7 +13,7 @@ with contextlib.redirect_stdout(io.StringIO()) as out:
     joint = runpy.run_path(str(prior / "replay.py"))
 assert out.getvalue().encode() == (prior / "offline.txt").read_bytes()
 obj, h = joint["obj"], joint["h"]
-print("RE-001 #115",h["digest"],"joint log",hashlib.sha256(out.getvalue().encode()).hexdigest())
+print("RE-001 #115",h["digest"],"joint log",hashlib.sha256(out.getvalue().encode()).hexdigest(), flush=True)
 target, window, controls = h["target"], h["window"], h["controls"]
 eh = obj.get_section_by_name(".eh_frame")
 base = target.get_section_by_name(".eh_frame")["sh_addr"]
@@ -23,13 +23,13 @@ buf = hdr.data()
 assert buf[:4] == bytes.fromhex("011b033b")
 delta,count = struct.unpack_from("<iI",buf,4)
 assert start+4+delta == base and len(buf) == 12+8*count
-print("header",hex(start),buf[:12].hex(),count,"frame",hex(base))
+print("header",hex(start),buf[:12].hex(),count,"frame",hex(base), flush=True)
 
 def lookup(pc):
     matches = [(12+8*i,start+y) for i,(x,y) in enumerate(struct.iter_unpack("<ii",buf[12:]))
                if start+x == pc]
     (offset,addr), = matches
-    print("entry",hex(start+offset),buf[offset:offset+8].hex(),hex(pc),hex(addr))
+    print("entry",hex(start+offset),buf[offset:offset+8].hex(),hex(pc),hex(addr), flush=True)
     return addr
 
 def record(off):
@@ -41,16 +41,16 @@ def compare(raw,addr,fields):
     for pos,diff in fields:
         struct.pack_into("<i",placed,pos,diff)
     expected = window(addr,len(raw))
-    print(hex(addr),raw.hex(),expected.hex())
+    print(hex(addr),raw.hex(),expected.hex(), flush=True)
     controls(placed,expected)
-    print("raw",sum(a==b for a,b in zip(raw,expected)),"placed",len(raw))
+    print("raw",sum(a==b for a,b in zip(raw,expected)),"placed",len(raw), flush=True)
     return placed
 
 refs = list(joint["refs"](eh))
 def location(name):
     (off,k,_,add,sub), = [r for r in refs if r[2] == name]
     assert (k,add) == (2,0)
-    print(hex(off),name,"PC32 +0")
+    print(hex(off),name,"PC32 +0", flush=True)
     return off,sub
 
 person,ptr = location("DW.ref.rust_eh_personality")
@@ -63,7 +63,7 @@ index = h["catalogue"].index(b'{"id":"node115-std-5cad7b0"')
 row,_ = json.JSONDecoder().raw_decode(h["catalogue"][index:index+4096].decode())
 assert row["raw_equal"] and (row["start"],row["end"]) == (0x5cad7b0,0x5cadd4f)
 assert row["target_body_sha256"] == hashlib.sha256(window(row["start"],1439)).hexdigest()
-print(row["id"],row["label"],row["target_body_sha256"])
+print(row["id"],row["label"],row["target_body_sha256"], flush=True)
 assert lookup(row["start"]) == base+0x726ce4
 assert re.search(r"^00726ce4 .* FDE cie=0039672c pc=0000000005cad7b0\.\.0000000005cadd4f$",h["frames"],re.M)
 cie = person-19
@@ -89,4 +89,4 @@ for key,pc,lsda in [("pointer",0x5cee460,0x403d18),("value",0x5cf1a20,0x404048),
     other = {0x403d18:0x404048,0x404048:0x403d18,0x404034:0x4042ec,0x4042ec:0x404034}[lsda]
     struct.pack_into("<i",wrong,17,other-addr-17)
     assert wrong != window(addr,len(raw))
-    print("LSDA",hex(lsda),table.data().hex(),"swap rejected")
+    print("LSDA",hex(lsda),table.data().hex(),"swap rejected", flush=True)
