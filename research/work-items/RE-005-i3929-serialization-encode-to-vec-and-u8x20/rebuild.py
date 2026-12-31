@@ -323,7 +323,7 @@ def generate(delta_out: Path | None = None, jemalloc_deps: Path | None = None, t
         },
         "records": records,
     }
-    rec_text = json.dumps(doc, indent=2) + "\n"
+    rec_text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
     RECORDS_PATH.write_text(rec_text, encoding="utf-8")
 
     if delta_out is not None:
@@ -335,7 +335,7 @@ def generate(delta_out: Path | None = None, jemalloc_deps: Path | None = None, t
             },
             "windows": windows,
         }
-        delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
         f"Generated {len(records)}/7 serialization FDEs ({total_bytes} B, "
         f"{total_raw} raw-equal B, {total_relocs} relocs, 0 non-reloc diffs)."
