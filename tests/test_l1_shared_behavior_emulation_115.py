@@ -12,12 +12,16 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-010-node115-l1-shared-behavior-emulation"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "emulate.py", "vectors.tsv")
 
 
 class L1SharedBehaviorEmulationTests(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in mf.read_text().splitlines() if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         checked = 0
         for line in mf.read_text().splitlines():
             if not line.strip():
