@@ -2146,6 +2146,8 @@ def main(argv=None):
     ap.add_argument("--per-body", type=int, default=PER_BODY)
     ap.add_argument("--head-cases", type=int, default=HEAD_CASES)
     a = ap.parse_args(argv)
+    if a.out is not None and not a.out.parts:
+        ap.error('--out must not be empty')
     try:
         s = generate(a.out, a.per_body, a.head_cases)
     except ToolError as e:
