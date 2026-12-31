@@ -274,7 +274,7 @@ def audit(root, write):
     doc = dict(target_sha256=r.sha(t.data), records=records, controls=controls,
                owned=partial, release=complete)
     p = HERE / "compiled.json"
-    blob = (json.dumps(doc, indent=2) + "\n").encode()
+    blob = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()
     if write:
         p.write_bytes(blob)
     require(p.read_bytes() == blob, "saved comparison")
