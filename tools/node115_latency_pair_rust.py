@@ -3,6 +3,26 @@ Selected CVTSI2SD widths are corrected locally; no helper or captured process ru
 """
 import sys,json,hashlib,struct
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import latency_projection_static as native
@@ -24,7 +44,7 @@ class Machine(generic.Machine):
    if raw.startswith(b'\xf2\x48\x0f\x2a'):width=8
    elif raw.startswith(b'\xf2\x0f\x2a'):width=4
    else:raise ValueError('unqualified conversion encoding')
-   value=self.get(row.b,width);signed=value-(1<<(width*8)) if value&(1<<(width*8-1)) else value
+   value=_get_strict(self, row.b, width);signed=value-(1<<(width*8)) if value&(1<<(width*8-1)) else value
    self.set_low(row.a[1],generic.to_bits(float(signed)));return row.next
   return super().step(row)
 class Engine:
@@ -42,7 +62,7 @@ class Engine:
     first=m.xmm[0]&generic.MASK[8]
     return (str(first) if lane==0 else f'{first}\t{m.memory.read(generic.STACK_TOP-0x100+0x48,8)}'),seen
    if not start<=pc<stop:raise ValueError('escaped pair window')
-   row=m.cache.get(pc)
+   row=_get_strict(m.cache, pc)
    if row is None:row=generic.decode(m.read_code,pc);m.cache[pc]=row
    if row.op in ('call','calli','ret'):raise ValueError('helper calls forbidden')
    seen.add(pc);pc=m.step(row)
