@@ -43,7 +43,7 @@ def quoted(raw):
         text = raw.rstrip(b"\0").decode()
     except UnicodeDecodeError:
         text = ""
-    return json.dumps(text) if text and text.isprintable() else "%d bytes %s" % (len(raw), raw.hex() if len(raw) <= 64 else raw[:64].hex() + "..")
+    return json.dumps(text, sort_keys=True) if text and text.isprintable() else "%d bytes %s" % (len(raw), raw.hex() if len(raw) <= 64 else raw[:64].hex() + "..")
 
 
 def words(d, one, raw):
@@ -195,7 +195,7 @@ def collect(folder):
                         x[1:] = [mine[x[1]]]
         keep[tag] = mine
     doc = {"target_sha256": engine.SHA256, "nodes": small, "windows": {a: [chosen[a][0], keep[chosen[a][0]][chosen[a][1]], *chosen[a][2:]] for a in wanted}}
-    (HERE / "captured.json.xz").write_bytes(lzma.compress(json.dumps(doc, separators=(",", ":")).encode(), preset=9))
+    (HERE / "captured.json.xz").write_bytes(lzma.compress(json.dumps(doc, separators=(",", ":"), sort_keys=True).encode(), preset=9))
     lines, _ = judged(image, doc)
     (HERE / "operands.tsv.xz").write_bytes(lzma.compress(("\n".join(lines) + "\n").encode(), preset=9))
 
