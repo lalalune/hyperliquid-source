@@ -51,6 +51,15 @@ CALLERS = {0x2dd8fca: 0x2dd9aa0, 0x2a955ea: 0x2a96f10, 0x22fa1a7: 0x2324ec0,
 CONTROL = ("Held { capacity: self.bytes.capacity(), pointer }", "Buffer::<1>(self as *mut Self as *mut u8)")
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build(edit=None):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         tmp = Path(tmp)
@@ -136,7 +145,7 @@ def main():
                 (HERE / name).write_text(text + "\n")
             check((HERE / name).read_text() == text + "\n", name)
         print("two fresh offline builds agree; the source control differs")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_224_0234)
     flips = self_test(target, doc, bytes.fromhex((HERE / "rebuilt.hex").read_text()))
     for r in doc["records"]:
         c = r["comparison"]
