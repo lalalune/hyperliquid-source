@@ -75,6 +75,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-state-construction'
@@ -1056,7 +1076,7 @@ def analyze(data):
     by_offset = relocations(data)
     reloc_records = {}
     for slot, target in SLOTS.items():
-        entries = by_offset.get(slot, [])
+        entries = _get_strict(by_offset, slot, [])
         require(len(entries) == 1, f'slot {slot:#x} relocation '
                                    'changed')
         require(entries[0] == (8, 0, target),
@@ -1093,7 +1113,7 @@ def analyze(data):
         got = [(c['site'], c['containing_fde']) for c in calls[name]]
         require(got == expected, f'{name} direct caller census '
                                  'changed')
-        want_lea = EXPECTED_LEA.get(name, [])
+        want_lea = _get_strict(EXPECTED_LEA, name, [])
         require(lea_refs[name] == want_lea,
                 f'{name} lea reference census changed')
     role_fdes = {f'{a:#x}..{b:#x}': role
@@ -1103,7 +1123,7 @@ def analyze(data):
                    'u64_copy_b'):
         per = {}
         for c in calls[reader]:
-            role = role_fdes.get(c['containing_fde'])
+            role = _get_strict(role_fdes, c['containing_fde'])
             if role:
                 per.setdefault(role, []).append(c['site'])
         inside[reader] = per
