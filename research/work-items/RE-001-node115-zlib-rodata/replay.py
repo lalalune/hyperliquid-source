@@ -122,13 +122,13 @@ def analyze(lib, tmp):
     report = dict(target_sha256=digest(node), archive_sha256=z.LIB, sections=parts, cases=cases,
                   pool=[dict(va=hex(a), value=v.hex(), refs=refs[a]) for a, v in units],
                   excluded_no_direct_reference=[hex(a) for a in sorted(fragments.keys()-refs.keys())])
-    print("node #115", digest(node))
-    print("archive", z.LIB)
+    print("node #115", digest(node), flush=True)
+    print("archive", z.LIB, flush=True)
     print(len(parts), "sections,", sum(p["fill"] for p in parts), "fill bytes,",
-          len(cases), "switch cells,", len(set(cases)), "distinct destinations")
-    print(len(units), "merge units,", len(pool), "bytes,", digest(pool))
+          len(cases), "switch cells,", len(set(cases)), "distinct destinations", flush=True)
+    print(len(units), "merge units,", len(pool), "bytes,", digest(pool), flush=True)
     print(sum(map(len, refs.values())), "references from",
-          len({s[0] for group in refs.values() for s in group}), "consumers")
+          len({s[0] for group in refs.values() for s in group}), "consumers", flush=True)
     return rows, (json.dumps(report, indent=2)+"\n").encode(), bytes(pool)
 
 
@@ -158,4 +158,4 @@ if __name__ == "__main__":
     checked = [r for r in coverage["data_windows"] if r["evidence"] == REPORT]
     require(len(checked) == 31 and all(r["raw_equal"] and not r["relocation_bytes"]
             for r in checked), "coverage")
-    print(sum(r["bytes"] for r in checked), "bytes raw equal, both shifts and three mutations rejected per window")
+    print(sum(r["bytes"] for r in checked), "bytes raw equal, both shifts and three mutations rejected per window", flush=True)
