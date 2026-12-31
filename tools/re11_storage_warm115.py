@@ -26,6 +26,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1236,21 +1252,21 @@ class World:
         if mp.items == 0:
             return False
         h = hash_addr(addr, mp.seed, self.g[0], self.mut)
-        i = mp.find(h, addr, lambda e, k: e.addr == k)
+        i = _find_strict(mp, h, addr, lambda e, k: e.addr == k)
         if i is None:
             return False
         s = mp.slots[i].inner
         if s.items == 0 and "probe_empty_set" not in self.mut:
             return False
         hk = hash_u256(key, s.seed, self.g, self.mut)
-        return s.find(hk, key, lambda a, b: a == b) is not None
+        return _find_strict(s, hk, key, lambda a, b: a == b) is not None
 
     def sload(self, addr, key, skip, created):
         """0x4e33680: (dl, slot index or None).  dl 0 = warm, 1 = cold (journal tag 9), 2 = cold load skipped."""
         mut = self.mut
         st = self.storage[addr]
         h = hash_slot_key(key, st.seed, self.g[0], mut)
-        i = st.find(h, key, lambda p, k: p[:32] == k)
+        i = _find_strict(st, h, key, lambda p, k: p[:32] == k)
         txid = self.txid
         pad = bytes([STACK_FILL]) * 3
         if i is not None:
