@@ -70,4 +70,4 @@ result = dict(address=hex(va), target_sha256=o.sha(o.data), target_size=len(targ
               compiler_hex="asset.hex", raw_sha256=o.sha(raw), raw_equal=False, raw_matching=matches,
               dependencies=deps, placement=bindings, placed_equal=True, placed_sha256=o.sha(placed))
 (root/"asset.hex").write_text(raw.hex()+"\n")
-(root/"asset.json").write_text(json.dumps(result, indent=2)+"\n")
+(root/"asset.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
