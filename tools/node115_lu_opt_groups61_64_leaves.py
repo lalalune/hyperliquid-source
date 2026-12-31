@@ -26,6 +26,26 @@ import re
 import struct
 import subprocess
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = "RE-001-node115-lu-opt-groups61-64-leaves"
 BINARY_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -142,8 +162,8 @@ def main():
             n_relative += 1
     check(n_relative == 59534, ".rela.dyn RELATIVE count 59534 (got %d)" % n_relative)
     for name, node, hs, he, _kind in EXPECTED:
-        check(rel.get(node + 0x20) == hs, "%s node+0x20 resolves to handler 0x%x" % (name, hs))
-        naddr = rel.get(node + 0x08)
+        check(_get_strict(rel, node + 0x20) == hs, "%s node+0x20 resolves to handler 0x%x" % (name, hs))
+        naddr = _get_strict(rel, node + 0x08)
         check(naddr == EXPECTED_NAMES[name], "%s node+0x08 name addend 0x%x" % (name, EXPECTED_NAMES[name]))
         if naddr is not None:
             end = data.index(b"\0", naddr)
@@ -170,7 +190,7 @@ def main():
         if m:
             fdes[int(m.group(1), 16)] = int(m.group(2), 16)
     for name, _node, hs, he, _kind in EXPECTED:
-        check(fdes.get(hs) == he, "%s FDE 0x%x..0x%x" % (name, hs, he))
+        check(_get_strict(fdes, hs) == he, "%s FDE 0x%x..0x%x" % (name, hs, he))
 
     # 6. Value mechanisms
     obj = {}
@@ -260,8 +280,8 @@ def main():
         check(not any(a < ee and es < b for a, b in mine), "disjoint from %s" % label)
 
     # 9. Opt-children exhaustion: index-65 entry is not a node entry
-    check(rel.get(0x64ded08 + 0x08) is None, "index-65 entry has no name-slot relocation")
-    check(rel.get(0x64ded08 + 0x20) == 0x43fce3, "index-65 +0x20 resolves to .rodata, not .text")
+    check(_get_strict(rel, 0x64ded08 + 0x08) is None, "index-65 entry has no name-slot relocation")
+    check(_get_strict(rel, 0x64ded08 + 0x20) == 0x43fce3, "index-65 +0x20 resolves to .rodata, not .text")
 
     # 10. Slug collision: the slug must not already exist in HEAD's tree
     # (the worktree HEAD is origin/main; the packet dir itself is untracked).
