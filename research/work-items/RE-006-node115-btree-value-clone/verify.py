@@ -155,7 +155,7 @@ def generate(t):
     docs = {"records": {"target_sha256": CFG["target_sha256"], "records": recs},
             "windows": {"target": {"sha256": CFG["target_sha256"]}, "windows": windows}}
     for name, doc in docs.items():
-        (PACKET / f"{name}.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (PACKET / f"{name}.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def verify(t, doc, blob):
@@ -173,7 +173,7 @@ def verify(t, doc, blob):
 
 def controls(t, doc, blob):
     """Each damaged copy must be rejected."""
-    copy = lambda: json.loads(json.dumps(doc))
+    copy = lambda: json.loads(json.dumps(doc, sort_keys=True))
     tests = []
     for field, change in (("end", lambda r: r["end"] - 1), ("start", lambda r: r["start"] + 1),
                           ("body_sha256", lambda r: "0" * 64), ("relocations", lambda r: r["relocations"][1:])):
