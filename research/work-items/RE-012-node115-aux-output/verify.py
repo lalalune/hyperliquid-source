@@ -40,7 +40,7 @@ def call_matrix(machine):
     require(len(subset)==512,'selected combinations')
     for word in range(8192):
         row = probe(machine,word)
-        digest.update(json.dumps(row,separators=(',',':')).encode()+b'\n')
+        digest.update(json.dumps(row,separators=(',',':'), sort_keys=True).encode()+b'\n')
         if word in (0,5,256,0x9ff,0x11ff,0x1bff,0x1dff,0x1fff):
             sample[hex(word)] = row
         if 'error' in row:
@@ -137,7 +137,7 @@ def evidence(im):
 if __name__=='__main__':
     result = evidence(x.load_image())
     path = HERE/'records.json'
-    output = json.dumps(result,indent=2)+'\n'
+    output = json.dumps(result,indent=2, sort_keys=True)+'\n'
     if sys.argv[1:]==['--write']:
         path.write_text(output)
     require(path.read_text()==output,'evidence')
