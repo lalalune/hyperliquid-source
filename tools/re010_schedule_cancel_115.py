@@ -280,7 +280,7 @@ def checked_relocations(data, sec, wanted):
 
 
 def symbol_name(data, secs, index):
-    if index == 0:
+    if (type(index) is int and index == 0):
         return ''
     sym = unique_section(secs, '.dynsym')
     names = unique_section(secs, '.dynstr')
