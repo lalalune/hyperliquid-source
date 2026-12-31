@@ -124,7 +124,7 @@ def compare(t, target, frames, directory):
         assert row[1] == "core::ptr::drop_in_place::<row_reads::MarginTable>"
         assert "Vec<" in vector[1] and key in vector[1] and model in vector[1]
         assert EXPECTED[a][row[0]] == 0x36de940 and EXPECTED[a][vector[0]] == 0x36d22b0
-        print('row/vector', *(hex(EXPECTED[a][i]) for i, _ in (row, vector)))
+        print('row/vector', *(hex(EXPECTED[a][i]) for i, _ in (row, vector)), flush=True)
         symbol, = census.demangle([fn[0]])
         f, = [f for f in frames if f['start'] == a]
         assert f['end'] == a + len(body)
@@ -137,9 +137,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         wrong = bytearray(code)
         pos = rel[row[0]]['offset']
@@ -148,7 +148,7 @@ def compare(t, target, frames, directory):
         try:
             resolve(t, a, wrong, rel)
         except AssertionError:
-            print('rejected vector destructor for pending row', hex(a+pos))
+            print('rejected vector destructor for pending row', hex(a+pos), flush=True)
         else:
             raise AssertionError('accepted incorrect cleanup')
         for r in rel:
@@ -168,7 +168,7 @@ def compare(t, target, frames, directory):
         def label(w):
             return w['names'][EXPECTED[w['start']].index(dest)]
         assert label(left) == label(right)
-        print('shared', hex(dest), label(left))
+        print('shared', hex(dest), label(left), flush=True)
     doc = dict(target_sha256=census.SHA, windows_total=len(windows), bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows), windows=windows)
     return bytes(pool), json.dumps(doc, indent=2).encode() + b'\n'
@@ -184,22 +184,22 @@ def check_keys(target, directory, control=False):
     variant = 'u32' if control else 'NonZero<u32>'
     lengths = [len(rows[a][1]) for a in CASES]
     assert lengths == ([1173, 630] if control else [1143, 630])
-    print(variant, 'map lengths', lengths)
+    print(variant, 'map lengths', lengths, flush=True)
     fn = rows[0x375da20]
     for a, pos, child in [(0x375da20, 0xe2, 0x3f4c8f0), (0x3f4c8f0, 0x3f, 0x3ef32a0)]:
         code = target.body(a)
         assert census.byte_progress.compare(fn[1], code, census.rows_for(fn))['relocation_qualified']
         ref, = [s.name for off, k, s, add in fn[2] if off == pos and k == 4 and add == -4]
         assert code[pos - 1] == 0xe8 and a + pos + 4 + struct.unpack_from('<i', code, pos)[0] == child
-        print(variant, hex(a + pos - 1), 'calls', hex(child), census.demangle([ref])[0])
+        print(variant, hex(a + pos - 1), 'calls', hex(child), census.demangle([ref])[0], flush=True)
         fn = funcs[ref]
     number = target.body(0x3ef32a0)
     assert len(number) == 419 and len(fn[1]) == (390 if control else 419)
-    print(variant, 'number parser', len(fn[1]), digest(fn[1]), 'target', len(number), digest(number))
+    print(variant, 'number parser', len(fn[1]), digest(fn[1]), 'target', len(number), digest(number), flush=True)
     if not control:
         result = census.byte_progress.compare(fn[1], number, census.rows_for(fn))
         assert result['relocation_qualified']
-        print('number parser raw', result['raw_equal_bytes'], 'fields', len(fn[2]))
+        print('number parser raw', result['raw_equal_bytes'], 'fields', len(fn[2]), flush=True)
 
 
 def edges(t, target):
@@ -214,7 +214,7 @@ def edges(t, target):
         (0x3f4a540, 0x3f4a5d3, 0x40ff620),
     ] + [(parent, site, a) for a, (*_, parent, site) in CASES.items()]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for parent, offset, text in [
         (0x40ff620, 0x5ff, 'description'), (0x40ff620, 0x784, 'margin_tiers'),
         (0x40ff620, 0xc5a, 'collateral_token'),
@@ -223,13 +223,13 @@ def edges(t, target):
         assert any(p == site and op == 'lea' and 'rip' in arg for p, _, op, arg in ins(parent))
         addr = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
         assert t.read(addr, len(text)) == text.encode()
-        print(hex(site), hex(addr), text)
+        print(hex(site), hex(addr), text, flush=True)
     for a, offset in [(0x37426b0, 0x1ad), (0x3f4a540, 0xc8)]:
         site = a + offset
         assert t.read(site, 2) == bytes.fromhex('ff15')
         slot = site + 6 + struct.unpack('<i', t.read(site+2, 4))[0]
         assert slot == 0x64e4ce8 and t.rel[slot] == 0x3896d80
-        print('conversion', hex(site), hex(slot), hex(t.rel[slot]))
+        print('conversion', hex(site), hex(slot), hex(t.rel[slot]), flush=True)
     for a, offset, op, arg in [
         (0x37426b0, 0x1f, 'cmp', 'r13d, 0x38e3'),
         (0x37426b0, 0x33, 'je', '0x374270d'),
@@ -242,7 +242,7 @@ def edges(t, target):
         (0x375da20, 0x1d4, 'je', '0x375dc20'),
     ]:
         assert any(p == a+offset and i == op and operand == arg for p, _, i, operand in ins(a))
-        print(hex(a+offset), op, arg)
+        print(hex(a+offset), op, arg, flush=True)
     # Both signed and unsigned branches implement the same wrapping range check.
     for off, branch in [(0x103, 'jae'), (0x125, 'jb')]:
         path = [(op, arg) for pc, _, op, arg in ins(0x3ef32a0)
@@ -254,7 +254,7 @@ def edges(t, target):
     for n in (-1, 0, 1, 0xffffffff, 0x100000000):
         accepted = (n + bias) % (1 << 64) >= bias + 1
         assert accepted == (1 <= n <= 0xffffffff)
-        print('ID range', n, accepted)
+        print('ID range', n, accepted, flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -266,7 +266,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     for directory in args.dirs:
         check_keys(target, directory)
@@ -281,7 +281,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
