@@ -125,7 +125,7 @@ def analyze(objects):
                    switch_bases=len(switches), cells=sum(map(len, switches)),
                    distinct_targets=len({a for v in switches for a in v}),
                    wrong_if_using_section_start=wrong_base)
-    print(metrics)
+    print(metrics, flush=True)
     return dict(target_sha256=z.TARGET, source_sha256=digest(source), file_offset=hex(pos),
                 metrics=metrics, sections=records)
 
@@ -166,9 +166,9 @@ def main():
     coverage = bp.load_coverage(ROOT, INDEX, components)
     checked, = [r for r in coverage["data_windows"] if r["id"] == row["id"]]
     require(checked["raw_equal_bytes"] == 21980 and checked["relocation_bytes"] == 0, "coverage")
-    print("node #115", z.TARGET)
-    print("linked .rodata", body, "raw equal 21980/21980, no masks")
-    print("both 4-byte shifts and first, middle, last bit flips rejected")
+    print("node #115", z.TARGET, flush=True)
+    print("linked .rodata", body, "raw equal 21980/21980, no masks", flush=True)
+    print("both 4-byte shifts and first, middle, last bit flips rejected", flush=True)
 
 
 if __name__ == "__main__":
