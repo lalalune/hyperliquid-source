@@ -212,7 +212,7 @@ def main():
     for r in first[0][0]["relocations"]:
         print("field", r["offset"], r["type"], r["role"], r["symbol"][:70])
     packet = dict(target_sha256=SHA, compiler=version, records=rows)
-    for name, data in [("records.json", (json.dumps(packet, indent=2) + "\n").encode()), ("bodies.bin", blob)]:
+    for name, data in [("records.json", (json.dumps(packet, indent=2, sort_keys=True) + "\n").encode()), ("bodies.bin", blob)]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
