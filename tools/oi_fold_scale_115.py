@@ -2442,7 +2442,7 @@ def build(out, fold_count, owner_count, ring_count, scale_count, collect_count, 
                    unexplained=len(unexplained), fold_cases=fold_count, owner_cases=owner_count, ring_cases=ring_count,
                    scale_cases=2 * scale_count, collect_cases=collect_count)
     with open(out / "measure.json", "w", encoding="utf-8", newline="\n") as handle:
-        json.dump(summary, handle, indent=1, sort_keys=True)
+        json.dump(summary, handle, indent=1, sort_keys=True, allow_nan=False)
         handle.write("\n")
     return summary, unexplained
 
@@ -2506,7 +2506,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)
     summary, unexplained = build(args.out, FOLD_CASES, OWNER_CASES, RING_CASES, SCALE_CASES, COLLECT_CASES, SAMPLE)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     for row in unexplained:
         print("unexplained survivor", row)
     return 1 if unexplained else 0
