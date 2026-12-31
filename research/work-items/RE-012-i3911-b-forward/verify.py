@@ -172,7 +172,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     node = target()
     local, raw = comparison(args.link)
-    for name, data in [('records.json', json.dumps(dict(node=node, rust=local), indent=2)),
+    for name, data in [('records.json', json.dumps(dict(node=node, rust=local), indent=2, sort_keys=True)),
                        ('linked.hex', raw.hex())]:
         if args.write:
             (HERE / name).write_text(data + '\n')
