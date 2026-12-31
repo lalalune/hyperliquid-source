@@ -173,7 +173,7 @@ def main():
              source_body_sha256=elf.sha(code),target_body_sha256=elf.sha(raw),relocations=fields)],
              callers=callers)
     body,r["tracker"] = tracker(t,node,a,b)
-    for name,blob in [("bodies.bin",code),("tracker.bin",body),("records.json",(json.dumps(r,indent=2)+"\n").encode())]:
+    for name,blob in [("bodies.bin",code),("tracker.bin",body),("records.json",(json.dumps(r,indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:]==["--write"]:
             (HERE/name).write_bytes(blob)
         else:
