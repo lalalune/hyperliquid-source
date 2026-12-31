@@ -161,6 +161,7 @@ def validate_overlap(data):
                     "overlap packet %s net_new range is empty"
                     % work_item)
         total_bytes = registered = registered_bytes = 0
+        packet_extents = []
         for row in packet_rows:
             if type(row) is not dict:
                 raise ValueError(
@@ -173,6 +174,11 @@ def validate_overlap(data):
             if end <= start:
                 raise ValueError(
                     "overlap packet %s row extent is empty" % work_item)
+            if any(start < other_end and other_start < end
+                   for other_start, other_end in packet_extents):
+                raise ValueError(
+                    "overlap packet %s rows overlap" % work_item)
+            packet_extents.append((start, end))
             size = end - start
             if "size" in row and (type(row["size"]) is not int
                                   or row["size"] != size):
