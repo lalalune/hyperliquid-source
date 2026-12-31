@@ -224,7 +224,7 @@ def main():
                control=dict(flags=FLAGS, body=negative[0].hex(), relocations=negative[1],
                             frame=frame_data(negative[2])),
                inputs={str(p.relative_to(ROOT)): digest(p.read_bytes()) for p in inputs})
-    for name, data in [("census.json", (json.dumps(doc, indent=2) + "\n").encode()), ("bodies.bin", body)]:
+    for name, data in [("census.json", (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()), ("bodies.bin", body)]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
