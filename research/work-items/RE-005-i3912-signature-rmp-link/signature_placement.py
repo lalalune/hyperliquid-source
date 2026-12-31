@@ -158,7 +158,7 @@ def analyze(image):
 
 def verify(write=False):
     result, bodies = analyze(model.load_image(TARGET, SHA))
-    files = {'placements.json': json.dumps(result, indent=2)+'\n'}
+    files = {'placements.json': json.dumps(result, indent=2, sort_keys=True)+'\n'}
     for k, value in bodies.items():
         files[k+'.hex'] = value.hex()+'\n'
     for path, content in files.items():
