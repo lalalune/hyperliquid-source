@@ -29,6 +29,24 @@ import struct
 import sys
 
 
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
+
 
 
 
@@ -418,7 +436,7 @@ class Machine:
     def store(self, at, size, value):
         if value is None:
             for i in range(size):
-                self.mem.pop(at + i, None)
+                _pop_strict(self.mem, at + i, None)
             return
         for i in range(size):
             self.mem[at + i] = (value >> (8 * i)) & 0xff
@@ -429,7 +447,7 @@ class Machine:
             if (self.known[reg] >> (8 * i)) & 0xff == 0xff:
                 self.mem[at + i] = (self.regs[reg] >> (8 * i)) & 0xff
             else:
-                self.mem.pop(at + i, None)
+                _pop_strict(self.mem, at + i, None)
 
     def reload(self, reg, at, size):
         """Load a register byte by byte. A 32-bit load clears the top half."""
