@@ -54,6 +54,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = "RE-001-node115-lu-giveback-drivers"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1377,7 +1397,7 @@ def _validate_records(rec):
     _exact_keys(rec, list(EXPECTED_RECORDS), "records")
     if rec != EXPECTED_RECORDS:
         for key in EXPECTED_RECORDS:
-            if rec.get(key) != EXPECTED_RECORDS[key]:
+            if _get_strict(rec, key) != EXPECTED_RECORDS[key]:
                 raise ValueError("records.json %s is not exact" % key)
         raise ValueError("records.json is not exact")
     _require(rec["packet"] == SLUG
@@ -1416,7 +1436,7 @@ def _validate_scope(scope):
     _exact_keys(scope, list(EXPECTED_SCOPE), "review-scope")
     if scope != EXPECTED_SCOPE:
         for key in EXPECTED_SCOPE:
-            if scope.get(key) != EXPECTED_SCOPE[key]:
+            if _get_strict(scope, key) != EXPECTED_SCOPE[key]:
                 raise ValueError(
                     "review-scope.json %s is not exact" % key)
         raise ValueError("review-scope.json is not exact")
@@ -1875,7 +1895,7 @@ def main():
 
         fde_map = eh_frame_fdes(data, sections[".eh_frame"])
         for name, (lo, hi) in FDE_RANGES.items():
-            check("FDE %s bounds" % name, fde_map.get(lo) == hi - lo,
+            check("FDE %s bounds" % name, _get_strict(fde_map, lo) == hi - lo,
                   "%s..%s" % (hex(lo), hex(hi)))
             r = rec["fdes"][name]
             check("FDE %s records size" % name,
