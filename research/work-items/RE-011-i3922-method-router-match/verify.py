@@ -82,6 +82,15 @@ LOCATIONS = {0x6452dc0: [58, 33], 0x6452dd8: [68, 55], 0x6452df0: [70, 56], 0x64
 SOURCE = 'evm_rpc/src/method_router.rs'
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(condition, message):
     if not condition:
         raise ValueError(message)
@@ -300,7 +309,7 @@ def main():
         (HERE / 'body.bin').write_bytes(body)
         (HERE / 'records.json').write_text(json.dumps(records, separators=(',', ':')) + '\n')
         return
-    check((body, records) == ((HERE / 'body.bin').read_bytes(), json.loads((HERE / 'records.json').read_text())),
+    check((body, records) == ((HERE / 'body.bin').read_bytes(), json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_222_0134)),
           'committed evidence differs')
     print('PASS', 'offline rebuild' if args.rebuild else 'committed evidence', SHA)
 
