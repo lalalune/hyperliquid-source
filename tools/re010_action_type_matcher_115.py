@@ -49,6 +49,20 @@ REG = ['rax', 'rcx', 'rdx', 'rbx', 'rsp', 'rbp', 'rsi', 'rdi',
        'r8', 'r9', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15']
 
 
+
+def _sections_by_name_219_0004(rows):
+    # One name, one section: building this map by dict comprehension
+    # silently kept the last section when the ELF carried two with
+    # the same name, so which bytes a lookup read was decided by
+    # table order. Refuse duplicates (unique_sections siblings on
+    # the same pinned binary already require this).
+    out = {}
+    for row in rows:
+        if row['name'] in out:
+            raise ValueError('duplicate section name: ' + row['name'])
+        out[row['name']] = row
+    return out
+
 class Fault(Exception):
     pass
 
@@ -72,7 +86,7 @@ class Image:
         self.data = data
         # NOBITS sections carry no file bytes and are excluded from VA reads.
         self.secs = [s for s in sections(data) if s['type'] != 8 and s['address'] and s['size']]
-        self.by_name = {s['name']: s for s in self.secs}
+        self.by_name = _sections_by_name_219_0004(self.secs)
         self.relative, self.symbolic = {}, {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
