@@ -221,7 +221,7 @@ def main():
                peers=len(peers), nearest={hex(a): peers[a] for _, a in closest[:3]},
                lookup=dict(frame=frames[LOOKUP], target=read(LOOKUP, 684).hex(), candidate=parent),
                controls=controls)
-    for file, data in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for file, data in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE/file).write_bytes(data)
         check((HERE/file).read_bytes() == data, file)
