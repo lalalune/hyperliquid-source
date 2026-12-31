@@ -112,6 +112,6 @@ def measure():
 
 if __name__=='__main__':
  actual=measure();expected=json.loads((P/'observations.json').read_text());assert actual==expected,'recorded observation drift'
- for mode,b in actual['builds'].items():print(mode,'convert length',b['sections']['.text.convert']['length'],'raw equal',b['raw_equal'],'extent equal',b['extent_equal'])
- print(json.dumps(actual['controls'],sort_keys=True))
- print('PASS: paired build, LSDA/PLT/ownership edges, boundary cleanup tests and corruption controls; no complete function match')
+ for mode,b in actual['builds'].items():print(mode,'convert length',b['sections']['.text.convert']['length'],'raw equal',b['raw_equal'],'extent equal',b['extent_equal'], flush=True)
+ print(json.dumps(actual['controls'],sort_keys=True), flush=True)
+ print('PASS: paired build, LSDA/PLT/ownership edges, boundary cleanup tests and corruption controls; no complete function match', flush=True)
