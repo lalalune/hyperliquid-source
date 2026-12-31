@@ -360,6 +360,8 @@ def main():
     p.add_argument('--out', required=True, type=Path)
     p.add_argument('--objdump', default='objdump')
     args = p.parse_args()
+    if args.out is not None and not args.out.parts:
+        p.error('--out must not be empty')
     result = generate(args.out, objdump=args.objdump)
     print(json.dumps({'primary_bytes': result['new_primary_bytes'],
                       'output_byte_span': result['observations']['output_byte_span'],
