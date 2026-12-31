@@ -23,6 +23,15 @@ WIDTH = {2: 4, 4: 4, 9: 4, 41: 4, 42: 4}
 u = struct.unpack_from
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 
@@ -190,7 +199,7 @@ def main():
     if args.rebuild or args.write:
         rebuild(t, windows, args.write)
     blob = (HERE / "bodies.bin").read_bytes()
-    records = json.loads((HERE / "records.json").read_text())["records"]
+    records = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)["records"]
     require([(r["start"], r["end"]) for r in records] == [(w["start"], w["end"]) for w in windows], "window list")
     rejected, per, kinds = 0, {}, {}
     for w, r in zip(windows, records):
