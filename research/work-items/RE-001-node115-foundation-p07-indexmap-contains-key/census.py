@@ -100,7 +100,7 @@ def attribute():
             w["component"], w["dependency"] = o["component"], None
         print(hex(w["start"]), sorted(recs), "owner", o and (o["type"], o["component"], o["owner_class"]),
               "->", w["component"], w["dependency"])
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 plain_register = base.register
@@ -117,7 +117,7 @@ def register():
         w["label"] = ("indexmap 2.5.0 IndexMap<K, V, RandomState>::contains_key with a 20-byte key and a 64-byte value "
                       "(stand-in types User([u8; 20]) / Val([u64; 8]); built as a never-inlined wrapper whose body is "
                       f"contains_key; called by the CoreWriter action parser 0x38bf120) (0x{w['start']:x})")
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
