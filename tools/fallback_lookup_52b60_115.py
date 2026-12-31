@@ -100,7 +100,9 @@ def fallback_lookup(obj, query, index, callee):
     # The index arrives in rdx: the callee and the array both see
     # its low qword.
     index &= MASK64
-    if type(query) is int:
+    if query is None:
+        query = 0
+    elif type(query) is int:
         query &= MASK64
     elif isinstance(query, numbers.Number):
         # Bool, int-subclass, float and complex spellings never
