@@ -187,10 +187,10 @@ def main():
     if args.write:
         packed.write_bytes(lzma.compress(trace))
     require(lzma.decompress(packed.read_bytes()) == trace, "trace")
-    print("node #115", uc.SHA256)
-    print("stream_path matches 382 bytes and unwind,", len(observed["helper"]), "placed fields")
-    print("checked instructions", observed["checked_sites"], "matrix", observed["matrix"])
-    print("builder", observed["builder"])
+    print("node #115", uc.SHA256, flush=True)
+    print("stream_path matches 382 bytes and unwind,", len(observed["helper"]), "placed fields", flush=True)
+    print("checked instructions", observed["checked_sites"], "matrix", observed["matrix"], flush=True)
+    print("builder", observed["builder"], flush=True)
 
 
 if __name__ == "__main__":
