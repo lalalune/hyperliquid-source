@@ -208,7 +208,9 @@ def fde_extents(data):
         raise ValueError('.eh_frame_hdr eh_frame_ptr does not name .eh_frame')
     # SHT_NOBITS sections have no file contents, so an executable one cannot
     # back FDE extents or gap byte classification (cf. elf_index.unwind_index).
-    executable = [s for s in secs if s['type'] != 8 and s['flags'] & 4 and s['size']]
+    # SHF_ALLOC too (cf. elf_index.unwind_index): a non-allocated
+    # executable section is not mapped at its sh_addr.
+    executable = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['flags'] & 4 and s['size']]
     except_tables = [s for s in secs if s['name'] == '.gcc_except_table']
     if len(except_tables) > 1:
         raise ValueError('Duplicate section: .gcc_except_table')
