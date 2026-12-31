@@ -42,6 +42,15 @@ SPEC = (
 )
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(condition, label):
     if not condition:
         raise ValueError(label)
@@ -201,5 +210,5 @@ if __name__ == "__main__":
         from itertools import chain
         builds = chain(build(uc), liquidation(uc))
     replay(uc.load_target(), (HERE / "objects.bin").read_bytes(),
-           json.loads((HERE / "records.json").read_bytes()), builds)
+           json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_225_0304), builds)
     print("Five different-length objects, 24 context displacements checked, no aligned matches.")
