@@ -52,6 +52,8 @@ class L1MapNestedRowClone(unittest.TestCase):
         self.assertFalse(mine & (ops | rings))
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-p08-l1map-nested-row-clone/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'offline.log', 'rebuild.py', 'records.json', 'register.py', 'rust-toolchain.toml', 'src/bin/l1map_copies_nested_row.rs', 'src/bin/l1map_copies_nested_row_b12.rs'])
         for line in (ITEM/'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((ITEM/name).read_bytes()).hexdigest(), digest, name)
