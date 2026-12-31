@@ -88,7 +88,7 @@ def main():
         assert rec['status'] != 'equal-after-placement'
         print(f'control {name}: {rec["object_size"]} bytes, {rec["status"]}')
     doc = dict(target_sha256=SHA256, records=records)
-    for name, data in (('bodies.bin', blob), ('census.json', (json.dumps(doc, indent=1) + '\n').encode())):
+    for name, data in (('bodies.bin', blob), ('census.json', (json.dumps(doc, indent=1, sort_keys=True) + '\n').encode())):
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data, name
