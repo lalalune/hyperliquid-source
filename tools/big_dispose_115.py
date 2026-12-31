@@ -105,6 +105,24 @@ is the name of its BASE typeinfo 0x64ca638 (RELATIVE record at
 correctly; #3304 itself is not edited.
 """
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 BIG_DISPOSE = 0x5F061B0
@@ -244,7 +262,7 @@ class Memory:
             addr = self._next
             self._next += max(size, 0x1000)
         for i in range(size):
-            self._bytes.setdefault(addr + i, 0)
+            _setdefault_strict(self._bytes, addr + i, 0)
         self.live[addr] = size
         return addr
 
