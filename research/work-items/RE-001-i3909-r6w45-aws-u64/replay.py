@@ -94,5 +94,5 @@ def main():
     report['build_environment']={'CARGO_BUILD_JOBS':'2','CARGO_NET_OFFLINE':'true','RUSTFLAGS':V.EMIT_RELOCS,'profile':{'opt-level':3,'lto':'thin','overflow-checks':True}}
     (out/'measurements.json').write_text(json.dumps(report,indent=2)+'\n')
     (out/'probe.bin').write_bytes(ours)
-    print(json.dumps(report,indent=2))
+    print(json.dumps(report,indent=2), flush=True)
 if __name__=='__main__': main()
