@@ -7,12 +7,12 @@ node = Path('artifacts/node/115/hl-node')
 data = node.read_bytes()
 digest = hashlib.sha256(data).hexdigest()
 assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-print(digest, sys.version, cs.__version__)
+print(digest, sys.version, cs.__version__, flush=True)
 frames = sp.check_output(['readelf','-wf',node],text=True).splitlines()
 from itertools import product
 for a,b in [(0x5378220,0x537aa59),(0x4dcc0a0,0x4dcc41b),(0x4da6910,0x4da6aaf)]:
     line, = [s for s in frames if f'pc={a:016x}..{b:016x}' in s]
-    print(line)
+    print(line, flush=True)
 md=cs.Cs(cs.CS_ARCH_X86,cs.CS_MODE_64)
 md.detail=True
 code={}
@@ -20,7 +20,7 @@ for a,b in [(0x5378939,0x5378b27),(0x4dcc0a0,0x4dcc0e5),(0x4dcc186,0x4dcc1b3),
             (0x4dcc232,0x4dcc2ca),(0x4dcc319,0x4dcc337),(0x4da6910,0x4da6947),
             (0x4da6a2d,0x4da6a57),(0x4da6a80,0x4da6a96)]:
     for i in md.disasm(data[a-4096:b-4096],a):
-        print(hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).strip())
+        print(hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).strip(), flush=True)
         code[i.address]=i
     assert i.address+i.size==b
 def run(tree,slot,tag,short,checks,mutation=0):
@@ -98,9 +98,9 @@ rust=sp.check_output([sys.argv[1]],text=True).splitlines()
 assert len(rust)==len(cases)
 for c,line in zip(cases,rust):
     assert run(*c)==line,(c,line,run(*c))
-print('rows',len(rust),'ordered trace sha256',hashlib.sha256(bytes.fromhex(''.join(rust))).hexdigest())
-for j in (0,10,13,15,253,264,526):print(cases[j],rust[j])
+print('rows',len(rust),'ordered trace sha256',hashlib.sha256(bytes.fromhex(''.join(rust))).hexdigest(), flush=True)
+for j in (0,10,13,15,253,264,526):print(cases[j],rust[j], flush=True)
 for pc in [0x5378a64,0x5378a90,0x5378af9,0x5378b21]:
     bad=sum(run(*c,pc)!=line for c,line in zip(cases,rust))
-    print(hex(pc),'inverted',bad)
+    print(hex(pc),'inverted',bad, flush=True)
     assert bad
