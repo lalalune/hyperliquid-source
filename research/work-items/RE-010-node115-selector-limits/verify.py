@@ -105,7 +105,7 @@ def run(write):
     packet = dict(target_sha256=switches.SHA, selector=start, table=table,
                   rustc=subprocess.check_output(["rustc", "-Vv"], text=True).splitlines(),
                   flags=switches.FLAGS, capstone=switches.capstone.__version__, records=rows)
-    for name, value in [("records.json", json.dumps(packet, indent=2) + "\n"),
+    for name, value in [("records.json", json.dumps(packet, indent=2, sort_keys=True) + "\n"),
                         ("rebuilt.hex", "\n".join(raw[i:i+64].hex() for i in range(0, len(raw), 64)) + "\n")]:
         if write:
             (HERE / name).write_text(value)
