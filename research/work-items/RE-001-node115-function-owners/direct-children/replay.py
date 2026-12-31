@@ -18,7 +18,7 @@ def compare(part, va, size, plan):
     obj, sec, name = a.function(part)
     raw = sec.data()
     assert len(raw) == size
-    print('source', name, a.sha(raw), raw.hex())
+    print('source', name, a.sha(raw), raw.hex(), flush=True)
     a.trace(a.body(va, size))
     linked = bytearray(raw)
     fixed = set(range(size))
@@ -27,21 +27,21 @@ def compare(part, va, size, plan):
         assert raw[off:off+4] == bytes(4) and token in sym.name
         if dest in (collect, reserve):
             assert sym.name == a.function(token)[2]
-        print(off, typ, sym.name, hex(dest))
+        print(off, typ, sym.name, hex(dest), flush=True)
         fixed.difference_update(range(off, off+4))
         struct.pack_into('<i', linked, off, dest-va-off-4)
     target = a.image[va-4096:va-4096+size]
     assert linked == target
     hits = [s for s, f in a.frames.items() if f['end']-s == size and
             all(raw[i] == a.image[s-4096+i] for i in fixed)]
-    print('fixed candidates', len(hits), 'contains selected VA', va in hits)
+    print('fixed candidates', len(hits), 'contains selected VA', va in hits, flush=True)
     assert va in hits
     assert len(hits) == (1 if va == field else 35)
     for i in range(size):
         bad = linked.copy()
         bad[i] ^= 1
         assert bad != target
-    print('raw', sum(x == y for x,y in zip(raw, target)), 'placed', size, 'rejected', size)
+    print('raw', sum(x == y for x,y in zip(raw, target)), 'placed', size, 'rejected', size, flush=True)
     return raw
 
 
@@ -55,7 +55,7 @@ assert (rel['r_info_type'], rel['r_addend']) == (8, 0x141e264)
 for dest in [rel['r_addend'], grow]:
     w = a.windows[dest]
     assert a.sha(a.image[dest-4096:w['end']-4096]) == w['target_body_sha256']
-    print(hex(dest), w['id'], w['label'])
+    print(hex(dest), w['id'], w['label'], flush=True)
 
 refs = [m.start()+4096 for m in re.finditer(b"[\xe8\xe9]", a.image)
         if 0x1418300 <= m.start() < 0x63efa00 and
@@ -73,14 +73,14 @@ stride = [i for i in loop if i.mnemonic in ('imul', 'add') and i.op_str.endswith
 assert [i.address for i in stride] == [0x2252211, 0x22522fc, 0x2252443]
 a.trace(stride)
 o, s, _ = a.function(seq)
-print('local collector bytes', s.data_size)
+print('local collector bytes', s.data_size, flush=True)
 orders = [(off, sym.name) for off, _, _, sym in a.relocations(o, s) if 'Order$u20' in sym.name]
-print('local Order references', orders)
+print('local Order references', orders, flush=True)
 assert orders
 a.objects = [a.ELFFile(a.io.BytesIO(p.read_bytes())) for p in
              Path(sys.argv[2]).glob('target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o')]
 bad = a.function('8childrex17')[1].data()
 assert len(bad) == len(code)
 diff = [i for i, pair in enumerate(zip(code, bad)) if pair[0] != pair[1]]
-print('childrex differences', diff)
+print('childrex differences', diff, flush=True)
 assert diff == [64] and code[57:65] == b'children' and bad[57:65] == b'childrex'
