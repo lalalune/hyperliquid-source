@@ -91,7 +91,7 @@ def build():
                     "explicit codegen-units=16, tikv-jemallocator 0.6.0 global allocator, "
                     "-Wl,--emit-relocs link argument (link-time only)",
            "records": [record]}
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def check():
@@ -122,5 +122,5 @@ if __name__ == "__main__":
     if "--build" in sys.argv:
         build()
     c = check()
-    print(json.dumps({k: v for k, v in c.items() if "offsets" not in k}))
+    print(json.dumps({k: v for k, v in c.items() if "offsets" not in k}, sort_keys=True))
     print("non-relocation differences at", c["non_relocation_difference_offsets"])
