@@ -161,7 +161,7 @@ def main():
         blob.extend(helper[0])
     print('6 target FDEs, 2 distinct source bodies, 96 route controls')
     for name,data in [('cleanup.bin',blob),('cleanup.json',(json.dumps(
-            dict(node=NODE,paths=paths,results=results),separators=(',',':'))+'\n').encode())]:
+            dict(node=NODE,paths=paths,results=results),separators=(',',':'), sort_keys=True)+'\n').encode())]:
         p=HERE2/name
         if args.write:
             p.write_bytes(data)
