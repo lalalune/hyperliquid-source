@@ -168,11 +168,11 @@ def main():
         if args.write:
             (HERE/name).write_bytes(expected)
         require((HERE/name).read_bytes() == expected, "saved result differs: " + name)
-    print(HERE.name, SHA)
-    print("Seven STT_TLS symbols and two alignment gaps. Two links agree.")
-    print("Raw .tdata: 2848/2848, 34 nonzero words, 38 nonzero bytes,", digest(data))
-    print("No masks. Rejected 2848 bit flips. Swapped inputs differ at", ev["controls"]["swapped_first_two_differences"])
-    print("Excluded 1632 NOBITS bytes.")
+    print(HERE.name, SHA, flush=True)
+    print("Seven STT_TLS symbols and two alignment gaps. Two links agree.", flush=True)
+    print("Raw .tdata: 2848/2848, 34 nonzero words, 38 nonzero bytes,", digest(data), flush=True)
+    print("No masks. Rejected 2848 bit flips. Swapped inputs differ at", ev["controls"]["swapped_first_two_differences"], flush=True)
+    print("Excluded 1632 NOBITS bytes.", flush=True)
 
 
 if __name__ == "__main__":
