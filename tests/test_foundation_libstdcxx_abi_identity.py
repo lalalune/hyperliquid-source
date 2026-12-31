@@ -231,19 +231,19 @@ class LibstdcxxAbiIdentityTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             packet = Path(directory)
             (packet / 'evidence.json').write_text(
-                json.dumps({'derived': recorded}))
+                json.dumps({'derived': recorded}, sort_keys=True))
             with self.assertRaises(self.tool.DerivationError):
                 self.tool.compare_packet(directory, derived)
             (packet / 'evidence.json').write_text(
                 '{"derived": {"needed": ["x"]}, "derived": '
-                + json.dumps(derived) + '}')
+                + json.dumps(derived, sort_keys=True) + '}')
             with self.assertRaises(self.tool.DerivationError):
                 self.tool.compare_packet(directory, derived)
             (packet / 'evidence.json').write_text('{"derived": NaN}')
             with self.assertRaises(self.tool.DerivationError):
                 self.tool.compare_packet(directory, derived)
             (packet / 'evidence.json').write_text(
-                json.dumps({'derived': derived}))
+                json.dumps({'derived': derived}, sort_keys=True))
             self.assertTrue(self.tool.compare_packet(directory, derived))
 
     def test_real_binary_controls(self):
