@@ -17,6 +17,24 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1937,7 +1955,7 @@ def table_calls(image):
             break
         slot = base + at + 6 + struct.unpack_from("<i", text, at + 2)[0]
         if TABLE_LO <= slot < TABLE_HI:
-            callers.setdefault(slot, []).append(base + at)
+            _setdefault_strict(callers, slot, []).append(base + at)
         at += 1
     return callers
 
@@ -1949,7 +1967,7 @@ def find_triples(image):
     slot_of = {}
     for slot in range(TABLE_LO, TABLE_HI, 8):
         if slot in rel:
-            slot_of.setdefault(rel[slot], []).append(slot)
+            _setdefault_strict(slot_of, rel[slot], []).append(slot)
     rows = []
     for slot in range(TABLE_LO, TABLE_HI, 8):
         users = callers.get(slot, [])
