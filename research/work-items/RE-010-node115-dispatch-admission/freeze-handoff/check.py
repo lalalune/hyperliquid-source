@@ -129,7 +129,7 @@ def main():
     msg=v.read(im,0x7ddf75,29).decode()
     assert msg=='User actions frozen for token'
     (P/'calls.json').write_text(json.dumps(dict(target=v.SHA256,rows=rows,
-        converters=converters,message=msg),separators=(',',':'))+'\n')
+        converters=converters,message=msg),separators=(',',':'), sort_keys=True)+'\n')
     print(len(rows),'success and rejection paths;',sum(len(r['controls']) for r in rows),'mutations rejected')
     print(converters,msg)
 
