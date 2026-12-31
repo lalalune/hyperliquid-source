@@ -50,6 +50,14 @@ def manifests_under(root):
     seen = set()
     for name in MANIFEST_NAMES:
         for path in sorted(packets.rglob(name)):
+            # The manifest itself is a packet path: a symlink
+            # to a manifest outside the repository was read
+            # and trusted even though no manifest path may
+            # leave the repository (entry rows already may
+            # not). Refuse it before it is parsed.
+            if not path.resolve().is_relative_to(root.resolve()):
+                raise ValueError(
+                    f'Manifest outside the repository: {path}')
             # Both spellings denote one file on a case-insensitive host;
             # dedupe that alias only, never distinct case-differing paths.
             info = path.stat()
