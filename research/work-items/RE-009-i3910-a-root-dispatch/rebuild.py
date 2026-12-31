@@ -94,9 +94,9 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     report, body = build()
-    files = {m.HERE / "records.json": json.dumps(report, indent=2) + "\n",
+    files = {m.HERE / "records.json": json.dumps(report, indent=2, sort_keys=True) + "\n",
              m.HERE / "rebuilt.hex": body.hex() + "\n",
-             SHARD: json.dumps(shard(report["worker"]), indent=2) + "\n"}
+             SHARD: json.dumps(shard(report["worker"]), indent=2, sort_keys=True) + "\n"}
     if args.write:
         m.check(not SHARD.exists(), "shard exists")
     for path, data in files.items():
