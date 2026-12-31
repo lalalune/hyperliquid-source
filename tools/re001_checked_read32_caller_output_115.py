@@ -46,6 +46,10 @@ def _require_fields(*names):
 def extract(data):
     _require_fields('TARGET_SHA256', 'INSTRUCTIONS', 'CALL_SITE',
                     'HELPER', 'FDE', 'sections', 'eh_frame_records')
+    # Presence is not identity: rebound call-site/helper/FDE
+    # constants verified a caller this packet never pinned.
+    if TARGET_SHA256 != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301' or CALL_SITE != 0x4e182ed or HELPER != 0x5821430 or FDE != (0x4e182e0, 0x4e18353):
+        raise ValueError('pinned caller constants changed')
     if type(data) is not bytes:
         raise ValueError('extract requires exact bytes binary')
     actual_hash = hashlib.sha256(data).hexdigest()
