@@ -278,7 +278,7 @@ def main():
     doc = dict(target_sha256=SHA, records=[row], parent=parent, controls=controls,
                locks={n:sha((ITEMS/n/"Cargo.lock").read_bytes()) for n in LOCKS})
     for name, content in [("bodies.bin",data),
-                          ("census.json",json.dumps(doc,indent=2,default=bytes.hex).encode()+b"\n")]:
+                          ("census.json",json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b"\n")]:
         p = HERE/name
         if "--write" in sys.argv:
             p.write_bytes(content)
