@@ -196,9 +196,13 @@ TEXT_VA = 0x1419300
 
 
 def pt_loads(data):
+    if type(data) is not bytes or len(data) < 0x40:
+        raise ValueError('pt_loads requires exact bytes holding a whole ELF64 header')
     phoff = struct.unpack_from('<Q', data, 0x20)[0]
     phentsize = struct.unpack_from('<H', data, 0x36)[0]
     phnum = struct.unpack_from('<H', data, 0x38)[0]
+    if phnum and (phentsize < 56 or phoff > len(data) or phnum > (len(data) - phoff) // phentsize):
+        raise ValueError('program header table must hold whole 56-byte entries inside the image')
     loads = []
     for i in range(phnum):
         off = phoff + i * phentsize
