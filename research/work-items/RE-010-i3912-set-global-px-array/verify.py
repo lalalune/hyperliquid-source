@@ -103,7 +103,7 @@ def rebuild(node, write):
             print(f"  control: tuple of two instead of an array of two: no body of {end - start} bytes, Vec clones have {sizes}")
     if write:
         (HERE / "bodies.bin").write_bytes(bodies)
-        (HERE / "records.json").write_text(json.dumps(dict(target="node115", target_sha256=lib.SHA, records=records), indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(dict(target="node115", target_sha256=lib.SHA, records=records), indent=1, sort_keys=True) + "\n")
     assert (HERE / "bodies.bin").read_bytes() == bodies
     assert json.loads((HERE / "records.json").read_text())["records"] == records
 
