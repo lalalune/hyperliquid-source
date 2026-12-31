@@ -12,8 +12,26 @@ sys.path[:0] = [str(PACKET), str(ROOT / "tools")]
 import byte_progress
 
 
+EXPECTED_MANIFEST_ENTRIES = (
+    'README.md',
+    'fmtvt.py',
+    'offline.log',
+    'probe.bin',
+    'probe.o',
+    'probe.rs',
+    'records.json',
+)
+
+
 class L1SharedFmtVtables115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*")
+                   for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
+                   if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES),
+            "manifest entries mismatch",
+        )
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
