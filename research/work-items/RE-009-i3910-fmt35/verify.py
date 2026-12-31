@@ -926,7 +926,7 @@ CENSUS = 'a96079487cd471c603ea4ed01540b5cb5a9617445a24c7f0f0df51aae1f73189'
 
 
 def census_check(hits, slots, raw):
-    digest = sha256(json.dumps([hits, slots, raw], separators=(',', ':')).encode()).hexdigest()
+    digest = sha256(json.dumps([hits, slots, raw], separators=(',', ':'), sort_keys=True).encode()).hexdigest()
     require(digest == CENSUS and not raw, 'reference census')
 
 
