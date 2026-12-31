@@ -30,7 +30,7 @@ def digest(data):
 
 
 def write(file, data):
-    (RUN / file).write_text(json.dumps(data, indent=2, default=bytes.hex) + '\n')
+    (RUN / file).write_text(json.dumps(data, indent=2, default=bytes.hex, sort_keys=True) + '\n')
 
 
 class Image(u.Image):
