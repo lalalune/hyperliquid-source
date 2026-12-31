@@ -855,12 +855,12 @@ def main() -> int:
 
     if args.discover:
         inputs = discover_inputs(elf)
-        INPUTS_PATH.write_text(json.dumps(inputs, indent=2) + "\n", encoding="utf-8")
+        INPUTS_PATH.write_text(json.dumps(inputs, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     else:
         inputs = json.loads(INPUTS_PATH.read_text(encoding="utf-8"))
 
     placed_blob, comparison = run_placement(inputs, bin_data, secs, elf)
-    comp_text = json.dumps(comparison, indent=2) + "\n"
+    comp_text = json.dumps(comparison, indent=2, sort_keys=True) + "\n"
 
     if args.check or args.self_test:
         if PLACED_PATH.read_bytes() != placed_blob:
