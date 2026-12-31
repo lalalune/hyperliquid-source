@@ -228,7 +228,14 @@ def canonical_export(raw):
     if type(raw) is not bytes:
         raise ValueError('Export input must be exact bytes')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
-    return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
+    # splitlines() also breaks on form feeds and other control bytes,
+    # rewriting one exported line as two; only LF ends a line here.
+    if not raw:
+        return b''
+    lines = raw.split(b'\n')
+    if lines[-1] == b'':
+        lines.pop()
+    return b'\n'.join(line.rstrip(b' \t\r') for line in lines) + b'\n'
 
 
 def main():
