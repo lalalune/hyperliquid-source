@@ -12,6 +12,8 @@ callables, and the HistogramImpl record/render rules follow open PR #3371.
 """
 
 import math
+from decimal import Decimal
+from fractions import Fraction
 
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
@@ -47,6 +49,15 @@ _MASK64 = (1 << 64) - 1
 
 
 def _is_null_qword(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     return value is None or (type(value) is int and (value & _MASK64) == 0)
 
 
