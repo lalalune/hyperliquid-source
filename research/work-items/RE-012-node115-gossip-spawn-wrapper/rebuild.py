@@ -129,15 +129,15 @@ def main():
     if args.build and args.check:
         require(compiled == committed, 'fresh build differs from compiled.json')
     out = document(compiled)
-    text = json.dumps(out, indent=1) + chr(10)
+    text = json.dumps(out, indent=1, sort_keys=True) + chr(10)
     if args.write:
-        (PACKET / 'compiled.json').write_text(json.dumps(compiled, indent=1) + chr(10))
+        (PACKET / 'compiled.json').write_text(json.dumps(compiled, indent=1, sort_keys=True) + chr(10))
         (PACKET / 'rebuilt.bin').write_bytes(bytes.fromhex(compiled['body']))
         (PACKET / 'comparison.json').write_text(text)
     else:
         require((PACKET / 'comparison.json').read_text() == text, 'comparison.json differs')
         require((PACKET / 'rebuilt.bin').read_bytes() == bytes.fromhex(compiled['body']), 'rebuilt.bin differs')
-    print(json.dumps(out['comparison']))
+    print(json.dumps(out['comparison'], sort_keys=True))
 
 
 if __name__ == '__main__':
