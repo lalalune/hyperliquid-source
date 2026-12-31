@@ -7,6 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-012-node115-node-error-release'
+EXPECTED_MANIFEST_ENTRIES = ('README.md', 'build.sh', 'compiled.json', 'linked.bin', 'probe.rs', 'rebuild.py', 'records.json')
 sys.path.insert(0, str(ROOT / 'tools'))
 from verify_packets import digest, parse_manifest, resolved  # noqa: E402
 
@@ -23,6 +24,10 @@ class NodeErrorRelease(unittest.TestCase):
         cls.elf = REBUILD.Elf((ROOT / REBUILD.TARGET).read_bytes())
 
     def test_manifest(self):
+        manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         for expected, relative in parse_manifest(PACKET / 'MANIFEST.sha256'):
             self.assertEqual(digest(resolved(ROOT, PACKET, relative)), expected)
 
