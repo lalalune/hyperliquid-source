@@ -21,9 +21,14 @@ KEYS = {
 
 def _load_pattern(site, destination):
     """Return bytes for the literal load followed by a movups store opcode."""
+    if type(site) is not int or type(destination) is not int:
+        raise ValueError('load pattern site/destination must be exact ints')
+    displacement = destination - (site + 7)
+    if not -(1 << 31) <= displacement < (1 << 31):
+        raise ValueError('literal load displacement is outside rel32 range')
     prefix = b'\x0f\x10\x05'
     suffix = b'\x0f\x11'
-    return prefix + struct.pack('<i', destination - (site + 7)) + suffix
+    return prefix + struct.pack('<i', displacement) + suffix
 
 
 def _key_write_prefix(data, text, call_site, fde):
