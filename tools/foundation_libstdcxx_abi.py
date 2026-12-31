@@ -515,7 +515,7 @@ def compare_packet(packet, derived):
     def reject_constant(value):
         raise DerivationError("evidence constant %s is not exact JSON" % value)
 
-    with open(evidence_path, "r", encoding="utf-8") as handle:
+    with open(evidence_path, "r", encoding="utf-8", newline="\n") as handle:
         try:
             evidence = json.load(handle, object_pairs_hook=exact_object,
                                  parse_constant=reject_constant)
