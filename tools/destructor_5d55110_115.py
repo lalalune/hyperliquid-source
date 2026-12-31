@@ -38,8 +38,13 @@ def _null_to_none(value):
     """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
     0x5d55110 tests +0x2c0 (0x5d5512e), +0x10 next (0x5d55181), and passes
     +0x2f0/+0x18 to 0x5d4cfd0 (test %rdi,%rdi; je)."""
-    if value is None or (type(value) is int and (value & MASK64) == 0):
+    if value is None or (type(value) is int and value == 0):
         return None
+    # Only the exact zero qword is the null the routine tests:
+    # a wider spelling such as 2**64 (or -2**64) masked to
+    # zero here, so a dangling child/next/head was silently
+    # treated as an empty list and its whole subtree skipped
+    # instead of refusing as a dangling reference below.
     return value
 
 
