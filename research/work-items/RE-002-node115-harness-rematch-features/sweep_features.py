@@ -80,8 +80,8 @@ def main(out, plan):
                    partial=0, reproduced=len(again))
         dest.write_bytes(pickle.dumps(dict(row=row, hits=hits, votes=votes)))
         with open(out / "log.jsonl", "a") as log:
-            log.write(json.dumps(row) + "\n")
-        print(json.dumps(row), flush=True)
+            log.write(json.dumps(row, sort_keys=True) + "\n")
+        print(json.dumps(row, sort_keys=True), flush=True)
     shutil.rmtree(out / "target", ignore_errors=True)
 
 
