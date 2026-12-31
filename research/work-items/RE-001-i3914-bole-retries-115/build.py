@@ -38,7 +38,7 @@ def extract(deps):
         parts.append(code)
     record = dict(target=probe["NODE_SHA"], symbol=name, flags=FLAGS, fields=fields,
                   sizes=list(map(len, parts)), hashes=list(map(probe["sha"], parts)))
-    return b"".join(parts), json.dumps(record, indent=2) + "\n"
+    return b"".join(parts), json.dumps(record, indent=2, sort_keys=True) + "\n"
 
 
 def build(path):
