@@ -15,6 +15,26 @@ import re
 import struct
 import subprocess
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = "RE-001-node115-lu-opt-groups16-20-leaves"
 BASE = "05bc2de303c05525b71e7e257426e741bc66a390"
@@ -254,13 +274,13 @@ def main():
     for i in range(len(raw) - 5):
         if raw[i] == 0xE8:
             tgt = taddr + i + 5 + struct.unpack_from("<i", raw, i + 1)[0]
-            e8targets[tgt] = e8targets.get(tgt, 0) + 1
+            e8targets[tgt] = _get_strict(e8targets, tgt, 0) + 1
 
     total_bytes = 0
     total_strict = 0
     mine = []
     for (name, node, group, s, e, kind, nbytes, vdesc, fval) in LEAVES:
-        ex = exhibits.get(name)
+        ex = _get_strict(exhibits, name)
         if ex is None:
             fail("missing exhibit %s" % name)
             continue
@@ -306,14 +326,14 @@ def main():
         total_strict += len(sl)
 
         # FDE bounds from .eh_frame.
-        if fdes.get(s) != e - s:
-            fail("%s eh_frame FDE size %s != %d" % (name, fdes.get(s), e - s))
+        if _get_strict(fdes, s) != e - s:
+            fail("%s eh_frame FDE size %s != %d" % (name, _get_strict(fdes, s), e - s))
         else:
             ok("%s eh_frame FDE" % name)
 
         # node resolution via .rela.dyn.
-        name_va = rel.get(node + 0x08)
-        handler = rel.get(node + 0x20)
+        name_va = _get_strict(rel, node + 0x08)
+        handler = _get_strict(rel, node + 0x20)
         if handler != s:
             fail("%s node+0x20 addend %s != handler %s" % (name, hex(handler) if handler else None, hex(s)))
         else:
@@ -379,7 +399,7 @@ def main():
         else:
             ok("%s calls only stack_chk_fail" % name)
         # direct E8 entries.
-        if e8targets.get(s, 0) != 0:
+        if _get_strict(e8targets, s, 0) != 0:
             fail("%s direct E8 entries %d != 0" % (name, e8targets[s]))
         else:
             ok("%s 0 direct E8" % name)
