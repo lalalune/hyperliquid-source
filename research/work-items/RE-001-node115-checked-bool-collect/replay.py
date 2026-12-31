@@ -53,7 +53,7 @@ def symbols(out, pattern, folder="obj"):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -95,7 +95,7 @@ def run(out):
     linked = HERE.parent / "RE-002-node115-wave20-mono-link" / "linked-code.bin"
     assert fdes[TREE]["end"] == TREE+834 and read(TREE, 834) == linked.read_bytes()[278736:279570]
     assert defs[children[TREE]][1]["st_size"] == 850
-    print("dying_next local miss 850 vs 834, earlier linked body agrees")
+    print("dying_next local miss 850 vs 834, earlier linked body agrees", flush=True)
     helpers = []
     for dest, size, table_va, expected in [
         (NEXT, 220, 0x388af0, [tree, (0x5630000, "Infallible"), resume]),
@@ -124,21 +124,21 @@ def run(out):
                 assert str(err) == "instruction"
             else:
                 raise AssertionError("accepted equality")
-            print("inclusive bound rejected", changed)
+            print("inclusive bound rejected", changed, flush=True)
         cmp = check(dest, data, refs, ex, read(dest, size), read(table_va, len(ex)) if ex else b"")
-        print(hex(dest), cmp, "LSDA", len(ex))
+        print(hex(dest), cmp, "LSDA", len(ex), flush=True)
         helpers.append(dict(start=dest, end=dest+size, symbol=cs.name, source_hex=data.hex(),
                             source_sha256=sha(data), target_sha256=sha(read(dest, size)),
                             relocations=refs, comparison=cmp, lsda_va=table_va, lsda=ex.hex()))
     twin = 0x5b9f8a0
     assert fdes[twin]["end"] == twin+607 and fdes[twin]["lsda"] == 0x3fa818
     check(twin, raw, fields, table, read(twin, 607), read(0x3fa818, 64))
-    print("same destinations and LSDA at 0x5b9f8a0, excluded")
+    print("same destinations and LSDA at 0x5b9f8a0, excluded", flush=True)
     a, end, lsda = START, END, LSDA
     native = read(a, end-a)
     exception = read(lsda, len(table)) if lsda else b""
     metrics = check(a, raw, fields, table, native, exception)
-    print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table))
+    print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table), flush=True)
     cases = [(0, "instruction"), (None, "extent")] + [(-1, "exception table")] * bool(lsda)
     cases.extend((r["offset"], "destination") for r in fields)
     for pos, reason in cases:
@@ -155,7 +155,7 @@ def run(out):
             assert str(e) == reason
         else:
             raise AssertionError("accepted corruption")
-    print("rejected", len(cases), "mutations")
+    print("rejected", len(cases), "mutations", flush=True)
     record = dict(start=a, end=end, fde=fdes[a]["fde"], source_offset=0, symbol=sym.name,
                   target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                   relocations=fields, lsda_va=lsda, lsda=table.hex(), caller=PARENT,
