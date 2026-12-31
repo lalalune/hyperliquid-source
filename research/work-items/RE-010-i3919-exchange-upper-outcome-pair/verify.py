@@ -145,7 +145,7 @@ def main(save):
     proof = dict(target_sha256=SHA256, records=records, callers=callers, negative_controls=controls,
                  reconstruction_credit=0, denominator_closed=False)
     for name, value in [('records.json',proof), ('disassembly.json',disassembly)]:
-        text = json.dumps(value,indent=2)+'\n'
+        text = json.dumps(value,indent=2, sort_keys=True)+'\n'
         if save: (HERE/name).write_text(text)
         require((HERE/name).read_text() == text, 'archive drift: '+name)
     print(controls, 'redirect/opcode controls rejected; two exchange caller sites pinned')
