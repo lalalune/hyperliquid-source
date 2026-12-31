@@ -222,7 +222,7 @@ if __name__ == "__main__":
             print(h["target"], h["source_bytes"], "vs", h["target_bytes"], "masked equal", h["masked_equal"])
     print("Both 442-byte extension helpers placed. Three nested bodies per copy agree outside fields.")
     print("Two builds agree. Address 821. AbciDigest body equal. Wrong edge, omitted fields, shifts, truncation, bit flips rejected.")
-    for filename, content in [("bodies.bin", code), ("census.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for filename, content in [("bodies.bin", code), ("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/filename).write_bytes(content)
         assert (HERE/filename).read_bytes() == content
