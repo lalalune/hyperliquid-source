@@ -466,7 +466,7 @@ def audit():
 
 
 def encode(value):
-    return json.dumps(value, indent=2, default=bytes.hex) + "\n"
+    return json.dumps(value, indent=2, default=bytes.hex, sort_keys=True) + "\n"
 
 
 def main():
