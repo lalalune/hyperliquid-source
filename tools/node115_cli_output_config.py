@@ -351,7 +351,7 @@ def generate(out, artifact=ROOT/ARTIFACT, objdump='objdump'):
     for name, value in exports.items():
         (out/name).write_bytes(value)
     for name, value in [('records.json', records), ('native-crosscheck.json', native)]:
-        (out/name).write_bytes((json.dumps(value, indent=2, sort_keys=True)+'\n').encode())
+        (out/name).write_bytes((json.dumps(value, indent=2, sort_keys=True, allow_nan=False)+'\n').encode())
     return records
 
 
@@ -363,7 +363,7 @@ def main():
     result = generate(args.out, objdump=args.objdump)
     print(json.dumps({'primary_bytes': result['new_primary_bytes'],
                       'output_byte_span': result['observations']['output_byte_span'],
-                      'context_bytes': result['context_bytes'], 'captured_execution': False}))
+                      'context_bytes': result['context_bytes'], 'captured_execution': False}, allow_nan=False))
 
 
 if __name__ == '__main__':
