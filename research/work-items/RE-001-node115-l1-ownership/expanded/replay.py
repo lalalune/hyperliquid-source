@@ -95,9 +95,9 @@ def proposal(im, fdes, rows):
 
 
 if __name__ == '__main__':
-    print(own.SHA, REV)
+    print(own.SHA, REV, flush=True)
     for filename, content in proposal(*own.graph(1)).items():
         if '--write' in sys.argv:
             (HERE/filename).write_text(content)
         check((HERE/filename).read_text() == content, filename)
-        print(filename, sha(content.encode()))
+        print(filename, sha(content.encode()), flush=True)
