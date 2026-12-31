@@ -126,4 +126,4 @@ if '--record' in sys.argv:
     (P/'measurements.json').write_text(output)
 else:
     assert json.loads((P/'measurements.json').read_text())==result, 'measurement drift'
-print('PASS: 35 stamped objects; unique 98-byte popcount match; all 209 comment bytes reproduced; 4 negative controls')
+print('PASS: 35 stamped objects; unique 98-byte popcount match; all 209 comment bytes reproduced; 4 negative controls', flush=True)
