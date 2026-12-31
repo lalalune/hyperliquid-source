@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / "research/work-items/RE-005-node115-p08-hip3-deploy-clone"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "bodies.bin", "bodies.json", "build.py", "compare.json", "harness.patch", "offline.log")
 SHARD = ROOT / "research/byte-windows/rust-core-p08-hip3-deploy-clone.json"
 
 
@@ -19,7 +20,11 @@ def load():
 
 class Hip3DeployClone(unittest.TestCase):
     def test_manifest(self):
-        for line in (P / "MANIFEST.sha256").read_text().splitlines():
+        manifest_lines = (P / "MANIFEST.sha256").read_text().splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest_lines if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
+        for line in manifest_lines:
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((P / name).read_bytes()).hexdigest(), digest, name)
 
