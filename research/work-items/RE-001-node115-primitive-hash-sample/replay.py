@@ -46,7 +46,7 @@ def symbols(out, pattern):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -79,7 +79,7 @@ def run(out):
             assert control["st_size"] == length-3
             details = dict(caller=parent, call=call, control=control.name, control_size=control["st_size"])
             expected = [(9, SLOT, "OsRng", FILL)]
-            print(ty, "call", hex(call), "randomize rejected", control["st_size"], "vs", length)
+            print(ty, "call", hex(call), "randomize rejected", control["st_size"], "vs", length, flush=True)
         else:
             assert end == a+156 and lsda == 0x3fb56c and len(fill_names) == 1
             (obj, sym), = [(o, s) for o, s in symbols(out, "sample.rand_core-*.rcgu.o") if s.name in fill_names]
@@ -114,7 +114,7 @@ def run(out):
             assert len(calls) == (20 if a == A else 32) and all(i.op_str == "r14" for i in calls)
             assert ops[-1].mnemonic == "ret" and ops[-1].address == end-1
             details["indirect_calls"] = [i.address for i in calls]
-        print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table))
+        print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table), flush=True)
         cases = [(0, "instruction"), (None, "extent")] + [(-1, "exception table")] * bool(lsda)
         cases.extend((r["offset"], "destination") for r in fields)
         for pos, reason in cases:
@@ -131,7 +131,7 @@ def run(out):
                 assert str(e) == reason
             else:
                 raise AssertionError("accepted corruption")
-        print("rejected", len(cases), "mutations")
+        print("rejected", len(cases), "mutations", flush=True)
         rows.append(dict(start=a, end=end, fde=fde["fde"], source_offset=len(blob), symbol=sym.name,
                          target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                          relocations=fields, lsda_va=lsda, lsda=table.hex(), **details))
@@ -141,7 +141,7 @@ def run(out):
     assert read(0x44cd8c, 63).endswith(b"/rand_core-0.6.4/src/os.rs")
     assert read(0x438045, 10) == b"\x07Error: \xc0\x00"
     assert struct.unpack("<QQQ", read(0x64bd7c0, 24)) == (0, 4, 4)
-    print("slot", hex(SLOT), "->", hex(links[SLOT]), "rand_core-0.6.4/src/os.rs:63:13")
+    print("slot", hex(SLOT), "->", hex(links[SLOT]), "rand_core-0.6.4/src/os.rs:63:13", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows[:2], helpers=rows[2:])
 
 
