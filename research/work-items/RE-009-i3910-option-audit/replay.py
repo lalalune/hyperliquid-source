@@ -124,7 +124,7 @@ def replay():
           "negative residual", compression["without_snappy"]["residual"])
     print("Native log verified, synthetic only", results["native_log_sha256"])
     print("Rejected controls", len(results["rejected"]), "plus all byte positions")
-    return {"records.json": (json.dumps(results, indent=2) + "\n").encode(),
+    return {"records.json": (json.dumps(results, indent=2, sort_keys=True) + "\n").encode(),
             "sites.tsv": sites, "placed.bin": code[0x1697060], "fold.bin": code[0x37bee70],
             "common.bin": b"".join(b for _, b in sorted(cies))}
 
