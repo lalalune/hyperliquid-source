@@ -263,7 +263,7 @@ def generate():
         'windows': windows,
         'records': records,
     }
-    WINDOWS.write_text(json.dumps(doc, indent=1) + '\n')
+    WINDOWS.write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
     print(f"generated {len(windows)} windows, {doc['summary']['bytes']} B, {len(body_off)} unique bodies")
 
 
