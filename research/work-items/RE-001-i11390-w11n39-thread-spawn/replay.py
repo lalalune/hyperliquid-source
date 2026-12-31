@@ -126,7 +126,7 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as temp:
     require(b'failed to spawn thread' in strings,'candidate diagnostic')
     test=tmp/'tests';run(['rustc','+1.95.0','-O','--test',str(P/'model.rs'),'-o',str(test)])
     tests=run([str(test),'--test-threads=1']);require('5 passed; 0 failed' in tests,'Rust tests')
-    print(tests.strip())
+    print(tests.strip(), flush=True)
     source=(P/'model.rs').read_text()
     mutations={
         'wrong_default_hooks': ('builder_boundary(None, None, false,', 'builder_boundary(None, None, true,'),
@@ -150,4 +150,4 @@ report=dict(task='RE-001 #11390 #3929',target_sha256=SHA,base='d448906aa8ddf1433
  two_build_identical=True,comparison=comparison,semantic_mutation_tests=semantic_controls,
  instructions=[f'{x.address:#x} {x.bytes.hex()} {x.mnemonic} {x.op_str}' for x in ins],
  limits=['No target or builder execution','No whole-function byte equality','Opaque handle words and capture','Builder body and concrete closure types not reconstructed','No numerical credit or gate changes'])
-print(json.dumps(report,indent=2))
+print(json.dumps(report,indent=2), flush=True)
