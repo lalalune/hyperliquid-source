@@ -27,6 +27,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 SNAPSHOT = 'artifacts/node/115/hl-node'
@@ -105,7 +122,7 @@ def fde_map():
             continue
         needle = line.split('pc=')[1].split()[0]
         lo, hi = needle.split('..')
-        extents.setdefault(int(lo, 16), int(hi, 16))
+        _setdefault_strict(extents, int(lo, 16), int(hi, 16))
     return extents
 
 
@@ -191,7 +208,7 @@ def relocations(data):
             off = sec['offset'] + i * 24
             r_off, r_info, r_add = struct.unpack_from(
                 '<QQq', data, off)
-            out.setdefault(r_off, []).append(
+            _setdefault_strict(out, r_off, []).append(
                 (r_info & 0xffffffff, r_info >> 32, r_add))
     return out
 
