@@ -372,7 +372,7 @@ def main():
             doc["trees"][width] = trees(im, data[0], width)
             if width == 8:
                 check_data(im, *data, doc["trees"][width], rel)
-    raw = json.dumps(doc, indent=2)+"\n"
+    raw = json.dumps(doc, indent=2, sort_keys=True)+"\n"
     path = HERE / "comparison.json"
     if args.save:
         path.write_text(raw)
