@@ -153,7 +153,7 @@ def measure(t, built):
                                     unwind=target,bindings=bindings,equal_length=len(peers),matches=list(map(hex,hits))))
         data["models"].append(dict(offset=len(raw),length=len(body),relocations=rel,unwind=frame))
         raw.extend(body)
-    return raw, json.dumps(data,indent=2,default=bytes.hex).encode()+b"\n"
+    return raw, json.dumps(data,indent=2,default=bytes.hex, sort_keys=True).encode()+b"\n"
 
 
 def run(write):
