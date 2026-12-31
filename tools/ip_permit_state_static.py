@@ -81,6 +81,8 @@ def guard_passes(p,capacity):
 def attempt_projection(p,word):
     """Local bit predicates and proposed update, conditional on a winning CAS."""
     _exact(p,(('closed_mask',0,255),('threshold',0,255),('delta',-128,127)))
+    if p['delta']>=0:
+        raise ValueError('permit CAS delta must decrease the state word')
     if type(word) is not int or not 0<=word<=U64:
         raise ValueError('outside static state-word domain')
     if word&p['closed_mask']:
