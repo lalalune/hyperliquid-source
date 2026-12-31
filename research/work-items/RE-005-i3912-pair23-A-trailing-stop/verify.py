@@ -286,7 +286,7 @@ def compare(im):
                   body_decoded=len(rows), body_seen=len(rows)-len(missing), body_unseen=missing,
                   fdes={hex(k): hex(v) for k, v in ENDS.items()})
     return {"vectors.tsv": vectors, "pairs.tsv": "".join(trace).encode(),
-            "report.json": (json.dumps(report, indent=2) + "\n").encode()}
+            "report.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
 
 
 if __name__ == "__main__":
