@@ -252,6 +252,13 @@ def signature_pairs(manifest):
         raise ValueError(f'Artifact without a detached signature: {unsigned[0]}')
     if not pairs:
         raise ValueError('Artifact manifest records no detached signatures')
+    # A signature over a .json record alone is not signature
+    # coverage of any retained artifact: a manifest holding only
+    # a JSON file and its .asc passed every gate above (the JSON
+    # needs no signature, the .asc pairs with it) and verified as
+    # a complete signed record with no binary artifact at all.
+    if all(binary.endswith('.json') for binary, _ in pairs):
+        raise ValueError('Artifact manifest records no signed artifact')
     return pairs
 
 
