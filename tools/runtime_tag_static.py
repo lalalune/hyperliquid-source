@@ -34,7 +34,7 @@ def read(data,va,n):
     # A bytes-subclass data, va=True (bool address reads
     # at 1) or n=True (bool length reads one byte) passed
     # unchecked, so a malformed operand could pin the wrong bytes.
-    if type(data) not in (bytes, bytearray) or type(va) is not int or type(n) is not int:
+    if type(data) not in (bytes, bytearray) or type(va) is not int or type(n) is not int or va < 0 or n < 0:
         raise ValueError('read requires exact bytes/bytearray data and int va/n')
     matches=[s for s in sections(data) if s['type']!=8 and (s.get('flags', 2) & 2) and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:raise ValueError('expected unique file-backed mapping')
