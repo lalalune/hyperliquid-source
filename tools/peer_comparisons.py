@@ -15,6 +15,26 @@ import math
 import re
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 _TOOLS = str(Path(__file__).resolve().parent)
 if _TOOLS not in sys.path:
@@ -279,7 +299,7 @@ def corroborated_rows(root, owned):
         raise ValueError("overlap accounting resolves outside the repository")
     accepted = {}
     for work_item, start, end, exact in validate_overlap(_loads(path.read_bytes())):
-        owner = owned.get((start, end))
+        owner = _get_strict(owned, (start, end))
         if owner and owner["id"] in exact:
             accepted[(work_item, start, end)] = owner
     return accepted
@@ -298,7 +318,7 @@ def same_source(owner, digest):
     # Some records store only the fields changed during linking. Explicit
     # identity fields must still describe the registered target interval.
     prior_source = prior.get("source")
-    return (all(prior.get(key, owner.get(key)) == owner.get(key)
+    return (all(_get_strict(prior, key, _get_strict(owner, key)) == _get_strict(owner, key)
                 for key in ("id", "start", "end", "target_body_sha256"))
             and isinstance(prior_source, dict)
             and prior_source.get("body_sha256") == digest)
@@ -319,7 +339,7 @@ def repeats_body(owned, packet, row):
             or "comparison" not in row
             or "id" in row or "source_length" in row):
         return False
-    owner = owned.get((start, end))
+    owner = _get_strict(owned, (start, end))
     if not isinstance(owner, dict) \
             or row.get("target_body_sha256") != owner.get("target_body_sha256"):
         return False
