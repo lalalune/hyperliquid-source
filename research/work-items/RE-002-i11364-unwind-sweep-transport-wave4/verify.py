@@ -57,7 +57,7 @@ def _ingest(ledger, label, objs, note, elapsed):
         res = ledger.add_objects(label, objs, note, elapsed)
     finally:
         compare.SAME = same
-    print(f"[wave4] {label}: {len(objs)} objects -> {json.dumps(res)} ({note})", flush=True)
+    print(f"[wave4] {label}: {len(objs)} objects -> {json.dumps(res, sort_keys=True)} ({note})", flush=True)
     return res
 
 
@@ -276,11 +276,11 @@ def main():
             run_script_packets(ledger, args.keep)
         if args.report:
             out = sweep.report(ledger, target, prior, owners, transport)
-            print("REPORT:", json.dumps(out["totals"], indent=1), flush=True)
+            print("REPORT:", json.dumps(out["totals"], indent=1, sort_keys=True), flush=True)
         return
     rows, dropped, totals = sweep.check(target)
     print(f"{rows} windows rechecked against #115 ({dropped} no longer registered transport)")
-    print(json.dumps(totals, indent=1))
+    print(json.dumps(totals, indent=1, sort_keys=True))
     ctrl = sweep.controls(target)
     for name, outcome in ctrl:
         print(f"control: {name}: {outcome}")
