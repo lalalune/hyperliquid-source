@@ -16,21 +16,21 @@ image = x.load_image(expected=digest)
 here = Path(__file__).parent
 source = Path('src/node115-staking-projection/src/lib.rs')
 print('RE-008 #3928', digest, system(), machine(), python_version(), capstone.__version__,
-      check_output(['rustc', '-V'], text=True).strip())
-print('source', sha256(source.read_bytes()).hexdigest())
+      check_output(['rustc', '-V'], text=True).strip(), flush=True)
+print('source', sha256(source.read_bytes()).hexdigest(), flush=True)
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 from struct import pack_into
 for entry, start, end in [(0x36c7b30, 0x36c7c2a, 0x36c7d93),
                           (0x36c7b30, 0x36c7ede, 0x36c7efa),
                           (0x37c5530, 0x37c5530, 0x37c5759)]:
     bounds = image.exact_fde(entry)
-    print('FDE', *map(hex, bounds))
+    print('FDE', *map(hex, bounds), flush=True)
     assert bounds[0] <= start < end <= bounds[1] and (entry != start or bounds[1] == end)
     raw = image.blob[image.offset(start):image.offset(end)]
     rows = list(decoder.disasm(raw, start))
     assert sum(i.size for i in rows) == len(raw)
     for i in rows:
-        print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-')
+        print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-', flush=True)
 
 
 class Outer(x.Machine):
@@ -119,7 +119,7 @@ with TemporaryDirectory() as tmp:
     actual = check_output([exe], input=inputs).decode().splitlines()
 wrong = [k for k, a, b in zip(keys, expected, actual, strict=True) if a != b]
 print('sequences', len(keys), 'records', sum(map(len, expected))//96,
-      'mismatches', len(wrong), wrong[:2], 'stream sha256', sha256('\n'.join(expected).encode()).hexdigest())
+      'mismatches', len(wrong), wrong[:2], 'stream sha256', sha256('\n'.join(expected).encode()).hexdigest(), flush=True)
 assert not wrong
 for va, old, new, key in [(0x37c5662, 0x90, 0x88, (1, 1, 0, None)),
                           (0x36c7d95, 0x30, 0x34, (-1, 4, 3, 4))]:
@@ -128,4 +128,4 @@ for va, old, new, key in [(0x37c5662, 0x90, 0x88, (1, 1, 0, None)),
     bad = Outer({va: new}).run(cases[ix])
     assert bad != actual[ix]
     first = next(i for i, (a, b) in enumerate(zip(bytes.fromhex(bad), bytes.fromhex(actual[ix]))) if a != b)
-    print('detected', hex(va), hex(old), '->', hex(new), key, 'first differing byte', first)
+    print('detected', hex(va), hex(old), '->', hex(new), key, 'first differing byte', first, flush=True)
