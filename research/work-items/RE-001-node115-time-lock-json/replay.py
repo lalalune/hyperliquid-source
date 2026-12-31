@@ -32,7 +32,7 @@ EDGES = [(0x5a35f50, 0x5a36408, 0x50dee20), (0x50dee20, 0x50def62, 0x51ae3a0),
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     dyn = {a: d for a, t, d in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data()) if t == 8}
@@ -122,7 +122,7 @@ def run(out):
                     assert all(i in mask or x == y for i, (x, y) in enumerate(zip(code, target, strict=True)))
                     h.update(offsets=slots, fixed=len(code)-len(mask))
                 helpers[a] = h
-                print(hex(a), CALL[a], len(code), len(target), h.get("fixed", "extent mismatch"))
+                print(hex(a), CALL[a], len(code), len(target), h.get("fixed", "extent mismatch"), flush=True)
         fields.append(field)
 
     metrics = check(START, raw, fields, b"", native, b"")
@@ -130,7 +130,7 @@ def run(out):
     local = frames(path, {(0, len(raw))})
     assert len(cfi) > 1 and local and all(rows == cfi for _, rows in local)
     print(hex(START), len(raw), metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"],
-          "fixed", len(cfi)-1, "CFI rows")
+          "fixed", len(cfi)-1, "CFI rows", flush=True)
     for i in range(len(native)+1):
         bad = bytearray(native)
         if i == len(native):
@@ -143,7 +143,7 @@ def run(out):
             assert str(e) in ("instruction", "destination", "extent")
         else:
             raise AssertionError("accepted negative")
-    print("621 negatives rejected, no helper credit")
+    print("621 negatives rejected, no helper credit", flush=True)
     return raw, dict(target_sha256=prior.SHA, start=START, end=END, fde=fde["fde"], symbol=name,
                      relocations=fields, edges=EDGES, cfi=cfi, helpers=list(helpers.values()),
                      source_body_sha256=sha(raw), target_body_sha256=sha(native), comparison=metrics)
