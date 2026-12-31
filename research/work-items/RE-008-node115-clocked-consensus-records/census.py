@@ -208,7 +208,7 @@ def run(folder, write):
         b = controls[name][1].data()
         print("borrowed", name, len(b), cert.sha(b))
         check(cert.sha(b) == r["source_body_sha256"] if name == "latency" else len(b) == 516, name)
-    census = json.dumps(dict(target_sha256=cert.SHA, records=rows), indent=2)+"\n"
+    census = json.dumps(dict(target_sha256=cert.SHA, records=rows), indent=2, sort_keys=True)+"\n"
     for name, raw in [("bodies.bin", blob), ("census.json", census.encode())]:
         if write:
             (HERE/name).write_bytes(raw)
