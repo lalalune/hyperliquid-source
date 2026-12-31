@@ -158,7 +158,7 @@ if __name__ == '__main__':
     first, second = [inspect(node, (p/'release/hl_i3925_dep_bin').read_bytes()) for p in args.builds]
     require(first == second, 'two-build drift')
     path = HERE/'caller.json'
-    raw = json.dumps(first, indent=1)+'\n'
+    raw = json.dumps(first, indent=1, sort_keys=True)+'\n'
     if args.write:
         path.write_text(raw)
     require(path.read_text() == raw, 'record drift')
