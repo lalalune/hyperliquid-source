@@ -29,6 +29,10 @@ STATES = 5
 
 def match(data, va, template):
     """Match hex `template` ('..' = wildcard byte); return the wildcard bytes."""
+    if type(template) is not str or not template or len(template) % 2 or any(
+            p != '..' and any(c not in '0123456789abcdefABCDEF' for c in p)
+            for p in (template[i:i+2] for i in range(0, len(template), 2))):
+        raise ValueError('match template must be non-empty even-length hex/.. pairs')
     parts = [template[i:i+2] for i in range(0, len(template), 2)]
     raw = code(data, va, len(parts))
     wild = bytearray()
