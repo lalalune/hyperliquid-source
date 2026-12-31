@@ -159,6 +159,8 @@ def immediate_compares(data, disp):
             b = ((code[k + 2] if sib else modrm) & 7) | ((rex & 1) << 3)
             if b == 4:
                 continue
+            if d + 4 >= len(code):
+                continue
             imm = code[d + 4]
             counts[imm] = counts.get(imm, 0) + 1
     return {hex(k): v for k, v in sorted(counts.items())}
