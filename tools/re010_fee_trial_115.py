@@ -16,6 +16,21 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _is_dir_strict(path):
+    """path.is_dir() refusing an empty/collapsed path.
+
+    A computed path that silently collapsed to "" becomes
+    Path("") == Path("."), so is_dir() quietly judges the
+    current working directory instead of the intended path.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("is_dir path is empty/collapsed to '.'; refusing to judge the current directory")
+    return path.is_dir()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / 'artifacts/node/115/hl-node'
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -1381,7 +1396,7 @@ def read_packet(directory):
     require(isinstance(directory, (str, Path)) and bool(str(directory)),
             'packet directory is not an exact path')
     directory = Path(directory)
-    require(directory.is_dir() and not directory.is_symlink(),
+    require(_is_dir_strict(directory) and not directory.is_symlink(),
             'packet directory does not exist')
     entries = {entry.name: entry for entry in directory.iterdir()}
     declared = set(_PACKET_HEADERS) | {'summary.json'}
