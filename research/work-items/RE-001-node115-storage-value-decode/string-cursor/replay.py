@@ -14,27 +14,27 @@ with contextlib.redirect_stdout(log):
 assert log.getvalue()==(prior/"comparison.txt").read_text()
 read,frames,cs,sha,expected,crate = (prev[k] for k in
     ("read","frames","cs","sha","expected","crate"))
-print("node115",sha(prev["old"]["raw"]),"prior replay OK")
+print("node115",sha(prev["old"]["raw"]),"prior replay OK", flush=True)
 source = crate/"examples/string_cursor.rs"
-print("source",sha(source.read_bytes()))
+print("source",sha(source.read_bytes()), flush=True)
 start = 0x3151e90
 end = frames[start]["end"]
 assert end==0x31526a2
 body = read(start,end-start)
-print("FDE",hex(frames[start]["fde"]),hex(start),hex(end),sha(body))
+print("FDE",hex(frames[start]["fde"]),hex(start),hex(end),sha(body), flush=True)
 ins = {i.address:i for i in cs.disasm(body,start)}
 for a,b in [(0x3151e9f,0x3151f28),(0x3152142,0x315214b),(0x31521c2,0x315222d),
             (0x3152311,0x3152397),(0x3152424,0x315243e)]:
     while a<b:
         i = ins[a]
-        print(hex(a),i.bytes.hex(),(i.mnemonic+" "+i.op_str).rstrip())
+        print(hex(a),i.bytes.hex(),(i.mnemonic+" "+i.op_str).rstrip(), flush=True)
         a += i.size
     assert a==b
 for m,dest in enumerate([0x31521f7,0x31521c2,0x3152212],0xd9):
     table = 0x6b0dc0
     entry = read(table+4*m,4)
     assert table+struct.unpack("<i",entry)[0]==dest
-    print(hex(m),entry.hex(),hex(dest))
+    print(hex(m),entry.hex(),hex(dest), flush=True)
 facts = {0x3151f07:"and r8b, 0x1f",0x3151f0d:"jb 0x3152142",
          0x3152146:"jmp 0x3152341",0x31521ce:"jae 0x3152311",
          0x31521fe:"je 0x31521e3",0x315221e:"jae 0x315232d",
@@ -53,7 +53,7 @@ for pc in facts:
     try:
         check(bytes(bad))
     except AssertionError:
-        print("rejected nop",hex(pc))
+        print("rejected nop",hex(pc), flush=True)
     else:
         raise AssertionError(pc)
 
@@ -93,9 +93,9 @@ for flags in ([],["--release"]):
     result = subprocess.check_output(["cargo","+1.95.0","run","--quiet","--offline","--locked",
         "--manifest-path",str(crate/"Cargo.toml"),"--example","string_cursor",*flags],input=fixture)
     validate(result.decode().splitlines())
-    print(flags,len(cases),sha(fixture),sha(result))
+    print(flags,len(cases),sha(fixture),sha(result), flush=True)
 for x in (b'\xa0',b'\xa2x',b'\xa1\xff',b'\xda\xff',b'\xdb'+b'\xff'*4+b'x'*7,b'\xd9\x20'+b'\xff'*32):
-    print(x.hex(),cases[x])
+    print(x.hex(),cases[x], flush=True)
 
 # Recompile temporary Rust variants, keeping target and checkout unchanged.
 import tempfile
@@ -117,4 +117,4 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         lines = subprocess.check_output([exe],input=fixture).decode().splitlines()
         count = sum(a!=b for a,b in zip(lines,cases.values(),strict=True))
         assert count
-        print(pattern,replacement,"mismatches",count)
+        print(pattern,replacement,"mismatches",count, flush=True)
