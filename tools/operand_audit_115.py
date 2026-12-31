@@ -6,6 +6,23 @@ constants, strings, panic locations and pointer tables with what #115 loads. Run
 A window passes when any byte-equal compiled function also has equal operand content.
 """
 import sys, os, importlib.util, collections, struct
+
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
 sys.path.insert(0, "tools")
 import byte_progress
 spec = importlib.util.spec_from_file_location("fclamp", "research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py")
@@ -110,7 +127,7 @@ for f in sorted(set(objs)):
                 try:
                     found[w["id"]] = ("ok", name, len(B.operands(T, O, w, rel)))
                 except AssertionError as e:
-                    found.setdefault(w["id"], ("OPERAND MISMATCH", name, str(e)))
+                    _setdefault_strict(found, w["id"], ("OPERAND MISMATCH", name, str(e)))
 for w in wins:
     print(hex(w["start"]), w["end"] - w["start"], w["id"], *found.get(w["id"], ("no compiled function found",)))
 for a, b in sorted(set(PATHS))[:20]:
