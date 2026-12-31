@@ -229,7 +229,7 @@ def main():
                   base_sha256=sha(BASE.read_bytes()), lock_sha256=sha(MANIFEST.with_name('Cargo.lock').read_bytes()),
                   destructured_sha256=sha(other), records=rows)
     record = HERE / 'records.json'
-    data = json.dumps(result, indent=2) + '\n'
+    data = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if sys.argv[1:] == ['--write']:
         record.write_text(data)
     check(record.read_text() == data, 'records changed')
