@@ -86,6 +86,26 @@ import subprocess
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
@@ -1056,7 +1076,7 @@ def caller_census(data):
         check(sites == EXPECTED_CALLERS[name],
               f'caller census mismatch for {name}: {sites}')
         check(tails[name] == [], f'tail call to {name}')
-        check(lea_refs[name] == EXPECTED_LEA_REFS.get(name, []),
+        check(lea_refs[name] == _get_strict(EXPECTED_LEA_REFS, name, []),
               f'lea references to {name}: {lea_refs[name]}')
     return {'direct_call_sites': calls, 'tail_call_sites': tails,
             'lea_references': lea_refs}
@@ -1141,7 +1161,7 @@ def got_census(data):
     records = {}
     for name, spec in GOT_SPECS.items():
         slot = spec['slot']
-        got = entries.get(slot)
+        got = _get_strict(entries, slot)
         check(got is not None and got[0] == spec['type'] and
               got[2] == spec['callee'],
               f'GOT slot {slot:#x} relocation mismatch')
@@ -1153,7 +1173,7 @@ def got_census(data):
             'slot': hex(slot), 'relocation': 'R_X86_64_RELATIVE',
             'callee': hex(spec['callee']),
             'rip_relative_references': sites}
-    got = entries.get(COPY_SLOT)
+    got = _get_strict(entries, COPY_SLOT)
     check(got is not None and got[0] == 6 and got[2] == 0,
           'copy slot relocation mismatch')
     symbol = dynsym_name(data, got[1])
@@ -1164,7 +1184,7 @@ def got_census(data):
     records['copy_slot'] = {
         'slot': hex(COPY_SLOT), 'relocation': 'R_X86_64_GLOB_DAT',
         'symbol': symbol, 'lvl4_c_ff15_sites': sites}
-    got = entries.get(CONFIG_SLOT)
+    got = _get_strict(entries, CONFIG_SLOT)
     check(got is not None and got[0] == 8 and got[2] == 0x1506840,
           'config slot relocation mismatch')
     records['config_slot'] = {
@@ -1215,9 +1235,9 @@ def lvl4c_frame_census(data):
     for key, want in LVL4C_FRAME.items():
         if key.startswith('entry_slot'):
             continue
-        check(records.get(key, {}) == want,
+        check(_get_strict(records, key, {}) == want,
               f'lvl4_c frame census mismatch {key}: '
-              f'{records.get(key, {})}')
+              f'{_get_strict(records, key, {})}')
     entry_stores = [hex(va) for va in
                     stores.get('rsp', {}).get('+0x18', [])]
     entry_loads = [hex(va) for va in
