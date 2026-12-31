@@ -491,7 +491,9 @@ def parse_call_sites(data, secs, fde):
     """Decode the observed omitted-LPStart ULEB call-site form, not action chains."""
     if fde['lsda'] is None:
         return []
-    ex = [s for s in secs if s['name'] == '.gcc_except_table' and s['type'] != 8]
+    # SHF_ALLOC only: a non-allocated .gcc_except_table is not mapped
+    # at its sh_addr (cf. the flags & 2 gate in mapped_offset()).
+    ex = [s for s in secs if s['name'] == '.gcc_except_table' and s['type'] != 8 and s.get('flags', 2) & 2]
     if len(ex) != 1:
         raise ValueError('missing or ambiguous exception table')
     sec = ex[0]
