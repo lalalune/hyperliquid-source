@@ -2134,6 +2134,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, help="work-item folder that receives every generated evidence file")
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     measure = build(args.out)
     print(json.dumps({key: measure[key] for key in ("cases", "negative_controls", "negative_detected", "equivalent")}))
     return 0
