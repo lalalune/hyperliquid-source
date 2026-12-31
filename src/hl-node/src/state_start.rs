@@ -353,6 +353,7 @@ pub(crate) fn ledgers(state: &NamedCheckpoint, digest: [u8; 32]) -> Result<Ledge
         // `Ust` leaves out the time of 1970, which a new row has.
         let last_charge = (words!(row.t) != EPOCH).then_some(BlockClock { date, seconds, nanos });
         out.replay.usage.insert(user.0, ExpiryUsage { weight: row.upper_r, last_charge });
+        out.replay.reserve(user.0, row.r);
     }
 
     let agents = &state.agent_tracker;
@@ -640,6 +641,8 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
     Ok(())
 }
 
+/// The bought weight `r` stays as it is in the file. No block on a state file changes it, and a data
+/// directory of an older hl-node does not know it.
 fn put_usage(row: &mut UstRow, used: ExpiryUsage) -> Result<(), String> {
     row.upper_r = used.weight;
     if let Some(at) = used.last_charge {

@@ -674,6 +674,7 @@ impl Ledgers {
         let spot_trades = self.spot_trades.encode();
         let mut order_builders = Vec::new();
         put(&mut order_builders, builder_rows(&self.books));
+        let reserved = self.replay.encode_reserved();
         // No file at all is the state before the first block, which counts every move.
         let last = [
             Outcomes::encode(self.outcomes.as_ref()),
@@ -682,7 +683,8 @@ impl Ledgers {
             self.perps.prices.encode(),
             Started::encode(self.started.as_ref()),
         ];
-        if !sections.iter().chain(&last).chain([&halted, &epoch_histories, &post_only, &hlp_cancel, &classes, &order_builders, &spot_trades]).all(zeros) {
+        let later = [&halted, &epoch_histories, &post_only, &hlp_cancel, &classes, &order_builders, &spot_trades, &reserved];
+        if !sections.iter().chain(&last).chain(later).all(zeros) {
             sections.push(self.coverage.encode());
             sections.extend(last);
             // Whether rows are recorded has two bytes, so that a file cut by one is refused. It is set in
@@ -696,9 +698,9 @@ impl Ledgers {
             sections.push(order_builders);
             sections.push(spot_trades);
             sections.push(self.vaults.encode_relationships());
-            if let Some(state) = self.l1_to_evm.as_ref().filter(|s| !s.failed.is_empty()) {
-                sections.push(state.encode_failed());
-            }
+            // The reserve comes after it, so it is written also when it is empty.
+            sections.push(self.l1_to_evm.as_ref().map_or_else(|| L1ToEvm::default().encode_failed(), L1ToEvm::encode_failed));
+            sections.push(reserved);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -984,7 +986,14 @@ impl Ledgers {
             out.vaults.decode_relationships(input)?;
         }
         if !input.is_empty() {
-            out.l1_to_evm.as_mut().ok_or("failed transfers without EVM state")?.decode_failed(input)?;
+            let mut none = L1ToEvm::default();
+            out.l1_to_evm.as_mut().unwrap_or(&mut none).decode_failed(input)?;
+            if !none.failed.is_empty() {
+                return Err("failed transfers without EVM state".into());
+            }
+        }
+        if !input.is_empty() {
+            out.replay.decode_reserved(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -1310,9 +1319,16 @@ mod tests {
         ledgers
     }
 
+    /// The state before the weight that users bought was stored.
+    fn without_reserved() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.replay.reserved.clear();
+        ledgers
+    }
+
     /// The state before the volumes of spot trades were stored.
     fn without_spot_trades() -> Ledgers {
-        Ledgers { spot_trades: SpotTrades::default(), ..full() }
+        Ledgers { spot_trades: SpotTrades::default(), ..without_reserved() }
     }
 
     /// The state before the builders of resting orders were stored.
@@ -1705,6 +1721,7 @@ mod tests {
             without_hlp_cancel,
             without_order_builders,
             without_spot_trades,
+            without_reserved,
         ]
         .map(|state| state().encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

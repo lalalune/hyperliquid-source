@@ -14,6 +14,7 @@ pub mod account_class;
 pub mod move_token;
 mod bundles;
 mod claim_rewards;
+mod reserve_weight;
 pub use claim_rewards::{ClaimEvent, RewardPrices};
 pub(crate) use claim_rewards::Claims;
 
@@ -200,6 +201,7 @@ enum Step {
     SetGlobal(global_prices::Request),
     SubAccount(sub_accounts::Request),
     Vault(user_vaults::Request),
+    ReserveWeight(reserve_weight::Request),
     /// The signers, or the tag of a text that does not give them.
     ConvertMultiSig(Result<Option<MultiSigSigners>, u16>),
     /// One of the five actions that call the class setter `0x2c767d0`: the
@@ -255,6 +257,9 @@ pub(crate) struct ReplayLedger {
     pub(crate) counters: ReplayCounters,
     pub(crate) rings: BTreeMap<Address, NonceRing>,
     pub(crate) usage: BTreeMap<Address, ExpiryUsage>,
+    /// Usage row +0x28: the weight that `reserveRequestWeight` bought for the user.
+    /// A user without one is not in this map.
+    pub(crate) reserved: BTreeMap<Address, u64>,
 }
 
 impl ReplayLedger {
@@ -266,6 +271,19 @@ impl ReplayLedger {
     /// charged, five times over when expired (RE-012-i11361-action-usage-charge).
     pub(crate) fn charged(&self, user: &Address) -> u64 {
         self.usage.get(user).map_or(0, |usage| usage.weight)
+    }
+
+    /// Usage row +0x28 of `user`.
+    pub(crate) fn reserved(&self, user: &Address) -> u64 {
+        self.reserved.get(user).copied().unwrap_or(0)
+    }
+
+    /// `0x2c69cb4`: the sum stops at the largest number.
+    pub(crate) fn reserve(&mut self, user: Address, weight: u64) {
+        if weight != 0 {
+            let row = self.reserved.entry(user).or_default();
+            *row = row.saturating_add(weight);
+        }
     }
 
     /// An admitted or expired action of `user` was charged.
@@ -294,6 +312,8 @@ impl ReplayLedger {
                 nanos: row.t.nanoseconds,
             });
             self.usage.insert(user.0, ExpiryUsage { weight: row.upper_r, last_charge });
+            self.reserved.remove(&user.0);
+            self.reserve(user.0, row.r);
         }
     }
 }
@@ -787,6 +807,15 @@ fn plan_step(action: &[u8], body: &NamedAction<'_>, chain: ChainName, ledgers: &
                     }
                     _ => return Err(refuse("malformed")),
                 })
+            }
+            // As for the vault actions. #115 panics without a DEX to pay from.
+            ("reserveRequestWeight", _) if ledgers.perps.trading.is_some() && !ledgers.perps.markets.is_empty() => {
+                match body.l1_action() {
+                    Some(L1Action::ReserveRequestWeight { weight, destination: beneficiary }) => {
+                        Step::ReserveWeight(reserve_weight::Request { weight, beneficiary })
+                    }
+                    _ => return Err(refuse("malformed")),
+                }
             }
             (_, Some(OrderAction::Cancel { cancels, f: false })) => Step::Cancel(
                 cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect(),
@@ -1622,6 +1651,7 @@ impl Planned {
             | Step::DepositVote(_)
             | Step::SubAccount(_)
             | Step::Vault(_)
+            | Step::ReserveWeight(_)
             | Step::ConvertMultiSig(_)
             | Step::Abstraction { .. }
             | Step::WithdrawalVote(_)
@@ -1853,6 +1883,7 @@ impl Planned {
                     Ok(Some(address)) => ActionResult::VaultCreated(address),
                 }
             }
+            Step::ReserveWeight(request) => reserve_weight::run(state, signer, request)?,
             Step::ClassTransfer { amount, to_perp } => {
                 let dex = state.venue.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 usd::class_transfer(&mut dex.clearinghouse, state.staking.spot, state.sub_accounts, signer, &amount, to_perp)?
@@ -2325,6 +2356,7 @@ impl ReplayLedger {
             counters: ReplayCounters { attempts: 5, admitted: 6 },
             rings,
             usage: BTreeMap::from([([7; 20], ExpiryUsage { weight: 8, last_charge })]),
+            reserved: BTreeMap::from([([7; 20], 300)]),
         }
     }
 
@@ -2370,7 +2402,19 @@ impl ReplayLedger {
                 (user, ExpiryUsage { weight, last_charge })
             })
             .collect();
-        Ok(Self { time_ms, counters: ReplayCounters { attempts, admitted }, rings, usage })
+        Ok(Self { time_ms, counters: ReplayCounters { attempts, admitted }, rings, usage, reserved: BTreeMap::new() })
+    }
+
+    /// The bought weight has a section of its own at the end, as older ledgers do not have it.
+    pub fn encode_reserved(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        put(&mut out, self.reserved.iter().filter(|row| *row.1 != 0).map(|(user, weight)| (*user, *weight)).collect::<Vec<_>>());
+        out
+    }
+
+    pub fn decode_reserved(&mut self, input: &mut &[u8]) -> Result<(), String> {
+        self.reserved = take::<Vec<(Address, u64)>>(input)?.into_iter().collect();
+        Ok(())
     }
 }
 
@@ -2392,6 +2436,7 @@ mod tests {
     mod linked_trades;
     mod post_only;
     mod register_referrer;
+    mod reserve_weight;
     mod set_global;
     mod set_referrer;
     mod spot_orders;

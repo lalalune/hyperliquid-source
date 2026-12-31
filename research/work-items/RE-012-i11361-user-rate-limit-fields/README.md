@@ -74,9 +74,9 @@ python3 -B "$p/verify.py" | diff -u "$p/observations.txt" -
 
 ## Limits and next step
 
-- No hl-node change. hl-node has no per-user request count or reserved weight, so it cannot
-  answer `userRateLimit` from its state yet; returning zeros would be a made-up reply.
-- Next: find the writers of account record +0x08 (counted per action) and +0x28
-  (`reserveRequestWeight`), add those counters to hl-node, then serve the reply with the
-  info-api writer.
+- No hl-node change here. Both writers were found later, and hl-node keeps both counters and
+  serves the reply: record +0x08 in
+  [RE-012-i11361-action-usage-charge](../RE-012-i11361-action-usage-charge/README.md) and +0x28
+  (`reserveRequestWeight`) in
+  [RE-010-i3924-reserve-request-weight-blocks](../RE-010-i3924-reserve-request-weight-blocks/README.md).
 - No progress gate is requested.

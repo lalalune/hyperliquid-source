@@ -31,7 +31,11 @@ use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
 use node115_orderbook::matching::{InsertOrderRequest, UnboundedRiskOracle};
 use node115_orderbook::tif_name_codec::Tif;
 use clearinghouse::spot_clearinghouse::SpotTokenSpec;
+use hl_node::http_server::{http_post, HttpServerConfig, LocalHttpServer};
 use hl_node::perp_ledger::PerpMarket;
+use hl_node::trades::{TradeTerms, Trading};
+use node115_base::bucket_guard::BucketGuard;
+use std::sync::{Arc, RwLock};
 
 const NOW: u64 = 1_735_689_600_000;
 const SIG_CHAIN_ID_LE: [u8; 32] = {
@@ -625,12 +629,13 @@ fn multi_sig_error_tags_and_fail_closed_unsupported_inner() {
     );
     assert!(!engine.user_has_big_blocks(&ms_owner.addr));
 
-    // 8) Unsupported inner action (`reserveRequestWeight`):
+    // 8) Unsupported inner action (`gossipPriorityBid`):
     //    - when prechecks fail (1 sig < threshold 2), rejected with 0x125 (block NOT refused);
     //    - when prechecks pass (2 sigs), block is refused fail-closed!
-    let unsupported_inner = L1Action::ReserveRequestWeight {
-        weight: 1,
-        destination: None,
+    let unsupported_inner = L1Action::GossipPriorityBid {
+        slot_id: 0,
+        ip: "1.2.3.4",
+        max_gas: None,
     }
     .encode(ContainerMode::Map)
     .unwrap();
@@ -696,7 +701,7 @@ fn multi_sig_error_tags_and_fail_closed_unsupported_inner() {
         })
         .expect_err("valid multiSig wrapping unimplemented inner action must fail closed");
     assert!(
-        err.to_string().contains("reserveRequestWeight"),
+        err.to_string().contains("gossipPriorityBid is not implemented"),
         "unexpected error: {err}"
     );
 
@@ -868,5 +873,94 @@ fn multi_sig_cancel_weight_restriction_bypass_and_vault_class() {
     assert_eq!(engine.display_name(&ms_owner.addr), None);
 
     drop(engine);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// `0x55f9ba8` in the router of inner actions calls the handler `0x58c2300` of
+/// `reserveRequestWeight` for the multi-sig user. It pays, it gets the weight, and
+/// its row is charged one for each signature
+/// (`RE-010-i3924-reserve-request-weight-blocks`).
+#[test]
+fn multi_sig_user_pays_for_request_weight_and_gets_it() {
+    let dir = temp_dir("reserve");
+    let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+    let ms_owner = Key::from_byte(41);
+    let signer_a = Key::from_byte(42);
+    let signer_b = Key::from_byte(43);
+    for addr in [ms_owner.addr, signer_a.addr, signer_b.addr] {
+        engine.credit_spot_user_balance(addr, 0, 100).unwrap();
+    }
+    engine.load_locus_ust(&ust_for(&[ms_owner.addr, signer_a.addr, signer_b.addr]));
+    {
+        let mut perps = engine.perps_mut();
+        perps.markets.push(PerpMarket {
+            name: "ABC".into(),
+            sz_decimals: 2,
+            margin_table: 50,
+            oracle_px: 10_000,
+            mark_px: 10_000,
+        });
+        let terms = TradeTerms {
+            fee_rates: [0.0; 2],
+            quote_price: 1.0,
+            fee_shares: vec![],
+            fee_remainder: [9; 20],
+            max_withdraw_leverage: 10,
+        };
+        perps.trading = Some(Trading::new(terms, BucketGuard::new(0), BucketGuard::new(0)));
+        perps.balances = [(ms_owner.addr, 7_000), (signer_a.addr, 7_000)].into();
+    }
+    let signers_json = format!(
+        r#"{{"authorizedUsers":["{}","{}"],"threshold":2}}"#,
+        format_hex_20(&signer_a.addr.min(signer_b.addr)),
+        format_hex_20(&signer_a.addr.max(signer_b.addr)),
+    );
+    let convert_wire = encode_convert_to_multi_sig(&signers_json, NOW);
+    let buy = |weight| {
+        let action = L1Action::ReserveRequestWeight { weight, destination: None };
+        action.encode(ContainerMode::Map).unwrap()
+    };
+    let both = [&signer_a, &signer_b];
+    let (ten, five) = (buy(10), buy(5));
+    let (first, first_sig) = build_multi_sig(&signer_a, ms_owner.addr, &both, &ten, NOW + 1, None);
+    let (second, second_sig) = build_multi_sig(&signer_a, ms_owner.addr, &both, &five, NOW + 2, None);
+    let signed = |action, signature, nonce| SignedAction {
+        signature,
+        vault_address: None,
+        action,
+        is_frontend: false,
+        nonce,
+        expires_after: None,
+    };
+    let blocks = [
+        vec![sign_direct(&ms_owner, &convert_wire, NOW, None)],
+        vec![signed(&first, first_sig, NOW + 1), signed(&second, second_sig, NOW + 2)],
+    ];
+    // 10 cost 5,000 and leave 2,000, which are not enough for 5.
+    let expected = [vec![ActionResult::Applied], vec![ActionResult::Applied, ActionResult::Rejected(0x35)]];
+    for ((height, block), expected) in (1..).zip(&blocks).zip(&expected) {
+        engine
+            .apply_block(NodeBlock {
+                height,
+                round: height,
+                proposer_id: 0,
+                tx_payload: encode_payload(NOW + height, block).unwrap(),
+                evm_kvs_writes: vec![],
+            })
+            .unwrap();
+        assert_eq!(engine.last_action_results(), expected);
+    }
+    let balances = &engine.perps().balances;
+    let left = [ms_owner.addr, signer_a.addr, [9; 20]].map(|user| balances[&user]);
+    assert_eq!(left, [2_000, 7_000, 5_000]);
+    // One for the conversion, and two for each `multiSig`.
+    assert_eq!(engine.charged_weight(&ms_owner.addr), 5);
+
+    let config = HttpServerConfig { bind_addr: ([127, 0, 0, 1], 0).into(), serve_info: true, serve_evm_rpc: false };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
+    let body = format!(r#"{{"type":"userRateLimit","user":"{}"}}"#, format_hex_20(&ms_owner.addr));
+    let reply = http_post(server.local_addr(), "/info", &body).unwrap().body;
+    assert_eq!(reply, r#"{"cumVlm":"0.0","nRequestsUsed":0,"nRequestsCap":10000,"nRequestsSurplus":5}"#);
+    server.stop();
     let _ = std::fs::remove_dir_all(&dir);
 }

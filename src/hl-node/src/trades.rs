@@ -443,15 +443,21 @@ impl Venue {
             *balance = balance.saturating_add_unsigned(share);
         }
         if shares.rest != 0 {
-            if !self.live.trades {
-                return Err("a fee without the fee routes of trades".into());
-            }
-            let accounts = &mut self.live.accounts;
-            let paid = self.ex.perp_fee_distribution(PerpAsset(0), accounts, [0, shares.rest]);
-            let paid = paid.map_err(|e| format!("{e:?}"))?;
-            paid.credit(&mut main_dex(&mut self.ex)?.funding);
-            accounts.vaults.fee_value = paid.fee_value;
+            self.post_fee(shares.rest)?;
         }
+        Ok(())
+    }
+
+    /// `0x4479590` with 0 as its first amount. It credits each account of the routes, also with 0.
+    pub fn post_fee(&mut self, amount: i64) -> Result<(), String> {
+        if !self.live.trades {
+            return Err("a fee without the fee routes of trades".into());
+        }
+        let accounts = &mut self.live.accounts;
+        let paid = self.ex.perp_fee_distribution(PerpAsset(0), accounts, [0, amount]);
+        let paid = paid.map_err(|e| format!("{e:?}"))?;
+        paid.credit(&mut main_dex(&mut self.ex)?.funding);
+        accounts.vaults.fee_value = paid.fee_value;
         Ok(())
     }
 }

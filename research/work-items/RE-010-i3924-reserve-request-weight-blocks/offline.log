@@ -1,0 +1,282 @@
+Environment: macOS 26.6.2 on arm64, Python 3.14.6, cargo and rustc 1.95.0, from the repository root, offline.
+arm64 macOS cannot build src/hl-node as it is: the vendored cpufeatures 0.3.1 has no libc in its manifest there. For the
+runs below a RUSTC_WRAPPER outside of the repository gave that one crate the function sysctlbyname. No file of the
+repository and no lockfile was changed for it. Linux does not need it. Nothing was run on Linux.
+Nothing of the target was executed. All runs are from after the merge with a4ad5d854b, unless a line says otherwise. The
+runs marked "last" are from the final sources of that tree, and the end of this file has those after d6aa309b71. The others are from before the last change of the sources, which put a test
+into block_actions/tests/reserve_weight.rs and changed the comment of has_row in block_actions/reserve_weight.rs.
+
+$ python3 -B research/work-items/RE-010-i3924-reserve-request-weight-blocks/verify.py
+RE-010 #3924 reserveRequestWeight in node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+static: router 0x609f00[66] -> 0x2bda949 -> 0x2c0b5a0, class byte 2 at 0x79dda2, 4 slots, 5 entries
+0x36c5a80 weighs the action as 1
+66 cases in 5 copies: {'0x0': 41, '0x120': 2, '0x154': 6, '0x35': 13, '0x36': 4}
+the charge reads of the exchange +0x7c8..0x7d8 +0x820..0x840 +0x870..0x884 +0x950..0x958 +0x970..0x990 +0x9a0..0x9b0
+the check of restrictions reads +0xa18..0xa28 +0xa30..0xa38 +0xb78..0xb88 +0x3cb0..0x3cb8 too, and only +0x950..0x958 is written
+of the entry of a user row +0x30..0x38 +0x48..0x5c is read: the reserve and the address
+0x2c0b8c6 0x83 -> 0x87: 1 cases change (the weight at the limit is refused)
+0x2c69bc4 0x44 -> 0x45: 57 cases change (the named user gets the weight, else the signer)
+0x2c69c04 0xf4 -> 0xf5: 35 cases change (a unit costs 500)
+0x2c69c2c 0xcc -> 0x00: 2 cases change (the limit of the cost)
+0x2c69c5c 0x73 -> 0x77: 14 cases change (a balance of just the cost is enough)
+0x2c69c72 0x35 -> 0x34: 13 cases change (the tag without enough money)
+0x2c69c79 0x36 -> 0x37: 4 cases change (the tag without a row)
+0x2c69cb7 0x28 -> 0x08: 41 cases change (the sum starts from the reserve)
+0x2c69cc5 0x43 -> 0x42: 2 cases change (the sum does not wrap)
+0x2c69cca 0x28 -> 0x20: 41 cases change (the sum goes into the reserve)
+0x446be89 0x48 -> 0x40: 2 cases change (orders hold money)
+0x446be66 0x85 -> 0x84: 4 cases change (but not for HLP)
+0x3beba26 0x48 -> 0x40: 35 cases change (the balance starts from the cash)
+0x447dd60 0x29 -> 0x01: 34 cases change (the signer pays)
+0x4479836 0x29 -> 0x01: 13 cases change (a share is taken off the rest)
+0x4479986 0x01 -> 0x29: 34 cases change (the fee value grows)
+0x4477b3d 0x01 -> 0x29: 35 cases change (the recipients are paid)
+0x36c5a93 0x01 -> 0x02: the weight changes (the action weighs one)
+exit 0
+
+$ python3 -B research/work-items/RE-010-i3924-reserve-request-weight-blocks/rows.py
+22 calls of 0x26f6bd0 and 83 of 0x582c250 make a row
+charge: 5 and 10
+class: 1 and 2
+debit: 2 and 12
+genesis: 1 and 2
+lookup: 1 and 1
+mark: 5 and 10
+move: 1 and 32
+order: 3 and 8
+sub-account: 1 and 2
+vote: 2 and 4
+30 of the 55 functions with 0x582c250 have a twin
+0x59134fd 0x20 -> 0x10: detected (the count of the orders is a move)
+0x5484ee5 0x08 -> 0x20: detected (the charge of the admission writes another word)
+0x55c2b72 0xda -> 0xdb: detected (a genesis inserts no row)
+exit 0
+
+Before: the signed blocks of the packet on the sources (src/hl-node/src) of a4ad5d854b
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --no-fail-fast --test reserve_request_weight --test multi_sig_execution_115
+test multi_sig_user_pays_for_request_weight_and_gets_it ... FAILED
+test multi_sig_cancel_weight_restriction_bypass_and_vault_class ... ok
+test multi_sig_error_tags_and_fail_closed_unsupported_inner ... ok
+test multi_sig_convert_ust_membership_execute_weight_and_restart ... ok
+called `Result::unwrap()` on an `Err` value: BlockActions("action 0: reserveRequestWeight is not implemented")
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test a_state_without_the_fee_routes_refuses_the_block ... ok
+test the_weight_of_a_state_file_row_is_kept ... FAILED
+test a_fee_schedule_and_spot_volume_do_not_change_the_price ... FAILED
+test an_agent_pays_from_its_own_balance ... FAILED
+test a_user_pays_for_the_weight_of_another_with_restarts_between_blocks ... FAILED
+called `Result::unwrap()` on an `Err` value: "block refused: action 0: reserveRequestWeight is not implemented"
+called `Result::unwrap()` on an `Err` value: "block refused: action 0: reserveRequestWeight is not implemented"
+called `Result::unwrap()` on an `Err` value: "block refused: action 0: reserveRequestWeight is not implemented"
+called `Result::unwrap()` on an `Err` value: "block refused: action 0: reserveRequestWeight is not implemented"
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+exit 101
+
+main-ledger.bin: for one run, a test was put at the end of the tests in ledgers.rs of a4ad5d854b. It gives the vault 155 of
+full() the mode 2, the children 3 and 9 and borrow_lend_enabled, and writes the encoded ledger.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- write_full_ledger
+test ledgers::tests::write_full_ledger ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 588 filtered out; finished in 0.02s
+exit 0
+
+After (last):
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --no-fail-fast --test reserve_request_weight --test multi_sig_execution_115
+test multi_sig_user_pays_for_request_weight_and_gets_it ... ok
+test multi_sig_cancel_weight_restriction_bypass_and_vault_class ... ok
+test multi_sig_error_tags_and_fail_closed_unsupported_inner ... ok
+test multi_sig_convert_ust_membership_execute_weight_and_restart ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test a_state_without_the_fee_routes_refuses_the_block ... ok
+test the_weight_of_a_state_file_row_is_kept ... ok
+test a_fee_schedule_and_spot_volume_do_not_change_the_price ... ok
+test an_agent_pays_from_its_own_balance ... ok
+test a_user_pays_for_the_weight_of_another_with_restarts_between_blocks ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+Last:
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --no-fail-fast --lib
+test block_actions::tests::reserve_weight::a_state_without_a_dex_or_its_fee_routes_refuses_the_block ... ok
+test block_actions::tests::reserve_weight::a_sub_account_and_a_marked_account_have_a_row ... ok
+test block_actions::tests::reserve_weight::a_state_file_gives_the_weight_and_refuses_the_action ... ok
+test block_actions::tests::reserve_weight::a_user_whose_row_may_be_missing_refuses_the_block ... ok
+test block_actions::tests::reserve_weight::a_user_that_something_else_names_has_no_row ... ok
+test block_actions::tests::reserve_weight::ledgers_of_before_load_byte_for_byte ... ok
+test block_actions::tests::state_clocks::a_directory_without_the_classes_is_read_and_not_continued ... ok
+test block_actions::tests::state_clocks::only_the_canonical_classes_decode ... ok
+test block_actions::tests::state_clocks::blocks_write_the_clocks_of_115 ... ok
+test cum_ledger::tests::a_file_without_the_mark_gives_no_value ... ok
+test cum_ledger::tests::a_move_of_nothing_leaves_a_row ... ok
+test cum_ledger::tests::a_token_counts_only_with_a_known_price ... ok
+test cum_ledger::tests::each_move_is_truncated_to_cents_on_its_own ... ok
+test block_actions::tests::reserve_weight::a_block_leaves_what_the_target_leaves ... ok
+test block_actions::tests::state_clocks::cancels_set_the_class_of_115 ... ok
+test ledgers::tests::a_trigger_client_id_tracker_entry_survives_a_round_trip ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::repeated_client_ids_and_their_tracker_survive_a_round_trip ... ok
+test ledgers::tests::vault_relationship_tail_is_optional_and_canonical ... ok
+test user_rate_limit::tests::the_budget_follows_the_volume_and_both_row_words ... ok
+test user_rate_limit::tests::the_writer_matches_node_115 ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 595 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.71s
+exit 0
+Before the last change: test result: ok. 594 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 40.11s
+Two full runs before these had the same single failure, in state_clocks::only_the_canonical_classes_decode:
+after the merge with 7b14c9361d: test result: FAILED. 589 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 47.12s
+after that with a4ad5d854b: test result: FAILED. 593 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 41.21s
+The test took the classes for the last section of the ledger. In its state file users have a field r, and vaults have
+relationships, which the merged a4ad5d854b stores after the classes. The test now takes both out first. The suites
+below ran before that. On the sources of a4ad5d854b alone the test of a4ad5d854b fails too:
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --no-fail-fast --lib -- state_clocks
+test block_actions::tests::state_clocks::only_the_canonical_classes_decode ... FAILED
+test block_actions::tests::state_clocks::a_directory_without_the_classes_is_read_and_not_continued ... ok
+test block_actions::tests::state_clocks::blocks_write_the_clocks_of_115 ... ok
+test block_actions::tests::state_clocks::cancels_set_the_class_of_115 ... ok
+assertion failed: bytes.starts_with(&before)
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 584 filtered out; finished in 0.47s
+exit 101
+On 33e378f808, before the merge, two full runs at load averages of 50 to 70 had one failure each, and both tests passed in
+other runs: loopback_sync::tests::dial_back_loopback_ports_requires_peers_rpc_and_abci_listener (POLLHUP) and
+engine::referrer_states::tests::files_equal_the_bytes_of_node115 (its client stops reading after 5 seconds).
+
+Before the last change:
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --no-fail-fast --test ... (50 suites)
+account_settings: ok, 1 passed, 0 failed
+activation_fee: ok, 7 passed, 0 failed
+agents: ok, 1 passed, 0 failed
+block_actions: ok, 21 passed, 0 failed
+bridge_restart: ok, 4 passed, 0 failed
+change_validator_profile: ok, 3 passed, 0 failed
+checkpoint_kill: ok, 6 passed, 0 failed
+checkpoint_locus_ust: ok, 5 passed, 0 failed
+checkpoint_state_file_inputs: ok, 2 passed, 0 failed
+class_transfer: ok, 10 passed, 0 failed
+core_info_replies: ok, 2 passed, 0 failed
+delegations: ok, 3 passed, 0 failed
+deposit_votes: ok, 10 passed, 0 failed
+e2e_node_runtime: ok, 10 passed, 0 failed
+epochs: ok, 1 passed, 0 failed
+evm_l1_effects_115: ok, 3 passed, 0 failed
+evm_restart: ok, 3 passed, 0 failed
+force_epoch: ok, 2 passed, 0 failed
+freeze_height: ok, 0 passed, 0 failed
+gossip_execution: ok, 4 passed, 0 failed
+http_info_endpoints: ok, 4 passed, 0 failed
+info_request: ok, 8 passed, 0 failed
+info_state: ok, 4 passed, 0 failed
+l4_snapshot_files: ok, 2 passed, 0 failed
+ledger_restart: ok, 4 passed, 0 failed
+leverage: ok, 2 passed, 0 failed
+market_restart: ok, 3 passed, 0 failed
+meta: ok, 2 passed, 0 failed
+modify: ok, 1 passed, 0 failed
+multi_sig_execution_115: ok, 4 passed, 0 failed
+native_state: ok, 0 passed, 0 failed
+offline_run: ok, 3 passed, 0 failed
+offline_server_and_state_api: ok, 2 passed, 0 failed
+oi_cap_and_auction_replies: ok, 3 passed, 0 failed
+orderbook_and_spot_api: ok, 1 passed, 0 failed
+outcome_and_star_replies: ok, 2 passed, 0 failed
+perp_orders: ok, 7 passed, 0 failed
+refused_writer_replies: ok, 7 passed, 0 failed
+reserve_request_weight: ok, 5 passed, 0 failed
+set_deployer_fees_115: ok, 1 passed, 0 failed
+set_funding_values_115: ok, 1 passed, 0 failed
+signer_actions: ok, 1 passed, 0 failed
+staking_actions: ok, 8 passed, 0 failed
+staking_rewards: ok, 3 passed, 0 failed
+state_file_cli_115: ok, 3 passed, 0 failed
+state_file_start: ok, 0 passed, 0 failed
+trades: ok, 12 passed, 0 failed
+validator_actions: ok, 1 passed, 0 failed
+votes_auctions_and_outcome_meta: ok, 2 passed, 0 failed
+wired_info_routes: ok, 4 passed, 0 failed
+exit 0
+Those with 0 passed are for Linux only. The tests of state_file_start that start no process were also run here, with the
+gate for Linux taken out for that run:
+test blocks_that_need_more_of_the_state_are_refused ... ok
+test only_a_complete_file_of_this_chain_starts_a_new_directory ... ok
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... ok
+test the_state_file_decides_what_an_action_does ... ok
+test blocks_run_on_a_state_file_with_or_without_a_restart ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 1.26s
+
+Last:
+$ python3 -B research/work-items/RE-010-i3924-reserve-request-weight-blocks/mutants.py
+unchanged, --lib reserve_weight: 7 passed, 0 failed
+unchanged, --test reserve_request_weight: 5 passed, 0 failed
+the weight may be the limit: 6 passed, 1 failed
+the signer always gets the weight: 3 passed, 4 failed
+a row that is not known is taken for one: 6 passed, 1 failed
+a user with an account and no row gets 0x36: 6 passed, 1 failed
+a user with stake and no row refuses the block: 6 passed, 1 failed
+a sub-account of an older ledger has no row: 6 passed, 1 failed
+a marked account has no row: 6 passed, 1 failed
+the balance comes before the row: 6 passed, 1 failed
+a request costs 501: 6 passed, 1 failed
+the cost has no limit: 6 passed, 1 failed
+just the cost is not enough: 6 passed, 1 failed
+the balance is that of the other user: 4 passed, 3 failed
+the other user pays: 6 passed, 1 failed
+nobody gets the fee: 6 passed, 1 failed
+a cost of 0 makes no accounts: 6 passed, 1 failed
+the signer gets the weight of the other: 4 passed, 3 failed
+the reserve grows by the cost: 3 passed, 4 failed
+the reserve wraps: 6 passed, 1 failed
+the reserve is not stored: 3 passed, 4 failed
+the reserve is not the last section: 2 passed, 5 failed
+a state file gives no reserve: 6 passed, 1 failed
+neither do loaded rows: 4 passed, 1 failed
+the reply has no reserve: 1 passed, 4 failed
+the reply has no volume of spot trades: 4 passed, 1 failed
+the owner of an agent pays: 4 passed, 1 failed
+the action weighs what it buys: 1 passed, 4 failed
+exit 0
+
+After the merges with origin/main 890fa24b30 and d6aa309b71, tree f9663b74cd. 2026-12-28, 09:43 to 09:54 UTC. Main has a new
+last section for failed transfers to the EVM, so the order of the two and their tests are new here.
+
+$ python3 -B research/work-items/RE-010-i3924-reserve-request-weight-blocks/verify.py
+$ python3 -B research/work-items/RE-010-i3924-reserve-request-weight-blocks/rows.py
+exit 0 and the output above, both (run on the merge with 890fa24b30; neither reads the Rust sources)
+
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml -- --test-threads=4
+168 suites: 1331 passed, 7 failed, 2 ignored
+The 7 are 2 tests of tests/observe_gossip.rs and 5 of tests/verify_gossip.rs. Outside of Linux the tests of these files share
+127.0.0.1 and its ports, and four of them ran at once. One at a time all pass:
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test observe_gossip -- --test-threads=1
+test result: ok. 4 passed; 0 failed
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test verify_gossip -- --test-threads=1
+test result: ok. 13 passed; 0 failed
+
+$ python3 -B research/work-items/RE-010-i3924-reserve-request-weight-blocks/mutants.py
+unchanged, --lib reserve_weight: 8 passed, 0 failed
+unchanged, --test reserve_request_weight: 5 passed, 0 failed
+the weight may be the limit: 7 passed, 1 failed
+the signer always gets the weight: 4 passed, 4 failed
+a row that is not known is taken for one: 7 passed, 1 failed
+a user with an account and no row gets 0x36: 7 passed, 1 failed
+a user with stake and no row refuses the block: 7 passed, 1 failed
+a sub-account of an older ledger has no row: 7 passed, 1 failed
+a marked account has no row: 7 passed, 1 failed
+the balance comes before the row: 7 passed, 1 failed
+a request costs 501: 7 passed, 1 failed
+the cost has no limit: 7 passed, 1 failed
+just the cost is not enough: 7 passed, 1 failed
+the balance is that of the other user: 5 passed, 3 failed
+the other user pays: 7 passed, 1 failed
+nobody gets the fee: 7 passed, 1 failed
+a cost of 0 makes no accounts: 7 passed, 1 failed
+the signer gets the weight of the other: 5 passed, 3 failed
+the reserve grows by the cost: 4 passed, 4 failed
+the reserve wraps: 7 passed, 1 failed
+the reserve is not stored: 3 passed, 5 failed
+the reserve is not the last section: 2 passed, 6 failed
+no failed transfers is no section, also before a reserve: 2 passed, 6 failed
+failed transfers without a state are dropped: 7 passed, 1 failed
+a state file gives no reserve: 7 passed, 1 failed
+neither do loaded rows: 4 passed, 1 failed
+the reply has no reserve: 1 passed, 4 failed
+the reply has no volume of spot trades: 4 passed, 1 failed
+the owner of an agent pays: 4 passed, 1 failed
+the action weighs what it buys: 1 passed, 4 failed
+exit 0
