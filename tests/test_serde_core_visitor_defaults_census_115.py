@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-002-node115-serde-core-visitor-defaults-census'
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "bodies.bin", "census.json", "census.py", "harness_main/Cargo.lock", "harness_main/Cargo.toml", "harness_main/src/main.rs", "harness_structs/Cargo.lock", "harness_structs/Cargo.toml", "harness_structs/src/main.rs", "licenses.json")
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
 
@@ -27,6 +28,9 @@ class SerdeCoreVisitorDefaultsCensus115Tests(unittest.TestCase):
 
     def test_packet_verifies_and_manifest(self):
         self.mod.verify()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         lines = [l for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 11)
         for line in lines:
