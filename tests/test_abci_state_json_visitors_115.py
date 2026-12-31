@@ -36,7 +36,7 @@ class StateJsonVisitors(unittest.TestCase):
             self.assertEqual(result, row["comparison"])
             self.assertTrue(result["relocation_qualified"])
             self.assertEqual((result["raw_equal_bytes"], result["non_relocation_bytes"]), (equal, fixed))
-            frame = json.loads(json.dumps(self.t.frame(v), default=bytes.hex))
+            frame = json.loads(json.dumps(self.t.frame(v), default=bytes.hex, sort_keys=True))
             self.assertEqual(uw.differences(frame, row["compiler"]["frame"]), [])
             self.assertEqual(len(frame["sites"]), sites)
 
