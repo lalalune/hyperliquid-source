@@ -785,7 +785,7 @@ def build(data):
     preflight_rows = []
     for label, items in preflight_cases:
         status, keys = preflight_model(len(items), items, limit, success, forbidden, magic)
-        preflight_rows.append((label, len(items), json.dumps(items, separators=(',', ':')),
+        preflight_rows.append((label, len(items), json.dumps(items, separators=(',', ':'), allow_nan=False),
                                hex(status), ','.join(str(x) for x in keys)))
     boundary_rows = []
     repeat_item = (success, 0, 10000)
@@ -811,7 +811,7 @@ def build(data):
     walk_rows = []
     for label, root, graph in walk_cases:
         code, trace = walk_model(root, graph)
-        walk_rows.append((label, root, json.dumps(graph, sort_keys=True, separators=(',', ':')),
+        walk_rows.append((label, root, json.dumps(graph, sort_keys=True, separators=(',', ':'), allow_nan=False),
                           code, ','.join(str(x) for x in trace)))
     maximum = (1 << 64) - 1
     state_word_rows = []
@@ -880,7 +880,7 @@ def write_output(output, artifacts):
     output.mkdir(parents=True, exist_ok=True)
     for filename, value in artifacts.items():
         if filename.endswith('.json'):
-            (output / filename).write_text(json.dumps(value, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+            (output / filename).write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
         else:
             header, rows = value
             emit_tsv(output / filename, header, rows)
