@@ -22,6 +22,18 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_int_arg(value):
+    # argparse type=int accepts underscore, surrounding-whitespace
+    # and non-ASCII digit spellings ('1_0', ' 10 '), so a respelled
+    # CLI count reads as a value it does not spell. CLI counts are
+    # exact ASCII decimal strings; anything else refuses.
+    text = value[1:] if type(value) is str and value[:1] in ('+', '-') else value
+    if type(value) is not str or not text or any(c not in '0123456789' for c in text):
+        raise ValueError('integer argument is not an exact decimal spelling: %r' % (value,))
+    return int(value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -664,7 +676,7 @@ def static_rows(image):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--cases", type=int, default=10000)
+    parser.add_argument("--cases", type=_exact_int_arg, default=10000)
     args = parser.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
