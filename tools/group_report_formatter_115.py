@@ -127,6 +127,8 @@ def _snprintf(buf, offset, text):
     the would-be length. Only offset > BUFFER_SIZE (rem < 0) underflows
     size_t and raises ValueError.
     """
+    if offset < 0:
+        raise ValueError('negative offset')
     rem = BUFFER_SIZE - offset
     if rem < 0:
         raise ValueError("snprintf remaining size underflow at offset %d" % offset)
