@@ -796,7 +796,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, dict, dict, d
     delta = {
         "evidence_sha256": {
             f"{PACKET_REL}/comparison.json": sha256_bytes(
-                (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+                (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
             ),
             f"{PACKET_REL}/placed.bin": sha256_bytes(placed_bin),
         },
@@ -818,8 +818,8 @@ def main() -> int:
     args = ap.parse_args()
 
     placed_bin, comparison, previous_doc, delta = run_placement(REPO_ROOT, args.registry)
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
-    prev_bytes = (json.dumps(previous_doc, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    prev_bytes = (json.dumps(previous_doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
     s = comparison["summary"]
 
     if args.write:
@@ -835,7 +835,7 @@ def main() -> int:
 
     if args.delta_out is not None:
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"WROTE delta: {args.delta_out}")
 
     if args.check:
