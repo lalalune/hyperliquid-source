@@ -348,7 +348,7 @@ def main():
         print('Two clean builds agree on object body, fields, references, unwind and helper comparisons')
         compiler = subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True)
         result = dict(target_sha256=SHA, compiler=compiler, inputs=inputs(), record=row)
-        encoded = (json.dumps(result, separators=(',', ':')) + '\n').encode()
+        encoded = (json.dumps(result, separators=(',', ':'), sort_keys=True) + '\n').encode()
         if args.record:
             BIN.write_bytes(blob)
             DOC.write_bytes(encoded)
@@ -357,7 +357,7 @@ def main():
     require(doc['target_sha256'] == SHA and doc['inputs'] == inputs(), 'provenance')
     replay(image, frame, doc['record'], BIN.read_bytes())
     if args.candidate:
-        args.candidate.write_text(json.dumps(candidate(doc['record']), separators=(',', ':')) + '\n')
+        args.candidate.write_text(json.dumps(candidate(doc['record']), separators=(',', ':'), sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
