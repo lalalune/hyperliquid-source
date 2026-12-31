@@ -249,6 +249,8 @@ def main() -> int:
     parser.add_argument("--binary", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     parser.add_argument("--out", type=Path, default=ROOT / "research/work-items/RE-005-node115-bridge-caller-source-fields")
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     result = collect(args.binary)
     write_packet(result, args.out)
     print(json.dumps({"functions": len(result["functions"]),
