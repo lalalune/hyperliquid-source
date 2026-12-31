@@ -179,7 +179,7 @@ def verify(inputs):
           counts["fields"]+5*len(records), "destination shifts and", len(records), "sibling substitutions")
     report = dict(target="node115", sha256=SHA, totals=dict(counts), records=records, cie=root, index_gaps=GAPS, evidence=solved)
     return {"placed.bin": bytes(code), "frames.bin": bytes(frames),
-            "comparison.json": (json.dumps(report, indent=2)+"\n").encode()}
+            "comparison.json": (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
