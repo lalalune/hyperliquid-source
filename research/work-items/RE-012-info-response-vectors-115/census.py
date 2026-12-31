@@ -132,7 +132,7 @@ def census(build):
                allocator_slot=hex(SLOT), allocator_relative=hex(slot[1]),
                readers={p.parent.name: sha(p.read_bytes()) for p in [READER, R["BASE"]/"census.py"]},
                sources={s: sha((HERE/s).read_bytes()) for s in ("Cargo.lock", "Cargo.toml", "src/main.rs")})
-    return json.dumps(doc, indent=2) + "\n", bytes(blob)
+    return json.dumps(doc, indent=2, sort_keys=True) + "\n", bytes(blob)
 
 
 def build_delta(records, bodies_sha, census_sha):
