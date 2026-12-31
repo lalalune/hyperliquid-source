@@ -313,7 +313,7 @@ def build(ledger, names, keep):
             res = ledger.add_objects('research/work-items/' + name, objs + exes, note, time.time() - began)
         finally:
             compare.SAME, unwind.Object = same, Relocatable
-        print(name, len(objs), 'objects', len(exes), 'linked', json.dumps(res), flush=True)
+        print(name, len(objs), 'objects', len(exes), 'linked', json.dumps(res, sort_keys=True), flush=True)
         ledger.save()
         if not keep:
             shutil.rmtree(out, ignore_errors=True)
@@ -358,14 +358,14 @@ def main():
                     f.write(other.read_text())
         if args.report:
             out = sweep.report(ledger, target, prior, owners, transport)
-            print('REPORT:', json.dumps(out['totals'], indent=1), flush=True)
+            print('REPORT:', json.dumps(out['totals'], indent=1, sort_keys=True), flush=True)
         return
     if args.coverage:
         coverage(target)
         return
     rows, dropped, totals = sweep.check(target)
     print(f'{rows} windows rechecked against #115 ({dropped} no longer registered transport)')
-    print(json.dumps(totals, indent=1))
+    print(json.dumps(totals, indent=1, sort_keys=True))
     first = [r for r in (HERE / 'results.tsv').read_text().splitlines()[1:]
              if DEPENDENCY.get(int(r.split('\t')[0], 16)) is False]
     print(f'{len(first)} windows are node code, {rows - len(first)} dependency code')
