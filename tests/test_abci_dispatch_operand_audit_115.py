@@ -20,6 +20,8 @@ class AbciDispatchOperandAudit115Test(unittest.TestCase):
         cls.rows = list(csv.DictReader(text.splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE))
 
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-node115-abci-dispatch-operand-audit/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'counts.json', 'evidence.json.xz', 'findings.tsv.xz', 'notable.tsv', 'offline.log', 'reuse.tsv', 'run.py'])
         listed = set()
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
