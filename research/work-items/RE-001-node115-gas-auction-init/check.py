@@ -134,7 +134,7 @@ if __name__ == "__main__":
                comparison=bp.compare(code, raw, []), exact_matches=matches, fde=frame["fde"],
                cie=frame["cie"].hex(), target_cfa=frame["cfa"].hex(), source_cfa=cfa,
                by_value_hex=alternate.hex(), by_value_control=control)
-    report = (json.dumps(doc, indent=1)+"\n").encode()
+    report = (json.dumps(doc, indent=1, sort_keys=True)+"\n").encode()
     print("Linux x86-64 #115", u.SHA256)
     for path, blob in [(P/"body.bin", code), (P/"comparison.json", report)]:
         if "--write" in sys.argv:
