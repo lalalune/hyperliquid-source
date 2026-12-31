@@ -34,6 +34,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -90,7 +110,7 @@ class Mach(al.Machine):
         self.of = None
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -784,8 +804,8 @@ def make_prep_case(image, i):
         h[s.below(16) + (0 if kind == "low_bit" else 16)] ^= 1 << s.below(8)
     acct[0x48:0x68] = h
     raw = bytearray(s.take(0x20))
-    tag = {"db_ok": 5, "db_ok_wide": 5, "db_null": 5, "err_vcall": 2, "err_free": s.pick([3, 4, 6, 0xff]),
-           "err_free0": 3, "db_none": s.pick([0, 1, 4, 6]), "tag_high": s.pick([0x1_0000_0005, 0x1_0000_0002, 0x1_0000_0003, 0x8000_0000_0000_0005])}.get(kind, s.pick([5, 0, 2, 3]))
+    tag = _get_strict({"db_ok": 5, "db_ok_wide": 5, "db_null": 5, "err_vcall": 2, "err_free": s.pick([3, 4, 6, 0xff]),
+           "err_free0": 3, "db_none": s.pick([0, 1, 4, 6]), "tag_high": s.pick([0x1_0000_0005, 0x1_0000_0002, 0x1_0000_0003, 0x8000_0000_0000_0005])}, kind, s.pick([5, 0, 2, 3]))
     put(raw, 0, 8, tag)
     if kind in ("db_ok", "db_ok_wide"):
         put(raw, 8, 8, s.below(1 << 47) | 1)
@@ -1051,12 +1071,12 @@ def static_evidence(image):
             if f is None:
                 continue
             if f["op"] == 0xe8:
-                calls.append((start, va, "direct", f"{f['target']:#x}", names.get((spec, f["target"]), "unwind or cold helper")))
+                calls.append((start, va, "direct", f"{f['target']:#x}", _get_strict(names, (spec, f["target"]), "unwind or cold helper")))
             elif f["op"] == 0xff and f["reg"] & 7 == 2 and f["rm"][0] == "m" and f["rm"][1] == "rip":
                 slot = (va + f["len"] + f["rm"][4]) & M64
                 tgt = image.word(slot)
                 shown = f"import {image.import_name(slot)}" if slot in image.imports else f"{tgt:#x}"
-                calls.append((start, va, f"got {slot:#x}", shown, names.get((spec, tgt), "unwind or cold helper")))
+                calls.append((start, va, f"got {slot:#x}", shown, _get_strict(names, (spec, tgt), "unwind or cold helper")))
     checks = {}
     for va, want in ((0x4323b5b, b"\x48\xb8" + C_TLS.to_bytes(8, "little")),
                      (0x4323b7d, b"\x48\xb9" + C_SEED.to_bytes(8, "little")),
@@ -1231,7 +1251,7 @@ def generate(out, per_variant=6000, probe=800):
             steps_total += got.get("steps", 0)
             cl = classify(c, want)
             tagname = f"{variant_name(c)}:{cl}"
-            classes[tagname] = classes.get(tagname, 0) + 1
+            classes[tagname] = _get_strict(classes, tagname, 0) + 1
             fh.write(case_line(c, want, got, ok) + "\n")
     seen = {key: machines[key].seen for key in (False, True, "prep")}
     (out / "outcome-classes.tsv").write_text("class\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
