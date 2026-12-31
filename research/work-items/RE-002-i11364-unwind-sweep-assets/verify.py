@@ -182,7 +182,7 @@ def report(ledger, target, prior, owners, assets):
            'harnesses_attempted': len(ledger.harnesses),
            'harnesses_with_functions': sum(1 for h in ledger.harnesses if h['functions'] > 0),
            'totals': {k: dict(v) for k, v in sorted(totals.items())}}
-    (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'summary.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
     return out
 
 
@@ -289,11 +289,11 @@ def main():
             run_thinlto_open(ledger, prior, owners)
         if args.report:
             out = report(ledger, target, prior, owners, assets)
-            print('REPORT:', json.dumps(out['totals'], indent=1), flush=True)
+            print('REPORT:', json.dumps(out['totals'], indent=1, sort_keys=True), flush=True)
         return
     rows, dropped, totals = check(target)
     print(f'{rows} windows rechecked against #115 ({dropped} no longer registered assets)')
-    print(json.dumps(totals, indent=1))
+    print(json.dumps(totals, indent=1, sort_keys=True))
     ctrl = controls(target)
     for name, outcome in ctrl:
         print(f'control: {name}: {outcome}')
