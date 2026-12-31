@@ -174,7 +174,7 @@ def compare(packet,regions,part,predictor,total):
     print('two builds, unchanged predictions with zeroed operands',
           sum(len(r['slots']) for r in rows),'slots',len(bodies),'bytes')
     files = {'bodies.bin':bodies, 'records.json':(json.dumps(
-        dict(target_sha256=v.TARGET_SHA256,records=rows),indent=1)+'\n').encode()}
+        dict(target_sha256=v.TARGET_SHA256,records=rows),indent=1, sort_keys=True)+'\n').encode()}
     for path,b in files.items():
         if args.write:
             (packet/path).write_bytes(b)
