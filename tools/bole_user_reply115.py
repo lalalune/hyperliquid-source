@@ -22,6 +22,26 @@ import pathlib
 import struct
 import sys
 import tempfile
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1434,9 +1454,9 @@ def structural_controls(image, harness, cases):
             rows.append(("identification", label + " is refused as a function start", "detected"))
     relative = image.relative()
     rows.append(("identification", "table slot of the 0x...0812 neighbour does not hold the body",
-                 "detected" if relative.get(TABLE_SLOT + 0x20) != ENTRY else "MISSED"))
+                 "detected" if _get_strict(relative, TABLE_SLOT + 0x20) != ENTRY else "MISSED"))
     rows.append(("identification", "table slot of the 0x...0810 neighbour does not hold the body",
-                 "detected" if relative.get(TABLE_SLOT - 0x20) != ENTRY else "MISSED"))
+                 "detected" if _get_strict(relative, TABLE_SLOT - 0x20) != ENTRY else "MISSED"))
     probe = next(case for case in cases if case.name == "first half: index 1.5")
     run = harness.run(probe)
     if judge(run, probe) is not None:
@@ -1476,7 +1496,7 @@ def structural_controls(image, harness, cases):
 def table_rows(image):
     _require_fields('ENTRY', 'EvidenceError', 'TABLE_SLOT')
     relative = image.relative()
-    if relative.get(TABLE_SLOT) != ENTRY:
+    if _get_strict(relative, TABLE_SLOT) != ENTRY:
         raise EvidenceError("table slot does not hold the body")
     rows = []
     for slot in (TABLE_SLOT - 0x20, TABLE_SLOT, TABLE_SLOT + 0x20):
@@ -1500,14 +1520,14 @@ def slot_rows(image):
     relative = image.relative()
     rows = []
     for slot, target in sorted(SLOT_TARGETS.items()):
-        if relative.get(slot) != target:
+        if _get_strict(relative, slot) != target:
             raise EvidenceError("slot does not hold the target: %#x" % slot)
         rows.append(("%#x" % slot, "R_X86_64_RELATIVE", "%#x" % target))
     glob = [(kind, symbol) for at, kind, _, symbol in image.relocations() if at == SLOT_MEMCMP]
     if glob != [(6, glob[0][1])] or dynamic_symbol(image, glob[0][1]) != "memcmp":
         raise EvidenceError("memcmp slot")
     rows.append(("%#x" % SLOT_MEMCMP, "R_X86_64_GLOB_DAT", dynamic_symbol(image, glob[0][1])))
-    if relative.get(LAZY) != LAZY_INIT:
+    if _get_strict(relative, LAZY) != LAZY_INIT:
         raise EvidenceError("lazy static does not start with its init function")
     rows.append(("%#x" % LAZY, "R_X86_64_RELATIVE (lazy value, before init)", "%#x" % LAZY_INIT))
     state = struct.unpack_from("<I", image.blob, image.offset(LAZY_STATE))[0]
@@ -1552,9 +1572,9 @@ def constant_rows(image, rows_by_function):
                     out.append((name, "%#x" % row.va, "rip %s" % row.op, "%#x" % va, CONSTANTS[va]))
             if row.op == "mov" and row.size >= 10 and row.data[0] & 0xF8 == 0x48 and 0xB8 <= row.data[1] <= 0xBF:
                 value = struct.unpack_from("<Q", row.data, 2)[0]
-                role = {OUT_OF_GAS: "out-of-gas word; minus 1 it is the B-tree form tag", BTREE_TAG: "B-tree form tag",
+                role = _get_strict({OUT_OF_GAS: "out-of-gas word; minus 1 it is the B-tree form tag", BTREE_TAG: "B-tree form tag",
                         E14: "1e14 divisor and guard", 0x7475706E69206469: "text bytes 5..12 'id input'",
-                        0x2064696C61766E49: "text bytes 0..7 'Invalid '"}.get(value)
+                        0x2064696C61766E49: "text bytes 0..7 'Invalid '"}, value)
                 if role is None:
                     raise EvidenceError("unlisted movabs %#x" % value)
                 out.append((name, "%#x" % row.va, "movabs", "%#x" % value, role))
@@ -1615,11 +1635,11 @@ def rust_vectors(harness, vectors=250):
         ok = case.parse[0] == "ok"
         token = case.token() if ok else None
         token_found = ok and token in case.keys and case.store[0] != "none"
-        value_at = layout.user_at.get(case.addr) if case.users[0] != "none" else None
+        value_at = _get_strict(layout.user_at, case.addr) if case.users[0] != "none" else None
         entry_found = ok and value_at is not None and token in case.umap_keys and case.umap[0] != "none"
         value = case.value if entry_found else (0, 0, 0, 0)
         rec = case.rec if token_found else (0, 0)
-        outcome = {"out of gas": "out_of_gas", "invalid input": "invalid_input", "reply": "reply"}.get(form)
+        outcome = _get_strict({"out of gas": "out_of_gas", "invalid input": "invalid_input", "reply": "reply"}, form)
         if outcome is None:
             outcome = "code_fa" if form.startswith("code 0xfa") else "code_f1"
         reply = after[ALLOCS - HEAP_BASE:ALLOCS - HEAP_BASE + REPLY_SIZE] if outcome == "reply" else b""
@@ -1712,7 +1732,7 @@ def render(result):
     tsv("model-variants.tsv", ("switch", "outcome", "disagreeing_cases_of_%d" % result["variant_sample"], "of_which_predicted_fault", "first_case"),
         result["variants"])
     tsv("structural-controls.tsv", ("kind", "control", "outcome"), result["structural"])
-    unreached_rows = [("not reached by any case", name, "%#x" % va, op, UNREACHED_REASON.get(va, "UNEXPLAINED")) for name, va, op in result["unreached"]]
+    unreached_rows = [("not reached by any case", name, "%#x" % va, op, _get_strict(UNREACHED_REASON, va, "UNEXPLAINED")) for name, va, op in result["unreached"]]
     unreached_rows += [("reached only with injected answers", name, "%#x" % va, op, "-") for name, va, op in result["injected_only"]]
     if any(row[4] == "UNEXPLAINED" for row in unreached_rows):
         raise EvidenceError("unexplained unreached rows: %s" % [row[2] for row in unreached_rows if row[4] == "UNEXPLAINED"])
