@@ -307,7 +307,7 @@ def generate(base,objects):
     print("2 callers, 2 six-key tables, 28 diagnostics, 24 typed child calls")
     print("First child agrees at 4000/4312 raw. The second caller and child differ in length.")
     print("Rejected 1028 corruptions, 16 missing operands, 16 reference changes and 4 shifts")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),
             "bodies.bin":produced}
 
 
