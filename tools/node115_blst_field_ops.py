@@ -1065,6 +1065,8 @@ def main():
     ap.add_argument('--out', required=True, help='directory that receives the evidence files')
     ap.add_argument('--binary', default=str(TARGET))
     args = ap.parse_args()
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     code = build_context(args.binary)
     print(json.dumps(write_evidence(args.out, code), sort_keys=True))
 
