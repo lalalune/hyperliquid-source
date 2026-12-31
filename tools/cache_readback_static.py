@@ -47,6 +47,23 @@ import tempfile
 from pathlib import Path
 
 
+def _is_dir_strict(value):
+    """value.is_dir() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").is_dir() is True for the current
+    directory, so an empty packet/output directory passes the
+    existence check and the caller reads or writes the current
+    directory itself instead of failing where the empty path was
+    supplied. Reject a path with no parts; every other call
+    delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.is_dir()
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts/node/115/hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -1715,7 +1732,7 @@ def generate(binary, output):
     output = _path(output, "output")
     if not binary.is_file():
         raise ValueError("binary is not a file")
-    if output.exists() and not output.is_dir():
+    if output.exists() and not _is_dir_strict(output):
         raise ValueError("output is not a directory")
     data = binary.read_bytes()
     authenticate(data)
