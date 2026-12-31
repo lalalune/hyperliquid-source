@@ -117,7 +117,7 @@ def main():
     result = verify_content(data, frames)
     result["target_sha256"] = SHA256
     result["readelf_version"] = subprocess.run(["readelf", "--version"], check=True, capture_output=True, text=True).stdout.splitlines()[0]
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(json.dumps(result, indent=2, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
