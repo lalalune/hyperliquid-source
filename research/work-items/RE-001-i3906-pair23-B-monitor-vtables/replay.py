@@ -331,19 +331,19 @@ def main():
         evidence.write_text(raw)
     else:
         require(raw == evidence.read_text(), "evidence drift")
-    print("RE-001 #3906 Linux x86-64 #115", SHA)
-    print("Raw-equal tables", len(tables), "bytes", sum(t["comparison"]["bytes"] for t in tables))
+    print("RE-001 #3906 Linux x86-64 #115", SHA, flush=True)
+    print("Raw-equal tables", len(tables), "bytes", sum(t["comparison"]["bytes"] for t in tables), flush=True)
     for row in tables:
         for m in row["methods"]:
             print(m["target"], m["status"], "target", m["target_size"],
-                  "source", m.get("source_size", m.get("comparison", {}).get("bytes", "external")))
-    print("Poll outgoing operands", len(poll["operands"]), "selected chain edges", len(poll["chain"]))
+                  "source", m.get("source_size", m.get("comparison", {}).get("bytes", "external")), flush=True)
+    print("Poll outgoing operands", len(poll["operands"]), "selected chain edges", len(poll["chain"]), flush=True)
     for dep in (False, True):
         results = [w["comparison"] for w in windows if bool(w["dependency"]) == dep]
         print("Dependency" if dep else "First-party", "rechecks", len(results), "raw",
               sum(r["raw_equal"] for r in results), "qualified", sum(r["relocation_qualified"] for r in results),
-              "bytes", sum(r["bytes"] for r in results))
-    print("Corruptions rejected", n)
+              "bytes", sum(r["bytes"] for r in results), flush=True)
+    print("Corruptions rejected", n, flush=True)
 
 
 if __name__ == "__main__":
