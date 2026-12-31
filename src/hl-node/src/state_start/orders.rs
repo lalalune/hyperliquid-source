@@ -89,6 +89,9 @@ pub(crate) struct Orders {
     elsewhere: BTreeSet<Address>,
     /// Account and token of each balance that got a hold back.
     released: BTreeSet<(Address, u64)>,
+    /// This block's new holds, drained into the spot ledger before commit.
+    /// The separate released set spans all blocks since the state file.
+    pending_holds: Vec<(Address, u64, u64)>,
     /// Account and book of each order that went.
     touched: BTreeSet<(Address, (bool, u64))>,
     /// Rows of cancel requests, and those of them that found an order.
@@ -193,6 +196,7 @@ impl Orders {
             counts: locus.ust.rows.iter().filter(|(_, row)| row.no != 0).map(|(user, row)| (user.0, row.no)).collect(),
             frozen: BTreeSet::new(),
             released: BTreeSet::new(),
+            pending_holds: Vec::new(),
             touched: BTreeSet::new(),
             requested: 0,
             cancelled: 0,
@@ -244,6 +248,26 @@ impl Orders {
                 self.positions.insert((user.0, *asset), (position.size.0, leverage.0.get()));
             }
         }
+    }
+
+    pub(crate) fn apply_holds(&mut self, spot: &mut super::SpotClearinghouse) -> Result<(), String> {
+        // Check the complete batch before changing a balance or consuming
+        // any queued holds. A missing later row must leave a retry possible.
+        for &(user, token, _) in &self.pending_holds {
+            let token = usize::try_from(token).map_err(|_| "spot token index out of range")?;
+            if !spot.tokens.is_empty() && !spot.user_states.get(&user).is_some_and(|row| row.contains_key(&token)) {
+                return Err("a released hold without a spot balance".into());
+            }
+        }
+        for (user, token, hold) in self.pending_holds.drain(..) {
+            // Old local ledgers only kept membership and the holds in Orders.
+            // Never fabricate a total or entry value for one of those rows.
+            let token = token as usize; // checked above
+            if let Some(balance) = spot.user_states.get_mut(&user).and_then(|row| row.get_mut(&token)) {
+                balance.hold = hold;
+            }
+        }
+        Ok(())
     }
 
     /// Put the orders and all that their cancels changed into the state they came from.
@@ -461,6 +485,7 @@ impl Orders {
         let hold = self.holds.get_mut(&(user.0, token)).ok_or("an order without its balance")?;
         *hold = hold.saturating_sub(amount);
         self.released.insert((user.0, token));
+        self.pending_holds.push((user.0, token, *hold));
         Ok(())
     }
 
@@ -492,6 +517,7 @@ impl Orders {
             frozen: take::<Vec<_>>(input)?.into_iter().collect(),
             elsewhere: take::<Vec<_>>(input)?.into_iter().collect(),
             released: take::<Vec<_>>(input)?.into_iter().collect(),
+            pending_holds: Vec::new(),
             touched: take::<Vec<_>>(input)?.into_iter().collect(),
             requested: 0,
             cancelled: 0,
@@ -499,4 +525,52 @@ impl Orders {
         (out.requested, out.cancelled) = take(input)?;
         Ok(out)
     }
+}
+
+#[test]
+fn a_missing_later_balance_keeps_the_entire_hold_batch_for_retry() {
+    let bytes = include_bytes!(
+        "../../../../research/work-items/RE-012-i11358-state-file-cancels/orders.rmp"
+    );
+    let state = super::decode_named_checkpoint(bytes).unwrap();
+    let mut orders = Orders::from_state(&state);
+    let spot = &mut super::SpotClearinghouse::default();
+    let user = [0x23; 20];
+    for (token, info) in state.locus.scl.meta.token_infos.iter().enumerate() {
+        let spec = &info.spec;
+        spot.tokens.push(super::SpotTokenSpec {
+            name: spec.name.clone(),
+            sz_decimals: spec.sz_decimals.0,
+            wei_decimals: spec.wei_decimals.0,
+        });
+        let hold = orders.holds[&(user, token as u64)];
+        spot.user_states.entry(user).or_default().insert(token, super::SpotBalance {
+            total: 1_000_000_000_000, hold, entry_ntl: 30,
+        });
+    }
+    let pending = vec![(user, 1, 30_000_000_000), (user, 0, 0), (user, 1, 0)];
+    orders.pending_holds = pending.clone();
+    let missing = spot.user_states.get_mut(&user).unwrap().remove(&0).unwrap();
+    let before = spot.user_states.clone();
+    assert_eq!(before[&user][&1].hold, 50_000_000_000);
+    assert_eq!(orders.apply_holds(spot).unwrap_err(), "a released hold without a spot balance");
+    assert_eq!(spot.user_states, before);
+    assert_eq!(orders.pending_holds, pending);
+
+    spot.user_states.get_mut(&user).unwrap().insert(0, missing);
+    orders.apply_holds(spot).unwrap();
+    assert!(orders.pending_holds.is_empty());
+    assert_eq!(spot.user_states[&user][&0].hold, 0);
+    assert_eq!(spot.user_states[&user][&1].hold, 0);
+    for token in [0, 1] {
+        let prior = if token == 0 { missing } else { before[&user][&token] };
+        assert_eq!(spot.user_states[&user][&token], super::SpotBalance { hold: 0, ..prior });
+    }
+    // Local membership-only ledgers have no amounts to reconstruct.
+    let legacy = &mut super::SpotClearinghouse::default();
+    legacy.user_states.entry(user).or_default();
+    orders.pending_holds = pending;
+    orders.apply_holds(legacy).unwrap();
+    assert!(orders.pending_holds.is_empty());
+    assert!(legacy.user_states[&user].is_empty());
 }

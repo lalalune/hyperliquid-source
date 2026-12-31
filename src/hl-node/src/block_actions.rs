@@ -1080,6 +1080,9 @@ impl Plan {
             referral_links.store(collected_builder_fees, state.venue);
             state.spot_trades.take_back(state.venue);
             let results = results?;
+            if let Some(start) = state.started.as_mut() {
+                start.orders.apply_holds(state.staking.spot)?;
+            }
             // #115 cancels those of the market. Stored ones do not name it.
             if state.triggers.iter().any(|order| state.venue.live.closed.contains(&order.user)) {
                 return Err("trigger orders of a closed position are not implemented".into());

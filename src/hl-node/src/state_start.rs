@@ -28,7 +28,7 @@ use action_wire::Address;
 use action_wire::nonce_set::NonceRing;
 use action_wire::replay::{BlockClock, ExpiryUsage};
 use chrono::{DateTime, Datelike, NaiveDate, NaiveTime, Timelike};
-use clearinghouse::spot_clearinghouse::SpotClearinghouse;
+use clearinghouse::spot_clearinghouse::{SpotBalance, SpotClearinghouse, SpotTokenSpec};
 use exchange::action_dispatch::schedule_cancel::{Entry, Moment};
 use exchange::action_dispatch::vault::Vault;
 use global_constants::ChainName;
@@ -448,8 +448,29 @@ pub(crate) fn ledgers(state: &NamedCheckpoint, digest: [u8; 32]) -> Result<Ledge
             out.perps.balances.entry(user.0).or_default();
         }
     }
+    // The compact ledger has a home for the spec and the three balance
+    // words. Keep empty accounts as well: they participate in admission.
     out.spot = SpotClearinghouse::default();
-    out.spot.user_states = locus.scl.user_states.0.iter().map(|(user, _)| (user.0, BTreeMap::new())).collect();
+    for info in &locus.scl.meta.token_infos {
+        let spec = &info.spec;
+        out.spot.tokens.push(SpotTokenSpec {
+            name: spec.name.clone(),
+            sz_decimals: spec.sz_decimals.0,
+            wei_decimals: spec.wei_decimals.0,
+        });
+    }
+    for (user, row) in &locus.scl.user_states.0 {
+        let mut balances = BTreeMap::new();
+        for (&token, balance) in &row.balances {
+            let token = usize::try_from(token).map_err(|_| "spot token index out of range")?;
+            balances.insert(token, SpotBalance {
+                total: balance.total.0,
+                hold: balance.hold.0,
+                entry_ntl: balance.entry.0,
+            });
+        }
+        out.spot.user_states.insert(user.0, balances);
+    }
 
     let prices = &mut out.perps.prices;
     let [last, until] = [state.times[0], state.times[1]].map(|at| {

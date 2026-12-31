@@ -1,0 +1,96 @@
+Linux x86-64 node #115, rustc 1.95.0, Python 3.12.3, offline
+Input SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Reference f21ddfa65a200637c20c967d3b3f094971c1c741
+
+Instruction model
+33 balances matched at start, after client-ID cancel and after scheduled removal
+entry control: 30 -> 31 affected one balance in each snapshot
+
+Initial balance assertion against the reference, before adding HTTP and TSV checks
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... FAILED
+assertion `left == right` failed: balances for [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18]
+  left: []
+ right: [(0, 1000000000000, 1920000000, 0), (1, 1000000000000, 0, 0)]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.17s
+
+Use hold as total
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... FAILED
+assertion `left == right` failed: balances for [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18]
+  left: [(0, 1920000000, 1920000000, 0), (1, 0, 0, 0)]
+ right: [(0, 1000000000000, 1920000000, 0), (1, 1000000000000, 0, 0)]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.10s
+
+Zero entry notional
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... FAILED
+assertion `left == right` failed: balances for [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]
+  left: [(1, 10, 20, 0)]
+ right: [(1, 10, 20, 30)]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.09s
+
+Omit updates to the spot ledger after cancellations
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... FAILED
+assertion `left == right` failed: balances for [35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35]
+  left: [(0, 1000000000000, 2910000000, 0), (1, 1000000000000, 50000000000, 0)]
+ right: [(0, 1000000000000, 2910000000, 0), (1, 1000000000000, 30000000000, 0)]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.23s
+
+Use size decimals for wei decimals
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... FAILED
+assertion `left == right` failed: start
+  left: ["start\t0x1212121212121212121212121212121212121212\t0\tUSDC\t8\t1000000000000\t1920000000\t0", "start\t0x1212121212121212121212121212121212121212\t1\tSPT\t2\t1000000 ...
+ right: ["start\t0x1212121212121212121212121212121212121212\t0\tUSDC\t8\t1000000000000\t1920000000\t0", "start\t0x1212121212121212121212121212121212121212\t1\tSPT\t8\t1000000 ...
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.07s
+
+Standalone integration after reverting all four mutations
+Running tests/info_state.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+Running tests/offline_server_and_state_api.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.23s
+Running tests/orderbook_and_spot_api.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+Running tests/state_file_cli_115.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+Running tests/state_file_start.rs
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+
+Standalone library with the existing failure addressed in #56991
+Running unittests src/lib.rs
+test block_actions::tests::state_clocks::only_the_canonical_classes_decode ... FAILED
+test result: FAILED. 587 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 40.25s
+
+Local integration with #56440 ce64adff2, #56598 352a91069, #56991 03dd41650 and #58414 3443afd08
+Running unittests src/lib.rs
+test block_actions::tests::state_clocks::only_the_canonical_classes_decode ... ok
+test result: ok. 595 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 64.79s
+Running tests/evm_l1_effects_115.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+Running tests/info_state.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+Running tests/offline_server_and_state_api.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+Running tests/orderbook_and_spot_api.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+Running tests/state_file_cli_115.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+Running tests/state_file_start.rs
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+
+Review follow-up to 5ca732322, isolated Rust tests only
+Windows x86-64 rustc 1.98.1 (48a229cea 2026-09-01), local typed reader and balance code
+Command shape: rustc --edition=2024 --test hold39-{before,after}.rs with the local typed reader rlib, then each test binary --nocapture
+Candidate orders.rs SHA-256 21f745307695fc84b2357ac131a471497ec9952acd48c4652b0e3c57884fa429
+
+before
+assertion `left == right` failed
+assertion `left == right` failed
+test orders::retry_held_orders ... FAILED
+test orders::a_missing_later_balance_keeps_the_entire_hold_batch_for_retry ... FAILED
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+after
+order 120, 2 due orders, 3 releases: failed batch unchanged, retry cleared both due holds
+test orders::a_missing_later_balance_keeps_the_entire_hold_batch_for_retry ... ok
+test orders::retry_held_orders ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
