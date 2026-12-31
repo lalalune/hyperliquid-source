@@ -65,7 +65,7 @@ def explore(sources):
         print(name, 'compiled', len(code), 'target', len(body))
         if os.environ.get('OWNED_DUMP'):
             Path(os.environ['OWNED_DUMP'], name + '.bin').write_bytes(code)
-            Path(os.environ['OWNED_DUMP'], name + '.json').write_text(json.dumps(meta))
+            Path(os.environ['OWNED_DUMP'], name + '.json').write_text(json.dumps(meta, sort_keys=True))
         if len(code) != len(body):
             continue
         stats = base.compare(code, body, meta['fields'])
