@@ -31,6 +31,23 @@ Teardown (0x61c1d60, __cxa_atexit): free owned slot objects, delete[]
 the array, delete the 16-byte table.
 """
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 # ---------------------------------------------------------------------------
 # Constants pinned by the excerpts.
 # ---------------------------------------------------------------------------
@@ -193,7 +210,7 @@ def _validate_table(table, allow_dead=False):
         raise ValueError("table entries must number count")
     for entry in table.entries:
         if type(entry) is Entry and any(
-                getattr(entry, name, _MISSING) is _MISSING
+                _getattr_strict(entry, name, _MISSING) is _MISSING
                 for name in ("obj", "marker", "claim")):
             raise ValueError("table entry is missing a field")
         if type(entry) is not Entry or type(entry.marker) is not int \
