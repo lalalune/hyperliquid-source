@@ -277,9 +277,9 @@ def main():
     rejects(lambda: ownership(rows+[dict(id='negative-overlap',target='node115',
         start=0x5110841,end=0x5110842)]),'interior overlap')
     rejects(lambda: require(sha(im.data[:-1])==SHA,'target hash'),'truncated target')
-    print('PASS: 2 unregistered FDEs, 948 statically recovered bytes; 0 implementation bytes claimed')
-    print('PASS: current caller ownership/bytes, direct xrefs, full decode, branches, literals and GOT destinations')
-    print(f'PASS: {body_controls} body-byte flips, {semantic_controls} semantic/literal flips, GOT, extent, overlap and target controls')
+    print('PASS: 2 unregistered FDEs, 948 statically recovered bytes; 0 implementation bytes claimed', flush=True)
+    print('PASS: current caller ownership/bytes, direct xrefs, full decode, branches, literals and GOT destinations', flush=True)
+    print(f'PASS: {body_controls} body-byte flips, {semantic_controls} semantic/literal flips, GOT, extent, overlap and target controls', flush=True)
 
 
 if __name__=='__main__':
