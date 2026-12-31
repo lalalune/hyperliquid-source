@@ -73,6 +73,15 @@ OWN = [0x3CD6600, 0x3DA86B0]
 EVIDENCE = "research/work-items/RE-008-node115-lifecycle-l1map-entry/records.json"
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def load():
     data = TARGET.read_bytes()
     assert hashlib.sha256(data).hexdigest() == SHA, "target digest mismatch"
@@ -312,7 +321,7 @@ def main():
                "records": recs}
     if "--write" in sys.argv:
         (HERE / "records.json").write_text(json.dumps(records, indent=1) + chr(10))
-    assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
+    assert json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_224_0234) == records, "records.json is stale"
     print(json.dumps({"rustc": ver, "build": build_cmd, "anchors": anc, "functions": reports,
                       "negative_control_other_module": control}, indent=1))
     return 0
