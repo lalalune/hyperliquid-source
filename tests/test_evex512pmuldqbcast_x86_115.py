@@ -137,3 +137,17 @@ class Evex512pmuldqbcastTests(unittest.TestCase):
                 xmm2=(lanes(8, *([0xFFFFFFFF] * n))) & ((1 << 128) - 1))
         got = m.zmm[1] if 2 == 2 else m.ymm[1] if 2 == 1 else m.xmm[1]
         self.assertEqual(got, lanes(8, *([0x1FFFFFFFE] * n)))
+
+    def test_broadcast_qword_at_heap_end(self):
+        n = 64 // 8
+        machine = x86_115.Machine(None)
+        end = HEAP + x86_115.HEAP_SIZE
+        machine.regs[0] = end - 8
+        machine.memory.write(end - 8, 8, 3 | (9 << 32))
+        machine.kregs = [0, 0]
+        machine.zmm = {1: 0, 2: lanes(8, *([7 | (9 << 32)] * n))}
+        machine.ymm = dict(machine.zmm)
+        machine.xmm[1] = 0
+        machine.xmm[2] = machine.zmm[2] & ((1 << 128) - 1)
+        machine.step(x86_115.decode(window(evexb(2, 1, 1, 2, 0x28, 1, ll=2)), 0))
+        self.assertEqual(machine.zmm[1], lanes(8, *([21] * n)))
