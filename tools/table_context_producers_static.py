@@ -105,7 +105,10 @@ def _owner(starts, fdes, va):
 
 def _census(data, secs, fdes, starts, targets, rows_of):
     """Validated direct-E8 census: {target: [(site, caller_start)]}."""
-    text = next(s for s in secs if s["name"] == ".text")
+    texts = [s for s in secs if s["name"] == ".text"]
+    if len(texts) != 1:
+        raise ValueError("missing or duplicate .text section")
+    text = texts[0]
     va0, fo0, size = text["address"], text["offset"], text["size"]
     blob = data[fo0:fo0 + size]
     raw = {t: [] for t in targets}
@@ -160,7 +163,10 @@ def _store450_census(data, secs, fdes, starts, rows_of):
     validated against the decoded rows of their containing FDE, so byte
     patterns inside other instructions never count.
     """
-    text = next(s for s in secs if s["name"] == ".text")
+    texts = [s for s in secs if s["name"] == ".text"]
+    if len(texts) != 1:
+        raise ValueError("missing or duplicate .text section")
+    text = texts[0]
     va0, fo0, size = text["address"], text["offset"], text["size"]
     blob = data[fo0:fo0 + size]
     disp = struct.pack("<i", 0x450)
