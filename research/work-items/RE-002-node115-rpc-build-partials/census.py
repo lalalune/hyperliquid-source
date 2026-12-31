@@ -94,7 +94,7 @@ def generate(objdir):
                             raw_equal=body == tgt, relocations=rel))
     doc = dict(schema_version=1, issue=11389, target_sha256=sha(TARGET.read_bytes()), records=records)
     (HERE / "bodies.bin").write_bytes(blob)
-    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / "census.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
 
 
 def rel32(va, b, off):
