@@ -193,7 +193,11 @@ def bind(data, fdes):
     }
 
 
-def _refuse_surrogate_text(value, active=()):
+def _refuse_surrogate_text(value, active=(), depth=0):
+    if depth > 200:
+        # Unbounded nesting crashed the walk with
+        # RecursionError instead of refusing cleanly.
+        raise ValueError('JSON requires bounded nesting')
     # A lone surrogate is an exact str but not UTF-8 text:
     # json.dumps would emit it as an invalid JSON escape
     # instead of refusing.
@@ -209,8 +213,8 @@ def _refuse_surrogate_text(value, active=()):
         items = value.items() if type(value) is dict else enumerate(value)
         for key, item in items:
             if type(value) is dict:
-                _refuse_surrogate_text(key, active)
-            _refuse_surrogate_text(item, active)
+                _refuse_surrogate_text(key, active, depth + 1)
+            _refuse_surrogate_text(item, active, depth + 1)
 
 
 def render(result):
@@ -218,7 +222,9 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value, active=()):
+    def check(value, active=(), depth=0):
+        if depth > 200:
+            raise ValueError('render requires bounded nesting')
         # Only the top-level dict was exact-checked, so fabricated
         # nested values (floats, tuples, bytes, non-text keys,
         # subclass values) were emitted by json.dumps as if they
@@ -233,7 +239,7 @@ def render(result):
             if id(value) in active:
                 raise ValueError('render requires exact evidence values')
             for item in value:
-                check(item, active + (id(value),))
+                check(item, active + (id(value),), depth + 1)
             return
         if type(value) is dict:
             if id(value) in active:
@@ -241,7 +247,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact evidence values')
-                check(item, active + (id(value),))
+                check(item, active + (id(value),), depth + 1)
             return
         raise ValueError('render requires exact evidence values')
 
