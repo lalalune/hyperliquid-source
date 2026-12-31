@@ -18,6 +18,26 @@ import stat
 import struct
 import sys
 from bisect import bisect_right
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SLUG = "RE-001-node115-lu-bintableinit-caller-8sites"
@@ -1085,7 +1105,7 @@ def main(argv=()):
             ("leaf-shr-30", ("63ca416", "shr", "$0x30,%rax")),
             ("leaf-gate-23", ("63ca41a", "cmp", "$0x23,%rax"))):
         check("marker " + name,
-              by_addr.get(want[0]) == (want[1], want[2]))
+              _get_strict(by_addr, want[0]) == (want[1], want[2]))
     check("marker leaf table",
           [p[0] for p in strict
            if p[2] == "lea" and "# 65096c0" in p[3]]
@@ -1118,7 +1138,7 @@ def main(argv=()):
     for key in fde:
         _text(key, "records fde key")
     for key in ("bytes", "gap_prev_fde", "padding_next_fde", "strict"):
-        _int(fde.get(key), "records fde " + key, 0, _U64)
+        _int(_get_strict(fde, key), "records fde " + key, 0, _U64)
     check("records fde",
           fde.get("start") == "0x63c9c80"
           and fde.get("end") == "0x63cb146"
@@ -1287,13 +1307,13 @@ def main(argv=()):
                 va = t_addr + pos
                 i = bisect.bisect_right(starts, va) - 1
                 if i >= 0 and fdes[i][0] <= va < fdes[i][1]:
-                    cnt[fdes[i]] = cnt.get(fdes[i], 0) + 1
+                    cnt[fdes[i]] = _get_strict(cnt, fdes[i], 0) + 1
         pos += 1
     check("raw total 108", sum(cnt.values()) == 108,
           str(sum(cnt.values())))
-    check("raw this FDE 8", cnt.get(WINDOW) == 8, str(cnt.get(WINDOW)))
+    check("raw this FDE 8", _get_strict(cnt, WINDOW) == 8, str(_get_strict(cnt, WINDOW)))
     check("raw 275 FDE 10",
-          cnt.get((0x63CBA10, 0x63CCD22)) == 10)
+          _get_strict(cnt, (0x63CBA10, 0x63CCD22)) == 10)
     others = [n for fde_range, n in cnt.items()
               if fde_range not in (WINDOW, (0x63CBA10, 0x63CCD22))]
     check("raw no other FDE above 6",
@@ -1301,12 +1321,12 @@ def main(argv=()):
           str(max(others) if others else 0))
     tiers = {}
     for v in cnt.values():
-        tiers[v] = tiers.get(v, 0) + 1
+        tiers[v] = _get_strict(tiers, v, 0) + 1
     check("raw tiers",
           tiers == {10: 1, 8: 1, 6: 2, 5: 1, 4: 8, 2: 12, 1: 17},
           str(tiers))
     check("raw ranking",
-          all(cnt.get(fde_range) == want for fde_range, want in (
+          all(_get_strict(cnt, fde_range) == want for fde_range, want in (
               ((0x63CBA10, 0x63CCD22), 10),
               (WINDOW, 8),
               ((0x63CE8C0, 0x63CF8BC), 6),
