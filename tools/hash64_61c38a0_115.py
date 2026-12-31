@@ -176,6 +176,11 @@ def hash64(data):
         # buffers (multi-byte-format memoryviews still measure
         # in underlying bytes) hash as before.
         raise TypeError("data must be a bytes-like buffer")
+    if type(data) is memoryview:
+        try:
+            _ndim = data.ndim
+        except ValueError:
+            raise TypeError("data must be a bytes-like buffer") from None
     if type(data) is memoryview and (data.ndim != 1
                                      or not data.c_contiguous):
         # bytes() would compact a strided view (every other byte)
