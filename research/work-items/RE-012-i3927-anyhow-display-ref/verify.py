@@ -178,7 +178,7 @@ def main():
     row = dict(facts, source_offset=0, source_body_sha256=hashlib.sha256(source).hexdigest(),
                compiled=compiled, comparison=result, relocations=rel)
     doc = dict(target_sha256=NODE_SHA256, records=[row], controls=controls(source, target, rel, node))
-    text = json.dumps(doc, indent=1) + '\n'
+    text = json.dumps(doc, indent=1, sort_keys=True) + '\n'
     if args.write:
         require(args.build, '--write needs --build')
         (HERE / 'compiled.hex').write_text(source.hex() + '\n')
@@ -190,7 +190,7 @@ def main():
           f"{c['equal_non_relocation_bytes']}/{c['non_relocation_bytes']} outside 1 PLT32 field, "
           f"raw {c['raw_equal_bytes']}/{c['bytes']}, compiled {compiled['compiled_va']}")
     print('caller references', json.dumps(facts['caller_references'], sort_keys=True))
-    print('same-shape twins', json.dumps(facts['same_shape_twins']))
+    print('same-shape twins', json.dumps(facts['same_shape_twins'], sort_keys=True))
     print('controls', json.dumps(doc['controls'], sort_keys=True))
     print('OK 1 window', SIZE, 'bytes')
 
