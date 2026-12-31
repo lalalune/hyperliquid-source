@@ -222,7 +222,7 @@ def verify(rustc, output):
     words, schedules = corpus()
     failures = 0
     transcript = hashlib.sha256()
-    with (output / 'comparisons.jsonl').open('wb') as raw:
+    with (output / 'comparisons.jsonl').open('wb', newline="\n") as raw:
         def compare(probe, word, schedule, actual, expected):
             if actual != expected:
                 raise ValueError(f'Own {probe} mismatch for {word}, schedule {schedule}')
