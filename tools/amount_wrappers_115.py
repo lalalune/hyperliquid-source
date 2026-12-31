@@ -607,7 +607,7 @@ def run(out_dir):
     (out / 'controls.tsv').write_text('\n'.join(ctl_lines) + '\n')
     (out / 'measure.json').write_text(json.dumps(
         {'cases': total, 'negative_controls': controls, 'negative_detected': detected,
-         'machine_steps': steps}, indent=1, sort_keys=True) + '\n')
+         'machine_steps': steps}, indent=1, sort_keys=True, allow_nan=False) + '\n')
     return total, controls, detected
 
 
