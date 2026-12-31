@@ -120,7 +120,7 @@ def compare(t, target, frames, directory):
         assert names[8] == names[14] and 'drop_in_place' in names[8]
         assert names[8] == names[12] and model in names[8]
         assert 'WireState' in names[4] and 'convert' in names[5]
-        print('row/vector', *(hex(EXPECTED[a][i]) for i, _ in (row, vector)))
+        print('row/vector', *(hex(EXPECTED[a][i]) for i, _ in (row, vector)), flush=True)
         symbol, = census.demangle([fn[0]])
         f, = [f for f in frames if f['start'] == a]
         assert f['end'] == a + len(body)
@@ -133,9 +133,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         pos = rel[row[0]]['offset']
         for idx in (vector[0], 8):
@@ -145,7 +145,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected alternate drop', hex(EXPECTED[a][idx]), 'at', hex(a+pos))
+                print('rejected alternate drop', hex(EXPECTED[a][idx]), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted incorrect cleanup')
         for r in rel:
@@ -173,7 +173,7 @@ def control(target, directory):
     result = census.byte_progress.compare(fn[1], code, census.rows_for(fn))
     assert not result['relocation_qualified']
     print('retained value drop', len(code), digest(fn[1]), result['raw_equal_bytes'],
-          'raw equal, first differences', result['non_relocation_difference_offsets'][:8])
+          'raw equal, first differences', result['non_relocation_difference_offsets'][:8], flush=True)
 
 
 def edges(t, target):
@@ -201,13 +201,13 @@ def edges(t, target):
         (0x36d07b0, 0x36d082d, 0x3d828b0),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for site, text in [(0x3073240, b'Books'), (0x3073b3e, b'struct PerpDex with 4 elements')]:
         assert any(p == site and op == 'lea' and 'rip' in arg for p, _, op, arg in ins(0x3072f70))
         addr = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
         value = t.rel.get(addr, addr)
         assert t.read(value, len(text)) == text
-        print(hex(site), hex(value), text.decode())
+        print(hex(site), hex(value), text.decode(), flush=True)
     for a, offset, op, arg in [
         (0x3734590, 0x1a, 'cmp', 'r15d, 0x2492'),
         (0x3734590, 0x33, 'je', '0x37345e5'),
@@ -220,14 +220,14 @@ def edges(t, target):
         (0x36ce420, 8, 'add', 'rdi, 0x58'),
     ]:
         assert any(p == a+offset and i == op and operand == arg for p, _, i, operand in ins(a)), hex(a+offset)
-        print(hex(a+offset), op, arg)
+        print(hex(a+offset), op, arg, flush=True)
     for a in (0x36ce420, 0x3d828b0):
         ops = ins(a)
         assert (a + 8, 4, 'add', 'rdi, 0x58') in ops
         assert (a + 12, 5, 'call', '0x392f8e0') in ops
         assert any(i == 'jmp' and op == '0x39337c0' for _, _, i, op in ops)
         assert any(i == 'call' and op == '0x458bc60' for _, _, i, op in ops)
-        print('tuple cleanup', hex(a), 'set +0x58, tree 0x39337c0, ring 0x458bc60')
+        print('tuple cleanup', hex(a), 'set +0x58, tree 0x39337c0, ring 0x458bc60', flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -239,7 +239,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     control(target, args.control)
     cies, frames = eh_frame_records(t.raw)
@@ -252,7 +252,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
