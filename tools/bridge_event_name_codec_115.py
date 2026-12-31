@@ -35,6 +35,17 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_enumerate(value, *args, **kwargs):
+    # enumerate(text) spells a string as its characters and
+    # enumerate(record) spells dict keys, so a respelled
+    # record reads as rows it does not hold instead of
+    # refusing like any other non-record.
+    if type(value) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not a list of rows')
+    return enumerate(value, *args, **kwargs)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -689,7 +700,7 @@ def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
 
 # Deliberately wrong reconstructions (negative controls).
 def wrong_prefix(text, names):
-    for k, n in enumerate(names):
+    for k, n in _exact_enumerate(names):
         if text[:len(n)] == n:
             return k
     return None
