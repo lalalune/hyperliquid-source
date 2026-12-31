@@ -97,13 +97,13 @@ def main():
     archive = (HERE/'census.json').read_bytes()
     blob, records = measure(provider['Target'](), json.loads(archive))
     evidence = (json.dumps(dict(target_sha256=V['SHA'], census_sha256=sha(archive), records=records),
-                           indent=2)+'\n').encode()
+                           indent=2, sort_keys=True)+'\n').encode()
     for name, body in [('unwind.bin', blob), ('placement.json', evidence)]:
         if args.write:
             (HERE/name).write_bytes(body)
         check((HERE/name).read_bytes() == body, 'data archive')
     if args.delta:
-        args.delta.write_text(json.dumps(registered(records, blob, evidence), indent=2)+'\n')
+        args.delta.write_text(json.dumps(registered(records, blob, evidence), indent=2, sort_keys=True)+'\n')
     for r in records:
         print(hex(r['function']), r['key'], hex(r['address']), r['size'], 'bytes,',
               len(r['filled_fields'])*4, 'computed link bytes, rejected', r['size']*8, 'flips and 2 shifts')
