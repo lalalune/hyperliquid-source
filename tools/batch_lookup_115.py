@@ -238,6 +238,18 @@ def run_batch(n, skip, flag, probe_present, probe_pass, driver,
     # verbatim on the no-sweep arm instead of being refused.
     f10 = _exact(f10, "f10") & MASK64
     _exact(options78, "options78")
+    # Every index-keyed input names an entry of the range:
+    # a skip/driver/probe/second-word key at or past n (or
+    # below 0) was silently dropped, so a caller who meant
+    # to skip or sweep that entry got a normal run over a
+    # different set with no signal. Refuse out-of-range
+    # keys before any probe or driver entry is counted.
+    for _name, _keys in (("skip", skip), ("probe_pass", probe_pass),
+                         ("driver", driver),
+                         ("second_word", second_word)):
+        if any(i < 0 or i >= n for i in _keys):
+            raise ValueError(
+                "%s index outside the range" % _name)
     clear = [i for i in range(n) if i not in skip]
     done = set()
     counters = {"hit": 0, "miss": 0}
