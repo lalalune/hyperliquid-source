@@ -216,7 +216,7 @@ def main():
                   "input_sha256": digest(data), "decoded_sha256": digest(decoded), "rust_sha256": digest(output),
                   "mismatches": 0, "controls": controls(image, expected)})
     records = HERE / "records.json"
-    text = json.dumps(proof, indent=2) + "\n"
+    text = json.dumps(proof, indent=2, sort_keys=True) + "\n"
     if args.save:
         records.write_text(text)
     require(records.read_text() == text, "archive changed")
