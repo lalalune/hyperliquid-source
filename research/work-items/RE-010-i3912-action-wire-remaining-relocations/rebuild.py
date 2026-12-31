@@ -540,7 +540,7 @@ def stage_check(root: Path, delta: dict) -> dict:
     bw_copy["evidence_sha256"].update(delta["evidence_sha256"])
     tmp = root / "work/i3912/_staged_bw_remaining.json"
     tmp.parent.mkdir(parents=True, exist_ok=True)
-    tmp.write_text(json.dumps(bw_copy), encoding="utf-8")
+    tmp.write_text(json.dumps(bw_copy, sort_keys=True), encoding="utf-8")
     try:
         return bp.load_coverage(root, str(tmp.relative_to(root)), components)
     finally:
@@ -558,12 +558,12 @@ def main() -> int:
 
     if args.snapshot_inputs:
         inp = snapshot_inputs(REPO_ROOT, REPO_ROOT / "research/byte-windows.json")
-        (PACKET_DIR / "inputs.json").write_text(json.dumps(inp, indent=2) + "\n", encoding="utf-8")
+        (PACKET_DIR / "inputs.json").write_text(json.dumps(inp, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"SNAPSHOTTED inputs.json: {len(inp['candidate_windows'])} candidates, "
               f"{len(inp['witness_windows'])} witnesses, {len(inp['evidence_sha256'])} pinned files")
 
     placed, rejected, comp, delta = run_placement(REPO_ROOT)
-    comp_bytes = (json.dumps(comp, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comp, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta["evidence_sha256"] = {
         f"{PACKET_REL}/comparison.json": sha256_bytes(comp_bytes),
         f"{PACKET_REL}/placed.bin": sha256_bytes(placed),
