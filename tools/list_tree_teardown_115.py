@@ -48,6 +48,14 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
     ``nodes`` maps a node address to ``{"next": ..., "child": ...}``.
     Returns the ordered list of ``(node_address, 0x30)`` deletes.
     """
+    # _active/_deleted/_deletes are this walk's own bookkeeping
+    # (the model walks with an explicit stack, never recursing
+    # through these parameters): a caller-supplied value was
+    # honoured, so a pre-filled _deletes returned deletes the
+    # routine never performed and a pre-filled _deleted
+    # refused a node never deleted.
+    if _active is not None or _deleted is not None or _deletes is not None:
+        raise ValueError("destroy_list internal state is not caller-supplied")
     if _active is None:
         _active = set()
         _deleted = set()
