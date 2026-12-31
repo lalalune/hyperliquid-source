@@ -107,6 +107,11 @@ def scan_rel32(image, text_section):
                              'non-negative integer')
         fields.append(value)
     base, offset, size = fields
+    # The section must lie inside the image it is scanned in:
+    # a size running past the end silently truncated the census
+    # to the bytes present and reported it as complete.
+    if offset + size > len(image):
+        raise ValueError('text section extends past image')
     for opcode in (0xe8, 0xe9):
         pos = offset
         while True:
