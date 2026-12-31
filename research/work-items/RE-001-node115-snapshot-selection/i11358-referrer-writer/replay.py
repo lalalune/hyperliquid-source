@@ -11,7 +11,7 @@ def digest(data):
 elf = Path('artifacts/node/115/hl-node').read_bytes()
 if not __debug__ or digest(elf) != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301':
     raise SystemExit('need #115 and assertions')
-print(digest(elf), 'capstone', capstone.__version__)
+print(digest(elf), 'capstone', capstone.__version__, flush=True)
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 md.detail = True
 rel = {a:c for a,t,c in iter_unpack('<QQq',elf[0x6be8:0x16a8b0]) if t == 8}
@@ -22,13 +22,13 @@ for f in [0x11366b4,0x112c7f8,0xcb9990,0x10e54c0,0xd1f4f0,0xfe3448,
     assert f+4-cie in (0xca6ed8,0x103d604)
     a = f+8+d
     frames[a] = a+n
-    print(f'FDE {f:x} {elf[f:f+16].hex()} {a:x}..{a+n:x}')
+    print(f'FDE {f:x} {elf[f:f+16].hex()} {a:x}..{a+n:x}', flush=True)
 
 def body(a):
     return elf[a-4096:frames[a]-4096]
 
 def log(i):
-    print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+    print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
 
 def compare(a,packet,file='records.json'):
     folder = Path('research/work-items')/packet
@@ -47,9 +47,9 @@ def compare(a,packet,file='records.json'):
         assert 0<=k<=len(t)-4 and not mask.intersection(range(k,k+4))
         mask.update(range(k,k+4))
     diff = {i for i,(u,v) in enumerate(zip(t,s)) if u!=v}
-    print(packet,r['symbol'],digest(t),digest(s))
-    print(f'{a:x} raw={len(t)-len(diff)}/{len(t)} masked={len(mask)} outside_diff={sorted(diff-mask)}')
-    print('relocation offsets',*[x['offset'] for x in r['relocations']])
+    print(packet,r['symbol'],digest(t),digest(s), flush=True)
+    print(f'{a:x} raw={len(t)-len(diff)}/{len(t)} masked={len(mask)} outside_diff={sorted(diff-mask)}', flush=True)
+    print('relocation offsets',*[x['offset'] for x in r['relocations']], flush=True)
     assert diff<=mask
     return r
 
@@ -84,7 +84,7 @@ def bind(code, slots, verbose=False):
             assert addr in frames or addr==0x63f0a50
         assert addr==int(b['node'],16)
         if verbose:
-            print(f"{i.address:x} -> {addr:x}",b.get('slot','direct'),b.get('literal',b['symbol']))
+            print(f"{i.address:x} -> {addr:x}",b.get('slot','direct'),b.get('literal',b['symbol']), flush=True)
     assert not calls
 
 bind(body(writer),rel,True)
@@ -100,7 +100,7 @@ for why,code,slots in [('JSON redirected to RMP',bad,rel),
     try:
         bind(code,slots)
     except AssertionError:
-        print('rejected',why)
+        print('rejected',why, flush=True)
     else:
         raise RuntimeError(why)
-print('writer operands 17/17, calls 15/15, corruptions rejected 2/2')
+print('writer operands 17/17, calls 15/15, corruptions rejected 2/2', flush=True)
