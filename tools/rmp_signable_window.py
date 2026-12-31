@@ -150,7 +150,7 @@ def sha256_file(path):
     if not isinstance(path, Path):
         _fail("sha256 path must be an exact Path")
     digest = hashlib.sha256()
-    with path.open("rb") as handle:
+    with path.open("rb", newline="\n") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
     return digest.hexdigest()
