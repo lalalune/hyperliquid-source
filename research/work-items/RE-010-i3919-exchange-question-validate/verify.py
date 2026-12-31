@@ -215,7 +215,7 @@ def main():
                strings={o:t.decode() for o,t in STRINGS.items()}, helpers=comparisons,
                default=dict(source_hex=default[1].hex(), operands=default[2]),
                changed=dict(source_hex=changed[1].hex(), operands=changed[2], diff=diff))
-    for name, raw in [("comparison.json", (json.dumps(doc, indent=2)+"\n").encode()), ("validate.bin", body)]:
+    for name, raw in [("comparison.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("validate.bin", body)]:
         if args.save:
             (HERE/name).write_bytes(raw)
         require((HERE/name).read_bytes() == raw, "archive " + name)
