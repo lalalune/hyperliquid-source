@@ -66,8 +66,20 @@ class AgentPruneRetain115Tests(unittest.TestCase):
         self.assertEqual(record["target_fde"]["lsda_hex"], record["source_fde"]["lsda_hex"])
 
     def test_manifest_binds_packet(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
-            digest, name = line.split("  ", 1)
+        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        entries = [line.split("  ", 1) for line in lines]
+        names = sorted(name for _, name in entries)
+        # The manifest must pin each packet file exactly once. The digest
+        # loop below only checks names listed in the manifest, so a dropped
+        # entry is never checked and a duplicated entry still passes.
+        # Require the exact entry list (duplicates preserved).
+        self.assertEqual(names, sorted([
+            "README.md", "body.bin", "offline.log", "probe/Cargo.lock",
+            "probe/Cargo.toml", "probe/found/Cargo.toml", "probe/found/src/lib.rs",
+            "probe/src/main.rs", "records.json", "verify.py",
+        ]))
+        self.assertEqual(len(names), len(set(names)))
+        for digest, name in entries:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
 
