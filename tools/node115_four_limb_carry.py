@@ -196,15 +196,15 @@ def main():
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--binary', type=Path, default=TARGET)
     args = parser.parse_args()
-    with args.binary.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
+    with args.binary.open('rb', newline="\n") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         result = extract(data)
     args.out.mkdir(parents=True, exist_ok=True)
     # The prose and verifier are fixed packet inputs, not synthesized claims.
     if args.out.resolve() != PACKET.resolve():
         for name in ('README.md', 'verify.py'):
             (args.out / name).write_bytes((PACKET / name).read_bytes())
-    (args.out / 'records.json').write_text(json.dumps(result, indent=2) + '\n')
-    (args.out / 'MANIFEST.sha256').write_text(manifest(args.out))
+    (args.out / 'records.json').write_text(json.dumps(result, indent=2) + '\n', newline="\n")
+    (args.out / 'MANIFEST.sha256').write_text(manifest(args.out), newline="\n")
     print('authenticated extraction: ' + hex(START))
 
 
