@@ -145,7 +145,7 @@ def main():
     files = {"read.tsv": ["row\tsender\tmessage\tlz4\tbody_bytes\tbody_sha256_16\tread_and_written"] + read}
     write = "--write" in sys.argv
     if write or "--self-test" in sys.argv:
-        files["controls.json"] = [json.dumps(controls(image, rows), indent=1)]
+        files["controls.json"] = [json.dumps(controls(image, rows), indent=1, sort_keys=True)]
     for name, lines in files.items():
         text = "\n".join(lines) + "\n"
         if write:
