@@ -124,7 +124,7 @@ def main():
         destination.write_text(json.dumps(doc, indent=2)+'\n')
     else:
         assert json.loads(destination.read_text()) == doc, 'fresh build differs from measurements'
-    print(json.dumps(doc['summary'], sort_keys=True))
+    print(json.dumps(doc['summary'], sort_keys=True), flush=True)
 
 if __name__ == '__main__':
     main()
