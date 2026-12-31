@@ -8,7 +8,7 @@ elf = Path('artifacts/node/115/hl-node').read_bytes()
 digest = sha256(elf).hexdigest()
 if digest != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301' or not __debug__:
     raise SystemExit('require #115 and enabled assertions')
-print('RE-001 #11358', digest, 'capstone', cs.__version__)
+print('RE-001 #11358', digest, 'capstone', cs.__version__, flush=True)
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 ranges = {}
@@ -18,7 +18,7 @@ for f in (0x117c49c, 0x13673dc, 0x1298154, 0x11366b4, 0x10f6ee0,
     assert f+4-cie in (0x103d604, 0xca6ed8)
     start = f+8+delta
     ranges[start] = start+size
-    print(f'FDE {f:x} {elf[f:f+16].hex()} {start:x}..{start+size:x}')
+    print(f'FDE {f:x} {elf[f:f+16].hex()} {start:x}..{start+size:x}', flush=True)
 
 def span(a, b, selective=False):
     assert any(lo <= a < b <= hi for lo, hi in ranges.items())
@@ -28,7 +28,7 @@ def span(a, b, selective=False):
         if not selective or i.mnemonic.startswith('j') or any(
                 md.reg_name(r) in ('rbp','ebp','bp','bpl','r14','r14d','r14w','r14b')
                 for r in i.regs_access()[1]):
-            print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+            print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
     return rows
 
 def table(data, tag):
@@ -46,7 +46,7 @@ def check(rows, base):
 prefix = span(0x2ae4233, 0x2ae4586, True)
 base = elf[0x60411c:0x604154]
 check(prefix, base)
-print('60411c', base.hex(), 'tags 12/13', hex(table(base,12)), hex(table(base,13)))
+print('60411c', base.hex(), 'tags 12/13', hex(table(base,12)), hex(table(base,13)), flush=True)
 ins = {i.address:i for a,b in [
     (0x2ae4586,0x2ae45b7), (0x2ae5c15,0x2ae5cb5), (0x2ae5e02,0x2ae5e15),
     (0x564a680,0x564a6ca), (0x273bb10,0x273bb29),
@@ -60,7 +60,7 @@ for site,dest in [(0x2ae5c55,0x564a680),(0x2ae5c94,0x635de30),(0x2ae5e04,0x635de
     i = ins[site]
     slot = site+i.size+i.disp
     assert i.mnemonic == 'call' and rel[slot] == dest and dest in ranges
-    print(f'{site:x} RELATIVE {slot:x} -> {dest:x}')
+    print(f'{site:x} RELATIVE {slot:x} -> {dest:x}', flush=True)
 for va,op in [(0x2ae5c5e,'mov qword ptr [rsp + 0xd0], r14'),(0x2ae5c77,'xor r8d, r8d'),
               (0x273bb27,'je 0x273bb9d'),(0x273bbb0,'jne 0x273bb45'),
               (0x273bbb7,'movups xmm0, xmmword ptr [rsi + 0x970]'),(0x273bbf5,'je 0x273bc5b')]:
@@ -74,7 +74,7 @@ for name, rows, data in [('neighbor tag', prefix,bad),
     try:
         check(rows, data)
     except AssertionError:
-        print('rejected',name)
+        print('rejected',name, flush=True)
     else:
         raise RuntimeError(name)
-print('direct_calls=6/6 relocated_calls=3/3 corruptions_rejected=2/2')
+print('direct_calls=6/6 relocated_calls=3/3 corruptions_rejected=2/2', flush=True)
