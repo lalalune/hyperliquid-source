@@ -738,7 +738,7 @@ def stage_check(repo_root: Path, placed_blob: bytes, rec_bytes: bytes, delta: di
     work_dir = repo_root / "work"
     work_dir.mkdir(exist_ok=True)
     with tempfile.NamedTemporaryFile("w", suffix=".json", dir=work_dir, delete=True) as tf:
-        json.dump(bw, tf)
+        json.dump(bw, tf, sort_keys=True)
         tf.flush()
         rel_tmp = str(Path(tf.name).relative_to(repo_root))
         return byte_progress.load_coverage(repo_root, rel_tmp, components)
@@ -777,14 +777,14 @@ def main() -> int:
         with tempfile.TemporaryDirectory(prefix="nr_w4_build_", dir=work_dir) as td:
             bodies = compile_harness(harness_dir, Path(td), cargo_home)
         placed, doc, delta = verify_and_build_records(REPO_ROOT, bodies)
-        rec_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+        rec_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
         (PACKET_DIR / "bodies.bin").write_bytes(bodies)
         (PACKET_DIR / "placed.bin").write_bytes(placed)
         (PACKET_DIR / "records.json").write_bytes(rec_bytes)
         cov = stage_check(REPO_ROOT, placed, rec_bytes, delta)
         _require(cov["components"]["node-runtime"]["windows"] >= 7, "Staged node-runtime windows check failed")
         write_manifest(PACKET_DIR)
-        print(json.dumps(doc["summary"], indent=2))
+        print(json.dumps(doc["summary"], indent=2, sort_keys=True))
         return 0
 
     if args.double_build:
@@ -797,27 +797,27 @@ def main() -> int:
                 run_rust_unit_tests(harness_dir, Path(td1), cargo_home)
         _require(b1 == (PACKET_DIR / "bodies.bin").read_bytes(), "Fresh double-build bodies.bin differs from committed")
         placed, doc, delta = verify_and_build_records(REPO_ROOT, b1)
-        rec_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+        rec_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
         _require(placed == (PACKET_DIR / "placed.bin").read_bytes(), "Fresh placed.bin differs from committed")
         _require(rec_bytes == (PACKET_DIR / "records.json").read_bytes(), "Fresh records.json differs from committed")
         stage_check(REPO_ROOT, placed, rec_bytes, delta)
-        print(json.dumps({"double_build": "ok", "summary": doc["summary"]}, indent=2))
+        print(json.dumps({"double_build": "ok", "summary": doc["summary"]}, indent=2, sort_keys=True))
         return 0
 
     if args.rust_tests:
         with tempfile.TemporaryDirectory(prefix="nr_w4_test_", dir=work_dir) as td:
             n = run_rust_unit_tests(harness_dir, Path(td), cargo_home)
-        print(json.dumps({"rust_tests_passed": n}))
+        print(json.dumps({"rust_tests_passed": n}, sort_keys=True))
         return 0
 
     if args.self_test:
         bodies = (PACKET_DIR / "bodies.bin").read_bytes()
         placed, doc, delta = verify_and_build_records(REPO_ROOT, bodies)
-        rec_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+        rec_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
         _require(placed == (PACKET_DIR / "placed.bin").read_bytes(), "Recomputed placed.bin differs from committed")
         _require(rec_bytes == (PACKET_DIR / "records.json").read_bytes(), "Recomputed records.json differs from committed")
         stage_check(REPO_ROOT, placed, rec_bytes, delta)
-        print(json.dumps(doc, indent=2))
+        print(json.dumps(doc, indent=2, sort_keys=True))
         return 0
 
     ap.print_help()
