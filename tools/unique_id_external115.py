@@ -301,7 +301,7 @@ FUNCTIONS = (
 def census_targets():
     """Map start address -> census target_body_sha256."""
     root = Path(__file__).resolve().parents[1]
-    census = json.loads((root / CENSUS_PATH).read_text())
+    census = json.loads((root / CENSUS_PATH).read_text(encoding="utf-8"))
     return {r["start"]: r["target_body_sha256"] for r in census["records"]}
 
 
