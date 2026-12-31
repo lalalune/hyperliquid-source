@@ -120,7 +120,7 @@ def powers(matches):
             value = (power << 128) >> bits
         generated.extend(struct.pack("<QQ", value >> 64, value & ((1 << 64)-1)))
     require(generated == data and ceil_indices == list(range(-27, 0)), "power table")
-    print(len(data)//16, "normalized powers, reciprocal ceiling from -27 to -1")
+    print(len(data)//16, "normalized powers, reciprocal ceiling from -27 to -1", flush=True)
 
 
 def cases(matches):
@@ -133,7 +133,7 @@ def cases(matches):
     indices = [b & 0x3fffff for _, b in high if b > 0x10ffff]
     require(indices == list(range(len(triples))) and len(triples) == 102
             and dict(high)[0xdf] == 0x400000 and triples[0] == (83, 83, 0), "upper expansion")
-    print(len(low), "lower pairs,", len(high), "upper pairs,", len(triples), "expansion triples")
+    print(len(low), "lower pairs,", len(high), "upper pairs,", len(triples), "expansion triples", flush=True)
 
 
 def main(write):
@@ -162,10 +162,10 @@ def main(write):
                          source=dict(path=SOURCE, encoding="binary", offset=len(compiled),
                                      length=n, body_sha256=h)))
         compiled.extend(data)
-    print(scan.SHA256, "node #115")
+    print(scan.SHA256, "node #115", flush=True)
     print(len(rows), "sections,", len(compiled), "bytes,", sum(len(r["refs"]) for r in records),
-          "xrefs,", len(rejects), "wrong literals")
-    print(digest(compiled), "compiled.bin")
+          "xrefs,", len(rejects), "wrong literals", flush=True)
+    print(digest(compiled), "compiled.bin", flush=True)
     report = (json.dumps(dict(target_sha256=scan.SHA256, archive_sha256=ARCHIVE, sections=records,
                               different_literals=rejects), indent=2)+"\n").encode()
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
@@ -186,7 +186,7 @@ def main(write):
     checked = [r for r in coverage["data_windows"] if r["evidence"] == REPORT]
     require(len(checked) == len(rows) and all(r["raw_equal"] and not r["relocation_bytes"]
             for r in checked), "coverage")
-    print("Raw equal without masks. Both shifts and three bit flips rejected for every section.")
+    print("Raw equal without masks. Both shifts and three bit flips rejected for every section.", flush=True)
 
 
 if __name__ == "__main__":
