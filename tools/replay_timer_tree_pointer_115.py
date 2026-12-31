@@ -84,12 +84,18 @@ def decode(data, start, end, secs):
         raise ValueError('decode bounds must be exact integers')
     if type(secs) is not list:
         raise ValueError('decode sections must be an exact list')
+    if not 0 <= start < end <= (1 << 64):
+        raise ValueError('decode requires a non-empty qword window')
+    if any(type(s) is not dict or any(type(s.get(k)) is not int or not 0 <= s[k] < (1 << 64) for k in ('type', 'address', 'size', 'offset')) for s in secs):
+        raise ValueError('decode requires exact section rows with u64 fields')
     spans = [s for s in secs if s['type'] != 8 and s['address'] <= start
              and end <= s['address'] + s['size']]
     if len(spans) != 1:
         raise ValueError(f'ambiguous or missing text span: {start:#x}..{end:#x}')
     s = spans[0]
     offset = s['offset'] + start - s['address']
+    if offset < 0 or offset + end - start > len(data):
+        raise ValueError(f'decode window {start:#x}..{end:#x} is outside the file')
     body = data[offset:offset + end - start]
     insns = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, start))
     if sum(i.size for i in insns) != end - start:
