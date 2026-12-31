@@ -11,6 +11,9 @@ cache ctor. Nothing here claims the repo gates; run the packet's
 verify.py and the tests in tests/test_fragmented_range_tombstones_115.py.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 
 def _require_fields(*names):
     for name in names:
@@ -336,6 +339,15 @@ def dedup_sorted(entries):
 # --- Cleanable (0x61bd0c0 ctor / 0x61bd0e0 DoCleanup) ---------------------
 
 def _is_null_qword(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # 0x61bd0e7 / 0x5f059c3 / 0x5f0a570 / 0x5f0a590 / 0x5f0a7a1 test 64-bit pointers against 0.
     return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
 
