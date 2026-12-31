@@ -265,7 +265,7 @@ def write_evidence():
         "total_raw_equal_bytes": sum(r["raw_equal_bytes"] for r in records),
         "records": records,
     }
-    (PACKET_DIR / "records.json").write_text(json.dumps(out_doc, indent=2) + "\n")
+    (PACKET_DIR / "records.json").write_text(json.dumps(out_doc, indent=2, sort_keys=True) + "\n")
     print(f"WROTE {len(records)} records, {out_doc['total_bytes']} B (raw_eq={out_doc['total_raw_equal_bytes']} B), bodies.bin={len(blob)} B")
 
 
@@ -306,7 +306,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
     # 1. Single-byte flip in compiled body (byte 0)
     bad_bodies = bytearray(bodies_bytes)
     bad_bodies[0] ^= 0xFF
-    bad_doc = json.loads(json.dumps(records_doc))
+    bad_doc = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc["bodies_sha256"] = hashlib.sha256(bytes(bad_bodies)).hexdigest()
     bad_doc["records"][0]["body_sha256"] = hashlib.sha256(bytes(bad_bodies[:bad_doc["records"][0]["body_length"]])).hexdigest()
     try:
@@ -316,7 +316,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
         controls += 1
 
     # 2. Wrong target SHA-256
-    bad_doc = json.loads(json.dumps(records_doc))
+    bad_doc = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc["target_sha256"] = "0" * 64
     try:
         verify_records(bad_doc, bodies_bytes, data, secs, fde_map)
@@ -325,7 +325,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
         controls += 1
 
     # 3. Shifted start VA (+1)
-    bad_doc = json.loads(json.dumps(records_doc))
+    bad_doc = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc["records"][0]["start"] += 1
     try:
         verify_records(bad_doc, bodies_bytes, data, secs, fde_map)
@@ -334,7 +334,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
         controls += 1
 
     # 4. Dropped relocation
-    bad_doc = json.loads(json.dumps(records_doc))
+    bad_doc = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc["records"][0]["relocations"] = bad_doc["records"][0]["relocations"][1:]
     try:
         verify_records(bad_doc, bodies_bytes, data, secs, fde_map)
@@ -343,7 +343,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
         controls += 1
 
     # 5. Wrong expected .rodata string
-    bad_doc = json.loads(json.dumps(records_doc))
+    bad_doc = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc["records"][13]["expected_rodata_strings"] = ["bogusFieldName"]
     try:
         verify_records(bad_doc, bodies_bytes, data, secs, fde_map)
@@ -352,7 +352,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
         controls += 1
 
     # 6. Corrupted bodies_sha256
-    bad_doc = json.loads(json.dumps(records_doc))
+    bad_doc = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc["bodies_sha256"] = "f" * 64
     try:
         verify_records(bad_doc, bodies_bytes, data, secs, fde_map)
