@@ -260,6 +260,9 @@ def summarize(rows):
 
 
 def fraction(numerator, denominator):
+    require(type(numerator) is int and type(denominator) is int
+            and 0 <= numerator <= denominator,
+            'fraction counts must satisfy 0 <= numerator <= denominator')
     return f'{numerator:,}/{denominator:,} ({100 * numerator / denominator:.2f}%)' if denominator else 'Unmeasured'
 
 
