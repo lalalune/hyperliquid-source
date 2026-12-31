@@ -113,7 +113,7 @@ def controls(folder, rustc, tmp):
         rows = [[0, [[4, leaf(b"unrelated")]]], [49, branch]]
         digest = leaf(b"wrong") if stale else tree.digest(helper, tree.decode_tree(rows))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": rows}).encode())
+                                      "exchange_abci_hash": rows}, sort_keys=True).encode())
 
     address_bytes = bytes.fromhex(addr_a[2:] + addr_b[2:])
     amount_bytes = bytes(8) + b"\xff" * 8
