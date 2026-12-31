@@ -315,12 +315,21 @@ def destroy_composite(obj):
             phase3.append(("delete_string", pointer,
                            (_qword("capacity", capacity) + 1) & MASK64))
     phase4 = []
+    _seen_pointers = set()
     for pointer in ptr_walk:
         if _is_null_qword(pointer):
             continue
         if type(pointer) is not str or not pointer:
             raise DestructorError(
                 "pointer token must be a string or None")
+        # Phase 4 destroys and sized-deletes every walked
+        # slot: one pointer token in two slots spelled a
+        # double destroy/delete of a single allocation,
+        # reported as two legitimate phase-4 pairs.
+        if pointer in _seen_pointers:
+            raise DestructorError(
+                "pointer vector deletes the same pointer twice")
+        _seen_pointers.add(pointer)
         phase4.append(("destroy", pointer))
         phase4.append(("delete_pointer", pointer,
                        POINTER_DELETE_SIZE))
