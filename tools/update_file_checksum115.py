@@ -104,9 +104,9 @@ CASES = PACKET / "cases.tsv"
 def _u64(v):
     # A size_t/qword read exactly: bool/float spellings and int
     # subclasses (whose __and__ can alias the mask) never spell it.
-    if type(v) is not int:
+    if type(v) is not int or not 0 <= v <= 0xFFFFFFFFFFFFFFFF:
         raise ValueError("value must be an exact integer: %r" % (v,))
-    return v & 0xFFFFFFFFFFFFFFFF
+    return v
 
 
 def _exact_record(value, keys, name):
