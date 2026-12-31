@@ -117,7 +117,7 @@ def verify(code, verbose=False):
                 assert (calls[0][0]=='final') == (n<=100000)
             if verbose:
                 print(n,cap,mode,len(rows),
-                      dict(Counter(e[0] for e in events)),calls)
+                      dict(Counter(e[0] for e in events)),calls, flush=True)
 
 
 verify(ins,True)
