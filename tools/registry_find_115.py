@@ -156,6 +156,23 @@ sibling entry point 0x609a740, a separate Find entry point
 whose body is not pinned here.
 """
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 # --- Pinned addresses (node #115) -------------------------------------
 
 FIND_ENTRY = 0x609E510
@@ -919,7 +936,7 @@ def _exact_attr(obj, name):
         for key in state:
             if type(key) is not str and key == name:
                 return None
-    return getattr(obj, name, None)
+    return _getattr_strict(obj, name, None)
 
 
 def _matcher_kind_0x15(node, value, name, value_out):
