@@ -215,7 +215,7 @@ def run(folder, write):
     rec = dict(start=VA, end=END, fde=fde, symbol=field, source_offset=0, source_body_sha256=sha(body),
                target_body_sha256=sha(target), relocations=rows, comparison=stats)
     doc = dict(target_sha256=SHA, records=[rec])
-    for name, raw in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, raw in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/name).write_bytes(raw)
         check((HERE/name).read_bytes() == raw, name)
