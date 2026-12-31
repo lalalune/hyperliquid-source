@@ -513,7 +513,7 @@ def record_contradiction(root, question_id, *, url, summary, against_review_url)
         "status": "open",
     })
     row["contradictions"] = contradictions
-    path.write_text(json.dumps(row, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(row, indent=2, allow_nan=False, sort_keys=True) + "\n", encoding="utf-8")
     return load_questions(root)
 
 
@@ -840,7 +840,7 @@ def refresh_ownership(root=ROOT):
     # so a refused refresh leaves the previous snapshot byte-unchanged.
     validate_ownership_snapshot(result)
     path = root / "research/questions/ownership-snapshot.json"
-    path.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(result, indent=2, allow_nan=False, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Fetched read-only GitHub ownership context for {len(issues)} issues and {len(pulls)} pull requests.")
 
 
@@ -1122,7 +1122,7 @@ def render_question_catalogue(root=ROOT):
                "## Reservation protocol", "",
                "The pilot defines task scope and dependencies; it does not grant reservations. A maintainer must designate one coordinator before claims become active. Only that coordinator may serialize grants and update the linked GitHub issue. Each grant records the question ID and definition revision, owner, reservation revision, UTC grant and expiry, progress handoff, and superseded reservation. Expired or superseded grants require a new coordinator decision. If the coordinator or ownership lookup is unavailable, the view says **unknown**; absence of an assignment is not treated as proof of no work.", "",
                "Overlapping binary ranges remain eligible for explicitly independent verification. Contradictory evidence is linked for review; it does not silently overwrite an accepted finding.", ""])
-    return json.dumps(generated, indent=2) + "\n", "\n".join(md)
+    return json.dumps(generated, indent=2, sort_keys=True) + "\n", "\n".join(md)
 
 
 def main():
