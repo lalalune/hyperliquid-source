@@ -83,11 +83,11 @@ def compare(code, routes):
     rows = [(tag, fields(code, dest)) for tag, dest in sorted(routes.items())
             if dest in FIXED]
     cond = sorted(tag for tag, dest in routes.items() if dest in CONDITIONAL)
-    print('conditional tags', cond)
+    print('conditional tags', cond, flush=True)
     require(cond == [61, 124, 126, 127, 130])
     for dest in sorted(FIXED):
         print(hex(dest), fields(code, dest), 'tags',
-              sorted(t for t, d in routes.items() if d == dest))
+              sorted(t for t, d in routes.items() if d == dest), flush=True)
     with tempfile.TemporaryDirectory(dir='work') as temp:
         path = Path(temp)
         tests = ','.join(f'({tag}, &{indices})' for tag, indices in rows)
@@ -117,7 +117,7 @@ fn main() {
         exe = path/'oracle'
         subprocess.run(['rustc', '--edition=2024', '-O', harness, '-o', exe], check=True)
         subprocess.run([exe], check=True)
-    print('fixed tags', len(rows), 'Rust field comparisons PASS', len(rows)*169)
+    print('fixed tags', len(rows), 'Rust field comparisons PASS', len(rows)*169, flush=True)
 
 
 def main():
@@ -125,13 +125,13 @@ def main():
     require(hashlib.sha256(data).hexdigest() == SHA)
     raw, code, routes = extract(data)
     if sys.argv[1:] == ['--dump']:
-        print(raw, end='')
+        print(raw, end='', flush=True)
         return
-    print('RE-010 #3914 node115', SHA, 'capstone', cs.__version__)
+    print('RE-010 #3914 node115', SHA, 'capstone', cs.__version__, flush=True)
     frame = 'pc=0000000005378220..000000000537aa59'
     frames = subprocess.check_output(['readelf', '-wf', NODE], text=True)
     require(frames.count(frame) == 1)
-    print(frame)
+    print(frame, flush=True)
     expected = (HERE/'target.txt').read_text()
     require(raw == expected)
     compare(code, routes)
@@ -143,7 +143,7 @@ def main():
         except ValueError:
             mutated = None
         require(mutated != expected)
-        print(f'rejected file offset {pos:#x} xor 1')
+        print(f'rejected file offset {pos:#x} xor 1', flush=True)
         data[pos] ^= 1
 
 
