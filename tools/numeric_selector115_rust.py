@@ -83,6 +83,15 @@ def own_machine(path):
     return (engine.Machine(rows, NoExternalMemory(), {}), body, instructions)
 
 def evaluate(m,payload,offset=0):
+    # The payload is stored at BUFFER+offset and the out region
+    # sits at BUFFER+0x1000: a list/str payload or a bool/
+    # float/negative/wide offset spells an address/length the
+    # routine never receives, and a long payload overwrites
+    # the out region. Refuse before the machine moves.
+    require(type(payload) is bytes,'payload must be exact bytes')
+    require(type(offset) is int and 0<=offset
+            and offset+len(payload)<=0x1000,
+            'offset must keep payload below out region')
     m.reset();m.setreg(engine.RSP,engine.STACK_TOP);m.store(engine.STACK_TOP,8,engine.RET_MAGIC)
     saved={r:0x1122334400000000+r for r in (engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)}
     for r,v in saved.items():m.setreg(r,v)
