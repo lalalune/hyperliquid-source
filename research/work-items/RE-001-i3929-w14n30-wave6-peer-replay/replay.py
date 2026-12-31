@@ -157,7 +157,7 @@ def main():
     print(json.dumps({'target_sha256': SHA, 'duplicates': [
         {'path': p, 'start': hex(r['start']), 'end': hex(r['end']), 'source_body_sha256': r['source_body_sha256']}
         for p, r, _, _ in proof.accepted], 'mutation_controls_rejected': controls(proof),
-        'registry_overlap_controls': len(proof.accepted), 'wave6_windows_checked': len(proof.records)}, indent=2))
+        'registry_overlap_controls': len(proof.accepted), 'wave6_windows_checked': len(proof.records)}, indent=2), flush=True)
 
 
 if __name__ == '__main__':
