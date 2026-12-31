@@ -902,7 +902,7 @@ def tsv(header, rows):
 
 
 def json_bytes(value):
-    return (json.dumps(value, indent=2, ensure_ascii=True) + "\n").encode("ascii")
+    return (json.dumps(value, indent=2, ensure_ascii=True, allow_nan=False) + "\n").encode("ascii")
 
 
 def analyze(data):
@@ -1107,7 +1107,7 @@ def main(argv=None):
         (args.out / name).write_bytes(content)
     print("generated", len(result), "evidence files")
     if legacy is not None:
-        print("legacy:", json.dumps(legacy, sort_keys=True, separators=(",", ":")))
+        print("legacy:", json.dumps(legacy, sort_keys=True, separators=(",", ":"), allow_nan=False))
     return 0
 
 
