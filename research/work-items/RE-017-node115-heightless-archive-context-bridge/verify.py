@@ -58,7 +58,7 @@ def prepare(repo, scratch):
 
 def compare(scratch, manifest, sha256, selector, wire_case, kit, probe, compare_case, helper):
     report = run(manifest, sha256, scratch, selector, wire_case, kit, probe, compare_case, helper)
-    print(json.dumps(report), flush=True)
+    print(json.dumps(report, sort_keys=True), flush=True)
     return report
 
 
@@ -92,7 +92,7 @@ def test(scratch, selector, runner, wire_case, kit, probe, compare_case, hash_by
     lines = shard.splitlines(keepends=True)
     conflicting = json.loads(lines[42])
     conflicting["height"] = 42
-    lines[42] = (json.dumps(conflicting) + "\n").encode()
+    lines[42] = (json.dumps(conflicting, sort_keys=True) + "\n").encode()
     bad_height = b"".join(lines)
     conflicting_entry = wire_case.save(scratch, "conflicting-height.jsonl", bad_height) | {
         "chunk_start": 0, "row_sha256": hashlib.sha256(lines[42]).hexdigest(),
