@@ -83,7 +83,7 @@ def edges(t, target):
         assert t.read(0x7c4cc6, 6) == b'vkshvs'
         assert t.read(fmt+18, 5) == b'\xba' + struct.pack('<I', len(name))
         assert t.read(text, len(name)) == name
-        print(hex(caller), hex(site), hex(visitor), hex(table), hex(fmt), name.decode())
+        print(hex(caller), hex(site), hex(visitor), hex(table), hex(fmt), name.decode(), flush=True)
     assert (DEST+0x1d3, 4, 'add', 'rdi, 0x20') in ins(DEST)
     assert (ROW+12, 4, 'mov', 'rsi, qword ptr [rdi + 0x20]') in ins(ROW)
     assert (VALUE+12, 3, 'mov', 'rsi, qword ptr [rdi]') in ins(VALUE)
@@ -139,7 +139,7 @@ def key_table(t, functions, definitions, key_fn, table, text, label):
         owner, literal = definitions[literal.name]
     i, x, size = owner.referent(literal, 0)
     assert owner.bytes(i)[x:x+size] == expected == t.read(text, size)
-    print(label, 'formatter', hex(addr), stats['raw_equal_bytes'], 'of 25 raw')
+    print(label, 'formatter', hex(addr), stats['raw_equal_bytes'], 'of 25 raw', flush=True)
     return dict(table=hex(table), formatter=hex(addr), literal=hex(text),
                 compiled=digest(fn[1]), captured=digest(code), **stats)
 
@@ -160,7 +160,7 @@ def error_data(t, obj, fn, start):
         if dest in literals:
             text = literals[dest]
             assert data[:size or len(data)] == text == t.read(dest, len(text))
-            print('literal', hex(dest), text.hex())
+            print('literal', hex(dest), text.hex(), flush=True)
             continue
         assert len(data) == 24 and off == 0
         (slot, (rel, path, disp)), = obj.relocs[i].items()
@@ -181,7 +181,7 @@ def error_data(t, obj, fn, start):
                               line=row, column=column, same_path=source == captured))
     if start == MAKE:
         assert len(locations) == 15 and sum(x['same_path'] for x in locations) == 5
-        print('make_error locations: 15/15 line and column, 5/15 path')
+        print('make_error locations: 15/15 line and column, 5/15 path', flush=True)
     return locations
 
 
@@ -256,14 +256,14 @@ def compare(t, target, directory, start):
                    names=names, bindings=bindings, body_sha256=digest(body),
                    target_body_sha256=digest(code), **result)
         print(hex(a), hex(t.fde[a]), len(code), result['raw_equal_bytes'],
-              result['equal_non_relocation_bytes'], len(rel))
+              result['equal_non_relocation_bytes'], len(rel), flush=True)
         if a in (MAKE, 0x5c54bd0):
             row['locations'] = error_data(t, obj, fn, a)
         f = target.fdes[a]
         if f['lsda']:
             row.update(exception_table=unwind(t, f, obj, fn),
                        **{k: f[k] for k in ('cie', 'fde', 'lsda')})
-            print('  LSDA', hex(f['lsda']), len(row['exception_table']) // 2)
+            print('  LSDA', hex(f['lsda']), len(row['exception_table']) // 2, flush=True)
         if a == start:
             _, bad, data = census.operand_check(t, obj, fn, a)
             assert not bad and data == [b'duplicate key']
@@ -302,7 +302,7 @@ def compare(t, target, directory, start):
             fn = bodies[a][1]
             swapped = census.byte_progress.compare(fn[1], target.body(b), census.rows_for(fn))
             assert not swapped['relocation_qualified']
-            print('rejected cleanup swap', hex(a), hex(b), len(swapped['non_relocation_difference_offsets']))
+            print('rejected cleanup swap', hex(a), hex(b), len(swapped['non_relocation_difference_offsets']), flush=True)
     else:
         a, b = 0x3d88200, 0x36d3780
         assert bodies[a] == bodies[b]
@@ -311,7 +311,7 @@ def compare(t, target, directory, start):
         try:
             resolve(t, target.body(b), b, rel, sites[a])
         except AssertionError:
-            print('rejected signed drop swap by unwind destination')
+            print('rejected signed drop swap by unwind destination', flush=True)
         else:
             raise ValueError('accepted different nested drop')
     fn = visitors[control][1]
@@ -322,7 +322,7 @@ def compare(t, target, directory, start):
     negative = census.byte_progress.compare(fn[1], other, fields)
     assert len(fn[1]) == len(other) and negative['non_relocation_difference_offsets'][0] == 0x1d3
     print(hex(control), 'wrong specialization', len(other), negative['non_relocation_difference_offsets'],
-          fn[1][0x1d3:0x1e0].hex(), other[0x1d3:0x1e0].hex())
+          fn[1][0x1d3:0x1e0].hex(), other[0x1d3:0x1e0].hex(), flush=True)
     assert len(helpers) == 12 and len(windows) == 1
     diagnostic = dict(start=control, compiled=digest(fn[1]), captured=digest(other),
                       relocations=fields, **negative)
@@ -354,7 +354,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert len({p.resolve() for p in args.dirs + args.signed}) == 4
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -366,7 +366,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds per specialization, fields, xrefs, growth, CFI, LSDA, opcode and binding controls')
+    print('verified two builds per specialization, fields, xrefs, growth, CFI, LSDA, opcode and binding controls', flush=True)
