@@ -9,6 +9,23 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 # The shared modules live beside this script both when run and when imported by tests.
 TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
@@ -536,7 +553,7 @@ def selected_frames(image):
     _, frames = eh_frame_records(image.data, secs)
     starts = {}
     for fde in frames:
-        starts.setdefault(fde['start'], []).append(fde)
+        _setdefault_strict(starts, fde['start'], []).append(fde)
     index_by_start = {row['start']: row for row in index}
     require(len(index_by_start) == len(index), 'duplicate unwind start')
     out = []
