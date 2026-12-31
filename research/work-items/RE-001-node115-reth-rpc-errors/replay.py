@@ -50,7 +50,7 @@ def run(out):
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
              if k == 8}
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     for start, end, site, slot, dest in [(0x5bdbf30, POOL-1, 0x5bdc462, 0x64ec270, POOL),
                                         (0x5bdbf30, POOL-1, 0x5bdc5c1, INNER, TX),
                                         (POOL, 0x5bdd2e4, 0x5bdd0b8, INNER, TX)]:
@@ -58,7 +58,7 @@ def run(out):
         insn, = [i for i in prior.insns(read(start, end-start), start) if i.address == site]
         assert insn.mnemonic == "call" and read(site, 2) == b"\xff\x15"
         assert site + 6 + struct.unpack("<i", read(site+2, 4))[0] == slot and links[slot] == dest
-        print("caller", hex(site), read(site, 6).hex(), hex(slot), hex(dest))
+        print("caller", hex(site), read(site, 6).hex(), hex(slot), hex(dest), flush=True)
     with (HERE.parent / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = {int(r["start_va"], 16): int(r["end_va"], 16)
                   for r in csv.DictReader(f, delimiter="\t") if not r["same_neighbour_attribution_inference"]}
@@ -115,7 +115,7 @@ def run(out):
             fields.append(field)
         native, exception = read(a, end-a), read(lsda, size)
         metrics = check(a, raw, fields, table, native, exception)
-        print(hex(a), hex(end), sha(raw), metrics, "LSDA", size)
+        print(hex(a), hex(end), sha(raw), metrics, "LSDA", size, flush=True)
         for off, why in [(0, "instruction"), (None, "extent"), (-1, "exception table")]+[
                 (r["offset"], "destination") for r in fields]:
             bad, bad_table = bytearray(native), bytearray(exception)
@@ -131,7 +131,7 @@ def run(out):
                 assert str(e) == why
             else:
                 raise AssertionError("accepted corruption")
-        print("rejected opcode, truncation, LSDA and", len(fields), "displacements")
+        print("rejected opcode, truncation, LSDA and", len(fields), "displacements", flush=True)
         rows.append(dict(start=a, end=end, fde=fdes[a]["fde"], source_offset=len(blob),
                          symbol=sym.name, target_body_sha256=sha(native), source_body_sha256=sha(raw),
                          comparison=metrics, relocations=fields, lsda_va=lsda, lsda=table.hex()))
@@ -154,7 +154,7 @@ def run(out):
         bad = bytearray(jumps)
         bad[4*i] ^= 1
         assert not dispatch(bad)
-    print("dispatch", [hex(x) for x in entries], "14 mutations rejected")
+    print("dispatch", [hex(x) for x in entries], "14 mutations rejected", flush=True)
     pointers = {hex(s): links[s] for s in [WRITE, WRITE+24, WRITE+32, WRITE+40, DEBUG+24, SITE]}
     assert list(pointers.values()) == [0x5bdd830, 0x5bdbd40, 0x5bdbc30, 0x5bd9980, 0x5bdbc10, 0x4313e9]
     assert read(links[SITE], 75).endswith(b"alloc/src/string.rs")
