@@ -33,6 +33,26 @@ import re
 import struct
 import subprocess
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -915,8 +935,8 @@ def main(argv=()):
           str(dict(tgt)))
     check("distinct call targets 33 direct + 2 indirect",
           len(tgt) == 33, str(len(tgt)))
-    check("no bti sites", tgt.get(0x63D9880, 0) == 0,
-          str(tgt.get(0x63D9880, 0)))
+    check("no bti sites", _get_strict(tgt, 0x63D9880, 0) == 0,
+          str(_get_strict(tgt, 0x63D9880, 0)))
     check("lu-miss sites 4",
           sorted(a for a, t in ct if t == 0x63D9700) ==
           [0x635BEBB, 0x635C0D2, 0x635C231, 0x635C45F],
@@ -925,8 +945,8 @@ def main(argv=()):
           sorted(a for a, t in ct if t == 0x634EBB0) ==
           [0x635B5EA, 0x635BD35],
           str([hex(a) for a, t in ct if t == 0x634EBB0]))
-    check("no lock-wait sites", tgt.get(0x63BF680, 0) == 0,
-          str(tgt.get(0x63BF680, 0)))
+    check("no lock-wait sites", _get_strict(tgt, 0x63BF680, 0) == 0,
+          str(_get_strict(tgt, 0x63BF680, 0)))
     check("#314 window called twice",
           sorted(a for a, t in ct if t == 0x63495B0) ==
           [0x635B0B4, 0x635B44F],
@@ -939,12 +959,12 @@ def main(argv=()):
           sorted(a for a, t in ct if t == 0x6362F90) ==
           [0x635BBBB, 0x635C4ED],
           str([hex(a) for a, t in ct if t == 0x6362F90]))
-    check("#315 window not called", tgt.get(0x6353A70, 0) == 0,
-          str(tgt.get(0x6353A70, 0)))
-    check("#316 window not called", tgt.get(0x6355900, 0) == 0,
-          str(tgt.get(0x6355900, 0)))
-    check("#317 window not called", tgt.get(0x63577F0, 0) == 0,
-          str(tgt.get(0x63577F0, 0)))
+    check("#315 window not called", _get_strict(tgt, 0x6353A70, 0) == 0,
+          str(_get_strict(tgt, 0x6353A70, 0)))
+    check("#316 window not called", _get_strict(tgt, 0x6355900, 0) == 0,
+          str(_get_strict(tgt, 0x6355900, 0)))
+    check("#317 window not called", _get_strict(tgt, 0x63577F0, 0) == 0,
+          str(_get_strict(tgt, 0x63577F0, 0)))
     bsr = [addr_of(l) for l in lines if re.search(r"\tbsr\s", l)]
     check("bsr 7 exact list",
           bsr == [0x635AE3C, 0x635B5A1, 0x635B77C, 0x635B886, 0x635BC82,
@@ -1187,7 +1207,7 @@ def main(argv=()):
             if x in seen:
                 continue
             seen.add(x)
-            stack.extend(succ.get(x, ()))
+            stack.extend(_get_strict(succ, x, ()))
         return False
 
     check("walk entry 0x635a968 reaches all miss sites",
@@ -1245,26 +1265,26 @@ def main(argv=()):
           "mov" in by_addr[0x635C4E6] and "%r12,%rdi" in by_addr[0x635C4E6] and
           "mov" in by_addr[0x635C4E0] and "%r9,%rsi" in by_addr[0x635C4E0] and
           "mov" in by_addr[0x635C4E3] and "%r13,%rdx" in by_addr[0x635C4E3])
-    check("0x6364880 called 13 times", tgt.get(0x6364880, 0) == 13,
-          str(tgt.get(0x6364880, 0)))
-    check("0x6353610 called 12 times", tgt.get(0x6353610, 0) == 12,
-          str(tgt.get(0x6353610, 0)))
-    check("0x63e9cd0 called 12 times", tgt.get(0x63E9CD0, 0) == 12,
-          str(tgt.get(0x63E9CD0, 0)))
-    check("0x63bd2c0 thunk called 8 times", tgt.get(0x63BD2C0, 0) == 8,
-          str(tgt.get(0x63BD2C0, 0)))
-    check("memset plt called 5 times", tgt.get(0x63F0A90, 0) == 5,
-          str(tgt.get(0x63F0A90, 0)))
-    check("errno_location plt called 2 times", tgt.get(0x63F0AD0, 0) == 2,
-          str(tgt.get(0x63F0AD0, 0)))
-    check("0x63e9c40 called 4 times", tgt.get(0x63E9C40, 0) == 4,
-          str(tgt.get(0x63E9C40, 0)))
-    check("0x6365150 called 4 times", tgt.get(0x6365150, 0) == 4,
-          str(tgt.get(0x6365150, 0)))
-    check("0x63eec80 called 3 times", tgt.get(0x63EEC80, 0) == 3,
-          str(tgt.get(0x63EEC80, 0)))
-    check("0x63ef8e0 called 2 times", tgt.get(0x63EF8E0, 0) == 2,
-          str(tgt.get(0x63EF8E0, 0)))
+    check("0x6364880 called 13 times", _get_strict(tgt, 0x6364880, 0) == 13,
+          str(_get_strict(tgt, 0x6364880, 0)))
+    check("0x6353610 called 12 times", _get_strict(tgt, 0x6353610, 0) == 12,
+          str(_get_strict(tgt, 0x6353610, 0)))
+    check("0x63e9cd0 called 12 times", _get_strict(tgt, 0x63E9CD0, 0) == 12,
+          str(_get_strict(tgt, 0x63E9CD0, 0)))
+    check("0x63bd2c0 thunk called 8 times", _get_strict(tgt, 0x63BD2C0, 0) == 8,
+          str(_get_strict(tgt, 0x63BD2C0, 0)))
+    check("memset plt called 5 times", _get_strict(tgt, 0x63F0A90, 0) == 5,
+          str(_get_strict(tgt, 0x63F0A90, 0)))
+    check("errno_location plt called 2 times", _get_strict(tgt, 0x63F0AD0, 0) == 2,
+          str(_get_strict(tgt, 0x63F0AD0, 0)))
+    check("0x63e9c40 called 4 times", _get_strict(tgt, 0x63E9C40, 0) == 4,
+          str(_get_strict(tgt, 0x63E9C40, 0)))
+    check("0x6365150 called 4 times", _get_strict(tgt, 0x6365150, 0) == 4,
+          str(_get_strict(tgt, 0x6365150, 0)))
+    check("0x63eec80 called 3 times", _get_strict(tgt, 0x63EEC80, 0) == 3,
+          str(_get_strict(tgt, 0x63EEC80, 0)))
+    check("0x63ef8e0 called 2 times", _get_strict(tgt, 0x63EF8E0, 0) == 2,
+          str(_get_strict(tgt, 0x63EF8E0, 0)))
 
     # Exits: single ret (rax = r11, path-dependent) + one tail-jump exit.
     check("epilogue canary load 0xb8 rsp",
@@ -1336,36 +1356,36 @@ def main(argv=()):
             k = bisect.bisect_right(starts, va) - 1
             if k >= 0 and fdes[k][0] <= va < fdes[k][1]:
                 if tgtv == 0x63D9700:
-                    counts[fdes[k][0]] = counts.get(fdes[k][0], 0) + 1
+                    counts[fdes[k][0]] = _get_strict(counts, fdes[k][0], 0) + 1
                 if tgtv == 0x63D9880:
-                    bti_counts[fdes[k][0]] = bti_counts.get(fdes[k][0], 0) + 1
+                    bti_counts[fdes[k][0]] = _get_strict(bti_counts, fdes[k][0], 0) + 1
         pos = tbytes.find(b"\xe8", pos + 1)
     tiers = {}
     for v in counts.values():
-        tiers[v] = tiers.get(v, 0) + 1
+        tiers[v] = _get_strict(tiers, v, 0) + 1
     check("raw-e8 lu-miss total 168", sum(counts.values()) == 168,
           str(sum(counts.values())))
     check("raw-e8 lu-miss tiers",
           tiers == {1: 18, 2: 14, 3: 1, 4: 11, 5: 1, 6: 2, 7: 1, 8: 1, 10: 3, 13: 1},
           str(tiers))
     check("raw-e8 lu-miss FDEs 53", len(counts) == 53, str(len(counts)))
-    check("this FDE raw lu-miss 4", counts.get(START, 0) == 4,
-          str(counts.get(START, 0)))
+    check("this FDE raw lu-miss 4", _get_strict(counts, START, 0) == 4,
+          str(_get_strict(counts, START, 0)))
     bti_tiers = {}
     for v in bti_counts.values():
-        bti_tiers[v] = bti_tiers.get(v, 0) + 1
+        bti_tiers[v] = _get_strict(bti_tiers, v, 0) + 1
     check("raw-e8 bti total 108", sum(bti_counts.values()) == 108,
           str(sum(bti_counts.values())))
     check("raw-e8 bti tiers",
           bti_tiers == {1: 17, 2: 12, 4: 8, 5: 1, 6: 2, 8: 1, 10: 1},
           str(bti_tiers))
     check("raw-e8 bti FDEs 42", len(bti_counts) == 42, str(len(bti_counts)))
-    check("this FDE raw bti 0", bti_counts.get(START, 0) == 0,
-          str(bti_counts.get(START, 0)))
-    check("next candidate raw lu-miss 7", counts.get(0x635C6D0, 0) == 7,
-          str(counts.get(0x635C6D0, 0)))
-    check("next candidate raw bti 0", bti_counts.get(0x635C6D0, 0) == 0,
-          str(bti_counts.get(0x635C6D0, 0)))
+    check("this FDE raw bti 0", _get_strict(bti_counts, START, 0) == 0,
+          str(_get_strict(bti_counts, START, 0)))
+    check("next candidate raw lu-miss 7", _get_strict(counts, 0x635C6D0, 0) == 7,
+          str(_get_strict(counts, 0x635C6D0, 0)))
+    check("next candidate raw bti 0", _get_strict(bti_counts, 0x635C6D0, 0) == 0,
+          str(_get_strict(bti_counts, 0x635C6D0, 0)))
 
     # lu-miss frontier survey consistency (records.json)
     survey = rec.get("survey", {})
