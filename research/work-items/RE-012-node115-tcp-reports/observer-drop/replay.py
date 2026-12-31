@@ -80,4 +80,4 @@ assert caller[497:502] == struct.pack('<Bi',0xe8,0x15d9ca0-0x15d31a6)
 a,b = [compare(d) for d in sys.argv[1:]]
 assert a == b
 (HERE/'placed.hex').write_text(a[1].hex()+'\n')
-(HERE/'results.json').write_text(json.dumps(dict(target=place.SHA,records=a[0]),indent=1)+'\n')
+(HERE/'results.json').write_text(json.dumps(dict(target=place.SHA,records=a[0]),indent=1, sort_keys=True)+'\n')
