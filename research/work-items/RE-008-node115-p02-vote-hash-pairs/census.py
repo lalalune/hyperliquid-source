@@ -50,7 +50,7 @@ def write(objdir):
     doc = json.loads(path.read_text())
     for w in doc["windows"]:
         w["texts"] = TEXTS[w["start"], w["body_sha256"]]
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 def verify(objdir=None):
