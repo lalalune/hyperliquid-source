@@ -85,7 +85,7 @@ def test(scratch, probe):
     case = {"wire": wire, "objects": objects}
 
     def measured(label, values):
-        entry = save(f"{label}.json", json.dumps(values).encode())
+        entry = save(f"{label}.json", json.dumps(values, sort_keys=True).encode())
         return stage(scratch / entry["path"], entry["sha256"], probe, scratch / label)
 
     result = measured("pinned-order", case)
@@ -95,7 +95,7 @@ def test(scratch, probe):
     require([row["content_key"] for row in rows] == ["0x" + keys[i].hex() for i in (0, 1, 0)]
             and [(scratch / "pinned-order" / row["path"]).read_bytes() for row in rows] == [b"abc", b"", b"abc"],
             "lost repeated or zero-length content")
-    print(json.dumps(result))
+    print(json.dumps(result, sort_keys=True))
     changed = save("changed.bin", b"other ordinary body")
     present = save("already-present.bin", source[:-1] + bytes([1, 0]))
     for label, edited, expected in (
@@ -129,6 +129,6 @@ if __name__ == "__main__":
         static(args.repo.resolve(), scratch)
         decoder = build(args.repo.resolve(), scratch)
         if args.case:
-            print(json.dumps(stage(args.case.resolve(), args.case_sha, decoder, args.output)))
+            print(json.dumps(stage(args.case.resolve(), args.case_sha, decoder, args.output), sort_keys=True))
         else:
             test(scratch, decoder)
