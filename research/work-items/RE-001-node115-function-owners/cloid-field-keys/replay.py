@@ -18,7 +18,7 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 assert __debug__ and sha(image) == digest
 if not __debug__:
     raise RuntimeError('run without -O')
-print(digest, sys.version.split()[0], 'capstone', cs.__version__)
+print(digest, sys.version.split()[0], 'capstone', cs.__version__, flush=True)
 frames = {f['start']: f for f in eh_frame_records(image)[1]}
 catalogue = json.loads(Path('research/catalogue/byte-coverage.json').read_text())
 windows = {w['start']: w for w in catalogue['windows'] if w['target'] == 'node115'}
@@ -36,11 +36,11 @@ def body(s, size=None):
     assert size is None or len(data) == size
     ins = list(md.disasm(data, s))
     assert ins[-1].address + ins[-1].size == e
-    print('FDE', hex(f['fde']), hex(s), hex(e), len(data), sha(data), owners[s]['class'])
+    print('FDE', hex(f['fde']), hex(s), hex(e), len(data), sha(data), owners[s]['class'], flush=True)
     if s in windows:
         w = windows[s]
         assert w['end'] == e and w['target_body_sha256'] == sha(data)
-        print(w['id'], w['label'])
+        print(w['id'], w['label'], flush=True)
     return ins
 
 
@@ -53,13 +53,13 @@ def ref(i):
 
 def trace(ins):
     for i in ins:
-        print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+        print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
 
 
 def call(ins, site, dest):
     i = next(i for i in ins if i.address == site)
     assert i.mnemonic == 'call' and i.op_str == hex(dest)
-    print('edge', hex(site), i.bytes.hex(), hex(dest))
+    print('edge', hex(site), i.bytes.hex(), hex(dest), flush=True)
 
 
 # The .rela.dyn section of the digest-pinned ELF, 24-byte Elf64_Rela.
@@ -68,11 +68,11 @@ slot = 0x64e4d08
 records = [rela[n:n+24] for n in range(0, len(rela), 24)
            if struct.unpack_from('<Q', rela, n)[0] == slot]
 record, = records
-print('relative', record.hex())
+print('relative', record.hex(), flush=True)
 formatter = body(0x2eabb50, 398)
 trace([i for i in formatter if 0x2eabb80 <= i.address < 0x2eabbb2])
 assert image[0x455d40:0x455d50] == b'0123456789abcdef'
-print('455d40', image[0x455d40:0x455d50].hex())
+print('455d40', image[0x455d40:0x455d50].hex(), flush=True)
 
 
 def check(ins, relocation):
@@ -94,7 +94,7 @@ def check(ins, relocation):
     for i in calls:
         if i is not fmt:
             w = windows[int(i.op_str, 16)]
-            print(hex(i.address), w['id'], w['label'][:100])
+            print(hex(i.address), w['id'], w['label'][:100], flush=True)
 
 
 for s, size in [(0x260e230, 346), (0x44f7ef0, 354), (0x520bee0, 354)]:
@@ -103,12 +103,12 @@ for s, size in [(0x260e230, 346), (0x44f7ef0, 354), (0x520bee0, 354)]:
     if size == 354:
         k, = [ref(i) for i in ins if i.mnemonic == 'lea' and 'rip' in i.op_str]
         assert image[k:k+1] == b'c'
-        print(hex(k), image[k:k+1].hex())
+        print(hex(k), image[k:k+1].hex(), flush=True)
     check(ins, record)
     try:
         check(ins, record[:16] + struct.pack('<Q', 0x2eabb51))
     except AssertionError:
-        print('rejected formatter +1')
+        print('rejected formatter +1', flush=True)
     else:
         raise ValueError('bad relocation accepted')
 
@@ -129,4 +129,4 @@ for s, site, dest, arg, key in [
         length, = [i.operands[1].imm for i in part if i.mnemonic == 'mov'
                    and i.op_str.startswith('ecx, ')]
         assert image[k:k+length] == key and image[k:k+length+1] != key
-        print(hex(k), key.hex(), 'rejected length +1')
+        print(hex(k), key.hex(), 'rejected length +1', flush=True)
