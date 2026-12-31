@@ -255,7 +255,7 @@ def main():
     print('two builds, ten ranges erased, 81 placed fields, f64 twin rejected')
     doc = dict(target_sha256=v.TARGET_SHA256,base=base,methods=dests,shapes=SHAPES,
                peer=peer,records=rows)
-    files = {'object.bin':obj,'placed.bin':placed,'records.json':(json.dumps(doc,indent=1)+'\n').encode()}
+    files = {'object.bin':obj,'placed.bin':placed,'records.json':(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode()}
     for path,b in files.items():
         if args.write:
             (HERE/path).write_bytes(b)
