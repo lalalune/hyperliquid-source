@@ -148,6 +148,8 @@ def release_array(holder, single_threaded=True):
     # control halves, heap capacities) before releasing anything,
     # so a malformed element leaves earlier controls untouched.
     buffer_size = _exact(holder["buffer"], "buffer size", MASK64)
+    if buffer_size != 0x40 * len(elements):
+        raise ValueError("buffer size does not span the element range")
     for element in elements:
         # Exact element/Control/string shapes, all checked in
         # this pre-validation pass so a lying later element
