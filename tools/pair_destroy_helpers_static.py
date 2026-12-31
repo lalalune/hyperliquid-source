@@ -741,7 +741,7 @@ def generate(binary, output):
     (output / 'frames.txt').write_bytes(
         ('\n'.join(lines) + '\n').encode('utf-8'))
     (output / 'records.json').write_bytes(
-        (json.dumps(report, indent=2) + '\n').encode('utf-8'))
+        (json.dumps(report, indent=2, allow_nan=False) + '\n').encode('utf-8'))
     return report
 
 
@@ -759,16 +759,16 @@ def main(argv):
             'work-items' / 'RE-015-node115-pair-destroy-helpers'
         committed = json.loads((packet / 'records.json').read_text())
         report = analyze(data)
-        print(json.dumps({'matches': report == committed}))
+        print(json.dumps({'matches': report == committed}, allow_nan=False))
         return 0 if report == committed else 1
     if args.output:
         generate(args.binary, args.output)
-        print(json.dumps({'generated': True}))
+        print(json.dumps({'generated': True}, allow_nan=False))
         return 0
     report = analyze(data)
     print(json.dumps({'matches': True,
                       'instructions':
-                      report['shapes'][0]['instructions']}))
+                      report['shapes'][0]['instructions']}, allow_nan=False))
     return 0
 
 
