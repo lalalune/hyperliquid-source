@@ -80,7 +80,7 @@ def digest(data):
 
 
 def encode(rec):
-    return (json.dumps(rec, default=bytes.hex, separators=(',',':'))+'\n').encode()
+    return (json.dumps(rec, default=bytes.hex, separators=(',',':'), sort_keys=True)+'\n').encode()
 
 
 def target():
@@ -524,7 +524,7 @@ def registry(rows):
                 relocations=dict(path=evidence,pointer=['profiles',mode,'source','relocations'])))
         archive.extend(raw)
     return archive.hex().encode()+b'\n', (json.dumps(dict(schema_version=1,windows=windows),
-                                                    separators=(',',':'))+'\n').encode()
+                                                    separators=(',',':'), sort_keys=True)+'\n').encode()
 
 
 def flip(data,index,mask=1):
