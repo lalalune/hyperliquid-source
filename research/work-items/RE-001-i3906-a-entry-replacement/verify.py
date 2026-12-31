@@ -157,7 +157,7 @@ def main():
     verify_node(node, body, record)
     doc = dict(target_sha256=shared.SHA, component='foundation', total_function_windows=None,
                identity=False, credited_windows=0, records=[record])
-    for name, data in [('body.bin', body), ('records.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, data in [('body.bin', body), ('records.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE / name).write_bytes(data)
         else:
