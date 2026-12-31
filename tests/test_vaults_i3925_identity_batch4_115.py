@@ -10,6 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-007-node115-vaults-identity-batch-4'
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "bodies.bin", "census.py", "harness/Cargo.lock", "harness/Cargo.toml", "harness/base/Cargo.toml", "harness/base/src/lib.rs", "harness/bin/Cargo.toml", "harness/bin/src/main.rs", "harness/eq/Cargo.toml", "harness/eq/src/lib.rs", "offline.log", "windows.json")
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 PREFIX = 'node115-i3925-b4-vaults-'
 
@@ -67,6 +68,9 @@ class VaultsI3925IdentityBatch4Test(unittest.TestCase):
 
     def test_manifest_hashes_match(self):
         manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         self.assertGreaterEqual(len(manifest), 9)
         for line in manifest:
             want, rel = line.split('  ', 1)
