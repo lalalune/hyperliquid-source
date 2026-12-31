@@ -45,8 +45,8 @@ for a, n in keep:
     out.append(row); raw += text
 used = {u[0] for o in out for u in o['users']}
 doc = dict(target_sha256=V.SHA, owners={va: {k: owners[va][k] for k in ('size', 'symbol', 'object', 'step', 'checked', 'differ', 'masked_sha256', 'fields')} for va in sorted(used)}, objects=out)
-s = json.dumps({**doc, 'owners': 0, 'objects': 0})[1:].split('"owners"')[0]
-(HERE/'objects.json').write_text('{'+s+'"owners": {\n'+',\n'.join(json.dumps(k)+': '+json.dumps(v, separators=(',', ':')) for k, v in doc['owners'].items())+'\n},\n"objects": [\n'+',\n'.join(json.dumps(o) for o in out)+'\n]}\n')
+s = json.dumps({**doc, 'owners': 0, 'objects': 0}, sort_keys=True)[1:].split('"owners"')[0]
+(HERE/'objects.json').write_text('{'+s+'"owners": {\n'+',\n'.join(json.dumps(k, sort_keys=True)+': '+json.dumps(v, separators=(',', ':'), sort_keys=True) for k, v in doc['owners'].items())+'\n},\n"objects": [\n'+',\n'.join(json.dumps(o, sort_keys=True) for o in out)+'\n]}\n')
 (HERE/'compiled.bin').write_bytes(raw)
 done = {t for t in want if any(int(o['start'], 16)+lo <= t < int(o['start'], 16)+hi for o in out for lo, hi in o['windows'])}
 print(len(out), 'objects', len(raw), 'bytes', len(done), 'wanted addresses')
