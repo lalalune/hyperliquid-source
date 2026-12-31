@@ -57,6 +57,8 @@ class RiskIndexmapGetOrErr115Test(unittest.TestCase):
             bodies.write_bytes(original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-indexmap-get-or-err/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['research/work-items/RE-007-node115-risk-indexmap-get-or-err/README.md', 'research/work-items/RE-007-node115-risk-indexmap-get-or-err/bodies.bin', 'research/work-items/RE-007-node115-risk-indexmap-get-or-err/callers.py', 'research/work-items/RE-007-node115-risk-indexmap-get-or-err/cfi.sh', 'research/work-items/RE-007-node115-risk-indexmap-get-or-err/location.py', 'research/work-items/RE-007-node115-risk-indexmap-get-or-err/offline.log', 'research/work-items/RE-007-node115-risk-indexmap-get-or-err/packet.json', 'research/work-items/RE-007-node115-risk-indexmap-get-or-err/records.json', 'research/work-items/RE-007-node115-risk-indexmap-get-or-err/register.py', 'research/work-items/RE-007-node115-risk-indexmap-get-or-err/verify.py', 'src/node115-risk-indexmap-get-or-err/Cargo.lock', 'src/node115-risk-indexmap-get-or-err/Cargo.toml', 'src/node115-risk-indexmap-get-or-err/README.md', 'src/node115-risk-indexmap-get-or-err/src/main.rs', 'src/node115-risk-indexmap-get-or-err/tests/target_vectors.rs', 'tests/test_risk_indexmap_get_or_err_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 8)
         for digest, name in rows:
