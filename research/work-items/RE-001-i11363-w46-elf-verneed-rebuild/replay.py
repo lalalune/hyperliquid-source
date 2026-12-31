@@ -153,6 +153,6 @@ def main():
         assert json.loads((PACKET/'measurements.json').read_text()) == result, 'measurement drift'
         assert (PACKET/'rebuilt.bin').read_bytes() == candidate, 'rebuilt bytes drift'
     print(json.dumps({k: result[k] for k in ['section', 'size', 'libraries', 'versions', 'comparison',
-                                            'two_builds_identical', 'target_relocations', 'object_relocations']}))
+                                            'two_builds_identical', 'target_relocations', 'object_relocations']}), flush=True)
 
 if __name__ == '__main__': main()
