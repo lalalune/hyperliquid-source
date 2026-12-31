@@ -171,5 +171,5 @@ if __name__ == "__main__":
     require(len(records) == 8 and len({r["start"] for r in records}) == 7, "extent count")
     require(records[-2]["collector_symbols"] == records[-1]["collector_symbols"], "callee drift")
     report = dict(target_sha256=uw.SHA256, records=records)
-    encoded = json.dumps(report, default=bytes.hex, indent=2) + "\n"
+    encoded = json.dumps(report, default=bytes.hex, indent=2, sort_keys=True) + "\n"
     require(encoded == Path(__file__).with_name("records.json").read_text(), "record drift")
