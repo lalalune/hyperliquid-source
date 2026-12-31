@@ -624,15 +624,25 @@ class Machine:
         return r
 
     def cond(self, cc):
+        if cc in ('o', 'no', 'l', 'ge', 'le', 'g') and self.flags['of'] is None:
+            # OF is undefined after a shift with masked count > 1
+            # (Intel SDM) and is poisoned to None; a condition
+            # reading it must halt instead of consuming None.
+            raise Fault("overflow flag read after an instruction that leaves OF undefined")
         f = self.flags
         table = {
-            'o': f['of'], 'no': 1 - f['of'], 'b': f['cf'], 'ae': 1 - f['cf'],
+            # OF entries are None-safe placeholders: the guard above
+            # already halts OF-reading codes when OF is poisoned, and
+            # other codes must still evaluate.
+            'o': f['of'], 'no': None if f['of'] is None else 1 - f['of'],
+            'b': f['cf'], 'ae': 1 - f['cf'],
             'e': f['zf'], 'ne': 1 - f['zf'], 'be': f['cf'] | f['zf'],
             'a': 1 - (f['cf'] | f['zf']), 's': f['sf'], 'ns': 1 - f['sf'],
             'p': f['pf'], 'np': 1 - f['pf'],
-            'l': int(f['sf'] != f['of']), 'ge': int(f['sf'] == f['of']),
-            'le': f['zf'] | int(f['sf'] != f['of']),
-            'g': 1 - (f['zf'] | int(f['sf'] != f['of'])),
+            'l': None if f['of'] is None else int(f['sf'] != f['of']),
+            'ge': None if f['of'] is None else int(f['sf'] == f['of']),
+            'le': None if f['of'] is None else f['zf'] | int(f['sf'] != f['of']),
+            'g': None if f['of'] is None else 1 - (f['zf'] | int(f['sf'] != f['of'])),
         }
         if cc not in table:
             raise Fault('bad condition')
@@ -873,6 +883,10 @@ class Machine:
                         self.flags['of'] = int(bool(v >> (bits - 1) & 1))
                     else:
                         self.flags['of'] = 0
+                elif n > 1:
+                    # OF is undefined for a masked count > 1; poison
+                    # it instead of the definite 0 set_logic wrote.
+                    self.flags['of'] = None
             self.write(ins.dst, bits, res)
             return nxt
         if op == 'cmov':

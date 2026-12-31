@@ -530,6 +530,11 @@ class Machine:
         return r
 
     def cond(self, cc):
+        if cc in ("o", "no", "l", "ge", "le", "g") and self.f["o"] is None:
+            # OF is undefined after a rotate/shift with masked
+            # count > 1 (Intel SDM) and is poisoned to None; a
+            # condition reading it must halt instead of consuming it.
+            raise Fault("overflow flag read after an instruction that leaves OF undefined")
         f = self.f
         return {"o": f["o"], "no": not f["o"], "b": f["c"], "ae": not f["c"], "e": f["z"], "ne": not f["z"],
                 "be": f["c"] or f["z"], "a": not (f["c"] or f["z"]), "s": f["s"], "ns": not f["s"],
@@ -681,6 +686,10 @@ class Machine:
                     self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
                     if n == 1:
                         self.f["o"] = int(bool(r & SIGN[w]) != bool(cf)) if name == "shl" else int(bool(v & SIGN[w])) if name == "shr" else 0
+                if n > 1:
+                    # OF is undefined for a masked count > 1; poison
+                    # it instead of retaining the stale previous value.
+                    self.f["o"] = None
                 self.put(i.a, r, w, i)
         elif op in ("not", "neg", "mul", "imul", "div", "idiv"):
             bits = 8 * w
