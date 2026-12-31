@@ -142,7 +142,7 @@ def main():
     for i in range(len(body)):
         changed=bytearray(body);changed[i]^=1
         require(digest(changed)!=got['bodies'][0]['sha256'],'byte mutation accepted')
-    print(f'PASS: #115 full identity; 6 actual FDEs; 525-byte primary function; current risk ownership; no registered primary overlap; {controls} structural controls and 525 byte mutations rejected.')
-    print('Static evidence only. Ownership regression remains a separate failing gate; no implementation or equivalence credit.')
+    print(f'PASS: #115 full identity; 6 actual FDEs; 525-byte primary function; current risk ownership; no registered primary overlap; {controls} structural controls and 525 byte mutations rejected.', flush=True)
+    print('Static evidence only. Ownership regression remains a separate failing gate; no implementation or equivalence credit.', flush=True)
 
 if __name__=='__main__':main()
