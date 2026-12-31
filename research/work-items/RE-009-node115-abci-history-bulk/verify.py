@@ -157,7 +157,7 @@ def audit(root, write):
     print("five units without append: same parent and vector iterator, wrong entry drop", offsets)
     print("two builds agree, rejected opcode, count and destination changes")
     doc = dict(target_sha256=sha(t.data), calls=calls, records=records, helpers=helpers, controls=controls)
-    for name, payload in (("bodies.bin", units[VA][2]), ("compiled.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, payload in (("bodies.bin", units[VA][2]), ("compiled.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if write:
             (HERE / name).write_bytes(payload)
         require((HERE / name).read_bytes() == payload, name)
