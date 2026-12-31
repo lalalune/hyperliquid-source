@@ -48,6 +48,20 @@ STEP_LIMIT = 200000
 MUTANT_STEP_LIMIT = 120000
 
 
+
+def _sections_by_name_219_0004(rows):
+    # One name, one section: building this map by dict comprehension
+    # silently kept the last section when the ELF carried two with
+    # the same name, so which bytes a lookup read was decided by
+    # table order. Refuse duplicates (unique_sections siblings on
+    # the same pinned binary already require this).
+    out = {}
+    for row in rows:
+        if row['name'] in out:
+            raise ValueError('duplicate section name: ' + row['name'])
+        out[row['name']] = row
+    return out
+
 class EvidenceError(Exception):
     pass
 
@@ -70,7 +84,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = _sections_by_name_219_0004(self.sections)
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
