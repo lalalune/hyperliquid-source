@@ -66,7 +66,7 @@ def main():
   if output!=expected:
    actual=output.decode().splitlines();wanted=expected.decode().splitlines()
    mismatch=[{'row':i,'input':rows[i][:4],'expected':e,'actual':v} for i,(e,v) in enumerate(zip(wanted,actual)) if e!=v]
-   (a.output/'mismatches.json').write_bytes((json.dumps(mismatch[:20],indent=2)+'\n').encode())
+   (a.output/'mismatches.json').write_bytes((json.dumps(mismatch[:20],indent=2, allow_nan=False)+'\n').encode())
    raise AssertionError('frozen corpus mismatch')
   assert run([exe],f'probe-repeat-opt{opt}',inputs).stdout==output
   test=folder/'tests.exe'
@@ -115,5 +115,5 @@ def main():
    run([a.rustc,C/'lib.rs','--crate-name','node115_gossip_rpc_request','--crate-type=rlib',*flags,'--extern','node115_u64_reader_state='+str(dep),'-o',lib],f'linux-lib-opt{opt}')
    linux.append({'target':'x86_64-unknown-linux-gnu','optLevel':opt,'rlibSHA256':digest(lib.read_bytes()),'executed':False})
  result={'status':'PASS','target':oracle.SHA,'rustc':version,'compilerSHA256':digest(a.rustc.read_bytes()),'linkerSHA256':digest(a.linker.read_bytes()) if a.linker else None,'frozen':frozen,'sourceSHA256':digest((C/'lib.rs').read_bytes()),'dependencySHA256':digest((D/'lib.rs').read_bytes()),'dependencyCommit':'45e91f8499f1a78460407d235f580c1625f44d1a','dependencyNewReconstructionCredit':False,'profiles':results,'compiledMutants':mutants,'nativeCorruptionControls':controls,'linuxLibraryBuilds':linux,'commands':calls,'captureExecution':False,'targetMachineCodeEquivalence':'unmeasured; logical relation only, no registered byte credit'}
- (a.output/'RESULT.json').write_bytes((json.dumps(result,indent=2)+'\n').encode());print(json.dumps({'status':'PASS','cases':len(rows),'profiles':2,'compiledMutants':len(mutants),'nativeControls':len(controls)}),flush=True)
+ (a.output/'RESULT.json').write_bytes((json.dumps(result,indent=2, allow_nan=False)+'\n').encode());print(json.dumps({'status':'PASS','cases':len(rows),'profiles':2,'compiledMutants':len(mutants),'nativeControls':len(controls)}, allow_nan=False),flush=True)
 if __name__=='__main__': main()
