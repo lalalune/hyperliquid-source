@@ -140,8 +140,9 @@ REFERENCES = (
 
 
 def call_census(data, targets):
-    if type(data) is not bytes or type(targets) is not tuple:
-        raise ValueError('call_census requires exact bytes data and tuple targets')
+    if type(data) is not bytes or type(targets) is not tuple or not targets or any(
+            type(t) is not int or not 0 <= t < (1 << 64) for t in targets) or len(set(targets)) != len(targets):
+        raise ValueError('call_census requires exact bytes data and unique exact qword tuple targets')
     base, code = text(data)
     want = set(targets)
     out = {t: [] for t in targets}
