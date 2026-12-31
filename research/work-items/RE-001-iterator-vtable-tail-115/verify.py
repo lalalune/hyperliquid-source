@@ -89,7 +89,19 @@ def objdump(start, end):
             if re.match(r"^\s*[0-9a-f]+:\t", l)]
 
 
+EXPECTED_RELOCATIONS_TXT_SHA256 = 'abe6e65dd6d03e0d75bd13428723393d80829b176300fc76707567ce037cd5c1'
+
+def relocations_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_RELOCATIONS_TXT_SHA256 else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt', 'rb').read()):
+        raise AssertionError('relocations.txt exact mismatch')
     data = BIN.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     provenance = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
