@@ -38,8 +38,8 @@ for who,head,amount,initial,ratio in product([6,8,7],range(4),[0,1,999999,2**53+
     inputs.append(' '.join(map(str,[who,amount,initial,*aux,*value]))+'\n')
     expected.append(line)
     if len(inputs)%180==2:
-        print(inputs[-1].strip(),'=>',start,line)
-print(len(expected),hashlib.sha256(('\n'.join(expected)+'\n').encode()).hexdigest())
+        print(inputs[-1].strip(),'=>',start,line, flush=True)
+print(len(expected),hashlib.sha256(('\n'.join(expected)+'\n').encode()).hexdigest(), flush=True)
 for level in (0,3):
     moves['build'](here/'probe.rs',inputs,expected,level)
 for edit in [('tail[16..28].copy_from_slice(&seed);',''),
