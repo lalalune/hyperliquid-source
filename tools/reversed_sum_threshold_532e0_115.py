@@ -111,7 +111,8 @@ class Holder:
 
 def reverse_in_place(elements):
     """Swap 16-byte elements front-to-back until cursors cross."""
-    elements = list(_elements(elements, "elements"))
+    source = _elements(elements, "elements")
+    elements = list(source)
     # Each swapped element is a 16-byte (first, second) pair:
     # a bytes/list/dict element would swap as a shape the range
     # never holds. Only the pair shape is read here; the fields
@@ -125,6 +126,9 @@ def reverse_in_place(elements):
         elements[lo], elements[hi] = elements[hi], elements[lo]
         lo += 1
         hi -= 1
+    if type(source) is list:
+        source[:] = elements
+        return source
     return elements
 
 
