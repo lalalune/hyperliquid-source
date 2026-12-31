@@ -72,7 +72,7 @@ def build(p):
     inputs = {f: sha((p/f).read_bytes()) for f in ("allocator.rs", "linked.rs", "rows.rs", "rowerror.rs",
                                                   "Cargo.lock", "probe/Cargo.lock", "w2/Cargo.lock")}
     (p/"build.json").write_text(json.dumps(dict(commands=[revm.BUILD.split(), c.CARGO.split(), *builds,
-                                                         *commands], inputs=inputs), indent=2)+"\n")
+                                                         *commands], inputs=inputs), indent=2, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
