@@ -193,4 +193,4 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
                    allow_nan=False) + "\n",
     ))
     for path, payload in payloads:
-        path.write_text(payload, encoding="utf-8")
+        path.write_text(payload, encoding="utf-8", newline="\n")
