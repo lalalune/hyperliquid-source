@@ -321,7 +321,7 @@ def search(whole):
            'strict': strict, 'differing': differing, 'rejected': rejected}
     (ROOT / 'work').mkdir(exist_ok=True)
     if not whole:
-        CANDIDATES.write_text(json.dumps(doc) + '\n')
+        CANDIDATES.write_text(json.dumps(doc, sort_keys=True) + '\n')
     for k in ('strict', 'differing', 'rejected'):
         print(k, len(doc[k]), sum(r['end'] - r['start'] for r in doc[k]))
     print('registry windows', len(windows), 'unregistered FDEs of at least', MIN, 'bytes', doc['unregistered_fdes'])
@@ -409,7 +409,7 @@ def refreshed(group):
 def write(group, out, kept):
     """Write GROUP.json and its shard from out['records']; a window in kept replaces the record's own."""
     path = HERE / f'{group}.json'
-    path.write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    path.write_text(json.dumps(out, separators=(',', ':'), sort_keys=True) + '\n')
     rel = f'{REL}/{group}.json'
     windows = []
     for i, r in enumerate(out['records']):
@@ -427,7 +427,7 @@ def write(group, out, kept):
             'boundary_basis': 'Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified',
             'evidence': rel, 'relocations': {'path': rel, 'pointer': ['records', i, 'relocations']}})
     (ROOT / SHARDS[group]).write_text(
-        json.dumps({'schema_version': 1, 'windows': windows}, separators=(',', ':'), ensure_ascii=False) + '\n')
+        json.dumps({'schema_version': 1, 'windows': windows}, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     return path, rel
 
 
@@ -459,7 +459,7 @@ def refill(group):
     reg = json.loads(REG.read_text())
     reg['evidence_sha256'][rel] = sha(path.read_bytes())
     reg['evidence_sha256'][f'{REL}/{PLACED[group]}'] = sha((HERE / PLACED[group]).read_bytes())
-    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     print(group, {k: doc['summary'][k] for k in ('windows', 'bytes', 'raw_equal_bytes', 'raw_equal_windows')},
           'filled windows', sum('filled_fields' in r for r in live(rows)), 'fields', sum(len(r.get('filled_fields', ())) for r in live(rows)))
 
@@ -498,7 +498,7 @@ def register(group):
         reg['shards'].append(SHARDS[group])
     reg['evidence_sha256'][rel] = sha(path.read_bytes())
     reg['evidence_sha256'][f'{REL}/{PLACED[group]}'] = sha((HERE / PLACED[group]).read_bytes())
-    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     print(group, out['summary'], 'replaced mismatch windows', sorted(gone))
 
 
@@ -538,10 +538,10 @@ def place(group, rules=('enum-names', 'owner-audit', 'own-name', 'recorded-move'
         if old != (r['component'], dependency):
             print(hex(r['start']), old, '->', (r['component'], dependency), r['owner_rule'])
     doc['summary'] = totals(doc['records'])
-    path.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
-    shard.write_text(json.dumps(out, separators=(',', ':'), ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
+    shard.write_text(json.dumps(out, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     reg['evidence_sha256'][rel] = sha(path.read_bytes())
-    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     print(group, doc['summary']['by_owner_rule'])
 
 
