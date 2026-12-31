@@ -390,7 +390,7 @@ def run_negative_controls(doc: dict) -> dict:
     controls = {}
 
     def expect_fail(name, mutator):
-        mut = json.loads(json.dumps(doc))
+        mut = json.loads(json.dumps(doc, sort_keys=True))
         mutator(mut)
         try:
             assert_scorecard_invariants(mut)
@@ -432,7 +432,7 @@ def run_negative_controls(doc: dict) -> dict:
             for row in d['release_requirements'] if row['id'] in ('RR-09', 'RR-10')
         ],
     )
-    mut = json.loads(json.dumps(doc))
+    mut = json.loads(json.dumps(doc, sort_keys=True))
     mut['offline_locked_crates'].remove('action-dispatch')
     try:
         assert_no_lock_regression(mut, doc)
@@ -458,7 +458,7 @@ def main() -> int:
     assert_scorecard_invariants(live)
 
     if args.generate:
-        sc_path.write_text(json.dumps(live, indent=2) + '\n', encoding='utf-8')
+        sc_path.write_text(json.dumps(live, indent=2, sort_keys=True) + '\n', encoding='utf-8')
         print(
             f"Wrote {sc_path}: {live['component_gates']['passed_gates']}/92 gates, "
             f"{live['core_workspace_locks']['zero_external_sources']}/{live['core_workspace_locks']['total_crates']} "
