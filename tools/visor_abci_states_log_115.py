@@ -190,20 +190,26 @@ def census(data, calls, leas):
             or any(type(t) is not int for t in calls + leas):
         raise ValueError('census requires exact bytes data and tuples of int targets')
     """One pass over .text: direct calls to `calls` and RIP-relative lea to `leas`."""
+    if any(not 0 <= t < (1 << 64) for t in calls + leas) or len(set(calls)) != len(calls) or len(set(leas)) != len(leas):
+        raise ValueError('census targets must be distinct qword addresses per list')
     base, code = text(data)
+    if type(base) is not int or not 0 <= base < (1 << 64) or type(code) is not bytes:
+        raise ValueError('census requires an exact .text base and bytes')
     found = {t: [] for t in list(calls) + list(leas)}
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
-        if i + 5 <= len(code):
-            t = base + i + 5 + struct.unpack_from('<i', code, i + 1)[0]
-            if t in calls:
-                found[t].append(base + i)
+        if i + 5 > len(code):
+            raise ValueError('census found a truncated direct call at the end of .text')
+        t = base + i + 5 + struct.unpack_from('<i', code, i + 1)[0]
+        if t in calls:
+            found[t].append(base + i)
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
-        if i + 7 <= len(code):
-            t = base + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
-            if t in leas:
-                found[t].append(base + i)
+        if i + 7 > len(code):
+            raise ValueError('census found a truncated lea at the end of .text')
+        t = base + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
+        if t in leas:
+            found[t].append(base + i)
     return found
 
 
