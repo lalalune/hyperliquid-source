@@ -539,7 +539,7 @@ def main():
              "controls.json": encode(variants)}
     if args.stdout:
         require(args.rebuild, "rebuild required")
-        print(json.dumps({name: raw.hex() for name, raw in files.items()}))
+        print(json.dumps({name: raw.hex() for name, raw in files.items()}, sort_keys=True))
         return
     for name, data in files.items():
         require(data == (HERE / name).read_bytes(), "changed " + name)
