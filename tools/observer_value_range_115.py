@@ -161,8 +161,15 @@ def slot_calls(data, slot):
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('slot-call census requires exact bytes data and int slot')
     base, code = text(data)
-    return [base + m.start() for m in re.finditer(rb'\xff\x15', code)
-            if base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
+    if type(base) is not int or not 0 <= base < (1 << 64) or type(code) is not bytes:
+        raise ValueError('slot-call census requires an exact .text base and bytes')
+    out = []
+    for m in re.finditer(rb'\xff\x15', code):
+        if m.start() + 6 > len(code):
+            raise ValueError('slot-call census found a truncated indirect call at the end of .text')
+        if base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot:
+            out.append(base + m.start())
+    return out
 
 
 def framer(fdes):
