@@ -26,6 +26,15 @@ KINDS = {2: 'PC32', 4: 'PLT32', 9: 'GOTPCREL', 19: 'TLSGD', 22: 'GOTTPOFF', 23: 
 DOC = json.loads((HERE / 'cases.json').read_text())
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(ok, *what):
     if not ok:
         raise SystemExit('REJECT ' + ' '.join(map(str, what)))
@@ -449,7 +458,7 @@ def basis(node, built, symbol, t):
 
 
 def load():
-    rec, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    rec, blob = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_220_0034), (HERE / 'bodies.bin').read_bytes()
     out = []
     for m in rec['models']:
         body = blob[m['source_offset']:m['source_offset'] + m['bytes']]
