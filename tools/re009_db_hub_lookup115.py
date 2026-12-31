@@ -124,6 +124,13 @@ def verify_cases(text: str) -> int:
         case = row["case"]
         if case not in CASE_KEYS:
             raise ValueError(f"unknown case: {case}")
+        # Case rows spell the query as canonical decimal:
+        # int() also accepted ' 7', '+7', '007', '1_0' and
+        # non-ASCII digits, respelling one probe as another
+        # row, and a huge digit string crashed raw on the
+        # int digit limit.
+        if not row["query"].isascii() or not row["query"].isdigit() or (len(row["query"]) > 1 and row["query"].startswith('0')) or len(row["query"]) > 10:
+            raise ValueError(f"non-canonical query spelling: {row['query']!r}")
         query = int(row["query"])
         if not 0 <= query <= 0xFFFFFFFF:
             raise ValueError(f"query outside u32: {query}")
