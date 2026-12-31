@@ -257,7 +257,7 @@ def controls(image, ins, meta):
             ("GOT displacement", 0x591256e, 2), ("conditional branch", 0x5911e71, 0),
             ("margin mask", 0x591257a, 1)]:
         reject(name, lambda: changed(site, byte))
-    altered = json.loads(json.dumps(meta[wide]))
+    altered = json.loads(json.dumps(meta[wide], sort_keys=True))
     altered["exception"]["call_sites"][0]["landing_pad"] = "0x1"
     # +1 is an instruction boundary, so a boundary-only check accepts
     # this substitution. The complete relative LSDA comparison must fail.
