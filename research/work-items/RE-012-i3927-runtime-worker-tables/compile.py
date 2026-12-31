@@ -149,4 +149,4 @@ def rebuild():
 
 
 if __name__ == "__main__":
-    print(json.dumps(rebuild(), indent=2))
+    print(json.dumps(rebuild(), indent=2, sort_keys=True))
