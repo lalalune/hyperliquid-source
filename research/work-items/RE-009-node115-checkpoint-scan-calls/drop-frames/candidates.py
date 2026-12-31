@@ -39,4 +39,4 @@ for row in rows:
 assert len(data) == 276
 (out/'delegated.hex').write_text(data.hex()+'\n')
 (out/'candidates.json').write_text(json.dumps(dict(target_sha256=SHA256,records=records),
-                                             indent=2)+'\n')
+                                             indent=2, sort_keys=True)+'\n')
