@@ -225,7 +225,7 @@ if __name__ == "__main__":
     image = q["Image"](q["NODE"])
     report = dict(sha256=q["SHA"], panic=panic_data(image, args.snapshot),
                   split=panic_data(image, args.snapshot, True), uncredited=cleanup(image, args.sides))
-    text = json.dumps(report, indent=2) + "\n"
+    text = json.dumps(report, indent=2, sort_keys=True) + "\n"
     record = HERE / "edges.json"
     if args.write:
         record.write_text(text)
