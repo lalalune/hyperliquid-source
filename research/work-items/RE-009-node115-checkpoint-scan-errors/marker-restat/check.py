@@ -67,7 +67,7 @@ for start, (code, row) in sorted(results.items()):
     raw.extend(code)
     rows.append(row)
     print(hex(start), '221/291 extents differ; 12/13 fields paired; target-only memcpy')
-for filename, body in [('compiler.hex',raw.hex()), ('records.json',json.dumps(rows,indent=2))]:
+for filename, body in [('compiler.hex',raw.hex()), ('records.json',json.dumps(rows,indent=2, sort_keys=True))]:
     if '--record' in sys.argv:
         (q/filename).write_text(body+'\n')
     require((q/filename).read_text() == body+'\n', 'record drift')
