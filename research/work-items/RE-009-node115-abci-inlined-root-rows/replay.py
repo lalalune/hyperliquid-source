@@ -500,7 +500,7 @@ def cross_check(proof, tables, read, dynamic, registration):
 
 
 def encode(value):
-    return json.dumps(value, indent=2, default=bytes.hex).encode() + b"\n"
+    return json.dumps(value, indent=2, default=bytes.hex, sort_keys=True).encode() + b"\n"
 
 
 def run(write):
