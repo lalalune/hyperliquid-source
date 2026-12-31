@@ -44,16 +44,16 @@ b,rel = built["project"]
 before = build(prior["model"])[0]["project"][0]
 assert len(before)==488 and len(b)==len(target)
 assert read(0x340ca4,40,".gcc_except_table").hex()==old["project"]["table"]
-print("RE-001 #3906 node #115",prior["digest"])
-print("Two builds agree. Project",len(before),"->",len(b),"target",len(target))
-print("LSDA source",table.hex(),"target",old["project"]["table"])
+print("RE-001 #3906 node #115",prior["digest"], flush=True)
+print("Two builds agree. Project",len(before),"->",len(b),"target",len(target), flush=True)
+print("LSDA source",table.hex(),"target",old["project"]["table"], flush=True)
 with tempfile.TemporaryDirectory(dir="work") as temp:
     root = Path(temp)
     (root/"row.rs").write_text(source)
     sp.run("rustc +1.95.0 --edition=2021 --test row.rs".split(),cwd=root,check=True)
     log = sp.check_output(["./row","--test-threads=1"],cwd=root,text=True)
     assert "2 passed" in log
-    print("Ordering and synthetic producer transfer tests passed.")
+    print("Ordering and synthetic producer transfer tests passed.", flush=True)
 edges = [("3row5drive",4,0x457d950),("_rjem_sdallocx",9,0x64df4a0),
          ("3row4fill",4,0x3d3a190),("linked_list..LinkedList",4,0x4591b90),
          ("btree..map..BTreeMap",4,0x392ffe0),("_Unwind_Resume",4,0x63f0a50),
@@ -103,7 +103,7 @@ for j in range(len(b)):
     bad[j]^=1
     assert not same_handoff(bad)
 print("Raw",stats["raw_equal_bytes"],"placed",sum(x==y for x,y in zip(placed,target)),
-      "of 472. Unmatched. Rejected 472 corruptions in scheduling diagnostic.")
+      "of 472. Unmatched. Rejected 472 corruptions in scheduling diagnostic.", flush=True)
 def trace(buf):
     return [f"{i.address-start:#05x} {i.mnemonic} {i.op_str}" for i in instructions(buf)
             if 75<=i.address-start<120]
