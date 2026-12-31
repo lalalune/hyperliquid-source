@@ -151,7 +151,7 @@ def main():
     body, result = replay()
     record = result["drain"]
     ev, binary = HERE / "windows.json", HERE / "body.bin"
-    files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: body}
+    files = {ev: (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), binary: body}
     pins = {str(path): digest(data) for path, data in files.items()}
     row = dict(id="node115-foundation-channel-drain-5a42870",
                label="Tokio Chan drop for an 88-byte message with shared rows (layout witness)",
