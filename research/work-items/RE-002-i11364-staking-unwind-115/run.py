@@ -103,11 +103,11 @@ def build(jobs):
     for crate in crates:
         if str(crate.relative_to(ROOT)) in done:
             continue
-        print(json.dumps(compare.build(ledger, crate, jobs)), flush=True)
+        print(json.dumps(compare.build(ledger, crate, jobs), sort_keys=True), flush=True)
         ledger.save()
     todo = [f for f in files if str(f.relative_to(ROOT)) not in done]
     for row in compare.rustc(ledger, todo, jobs):
-        print(json.dumps(row), flush=True)
+        print(json.dumps(row, sort_keys=True), flush=True)
     ledger.save()
 
 
@@ -187,8 +187,8 @@ def report():
                               if h['name'] not in {n['name'] for n in ledger.harnesses}] +
                              [dict(name=h['name'], bound=h['bound'], new_windows=h['new_windows'], note=h['note'])
                               for h in ledger.harnesses])
-    (HERE / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
-    print(json.dumps(summary['by_source_result'], indent=1))
+    (HERE / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    print(json.dumps(summary['by_source_result'], indent=1, sort_keys=True))
 
 
 def check():
@@ -231,7 +231,7 @@ def check():
     summary = json.loads((HERE / 'summary.json').read_text())
     assert summary['inventory_rows'] == len(rows)
     print('check ok', len(rows), 'rows;', controls, 'mutated-record controls rejected;',
-          json.dumps({f'{a}:{b}': v for (a, b), v in sorted(n.items())}))
+          json.dumps({f'{a}:{b}': v for (a, b), v in sorted(n.items())}, sort_keys=True))
 
 
 def main():
