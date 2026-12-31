@@ -140,7 +140,7 @@ def run():
           "depth entries dN:slots/distinct_visits/distinct_creates"]+log
     files={
         "slots.tsv":tsv(tables),"nested.tsv":tsv(children),
-        "schedules.json":json.dumps(profiles,separators=(",",":"))+"\n",
+        "schedules.json":json.dumps(profiles,separators=(",",":"), sort_keys=True)+"\n",
         "instructions.tsv":"fde\taddress\thex\tinstruction\n"+"\n".join(g.witness())+"\n",
         "ranges.tsv":tsv([dict(start=hex(a),end=hex(g.ends[a]),sha256=old.sha(g.body(a)))
                           for a in sorted(g.seen)]),
