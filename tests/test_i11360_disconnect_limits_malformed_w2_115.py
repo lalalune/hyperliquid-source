@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research" / "work-items" / "RE-012-i11360-disconnect-limits-malformed-w2"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "controls.json", "offline.log", "read.tsv", "verify.py", "wire.tsv")
 ARTIFACT = ROOT / "artifacts" / "node" / "115" / "hl-node"
 TARGET_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
@@ -16,6 +17,9 @@ class TestI11360DisconnectLimitsMalformedW2(unittest.TestCase):
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in lines),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         self.assertGreaterEqual(len(lines), 5)
         for line in lines:
             expected, rel = line.split(None, 1)
