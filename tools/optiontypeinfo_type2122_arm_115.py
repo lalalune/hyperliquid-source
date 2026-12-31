@@ -204,6 +204,8 @@ def no_equals_path(name, registry, entry_type=22, *, parse_status=None):
     """
     _text(name, "name")
     entry_type = _dword(entry_type, "entry type")
+    if type(registry) is not dict:
+        raise ValueError("registry must be an exact dict")
     found = registry.get(name)
     if found is None:
         # 0x609b9c0: the 23-byte literal 0x43e863 ends in ": ".
