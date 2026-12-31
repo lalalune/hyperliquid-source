@@ -332,7 +332,7 @@ def run(path, old):
     print("rejected", len(errors))
     return dict(sha256=DIGEST, compiled=proof, target_coverage=a, source_coverage=b,
                 cases=len(traces), inactive_target_source=inactive, groups=counts, examples=examples, rejected=errors,
-                traces_sha256=sha(json.dumps(traces).encode()), new_windows=0)
+                traces_sha256=sha(json.dumps(traces, sort_keys=True).encode()), new_windows=0)
 
 
 if __name__ == "__main__":
