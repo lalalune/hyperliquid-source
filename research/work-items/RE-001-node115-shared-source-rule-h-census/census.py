@@ -129,7 +129,7 @@ def main():
                    lower_bound_by_source_packet=breakdown("source", True),
                    lower_bound_by_component=breakdown("component", True),
                    registered_by_component=registered_by_component(ws))
-    print(json.dumps(dict((k, v) for k, v in summary.items() if not k.startswith("lower_bound_by")), indent=1, sort_keys=True))
+    print(json.dumps(dict((k, v) for k, v in summary.items() if not k.startswith("lower_bound_by")), indent=1, sort_keys=True), flush=True)
     if "--out" in sys.argv:
         doc = dict(target_sha256=SHA, summary=summary, groups=grows)
         Path(sys.argv[sys.argv.index("--out") + 1]).write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
