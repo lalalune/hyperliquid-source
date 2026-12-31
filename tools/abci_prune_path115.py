@@ -866,6 +866,8 @@ def main(argv=None):
     parser.add_argument('--historical', type=Path,
                         help='optionally authenticate and cross-check the separately retained #94 capture')
     args = parser.parse_args(argv)
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     records = collect(data)
     if args.historical is not None:
