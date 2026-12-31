@@ -29,6 +29,22 @@ import os
 import struct
 import sys
 
+
+def _reject_json_constant(value):
+    raise ValueError('non-JSON constant %r in evidence' % value)
+
+def _exact_json_loads(value, *args, **kwargs):
+    # json.loads() accepts \uXXXX escapes, so a respelled
+    # key ('{"\\u0078": 1}') reads as the key it does not
+    # spell, and non-JSON constants (NaN/Infinity) read as
+    # floats no JSON writer emitted. Evidence JSON is exact
+    # text; respellings refuse.
+    if type(value) is not str or '\\u' in value:
+        raise ValueError('JSON text is not exact evidence text')
+    kwargs.setdefault('parse_constant', _reject_json_constant)
+    return json.loads(value, *args, **kwargs)
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGET = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -619,7 +635,7 @@ def _strict_json(text):
     def no_constant(name):
         raise DerivationError("non-JSON constant %s in the packet" % name)
 
-    return json.loads(text, object_pairs_hook=no_duplicates, parse_constant=no_constant)
+    return _exact_json_loads(text, object_pairs_hook=no_duplicates, parse_constant=no_constant)
 
 
 def main(argv=None):
