@@ -17,6 +17,23 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _iterdir_strict(path):
+    """path.iterdir() refusing an empty/collapsed directory path.
+
+    A computed directory that silently collapsed to "" becomes
+    Path("") == Path("."), so iterdir() quietly lists the current
+    working directory instead of the intended output/packet
+    directory: entries from the wrong directory are then judged,
+    compared, or even unlinked as if they were the output's own.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("iterdir path is empty/collapsed to '.'; refusing to list the current directory")
+    return path.iterdir()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'adjacent-key-last'
 NAME = 'node115_adjacent_key_last'
@@ -675,8 +692,8 @@ def generate(binary, out):
     payloads['MANIFEST.sha256'] = manifest_text(payloads).encode()
     out = Path(out)
     if out.exists():
-        require({p.name for p in out.iterdir()} <= set(payloads), 'Unexpected output file')
-        require(not any(p.is_symlink() for p in out.iterdir()), 'Symlink output rejected')
+        require({p.name for p in _iterdir_strict(out)} <= set(payloads), 'Unexpected output file')
+        require(not any(p.is_symlink() for p in _iterdir_strict(out)), 'Symlink output rejected')
     require(not out.is_symlink(), 'Symlink output directory rejected')
     out.mkdir(parents=True, exist_ok=True)
     for name, blob in payloads.items():
@@ -687,7 +704,7 @@ def generate(binary, out):
 def verify_packet(packet=PACKET):
     packet = Path(packet)
     allowed = set(PACKET_FILES) | set(EXTERNAL_FILES)
-    require({p.name for p in packet.iterdir()} == set(PACKET_FILES) | {'MANIFEST.sha256'}, 'Packet file whitelist mismatch')
+    require({p.name for p in _iterdir_strict(packet)} == set(PACKET_FILES) | {'MANIFEST.sha256'}, 'Packet file whitelist mismatch')
     require(not packet.is_symlink(), 'Symlink packet rejected')
     seen = set()
     for line in (packet / 'MANIFEST.sha256').read_text().splitlines():
