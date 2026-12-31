@@ -41,7 +41,7 @@ def main():
                          source_body_sha256=digest(src), target_body_sha256=digest(body), relocations=rels, **stats))
         blob.extend(src)
     result = dict(work_item=HERE.name, target_sha256=b4.SHA, records=rows, totals=bp.summarize(rows))
-    for path, data in [(HERE / 'records.json', b4.stable(json.dumps(result, indent=1) + '\n').encode()), (HERE / 'bodies.bin', bytes(blob))]:
+    for path, data in [(HERE / 'records.json', b4.stable(json.dumps(result, indent=1, sort_keys=True) + '\n').encode()), (HERE / 'bodies.bin', bytes(blob))]:
         if '--write' in sys.argv: path.write_bytes(data)
         else: bp.require(path.read_bytes() == data, 'stale ' + path.name)
     print(HERE.name, result['totals'], controls, 'controls rejected')
