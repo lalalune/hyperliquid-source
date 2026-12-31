@@ -93,6 +93,13 @@ class OptionGroup:
         self.base_offset = _exact(base_offset, 64, "base_offset")
         self.map_addr = _exact(map_addr, 64, "map_addr")
         self.map_entries = _entries(map_entries)
+        # The record is {name, base, unordered_map* map} and
+        # map_entries is that map's entry count: a null map
+        # pointer cannot carry entries, so the spelling
+        # spelled a group whose options map does not exist
+        # yet reports dozens of entries in it.
+        if self.map_addr == 0 and self.map_entries:
+            raise ValueError("null options map carries entries")
 
     @property
     def heap_backed(self) -> bool:
