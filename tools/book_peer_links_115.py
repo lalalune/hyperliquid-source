@@ -2622,6 +2622,8 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     parser.add_argument("--cases", type=int, default=CASES_PER_BODY)
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     image = load_image()
     files, unexplained = render(image, args.cases)
     if unexplained:
