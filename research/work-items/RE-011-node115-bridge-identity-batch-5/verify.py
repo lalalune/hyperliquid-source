@@ -146,13 +146,13 @@ def main():
                       relocations=rows, object_comparison=raw, comparison=final,
                       shifts_rejected=len(rows), mutations_rejected=mutations, merged_drop_rejected=True)
         files.update({"body.bin": body, "placed.bin": placed})
-    files["records.json"] = (json.dumps(report, indent=2) + "\n").encode()
+    files["records.json"] = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
     for name, value in files.items():
         path = HERE / name
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, name + " drift")
-    print(json.dumps(report, indent=2))
+    print(json.dumps(report, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
