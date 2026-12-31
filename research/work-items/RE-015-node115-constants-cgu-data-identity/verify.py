@@ -238,7 +238,7 @@ def main() -> None:
     if a.rebuild or a.app:
         app = a.app or build(HERE / "harness", ROOT / "work/re015-cgu-data-identity")
         rec, blob = analyse(app)
-        js = json.dumps(rec, indent=1) + "\n"
+        js = json.dumps(rec, indent=1, sort_keys=True) + "\n"
         if a.write:
             (HERE / "records.json").write_text(js)
             (HERE / "ours-data.bin").write_bytes(blob)
@@ -247,9 +247,9 @@ def main() -> None:
             assert (HERE / "ours-data.bin").read_bytes() == blob, "ours-data.bin differs from rebuild"
         summ = dict(rec["summary"])
         summ.update((k, v["classes"]) for k, v in rec["blocks"].items())
-        print(json.dumps(summ, indent=1))
+        print(json.dumps(summ, indent=1, sort_keys=True))
         return
-    print(json.dumps(check_committed(), indent=1))
+    print(json.dumps(check_committed(), indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":
