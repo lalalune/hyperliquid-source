@@ -405,8 +405,8 @@ def write():
     (HERE / 'moves.tsv').write_text(moves(rows))
     (HERE / 'weak.tsv').write_text(weak(rows))
     summary = summarize(rows) | {'users_of_owned_functions_without_a_window': users_without_window(b, d, rows, reg)}
-    (HERE / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
-    print(json.dumps(summary, indent=2))
+    (HERE / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+    print(json.dumps(summary, indent=2, sort_keys=True))
     for name, found in zip(('counted here, not there', 'counted there, not here'), differences(rows)):
         print(name, len(found), ' '.join(sorted(found)))
 
