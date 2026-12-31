@@ -1653,6 +1653,8 @@ def main(argv=None):
                             'regeneration, writing nothing')
     parser.add_argument('--historical', type=Path, help='optional separately authenticated node 94 capture')
     args = parser.parse_args(argv)
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     reports = build_reports(INPUT.read_bytes())
     if args.historical is not None:
         validate_historical(args.historical.read_bytes())
