@@ -133,7 +133,7 @@ def compare(t, target, frames, directory):
         row, vector = (14, names[14]), (16, names[16])
         assert '::<(' in row[1] and 'Vec<' in vector[1]
         assert all('drop_in_place' in n and key in n and model in n for _, n in (row, vector))
-        print('row/vector', *(hex(EXPECTED[a][i]) for i, _ in (row, vector)))
+        print('row/vector', *(hex(EXPECTED[a][i]) for i, _ in (row, vector)), flush=True)
         symbol, = census.demangle([fn[0]])
         f, = [f for f in frames if f['start'] == a]
         assert f['end'] == a + len(body)
@@ -146,9 +146,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         pos = rel[row[0]]['offset']
         for idx in (vector[0], 8):
@@ -158,7 +158,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected alternate drop', hex(EXPECTED[a][idx]), 'at', hex(a+pos))
+                print('rejected alternate drop', hex(EXPECTED[a][idx]), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted incorrect cleanup')
         for r in rel:
@@ -193,13 +193,13 @@ def edges(t, target):
         (0x373fab0, 0x373fc4e, 0x30cd250),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for site, text in [(0x2fd8638, b'Books'), (0x2fda9c7, b'spot_books')]:
         assert any(p == site and op == 'lea' and 'rip' in arg for p, _, op, arg in ins(0x2fd7260))
         addr = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
         value = t.rel.get(addr, addr)
         assert t.read(value, len(text)) == text
-        print(hex(site), hex(value), text.decode())
+        print(hex(site), hex(value), text.decode(), flush=True)
     for offset, op, arg in [
         (0x1f, 'cmp', 'r12d, 0x1e1e'), (0x32, 'je', '0x373fb09'),
         (0xef, 'je', '0x373fe71'), (0x187, 'cmp', 'bpl, 9'),
@@ -208,7 +208,7 @@ def edges(t, target):
     ]:
         a = 0x373fab0
         assert any(p == a+offset and i == op and operand == arg for p, _, i, operand in ins(a)), hex(a+offset)
-        print(hex(a+offset), op, arg)
+        print(hex(a+offset), op, arg, flush=True)
     # Distinguish sign extension of a nonzero input from unsigned-only decoding.
     a = 0x33ed210
     for site, op, arg in [
@@ -221,7 +221,7 @@ def edges(t, target):
         (0x33ed4c0, 'jle', '0x33ed508'), (0x33ed4c6, 'mov', 'byte ptr [rdi], 9'),
     ]:
         assert any(p == site and i == op and operand == arg for p, _, i, operand in ins(a)), hex(site)
-        print(hex(site), op, arg)
+        print(hex(site), op, arg, flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -231,11 +231,11 @@ def check_sign(body, signed):
     if signed:
         assert ops[0x294] == ('test', 'edx, edx') and ops[0x296][0] == 'je'
         assert ops[0x298] == ('bswap', 'edx') and ops[0x29a] == ('movsxd', 'rax, edx')
-        print('signed +0x294 test, je, bswap, movsxd')
+        print('signed +0x294 test, je, bswap, movsxd', flush=True)
     else:
         assert ops[0xa0] == ('bswap', 'edx') and ops[0xaa] == ('test', 'edx, edx')
         assert ops[0xac][0] == 'jle' and ops[0xb2] == ('mov', 'eax, edx')
-        print('unsigned +0xa0 bswap, +0xaa test, jle, zero extend')
+        print('unsigned +0xa0 bswap, +0xaa test, jle, zero extend', flush=True)
 
 
 def unsigned_control(target, directory, signed):
@@ -250,7 +250,7 @@ def unsigned_control(target, directory, signed):
             for f in census.Obj(path).funcs if f[0] == name]
     assert len(num[1]) == 862 and len(target.body(0x33ed210)) == 865
     check_sign(num[1], False)
-    print('same map, unsigned reader', len(num[1]), digest(num[1]), label)
+    print('same map, unsigned reader', len(num[1]), digest(num[1]), label, flush=True)
 
 
 if __name__ == '__main__':
@@ -261,7 +261,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -274,7 +274,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
