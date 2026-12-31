@@ -481,7 +481,7 @@ def replay(write=False):
     doc = dict(node_sha256=SHA, objects_sha256=digest((HERE / "objects.json").read_bytes()),
                unplaced_sha256=digest(raw), placed_sha256=digest(placed), controls=controls,
                witnesses=proof, records=rows)
-    report = (json.dumps(doc, indent=2)+"\n").encode()
+    report = (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
     for name, buf in (("placed.bin", placed), ("comparison.json", report)):
         if write:
             (HERE / name).write_bytes(buf)
