@@ -103,21 +103,21 @@ def main():
             records.write_text(json.dumps(proof, separators=(",", ":")) + "\n")
             bodies.write_bytes(base.image_of(proof["models"]))
         for start, names, roles in rejected:
-            print(f"not registered, name not settled: {start:#x} {names} {roles}")
+            print(f"not registered, name not settled: {start:#x} {names} {roles}", flush=True)
         require(json.loads(records.read_bytes()) == proof, "packet drift")
     proof = json.loads(records.read_bytes())
     require(bodies.read_bytes() == base.image_of(proof["models"]), "bodies drift")
     recheck(proof)
     rows = proof["records"]
-    print(HERE.name, SHA, "builds", len(args.builds))
+    print(HERE.name, SHA, "builds", len(args.builds), flush=True)
     print("candidates", len(starts), "windows", len(rows), "bytes", sum(r["end"]-r["start"] for r in rows),
           "distinct bodies", len(proof["models"]), "outside relocations", sum(r["outside"] for r in rows),
-          "raw equal", sum(r["raw_equal"] for r in rows))
+          "raw equal", sum(r["raw_equal"] for r in rows), flush=True)
     edges = [c for r in rows for c in r["callees"] if c["equal"] is not None]
     print("functions referred to", len(edges), "with the body of the compiled function", sum(c["equal"] for c in edges),
-          "windows where all agree", sum(all(c["equal"] is not False for c in r["callees"]) for r in rows))
+          "windows where all agree", sum(all(c["equal"] is not False for c in r["callees"]) for r in rows), flush=True)
     print("named by own text", sum(r["basis"]["kind"] == "own text" for r in rows),
-          "by callers", sum(r["basis"]["kind"] == "caller" for r in rows))
+          "by callers", sum(r["basis"]["kind"] == "caller" for r in rows), flush=True)
 
 
 if __name__ == "__main__":
