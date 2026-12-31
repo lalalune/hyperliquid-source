@@ -748,6 +748,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     result = generate(TARGET.read_bytes(), args.out)
     print('checked', result['selected_fdes'], 'FDEs and', result['selected_direct_edges'], 'direct edges')
 
