@@ -304,6 +304,9 @@ def read_exception_rows(data, secs, fde):
     if fde['lsda'] is None:
         raise ValueError('context FDE has no exception table')
     sec = unique_section(secs, '.gcc_except_table')
+    # SHF_ALLOC only: a non-allocated section is not mapped at sh_addr.
+    if not sec.get('flags', 2) & 2:
+        raise ValueError('exception table is not allocated')
     if not sec['address'] <= fde['lsda'] < sec['address'] + sec['size']:
         raise ValueError('LSDA outside exception section')
     pos = file_offset(data, secs, fde['lsda'], 1)
