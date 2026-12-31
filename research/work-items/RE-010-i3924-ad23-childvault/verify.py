@@ -368,7 +368,7 @@ def verify(image, rows, write):
     for path, result in [
             (HERE / 'records.json', json.dumps(proof, indent=1, sort_keys=True) + '\n'),
             (HERE / 'rebuilt.hex', data.hex() + '\n'),
-            (SHARD, json.dumps(shard, separators=(',', ':')) + '\n')]:
+            (SHARD, json.dumps(shard, separators=(',', ':'), sort_keys=True) + '\n')]:
         if write:
             path.write_bytes(result.encode())
         require(path.read_bytes() == result.encode(), 'retained record mismatch: ' + path.name)
