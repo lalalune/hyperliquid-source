@@ -90,7 +90,7 @@ def ingest(ledger, packet, out):
         for name, folder in variant_folders(out):
             began = time.time()
             row = ledger.add_objects(f'{packet}@{name}', list(compare.objects(folder)), '', time.time() - began)
-            print(json.dumps(row), flush=True)
+            print(json.dumps(row, sort_keys=True), flush=True)
     finally:
         compare.SAME = same
     ledger.save()
@@ -150,7 +150,7 @@ def report(ledger, target):
                    new_equal=h['new_equal']) for h in ledger.harnesses]
     out = dict(target_sha256=unwind.SHA256, rustc='1.95.0 (59807616e 2026-04-14)',
                totals={k: dict(v) for k, v in sorted(totals.items())}, packets=coverage, builds=builds)
-    (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'summary.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
     return out
 
 
@@ -434,7 +434,7 @@ def rebuild_callsites(target):
         finally:
             compare.SAME = same
         verdicts[label] = {f'{s:x}': compare.verdict(r) for s, r in ledger.rows.items()}
-        print(label, json.dumps(Counter(verdicts[label].values())), flush=True)
+        print(label, json.dumps(Counter(verdicts[label].values()), sort_keys=True), flush=True)
         shutil.rmtree(out)
     before, after = verdicts['as-committed'], verdicts['other-crate']
     return {s: [before.get(s), after.get(s)] for s in sorted(set(before) | set(after)) if before.get(s) != after.get(s)}
@@ -456,14 +456,14 @@ def main():
         if args.ingest:
             ingest(ledger, args.ingest[0], Path(args.ingest[1]))
         if args.report:
-            print(json.dumps(report(ledger, target)['totals'], indent=1))
+            print(json.dumps(report(ledger, target)['totals'], indent=1, sort_keys=True))
     if args.rebuild_callsites:
         changed = rebuild_callsites(target)
-        print('windows whose verdict changes when unix_millis is in another crate:', json.dumps(changed))
+        print('windows whose verdict changes when unix_millis is in another crate:', json.dumps(changed, sort_keys=True))
         unwind.require(changed == {s: ['call-site-ranges', 'equal'] for s in MOVED}, 'other-crate rebuild')
     rows, dropped, totals = check(target)
     print(f'{rows} windows rechecked against #115, {dropped} no longer registered as compared')
-    print(json.dumps(totals, indent=1))
+    print(json.dumps(totals, indent=1, sort_keys=True))
     results = controls(target)
     differences = callsite_check(target)
     if args.report:
