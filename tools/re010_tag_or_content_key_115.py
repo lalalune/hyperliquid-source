@@ -1500,7 +1500,7 @@ def generate(out_dir, data=None):
         lines.append('\t'.join(['image', '%s %s' % (hx(mt[0]) if isinstance(mt[0], int) else mt[0], mt[3]), str(n)]))
     (out_dir / 'mutants.tsv').write_text('\n'.join(lines) + '\n')
     summary['mutants'] = {'model': len(MODEL_VARIANTS), 'image': len(IMAGE_MUTANTS), 'killed': killed}
-    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n')
     return summary
 
 
@@ -1510,7 +1510,7 @@ def main():
     ap.add_argument('--binary', default=str(BINARY))
     a = ap.parse_args()
     s = generate(a.out, Path(a.binary).read_bytes())
-    print(json.dumps({'cases': s['cases'], 'copies': s['copies'], 'mutants': s['mutants']}, sort_keys=True))
+    print(json.dumps({'cases': s['cases'], 'copies': s['copies'], 'mutants': s['mutants']}, sort_keys=True, allow_nan=False))
     total = s['mutants']['model'] + s['mutants']['image']
     return 0 if s['mutants']['killed'] == total else 1
 
