@@ -114,23 +114,23 @@ def place(raw, fields, target):
 def main():
     im = load_target()
     table, slot = context(im)
-    print("node #115", SHA256, "cleanup stage", hex(table), "resume", hex(slot))
+    print("node #115", SHA256, "cleanup stage", hex(table), "resume", hex(slot), flush=True)
     target = im.body(START, SIZE)
     controls = []
     for opts, n in (([COLD+"25"], 327), ([COLD+"100"], 369)):
         _, b, _, _ = build(opts)
         require(len(b) == n, "control length")
         controls.append([opts, n, digest(b)])
-        print("rejected", opts, n, digest(b))
+        print("rejected", opts, n, digest(b), flush=True)
     names, raw, fields, frame = build([COLD+"50"])
     require((names, raw, fields, frame) == build([COLD+"50"]), "repeated build")
     check_frame(frame, im.frame(START))
     linked = place(raw, fields, target)
     print(hex(START), names[0], "raw", sum(x == y for x, y in zip(raw, target)),
-          "fixed", SIZE-4*len(fields), "placed", len(linked))
+          "fixed", SIZE-4*len(fields), "placed", len(linked), flush=True)
     for pos, kind, name, add in fields:
-        print(pos, kind, name, hex(DEST[label(name)]), add, linked[pos:pos+4].hex())
-    print("LSDA", frame["sites"], "CFA exact")
+        print(pos, kind, name, hex(DEST[label(name)]), add, linked[pos:pos+4].hex(), flush=True)
+    print("LSDA", frame["sites"], "CFA exact", flush=True)
     rec = dict(target=SHA256, start=START, end=START+SIZE, symbol=names[0],
                raw=raw.hex(), raw_sha256=digest(raw), placed_sha256=digest(linked),
                bindings=DEST, relocations=fields, controls=controls, frame=frame)
