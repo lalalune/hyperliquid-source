@@ -462,12 +462,12 @@ def main():
         excerpts = bytes.fromhex(source_file.read_text())
     print(HERE.name, DIGEST)
     data = report(builds, excerpts, flags)
-    encoded = json.dumps(data, indent=2) + "\n"
+    encoded = json.dumps(data, indent=2, sort_keys=True) + "\n"
     if opts.write:
         check(not SHARD.exists(), "refusing to overwrite existing shard")
         record_file.write_text(encoded)
         source_file.write_text(excerpts.hex() + "\n")
-        SHARD.write_text(json.dumps(shard(data), indent=2) + "\n")
+        SHARD.write_text(json.dumps(shard(data), indent=2, sort_keys=True) + "\n")
     else:
         check(record_file.read_text() == encoded, "record drift")
         check(bytes.fromhex(source_file.read_text()) == excerpts, "compiler excerpt drift")
