@@ -2679,10 +2679,10 @@ def write_outputs(image, results, out):
                "unreached_mutants": len(unreached), "mismatches": sum(c["mismatches"] for c in results["copies"])}
     summary = {"run_digest": results["digest"].hexdigest(), "copies": results["copies"], "binary_sha256": SHA256}
     with open(out / "measure.json", "w", newline="\n") as handle:
-        json.dump(measure, handle, indent=1, sort_keys=True)
+        json.dump(measure, handle, indent=1, sort_keys=True, allow_nan=False)
         handle.write("\n")
     with open(out / "results.json", "w", newline="\n") as handle:
-        json.dump(summary, handle, indent=1, sort_keys=True)
+        json.dump(summary, handle, indent=1, sort_keys=True, allow_nan=False)
         handle.write("\n")
     return measure, survived
 
@@ -2711,7 +2711,7 @@ def main(argv=None):
     image = load_image_checked()
     results = run_all(image, args.quick or PER_COPY)
     measure, survived = write_outputs(image, results, args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True, allow_nan=False))
     for row in survived:
         print("SURVIVED", row)
     return 0
