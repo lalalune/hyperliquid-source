@@ -24,6 +24,12 @@ def _s32(value):
 
 
 def _u32(value):
+    # Only an exact int spells a dword: True masked to 1, so a
+    # bool index compared equal to the last index, and an int
+    # subclass could lie through __and__ (cf. the sibling
+    # _dword/_u32 helpers, e.g. slot_lookup_append_115._u32).
+    if type(value) is not int:
+        raise ValueError("dword field must be an exact integer")
     return value & 0xFFFFFFFF
 
 
