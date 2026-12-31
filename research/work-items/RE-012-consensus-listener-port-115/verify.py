@@ -690,14 +690,14 @@ def main():
         sole = {family: [c[0] for c in summary["controls"] if c[3] == [family]] for family in FAMILIES}
         require(all(sole.values()), f"families without a sole control: {[f for f, v in sole.items() if not v]}")
         summary["sole_controls"] = sole
-    rendered = json.dumps(summary, indent=1) + "\n"
+    rendered = json.dumps(summary, indent=1, sort_keys=True) + "\n"
     if args.write:
         (HERE / "records.json").write_text(rendered)
     else:
         retained = json.loads((HERE / "records.json").read_text())
         for key in [k for k in summary if k not in ("controls", "sole_controls") or "controls" in retained]:
             require(retained.get(key) == summary[key], f"records.json differs at {key}")
-    print(json.dumps({k: summary[k] for k in ("facts", "listeners")}, indent=1))
+    print(json.dumps({k: summary[k] for k in ("facts", "listeners")}, indent=1, sort_keys=True))
     if args.controls:
         print(f"controls rejected: {sum(c[1] == 'rejected' for c in summary['controls'])}/{len(CONTROLS)}")
         for c in summary["controls"]:
