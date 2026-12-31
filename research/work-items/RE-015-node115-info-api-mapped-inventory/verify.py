@@ -791,7 +791,7 @@ def _build_inventory():
 
 
 def _write_outputs(summary: dict, rows: list[dict]) -> None:
-    RECORDS_PATH.write_text(json.dumps(summary, indent=2) + "\n")
+    RECORDS_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
     fieldnames = [
         "start",
         "end",
