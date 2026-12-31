@@ -193,7 +193,7 @@ def run(d):
                   object=code.hex(),source_body_sha256=sha(placed),target_body_sha256=sha(body),
                   comparison=cmp,relocations=refs,helpers=support,callers=callers,controls=controls)
     doc = dict(node115=SHA,inputs=hashes,records=[record])
-    for name, data in [('census.json',(json.dumps(doc,indent=2)+'\n').encode()),('bodies.bin',placed)]:
+    for name, data in [('census.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode()),('bodies.bin',placed)]:
         path = HERE/name
         if sys.argv[2:] == ['--save']:
             path.write_bytes(data)
