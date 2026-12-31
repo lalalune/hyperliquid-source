@@ -41,10 +41,10 @@ def stage(entry, artifact=b''):
     (tmp / 'config').mkdir()
     (tmp / 'config' / 'rea.json').write_text(json.dumps({
         'version': VERSION,
-        'targets': {'115': 'artifacts/node/115/hl-node'}}), encoding='utf-8')
+        'targets': {'115': 'artifacts/node/115/hl-node'}}, sort_keys=True), encoding='utf-8')
     (tmp / 'provenance').mkdir()
     (tmp / 'provenance' / 'artifacts.json').write_text(
-        json.dumps({'files': [entry]}), encoding='utf-8')
+        json.dumps({'files': [entry]}, sort_keys=True), encoding='utf-8')
     path = tmp / 'artifacts/node/115/hl-node'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(artifact)
