@@ -175,7 +175,7 @@ def main():
         if args.controls:
             controls(first / "default", "default", check)
             controls(first / "pilot", "pilot", check)
-    for name, content in (("bodies.bin", data), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, content in (("bodies.bin", data), ("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / name
         if args.write:
             path.write_bytes(content)
