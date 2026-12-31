@@ -238,7 +238,7 @@ def main():
                   target_body_sha256=sha(node), source_body_sha256=sha(body),source_length=len(body),
                   inputs=inputs,caller_sites=CALLERS,slot=SLOT,helpers=helpers,relocations=rows,
                   unwind=unwind,fixtures=EXPECTED,comparison=result)
-    for name,raw in [('resolved.bin',body),('records.json',(json.dumps(record,indent=2)+'\n').encode())]:
+    for name,raw in [('resolved.bin',body),('records.json',(json.dumps(record,indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(raw)
         require((HERE/name).read_bytes()==raw,name)
