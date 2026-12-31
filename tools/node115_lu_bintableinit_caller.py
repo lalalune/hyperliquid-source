@@ -19,6 +19,26 @@ import stat
 import struct
 import sys
 from bisect import bisect_right
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SLUG = "RE-001-node115-lu-bintableinit-caller"
@@ -1129,7 +1149,7 @@ def main(argv=()):
             ("leaf-gate-23", ("63cbfd4", "cmp", "$0x23,%rax")),
             ("size-class-bsr", ("63cc46e", "bsr", "%r8,%r9"))):
         check("marker " + name,
-              by_addr.get(want[0]) == (want[1], want[2]))
+              _get_strict(by_addr, want[0]) == (want[1], want[2]))
     check("marker leaf table",
           [p[0] for p in strict
            if p[2] == "lea" and "# 65096c0" in p[3]]
@@ -1161,7 +1181,7 @@ def main(argv=()):
     for key in fde:
         _text(key, "records fde key")
     for key in ("bytes", "strict"):
-        _int(fde.get(key), "records fde " + key, 0, _U64)
+        _int(_get_strict(fde, key), "records fde " + key, 0, _U64)
     check("records fde",
           fde.get("start") == "0x63cba10"
           and fde.get("end") == "0x63ccd22"
@@ -1325,12 +1345,12 @@ def main(argv=()):
                 va = t_addr + pos
                 i = bisect.bisect_right(starts, va) - 1
                 if i >= 0 and fdes[i][0] <= va < fdes[i][1]:
-                    cnt[fdes[i]] = cnt.get(fdes[i], 0) + 1
+                    cnt[fdes[i]] = _get_strict(cnt, fdes[i], 0) + 1
         pos += 1
-    check("raw this FDE 10", cnt.get(WINDOW) == 10,
-          str(cnt.get(WINDOW)))
+    check("raw this FDE 10", _get_strict(cnt, WINDOW) == 10,
+          str(_get_strict(cnt, WINDOW)))
     check("raw next caller FDE 8",
-          cnt.get((0x63C9C80, 0x63CB146)) == 8)
+          _get_strict(cnt, (0x63C9C80, 0x63CB146)) == 8)
     others = [n for fde_range, n in cnt.items() if fde_range != WINDOW]
     check("raw no other FDE above 8",
           not others or max(others) <= 8,
