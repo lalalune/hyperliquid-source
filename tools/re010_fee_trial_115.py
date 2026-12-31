@@ -15,6 +15,26 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / 'artifacts/node/115/hl-node'
@@ -815,7 +835,7 @@ def build(image):
               'fde_va', 'cie_va', 'lsda_va', 'unwind_index', 'body_sha256']]
     bodies = [['role', 'start_va', 'file_offset', 'body_hex']]
     for role, start in FUNCTIONS:
-        found = by_start.get(start, [])
+        found = _get_strict(by_start, start, [])
         require(len(found) == 1 and start in indexed, 'selected FDE missing or ambiguous')
         f = found[0]
         require(indexed[start]['fde'] == f['fde'] and f['end'] > start, 'FDE/index mismatch')
