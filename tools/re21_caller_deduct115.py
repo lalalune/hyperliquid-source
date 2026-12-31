@@ -19,6 +19,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -370,7 +390,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1272,7 +1292,7 @@ def evaluate(image, driver, override=None, mut=frozenset(), stop_on_first=False,
             got = run_case(m, driver, c)
         except ToolError as exc:
             got = {"error": str(exc)}
-        ok = all(got.get(k) == want[k] for k in FIELDS)
+        ok = all(_get_strict(got, k) == want[k] for k in FIELDS)
         bad += not ok
         rows.append((i, c, want, got, ok))
         if stop_on_first and not ok:
@@ -1342,8 +1362,8 @@ def generate(out):
             case_lines.append(f"{driver}\t{i}\t{describe(c)}\t{got.get('exit', 0):#x}\t{value}\t"
                               f"{got.get('tags')}\t{got.get('nonce', 0):#x}\t{got.get('flags', 0):#04x}\t"
                               f"{got.get('grows')}\t{'yes' if ok else 'NO'}")
-            key = (driver, DRIVERS[driver]["exits"].get(got.get("exit"), "?"), value, got.get("tags"))
-            classes[key] = classes.get(key, 0) + 1
+            key = (driver, _get_strict(DRIVERS[driver]["exits"], got.get("exit"), "?"), value, got.get("tags"))
+            classes[key] = _get_strict(classes, key, 0) + 1
     (out / "cases.tsv").write_text("\n".join(case_lines) + "\n")
     lines = ["driver\texit_kind\tvalue\tjournal_tags\tcases"]
     for key in sorted(classes, key=lambda k: (k[0], k[1], str(k[2]), str(k[3]))):
