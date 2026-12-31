@@ -884,7 +884,7 @@ def main():
         bad = []
         for name, text in files.items():
             p = PACKET_DIR / name
-            if not p.exists() or p.read_text() != text:
+            if not p.exists() or p.read_text(encoding="utf-8") != text:
                 bad.append(name)
         if bad:
             print('STALE:', ', '.join(sorted(bad)))
