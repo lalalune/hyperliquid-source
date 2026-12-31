@@ -12,14 +12,14 @@ prior = runpy.run_path(str(HERE.parent / 'inline-fields/replay.py'))
 require, node = prior['require'], prior['NODE']
 data = bytearray(Path(node).read_bytes())
 require(hashlib.sha256(data).hexdigest() == prior['SHA'])
-print('RE-010 #3914 node #115', prior['SHA'], 'capstone', capstone.__version__)
+print('RE-010 #3914 node #115', prior['SHA'], 'capstone', capstone.__version__, flush=True)
 frame = 'pc=0000000005378220..000000000537aa59'
 require(sp.check_output(['readelf', '-wf', node], text=True).count(frame) == 1)
-print(frame)
+print(frame, flush=True)
 rel = [line for line in sp.check_output(['readelf', '-Wr', node], text=True).splitlines()
        if line.startswith('00000000064df9f8 ')]
 require(len(rel) == 1 and 'bcmp@GLIBC_2.2.5' in rel[0])
-print(rel[0])
+print(rel[0], flush=True)
 
 
 def decode():
@@ -38,8 +38,8 @@ def decode():
 
 
 tags, lines = decode()
-print('equal raw tags', tags)
-print(*lines, sep='\n')
+print('equal raw tags', tags, flush=True)
+print(*lines, sep='\n', flush=True)
 for offset in [0x922128, 0x922308, 0x163a18, 0x537912a-4096, 0x5379141-4096, 0x5379148-4096]:
     data[offset] ^= 1
     try:
@@ -48,7 +48,7 @@ for offset in [0x922128, 0x922308, 0x163a18, 0x537912a-4096, 0x5379141-4096, 0x5
         changed = None
     data[offset] ^= 1
     require(changed != (tags, lines))
-    print('rejected xor 1 at file offset', hex(offset))
+    print('rejected xor 1 at file offset', hex(offset), flush=True)
 
 with tempfile.TemporaryDirectory(dir='work') as tmp:
     path = Path(tmp)
