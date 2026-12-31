@@ -193,7 +193,7 @@ def main(args):
     report = dict(target_sha256=d.SHA, records=rows, imports=imports, resume_slot=plt,
                   anchors=anchors, census=census, controls=controls,
                   sources={str(f.relative_to(Path.cwd())): d.digest(f.read_bytes()) for f in FILES})
-    raw = json.dumps(report, indent=2)+"\n"
+    raw = json.dumps(report, indent=2, sort_keys=True)+"\n"
     if args.write:
         (HERE/"compiled.json").write_text(raw)
     require(raw == (HERE/"compiled.json").read_text(), "replay")
