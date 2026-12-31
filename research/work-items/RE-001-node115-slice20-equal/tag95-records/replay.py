@@ -24,7 +24,7 @@ def decode(blob, show=False):
     code = {}
     for i in md.disasm(blob,start):
         if show:
-            print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+            print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
         args = []
         for o in i.operands:
             if o.type == 1:
@@ -191,15 +191,15 @@ def fixtures():
         yield (2,32,96,32,32,0,0,0,0),tree,image
 
 def verify(tmp):
-    print(digest,cs.__version__)
+    print(digest,cs.__version__, flush=True)
     frames = sp.check_output(['readelf','-wf',node],text=True)
     for span in ('4e079e0..0000000004e07b6f','4e55ff0..0000000004e56693'):
         line, = [s for s in frames.splitlines() if 'pc=000000000'+span in s]
-        print(line)
+        print(line, flush=True)
     site = 0x4e07b61
     call = next(md.disasm(data[site-4096:site-4096+5],site))
     assert call.mnemonic=='call' and call.operands[0].imm==start
-    print(hex(site),call.bytes.hex(),call.op_str)
+    print(hex(site),call.bytes.hex(),call.op_str, flush=True)
     code = decode(target,True)
     raw = tmp/'source'
     sp.run(['objcopy','--dump-section',f'.text.compare={raw}',tmp/'a.o'],check=True)
@@ -207,8 +207,8 @@ def verify(tmp):
     print(json.dumps(dict(label='compare',component='l1-shared',dependency=None,
           va=hex(start),node=digest,target_length=len(target),target_sha256=sha(target),
           source_length=len(source),source_sha256=sha(source),offset=0,
-          raw_equal=source==target,mode='extent-mismatch')))
-    print('compiler hex',source.hex())
+          raw_equal=source==target,mode='extent-mismatch')), flush=True)
+    print('compiler hex',source.hex(), flush=True)
     seen,rows,expected = set(),bytearray(),[]
     for a,b,image in fixtures():
         rows.extend(struct.pack('<19Q',len(image),*a,*b)+image)
@@ -217,8 +217,8 @@ def verify(tmp):
     assert len(expected)==len(actual)
     for j,(x,y) in enumerate(zip(expected,actual)):
         assert x==y,(j,x,y)
-    print('fixture hash',sha(rows),'results',len(actual),Counter(map(hex,actual)))
-    print('visited',len(seen),'of',len(code),'unvisited',*[hex(x) for x in code if x not in seen])
+    print('fixture hash',sha(rows),'results',len(actual),Counter(map(hex,actual)), flush=True)
+    print('visited',len(seen),'of',len(code),'unvisited',*[hex(x) for x in code if x not in seen], flush=True)
     for site in (0x4e560c6,0x4e563ae,0x4e56347,0x4e564ba,0x4e564df,0x4e564e4,0x4e564fd):
         corrupt = bytearray(target)
         pos = code[site][2]-start-1 if site!=0x4e564fd else site-start+1
@@ -226,7 +226,7 @@ def verify(tmp):
         alt = decode(corrupt)
         for j,(a,b,image) in enumerate(fixtures()):
             if decide(alt,a,b,image,set())!=actual[j]:
-                print('detected',hex(start+pos),'fixture',j)
+                print('detected',hex(start+pos),'fixture',j, flush=True)
                 break
         else:
             raise AssertionError(hex(site))
