@@ -51,7 +51,7 @@ def sources():
             src = rec if kind == "serialize" else doc["sources"][rec["source"]]
             if not src.get("refers") or len(src["relocations"]) != len(src["refers"]):
                 continue
-            fields = [(f["offset"], f["kind"], f["addend"], json.dumps(role))
+            fields = [(f["offset"], f["kind"], f["addend"], json.dumps(role, sort_keys=True))
                       for f, role in zip(src["relocations"], src["refers"], strict=True)]
             result[rec["start"]] = (src["symbol"], fields)
     return result
