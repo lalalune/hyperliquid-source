@@ -734,7 +734,7 @@ def write_cases():
             ["immutable", "mutable", "shared_ptr", "bindings"]):
         rng = random.Random(115000 + gi)
         all_rows.extend(_gen_group(rng, group, 600))
-    with open(CASES, "w") as fh:
+    with open(CASES, "w", newline="\n") as fh:
         fh.write("group\tcase_id\tinputs_json\texpected_json\n")
         for group, case_id, inputs, expected in all_rows:
             fh.write("%s\t%s\t%s\t%s\n" % (
@@ -746,7 +746,7 @@ def write_cases():
 
 def verify_cases():
     rows = []
-    with open(CASES) as fh:
+    with open(CASES, newline="\n") as fh:
         header = fh.readline().rstrip("\n").split("\t")
         for line in fh:
             rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
@@ -904,7 +904,7 @@ def live_engine_check():
         # census relocations (kinds 2/4/42).
         census = json.load(open(
             root / "research" / "work-items" /
-            "RE-002-node115-vendor-census" / "census.json"))["records"]
+            "RE-002-node115-vendor-census" / "census.json", newline="\n"))["records"]
         rec = {r["start"]: r for r in census}[FDE_START]
         assert len(rec["relocations"]) == 19
         zeroed = bytearray(body)
@@ -940,7 +940,7 @@ def live_engine_check():
         # Leg 4: the caller census re-runs from the live binary
         # (12 direct calls, 0 jumps, 0 LEA refs).
         callers = PACKET / "callers.tsv"
-        rows = open(callers).read().strip().split("\n")[1:]
+        rows = open(callers, newline="\n").read().strip().split("\n")[1:]
         assert len(rows) == 12, len(rows)
         sites = sorted(r.split("\t")[3] for r in rows)
         assert sites == sorted(CALLER_SITES), sites
