@@ -391,7 +391,7 @@ def main():
         def encode(obj):
             return (json.dumps(obj,sort_keys=True,indent=2)+'\n').encode()
         blobs={'records.json':encode(report),'walk.hex':(body.hex()+'\n').encode(),
-               'cases.jsonl':b''.join((json.dumps(r,separators=(',',':'))+'\n').encode() for r in results)}
+               'cases.jsonl':b''.join((json.dumps(r,separators=(',',':'), sort_keys=True)+'\n').encode() for r in results)}
         candidate=dict(id='node115-consensus-ancestor-walk-2e20b00',
             label='Consensus pending ancestor walk and transaction set (0x2e20b00)',
             target='node115',component='consensus',comparison_mode='extent-mismatch',
