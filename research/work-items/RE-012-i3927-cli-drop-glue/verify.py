@@ -213,7 +213,7 @@ def main():
     code, cells, result = compare(image, compiler, folded)
     for name, data in [("compiler.json", compiler), ("fold.json", folded),
                        ("records.json", result), ("placed.bin", code), ("tables.bin", cells)]:
-        content = data if isinstance(data, bytes) else (json.dumps(data, indent=2)+"\n").encode()
+        content = data if isinstance(data, bytes) else (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             (HERE/name).write_bytes(content)
         require((HERE/name).read_bytes() == content, name)
