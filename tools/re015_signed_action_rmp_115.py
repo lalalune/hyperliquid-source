@@ -316,6 +316,22 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op == 0x62:  # EVEX prefix: vrangeps-xmm-evex-50-imm03-s-55g2
+        v, w_, x = code[p], code[p + 1], code[p + 2]; p += 3
+        rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+               | (1 if not v & 0x20 else 0))
+        form["rex"] = rex
+        form["em"] = v & 3
+        form["ew"] = (w_ >> 7) & 1
+        form["vvvv"] = (~(w_ >> 3)) & 15
+        form["evl"] = (x >> 5) & 3
+        form["eop"] = code[p]; p += 1
+        if (form["eop"] != 80 or form["em"] != 3 or (w_ & 3) != 1 or form["ew"] != 0 or form["evl"] != 0 or x & 0x1f != 8):
+            fail(f"unsupported EVEX form {form['eop']:#x} at {va:#x}")
+        p = modrm(p)
+        form["imm"] = code[p]; p += 1
+        if form["imm"] != 3:
+            fail(f"unsupported EVEX imm {form['imm']:#x} at {va:#x}")
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1077,6 +1093,29 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op == 0x62:  # vrangeps-xmm-evex-50-imm03-s-55g2
+            rm = f["rm"]
+            b = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            a = self.xmm[f["vvvv"]]
+            acc = self.xmm[f["reg"]]
+            import math as _m
+            _sgn = 0x80000000; _q = 0x00400000; r = 0
+            for _i in range(4):
+                _bb = (b >> 32 * _i) & 0xffffffff
+                _bv = struct.unpack("<f", struct.pack("<I", _bb))[0]
+                _ab = (a >> 32 * _i) & 0xffffffff
+                _av = struct.unpack("<f", struct.pack("<I", _ab))[0]
+                if _m.isnan(_av): _mag = abs(_bv)
+                elif _m.isnan(_bv): _mag = abs(_av)
+                else: _mag = max(abs(_av), abs(_bv))
+                if _m.isnan(_mag): _rb = (_ab & _sgn) | 0x7fc00000
+                else: _rb = (_ab & _sgn) | struct.unpack("<I", struct.pack("<f", _mag))[0]
+                r |= _rb << (32 * _i)
+            self.xmm[f["reg"]] = r
+            if hasattr(self, "ymm"):
+                self.ymm[f["reg"]] = r
+            if hasattr(self, "zmm"):
+                self.zmm[f["reg"]] = r
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
