@@ -299,7 +299,7 @@ def main():
                    unplaced_sha256=proof.sha(source), unplaced_equal=raw,
                    placed_sha256=proof.sha(placed), placed_equal=len(placed),
                    bindings=link.checks, supporting=link.helpers)
-    for name, data in [('placement.json', json.dumps(records, indent=2) + '\n'),
+    for name, data in [('placement.json', json.dumps(records, indent=2, sort_keys=True) + '\n'),
                        ('placed.hex', placed.hex() + '\n')]:
         path = HERE / name
         if args.write:
