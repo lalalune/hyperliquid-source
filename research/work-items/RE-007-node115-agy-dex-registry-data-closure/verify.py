@@ -60,6 +60,15 @@ RUSTC_FLAGS = [
 ]
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok: bool, msg: str) -> None:
     if not ok:
         raise ValueError(f"FAIL: {msg}")
@@ -768,7 +777,7 @@ def verify_all(
     raw, secs, rela_dyn = ctx["raw"], ctx["secs"], ctx["rela_dyn"]
     code_starts = ctx["code_starts"]
     dw, other_spans = ctx["dw"], ctx["other_spans"]
-    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_224_0234)
     data_bin = (HERE / "data.bin").read_bytes()
     shard = json.loads((root / SHARD_REL).read_text(encoding="utf-8"))
     recs = doc["records"]
