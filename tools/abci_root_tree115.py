@@ -1829,6 +1829,8 @@ def main(argv=None):
     parser.add_argument('--historical', type=Path,
                         help='optional separately authenticated historical node-94 input')
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     evidence = collect(TARGET.read_bytes())
     if args.historical is not None:
         historical_check(args.historical.read_bytes())
