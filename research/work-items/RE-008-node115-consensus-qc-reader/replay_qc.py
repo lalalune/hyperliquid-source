@@ -176,7 +176,7 @@ def main():
     archive = args.archive or next((Path.home()/".cargo/registry/cache").glob(f"*/{CRATE}.crate"))
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as temp:
         report = compare_caller(compile_and_test(Path(temp), archive))
-    data = (json.dumps(report, indent=2)+"\n").encode()
+    data = (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()
     path = HERE/"records.json"
     if args.write:
         path.write_bytes(data)
