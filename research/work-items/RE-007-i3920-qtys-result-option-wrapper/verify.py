@@ -33,6 +33,15 @@ SPEC = json.loads((HERE / "spec.json").read_text())
 CS = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -297,7 +306,7 @@ def main():
             (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
         require(bodies == (HERE / "bodies.bin").read_bytes()
                 and doc == json.loads((HERE / "records.json").read_text()), "committed evidence differs from the build")
-    bodies, doc = (HERE / "bodies.bin").read_bytes(), json.loads((HERE / "records.json").read_text())
+    bodies, doc = (HERE / "bodies.bin").read_bytes(), json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     summary(doc)
     print(f"rejected {check_committed(node, bodies, doc)} one-bit changes outside relocation fields")
     if not args.prepare:
