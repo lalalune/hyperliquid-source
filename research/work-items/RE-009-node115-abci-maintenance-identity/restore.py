@@ -102,7 +102,7 @@ def audit(out, write):
                   source_offset=0, source_length=len(body), target_body_sha256=sha(native),
                   source_body_sha256=sha(body), relocations=relocs, links=links, comparison=comp)
     result = dict(target_sha256=sha(t.data), records=[record])
-    for filename, data in (("restore.bin", body), ("restore.json", (json.dumps(result, indent=2)+"\n").encode())):
+    for filename, data in (("restore.bin", body), ("restore.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / filename
         if write:
             path.write_bytes(data)
