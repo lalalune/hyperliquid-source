@@ -134,8 +134,8 @@ def outputs(records, blob):
                evidence=REL(HERE / "records.json"),
                relocations=dict(path=REL(HERE / "records.json"), pointer=["relocations"]))
     shard = dict(schema_version=1, windows=[], data_windows=[row])
-    return dict([(HERE / "compiled.bin", blob), (HERE / "records.json", (json.dumps(report, indent=1) + "\n").encode()),
-                 (SHARD, (json.dumps(shard, indent=1) + "\n").encode())])
+    return dict([(HERE / "compiled.bin", blob), (HERE / "records.json", (json.dumps(report, indent=1, sort_keys=True) + "\n").encode()),
+                 (SHARD, (json.dumps(shard, indent=1, sort_keys=True) + "\n").encode())])
 
 
 def offline_check():
