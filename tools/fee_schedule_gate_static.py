@@ -22,6 +22,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET = ROOT/'artifacts/node/115/hl-node'
 PACKET = ROOT/'research/work-items/RE-001-node115-fee-schedule-gate'
@@ -146,7 +166,7 @@ def parse_loop(data, start, head):
     require(at == head, 'loop head moved')
     b = code(data, at, 6)
     require(b[:3] == (bytes.fromhex('4883f9') if lenreg == 'rcx' else bytes.fromhex('4883fb')), 'length test changed')
-    threshold, entry_cc = b[3], CC.get(b[4])
+    threshold, entry_cc = b[3], _get_strict(CC, b[4])
     require(entry_cc in ('jb', 'jbe'), 'length exit condition changed')
     exit_to = rel8(at+4, b[4:6])
     at += 6
@@ -164,7 +184,7 @@ def parse_loop(data, start, head):
     require(code(data, at, 4) == bytes.fromhex('488d4008'), 'cursor advance changed')
     at += 4
     b = code(data, at, 2)
-    loop_cc = CC.get(b[0])
+    loop_cc = _get_strict(CC, b[0])
     require(loop_cc in ('jb', 'jbe', 'ja', 'jae') and rel8(at, b) == head, 'loop back-edge changed')
     at += 2
     b = code(data, at, 5)
@@ -201,12 +221,12 @@ def parse_helper(data):
     require(b[0x12:0x16] == bytes.fromhex('4883c208'), 'helper element advance changed')
     loop = 0x20
     require(b[loop:loop+6] == bytes.fromhex('4839ce0f96c0'), 'helper size/remaining comparison changed')
-    exit_cc = CC.get(b[0x26])
+    exit_cc = _get_strict(CC, b[0x26])
     require(exit_cc in ('ja', 'jae', 'jb', 'jbe') and rel8(a+0x26, b[0x26:0x28]) == a+0x41, 'helper loop exit changed')
     require(b[0x28:0x32] == bytes.fromhex('48ffc948891748894f08'), 'helper window-state stores changed')
     require(b[0x32:0x3b] == bytes.fromhex('f20f1002660f2e42f8'), 'helper element comparison changed')
     require(b[0x3b:0x3f] == bytes.fromhex('488d5208'), 'helper cursor advance changed')
-    cont_cc = CC.get(b[0x3f])
+    cont_cc = _get_strict(CC, b[0x3f])
     require(cont_cc in ('ja', 'jae', 'jb', 'jbe') and rel8(a+0x3f, b[0x3f:0x41]) == a+loop, 'helper back-edge changed')
     require(b[0x41:0x43] == bytes.fromhex('59c3'), 'helper result return changed')
     require(b[0x43:0x46] == bytes.fromhex('4885c9') and b[0x46] == 0x75 and rel8(a+0x46, b[0x46:0x48]) == a+0x4c, 'helper empty test changed')
@@ -263,10 +283,10 @@ def parse_pairs_and_ranges(data):
     require(p[0x13:0x1b] == bytes.fromhex('660f57c9660f57c0'), 'pair initial values changed')
     require(p[0x1b:0x20] == bytes.fromhex('4885f60f84') and rel32(0x36a2865, p[0x1e:0x24], 6) == 0x36a2a0d, 'pair empty exit changed')
     require(p[0x24:0x28] == bytes.fromhex('f20f1012') and p[0x28:0x2c] == bytes.fromhex('660f2ed1'), 'pair first comparison changed')
-    first_cc = CC.get(p[0x2d])
+    first_cc = _get_strict(CC, p[0x2d])
     require(p[0x2c] == 0x0f and rel32(0x36a2873, p[0x2c:0x32], 6) == FAIL, 'pair first failure changed')
     require(p[0x32:0x37] == bytes.fromhex('f20f105a08') and p[0x3f:0x43] == bytes.fromhex('660f2ed8'), 'pair second comparison changed')
-    second_cc = CC.get(p[0x4b])
+    second_cc = _get_strict(CC, p[0x4b])
     require(rel8(0x36a2892, p[0x4b:0x4d]) == 0x36a2862, 'pair back-edge changed')
     require(p[0x4d] == 0xe9 and rel32(0x36a2894, p[0x4d:0x52], 5) == FAIL, 'pair failure changed')
     caps = []
@@ -274,7 +294,7 @@ def parse_pairs_and_ranges(data):
         c = code(data, site, 14)
         require(c[:3] == bytes.fromhex('660f2e') and c[3] == modrm, 'pair cap comparison changed')
         const = rel32(site, c, 8)
-        cc = CC.get(c[9])
+        cc = _get_strict(CC, c[9])
         require(c[8] == 0x0f and rel32(site+8, c[8:14], 6) == FAIL, 'pair cap failure changed')
         caps.append({'component': reg, 'const_va': hex(const), 'value': struct.unpack('<d', code(data, const, 8))[0], 'fail_if': cc})
     ranges = []
@@ -282,12 +302,12 @@ def parse_pairs_and_ranges(data):
         lo = code(data, lo_site, 15)
         require(lo[:5] == bytes.fromhex('660f2e8424') and struct.unpack_from('<I', lo, 5)[0] == disp, 'range lower comparison changed')
         require(code(data, hi_site-9, 9) == bytes.fromhex('660f288424') + struct.pack('<I', disp), 'range upper operand load changed')
-        lo_cc = CC.get(lo[10] if lo[9] == 0x0f else lo[9])
+        lo_cc = _get_strict(CC, lo[10] if lo[9] == 0x0f else lo[9])
         lo_target = rel32(lo_site+9, lo[9:15], 6) if lo[9] == 0x0f else rel8(lo_site+9, lo[9:11])
         hi = code(data, hi_site, 10)
         require(hi[:4] == bytes.fromhex('660f2e05'), 'range upper comparison changed')
         const = rel32(hi_site, hi, 8)
-        hi_cc = CC.get(hi[8])
+        hi_cc = _get_strict(CC, hi[8])
         hi_target = rel8(hi_site+8, hi[8:10])
         require(lo_target == RANGE_FAIL and hi_target == RANGE_FAIL, 'range failure target changed')
         ranges.append({'value': name, 'lower': 0.0, 'lower_fail_if': f'0.0 {lo_cc} value',
@@ -360,10 +380,10 @@ def _analyze(data):
         require(a not in rels, 'duplicate relocation slot')
         rels[a] = (i, v)
     slot, path, line, column = LOCATION
-    info, target = rels.get(slot, (None, None))
+    info, target = _get_strict(rels, slot, (None, None))
     require(info == 8 and code(data, target, len(path)) == path.encode()
             and code(data, slot+8, 16) == struct.pack('<QII', len(path), line, column), 'fees.rs Location changed')
-    require(rels.get(PANIC_SLOT) == (8, PANIC_TARGET), 'bounds-panic slot changed')
+    require(_get_strict(rels, PANIC_SLOT) == (8, PANIC_TARGET), 'bounds-panic slot changed')
     require(code(data, PANIC_TEMPLATE[0], len(PANIC_TEMPLATE[1])) == PANIC_TEMPLATE[1], 'bounds-panic template changed')
     require(cert['helper']['size_below_2_nonempty']['location'] == hex(slot)
             and cert['helper']['size_below_2_nonempty']['slot'] == hex(PANIC_SLOT), 'helper panic binding changed')
@@ -456,7 +476,7 @@ def reach_until(succ, src, stop):
         if a is None or a in seen or a == stop:
             continue
         seen.add(a)
-        stack.extend(succ.get(a, []))
+        stack.extend(_get_strict(succ, a, []))
     return seen
 
 
@@ -469,7 +489,7 @@ def path_through(succ, src, dst, bad):
             if a in seen or a is None:
                 continue
             seen.add(a)
-            for s in succ.get(a, []):
+            for s in _get_strict(succ, a, []):
                 stack.append(s)
         return seen
     from_src = reach(src)
