@@ -140,7 +140,7 @@ def main(directory, write):
             print(hex(addr), len(buf), "vs", len(dest), "unmatched")
     records = dict(target_sha256=c.DIGEST, records=[root], gaps=gaps,
                    callers=callers, relative=SLOTS, locations=locations, data=data)
-    for file, payload in [("records.json", (json.dumps(records, indent=2)+"\n").encode()), ("bodies.bin", raw)]:
+    for file, payload in [("records.json", (json.dumps(records, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", raw)]:
         if write:
             (HERE / file).write_bytes(payload)
         assert (HERE / file).read_bytes() == payload
