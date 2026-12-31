@@ -450,7 +450,7 @@ def audit(out, write):
     )
     for name, data in (
         ("bodies.bin", bytes(bodies)),
-        ("compiled.json", (json.dumps(result, indent=2) + "\n").encode()),
+        ("compiled.json", (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()),
     ):
         path = HERE / name
         if write:
