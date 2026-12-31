@@ -657,14 +657,14 @@ def generate(binary, outdir):
         'frames.txt': frames(payload),
     }
     for name, text in files.items():
-        (outdir / name).write_text(text)
+        (outdir / name).write_text(text, encoding="utf-8")
     manifest = []
     for name in sorted(files):
         digest = hashlib.sha256(
             (outdir / name).read_bytes()).hexdigest()
         manifest.append(f'{digest}  {name}')
     (outdir / 'MANIFEST.sha256').write_text(
-        '\n'.join(manifest) + '\n')
+        '\n'.join(manifest) + '\n', encoding="utf-8")
     return payload
 
 
