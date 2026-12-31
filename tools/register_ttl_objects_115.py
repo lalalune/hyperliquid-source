@@ -128,6 +128,9 @@ the deterministic Python layer, verified against the raw
 binary.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 # --- pinned addresses -------------------------------------------------
 
 TRIGGER_OPEN = 0x6206100
@@ -332,6 +335,15 @@ def _u32_mode(mode):
 
 
 def _is_null_ptr(ptr):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(ptr, (int, float, complex, Decimal, Fraction)) \
+            and type(ptr) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (ptr,))
     # 64-bit pointer test (ctor-cf 0x6202a36 test %rcx,%rcx; cmove %rax,%rcx).
     return ptr is None or (type(ptr) is int and (ptr & MASK64) == 0)
 
