@@ -353,7 +353,7 @@ def main():
     records = {"target": {"path": "artifacts/node/115/hl-node", "sha256": L.PIN, "size": L.SIZE},
                "facts": check(img), "controls": controls(img)}
     if args.write:
-        RECORDS.write_text(json.dumps(records, indent=1) + "\n")
+        RECORDS.write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     require(json.loads(RECORDS.read_text()) == records, "records.json differs from the re-derived facts")
     f = records["facts"]
     print("ok: %d reference sets, %d no-catch call edges (one indirect), %d catch-all rows, %d instruction witnesses, %d slots, "
