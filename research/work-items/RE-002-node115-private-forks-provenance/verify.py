@@ -16,6 +16,15 @@ PACKET = Path(__file__).resolve().parent
 EXPECTED_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def verify_records(rec, elf, sec_list):
     if rec.get('target', {}).get('sha256') != EXPECTED_SHA256:
         raise ValueError('Target digest is not node #115')
@@ -143,7 +152,7 @@ def verify_records(rec, elf, sec_list):
 
 
 def main():
-    rec = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
+    rec = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'), object_pairs_hook=_strict_object_pairs_221_0104)
     target_rel = rec['target']['path']
     item = manifest_item(ROOT, target_rel)
     elf = (ROOT / target_rel).read_bytes()
