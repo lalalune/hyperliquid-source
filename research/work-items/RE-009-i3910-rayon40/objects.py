@@ -177,6 +177,6 @@ def validate(items):
 
 
 if __name__ == "__main__":
-    json.dump(select(Path(sys.argv[1])),sys.stdout,indent=2)
+    json.dump(select(Path(sys.argv[1])),sys.stdout,indent=2, sort_keys=True)
     print()
 
