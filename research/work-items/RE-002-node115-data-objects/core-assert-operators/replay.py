@@ -119,7 +119,7 @@ def main():
     c.compare(".rela.dyn", c.relative[0x64e0b10][0], bytes.fromhex(info["rela"]))
     (HERE/"linked.hex").write_text(c.data.hex()+"\n")
     print(json.dumps(dict(node115=shared["SHA"], builds=2, **info, fdes=c.traces,
-                          windows=c.windows, rejected_flips=2*len(c.windows)), indent=2))
+                          windows=c.windows, rejected_flips=2*len(c.windows)), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
