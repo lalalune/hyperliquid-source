@@ -275,8 +275,8 @@ def main():
         rows = build_rows(args.built, target, old)
         meta, body, raw = linked(args.built, root(rows))
         if args.write:
-            (HERE / "records.json").write_text(json.dumps(rows, indent=2)+"\n")
-            (HERE / "link.json").write_text(json.dumps(meta, indent=2)+"\n")
+            (HERE / "records.json").write_text(json.dumps(rows, indent=2, sort_keys=True)+"\n")
+            (HERE / "link.json").write_text(json.dumps(meta, indent=2, sort_keys=True)+"\n")
             (HERE / "object.bin").write_bytes(body)
             (HERE / "linked.bin").write_bytes(raw)
     else:
