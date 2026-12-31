@@ -285,7 +285,7 @@ def replay(objects):
               if 'target' not in p.relative_to(base).parts}
     result = dict(target=dict(path=TARGET, sha256=v.SHA), inputs=inputs, objects=objects,
                   records=records, windows=windows)
-    return {'windows.json': (json.dumps(result, indent=2) + '\n').encode(), 'bodies.bin': blob}
+    return {'windows.json': (json.dumps(result, indent=2, sort_keys=True) + '\n').encode(), 'bodies.bin': blob}
 
 
 def register():
