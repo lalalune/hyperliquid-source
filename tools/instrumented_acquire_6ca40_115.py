@@ -105,8 +105,12 @@ def acquire(obj, hooks):
     # Exact shapes only: a dict subclass lying through get() could
     # spell the gate fields or the hooks themselves.
     _exact_dict(obj, "obj")
-    if any(key not in OBJ_KEYS for key in obj):
-        raise ValueError("obj carries undocumented keys")
+    # Exact keys up front, like the hooks check below: a
+    # str-subclass key hash-equal to 'ctx' passed the plain
+    # membership test and was only refused by the post-
+    # prologue _exact_keys, so the prologue side effect ran
+    # for a record shape a plain extra key refuses before it.
+    _exact_keys(obj, "obj", OBJ_KEYS)
     _exact_keys(_exact_dict(hooks, "hooks"), "hooks", HOOK_KEYS)
     events = []
 
