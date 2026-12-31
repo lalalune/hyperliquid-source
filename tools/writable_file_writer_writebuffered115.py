@@ -206,6 +206,17 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-writable-file-writer-writebuffered-115")
@@ -1593,7 +1604,7 @@ def _clock_pairs(n=64):
     CPU stop, finish-event steady, nanos stop) plus one system
     value; 64 pairs cover ~9 full chunks, after which the clock
     repeats its last pair (elapsed 0) -- deterministic."""
-    return [(1000000 + 1000 * j, 500000 + 700 * j) for j in range(n)]
+    return [(1000000 + 1000 * j, 500000 + 700 * j) for j in _exact_range(n)]
 
 
 def _base_writer(rng, **over):
