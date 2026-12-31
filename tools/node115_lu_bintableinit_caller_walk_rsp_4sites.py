@@ -13,6 +13,26 @@ import re
 import stat
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-rsp"
@@ -1025,7 +1045,7 @@ def main(argv=()):
           and fde.get("rets") == EXPECTED["ret"]
           and fde.get("ret_at") is None)
     for key in ("bin_table_init_sites", "lu_miss_sites"):
-        if type(rec.get(key)) is not list or any(
+        if type(_get_strict(rec, key)) is not list or any(
                 type(x) is not dict for x in rec[key]):
             raise ValueError("records.json %s is not exact" % key)
     check("records bti sites",
@@ -1130,11 +1150,11 @@ def main(argv=()):
                 va = t_addr + pos
                 i = bisect.bisect_right(starts, va) - 1
                 if i >= 0 and fdes[i][0] <= va < fdes[i][1]:
-                    cnt[fdes[i]] = cnt.get(fdes[i], 0) + 1
+                    cnt[fdes[i]] = _get_strict(cnt, fdes[i], 0) + 1
         pos += 1
     check("raw total 108", sum(cnt.values()) == 108,
           str(sum(cnt.values())))
-    check("raw this FDE 4", cnt.get(WINDOW) == 4, str(cnt.get(WINDOW)))
+    check("raw this FDE 4", _get_strict(cnt, WINDOW) == 4, str(_get_strict(cnt, WINDOW)))
     # records raw_e8_census_top head, recomputed: the seven largest
     # per-FDE raw counts (ties at 4 are many; counts are the claim)
     ranking = sorted(cnt.values(), reverse=True)[:7]
@@ -1152,7 +1172,7 @@ def main(argv=()):
           and all(type(x.get("raw")) is int for x in top))
     tiers = {}
     for v in cnt.values():
-        tiers[v] = tiers.get(v, 0) + 1
+        tiers[v] = _get_strict(tiers, v, 0) + 1
     check("raw tiers",
           tiers == {10: 1, 8: 1, 6: 2, 5: 1, 4: 8, 2: 12, 1: 17},
           str(tiers))
