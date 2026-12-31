@@ -145,7 +145,7 @@ def main():
     controls(target, body, doc)
     if args.write:
         binary.write_bytes(body)
-        records.write_text(json.dumps(doc, indent=2) + "\n")
+        records.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
         results.write_text(ledger(frame))
     require(binary.read_bytes() == body and json.loads(records.read_text()) == doc, "fresh build differs")
     require(results.read_text() == ledger(frame), "ledger")
