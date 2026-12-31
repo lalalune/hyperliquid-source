@@ -55,7 +55,7 @@ def main():
                     w["label"] = want[w["id"]]
                     ch = True
         if ch:
-            p.write_text(json.dumps(d, separators=(',', ':')) + "\n")
+            p.write_text(json.dumps(d, separators=(',', ':'), sort_keys=True) + "\n")
     missing = sorted(set(want) - set(seen))
     if missing:
         raise SystemExit(f"windows not found: {missing}")
