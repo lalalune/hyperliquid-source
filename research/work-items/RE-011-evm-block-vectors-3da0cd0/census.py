@@ -211,7 +211,7 @@ def main():
         else:
             raise AssertionError("accepted reversed vtable")
     print("target", elf.SHA)
-    for name, raw in [("bodies.bin", bodies), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, raw in [("bodies.bin", bodies), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(raw)
         assert (HERE/name).read_bytes() == raw
