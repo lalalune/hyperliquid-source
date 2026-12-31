@@ -25,7 +25,18 @@ def objdump_bytes():
             rows[int(match.group(1), 16)] = bytes.fromhex(match.group(2))
     return rows
 
+EXPECTED_EVIDENCE_MD_EXACT = ['# Evidence: node115 sibling return-tag family c182–c189', '', '- Target digest: `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`', '- Raw disassembly: `excerpts.objdump.txt`', '- Structured observations: `records.json`', '- Deterministic verifier: `verify.py`', '- Address coordinate system: linked ELF virtual addresses in `.text`; FDE values are `.eh_frame` virtual/file coordinates reported by the repository readers.', '- Reference revision: repository pinned inputs at base `a8a165e65d53abc1c996bcc9b609749529cfc41a`.', '', 'The verifier checks the digest, all eight exact FDE extents and unwind-index entries, one direct call target per extent, terminal store witnesses, and two padding/boundary negative controls. No captured binary is executed.']
+
+def evidence_md_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_EVIDENCE_MD_EXACT else 'EVIDENCE.md'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if evidence_md_exact_mismatch(open(_exact_dir / 'EVIDENCE.md').read().splitlines()):
+        raise AssertionError('EVIDENCE.md exact mismatch')
     data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     assert hashlib.sha256(data).hexdigest() == TARGET_SHA256, "target digest mismatch"
     sections, header = unwind_index(data)
