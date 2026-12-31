@@ -104,7 +104,7 @@ CONTROLS = [
 def main():
     image = X.load_image()
     found = replies(image)
-    text = json.dumps(found, indent=1) + "\n"
+    text = json.dumps(found, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         (HERE / "vectors.json").write_text(text)
     for case in found:
