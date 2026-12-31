@@ -243,7 +243,7 @@ def main(args):
         print(f"{kind} {row['start']:#x}..{row['end']:#x} raw={stats['raw_equal_bytes']}/{len(body)} "
               f"fields={len(row['relocations'])} residual={len(stats['non_relocation_difference_offsets'])} "
               f"controls={len(row['rejected_mutations'])} qualified={stats['relocation_qualified']}")
-    for name, content in [('records.json', json.dumps(results, indent=2)), ('rebuilt.hex', raw.hex())]:
+    for name, content in [('records.json', json.dumps(results, indent=2, sort_keys=True)), ('rebuilt.hex', raw.hex())]:
         path = HERE / name
         if args.write:
             path.write_text(content + '\n')
