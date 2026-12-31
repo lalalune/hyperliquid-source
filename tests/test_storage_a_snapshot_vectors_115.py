@@ -28,7 +28,7 @@ class SnapshotVectors(unittest.TestCase):
         self.assertEqual(rows, self.report["records"])
         self.assertEqual(v.shard(rows), history.original(v.SHARD))
         self.assertEqual([sum(r["key"] == k for r in rows) for k in ("200", "208")], [7, 7])
-        self.assertEqual(self.report["bindings"], json.loads(json.dumps(v.BINDINGS)))
+        self.assertEqual(self.report["bindings"], json.loads(json.dumps(v.BINDINGS, sort_keys=True)))
         for key, build in self.report["builds"].items():
             data = self.excerpts[build["source_offset"]:][:build["length"]]
             for field in build["relocations"]:
