@@ -1964,6 +1964,8 @@ def main(argv=None):
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--cases", type=int, default=CASES)
     args = ap.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        ap.error('--out must not be empty')
     try:
         s = generate(args.out, args.cases)
     except ToolError as e:
