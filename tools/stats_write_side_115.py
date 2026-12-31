@@ -81,6 +81,9 @@ tail-calls the third, which is behaviorally identical when no
 slot is overridden.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MASK64 = (1 << 64) - 1
 U64_CEILING = 13000000000000000000  # last histogram boundary
 TICKER_COUNT = 178                 # valid ticker ids 0..0xb1
@@ -183,6 +186,15 @@ def bucket_index(value):
 
 
 def _is_null_qword(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
