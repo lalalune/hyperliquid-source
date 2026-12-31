@@ -611,7 +611,7 @@ def _jsonable(v):
     _require_fields('_jsonable')
     if isinstance(v, bytes):
         return v.hex()
-    if isinstance(v, tuple):
+    if type(v) is tuple:
         return [_jsonable(x) for x in v]
     if isinstance(v, dict):
         return {k: _jsonable(x) for k, x in v.items()}
