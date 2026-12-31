@@ -37,6 +37,8 @@ calls the factory, installing the holder at owner+0x48 and a fresh
 array at owner+0x50.
 """
 from types import MappingProxyType
+from decimal import Decimal
+from fractions import Fraction
 
 # ---------------------------------------------------------------------------
 # Constants pinned by the excerpts.
@@ -80,6 +82,15 @@ def _exact_word(value, name):
 
 
 def _null_to_none(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # An exact-int spelling of a zero pointer qword is the null the
     # binary tests for (calloc and the reset leave such zeroes).
     if type(value) is int and value & ((1 << 64) - 1) == 0:
