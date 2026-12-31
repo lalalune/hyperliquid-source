@@ -1947,7 +1947,7 @@ def generate(out, n=CASES, controls=True):
             "byte_reached": [sum(1 for k, _, h in crow if k == "byte" and h not in (None, "unreached")),
                              sum(1 for k, _, h in crow if k == "byte" and h != "unreached")],
             "byte_unreached": sum(1 for k, _, h in crow if k == "byte" and h == "unreached")}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -1969,7 +1969,7 @@ def main(argv=None):
     except ToolError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    print(json.dumps({k: s[k] for k in ("cases", "mismatches", "controls")}, sort_keys=True))
+    print(json.dumps({k: s[k] for k in ("cases", "mismatches", "controls")}, sort_keys=True, allow_nan=False))
     return 0
 
 
