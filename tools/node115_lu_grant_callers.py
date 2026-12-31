@@ -30,6 +30,26 @@ import sys
 from pathlib import Path
 
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research" / "work-items" / "RE-001-node115-lu-grant-callers"
@@ -180,7 +200,7 @@ def verify(data=None):
         0x64E1080: 0x1559E80,  # esi=1 callee
     }
     for slot, want in want_addends.items():
-        if rela.get(slot) != want:
+        if _get_strict(rela, slot) != want:
             raise ValueError("relocation changed: slot %#x" % slot)
 
     # panic Location struct (file, line, col) in .data.rel.ro
@@ -189,7 +209,7 @@ def verify(data=None):
     if (line, col) != (64, 17):
         raise ValueError("panic location changed: 0x649cc08")
     # the file pointer reads 0 in the image; its relocation names the string
-    if rela.get(0x649CC08) != 0x4402CD:
+    if _get_strict(rela, 0x649CC08) != 0x4402CD:
         raise ValueError("panic location relocation changed: 0x649cc08")
     msg_off = va_to_off(by_name, 0x9171A2)
     if data[msg_off:msg_off + 20] != b"Out of bounds access":
@@ -276,7 +296,7 @@ def verify(data=None):
         (disp,) = struct.unpack_from("<i", raw, 2)
         if nxt + 6 + disp != got_slot:
             raise ValueError("mov esi,1 next GOT changed: %s" % entry["mov_site"])
-        if rela.get(got_slot) != int(resolutions[entry["next_got"]], 16):
+        if _get_strict(rela, got_slot) != int(resolutions[entry["next_got"]], 16):
             raise ValueError("mov esi,1 GOT resolution changed: %s" % entry["next_got"])
 
     return {
