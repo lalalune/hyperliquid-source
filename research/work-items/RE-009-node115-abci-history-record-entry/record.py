@@ -146,7 +146,7 @@ def audit(out, write):
         role="history_record_entry", symbol=symbol, start=START, end=START + len(native),
         target_body_sha256=sha(native), source_offset=0, source_length=len(body), source_body_sha256=sha(body),
         relocations=relocs, links=links, comparison=comparison, call_sites=sites, controls=negatives)])
-    for name, data in (("bodies.bin", body), ("compiled.json", (json.dumps(result, indent=2) + "\n").encode())):
+    for name, data in (("bodies.bin", body), ("compiled.json", (json.dumps(result, indent=2, sort_keys=True) + "\n").encode())):
         path = HERE / name
         if write:
             path.write_bytes(data)
