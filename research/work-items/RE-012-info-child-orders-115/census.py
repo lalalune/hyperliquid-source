@@ -270,7 +270,7 @@ def census(build):
     paths += [p/f for p in (SPOT, PERP) for f in ("Cargo.toml", "Cargo.lock", "state.rs")]
     doc = dict(target_sha256=q["SHA"], records=records, markets=detail, bindings=links,
                sources={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in paths})
-    return (json.dumps(doc, indent=2)+"\n").encode(), bytes(bodies)
+    return (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode(), bytes(bodies)
 
 
 def build_delta(records, bodies_sha, census_sha):
