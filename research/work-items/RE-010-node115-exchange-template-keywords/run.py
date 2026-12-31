@@ -82,7 +82,7 @@ def write(out):
     rels = census.rows_for(fn)
     (HERE / 'object.bin').write_bytes(fn[1])
     doc = dict(target_sha256=census.SHA, symbol=fn[0], relocations=rels, **result(t, fn[1], rels))
-    (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
     summary(doc)
 
 
@@ -114,7 +114,7 @@ def register():
                boundary_basis='Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length',
                evidence=REL + '/records.json',
                relocations=dict(path=REL + '/records.json', pointer=['relocations']))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[row]), indent=2) + '\n')
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[row]), indent=2, sort_keys=True) + '\n')
     index_path = ROOT / 'research/byte-windows.json'
     raw = index_path.read_text()
     index = json.loads(raw)
@@ -123,9 +123,9 @@ def register():
     for name in ('object.bin', 'records.json'):
         index['evidence_sha256'][f'{REL}/{name}'] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
     if raw.startswith('{\n'):
-        index_path.write_text(json.dumps(index, indent=2) + '\n')
+        index_path.write_text(json.dumps(index, indent=2, sort_keys=True) + '\n')
     else:
-        index_path.write_text(json.dumps(index, separators=(',', ':')) + '\n')
+        index_path.write_text(json.dumps(index, separators=(',', ':'), sort_keys=True) + '\n')
     print('registered', ID)
 
 
