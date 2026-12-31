@@ -1513,7 +1513,7 @@ class Machine:
             # W1), masked register-source form dest above
             # 15 (row.cc packs src1 reg | aaa << 5 | z << 8,
             # width 32, b=0, EVEX.256). Each 64-bit lane is
-            # src1 * 2**trunc(src2), trunc toward zero,
+            # src1 * 2**floor(src2), floor toward -inf,
             # under the 4-bit qword writemask. Special
             # cases: a NaN source yields that NaN quieted
             # (src1 first); infinite src1 with src2=-inf,
@@ -1561,7 +1561,8 @@ class Machine:
                     if b_bits >> 63:
                         return a_bits & (1 << 63)
                     return (a_bits & (1 << 63)) | 0x7FF0000000000000
-                n = int(b)
+                import math as _math
+                n = _math.floor(b)
                 if n > 3000:
                     return (a_bits & (1 << 63)) | 0x7FF0000000000000
                 if n < -3000:
