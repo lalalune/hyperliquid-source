@@ -111,14 +111,14 @@ def replay(selection):
                   records=[r for r in trials if r["prior_index"] is not None],
                   unchanged=[r for r in trials if r["prior_index"] is None])
     return {"previous.json": b"[\n" + lines(previous) + b"\n]\n",
-            "comparison.json": json.dumps(report, separators=(",", ":")).encode() + b"\n",
+            "comparison.json": json.dumps(report, separators=(",", ":"), sort_keys=True).encode() + b"\n",
             "placed.bin": code, "rejected.bin": rejected}
 
 
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--base":
         selection = select(Path(sys.argv[2]))
-        (HERE / "selection.json").write_text(json.dumps(selection, indent=1) + "\n")
+        (HERE / "selection.json").write_text(json.dumps(selection, indent=1, sort_keys=True) + "\n")
         for name, value in replay(selection).items():
             (HERE / name).write_bytes(value)
     else:
