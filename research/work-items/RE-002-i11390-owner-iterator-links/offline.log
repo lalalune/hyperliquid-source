@@ -1,0 +1,39 @@
+RE-002 #11390. Replay of 2775824b0 and the typed projection on main bdf0209e0c6575b86b7744231799e5ca62c6ec45
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rust 1.95.0, Python 3.12. Isolated network namespace. The capture was read-only and non-executable.
+
+Previous check with the owner symbol changed on a private copy of compiler.json
+original: both owner calls name the same middle drop
+original: changing its compiler suffix in memory preserves every recorded field
+
+unshare -Urn python3 -B -m unittest discover -s tests -p test_owner_iterator_links_115.py -v
+test_changed_thin_lto_suffix ... ok
+test_each_destination ... ok
+test_same_bytes_different_instance ... ok
+Ran 3 tests
+OK
+
+All six original compiler bodies and unwind records stayed identical.
+unshare -Urn python3 -B research/work-items/RE-002-i11390-owner-iterator-links/verify.py --rebuild
+two fresh builds reproduced 18 unplaced bodies, fields and unwind records
+no tail: only the wide iterator changed to the narrow body
+no row prefix: only the wide owner and vector changed to the narrow bodies
+0x59ce170 raw 174 / 194 fixed 170 / 170 unwind equal
+0x594e120 raw 268 / 304 fixed 257 / 268 unwind equal
+0x59556b0 raw 225 / 240 fixed 220 / 220 unwind equal
+0x5953e40 open 443 built, 411 in #115
+0x59532f0 open 272 built, 262 in #115
+0x5957530 open 187 built, 187 in #115
+0x594d010 open 39 built, 39 in #115
+0x51dda90 open 938 built, 938 in #115
+0x524e570 open 849 built, 849 in #115
+0x2824570 raw 170 / 194 fixed 170 / 170 unwind equal
+0x277ff30 raw 270 / 304 fixed 268 / 268 unwind equal
+0x2776e90 raw 236 / 256 fixed 236 / 236 unwind equal
+0x2780350 raw 417 / 443 fixed 415 / 415 unwind equal
+0x277faf0 raw 244 / 272 fixed 244 / 244 unwind equal
+0x27832d0 raw 179 / 187 fixed 179 / 179 unwind equal
+0x277a560 raw 31 / 39 fixed 31 / 31 unwind equal
+0x2448aa0 open 938 built, 938 in #115
+0x247e180 open 849 built, 849 in #115
+rejected 26 crossed call edges, 104 wrong addends, 16 damaged unwind fields, 4 wrong opcodes and 2 wrong strides
