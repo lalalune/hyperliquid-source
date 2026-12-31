@@ -18,6 +18,28 @@ hooks: the model records their call-site contracts, it does not
 invent their internals.
 """
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 SENTINEL = 0xFFFFFFFF
 MASK32 = 0xFFFFFFFF
 MASK64 = 0xFFFFFFFFFFFFFFFF
@@ -348,7 +370,7 @@ class Registry:
     def lookup(self, name):
         """0x5eee790: return the entry's +0x28 slot, or None."""
         trimmed, _count = trim_trailing_digits(_registry_name(name))
-        return self.entries.get(trimmed)
+        return _get_strict(self.entries, trimmed)
 
 
 def trim_invoke(obj, entry, name, dump_string, factories):
@@ -372,7 +394,7 @@ def trim_invoke(obj, entry, name, dump_string, factories):
     raw = name if isinstance(name, bytes) else name.encode("utf-8")
     trimmed, count = trim_trailing_digits(raw)
     suffix = raw[len(trimmed):len(trimmed) + count]
-    factory = factories.get(entry)
+    factory = _get_strict(factories, entry)
     if factory is None:
         return None
     return factory(obj, suffix, dump_string)
