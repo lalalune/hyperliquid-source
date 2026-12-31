@@ -23,7 +23,7 @@ def observed(folder):
 
 def prove(saved):
     # JSON tuples from capture are lists on disk.
-    fresh = json.loads(json.dumps(saved))
+    fresh = json.loads(json.dumps(saved, sort_keys=True))
     require(fresh.keys() == EXPECTED.keys(), "observation keys")
     for key, value in EXPECTED.items():
         if key != "elf_sha256":
@@ -75,4 +75,4 @@ if __name__ == "__main__":
         second, b = observed(sys.argv[2])
         prove(a)
         prove(b)
-        print(json.dumps(compare(first, second), indent=2))
+        print(json.dumps(compare(first, second), indent=2, sort_keys=True))
