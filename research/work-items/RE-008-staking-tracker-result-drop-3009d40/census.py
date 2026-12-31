@@ -164,7 +164,7 @@ def main():
     row = read(Path(sys.argv[1]).resolve(),t,node,frames)
     check(row == read(Path(sys.argv[2]).resolve(),t,node,frames), "two builds")
     doc = dict(target_sha256=lib["NODE"],windows=[row],windows_total=1,bytes_total=275,raw_equal_bytes=row["raw_equal_bytes"])
-    for file, data in [("census.json",(json.dumps(doc,indent=2)+"\n").encode()),("bodies.bin",bytes.fromhex(row["raw"]))]:
+    for file, data in [("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode()),("bodies.bin",bytes.fromhex(row["raw"]))]:
         if sys.argv[3:] == ["--write"]:
             (HERE/file).write_bytes(data)
         check((HERE/file).read_bytes() == data, file)
