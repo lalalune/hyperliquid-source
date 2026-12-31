@@ -148,7 +148,7 @@ def audit(image, result):
     report = dict(sha256=ad.SHA256, builds=[build], controls=controls, callees=calls,
                   flags=FLAGS, capstone=capstone.__version__,
                   rustc=subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).splitlines())
-    return {'records.json': json.dumps(report, indent=2) + '\n', 'rebuilt.hex': body.hex() + '\n'}
+    return {'records.json': json.dumps(report, indent=2, sort_keys=True) + '\n', 'rebuilt.hex': body.hex() + '\n'}
 
 
 if __name__ == '__main__':
