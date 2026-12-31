@@ -172,7 +172,7 @@ def run(folder, write):
                             source_offset=0, source_body_sha256=sha(body), target_body_sha256=sha(target),
                             comparison=stats, relocations=rows))
     doc = dict(target="node115", sha256=SHA, template=literal.hex(), records=records)
-    for filename, raw in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for filename, raw in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         path = HERE/filename
         if write:
             path.write_bytes(raw)
