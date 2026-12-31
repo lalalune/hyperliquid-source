@@ -145,6 +145,11 @@ def make_obj(f88=0, f90=0, f98=0, fa0=0, count=0, groups=None):
 
 
 def _exact_keys(value, allowed, what):
+    # Only an exact dict is the documented record: a dict
+    # subclass can lie through __iter__ about its keys
+    # (cf. element_teardown_115._exact_keys).
+    if type(value) is not dict:
+        raise ElementRatePassError('%s must be an exact dict' % what)
     if any(type(key) is not str for key in value) or not (
             set(value) <= allowed):
         raise ElementRatePassError(
