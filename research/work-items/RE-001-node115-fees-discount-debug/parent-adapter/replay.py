@@ -92,16 +92,16 @@ def code(start):
 
 def compare(label, body):
     assert len(body) == len(target)
-    print(label, sum(x == y for x, y in zip(body, target)), "/", len(target), sha(body))
+    print(label, sum(x == y for x, y in zip(body, target)), "/", len(target), sha(body), flush=True)
 
 
-print("RE-001 #3913 python3", Path(__file__).relative_to(Path.cwd()))
-print(platform.system(), platform.machine(), platform.python_version())
-print(output("rustc", "+1.95.0", "-V"), output("objdump", "--version").splitlines()[0])
-print(*FLAGS, "probe.rs")
+print("RE-001 #3913 python3", Path(__file__).relative_to(Path.cwd()), flush=True)
+print(platform.system(), platform.machine(), platform.python_version(), flush=True)
+print(output("rustc", "+1.95.0", "-V"), output("objdump", "--version").splitlines()[0], flush=True)
+print(*FLAGS, "probe.rs", flush=True)
 node = NODE.read_bytes()
 assert sha(node) == SHA == json.loads(Path("work/index/node-115-fde.json").read_text())["binary_sha256"]
-print("node115", SHA, "probe.rs", sha((HERE / "probe.rs").read_bytes()))
+print("node115", SHA, "probe.rs", sha((HERE / "probe.rs").read_bytes()), flush=True)
 ends = {}
 for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
     start, end, _, section, *_ = line.split("\t")
@@ -111,7 +111,7 @@ relative = {slot: dest for slot, kind, dest in struct.iter_unpack(
     "<QQq", node[0x6be8:0x6be8+0x163cc8]) if kind == 8}
 sections, rels = build()
 assert (sections, rels) == build()
-print("two identical section and relocation maps")
+print("two identical section and relocation maps", flush=True)
 parent, = (k for k, v in sections.items() if "Debug" in k and len(v) == 590)
 body = sections[parent]
 ops = rels[parent]
@@ -134,10 +134,10 @@ for off, method in [(68, LIST), (120, DIRECT), (157, DISCOUNT), (201, BORROWED)]
     methods[method] = ".text." + symbol
     options = tables(method)
     destinations[off] = nearest(options, discount_table)
-    print(hex(off), table, "+24", symbol, "=>", hex(method), "tables", *map(hex, options))
+    print(hex(off), table, "+24", symbol, "=>", hex(method), "tables", *map(hex, options), flush=True)
 assert "5floatdNtB7_5Debug3fmt" in methods[DIRECT] and "Discount" in methods[DISCOUNT]
 for method in [LIST, DISCOUNT, BORROWED]:
-    print(hex(method), "probe/target sizes", len(sections[methods[method]]), len(code(method)))
+    print(hex(method), "probe/target sizes", len(sections[methods[method]]), len(code(method)), flush=True)
 
 # Re-encode the borrowed helper using its own relocations and known float anchors.
 borrow = methods[BORROWED]
@@ -145,7 +145,7 @@ float_refs = {25: 0x450180, 37: 0x459298, 51: 0x459b50,
               89: 0x167c040, 107: 0x167bc20, 123: 0x167c360}
 assert rels[borrow].keys() == float_refs.keys()
 assert place(sections[borrow], BORROWED, rels[borrow], float_refs) == code(BORROWED)
-print("borrowed 127/127", sha(code(BORROWED)))
+print("borrowed 127/127", sha(code(BORROWED)), flush=True)
 # Direct consumes [rdi], borrowed consumes [[rdi]]. Compare the remainder
 # instruction-for-instruction, resolving all six displacements independently.
 direct, borrowed = code(DIRECT), code(BORROWED)
@@ -158,7 +158,7 @@ for off, dest in float_refs.items():
     assert DIRECT + off - 3 + disp - rels[borrow][off][2] == dest
     cursor = off + 4
 assert len(direct) == cursor - 3 == 124
-print("direct", direct.hex(), "same six destinations", *map(hex, float_refs.values()))
+print("direct", direct.hex(), "same six destinations", *map(hex, float_refs.values()), flush=True)
 
 # Independently follow the list-loop LEA and GOT load.
 loop = code(LIST)
@@ -167,7 +167,7 @@ element = LIST + 86 + struct.unpack_from("<i", loop, 82)[0]
 entry = LIST + 101 + struct.unpack_from("<i", loop, 97)[0]
 assert element in tables(BORROWED) and element != destinations[201]
 assert relative[entry] == 0x167e150
-print("list", hex(list_table), "element", hex(element), "entry GOT", hex(entry), loop[79:138].hex())
+print("list", hex(list_table), "element", hex(element), "entry GOT", hex(entry), loop[79:138].hex(), flush=True)
 
 # Predict names from compiler strings. Exclude substrings of the other names.
 words = {o: sections[s] for o, (_, s, _) in ops.items() if o not in destinations}
@@ -181,7 +181,7 @@ for off, word in words.items():
     candidates = [pos for pos in hits if pos not in embedded and
                   not node.startswith(b": ", pos + len(word))]
     destinations[off] = nearest(candidates, anchor)
-    print(hex(off), word, "hits", len(hits), "eligible", len(candidates))
+    print(hex(off), word, "hits", len(hits), "eligible", len(candidates), flush=True)
 
 # Compare only after all predictions. Baseline is the earlier ten placements.
 assert destinations.keys() == ops.keys()
@@ -198,15 +198,15 @@ assert after == target
 restored = after.copy()
 for off in sorted(ops):
     dest = destinations[off]
-    print("old" if off in old else "new", hex(off), ops[off][0], hex(dest), after[off:off+4].hex())
+    print("old" if off in old else "new", hex(off), ops[off][0], hex(dest), after[off:off+4].hex(), flush=True)
     restored[off:off+4] = bytes(4)
     assert place(body, PARENT, ops, destinations | {off: dest + 8}) != target
 assert restored == body
 for off, method in [(120, DIRECT), (201, BORROWED)]:
     alt, = set(tables(method)) - {destinations[off]}
     assert place(body, PARENT, ops, destinations | {off: alt}) != target
-    print("rejected alternate", hex(off), hex(alt))
+    print("rejected alternate", hex(off), hex(alt), flush=True)
 flipped = after.copy()
 flipped[0] ^= 1
 assert flipped != target
-print("reversible; 18 shifted destinations and opcode flip rejected")
+print("reversible; 18 shifted destinations and opcode flip rejected", flush=True)
