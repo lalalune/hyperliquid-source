@@ -645,7 +645,7 @@ def make_name_cases(data, secs, names):
 
 
 def write_json(out, name, value):
-    (out / name).write_text(json.dumps(value, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / name).write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def write_tsv(out, name, columns, rows):
@@ -825,7 +825,7 @@ def collect(data):
     for sample in samples:
         pieces = ascii_trim_split(sample, 32)
         split_rows.append({'input_hex': sample.hex(), 'count': len(pieces),
-                           'tokens_hex_json': json.dumps([x.hex() for x in pieces], separators=(',', ':'))})
+                           'tokens_hex_json': json.dumps([x.hex() for x in pieces], separators=(',', ':'), allow_nan=False)})
 
     nul_rows = []
     for length in range(nul_constants['maximum_short_length'] + 1):
@@ -979,7 +979,7 @@ def main():
     result = collect(data)
     if args.compare_94 is not None:
         comparison = historical_compare(args.compare_94.read_bytes(), data)
-        print(json.dumps(comparison, sort_keys=True))
+        print(json.dumps(comparison, sort_keys=True, allow_nan=False))
     emit(result, args.out)
     return 0
 
