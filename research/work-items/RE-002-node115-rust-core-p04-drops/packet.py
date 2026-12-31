@@ -118,8 +118,8 @@ def trim():
         if b not in at: at[b] = len(blob); blob += b
         recs.append({**r, "source_offset": at[b]})
     doc["records"] = recs; doc["summary"] = {**doc["summary"], **summary(recs)}
-    (HERE / "bodies.bin").write_bytes(blob); (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + "\n")
-    print(json.dumps(doc["summary"], indent=1))
+    (HERE / "bodies.bin").write_bytes(blob); (HERE / "windows.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    print(json.dumps(doc["summary"], indent=1, sort_keys=True))
 
 
 def match(paths):
@@ -167,8 +167,8 @@ def match(paths):
     doc = {"schema_version": 1, "work_item": "RE-002", "target_sha256": SHA, "captured_binary_executed": False, "binaries": BINS,
         "summary": {**summary(recs), "rejected_addresses": {"every_candidate_contradicted": len(contradicted - unresolved - set(best)),
             "callee_not_reproduced_outside_allocation": len(unresolved - set(best))}}, "records": recs}
-    (HERE / "bodies.bin").write_bytes(blob); (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + "\n")
-    print(json.dumps(doc["summary"], indent=1))
+    (HERE / "bodies.bin").write_bytes(blob); (HERE / "windows.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    print(json.dumps(doc["summary"], indent=1, sort_keys=True))
 
 
 def register():
@@ -184,11 +184,11 @@ def register():
             "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
             "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
             "evidence": REL + "/windows.json", "relocations": {"path": REL + "/windows.json", "pointer": ["records", i, "relocations"]}})
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + "\n")
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     p = ROOT / "research/byte-windows.json"; reg = json.loads(p.read_text())
     if SHARD not in reg["shards"]: reg["shards"].append(SHARD)
     for f in ("windows.json", "bodies.bin"): reg["evidence_sha256"][REL + "/" + f] = digest((HERE / f).read_bytes())
-    p.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+    p.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     print("registered", len(ws))
 
 
