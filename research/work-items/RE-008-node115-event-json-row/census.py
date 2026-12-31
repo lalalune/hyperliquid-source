@@ -246,7 +246,7 @@ def run(folder, write):
     check(get(shared, PUT)[2].data() == original, "unchanged row")
     print("shared decimal", len(wrong), cert.sha(wrong), "indirect call at +0xe9")
     report = dict(target_sha256=SHA, records=records)
-    for filename, content in [("bodies.bin", raw), ("census.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for filename, content in [("bodies.bin", raw), ("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/filename).write_bytes(content)
         check((HERE/filename).read_bytes() == content, filename)
