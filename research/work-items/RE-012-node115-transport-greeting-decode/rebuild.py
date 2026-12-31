@@ -94,7 +94,7 @@ def replay(directory=None, write=False):
     if write:
         require(directory is not None, "writing requires a rebuild")
         code.write_text(source.hex() + "\n")
-        record.write_text(json.dumps(result, indent=2) + "\n")
+        record.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     saved = json.loads(record.read_text())
     require(symbol_name(saved["object"]["symbol"]) == symbol_name(obj["symbol"]),
             "decoder symbol changed")
@@ -111,4 +111,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     row = replay(args.target_dir, args.write)
     print(HERE.name, SHA256)
-    print(json.dumps(row["comparison"]))
+    print(json.dumps(row["comparison"], sort_keys=True))
