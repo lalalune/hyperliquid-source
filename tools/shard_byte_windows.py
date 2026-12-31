@@ -118,7 +118,7 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
         folded = filename.casefold()
         _require(folded not in planned_names,
                  f'two byte registry groups plan the same shard file: {filename}')
-        payload = json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':')) + '\n'
+        payload = json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':'), allow_nan=False) + '\n'
         _require(len(payload.encode('utf-8')) <= max_shard_bytes,
                  f'planned byte shard {filename} exceeds the {max_shard_bytes}-byte cap; '
                  'a single window record cannot be split across shards')
@@ -126,7 +126,7 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
         planned.append((filename, payload))
 
     def plan_chunked(prefix, rows):
-        encoded = [json.dumps(w, separators=(',', ':')) for w in rows]
+        encoded = [json.dumps(w, separators=(',', ':'), allow_nan=False) for w in rows]
         total_est = sum(len(s) + 1 for s in encoded) + 40
         if total_est <= max_shard_bytes:
             plan_shard(f'{prefix}.json', rows)
@@ -153,7 +153,7 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
     other_deps = []
     for dep in sorted(dep_groups):
         rows = dep_groups[dep]
-        est = sum(len(json.dumps(w, separators=(',', ':'))) + 1 for w in rows)
+        est = sum(len(json.dumps(w, separators=(',', ':'), allow_nan=False)) + 1 for w in rows)
         if est < SMALL_DEP_THRESHOLD:
             other_deps.extend(rows)
         else:
@@ -195,7 +195,7 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
     index = {k: v for k, v in registry.items() if k not in ('windows', 'shards')}
     index['shards'] = shard_paths
     index['windows'] = []
-    index_payload = json.dumps(index, separators=(',', ':')) + '\n'
+    index_payload = json.dumps(index, separators=(',', ':'), allow_nan=False) + '\n'
 
     shard_dir.mkdir(parents=True, exist_ok=True)
     for filename, payload in planned:
@@ -218,7 +218,7 @@ def main():
     parser.add_argument('--root', type=Path, default=ROOT)
     args = parser.parse_args()
     summary = shard_registry(args.root)
-    print(json.dumps({k: v for k, v in summary.items() if k != 'shards'}, indent=2))
+    print(json.dumps({k: v for k, v in summary.items() if k != 'shards'}, indent=2, allow_nan=False))
 
 
 if __name__ == '__main__':
