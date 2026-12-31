@@ -522,7 +522,7 @@ def generate() -> dict:
     packet = PACKET
     packet.mkdir(parents=True, exist_ok=True)
     (packet / "records.json").write_text(
-        json.dumps(records, indent=2, sort_keys=True) + "\n")
+        json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     for role, (start, size) in sorted(export_bodies(records).items()):
         (packet / f"{role}.objdump.txt").write_bytes(
             objdump(start, size))
@@ -533,7 +533,7 @@ def generate() -> dict:
         digests.append(
             f"{hashlib.sha256(path.read_bytes()).hexdigest()}  "
             f"{path.name}")
-    (packet / "MANIFEST.sha256").write_text("\n".join(digests) + "\n")
+    (packet / "MANIFEST.sha256").write_text("\n".join(digests) + "\n", encoding="utf-8")
     return records
 
 
