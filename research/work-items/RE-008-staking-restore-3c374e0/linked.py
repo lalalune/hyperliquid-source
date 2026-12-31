@@ -88,7 +88,7 @@ def main():
                   source_sha256=lib.sha(src.encode()), flags=lib.DOWN)
     out = HERE/"linked.json"
     if sys.argv[1:] == ["--write"]:
-        out.write_text(json.dumps(result, indent=2)+"\n")
+        out.write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
     check(json.loads(out.read_text()) == result, "retained result")
     print(result["node"])
     print("Two identical builds. 0x3c374e0 placed 706, 0x451d9a0 placed 425.")
