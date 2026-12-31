@@ -99,7 +99,7 @@ def run(write=False):
               ("roots.rs", "slots.rs", "cases.rs", "dispatch_aligned.rs", "verify.py")}
     result = dict(target_sha256=d.SHA, rustc=version, flags=d.FLAGS, baseline=inputs,
                   compiled_dispatch_sha256=d.digest(text.encode()), records=records)
-    for file, value in (("records.json", json.dumps(result, indent=2) + "\n"),
+    for file, value in (("records.json", json.dumps(result, indent=2, sort_keys=True) + "\n"),
                         ("rebuilt.hex", "\n".join(raw[i:i+64].hex() for i in range(0, len(raw), 64)) + "\n")):
         if write:
             (HERE / file).write_text(value)
