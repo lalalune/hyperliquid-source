@@ -207,7 +207,7 @@ def main():
         first, second = [examine(node, *compile_candidate(Path(d)/run)) for run in ('a', 'b')]
     require(first == second, 'build drift')
     body, report = first
-    for ext, raw in [('bin', body), ('json', (json.dumps(report, indent=1)+'\n').encode())]:
+    for ext, raw in [('bin', body), ('json', (json.dumps(report, indent=1, sort_keys=True)+'\n').encode())]:
         path = HERE/('withdrawal.'+ext)
         if args.write:
             path.write_bytes(raw)
