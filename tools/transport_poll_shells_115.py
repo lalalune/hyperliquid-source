@@ -1385,6 +1385,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out', required=True, type=Path)
     args = ap.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        ap.error('--out must not be empty')
     result = run()
     for name in emit(args.out, result):
         print(name)
