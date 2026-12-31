@@ -198,7 +198,7 @@ def rebuild(args, tmp):
                   fdes=sum(START <= v < END for v in frames), registry=rows, assembly_sections=extras,
                   crt_tail=dict(start=TAIL, bytes=len(tail), sha256=digest(tail), comparison_sha256=REPORT),
                   linker=placement)
-    return (json.dumps(report, indent=2) + "\n").encode(), linked
+    return (json.dumps(report, indent=2, sort_keys=True) + "\n").encode(), linked
 
 
 def main():
