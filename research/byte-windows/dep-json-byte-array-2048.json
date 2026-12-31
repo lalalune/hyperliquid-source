@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-json-byte-array-2048-3fd2880",
+      "label": "serde_json 1.0.152 deserialize_bytes for serde_bytes::ByteArrayVisitor<2048> (0x3fd2880)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 66922624,
+      "end": 66923713,
+      "target_body_sha256": "2782e149d90bcf9182da40cead4b21fb1e11328e4f28e1fa8f885ba15bf4ac2c",
+      "source": {
+        "path": "research/work-items/RE-002-node115-json-byte-array-2048/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1089,
+        "body_sha256": "42742e20b3701a744fa41af2e0f33f694b7145b080df994e50a30b8aac1cd39e"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO serde_json 1.0.152 + serde_bytes 0.11.19 rebuild",
+      "boundary_basis": "Complete node #115 .text FDE and full STT_FUNC with matching unwind and exception data, unlinked",
+      "evidence": "research/work-items/RE-002-node115-json-byte-array-2048/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-json-byte-array-2048/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

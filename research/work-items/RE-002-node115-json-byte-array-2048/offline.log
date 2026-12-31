@@ -1,0 +1,59 @@
+Unwind comparison equal
+Offline build 1 matches the saved record
+Unwind comparison equal
+Offline build 2 matches the saved record
+NEGATIVE neg_width non-relocation differences [28, 363, 364, 465, 466, 501, 506, 615, 629, 630, 669, 710, 730]
+NEGATIVE neg_one_error_drop 1052 bytes instead of 1089
+NEGATIVE neg_cgu16 1167 bytes instead of 1089
+OK 0x3fd2880 1089 B, 949 non-relocation bytes equal, 953 raw-equal, 35 relocations
+    offset=116 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=173 destination=0x64ea668 got=0x5c56f10 registered=node115-ovf-vendor-5c56f10
+    offset=281 destination=0x3ef1a90 registered=node115-json-reader-error-copies-3ef1a90
+    offset=371 destination=0x64df750 got=memset registered=None
+    offset=407 destination=0x3f4cb30 registered=node115-rmp-json-w13-3f4cb30
+    offset=438 destination=0x3f86140 registered=node115-rust-vendor-w7-vendored-crates-3f86140
+    offset=512 destination=0x64df508 got=memcpy registered=None
+    offset=565 destination=0x3ef3560 registered=node115-rmp-json-w13-3ef3560
+    offset=675 destination=0x64df508 got=memcpy registered=None
+    offset=716 destination=0x64df508 got=memcpy registered=None
+    offset=786 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=795 destination=0x647af80 unchecked_data=True
+    offset=808 destination=0x45a8f80 registered=node115-rmp-json-w13-45a8f80
+    offset=842 destination=0x3f38b20 registered=node115-w20-unattributed-b-3f38b20
+    offset=858 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=872 destination=0x4671240 registered=node115-rmp-json-w13-4671240
+    offset=883 destination=0x4671240 registered=node115-rmp-json-w13-4671240
+    offset=901 destination=0x647af80 unchecked_data=True
+    offset=914 destination=0x3ef2ab0 registered=node115-rmp-json-w13-3ef2ab0
+    offset=923 destination=0x647af80 unchecked_data=True
+    offset=936 destination=0x3ef2ab0 registered=node115-rmp-json-w13-3ef2ab0
+    offset=945 destination=0x647af80 unchecked_data=True
+    offset=955 destination=0x45a8f80 registered=node115-rmp-json-w13-45a8f80
+    offset=978 destination=0x647dd08 unchecked_data=True
+    offset=984 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+    offset=991 destination=0x647de00 unchecked_data=True
+    offset=997 destination=0x64df848 got=0x1681e40 registered=node115-crypto-overflow-1681e40
+    offset=1004 destination=0x647de00 unchecked_data=True
+    offset=1010 destination=0x64df520 got=0x1681da0 registered=node115-std-1681da0
+    offset=1031 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1039 destination=0x63f0a50 registered=None
+    offset=1054 destination=0x3f1b6d0 registered=node115-w2-thinlto-3f1b6d0
+    offset=1071 destination=0x3f1b6d0 registered=node115-w2-thinlto-3f1b6d0
+    offset=1079 destination=0x63f0a50 registered=None
+    offset=1085 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 1089, "relocations": 35}
+NEGATIVE 0x3fd2880 bit 0 at +0x0 rejected: FAIL: 0x3fd2880: non-relocation differences at [0]
+NEGATIVE 0x3fd2880 bit 3 at +0x42 rejected: FAIL: 0x3fd2880: non-relocation differences at [66]
+NEGATIVE 0x3fd2880 bit 1 at +0x101 rejected: FAIL: 0x3fd2880: non-relocation differences at [257]
+NEGATIVE 0x3fd2880 bit 5 at +0x1b0 rejected: FAIL: 0x3fd2880: non-relocation differences at [432]
+NEGATIVE 0x3fd2880 bit 2 at +0x240 rejected: FAIL: 0x3fd2880: non-relocation differences at [576]
+NEGATIVE 0x3fd2880 bit 4 at +0x2c0 rejected: FAIL: 0x3fd2880: non-relocation differences at [704]
+NEGATIVE 0x3fd2880 bit 7 at +0x360 rejected: FAIL: 0x3fd2880: non-relocation differences at [864]
+NEGATIVE 0x3fd2880 bit 6 at +0x413 rejected: FAIL: 0x3fd2880: non-relocation differences at [1043]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x3fd2880: non-relocation differences at [116]
+SELF-TEST OK: 8 bit controls, 16 E8/E9 destinations at FDE starts
+Two direct calls use the _Unwind_Resume PLT exception to the FDE check
+Location +0x3d2 read.rs target 570:9 probe 570:9
+Location +0x3df de.rs target 1750:17 probe 1750:17
+Location +0x3ec de.rs target 1750:17 probe 1750:17
+LtHash/RawHash callers, ByteArrayVisitor<2048> vtable, and 3 panic locations passed
