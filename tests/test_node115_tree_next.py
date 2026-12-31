@@ -25,7 +25,7 @@ class TreeNextTests(unittest.TestCase):
    for image in (self.im,changed):
     machine,_=native.fixture(image,h,fan,leaf,shape=shape,ready=ready,index=index,level=0)
     result=native.step(machine);state=[machine.load(native.STATE+8*i,8) for i in range(9)]
-    values.append(json.loads(json.dumps((result,state))))
+    values.append(json.loads(json.dumps((result,state), sort_keys=True)))
    self.assertEqual(values,[rec['before'],rec['after']]);self.assertNotEqual(*values)
   self.assertEqual(hashlib.sha256(self.im.data).hexdigest(),native.SHA)
  def test_empty_bad_tag_and_lazy_canonicalization_order(self):
