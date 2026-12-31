@@ -501,7 +501,7 @@ def main() -> int:
     comp_path = PACKET_DIR / "comparison.json"
     if args.write:
         placed_path.write_bytes(bin1)
-        comp_path.write_text(json.dumps(doc1, indent=2) + "\n", encoding="utf-8")
+        comp_path.write_text(json.dumps(doc1, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if args.check:
         if placed_path.read_bytes() != bin1:
             raise RuntimeError("placed.bin mismatch against rebuild!")
