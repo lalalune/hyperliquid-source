@@ -1085,6 +1085,8 @@ def main():
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--legacy', type=Path)
     args = ap.parse_args()
+    if not args.out.parts:
+        ap.error('--out must not be empty')
     files = generate(TARGET.read_bytes())
     if args.legacy is not None:
         print(json.dumps(legacy_check(args.legacy.read_bytes()), sort_keys=True))
