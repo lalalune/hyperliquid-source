@@ -1912,7 +1912,7 @@ def row_text(group, s, got, index):
 
 def write(out, result, img, insns, rows, ctl):
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'evidence.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    (out / 'evidence.json').write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n')
     lines = ['va\tsize\tbytes\tdecoded'] + [f'{i.va:#x}\t{i.size}\t{i.raw.hex()}\t{show(i)}' for i in insns]
     (out / 'instructions.tsv').write_text('\n'.join(lines) + '\n')
     head = 'index\tgroup\tfn\tkey\tsecondary_total\tfractions\tstatus\thooks\tcell_touches\tfinal_cells_sha12'
@@ -1924,7 +1924,7 @@ def write(out, result, img, insns, rows, ctl):
     survivors = sum(o.startswith('equivalent') for _, o in ctl)
     measure = {'cases': result['evaluation']['vectors'], 'negative_controls': killed,
                'negative_detected': killed, 'equivalent_survivors_listed_apart': survivors}
-    (out / 'measure.json').write_text(json.dumps(measure, indent=2, sort_keys=True) + '\n')
+    (out / 'measure.json').write_text(json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + '\n')
 
 
 def main(argv=None):
@@ -1940,7 +1940,7 @@ def main(argv=None):
         return 1
     write(args.out, result, img, insns, rows, ctl)
     print(json.dumps({'vectors': result['evaluation']['vectors'], 'instructions': result['instructions'],
-                      'controls': result['controls']}, sort_keys=True))
+                      'controls': result['controls']}, sort_keys=True, allow_nan=False))
     return 0
 
 
