@@ -29,7 +29,7 @@ for va,ops in [
 ]:
     for op in ops:
         i = next(h["md"].disasm(window(va,15),va))
-        print(hex(va),i.bytes.hex(),i.mnemonic,i.op_str)
+        print(hex(va),i.bytes.hex(),i.mnemonic,i.op_str, flush=True)
         assert (i.mnemonic,i.op_str) == ("mov",op)
         va += i.size
 # Check the handler range and its second-panic edge in the caller LSDA.
@@ -38,7 +38,7 @@ def lsda(start,off,n):
     f = h["target"].get_section_by_name(".eh_frame")["sh_addr"]+off+17
     assert window(f-1,1)==b"\x04"
     t = f+struct.unpack("<i",window(f,4))[0]
-    print(hex(start),"LSDA",hex(t),window(t,n).hex())
+    print(hex(start),"LSDA",hex(t),window(t,n).hex(), flush=True)
     return window(t,n)
 
 caller = lsda(0x5cfc3e0,0x72ed48,40)
@@ -63,15 +63,15 @@ for r,(pos,kind,name,dst) in zip(rel.iter_relocations(),[
         assert name in section.name and section.data()==window(dst,1)==b"\0"
         i = next(h["md"].disasm(window(0x5bb1992,7),0x5bb1992))
         assert i.mnemonic=="lea" and i.address+i.size+i.operands[1].mem.disp==dst
-        print("producer",hex(i.address),i.bytes.hex())
+        print("producer",hex(i.address),i.bytes.hex(), flush=True)
     else:
         assert sym.name==name
         edge(a+pos-2,dst)
-    print(pos,kind,name,-4,hex(dst))
+    print(pos,kind,name,-4,hex(dst), flush=True)
     struct.pack_into("<i",placed,pos,dst-a-pos-4)
-print("take",raw.hex(),take.hex())
+print("take",raw.hex(),take.hex(), flush=True)
 controls(placed,take)
-print("raw",sum(x==y for x,y in zip(raw,take)),"placed",len(take),"masks 0")
+print("raw",sum(x==y for x,y in zip(raw,take)),"placed",len(take),"masks 0", flush=True)
 obj = h["build"](source,["-Cllvm-args=-inline-cold-callsite-threshold=90"])
 h["compare"](obj,"dispose",b,dispose,[(72,9,"release",0x64df4a0),
     (123,9,"release",0x64df4a0),(131,4,"_Unwind_Resume",0x63f0a50)])
@@ -80,4 +80,4 @@ with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp)/"check"
     subprocess.run(["rustc","--edition=2021","--test","payload.rs","-o",exe],cwd=root,check=True)
     assert "1 passed; 0 failed" in subprocess.check_output([exe],text=True)
-print("4 header cases, 1 null, 75 transfers passed")
+print("4 header cases, 1 null, 75 transfers passed", flush=True)
