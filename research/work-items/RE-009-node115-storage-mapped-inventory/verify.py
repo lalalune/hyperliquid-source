@@ -663,7 +663,7 @@ def main() -> int:
     records, inv_rows, ffi_rows, ext_rows, binary_ctx = build_inventory()
 
     if args.generate:
-        RECORDS_PATH.write_text(json.dumps(records, indent=2) + "\n")
+        RECORDS_PATH.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
         _write_tsv(
             INVENTORY_TSV_PATH,
             ["start", "end", "size", "sources", "registered_window_id", "locations", "e8_callee_count", "role"],
