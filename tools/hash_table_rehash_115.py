@@ -111,6 +111,9 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         # embedded-slot flag (and head) through properties, so the
         # value deciding freed_old_array is not the stored flag.
         raise ValueError("table is not an exact Table")
+    for _name in ("buckets", "bucket_count", "head", "embedded", "field_0x28"):
+        if _name not in table.__dict__:
+            raise ValueError("table is missing field %r" % _name)
     embedded = table.embedded
     if type(embedded) is not bool:
         # The embedded flag records whether buckets is the +0x30
