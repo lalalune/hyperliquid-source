@@ -149,7 +149,7 @@ def run():
 
 if __name__ == "__main__":
     doc = run()
-    report = json.dumps(doc, indent=2) + "\n"
+    report = json.dumps(doc, indent=2, sort_keys=True) + "\n"
     body = bytes.fromhex(doc["records"][0]["object"])
     if sys.argv[1:] == ["--write"]:
         (HERE / "census.json").write_text(report)
