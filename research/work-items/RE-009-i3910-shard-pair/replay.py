@@ -395,7 +395,7 @@ def main():
     reject(predict, View(bytes(changed), hidden), obj, witnesses)
     print("PASS missing bcmp slot and changed disjoint LEA rejected")
     verify(raw, hidden, trials[0], obj)
-    outputs = {"placed.bin": code, "data.bin": frames, "records.json": (json.dumps(record, indent=2)+"\n").encode()}
+    outputs = {"placed.bin": code, "data.bin": frames, "records.json": (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()}
     assert sys.argv[1:] in ([], ["--record"])
     for name, value in outputs.items():
         if sys.argv[1:]:
