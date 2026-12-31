@@ -314,7 +314,7 @@ def main():
 
 if __name__ == '__main__':
     result = main()
-    report = json.dumps(result, indent=2)+'\n'
+    report = json.dumps(result, indent=2, sort_keys=True)+'\n'
     if sys.argv[1:] == ['--emit']:
         sys.stdout.write(report)
     else:
