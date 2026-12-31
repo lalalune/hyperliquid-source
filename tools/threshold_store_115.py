@@ -157,6 +157,8 @@ def collection(obj):
     """
     _exact_obj(obj)
     size = _u64(obj["coll_size"])
+    if size > 8:
+        raise ThresholdStoreError("coll_size is the inline count, at most 8")
     head = _exact_array(obj["coll_inline"], "coll_inline")[:min(size, 8)]
     tail = (_exact_array(obj["coll_heap"], "coll_heap")
             if size >= 8 else [])
