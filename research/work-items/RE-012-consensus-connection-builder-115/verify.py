@@ -1007,7 +1007,7 @@ def main():
         sole = {family: [c[0] for c in must_reject if c[3] == [family]] for family in FAMILIES}
         require(all(sole.values()), f"families without a sole control: {[f for f, v in sole.items() if not v]}")
         summary["sole_controls"] = sole
-    rendered = json.dumps(summary, indent=1) + "\n"
+    rendered = json.dumps(summary, indent=1, sort_keys=True) + "\n"
     if args.write:
         (HERE / "records.json").write_text(rendered)
         (HERE / "disassembly.txt").write_text(disassembly)
@@ -1016,7 +1016,7 @@ def main():
         for key in [k for k in summary if k != "controls" or "controls" in retained]:
             require(retained.get(key) == summary[key], f"records.json differs at {key}")
         require((HERE / "disassembly.txt").read_text() == disassembly, "disassembly.txt differs")
-    print(json.dumps({k: summary[k] for k in ("facts", "census")}, indent=1))
+    print(json.dumps({k: summary[k] for k in ("facts", "census")}, indent=1, sort_keys=True))
     if args.controls:
         print(f"controls rejected: {sum(c[1] == 'rejected' for c in summary['controls'][:len(CONTROLS)])}/{len(CONTROLS)}; "
               f"must-accept controls accepted: {sum(c[1] == 'ACCEPTED' for c in summary['controls'][len(CONTROLS):])}"
