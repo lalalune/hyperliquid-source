@@ -344,5 +344,5 @@ if __name__=="__main__":
     for pc,p in result["plans"].items():
         print(pc,p["key"],len(p["placed"])//2,len(p["fields"]),p["sha256"])
     print("PASS switch",hex(result["marker"]["switch_address"]),result["marker"]["switch_sha256"])
-    Path(sys.argv[2]).write_text(json.dumps(result,indent=2)+"\n")
+    Path(sys.argv[2]).write_text(json.dumps(result,indent=2, sort_keys=True)+"\n")
 
