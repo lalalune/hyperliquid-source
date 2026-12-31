@@ -39,6 +39,26 @@ None, 'next': node id | None, 'flag48': bool, 'v30': int,
 A null chain link where the binary would dereference it is
 a model error (ValueError), matching the binary faulting.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 CANONICAL = 0x5D4B100
 RESOLVER = 0x5F074E0
@@ -104,8 +124,8 @@ def _pinned(name, expected):
     # wrapper vtable: rebound, the scaled add, the
     # compared-level count or the installed vptr spelled
     # another routine; deleted, they crashed raw.
-    if type(globals().get(name)) is not type(expected) or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not type(expected) or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned value" % name)
 
 
