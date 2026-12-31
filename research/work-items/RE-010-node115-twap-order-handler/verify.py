@@ -161,7 +161,7 @@ def verify(write=False, compare=False):
     print(sum(f["site_count"] for f in sites.values()), "instruction sites,",
           len(pairs), "native pairs including selected ranges,",
           records["cases"], "prefix traces")
-    for path, text in [(HERE / "records.json", json.dumps(records, indent=2) + "\n"),
+    for path, text in [(HERE / "records.json", json.dumps(records, indent=2, sort_keys=True) + "\n"),
                        (HERE / "vectors.tsv", vectors)]:
         if write:
             path.write_text(text)
