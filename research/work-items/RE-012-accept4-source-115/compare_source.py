@@ -140,4 +140,4 @@ if __name__ == '__main__':
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / 'candidate-body.bin').write_bytes(body)
     (args.out / 'comparison.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
-    print(json.dumps({'comparison': result['comparison'], 'source_instructions': result['source']['instructions']}))
+    print(json.dumps({'comparison': result['comparison'], 'source_instructions': result['source']['instructions']}, sort_keys=True))
