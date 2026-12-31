@@ -209,7 +209,7 @@ def main():
     print("two builds agree, same-crate cooldown control", len(local), "bytes")
     proof = {"target_sha256": TARGET, "rustc": "1.95.0", "records": rows,
              "same_crate_cooldown_control": {"size": len(local), "sha256": digest(local)}}
-    for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", code.hex())):
+    for name, data in (("bindings.json", json.dumps(proof, indent=2, sort_keys=True)), ("rebuilt.hex", code.hex())):
         if args.save:
             (HERE / name).write_text(data + "\n")
         require((HERE / name).read_text() == data + "\n", "archive differs: " + name)
