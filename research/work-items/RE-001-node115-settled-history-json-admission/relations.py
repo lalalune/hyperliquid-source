@@ -125,7 +125,7 @@ def evaluate(data):
         modified=bytearray(data);modified[im.off(va)]=new
         before=project(o);after=project(operands(modified))
         verify.require(before!=after,'counterfactual survived: '+label)
-        mutants.append({'va':hex(va),'replacement':new,'meaning':label,'before':json.loads(json.dumps(before)),'after':json.loads(json.dumps(after))})
+        mutants.append({'va':hex(va),'replacement':new,'meaning':label,'before':json.loads(json.dumps(before, sort_keys=True)),'after':json.loads(json.dumps(after, sort_keys=True))})
     change(0x1e8c47c,ord('x'),'recognized sots spelling changes',lambda x:map_body([('sots','bad')],x)[:2])
     change(0x1e8c701,0x84,'duplicate branch reverses',lambda x:map_body([('sots','ok')],x)[:2])
     change(0x1e8c2f1,0x00,'tab no longer counts as whitespace',lambda x:bool(x['whitespace_mask']&(1<<9)))
