@@ -370,9 +370,9 @@ def main():
     records = dict(base=BASE, target_sha256=SHA, build_inputs=hashes, callers=chain,
                    records=[record], alternate=baseline, controls=negative)
     files = {'records.json': records, 'vectors.json': rows, 'candidate.json': candidate(record)}
-    blobs = {k: (json.dumps(v, indent=2) + '\n').encode() for k, v in files.items()}
+    blobs = {k: (json.dumps(v, indent=2, sort_keys=True) + '\n').encode() for k, v in files.items()}
     # Preserve libtest's terminal spaces and blank lines losslessly.
-    log = json.dumps(testlog.splitlines(keepends=True), indent=2) + '\n'
+    log = json.dumps(testlog.splitlines(keepends=True), indent=2, sort_keys=True) + '\n'
     blobs.update({'body.bin': body, 'rust-test.log': log.encode()})
     for name, blob in blobs.items():
         path = P / name
