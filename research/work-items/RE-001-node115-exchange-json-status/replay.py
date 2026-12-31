@@ -63,7 +63,7 @@ def frames(path, bounds):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     dyn = elf.get_section_by_name(".rela.dyn")
@@ -151,7 +151,7 @@ def run(out):
             fields.append(field)
         native = read(a, n)
         metrics = check(a, raw, fields, b"", native, b"")
-        print(hex(a), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "fixed")
+        print(hex(a), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "fixed", flush=True)
         item = dict(start=a, end=a+n, fde=fde["fde"], symbol=name, relocations=fields,
                     source_body_sha256=sha(raw), target_body_sha256=sha(native), comparison=metrics)
         if a not in PATHS:
@@ -160,7 +160,7 @@ def run(out):
         cfi = targets[a, a+n]
         local_frames = frames(path, {(0, n)})
         assert len(cfi) > 1 and local_frames and all(rows_ == cfi for _, rows_ in local_frames)
-        print(tag, len(cfi)-1, "equal CFI rows")
+        print(tag, len(cfi)-1, "equal CFI rows", flush=True)
         for parent, site, target in PATHS[a]:
             ins, = [i for i in prior.insns(read(parent, fdes[parent]["end"]-parent), parent) if i.address == site]
             assert ins.mnemonic == ("jmp" if site in (0x508ebea, 0x50687aa) else "call")
@@ -183,8 +183,8 @@ def run(out):
         blob += raw
     local_entry = defs[bound[ENTRY]][2]["st_size"]
     assert local_entry == 501 and fdes[ENTRY]["end"] - ENTRY == 492
-    print("serialize_entry", hex(ENTRY), "extent mismatch", local_entry, "vs 492")
-    print(rejected, "mutations rejected, two status FDEs, no helper credit")
+    print("serialize_entry", hex(ENTRY), "extent mismatch", local_entry, "vs 492", flush=True)
+    print(rejected, "mutations rejected, two status FDEs, no helper credit", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows, helpers=helpers)
 def main():
     mode, out = sys.argv[1:]
