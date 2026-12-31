@@ -25,6 +25,24 @@ import pathlib
 import struct
 import sys
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as core  # noqa: E402
@@ -127,7 +145,7 @@ class Env:
             if src + i in mem:
                 mem[dst + i] = mem[src + i]
             else:
-                mem.pop(dst + i, None)
+                _pop_strict(mem, dst + i, None)
         return dst
 
     def handle_error(self, first, second):
@@ -192,7 +210,7 @@ def reserve(env, mem, vec, length, add, align, elem):
     floor = K["min_cap"] if elem == K["byte_align"] else (K["min_small"] if elem < K["elem_small"] else K["min_big"])
     new = max(new, floor)
     for i in range(24):
-        mem.pop(SCRATCH + i, None)
+        _pop_strict(mem, SCRATCH + i, None)
     finish_grow(env, mem, SCRATCH, cap, rd(mem, vec + 8, 8), new, align, elem)
     if rd(mem, SCRATCH, 4) == 1:
         error_halt(env, mem, SCRATCH, 0)
@@ -206,7 +224,7 @@ def grow_one32(env, mem, vec):
     if new < K["grow32_min"] + 1:
         new = K["grow32_min"]
     for i in range(24):
-        mem.pop(SCRATCH + i, None)
+        _pop_strict(mem, SCRATCH + i, None)
     finish_grow(env, mem, SCRATCH, cap, rd(mem, vec + 8, 8), new, K["grow32_align"], K["grow32_elem"])
     if rd(mem, SCRATCH, 4) == 1:
         error_halt(env, mem, SCRATCH, 0)
@@ -231,7 +249,7 @@ class Writer:
         """finish_grow into the vec; False when the allocator or layout check refused."""
         mem = self.mem
         for i in range(24):
-            mem.pop(SCRATCH + i, None)
+            _pop_strict(mem, SCRATCH + i, None)
         cap = self.cap()
         finish_grow(self.env, mem, SCRATCH, cap, rd(mem, self.vec + 8, 8), new, 1, 1)
         if rd(mem, SCRATCH, 1) != 0:
