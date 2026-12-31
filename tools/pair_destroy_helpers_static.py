@@ -751,6 +751,8 @@ def main(argv):
     parser.add_argument('--output', type=Path)
     parser.add_argument('--verify', action='store_true')
     args = parser.parse_args(argv)
+    if args.output is not None and not args.output.parts:
+        parser.error('--output must not be empty')
     data = args.binary.read_bytes()
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('expected pinned node115')
