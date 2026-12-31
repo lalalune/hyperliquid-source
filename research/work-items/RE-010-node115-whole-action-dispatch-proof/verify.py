@@ -24,6 +24,15 @@ LEADS = {0x5868ec0, 0x5869130, 0x59d9db0, 0x59da050, 0x2cfe960, 0x58c0ca0,
          0x55f52d0, 0x4fe9d90, 0x4fea170, 0x285c300}
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -203,7 +212,7 @@ def prove():
                              source_body_sha256=sha(code), relocations=[rel],
                              predicted_destination=handler, witness=site)
             require(bytes.fromhex((HERE / 'rebuilt.hex').read_text()) == code, 'compiler excerpt')
-            require(json.loads((HERE / 'records.json').read_text()) == candidate, 'candidate')
+            require(json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_219_0004) == candidate, 'candidate')
         print(f'{copy} tables={routers[0][1]:#x},{t:#x} wrapper={wrapper:#x} '
               f'call={caller:#x} guard={guard:#x} inner_call={site:#x} handler={handler:#x} '
               f'raw_diff={diff} placed=129/129')
