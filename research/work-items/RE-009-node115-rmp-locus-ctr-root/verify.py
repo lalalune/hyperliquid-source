@@ -119,7 +119,7 @@ def controls(folder, rustc, tmp):
         slots = [[0, [[0, [[2, word(root_height)], [4, word(321)]]], [10, ctr]]]]
         digest = leaf(b"stale") if stale else tree.digest(helper, tree.decode_tree(slots))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": slots}).encode())
+                                      "exchange_abci_hash": slots}, sort_keys=True).encode())
 
     maximum = (1 << 64) - 1
     fields = {"vn": 0, "tn": maximum, "tc": 73, "sc": 11, "so": 40,
