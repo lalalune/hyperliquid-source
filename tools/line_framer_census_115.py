@@ -638,6 +638,8 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args(argv)
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     expected = None
     if args.check:
         expected, _ = read_packet(PACKET / 'evidence.json')
