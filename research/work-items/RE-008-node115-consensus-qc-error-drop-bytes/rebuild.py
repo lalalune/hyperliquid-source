@@ -155,7 +155,7 @@ def build():
                      'codegen-units=1 (control: 16), tikv-jemallocator 0.6.0 global allocator, '
                      '-Wl,--emit-relocs link argument (link-time only)',
                records=[record])
-    (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
 
 
 def check():
