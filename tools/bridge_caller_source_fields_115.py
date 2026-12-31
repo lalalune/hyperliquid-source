@@ -245,7 +245,7 @@ def write_packet(result: dict, out: Path) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--binary", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     parser.add_argument("--out", type=Path, default=ROOT / "research/work-items/RE-005-node115-bridge-caller-source-fields")
     args = parser.parse_args()
