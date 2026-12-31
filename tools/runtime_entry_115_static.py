@@ -112,8 +112,12 @@ class Image:
     def offset(self, va, length):
         _require_fields(self, "sections")
         require(type(length) is int and length > 0, 'nonpositive read')
+        # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+        # debug) is not mapped at its sh_addr, so resolving a VA
+        # through it fabricates bytes for unmapped memory (cf.
+        # the flags & 2 gate in sibling VA-mapping helpers).
         hits = [s['offset'] + va - s['address'] for s in self.sections
-                if s['type'] != 8 and s['address'] <= va and va + length <= s['address'] + s['size']]
+                if s['type'] != 8 and s.get('flags', 2) & 2 and s['address'] <= va and va + length <= s['address'] + s['size']]
         require(len(hits) == 1, f'unmapped/ambiguous read {va:#x}+{length}')
         return hits[0]
 
