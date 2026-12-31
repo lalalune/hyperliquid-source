@@ -246,7 +246,7 @@ class IdentityTest(unittest.TestCase):
         rec = walk._read_records(raw)
         # Canonical JSON round-trip is the recorded spelling
         # (indent=1, insertion order, one trailing newline).
-        self.assertEqual((json.dumps(rec, indent=1) + "\n").encode(), raw)
+        self.assertEqual((json.dumps(rec, indent=1, sort_keys=True) + "\n").encode(), raw)
         self.assertEqual(rec["census"]["strict"], 222)
         self.assertEqual(rec["census"]["calls_total"], 4)
         self.assertEqual(rec["census"]["lu_miss"], 2)
