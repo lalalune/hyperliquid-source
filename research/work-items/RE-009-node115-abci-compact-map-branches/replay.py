@@ -289,7 +289,7 @@ if __name__ == "__main__":
     native = book.Native()
     table = bind(native.image.blob)
     for filename in ("oracle.json", "large.json"):
-        text = json.dumps(build(native, table, filename == "large.json"), indent=1) + "\n"
+        text = json.dumps(build(native, table, filename == "large.json"), indent=1, sort_keys=True) + "\n"
         oracle = HERE / filename
         if sys.argv[1:] == ["--write"]:
             oracle.write_text(text)
