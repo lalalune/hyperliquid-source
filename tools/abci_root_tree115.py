@@ -1820,7 +1820,7 @@ def main(argv=None):
     if argv is not None and (type(argv) not in (list, tuple)
                              or any(type(arg) is not str for arg in argv)):
         raise ValueError('arguments must be exact text')
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--out', type=Path)
     group.add_argument('--check', type=Path,
