@@ -214,7 +214,7 @@ def main():
     result, output = evaluate(im, one)
     require((result, output) == evaluate(im, two), 'rebuild drift')
     doc = dict(target_sha256=cli.SHA256, **result, **proof)
-    for file, text in [('records.json', json.dumps(doc, indent=2)+'\n'), ('rebuilt.hex', output.hex()+'\n')]:
+    for file, text in [('records.json', json.dumps(doc, indent=2, sort_keys=True)+'\n'), ('rebuilt.hex', output.hex()+'\n')]:
         if args.write:
             (HERE / file).write_text(text)
         require((HERE / file).read_text() == text, f'drift {file}')
