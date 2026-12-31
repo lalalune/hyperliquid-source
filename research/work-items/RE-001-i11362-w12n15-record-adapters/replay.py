@@ -88,7 +88,7 @@ with tempfile.TemporaryDirectory(prefix='adapter-replay-',dir=ROOT/'work' if (RO
     testflags=['rustc','+1.95.0','--edition=2024','-C','opt-level=3','--test']
     subprocess.run(testflags+[str(P/'model.rs'),'-o',str(exe)],check=True,capture_output=True)
     result=subprocess.run([str(exe),'--test-threads=1'],check=True,capture_output=True,text=True)
-    print(result.stdout.strip())
+    print(result.stdout.strip(), flush=True)
     mutation_count=0
     for old,new in [('return 37','return 36'),('record.tag as u32 == 4','record.tag == 4'),('$handler(second, first, &mut copied)','$handler(first, second, &mut copied)')]:
         mutant=t/'mutant.rs';mutant.write_text((P/'model.rs').read_text().replace(old,new));exe=t/'mutant'
@@ -99,4 +99,4 @@ with tempfile.TemporaryDirectory(prefix='adapter-replay-',dir=ROOT/'work' if (RO
             resource.setrlimit(resource.RLIMIT_CORE,(0,0))
         r=subprocess.run([str(exe),'--test-threads=1'],capture_output=True,preexec_fn=no_core,env={**os.environ,'RUST_BACKTRACE':'0'})
         assert r.returncode!=0;mutation_count+=1
-print(json.dumps({'target_sha256':R['target_sha256'],'fde_and_body_checks':len(functions),'direct_call_edges':len(found),'location_edges':len(R['locations']),'target_byte_corruption_controls':controls,'rust_model_cases':180,'rust_mutants_rejected':mutation_count,'two_builds_identical':True,'comparison_masks':[],'comparisons':comparisons,'captured_binary_executed':False},indent=2))
+print(json.dumps({'target_sha256':R['target_sha256'],'fde_and_body_checks':len(functions),'direct_call_edges':len(found),'location_edges':len(R['locations']),'target_byte_corruption_controls':controls,'rust_model_cases':180,'rust_mutants_rejected':mutation_count,'two_builds_identical':True,'comparison_masks':[],'comparisons':comparisons,'captured_binary_executed':False},indent=2), flush=True)
