@@ -388,6 +388,8 @@ def main(argv=None) -> int:
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     result = verify_target(args.target.read_bytes()) if args.out is None else generate(args.target, args.out)
     print(json.dumps({"target_sha256": result["target_sha256"], "vector_digest": result["vector"]["final"]["digest"],
                       "selected_fdes": result["selected_fdes"], "mutations": result["mutations"]}, indent=2))
