@@ -16,11 +16,11 @@ image = x.load_image(expected=digest)
 here = Path(__file__).parent
 source = Path('src/node115-staking-projection/src/lib.rs')
 print('RE-008 #3928', digest, system(), machine(), python_version(), capstone.__version__,
-      check_output(['rustc', '-V'], text=True).strip())
+      check_output(['rustc', '-V'], text=True).strip(), flush=True)
 from struct import pack_into, unpack_from
 base = x.HEAP_BASE
 for path in [source.with_name('profiles.rs'), Path(x.__file__)]:
-    print(path.name, sha256(path.read_bytes()).hexdigest())
+    print(path.name, sha256(path.read_bytes()).hexdigest(), flush=True)
 
 
 def dump(start, end, fde=True):
@@ -30,7 +30,7 @@ def dump(start, end, fde=True):
     rows = list(capstone.Cs(3, 8).disasm(raw, start))
     assert sum(i.size for i in rows) == len(raw)
     for i in rows:
-        print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-')
+        print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-', flush=True)
 
 
 def probe(data, path):
@@ -122,21 +122,21 @@ if __name__ == '__main__':
     dump(0x3901070, 0x39011f7)
     dump(0x36c7ee4, 0x36c7ef3, False)
     dump(0x36c7f35, 0x36c7f50, False)
-    print(x.Memory(image).bytes_at(0x36c7f3c-0x2f2a40c, 52))
-    print(next(l for l in check_output(['readelf','-Wr','artifacts/node/115/hl-node'], text=True).splitlines() if l.startswith('00000000064dfb50')))
+    print(x.Memory(image).bytes_at(0x36c7f3c-0x2f2a40c, 52), flush=True)
+    print(next(l for l in check_output(['readelf','-Wr','artifacts/node/115/hl-node'], text=True).splitlines() if l.startswith('00000000064dfb50')), flush=True)
     cases = list(fixtures())
     rust = probe(b''.join(cases), here)
     m = Search(image)
     results = [m.run(a) for a in cases]
     assert results == rust, next((i,u,v) for i,(u,v) in enumerate(zip(results,rust)) if u!=v)
     print('matches', len(results), 'duplicates', results.count('1'), 'empty', results.count('0 empty'),
-          'result sha256', sha256('\n'.join(results).encode()).hexdigest())
+          'result sha256', sha256('\n'.join(results).encode()).hexdigest(), flush=True)
     for va, value in [(0x390117e, 0), (0x39010ee, 0), (0x39010a9, 27)]:
         bad = Search(image, {va:value})
         for i, arena in enumerate(cases):
             changed = bad.run(arena)
             if changed != rust[i]:
-                print('detected', hex(va), value, i, rust[i], 'vs', changed)
+                print('detected', hex(va), value, i, rust[i], 'vs', changed, flush=True)
                 break
         else:
             raise AssertionError(hex(va))
