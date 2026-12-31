@@ -19,6 +19,23 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -668,7 +685,7 @@ def build(data):
         body = image.read(va, rec['end'] - va)
         calls = [(r.va, r.target) for r in rows if r.op == 'call']
         for site, t in calls:
-            stubs_seen.setdefault(t, []).append(site)
+            _setdefault_strict(stubs_seen, t, []).append(site)
         functions.append(dict(role=role, entry='0x%x' % va, fde_end='0x%x' % rec['end'], fde_bytes=rec['end'] - va,
                               decoded_instructions=len(rows), decoded_bytes=sum(r.length for r in rows),
                               lsda='none' if rec['lsda'] is None else '0x%x' % rec['lsda'],
