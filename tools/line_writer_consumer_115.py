@@ -272,7 +272,11 @@ def frame_of(fdes):
 def pattern_sites(data, lo, hi, pattern):
     if type(data) is not bytes or type(lo) is not int or type(hi) is not int or type(pattern) is not bytes:
         raise ValueError('pattern_sites requires exact bytes data/pattern and int lo/hi')
+    if not pattern:
+        raise ValueError('pattern_sites requires a non-empty pattern')
     base, code = text(data)
+    if not base <= lo <= hi <= base + len(code):
+        raise ValueError('pattern_sites window is outside .text')
     window = code[lo - base:hi - base]
     return [lo + m.start() for m in re.finditer(re.escape(pattern), window)]
 
