@@ -98,7 +98,7 @@ def run():
         record['offset'] = len(data)
         data += code
         records.append(record)
-    for file, text in [('compiler.hex', data.hex()), ('records.json', json.dumps(records, indent=2))]:
+    for file, text in [('compiler.hex', data.hex()), ('records.json', json.dumps(records, indent=2, sort_keys=True))]:
         if '--record' in sys.argv:
             (q/file).write_text(text+'\n')
         require((q/file).read_text() == text+'\n', "drift")
