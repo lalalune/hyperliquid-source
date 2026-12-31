@@ -73,6 +73,12 @@ class ReplacedRows:
         return self.files[path]
 
     def record(self, ref):
+        path, pointer = ref["path"], ref["pointer"]
+        if type(path) is not str or not path or path.startswith("/") or ".." in Path(path).parts:
+            raise AssertionError("record path must stay inside the repository: %r" % (path,))
+        if type(pointer) is not list or any(
+                type(key) is not str and (type(key) is not int or key < 0) for key in pointer):
+            raise AssertionError("record pointer keys must be exact strings or non-negative exact ints: %r" % (pointer,))
         if ref["path"] not in self.docs:
             self.docs[ref["path"]] = json.loads(self.evidence(ref["path"]))
         value = self.docs[ref["path"]]
