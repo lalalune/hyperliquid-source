@@ -97,14 +97,14 @@ for r in J['local_licensed_references']:
 for r in J['focused_catalogue_records']:
     if r.get('target_body_sha256'):
         require(sha(at(r['start'],r['end']-r['start']))==r['target_body_sha256'],'focused catalogue target identity')
-print('target',SHA,'complete FDE',hex(A),N,'helper FDE identities',len(J['records'])-1)
-print('LSDA offset/length/landing/action:',json.dumps(rows))
-print('controls: 3392 single-bit corruptions, two extent changes,',mutated_calls,'call operand changes and seven GOT changes rejected')
-print('Python',sys.version.split()[0],'Capstone',capstone.__version__,'pyelftools',elftools.__version__)
-print(run(['rustc','+1.95.0','-vV']).strip());print(run(['objdump','--version']).splitlines()[0])
-print('TARGET DISASSEMBLY')
-for i in ins:print(f'{i.address:x} {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip())
-print('CALL IDENTITIES',json.dumps(J['calls'],sort_keys=True))
+print('target',SHA,'complete FDE',hex(A),N,'helper FDE identities',len(J['records'])-1, flush=True)
+print('LSDA offset/length/landing/action:',json.dumps(rows), flush=True)
+print('controls: 3392 single-bit corruptions, two extent changes,',mutated_calls,'call operand changes and seven GOT changes rejected', flush=True)
+print('Python',sys.version.split()[0],'Capstone',capstone.__version__,'pyelftools',elftools.__version__, flush=True)
+print(run(['rustc','+1.95.0','-vV']).strip(), flush=True);print(run(['objdump','--version']).splitlines()[0], flush=True)
+print('TARGET DISASSEMBLY', flush=True)
+for i in ins:print(f'{i.address:x} {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
+print('CALL IDENTITIES',json.dumps(J['calls'],sort_keys=True), flush=True)
 flags=['--edition=2021','--crate-name','candidate','-C','opt-level=3','-C','panic=unwind']
 def compile_obj(d):
     (d/'model.rs').write_bytes((P/'model.rs').read_bytes())
@@ -116,10 +116,10 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as t:
     obj=ELFFile(io.BytesIO(o1));sym=next(s for s in obj.get_section_by_name('.symtab').iter_symbols() if s.name=='recovered');sec=obj.get_section(sym['st_shndx']);candidate=sec.data()[sym['st_value']:sym['st_value']+sym['st_size']]
     comparison={'mode':'full-extent-raw','target_length':N,'candidate_length':len(candidate),'target_sha256':sha(body),'candidate_sha256':sha(candidate),'equal':body==candidate,'normalization_masks':[],'candidate_hex':candidate.hex(),'object_sha256':sha(o1)}
     if 'expected_comparison' in J:require(comparison==J['expected_comparison'],'candidate build drift')
-    print('COMPARISON',json.dumps(comparison,sort_keys=True))
-    print('CANDIDATE DISASSEMBLY AND RELOCATIONS\n'+run(['objdump','-dr',str(d1/'candidate.o')]))
+    print('COMPARISON',json.dumps(comparison,sort_keys=True), flush=True)
+    print('CANDIDATE DISASSEMBLY AND RELOCATIONS\n'+run(['objdump','-dr',str(d1/'candidate.o')]), flush=True)
     run(['rustc','+1.95.0',*flags,'--test','model.rs','-o','tests'],d1)
-    print(run([str(d1/'tests'),'--test-threads=1'],d1))
+    print(run([str(d1/'tests'),'--test-threads=1'],d1), flush=True)
     mutations=[('wake-threshold','difference < 2','difference < 1'),('wrong-publication-bit','1 << 32','1 << 31'),('lost-payload','    job.result\n','    [0;5]\n'),('missing-cleanup','unsafe { boundary::cleanup(self.0) }','{}')]
     original=(P/'model.rs').read_text()
     for name,before,after in mutations:
@@ -127,5 +127,5 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as t:
         run(['rustc','+1.95.0',*flags,'--test','model.rs','-o','mutant'],d2)
         r=subprocess.run([str(d2/'mutant'),'--test-threads=1'],cwd=d2,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         require(r.returncode!=0,'Rust mutant passed: '+name)
-        print(f'MUTANT {name} exit {r.returncode}\n'+r.stdout)
-print('PASS: static evidence, offline tests, negative controls; no equivalence or coverage credit')
+        print(f'MUTANT {name} exit {r.returncode}\n'+r.stdout, flush=True)
+print('PASS: static evidence, offline tests, negative controls; no equivalence or coverage credit', flush=True)
