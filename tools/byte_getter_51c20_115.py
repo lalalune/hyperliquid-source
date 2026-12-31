@@ -110,6 +110,15 @@ def byte_getter(source):
     _require_fields('ByteSource', '_byte', '_field', '_selector', '_vector_or_default')
     if type(source) is not ByteSource:
         raise TypeError("source must be a ByteSource")
+    # The source shape is exactly flag/selector/vector/default:
+    # an extra attribute assigned after construction is state
+    # the modelled object does not have, not a spelling to
+    # silently ignore while returning a byte.
+    _state = object.__getattribute__(source, "__dict__")
+    if type(_state) is not dict or any(
+            type(key) is not str or key not in
+            ("flag", "selector", "vector", "default") for key in _state):
+        raise ValueError("source carries an undocumented field")
     # Re-read each field at native width on the arm that reads
     # it, so post-construction mutation cannot alias a bool
     # flag/selector/default or a wide flag spelling; fields on
