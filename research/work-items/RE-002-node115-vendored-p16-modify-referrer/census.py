@@ -102,7 +102,7 @@ def register():
         at = plan.get("owners_by_start", {}).get(f"0x{w['start']:x}")
         if at:
             w["component"], w["label"] = at["component"], f"{at['label']} (0x{w['start']:x})"
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 plain_objects = base.objects
