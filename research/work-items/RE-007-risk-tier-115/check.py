@@ -305,7 +305,7 @@ def main(folder):
                 print(group, where, "unequal extents", item)
     controls(code, raw, data, record, dynamic)
     return {"initializer.bin": code, "data.bin": data, "placed.bin": placed,
-            "records.json": (json.dumps(record, indent=2, default=bytes.hex)+"\n").encode()}
+            "records.json": (json.dumps(record, indent=2, default=bytes.hex, sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
