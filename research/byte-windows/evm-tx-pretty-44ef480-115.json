@@ -1,0 +1,41 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-evm-tx-pretty-44ef480",
+   "label": "TransactionWire pretty JSON serializer (Legacy/Eip2930/Eip1559/Eip4844/Eip7702, ruint U64 inline, 5-arm jump table 0x7d0200, caller 0x44f2240) (0x44ef480)",
+   "component": "evm",
+   "target": "node115",
+   "start": 72283264,
+   "end": 72290258,
+   "target_body_sha256": "becadc2a0600a1785fa60ec8f6955a0fe691a53e8ec6653388cd1ce001180f4e",
+   "source": {
+    "path": "research/work-items/RE-011-i3918-evm-tx-pretty-44ef480/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 6994,
+    "body_sha256": "885d2d4ad8b0ca5bd2a0f54c51405cbb296f4b1d087727f3fc89b5ff96440fc4"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE (6,994 B, caller 0x44f2240 @ 0x44f2314, 5-arm jump table 0x7d0200) matched outside 182 relocation fields to offline rustc 1.95.0 ThinLTO rebuild with byte-identical FDE unwind (RE-011-i3918-evm-tx-pretty-44ef480)",
+   "evidence": "research/work-items/RE-011-i3918-evm-tx-pretty-44ef480/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3918-evm-tx-pretty-44ef480/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "de0efbb4c9e216bf",
+    "fde_bytes": 80,
+    "lsda_bytes": 0,
+    "evidence": "research/work-items/RE-011-i3918-evm-tx-pretty-44ef480/records.json",
+    "harness": "research/work-items/RE-011-i3918-evm-tx-pretty-44ef480",
+    "symbol": "_ZN21evm_tx_pretty_44ef4801_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$evm_tx_pretty_44ef480..TransactionWire$GT$9serialize17hd2dfc0f2bab47720E"
+   }
+  }
+ ]
+}

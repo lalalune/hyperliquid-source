@@ -1,0 +1,77 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-evm-wire-pretty-2334200",
+   "label": "TransactionWire pretty JSON serializer (Legacy/Eip2930/Eip1559/Eip4844/Eip7702, 5-arm jump table 0x5ea790, caller 0x2336270) (0x2334200)",
+   "component": "evm",
+   "target": "node115",
+   "start": 36913664,
+   "end": 36920200,
+   "target_body_sha256": "09b6f3469dd8549aed4208616cfac9e65aa5cd7e58ebf89def65feb9e3ca737e",
+   "source": {
+    "path": "research/work-items/RE-011-i3918-evm-wire-pretty-2334200/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 6536,
+    "body_sha256": "ba78335c4b2df2fb01cbd7f5a8dfb18f235734a8b2384bb067100487c7721d96"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE (6,536 B, caller 0x2336270, 5-arm jump table 0x5ea790) matched outside 163 relocation fields to offline rustc 1.95.0 ThinLTO rebuild with byte-identical FDE unwind (RE-011-i3918-evm-wire-pretty-2334200)",
+   "evidence": "research/work-items/RE-011-i3918-evm-wire-pretty-2334200/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3918-evm-wire-pretty-2334200/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "5f18724b1f4dd73d",
+    "fde_bytes": 80,
+    "lsda_bytes": 0,
+    "evidence": "research/work-items/RE-011-i3918-evm-wire-pretty-2334200/records.json",
+    "harness": "research/work-items/RE-011-i3918-evm-wire-pretty-2334200",
+    "symbol": "_ZN23evm_json_pretty_22eb1001_97_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$evm_json_pretty_22eb100..TransactionWire$GT$9serialize17h3ac4aad6430dfe54E"
+   }
+  },
+  {
+   "id": "node115-evm-auth-pretty-2336d60",
+   "label": "SignedAuthorizationWire pretty JSON serializer (chainId/address/nonce/yParity/r/s, caller 0x25b9220) (0x2336d60)",
+   "component": "evm",
+   "target": "node115",
+   "start": 36924768,
+   "end": 36925523,
+   "target_body_sha256": "b1b8138ec8a3a18470a38cca0f499c207799c5871c6e38128a23a29f9727aab4",
+   "source": {
+    "path": "research/work-items/RE-011-i3918-evm-wire-pretty-2334200/bodies.bin",
+    "encoding": "binary",
+    "offset": 6536,
+    "length": 755,
+    "body_sha256": "9338dfaa66c59cf7b5ce0891283d2c3f586ec01ad0df545d779400a823c91e38"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE (755 B, caller 0x25b9220) matched outside 26 relocation fields to offline rustc 1.95.0 ThinLTO rebuild with byte-identical FDE unwind (RE-011-i3918-evm-wire-pretty-2334200)",
+   "evidence": "research/work-items/RE-011-i3918-evm-wire-pretty-2334200/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3918-evm-wire-pretty-2334200/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "c3eba789d7ba95e3",
+    "fde_bytes": 60,
+    "lsda_bytes": 0,
+    "evidence": "research/work-items/RE-011-i3918-evm-wire-pretty-2334200/records.json",
+    "harness": "research/work-items/RE-011-i3918-evm-wire-pretty-2334200",
+    "symbol": "_ZN23evm_json_pretty_22eb1001_105_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$evm_json_pretty_22eb100..SignedAuthorizationWire$GT$9serialize17h599e40106b9014c7E"
+   }
+  }
+ ]
+}
