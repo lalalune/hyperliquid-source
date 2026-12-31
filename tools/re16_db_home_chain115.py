@@ -20,6 +20,24 @@ import pathlib
 import struct
 import sys
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -549,7 +567,7 @@ class Machine:
                 self.push(self.regs[f["r"]])
         elif 0x58 <= op <= 0x5f:
             if size == 16:
-                self.set_reg(f["r"], 16, self.pop(2), f)
+                self.set_reg(f["r"], 16, _pop_strict(self, 2), f)
             else:
                 self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
@@ -1201,24 +1219,24 @@ def model_a(c, mut=frozenset(), q=None, base=0, ctx_at=CTX_AT, ctx=None):
     q = q if q is not None else queues(c)
     ctx = ctx if ctx is not None else c["ctx"]
     calls = []
-    baset = q["strs"].pop(0)
+    baset = _pop_strict(q["strs"], 0)
     calls.append(("fmt_write", st(0x10, S), ab(0x646ea90), ab(0x43b857), (("stack", S + 0x30), 0x1696d50, w64(ctx_at))))
-    if q["fw"].pop(0):
+    if _pop_strict(q["fw"], 0):
         calls.append(("panic", ab(0x7a15ae), 0x37, st(0xf, S), ab(0x646ead8), ab(0x646eac0), None))
         return {"calls": calls, "abort": "panic", "out": None}
     calls.append(("is_dir", ab(baset[1]), baset[2]))
-    d = q["isdir"].pop(0)
+    d = _pop_strict(q["isdir"], 0)
     if "dir_inverted" in mut:
         d = not d
     if c["gate"] and "gate_ignored" not in mut:
         calls.append(("log", ab(GATE_WORD), 1, st(0x10, S), st(0x48, S), ab(0x63fe250), ab(0x63fe278)))
     if d:
-        sub = q["strs"].pop(0)
+        sub = _pop_strict(q["strs"], 0)
         calls.append(("fmt_format", st(0x48, S), ab(0x43aa84), st(0x10, S),
                       ((st(0x30, S), 0x37be6f0, w64(*baset)),
                        (st(0xe, S), K.kind_fn, bytes([1 if "kind_one" in mut else KIND])))))
         calls.append(("is_dir", ab(sub[1]), sub[2]))
-        if q["isdir"].pop(0):
+        if _pop_strict(q["isdir"], 0):
             calls.append(("remove_dir", st(0x10, S), ab(0x4659e8), 10 if "name_len_11" not in mut else 11, 0,
                           w64(sub[1], sub[2])))
             if c["rm"]:
@@ -1244,7 +1262,7 @@ def model_b(c, mut=frozenset(), q=None, base=0, ares_at=None, ares=None, vec_wor
     mode = mode if mode is not None else c["mode"]
 
     def fmt_f(dst, pieces, args_at, args):
-        s = q["strs"].pop(0)
+        s = _pop_strict(q["strs"], 0)
         calls.append(("fmt_format", dst, ab(pieces), args_at, tuple(args)))
         return s
 
@@ -1258,14 +1276,14 @@ def model_b(c, mut=frozenset(), q=None, base=0, ares_at=None, ares=None, vec_wor
         return {"calls": calls, "abort": "panic", "out": None}
 
     calls.append(("fmt_write", st(8, S), ab(0x648c4f0), ab(0x43b857), (st(0x60, S), 0x1696d50, w64(ares_at))))
-    if q["fw"].pop(0):
+    if _pop_strict(q["fw"], 0):
         calls.append(("panic", ab(0x7d31d2), 0x37, st(0x47, S), ab(0x648c5b8), ab(0x648c520), None))
         return {"calls": calls, "abort": "panic", "out": None}
-    baset = q["strs"].pop(0)
+    baset = _pop_strict(q["strs"], 0)
     if c["gate"]:
         calls.append(("log", ab(GATE_WORD), 1, st(8, S), st(0x28, S), ab(0x63fe250), ab(0x63fe278)))
     calls.append(("is_dir", ab(baset[1]), baset[2]))
-    if not q["isdir"].pop(0):
+    if not _pop_strict(q["isdir"], 0):
         calls.append(("create_dir", st(0x28, S), ab(baset[1]), baset[2], (0x1ff, 1)))
         if c["mkdir"]:
             calls.append(("io_err", st(8, S), c["mkdir"]))
@@ -1277,7 +1295,7 @@ def model_b(c, mut=frozenset(), q=None, base=0, ares_at=None, ares=None, vec_wor
     src = fmt_f(st(0x78, S), 0x43aa84, st(8, S), src_args)
     cp_flag = 0 if "cp_flag_zero" in mut else 1
     calls.append(("cp", ab(src[1]), src[2], ab(baset[1]), baset[2], cp_flag, ab(0x648b8a8)))
-    err = q["cp"].pop(0)
+    err = _pop_strict(q["cp"], 0)
     if err:
         return panic_unwrap(err, 0x648b8c0)
     if mode & 0xff:
@@ -1287,17 +1305,17 @@ def model_b(c, mut=frozenset(), q=None, base=0, ares_at=None, ares=None, vec_wor
         dealloc(cpd)
         dst = fmt_f(st(0x60, S), 0x43aa84, st(8, S),
                     ((st(0x28, S), 0x1699c10, w64(chk[1], chk[2])), (st(0x48, S), K.kind_fn, bytes([KIND]))))
-        p1 = q["joins"].pop(0)
+        p1 = _pop_strict(q["joins"], 0)
         calls.append(("join_kind", st(8, S), KIND, ab(chk[1]), chk[2]))
         calls.append(("is_file", ab(p1[1]), p1[2]))
-        marker = q["isfile"].pop(0)
+        marker = _pop_strict(q["isfile"], 0)
         dealloc(p1)
         if not marker:
             calls.append(("cp", ab(src[1]), src[2], ab(dst[1]), dst[2], 1, ab(0x648b8d8)))
-            err = q["cp"].pop(0)
+            err = _pop_strict(q["cp"], 0)
             if err:
                 return panic_unwrap(err, 0x648b8f0)
-            p2 = q["joins"].pop(0)
+            p2 = _pop_strict(q["joins"], 0)
             calls.append(("join_kind", st(8, S), KIND, ab(chk[1]), chk[2]))
             calls.append(("op_09e0", ab(p2[1]), p2[2], ab(0x63fc108)))
             if c["op09"]:
@@ -1307,7 +1325,7 @@ def model_b(c, mut=frozenset(), q=None, base=0, ares_at=None, ares=None, vec_wor
                 calls.append(("log", ab(GATE_WORD), 1, st(8, S), st(0x28, S), ab(0x63fe250), ab(0x63fe278)))
             lt = fmt_f(st(0x28, S), 0x44f3c9, st(8, S), ((st(0x48, S), 0x1699c10, w64(in_ptr, in_len)),))
             calls.append(("is_file", ab(lt[1]), lt[2]))
-            if q["isfile"].pop(0):
+            if _pop_strict(q["isfile"], 0):
                 dst2 = fmt_f(st(8, S), 0x44f3c9, st(0x48, S), ((st(0xe8, S), 0x1699c10, w64(chk[1], chk[2])),))
                 calls.append(("copy_file", ab(lt[1]), lt[2], ab(dst2[1]), dst2[2], ab(0x648b908)))
                 if c["cpf"]:
@@ -1340,17 +1358,17 @@ def model_c(c, mut=frozenset(), q=None, base=0, state_at=None, state_sym=("state
     if c["gate"]:
         calls.append(("log", ab(GATE_WORD), 1, st(0x20, S), st(8, S), ab(0x63fe250), ab(0x63fe278)))
     calls.append(("fmt_write", st(0x20, S), ab(0x646ea90), ab(0x43b857), (st(0x78, S), 0x1696d50, w64(state_at))))
-    if q["fw"].pop(0):
+    if _pop_strict(q["fw"], 0):
         calls.append(("panic", ab(0x7a15ae), 0x37, st(7, S), ab(0x646ead8), ab(0x646eac0), None))
         return {"calls": calls, "abort": "panic", "out": None}
-    s = q["strs"].pop(0)
+    s = _pop_strict(q["strs"], 0)
     calls.append(("mk", ab(s[1]), s[2]))
     if c["mk"]:
         calls.append(("panic", ab(0x7a1618), 0x2b, st(0x20, S), ab(0x646eaf8), ab(0x646e338), c["mk"]))
         return {"calls": calls, "abort": "panic", "out": None}
     allocs = q["alloc"]
     calls.append(("alloc", 0x10))
-    a_vec = allocs.pop(0)
+    a_vec = _pop_strict(allocs, 0)
     if not a_vec:
         calls.append(("alloc_error_b", 8, 0x10))
         return {"calls": calls, "abort": "oom", "out": None}
@@ -1363,7 +1381,7 @@ def model_c(c, mut=frozenset(), q=None, base=0, state_at=None, state_sym=("state
             else:
                 calls.append(("sort_small", ab(a_vec), n, 1, st(0x20, S)))
         calls.append(("alloc", 0x70 if "leaf_68" not in mut else 0x68))
-        leaf = allocs.pop(0)
+        leaf = _pop_strict(allocs, 0)
         if not leaf:
             calls.append(("alloc_error_a", 8, 0x70))
             return {"calls": calls, "abort": "oom", "out": None}
@@ -1374,7 +1392,7 @@ def model_c(c, mut=frozenset(), q=None, base=0, state_at=None, state_sym=("state
         tree = (0, a_vec, 0)
     if sl:
         calls.append(("alloc", sl))
-        clone = allocs.pop(0)
+        clone = _pop_strict(allocs, 0)
         if not clone:
             calls.append(("alloc_error_b", 1, sl))
             return {"calls": calls, "abort": "oom", "out": None}
@@ -1382,7 +1400,7 @@ def model_c(c, mut=frozenset(), q=None, base=0, state_at=None, state_sym=("state
     else:
         clone = 1
     calls.append(("alloc", 0x40))
-    box = allocs.pop(0)
+    box = _pop_strict(allocs, 0)
     if not box:
         calls.append(("alloc_error_a", 8, 0x40))
         return {"calls": calls, "abort": "oom", "out": None}
@@ -1538,15 +1556,15 @@ class Env:
             r = mm.regs
             self.rec.append(("fmt_write", self.s(r[7]), self.s(r[6]), self.s(r[2]), pieces_args(r[2], r[1])[0]
                              if PIECES[r[2]] == 1 else pieces_args(r[2], r[1])))
-            s = self.q["strs"].pop(0)
+            s = _pop_strict(self.q["strs"], 0)
             self.put_string(r[7], s)
-            ok = self.q["fw"].pop(0)
+            ok = _pop_strict(self.q["fw"], 0)
             clobber(mm, ok)
 
         def fmt_format(mm):
             r = mm.regs
             self.rec.append(("fmt_format", self.s(r[7]), self.s(r[6]), self.s(r[2]), pieces_args(r[6], r[2])))
-            self.put_string(r[7], self.q["strs"].pop(0))
+            self.put_string(r[7], _pop_strict(self.q["strs"], 0))
             clobber(mm, JUNK)
 
         def panic(mm):
@@ -1571,16 +1589,16 @@ class Env:
                 r = mm.regs
                 args = [self.s(r[7]) if k == 0 else r[(6, 2, 1)[k - 1]] for k in range(nargs)]
                 self.rec.append((name, args[0]) + tuple(args[1:]))
-                clobber(mm, 1 if self.q[queue].pop(0) else 0)
+                clobber(mm, 1 if _pop_strict(self.q[queue], 0) else 0)
             return stub
 
         def is_dir(mm):
             self.rec.append(("is_dir", self.s(mm.regs[7]), mm.regs[6]))
-            clobber(mm, 1 if self.q["isdir"].pop(0) else 0)
+            clobber(mm, 1 if _pop_strict(self.q["isdir"], 0) else 0)
 
         def is_file(mm):
             self.rec.append(("is_file", self.s(mm.regs[7]), mm.regs[6]))
-            clobber(mm, 1 if self.q["isfile"].pop(0) else 0)
+            clobber(mm, 1 if _pop_strict(self.q["isfile"], 0) else 0)
 
         def create_dir(mm):
             r = mm.regs
@@ -1596,7 +1614,7 @@ class Env:
         def cp(mm):
             r = mm.regs
             self.rec.append(("cp", self.s(r[7]), r[6], self.s(r[2]), r[1], r[8] & 0xffffffff, self.s(r[9])))
-            clobber(mm, self.q["cp"].pop(0))
+            clobber(mm, _pop_strict(self.q["cp"], 0))
 
         def copy_file(mm):
             r = mm.regs
@@ -1625,7 +1643,7 @@ class Env:
         def join_kind(mm):
             r = mm.regs
             self.rec.append(("join_kind", self.s(r[7]), r[6] & 0xffffffff, self.s(r[2]), r[1]))
-            self.put_string(r[7], self.q["joins"].pop(0))
+            self.put_string(r[7], _pop_strict(self.q["joins"], 0))
             clobber(mm, JUNK)
 
         def drop_err(mm):
@@ -1640,7 +1658,7 @@ class Env:
         def alloc(mm):
             size = mm.regs[7]
             self.rec.append(("alloc", size))
-            ptr = self.q["alloc"].pop(0)
+            ptr = _pop_strict(self.q["alloc"], 0)
             if ptr:
                 self.allocs.append((ptr, size, m.add_region(ptr, size)))
             clobber(mm, ptr)
