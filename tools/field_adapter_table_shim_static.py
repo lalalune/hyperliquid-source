@@ -287,5 +287,8 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--binary',type=Path,default=TARGET)
     p.add_argument('--output',type=Path,default=ROOT/'work/field-adapter-table-shim')
-    args=p.parse_args();report=generate(args.binary,args.output)
+    args=p.parse_args()
+    if not args.output.parts:
+        p.error('--output must not be empty')
+    report=generate(args.binary,args.output)
     print(json.dumps({'functions':1,'bytes':report['owner']['bytes'],'executed':False}))
