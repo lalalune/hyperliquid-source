@@ -119,7 +119,7 @@ def reconcile(image):
                witnesses=verify_locations(image, old), audited=len(counted), counted=len(counted),
                unaudited_bytes=0,
                bytes=sum(int(r["bytes"]) for r in counted.values()))
-    return "\n".join(result) + "\n", json.dumps(doc, indent=2) + "\n"
+    return "\n".join(result) + "\n", json.dumps(doc, indent=2, sort_keys=True) + "\n"
 
 
 def check_other_windows():
