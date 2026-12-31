@@ -286,7 +286,7 @@ def authenticated_binary(root, relative):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     generated = generate()
