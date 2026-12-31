@@ -1361,12 +1361,12 @@ def emit(out, result):
         callee_models=dict(cursor_write=hexa(CALLEE_WRITE), convert_error=hexa(CALLEE_ERR),
                            inner_poll=hexa(CALLEE_GATE), inner_drop=hexa(CALLEE_DROP)))
     with open(out / 'summary.json', 'w', newline='\n') as f:
-        json.dump(summary, f, indent=1, sort_keys=True)
+        json.dump(summary, f, indent=1, sort_keys=True, allow_nan=False)
         f.write('\n')
     with open(out / 'measure.json', 'w', newline='\n') as f:
         json.dump(dict(cases=result['total'], negative_controls=len(controls),
                        negative_detected=sum(1 for c in controls if c[2])),
-                  f, indent=1, sort_keys=True)
+                  f, indent=1, sort_keys=True, allow_nan=False)
         f.write('\n')
     names = sorted(p.name for p in out.iterdir()
                    if p.is_file() and p.name not in ('MANIFEST.sha256', 'README.md'))
