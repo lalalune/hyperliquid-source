@@ -17,6 +17,8 @@ class BridgeWithdrawalVotes115(unittest.TestCase):
         self.assertIn('73 scenarios, 1184 steps; vote limit checked; 7/7 byte patches', run.stdout)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-node115-bridge-withdrawal-votes/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'mutants.py', 'offline.log', 'oracle.tsv', 'verify.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ')
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
