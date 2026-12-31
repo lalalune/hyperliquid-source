@@ -61,7 +61,7 @@ def compile_all():
                RUSTFLAGS="-C link-arg=-Wl,--emit-relocs")
     cmd = ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-j4",
            "--manifest-path", str(root / "Cargo.toml"), "--target-dir", str(OUT / "target")]
-    print("CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 RUSTFLAGS='-C link-arg=-Wl,--emit-relocs'", *cmd)
+    print("CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 RUSTFLAGS='-C link-arg=-Wl,--emit-relocs'", *cmd, flush=True)
     builds = {}
     for iteration in range(2):
         for key, (typ, stride, _) in TYPES.items():
@@ -71,7 +71,7 @@ def compile_all():
             subprocess.run(cmd, env=env, check=True)
             data = (OUT / "target/release/sender-arc-drop").read_bytes()
             name, pc, body, rels = prior.function_and_relocations(data, prior.TARGETS[0]["symbol"])
-            print("build", iteration+1, key, digest(path.read_bytes()), hex(pc), len(body), digest(body))
+            print("build", iteration+1, key, digest(path.read_bytes()), hex(pc), len(body), digest(body), flush=True)
             assert builds.setdefault(key, data) == data
     return builds
 
@@ -114,7 +114,7 @@ def destination(body, pc, offset):
 def helper(source, target, pc, va):
     a, b = source.body(pc), target.body(va)
     if len(a) != len(b):
-        print("helper", hex(pc), hex(va), "extent mismatch", len(a), len(b))
+        print("helper", hex(pc), hex(va), "extent mismatch", len(a), len(b), flush=True)
         return
     # Diagnostic only. Follow the actual linked function, then compare all bytes
     # except its own linker fields. No additional registrations.
@@ -130,16 +130,16 @@ def helper(source, target, pc, va):
     diffs = [i for i, (x, y) in enumerate(zip(a, b)) if x != y and i not in fields]
     print("helper", hex(pc), hex(va), len(a), "raw", sum(x == y for x, y in zip(a, b)),
           "fields", [i for i in sorted(fields) if i-1 not in fields],
-          "outside differences", len(diffs))
+          "outside differences", len(diffs), flush=True)
     return not diffs
 
 
 def replay():
     target = Image(prior.target_data())
     assert digest(target.data) == SHA
-    print("RE-001 #3906 node115", SHA)
+    print("RE-001 #3906 node115", SHA, flush=True)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(),
-          "pyelftools", elftools.__version__, "capstone", capstone.__version__)
+          "pyelftools", elftools.__version__, "capstone", capstone.__version__, flush=True)
     variants = {k: Image(v) for k, v in compile_all().items()}
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
@@ -155,11 +155,11 @@ def replay():
         call, = [i for i in md.disasm(target.body(caller), caller) if i.address == site]
         assert call.mnemonic in ("call", "jmp") and call.operands[0].type == capstone.x86.X86_OP_IMM
         assert call.operands[0].imm == start
-        print(hex(caller), hex(site), call.bytes.hex(), call.mnemonic, hex(start), hex(end), key)
+        print(hex(caller), hex(site), call.bytes.hex(), call.mnemonic, hex(start), hex(end), key, flush=True)
         cfi, lsda = target.unwind(start)
         assert (cfi, lsda) == src.unwind(pc)
         print("FDE", hex(target.frames[start]["fde"]), "CFI", cfi.hex(),
-              "LSDA", hex(target.frames[start]["lsda"]), lsda.hex())
+              "LSDA", hex(target.frames[start]["lsda"]), lsda.hex(), flush=True)
         counter = 0x64e4ca8 if key == "shared" else 0x64e6eb0
         # Verify the exact order and kind of all emitted operands.
         close_call = (4, "5close", close, None)
@@ -195,7 +195,7 @@ def replay():
             bindings.append(dict(symbol=r["symbol"], source=actual, target=dest, relative_addend=slot))
             mask.update(range(off, off+4))
             print(f"+{off:#x} kind={kind} {name} {actual:#x} -> {dest:#x}",
-                  hex(slot) if slot else "direct")
+                  hex(slot) if slot else "direct", flush=True)
         assert len(mask) == 4*len(fields)
         assert seen[chan][1] != seen[counter][1]
         assert helper(src, target, seen[close][1], close)
@@ -216,7 +216,7 @@ def replay():
             assert not same(bad)
         raw = sum(x == y for x, y in zip(body, target_body))
         print("raw", raw, "/", len(body), "unmasked equal", len(body)-len(mask),
-              "mutations rejected", len(body), "plus short and long")
+              "mutations rejected", len(body), "plus short and long", flush=True)
         if key not in offsets:
             offsets[key] = len(blob)
             blob += body
@@ -241,8 +241,8 @@ def main():
         owner, = [w for w in windows if w["target"] == "node115"
                   and w["start"] < r["end"] and w["end"] > r["start"]]
         assert all(owner[k] == r[k] for k in ("start", "end", "target_body_sha256"))
-        print(hex(r["start"]), "existing", owner["id"])
-    print("verified", len(records), "alternative comparisons, zero new windows")
+        print(hex(r["start"]), "existing", owner["id"], flush=True)
+    print("verified", len(records), "alternative comparisons, zero new windows", flush=True)
 
 
 if __name__ == "__main__":
