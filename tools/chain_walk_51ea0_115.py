@@ -188,6 +188,8 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
     for index in range(MAX_NODES):
         if node is None:
             raise ValueError("null chain node at position %d" % index)
+        if type(node) is not Node:
+            raise ValueError("chain node must be an exact Node")
         slot = _exact(node.slot, "vtable slot") & MASK64
         if index < MAX_NODES - 1 and slot == previous_slot:
             previous_slot = slot
