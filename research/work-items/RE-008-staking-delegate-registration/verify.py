@@ -365,7 +365,7 @@ if __name__ == "__main__":
         print(row["start"], row["end"], "raw", row["raw"], "fields", len(row["fields"]), row["placed"])
     print("Borrow of temporary agrees on all four extents, fields and unwind checks")
     print("controls", result["controls"], "mutations rejected", result["rejected"])
-    for name, data in (("bodies.bin", blob), ("records.json", (json.dumps(result, indent=2)+"\n").encode())):
+    for name, data in (("bodies.bin", blob), ("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())):
         if args.write:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
