@@ -220,7 +220,7 @@ def main():
     p.add_argument('--binary', type=Path, default=TARGET)
     p.add_argument('--out', type=Path, required=True)
     args = p.parse_args()
-    with args.binary.open('rb') as f:
+    with args.binary.open('rb', newline="\n") as f:
         if f.seek(0, 2) != SIZE:
             raise ValueError('target size or SHA-256 mismatch')
         with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
