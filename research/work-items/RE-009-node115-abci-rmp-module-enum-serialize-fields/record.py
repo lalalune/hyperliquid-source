@@ -228,7 +228,7 @@ def audit(out, write):
         blob += body
     result = dict(target_sha256=sha(target.data), records=records, census=cens,
                   controls=controls(out, [target.body(u[1]) for u in UNITS]))
-    for fname, data in (("bodies.bin", blob), ("compiled.json", (json.dumps(result, indent=2) + "\n").encode())):
+    for fname, data in (("bodies.bin", blob), ("compiled.json", (json.dumps(result, indent=2, sort_keys=True) + "\n").encode())):
         path = HERE / fname
         if write:
             path.write_bytes(data)
