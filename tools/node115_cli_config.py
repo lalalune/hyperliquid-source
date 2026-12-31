@@ -17,6 +17,19 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+
+import hashlib as _hashlib
+
+def _exact_hashlib_new(name, value, *args, **kwargs):
+    # hashlib.sha256(bytearray/memoryview) digests a mutable
+    # respelling of the evidence bytes, so a buffer that can
+    # change under the reader reads as the exact bytes it
+    # does not spell. Evidence digests are over exact bytes.
+    if type(value) is not bytes:
+        raise TypeError('digest input is not exact bytes')
+    return _hashlib.new(name, value, *args, **kwargs)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-012-cli-config-115'
@@ -33,7 +46,7 @@ def require(condition, message):
 
 
 def digest(data):
-    return hashlib.sha256(data).hexdigest()
+    return _exact_hashlib_new('sha256', data).hexdigest()
 
 
 def unique(pairs):
