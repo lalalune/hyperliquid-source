@@ -32,6 +32,26 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 def _require_fields(*names):
@@ -235,7 +255,7 @@ def bind(data):
     rel, glob = relocations(data)
     for slot, target in ((DISPATCH_SLOT, DISPATCH), (CELL_SLOT, CELL),
                          (PANIC_DONE_SLOT, PANIC_DONE), (PANIC_PANICKED_SLOT, PANIC_PANICKED)):
-        if rel.get(slot) != target:
+        if _get_strict(rel, slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
     clock_symbol = dynamic_symbol_name(data, glob[CLOCK_GOT])
     if clock_symbol != 'clock_gettime':
@@ -325,7 +345,7 @@ def render(result):
     }
 
     def check(value, active=(), path=()):
-        if type(value) is float and measured.get(path) == value:
+        if type(value) is float and _get_strict(measured, path) == value:
             return
         # Only the top-level dict was exact-checked, so fabricated
         # nested values (NaN, tuples, bytes, non-text keys,
