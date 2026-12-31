@@ -259,7 +259,7 @@ def inspect(image, records, bodies, unwind, gaps):
                   split_build_gaps=[dict(field=pos, compiled=n, destination=hex(dst),
                                          target_size=image.frame(dst)["range"])
                                     for pos, n, dst in [(161, gaps[161], 0x2707930), (432, gaps[432], 0x232B4E0)]])
-    return bytes(result), (json.dumps(report, indent=2) + "\n").encode()
+    return bytes(result), (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
 
 
 def rebuild(image, cache):
