@@ -33,7 +33,7 @@ def stage(entry, artifact=b''):
         shutil.copy(ROOT / 'tools' / name, tmp / 'tools' / name)
     (tmp / 'provenance').mkdir()
     (tmp / 'provenance' / 'artifacts.json').write_text(
-        json.dumps({'files': [entry]}), encoding='utf-8')
+        json.dumps({'files': [entry]}, sort_keys=True), encoding='utf-8')
     artifact_path = tmp / RELATIVE
     artifact_path.parent.mkdir(parents=True)
     artifact_path.write_bytes(artifact)
