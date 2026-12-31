@@ -96,7 +96,10 @@ def _owner_field(owner, name):
 
 def _load(memory, address):
     try:
-        return _exact(memory[address], "memory qword") & MASK64
+        # Pinned qword width: masking through the rebindable
+        # MASK64 global let an owner read that rebound it zero
+        # every load. Use the literal width everywhere below.
+        return _exact(memory[address], "memory qword") & ((1 << 64) - 1)
     except KeyError:
         raise _UnmappedAddress("dereference of an unmapped address %#x" % address)
 
@@ -112,8 +115,8 @@ def predicate_value(memory, element_pointer):
     # 2**64 is the qword 0 (flag set), and bits above bit 63 of
     # Q do not move the +0x58 read.
     target = _load(memory, _exact(element_pointer, "element pointer")
-                   & MASK64)
-    field = _load(memory, (target + PREDICATE_FIELD_OFFSET) & MASK64)
+                   & ((1 << 64) - 1))
+    field = _load(memory, (target + 0x58) & ((1 << 64) - 1))
     flag = 1 if field == 0 else 0
     return ((target & 0xFFFFFFFF) & 0xFFFFFF00) | flag, target
 
@@ -162,14 +165,14 @@ def guarded_convert(owner, memory, events=None):
     # and do the address arithmetic at 64-bit width: slot
     # values that differ only above bit 63 are the same qword
     # and take the equal branch.
-    first = _exact(_owner_field(owner, "slot_0xb50"), "slot 0xb50") & MASK64
-    end = _exact(_owner_field(owner, "slot_0xb68"), "slot 0xb68") & MASK64
-    second = _exact(_owner_field(owner, "slot_0xb58"), "slot 0xb58") & MASK64
+    first = _exact(_owner_field(owner, "slot_0xb50"), "slot 0xb50") & ((1 << 64) - 1)
+    end = _exact(_owner_field(owner, "slot_0xb68"), "slot 0xb68") & ((1 << 64) - 1)
+    second = _exact(_owner_field(owner, "slot_0xb58"), "slot 0xb58") & ((1 << 64) - 1)
     if events is not None:
         events.append(("acquire", mutex))
     if first == second:
-        first = (_load(memory, (end - 8) & MASK64) + 0x200) & MASK64
-    element_pointer = _load(memory, first - 24 & MASK64) & MASK64
+        first = (_load(memory, (end - 8) & ((1 << 64) - 1)) + 0x200) & ((1 << 64) - 1)
+    element_pointer = _load(memory, first - 24 & ((1 << 64) - 1)) & ((1 << 64) - 1)
     try:
         result, target = predicate_value(memory, element_pointer)
     except _UnmappedAddress:
