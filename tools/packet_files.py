@@ -58,7 +58,10 @@ def measure(row):
     if source.get('encoding') == 'hex':
         data = bytes.fromhex(data.decode('ascii'))
     begin = source.get('offset', 0)
-    body = data[begin:begin + source.get('length', row['end'] - row['start'])]
+    length = source.get('length', row['end'] - row['start'])
+    if begin < 0 or length < 0:
+        raise ValueError(f"{row['id']}: negative source offset or length")
+    body = data[begin:begin + length]
     if digest(body) != source['body_sha256']:
         raise ValueError(f"{row['id']}: source bytes differ")
     fields = []
@@ -185,7 +188,9 @@ def unchanged(file, data):
     if name == INDEX:
         return live == expected
     rows = {row['id']: row for row in live['windows']}
-    if len(rows) != len(live['windows']) or live['schema_version'] != expected['schema_version']:
+    if len(rows) != len(live['windows']) or len({row['id'] for row in expected['windows']}) != len(expected['windows']):
+        return False
+    if {k: v for k, v in live.items() if k != 'windows'} != {k: v for k, v in expected.items() if k != 'windows'}:
         return False
     if any(row['id'] not in rows for row in expected['windows']):
         # A replacement can be registered in the shard of its own packet.
