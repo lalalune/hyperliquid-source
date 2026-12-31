@@ -166,8 +166,8 @@ def measure(image, patches=None):
 if __name__ == "__main__":
     result = measure(x.load_image())
     cases = result.pop("cases")
-    for name, text in (("records.json", json.dumps(result, indent=2) + "\n"),
-                       ("cases.jsonl", "".join(json.dumps(c, separators=(",", ":")) + "\n" for c in cases))):
+    for name, text in (("records.json", json.dumps(result, indent=2, sort_keys=True) + "\n"),
+                       ("cases.jsonl", "".join(json.dumps(c, separators=(",", ":"), sort_keys=True) + "\n" for c in cases))):
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_text(text)
         require((HERE / name).read_text() == text, name)
