@@ -242,7 +242,7 @@ def main():
     print("registration delta", added)
     doc = dict(target_sha256=SHA, summary=totals, registration=added, control=negative,
                windows=new, already_covered=existing)
-    for filename, data in [("bodies.bin", pool), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for filename, data in [("bodies.bin", pool), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         print(filename, digest(data))
         if args.record:
             (HERE / filename).write_bytes(data)
