@@ -292,7 +292,7 @@ def main():
                upstream="bincode 2.0.1 (crates.io, checksum in harness/fetch/Cargo.lock) + PATCHES in verify.py",
                patches=[dict(file=p[0], why=p[3]) for p in PATCHES],
                patched_sha256=patched, harness_sha256=harness, records=records)
-    outputs = dict([("records.json", (json.dumps(doc, indent=2) + "\n").encode()), ("bodies.bin", bodies)])
+    outputs = dict([("records.json", (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()), ("bodies.bin", bodies)])
     for fname, blob in outputs.items():
         if sys.argv[1:] == ["--write"]:
             (HERE / fname).write_bytes(blob)
