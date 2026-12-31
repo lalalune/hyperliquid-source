@@ -156,9 +156,9 @@ def main():
     for name,text in outputs.items():
         if args.write: (HERE/name).write_text(text)
         else: require((HERE/name).read_text()==text,'replay mismatch '+name)
-    print('PASS target identity; two actual FDEs; 3 dispatch tables per poll; five residual bytes; two invariant and three changing tag expressions; controls')
-    print('PASS archived comparison: 2065 bytes, 189 raw differences, 212 relocation bytes, 5 residual bytes')
-    print('PASS second FDE: 2216 bytes; cleanup region expansion 120/151 bytes; no equivalence claim')
-    print('Python',platform.python_version(),'Capstone',capstone.__version__,'pyelftools',elftools.__version__)
+    print('PASS target identity; two actual FDEs; 3 dispatch tables per poll; five residual bytes; two invariant and three changing tag expressions; controls', flush=True)
+    print('PASS archived comparison: 2065 bytes, 189 raw differences, 212 relocation bytes, 5 residual bytes', flush=True)
+    print('PASS second FDE: 2216 bytes; cleanup region expansion 120/151 bytes; no equivalence claim', flush=True)
+    print('Python',platform.python_version(),'Capstone',capstone.__version__,'pyelftools',elftools.__version__, flush=True)
 
 if __name__=='__main__': main()
