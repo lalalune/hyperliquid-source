@@ -145,7 +145,7 @@ def main():
     got = vectors(image)
     if not args.check:
         for row in got:
-            print(json.dumps(row, separators=(",", ":")))
+            print(json.dumps(row, separators=(",", ":"), sort_keys=True))
         return 0
     want = [json.loads(line) for line in (HERE / "convert_vectors.jsonl").read_text().splitlines()]
     assert got == want, "converter vectors differ"
