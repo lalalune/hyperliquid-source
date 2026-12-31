@@ -1802,10 +1802,10 @@ def generate(out_dir, data=None):
                'outcomes': {f'{k}:{o}': n for (k, o), n in sorted(outcomes.items())},
                'instructions_covered': {k: f'{a}/{b}' for k, (a, b) in cov.items()},
                'case_rows': len(tsv['cases']) - 1}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n')
     measure = {'cases': total, 'negative_controls': len(controls),
                'negative_detected': summary['negative_detected'], 'mismatches': mismatches}
-    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
+    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + '\n')
     return summary
 
 
@@ -1814,7 +1814,7 @@ def main():
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     s = generate(a.out)
-    print(json.dumps(s, sort_keys=True))
+    print(json.dumps(s, sort_keys=True, allow_nan=False))
     return 0 if s['mismatches'] == 0 and s['negative_controls'] == s['negative_detected'] else 1
 
 
