@@ -27,6 +27,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -130,20 +150,20 @@ def _decode(data, secs, start, end):
 def _check_pins(rows, pins, what):
     if rows != pins:
         for address in sorted(set(rows) | set(pins)):
-            if rows.get(address) != pins.get(address):
+            if _get_strict(rows, address) != _get_strict(pins, address):
                 raise AssertionError(
                     f'{what} instruction at {address:#x} differs: '
-                    f'{rows.get(address)!r} != {pins.get(address)!r}')
+                    f'{_get_strict(rows, address)!r} != {_get_strict(pins, address)!r}')
         raise AssertionError(f'{what} instructions differ')
     return rows
 
 
 def _check_pins_subset(rows, pins, what):
     for address, want in pins.items():
-        if rows.get(address) != want:
+        if _get_strict(rows, address) != want:
             raise AssertionError(
                 f'{what} instruction at {address:#x} differs: '
-                f'{rows.get(address)!r} != {want!r}')
+                f'{_get_strict(rows, address)!r} != {want!r}')
     return rows
 
 
@@ -207,7 +227,7 @@ _MNEM_RE = re.compile(
 
 
 def _last_writer(rows, reg, before, window=16):
-    names = _ALIASES.get(reg, (reg,))
+    names = _get_strict(_ALIASES, reg, (reg,))
     addrs = [a for a in sorted(rows) if a < before][-window:]
     for addr in reversed(addrs):
         text = rows[addr][1]
@@ -482,7 +502,7 @@ def analyze(data):
         dg = _digest(data, secs, start, end)
         if [start, end, dg] != FROZEN['bodies'][name]:
             raise PacketError(f'body {name} range or digest drift')
-        if fdes.get(start, (None,))[0] != end:
+        if _get_strict(fdes, start, (None,))[0] != end:
             raise PacketError(f'body {name} is not an FDE extent')
         bodies[name] = {'start': _hx(start), 'end': _hx(end),
                         'size': end - start, 'sha256': dg,
@@ -551,7 +571,7 @@ def analyze(data):
     raw = _raw_slot_scan(data, secs, GATE_SLOT)
     kinds = {}
     for kind in raw.values():
-        kinds[kind] = kinds.get(kind, 0) + 1
+        kinds[kind] = _get_strict(kinds, kind, 0) + 1
     if kinds != {'call': 89}:
         raise PacketError(f'slot reference kinds drift: {kinds}')
     starts = sorted(fdes)
@@ -581,7 +601,7 @@ def analyze(data):
         key = f'{start:x}-{end:x}'
         if FROZEN['census_digests'][key] != [dg]:
             raise PacketError(f'census FDE {key} digest drift')
-        rows = decoded.get(start)
+        rows = _get_strict(decoded, start)
         if rows is None:
             rows = _decode(data, secs, start, end)
             decoded[start] = rows
@@ -592,7 +612,7 @@ def analyze(data):
                   if t == GATE_SLOT and k != 'call']
         if calls != groups[start] or others:
             raise PacketError(f'census validation drift in FDE {_hx(start)}')
-        name = family_by_range.get((start, end), f'fde_{start:x}')
+        name = _get_strict(family_by_range, (start, end), f'fde_{start:x}')
         if name not in bodies:
             bodies[name] = {'start': _hx(start), 'end': _hx(end),
                             'size': end - start, 'sha256': dg,
