@@ -190,7 +190,18 @@ def compute(t, copies):
     return ties, rows
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['ProposalCategory 0x24205b0 0x241c860 -> 0x18344d0 struct Proposal with 7 elements | enum ProposalCategory; tuple struct VoteWeight; tuple struct User; a string; tuple struct Time; a map or a sequence of tuples', 'ProposalCategory 0x3c4d830 0x3c319f0 -> 0x2fba770 struct Proposal with 7 elements | a map or a sequence of tuples; a string; enum ProposalCategory; tuple struct VoteWeight; tuple struct Time; tuple struct User', 'ProposalCategory 0x4d9c840 0x4e16b80 -> 0x480c840 struct Proposal with 7 elements | tuple struct VoteWeight; enum ProposalCategory; tuple struct Time; tuple struct User; a string; a map or a sequence of tuples', 'BoleOperation 0x26a1c90 0x269ba70 -> 0x180c860 struct BoleAction with 3 elements | tuple struct Unvalidated; option; enum BoleOperation', 'BoleOperation 0x3d52900 0x3d4f2c0 -> 0x2f91610 struct BoleAction with 3 elements | option; enum BoleOperation; tuple struct Unvalidated', 'BoleOperation 0x57d1ab0 0x57cc760 -> 0x47e4010 struct BoleAction with 3 elements | tuple struct Unvalidated; enum BoleOperation; option', 'SignatureTrackerName 0x292d570 0x28dc9e0 -> 0x1870f80 struct variant VoteGlobalAction::SetHardPolicy with 3 elements | tuple struct Unvalidated; enum SignatureTrackerName', 'SignatureTrackerName 0x46de310 0x46aef60 -> 0x2ff9330 struct variant VoteGlobalAction::SetHardPolicy with 3 elements | tuple struct Unvalidated; enum SignatureTrackerName', 'SignatureTrackerName 0x53d6950 0x53a6cf0 -> 0x48458e0 struct variant VoteGlobalAction::SetHardPolicy with 3 elements | tuple struct Unvalidated; enum SignatureTrackerName', 'DexDisabledState 0x2c7ceb0 0x2bc4770 -> 0x17fcbe0 struct Hip3State with 5 elements | a boolean; tuple struct Time; enum DexDisabledState', 'DexDisabledState 0x44dc090 0x44a0e30 -> 0x2f80f30 struct Hip3State with 5 elements | a boolean; tuple struct Time; enum DexDisabledState', 'DexDisabledState 0x5616a10 0x549f1c0 -> 0x47d3dc0 struct Hip3State with 5 elements | tuple struct Time; enum DexDisabledState; a boolean', "ProposalCategory 10 decoders, 5804 bytes: accelerated/constitutional/ecosystem/electoral {'shared name visitor': 5, 'holder struct': 5}", "BoleOperation 10 decoders, 5804 bytes: borrow/supply/repay/withdraw {'holder struct': 10}", "SignatureTrackerName 10 decoders, 5804 bytes: d/v/l/a {'holder struct': 10}", "DexDisabledState 5 decoders, 3089 bytes: Na/UserDisabled/ValidatorDisabled/m {'holder struct': 5}"]
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
