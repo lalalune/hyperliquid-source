@@ -119,4 +119,4 @@ if __name__=='__main__':
         x,y,z = records[i::2]
         check(x['source_hex']==y['source_hex']!=z['source_hex'] and
               x['bindings'][-1][-1]!=y['bindings'][-1][-1],i)
-    save('comparison.json',(json.dumps(dict(sha256=own.SHA,records=records),indent=2)+'\n').encode())
+    save('comparison.json',(json.dumps(dict(sha256=own.SHA,records=records),indent=2, sort_keys=True)+'\n').encode())
