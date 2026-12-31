@@ -171,7 +171,7 @@ def main():
     check([g['offset'] for g in gaps]==[856,1210,2159,2166,2234],'five prior unresolved operands')
     report['prior_peer_binding_gaps']=gaps
     report['provenance']={'probe_sha256':sha((HERE/'probe.rs').read_bytes()),'allocator_sha256':sha((HERE/'../RE-009-node115-abci-history-split-off/probe/alloc.rs').read_bytes()),'rustc':subprocess.check_output(['rustc','+1.95.0','-Vv'],text=True).strip(),'flags':flags[2:]}
-    rendered=json.dumps(report,indent=2)+'\n';(out/'comparison.json').write_text(rendered)
+    rendered=json.dumps(report,indent=2, sort_keys=True)+'\n';(out/'comparison.json').write_text(rendered)
     text='\n\n'.join(texts)+'\n';(out/'target.txt').write_text(text)
     if (HERE/'comparison.json').exists():check(json.loads((HERE/'comparison.json').read_text())==report,'saved report')
     if (HERE/'target.txt').exists():check((HERE/'target.txt').read_text()==text,'saved disassembly')
