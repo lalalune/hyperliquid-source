@@ -106,7 +106,7 @@ def test(scratch, tools, fixture_args):
     def measure(name, value):
         entry = wire_case.save_json(scratch, name, value)
         report = run(scratch / entry["path"], entry["sha256"], scratch, *tools)
-        print(json.dumps({key: item for key, item in report.items() if key != "cursor"}))
+        print(json.dumps({key: item for key, item in report.items() if key != "cursor"}, sort_keys=True))
         return report
 
     positive = measure("rewrite-success.json", spec)
@@ -147,6 +147,6 @@ if __name__ == "__main__":
                 report = run(args.case.resolve(), args.case_sha, scratch, *tools)
             except (ValueError, KeyError, TypeError, OverflowError, OSError, subprocess.SubprocessError) as error:
                 parser.error(str(error))
-            print(json.dumps(report))
+            print(json.dumps(report, sort_keys=True))
             raise SystemExit(0 if report["selected_checks_pass"] else 1)
         test(scratch, tools, fixture_args)
