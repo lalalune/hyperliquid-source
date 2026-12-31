@@ -78,7 +78,7 @@ def write(objdir):
     (HERE / "bodies.bin").write_bytes(pool)
     doc = {"crate": CRATE, "windows_total": len(rows), "bytes_total": sum(w["end"] - w["start"] for w in rows),
            "raw_equal_bytes": sum(w["raw_equal_bytes"] for w in rows), "windows": rows}
-    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / "census.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
     print("windows", doc["windows_total"], "bytes", doc["bytes_total"], "raw-equal", doc["raw_equal_bytes"],
           "distinct compiled bodies", len(offsets))
 
