@@ -622,15 +622,15 @@ def generate(out):
                 h[0] += run
                 h[1] += 1
     (out / "instructions.tsv").write_text("\n".join(lines) + "\n")
-    (out / "constants.json").write_text(json.dumps(ev, indent=2, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(ev, indent=2, sort_keys=True, allow_nan=False) + "\n")
     ctl = controls(image, [c for _, c in zip(range(200), all_cases())], drops)
     (out / "negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
     summary = {"binary_sha256": SHA256, "cases": n, "mismatches": bad, "body_instructions_executed": hit,
                "outcome_classes": len(classes), "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     (out / "measure.json").write_text(json.dumps(
-        {"cases": n, "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)}, sort_keys=True) + "\n")
+        {"cases": n, "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)}, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -643,7 +643,7 @@ def main(argv=None):
     except ToolError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     bad = summary["mismatches"] or summary["negative_controls"]["detected"] != summary["negative_controls"]["total"]
     return 1 if bad else 0
 
