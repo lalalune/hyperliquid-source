@@ -6,6 +6,26 @@ artifact sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 The map parser 0x60c1190 is modelled only by its outcome (parsed entries or
 failure); its own three kInvalidArgument outcomes were pinned in #4320.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 def _require_fields(*names):
@@ -216,7 +236,7 @@ def nullchecked_entry(object_is_null, map_empty):
 def map_find(entries, key):
     """Model of 0x609a1b0: returns the value for key, or None."""
     _require_fields('_exact_entries', '_exact_str')
-    return _exact_entries(entries).get(_exact_str(key, "key"))
+    return _get_strict(_exact_entries(entries), _exact_str(key, "key"))
 
 
 def map_erase(entries, key):
