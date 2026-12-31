@@ -27,6 +27,22 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _reject_json_constant(value):
+    raise ValueError('non-JSON constant %r in evidence' % value)
+
+def _exact_json_loads(value, *args, **kwargs):
+    # json.loads() accepts \uXXXX escapes, so a respelled
+    # key ('{"\\u0078": 1}') reads as the key it does not
+    # spell, and non-JSON constants (NaN/Infinity) read as
+    # floats no JSON writer emitted. Evidence JSON is exact
+    # text; respellings refuse.
+    if type(value) is not str or '\\u' in value:
+        raise ValueError('JSON text is not exact evidence text')
+    kwargs.setdefault('parse_constant', _reject_json_constant)
+    return json.loads(value, *args, **kwargs)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
 PACKET = ROOT / "research" / "work-items" / "RE-005-node115-rmp-signable-window"
@@ -418,7 +434,7 @@ def _parse_evidence(text):
         _fail("evidence carries a non-JSON constant: %s" % name)
 
     try:
-        return json.loads(text, object_pairs_hook=no_duplicates,
+        return _exact_json_loads(text, object_pairs_hook=no_duplicates,
                           parse_constant=no_constant)
     except AssertionError:
         raise
