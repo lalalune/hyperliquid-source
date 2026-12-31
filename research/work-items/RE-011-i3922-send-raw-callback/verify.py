@@ -283,7 +283,7 @@ def main():
                symbols={str(k): v for k, v in names.items()}, tables={str(k): v for k, v in tables.items()},
                records=records)
     if args.write:
-        packet.write_text(json.dumps(doc, indent=2) + "\n")
+        packet.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
         blob.write_bytes(bodies)
     require(doc == json.loads(packet.read_bytes()) and bodies == blob.read_bytes(), "packet drift")
     print(f"PASS {len(bodies)} B, {len(mapping)} distinct destinations, 0 non-relocation diffs, "
