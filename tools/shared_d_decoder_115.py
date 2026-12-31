@@ -152,6 +152,8 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
+    if type(data) is not bytes or type(va) is not int or type(length) is not int or va < 0 or length < 5:
+        raise ValueError('rel_target requires exact bytes data, exact non-negative va and an instruction length of at least 5')
     return va + length + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]
 
 
