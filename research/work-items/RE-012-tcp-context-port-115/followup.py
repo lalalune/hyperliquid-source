@@ -99,8 +99,8 @@ def collect(out):
         'limitations':['Selected initial path with normal helper/copy contracts and no unmodeled alias effects only','Retry/resume states and helper internals remain open','No recovered Rust type, network execution or full-caller census claim'],
     }
     for name, obj in [('records.json',record),('commands.json',commands),('versions.json',versions)]:
-        (out/name).write_text(json.dumps(obj,indent=2)+'\n',encoding='utf-8',newline='\n')
-    print(json.dumps({'bytes':END-START,'instructions':len(ins),'rejected_controls':len(rejected),'port':4002}))
+        (out/name).write_text(json.dumps(obj,indent=2, sort_keys=True)+'\n',encoding='utf-8',newline='\n')
+    print(json.dumps({'bytes':END-START,'instructions':len(ins),'rejected_controls':len(rejected),'port':4002}, sort_keys=True))
 
 
 if __name__ == '__main__':
