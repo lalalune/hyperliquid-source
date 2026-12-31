@@ -92,7 +92,7 @@ def key_unwind(t, f, obj, fn):
     compiled = raw[start:start+44]
     assert compiled[:4] == original[:4] == struct.pack('<I', 40)
     assert compiled[12:] == original[12:] and compiled[8:12] == bytes(4)
-    print('key CIE', raw[cie:cie+24].hex(), 'object FDE', compiled.hex(), 'target', original.hex())
+    print('key CIE', raw[cie:cie+24].hex(), 'object FDE', compiled.hex(), 'target', original.hex(), flush=True)
 
 
 def compare(t, target, frames, directory, queue=False):
@@ -194,9 +194,9 @@ def compare(t, target, frames, directory, queue=False):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         for idx, other in wrong_targets:
             assert other in t.fde or (other == 0x647dd08 and other in t.rel)
@@ -207,7 +207,7 @@ def compare(t, target, frames, directory, queue=False):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected wrong destination', hex(other), 'at', hex(a+pos))
+                print('rejected wrong destination', hex(other), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted incorrect reader or collector')
         for r in rel:
@@ -251,7 +251,7 @@ def edges(t, target):
         (0x376c220, 0x376c381, 0x3cbed70),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for a, off, op, arg in [
         (KEY, 0x31, 'je', '0x3f4841e'),
         (KEY, 0x3e, 'je', '0x3f48448'),
@@ -270,7 +270,7 @@ def edges(t, target):
         (0x3da42d0, 0x9d, 'imul', 'rsi, rax, 0x148'),
     ]:
         assert any(p == a+off and i == op and operand == arg for p, _, i, operand in ins(a)), hex(a+off)
-        print(hex(a+off), op, arg)
+        print(hex(a+off), op, arg, flush=True)
     md.detail = True
     for a, site, text in [
         (0x4030810, 0x40317ab, b'struct ActionDelayer with 6 elements'),
@@ -281,7 +281,7 @@ def edges(t, target):
         slot = inst.address + inst.size + inst.disp
         dest = t.rel.get(slot, slot)
         assert t.read(dest, len(text)) == text
-        print(hex(site), hex(dest), text.decode())
+        print(hex(site), hex(dest), text.decode(), flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -293,7 +293,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -312,12 +312,12 @@ if __name__ == '__main__':
             assert body == first[0][original['offset']:]
             for field in ('symbol', 'names', 'bindings', 'relocations', 'constants'):
                 assert row[field] == original[field], field
-            print('withdrawal queue key agrees with delayed action key')
+            print('withdrawal queue key agrees with delayed action key', flush=True)
     for name, data in zip(('bodies.bin', 'census.json'), first):
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
