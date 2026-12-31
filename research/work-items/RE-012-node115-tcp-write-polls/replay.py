@@ -230,8 +230,8 @@ def main(dirs):
                                      placed_sha256=sha(placed), call_site_rows=trows, fields=records)
         results[f['key']] = dict(stats, size=f['size'], call_sites=len(trows), builds=len(pair),
                                  placed_sha256=sha(placed), rebuilt_sha256=sha(first['body']))
-    (HERE / 'records.json').write_text(json.dumps(dict(target=SHA, functions=all_records), indent=1) + '\n')
-    (HERE / 'results.json').write_text(json.dumps(dict(target=SHA, functions=results), indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(dict(target=SHA, functions=all_records), indent=1, sort_keys=True) + '\n')
+    (HERE / 'results.json').write_text(json.dumps(dict(target=SHA, functions=results), indent=1, sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
