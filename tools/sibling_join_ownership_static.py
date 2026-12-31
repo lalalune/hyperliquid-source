@@ -70,6 +70,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from elf_index import sections, unwind_index
@@ -541,7 +558,7 @@ def rela_entries(data):
         for i in range(dyn['size'] // 24):
             off, info, add = struct.unpack_from(
                 '<QQq', data, dyn['offset'] + i * 24)
-            out.setdefault(off, []).append(
+            _setdefault_strict(out, off, []).append(
                 (info & 0xffffffff, info >> 32, add))
     return out
 
@@ -652,7 +669,7 @@ def lea_census(data):
         tgt = va + (m.end() - m.start()) + 4 + disp
         if tgt in targets:
             body = _containing(starts, va)
-            out.setdefault(hex(tgt), []).append(
+            _setdefault_strict(out, hex(tgt), []).append(
                 {'site': hex(va), 'body': hex(body)})
     expect = {}
     for base_va, _, role in ENTRIES:
@@ -707,7 +724,7 @@ def take_idiom_census(data):
     for label, pat in (('testb', _TESTB), ('zero', _ZERO18)):
         for m in pat.finditer(tb):
             body = _containing(starts, base + m.start())
-            hits.setdefault(body, set()).add(label)
+            _setdefault_strict(hits, body, set()).add(label)
     bodies = sorted(b for b, kinds in hits.items()
                     if kinds == {'testb', 'zero'})
     check(bodies == [OWNERS['join_a'][0], OWNERS['join_x5'][0]],
@@ -754,7 +771,7 @@ def detach_census(data):
     sites = _slot_sites(data, DETACH_SLOT)
     by_body = {}
     for r in sites:
-        by_body.setdefault(r['body'], []).append(r['site'])
+        _setdefault_strict(by_body, r['body'], []).append(r['site'])
     expect = {}
     for role in ('caller_v1', 'caller_v3', 'caller_v4', 'caller_x1',
                  'caller_x2a', 'caller_x2b', 'caller_x2c', 'caller_x3',
