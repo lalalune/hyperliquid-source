@@ -62,6 +62,15 @@ BRIDGE = ["--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes", "-
 RELATIVE = {}
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def import_name(sym):
     for name in IMPORTS:
         if sym == name or sym.endswith(name):
@@ -330,7 +339,7 @@ def main():
                "records": recs}
     if "--write" in sys.argv:
         (HERE / "records.json").write_text(json.dumps(records, indent=1) + chr(10))
-    assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
+    assert json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_224_0234) == records, "records.json is stale"
     print(json.dumps({"rustc": ver, "build": build_cmd, "imports": import_rows, "functions": reports,
                       "total_bytes": sum(r["length"] for r in reports)}, indent=1))
     return 0
