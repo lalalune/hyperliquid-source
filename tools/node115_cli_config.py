@@ -37,6 +37,10 @@ def digest(data):
 
 
 def unique(pairs):
+    if type(pairs) not in (list, tuple) or any(
+            type(pair) is not tuple or len(pair) != 2 or type(pair[0]) is not str
+            for pair in pairs):
+        raise ValueError('unique requires a list/tuple of exact (str, value) pairs')
     result = dict(pairs)
     require(len(result) == len(pairs), 'duplicate JSON key')
     return result
