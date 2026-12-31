@@ -9,6 +9,26 @@ fallback callables, because the binary's fallback callees
 Entry call 0x60d5390(H+0x700) is recorded as an event; its result
 is ignored by the binary, so the model ignores it too.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ENTRY_CALL = 0x60D5390
 FIRST_CALLEE = 0x5F6C740
@@ -22,8 +42,8 @@ def _pinned(name, expected):
     # spans read at the wrong width and the event log names a
     # callee the binary never calls; deleted, they crashed raw.
     # Checked only where each is read.
-    if type(globals().get(name)) is not int or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not int or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned value" % name)
 
 
