@@ -609,7 +609,7 @@ def main():
             print("differs: %s" % name)
             status = 1
     print(json.dumps({k: summary[k] for k in ("scenarios", "rows", "totals", "layouts_equal_b_outside_the_credit_log",
-                                               "negative_controls_caught_sets", "mutation_scenarios", "mutants")}, indent=1))
+                                               "negative_controls_caught_sets", "mutation_scenarios", "mutants")}, indent=1, sort_keys=True))
     bad = any(t["mismatches"] or t["halts"] or t["bad_frees"] for t in totals.values())
     if bad or not all(same_bridge.values()) or not all(negatives.values()) or summary["mutants"]["survived_reached"]:
         status = 1
