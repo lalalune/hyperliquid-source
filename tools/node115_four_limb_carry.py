@@ -79,6 +79,7 @@ def read_va(data, sec, address, size):
 
 
 def decode_body(body):
+    require(type(body) is bytes, 'instruction body must be exact bytes')
     rows, p = [], 0
     for encoding, asm in GRAMMAR:
         raw = bytes.fromhex(encoding)
