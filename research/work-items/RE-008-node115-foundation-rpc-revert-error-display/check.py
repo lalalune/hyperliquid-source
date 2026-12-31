@@ -171,7 +171,7 @@ def register(report):
            'source_kind': 'clean-room rebuild of a private-fork Display over alloy-sol-types 1.7.3 (jemalloc global allocator)',
            'boundary_basis': 'Complete FDE equal to the compiler function outside its relocation fields',
            'evidence': evidence, 'relocations': {'path': evidence, 'pointer': ['records', 0, 'relocations']}}
-    shard.write_text(json.dumps({'schema_version': 1, 'windows': [win]}, separators=(',', ':')) + '\n')
+    shard.write_text(json.dumps({'schema_version': 1, 'windows': [win]}, separators=(',', ':'), sort_keys=True) + '\n')
     index = ROOT / 'research/byte-windows.json'
     raw = index.read_text()
     value = json.loads(raw)
@@ -180,7 +180,7 @@ def register(report):
         value['shards'] = sorted(value['shards'] + [name])
     for f in ('rebuilt.bin', 'records.json'):
         value['evidence_sha256'][rel + '/' + f] = sha((HERE / f).read_bytes())
-    index.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+    index.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + ('\n' if raw.endswith('\n') else ''))
 
 
 if __name__ == '__main__':
