@@ -23,6 +23,26 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -458,7 +478,7 @@ def descriptors(data):
     out = {}
     for va in DESCRIPTORS:
         words = struct.unpack('<QQQ', read(data, va, 0x18)[1])
-        entry = rel.get(va)
+        entry = _get_strict(rel, va)
         drop = entry['addend'] if entry and entry['type'] == 8 \
             else words[0]
         out[hex(va)] = {
@@ -468,7 +488,7 @@ def descriptors(data):
             'size': hex(words[1]), 'align': hex(words[2])}
     for va in PANIC_STATICS:
         words = struct.unpack('<QQQ', read(data, va, 0x18)[1])
-        entry = rel.get(va)
+        entry = _get_strict(rel, va)
         out[hex(va)] = {
             'kind': 'panic_location',
             'file_word': hex(words[0]),
@@ -676,7 +696,7 @@ def analyze(data):
         for cand in row['rip_candidates']:
             field = int(cand['disp_field'], 16)
             if cand['end_delta'] == 0:
-                start = ins_ends.get(field + 4)
+                start = _get_strict(ins_ends, field + 4)
                 if start is None or not (CONSUMER <= start < CONSUMER_END):
                     raise ValueError(f'unvalidated RIP candidate for {tag}')
                 cand['instruction'] = hex(start)
