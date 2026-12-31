@@ -18,6 +18,17 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_modulo(value, divisor):
+    # -1 % 256 is 255 and True % 256 is 1, so a negative or
+    # bool field wraps into the unsigned range instead of
+    # refusing like any other out-of-range field. Evidence
+    # values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(divisor) is not int or divisor <= 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value % divisor
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -716,7 +727,7 @@ class LookupRecorder(Recorder):
 
 def make_lookup_case(copy_name, i):
     rng = random.Random("lookup-%s-%d" % (copy_name, i))
-    cls = ("ok", "zero", "scale_err", "idx", "tok_a", "tok_b", "sub", "ok_equal")[i % 8]
+    cls = ("ok", "zero", "scale_err", "idx", "tok_a", "tok_b", "sub", "ok_equal")[_exact_modulo(i, 8)]
     n_entries, n_tok = rng.randint(1, 5), rng.randint(1, 5)
     entries = [(rng.randrange(n_tok), rng.randrange(n_tok)) for _ in range(n_entries)]
     toks = []
