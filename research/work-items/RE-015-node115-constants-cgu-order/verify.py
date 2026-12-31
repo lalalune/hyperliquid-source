@@ -180,21 +180,21 @@ def main() -> None:
     a = ap.parse_args()
     if a.siblings:
         res = siblings(a.siblings)
-        print(json.dumps(res, indent=1))
+        print(json.dumps(res, indent=1, sort_keys=True))
         assert not any(v["differing_keys"] for v in res.values()), "sibling summary differs"
         return
     if a.rebuild or a.app:
         app = a.app or build((a.src or HERE / "harness").resolve(), ROOT / "work/re015-cgu-order")
         rec = analyse(app)
-        js = json.dumps(rec, indent=1) + "\n"
+        js = json.dumps(rec, indent=1, sort_keys=True) + "\n"
         if a.write:
             (HERE / "records.json").write_text(js)
         elif not a.summary_only:
             assert (HERE / "records.json").read_text() == js, "records.json differs from rebuild"
         pos = dict((k, v) for k, v in rec["positional"].items() if k != "rows")
-        print(json.dumps(dict(identity=rec["identity"], **rec["summary"], positional=pos), indent=1))
+        print(json.dumps(dict(identity=rec["identity"], **rec["summary"], positional=pos), indent=1, sort_keys=True))
         return
-    print(json.dumps(check_committed(), indent=1))
+    print(json.dumps(check_committed(), indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":
