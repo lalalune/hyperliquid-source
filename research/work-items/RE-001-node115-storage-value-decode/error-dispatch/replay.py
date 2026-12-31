@@ -17,7 +17,7 @@ with contextlib.redirect_stdout(log):
 assert log.getvalue() == (prior / "comparison.txt").read_text()
 v = previous["v"]
 sha, read, frames, slots = (v[k] for k in ("sha", "read", "frames", "slots"))
-print("node115", sha(v["old"]["raw"]), "prior replay PASS")
+print("node115", sha(v["old"]["raw"]), "prior replay PASS", flush=True)
 root = Path("work/i3918/dispatch")
 root.mkdir(exist_ok=True)
 src = root / "dispatch.rs"
@@ -27,7 +27,7 @@ assert sha(archive.read_bytes()) == "228ed7c16fa39782c3b3468e974aec2795e9089153c
 with tarfile.open(archive) as t:
     marker = t.extractfile("rmp-0.8.14/src/marker.rs").read()
 (root/"marker.rs").write_bytes(marker)
-print("source", sha(src.read_bytes()), "rmp marker", sha(marker))
+print("source", sha(src.read_bytes()), "rmp marker", sha(marker), flush=True)
 args = ["rustc", "+1.95.0", "--edition=2021", "-O", "-Crelocation-model=pie"]
 subprocess.run([*args, "--emit=obj", src, "-o", root/"plain.o"], check=True)
 
@@ -47,7 +47,7 @@ def display(elf):
     return sec
 
 plain = ELFFile(io.BytesIO((root/"plain.o").read_bytes()))
-print("plain", len(display(plain).data()), display(plain).data().hex())
+print("plain", len(display(plain).data()), display(plain).data().hex(), flush=True)
 assert len(display(plain).data()) == 448
 
 def build():
@@ -59,7 +59,7 @@ def build():
 
 objects = build()
 assert objects and objects == build()
-print("two builds", len(objects), sha(b"".join(objects.values())))
+print("two builds", len(objects), sha(b"".join(objects.values())), flush=True)
 elves = [ELFFile(io.BytesIO(data)) for data in objects.values()]
 functions = {}
 for elf in elves:
@@ -71,7 +71,7 @@ for elf in elves:
 name, = [s for s in functions if "dispatch..Failure" in s and "Display" in s]
 base = 0x5c3ee30
 assert slots[0x64e0a40] == base
-print("storage", hex(0x3d4821b), read(0x3d4821b,7).hex(), hex(base))
+print("storage", hex(0x3d4821b), read(0x3d4821b,7).hex(), hex(base), flush=True)
 archive_record = json.loads((here.parents[1]/"RE-009-node115-stored-archive-errors/records.json").read_text())["records"][2]
 assert archive_record["start"] == base
 bindings = [r["destination"] for r in archive_record["references"]]
@@ -82,17 +82,17 @@ for row in json.loads(Path("research/byte-windows/dep-rust-std.json").read_text(
 
 def check(va, raw, linked):
     target = read(va, frames[va]["end"]-va)
-    print("FDE", hex(frames[va]["fde"]), hex(va), len(target), sha(target))
-    print("target", target.hex())
-    print("raw", raw.hex())
-    print("linked", linked.hex())
+    print("FDE", hex(frames[va]["fde"]), hex(va), len(target), sha(target), flush=True)
+    print("target", target.hex(), flush=True)
+    print("raw", raw.hex(), flush=True)
+    print("linked", linked.hex(), flush=True)
     assert linked == target
-    print("equal", sum(a == b for a,b in zip(raw,target)), len(linked))
+    print("equal", sum(a == b for a,b in zip(raw,target)), len(linked), flush=True)
     for i in range(len(target)):
         bad = bytearray(target)
         bad[i] ^= 1
         assert bad != linked
-    print("byte controls", len(target))
+    print("byte controls", len(target), flush=True)
 
 def resolve(buf, r, va, addr):
     i = r["r_offset"]
@@ -103,9 +103,9 @@ def compare(fn, va, addresses):
     elf, sec = functions[fn]
     raw = sec.data()
     linked = bytearray(raw)
-    print("function", fn)
+    print("function", fn, flush=True)
     for (r,s), addr in zip(refs(elf,sec), addresses, strict=True):
-        print(hex(r["r_offset"]), r["r_info_type"], s.name, hex(addr))
+        print(hex(r["r_offset"]), r["r_info_type"], s.name, hex(addr), flush=True)
         assert r["r_addend"] == -4
         if r["r_info_type"] == 9:
             dest = slots[addr]
@@ -116,12 +116,12 @@ def compare(fn, va, addresses):
             with open(srcrow["path"], "rb") as f:
                 f.seek(srcrow["offset"])
                 code = f.read(size)
-            print("slot", hex(dest), size, sha(code), code == read(dest,size))
+            print("slot", hex(dest), size, sha(code), code == read(dest,size), flush=True)
             assert sha(code) == srcrow["body_sha256"]
             actual = read(dest,size)
             assert sha(actual) == row["target_body_sha256"]
             if code != actual:
-                print("unresolved inner differences", [i for i in range(size) if code[i] != actual[i]])
+                print("unresolved inner differences", [i for i in range(size) if code[i] != actual[i]], flush=True)
                 assert dest == 0x5ca84b0
         else:
             assert r["r_info_type"] == 2
@@ -133,9 +133,9 @@ def compare(fn, va, addresses):
                     assert entry["r_info_type"] == 2 and entry["r_offset"] == j*4
                     assert elf.get_section(label["st_shndx"]).name == sec.name
                     resolve(data,entry,addr,va)
-                    print("tag", j, hex(va+entry["r_addend"]-4*j))
+                    print("tag", j, hex(va+entry["r_addend"]-4*j), flush=True)
                 assert j == 8 and data == read(addr,36)
-                print("table", data.hex())
+                print("table", data.hex(), flush=True)
             elif addr in frames:
                 fn_name = s.name
                 if not fn_name:
@@ -148,7 +148,7 @@ def compare(fn, va, addresses):
                 start = s["st_value"]
                 literal = literal[start:start+s["st_size"]] if s["st_size"] else literal
                 assert literal and literal == read(addr,len(literal))
-                print("literal", literal.hex())
+                print("literal", literal.hex(), flush=True)
         resolve(linked,r,va,addr)
     check(va,raw,linked)
 
@@ -156,7 +156,7 @@ compare(name,base,bindings)
 for va, links in [(0x5c3ed30,[0x64df4b0]),(0x5c3ee10,[0x64df720]),
                   (0x5c3ed40,[a for _,a in previous["placements"]])]:
     compare(callbacks[va], va, links)
-print("marker deferred", callbacks[0x5c3e4f0])
+print("marker deferred", callbacks[0x5c3e4f0], flush=True)
 
 def prefix(addr):
     length = read(addr,1)[0]
@@ -164,7 +164,7 @@ def prefix(addr):
     return read(addr+1,length).decode()
 
 out = subprocess.check_output([root/"dispatch"]).decode().splitlines()
-print(*out, sep="\n")
+print(*out, sep="\n", flush=True)
 assert out == [
     prefix(0x431e54)+"unexpected end of file",
     prefix(0x434f0b)+"unexpected end of file",
