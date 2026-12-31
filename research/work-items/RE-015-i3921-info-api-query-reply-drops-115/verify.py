@@ -188,7 +188,7 @@ def main():
         rebuilt = generate(node, witness)
         check(*rebuilt, node, witness)
         if args.generate:
-            records.write_text(json.dumps(rebuilt[0], indent=2) + "\n")
+            records.write_text(json.dumps(rebuilt[0], indent=2, sort_keys=True) + "\n")
             binary.write_bytes(rebuilt[1])
     doc, body = json.loads(records.read_text()), binary.read_bytes()
     check(doc, body, node, witness)
