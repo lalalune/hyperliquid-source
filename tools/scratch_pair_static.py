@@ -11,6 +11,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-scratch-name-pair'
@@ -181,7 +201,7 @@ def descriptor_entries(data,by_offset):
     entries=[]
     for tag in range(DESCRIPTOR_COUNT):
         slot=DESCRIPTOR_ARRAY+tag*16
-        found=by_offset.get(slot)
+        found=_get_strict(by_offset, slot)
         if not found or len(found)!=1 or found[0][0]!=8:
             raise ValueError('descriptor relocation changed')
         pointer=found[0][1];length=struct.unpack_from('<Q',read(data,slot,16)[1],8)[0]
@@ -213,9 +233,9 @@ def direct_callers(data):
 def analyze(data):
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     by_offset,accessor_hits=relocations(data)
-    if by_offset.get(CONFIG_SLOT)!=[(8,CONFIG_OBJECT)]:
+    if _get_strict(by_offset, CONFIG_SLOT)!=[(8,CONFIG_OBJECT)]:
         raise ValueError('config object relocation changed')
-    if accessor_hits!=[ACCESSOR_CELL] or by_offset.get(ACCESSOR_CELL)!=[(8,ACCESSOR)]:
+    if accessor_hits!=[ACCESSOR_CELL] or _get_strict(by_offset, ACCESSOR_CELL)!=[(8,ACCESSOR)]:
         raise ValueError('accessor relocation reference changed')
     body=read(data,ACCESSOR,86)[1];constants=accessor_constants(body)
     entries=descriptor_entries(data,by_offset)
