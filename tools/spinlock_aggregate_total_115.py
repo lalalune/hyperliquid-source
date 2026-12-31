@@ -45,6 +45,23 @@ arithmetic shift of the wrapped signed difference):
 The stack canary (fs:0x28, checked at the epilogue) is not modelled.
 """
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 MASK = (1 << 64) - 1
 
 def _exact(value, name):
@@ -110,7 +127,7 @@ def spin_acquire(lock, on_pause=None, on_yield=None):
     # is not the exact (ok, actual) pair (a str "ab" unpacks to a
     # truthy ok) would report an acquire that never happened.
     for method in ("read", "cmpxchg"):
-        if not callable(getattr(lock, method, None)):
+        if not callable(_getattr_strict(lock, method, None)):
             raise ValueError("lock.%s is not callable" % method)
     pauses = yields = 0
     counter = 0
