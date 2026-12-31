@@ -177,7 +177,7 @@ def rebuild(t, windows, write):
                         "function": "::".join(key), "source_offset": offsets[key], "source_body_sha256": sha(body),
                         "target_body_sha256": sha(t.read(w["start"], len(body))),
                         "raw_equal_bytes": result["raw_equal_bytes"], "relocations": rels})
-    text = json.dumps({"target_sha256": SHA, "build": BUILD, "records": records}, indent=1) + "\n"
+    text = json.dumps({"target_sha256": SHA, "build": BUILD, "records": records}, indent=1, sort_keys=True) + "\n"
     if write:
         (HERE / "bodies.bin").write_bytes(blob)
         (HERE / "records.json").write_text(text)
