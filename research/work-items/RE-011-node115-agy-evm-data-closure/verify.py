@@ -846,8 +846,8 @@ def main():
             shard_bytes=sum(w["size"] for w in shard["data_windows"]),
             records=recs,
         )
-        (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-        (ROOT / SHARD_REL).write_text(json.dumps(shard, indent=2) + "\n", encoding="utf-8")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        (ROOT / SHARD_REL).write_text(json.dumps(shard, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"WROTE {len(recs)} records ({len(shard['data_windows'])} shard windows, {len(blob)} B)")
 
     if args.rebuild:
