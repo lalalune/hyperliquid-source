@@ -62,14 +62,14 @@ def main():
                     if ("%x" % target) in line and "RELATIVE" in line]
         print("%s %#x: direct calls: %s" % (
             label, target,
-            [hex(c) for c in sorted(found[target]["call"])]))
+            [hex(c) for c in sorted(found[target]["call"])]), flush=True)
         print("%s %#x: tail jumps: %s" % (
             label, target,
-            [hex(c) for c in sorted(found[target]["jmp"])]))
+            [hex(c) for c in sorted(found[target]["jmp"])]), flush=True)
         print("%s %#x: stored qwords: %s" % (
-            label, target, [hex(q) for q in qwords]))
+            label, target, [hex(q) for q in qwords]), flush=True)
         print("%s %#x: RELATIVE addends: %d" % (
-            label, target, len(relative)))
+            label, target, len(relative)), flush=True)
     return 0
 
 
