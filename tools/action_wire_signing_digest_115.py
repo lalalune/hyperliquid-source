@@ -2540,6 +2540,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     image, labels, specs, stats, negatives, equivalent, lines, rig = generate(out)
