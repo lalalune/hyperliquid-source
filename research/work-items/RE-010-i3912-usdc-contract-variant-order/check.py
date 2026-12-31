@@ -161,9 +161,9 @@ if __name__ == '__main__':
     a = p.parse_args()
     if a.rebuild or a.write:
         r = compiled_record(census.Target(), a.rebuild or a.write)
-        print(json.dumps(r, indent=1))
+        print(json.dumps(r, indent=1, sort_keys=True))
         if a.write:
-            (HERE / 'rebuilt.json').write_text(json.dumps(r, indent=1) + '\n')
+            (HERE / 'rebuilt.json').write_text(json.dumps(r, indent=1, sort_keys=True) + '\n')
         else:
             assert r == json.loads((HERE / 'rebuilt.json').read_text()), 'the build gives another record'
     if a.check:
