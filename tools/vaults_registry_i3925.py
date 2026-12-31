@@ -43,6 +43,10 @@ def _dump(obj):
 
 
 def _unique_object(pairs):
+    if type(pairs) not in (list, tuple) or any(
+            type(pair) is not tuple or len(pair) != 2 or type(pair[0]) is not str
+            for pair in pairs):
+        raise ValueError('_unique_object requires a list/tuple of exact (str, value) pairs')
     result = {}
     for key, value in pairs:
         if key in result:
