@@ -18,7 +18,7 @@ def load():
             assert pc + i.size + i.disp == addr
         raw = read(elf, ".data", 0x64ffc98, 8)
         assert int.from_bytes(raw, "little", signed=True) == 600
-        print("initial spin limit 64ffc98", raw.hex())
+        print("initial spin limit 64ffc98", raw.hex(), flush=True)
         assert code[0x63bf68a].op_str == "r12, rdi"
         assert code[0x63bf68e].op_str == "rbp, [rdi + 0x40]"
         assert code[0x63bf6ac].op_str == "dword ptr [rax], 1"
