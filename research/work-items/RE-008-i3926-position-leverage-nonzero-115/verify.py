@@ -185,7 +185,7 @@ def main():
                    "integer_readers": {"rmp": hex(RMP_INT), "json": hex(JSON_INT)}, "expected_vtable": hex(EXPECTED),
                    "vectors": len(rows), "accepted": accepted, "refused": refused,
                    "mutations": [hex(v) for v in BRANCHES]}
-        (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     sys.stdout.write(text)
 
 
