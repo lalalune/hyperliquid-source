@@ -121,4 +121,4 @@ def replay(first, second):
 
 
 if __name__ == "__main__" and sys.argv[1] != "--build":
-    print(json.dumps(replay(*map(Path, sys.argv[1:])), indent=1))
+    print(json.dumps(replay(*map(Path, sys.argv[1:])), indent=1, sort_keys=True))
