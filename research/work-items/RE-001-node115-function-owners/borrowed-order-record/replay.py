@@ -21,7 +21,7 @@ for m in re.compile(b'(?=[\xe8\xe9]|\x0f[\x80-\x8f])').finditer(a.image,0x141830
     if dest in hits:
         hits[dest].append(p+4096)
 assert hits == {record:sorted(sum(sites.values(),[])),seq:[0x260f924,0x260f964]}
-print('rel32', {hex(k):list(map(hex,v)) for k,v in hits.items()})
+print('rel32', {hex(k):list(map(hex,v)) for k,v in hits.items()}, flush=True)
 idx = {}
 for va, refs in sites.items():
     code = a.body(va)
@@ -54,7 +54,7 @@ assert idx[0x260f936].op_str=='rbx, rdx'
 def literal(i, expected):
     va = a.ref(i)
     data = a.image[va:va+len(expected)]
-    print('literal',hex(i.address),hex(va),data.hex(),data)
+    print('literal',hex(i.address),hex(va),data.hex(),data, flush=True)
     assert data == expected.encode()
 
 for va,key in [(0x23f744c,'dbOrder'),(0x23f7489,'priorityRate'),
@@ -100,7 +100,7 @@ slots = {fmt:0x44a61d0,free:0x635de30}
 assert sorted((r['r_offset'],r['r_addend']) for r in
               a.elf.get_section_by_name('.rela.dyn').iter_relocations()
               if r['r_info_type']==8 and r['r_offset'] in slots)==sorted(slots.items())
-print('target calls',list(map(hex,calls(target))),slots)
+print('target calls',list(map(hex,calls(target))),slots, flush=True)
 
 # Distinguish the two Record instantiations in the same recursive build.
 def compare(objects, verbose):
@@ -109,7 +109,7 @@ def compare(objects, verbose):
                            if o.get_section_by_name('.text.record') is not None]
     (off,kind,add,symbol), = a.relocations(entry_obj,entry)
     assert (off,kind,add)==(5,4,-4) and entry.data()[4:9]==bytes.fromhex('e800000000')
-    print('entry',entry.data().hex(),entry_obj.get_section(symbol['st_shndx']).name)
+    print('entry',entry.data().hex(),entry_obj.get_section(symbol['st_shndx']).name, flush=True)
     for o in objects:
         for s in o.get_section_by_name('.symtab').iter_symbols():
             if '..Record$' not in s.name or not s['st_size']:
@@ -120,10 +120,10 @@ def compare(objects, verbose):
                 found.append((o,sec,rels,s.name))
             else:
                 assert sec.data()[0x21:0x25]==bytes.fromhex('807a1b00')
-                print('excluded sibling',s.name,sec.data_size,sec.data()[0x21:0x25].hex())
+                print('excluded sibling',s.name,sec.data_size,sec.data()[0x21:0x25].hex(), flush=True)
     (o,sec,rels,name), = found
     raw = sec.data()
-    print('source',name,len(raw),a.sha(raw))
+    print('source',name,len(raw),a.sha(raw), flush=True)
     ins = list(a.md.disasm(raw,0))
     assert ins[-1].address+ins[-1].size == len(raw)
     ix = {i.address:i for i in ins}
@@ -146,7 +146,7 @@ def compare(objects, verbose):
         site = refs.pop(off)
         label = sym.name or o.get_section(sym['st_shndx']).name
         if verbose:
-            print('source call',hex(site.address),t,label)
+            print('source call',hex(site.address),t,label, flush=True)
         if '5field17' in label:
             sub = o.get_section(sym['st_shndx'])
             labels.append(fields.setdefault(label,'field'+str(len(fields))))
@@ -155,7 +155,7 @@ def compare(objects, verbose):
                 sym2, = [r for _,kind,ad,r in a.relocations(o,sub) if kind==2 and ad==-4]
                 blob = o.get_section(sym2['st_shndx']).data()
                 assert blob[sym2['st_value']:][:len(key)]==key.encode()
-                print('nested key',key)
+                print('nested key',key, flush=True)
         else:
             role, = [n for n in ['write_map_len','write_array_len','write_str','..Side$',
                                 'format_amount','_rjem_sdallocx','u64$','serialize_field','do_reserve_and_handle','_Unwind_Resume'] if n in label]
@@ -168,8 +168,8 @@ def compare(objects, verbose):
         'field3','field1','field1','serialize_field','field2','field4','field5',
         'do_reserve_and_handle','do_reserve_and_handle',
         '_rjem_sdallocx','_Unwind_Resume']
-    print('source calls',len(labels),labels)
-    print('projection',layout(ins),strings)
+    print('source calls',len(labels),labels, flush=True)
+    print('projection',layout(ins),strings, flush=True)
     return layout(ins),strings,a.sha(raw)
 
 
@@ -184,4 +184,4 @@ assert compare(objects(sys.argv[2]),False)==result
 bad,altered,_ = compare(objects(sys.argv[3]),False)
 assert bad == offsets[:3]+[104,96]+offsets[5:]
 assert altered == keys[:7]+['triggerPy']+keys[8:]
-print('swapped price/size and changed trigger key rejected, aligned credit 0')
+print('swapped price/size and changed trigger key rejected, aligned credit 0', flush=True)
