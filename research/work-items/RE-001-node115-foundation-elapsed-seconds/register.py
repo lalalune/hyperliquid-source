@@ -33,7 +33,7 @@ def main():
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][f"{rel}/{name}"] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
     path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
-    print("registered 1 in", SHARD)
+    print("registered 1 in", SHARD, flush=True)
 
 
 if __name__ == "__main__":
