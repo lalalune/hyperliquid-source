@@ -187,7 +187,7 @@ def main():
             alternatives(p, libs, out)
     metadata["source_offset"] = len(bodies)
     records["clocked"] = metadata
-    doc = (json.dumps(records, indent=2) + "\n").encode()
+    doc = (json.dumps(records, indent=2, sort_keys=True) + "\n").encode()
     for name, data in (("bodies.bin", bodies + wrapper), ("records.json", doc)):
         path = HERE / name
         if args.write:
