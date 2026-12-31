@@ -74,6 +74,15 @@ OUT_FILL, STACK_FILL, DES_FILL = 0xaa, 0x5c, 0x3d
 
 def mark(name, knob):
     """32-byte result a stub writes; ok results carry tag 9 and the index byte."""
+    # knob is ('ok'|'err', index byte) at every stub site:
+    # an empty/short knob crashed raw with IndexError and
+    # an out-of-byte index crashed in bytes([...]).
+    if type(name) is not str or type(knob) is not tuple or len(knob) != 2 or knob[0] not in ('ok', 'err') or type(knob[1]) is not int or not 0 <= knob[1] <= 255:
+        raise ValueError('mark requires a text name and an (ok|err, byte) knob')
+    try:
+        name.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('mark requires a text name and an (ok|err, byte) knob') from None
     h = hashlib.sha256(f'{name}:{knob}'.encode()).digest()
     if knob[0] == 'ok':
         return bytes([9, knob[1]]) + h[:30]
