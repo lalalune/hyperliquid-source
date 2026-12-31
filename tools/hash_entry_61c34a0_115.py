@@ -66,6 +66,14 @@ def hash_entry(data, seed):
     # __len__/__getitem__ than the bytes it stores.
     if type(data) is not bytes and type(data) is not bytearray:
         raise ValueError("data must be a bytes-like payload")
+    # The multiplier and mask are the pinned body constants:
+    # a rebound MULT/MASK32 hashed under foreign arithmetic
+    # while still reporting the 0x61c34a0 result.
+    if globals().get("MULT") != 0xC6A4A793 or \
+            type(globals().get("MULT")) is not int or \
+            globals().get("MASK32") != 0xFFFFFFFF or \
+            type(globals().get("MASK32")) is not int:
+        raise ValueError("hash constants are not the pinned body constants")
     length = len(data)
     seed &= MASK32
     h = (((length & MASK32) * MULT) & MASK32) ^ seed
