@@ -226,7 +226,7 @@ class Build:
 def main(name):
     t = time.time(); d = Path(sys.argv[1]) / name
     b = Build(NODE, [p.read_bytes() for p in sorted(d.iterdir())]); preds = b.run()
-    (Path(sys.argv[2]) / f'{name}.json').write_text(json.dumps([[s, to, *w] for (s, to), w in sorted(preds.items())]))
+    (Path(sys.argv[2]) / f'{name}.json').write_text(json.dumps([[s, to, *w] for (s, to), w in sorted(preds.items())], sort_keys=True))
     return f'{name}: {len(b.objects)} objects, {len(b.C)} functions placed, {len(preds)} predictions, {time.time()-t:.0f}s'
 
 if __name__ == '__main__':
