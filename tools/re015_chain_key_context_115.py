@@ -64,8 +64,9 @@ def extract(data):
         raise ValueError(f'target digest mismatch: {digest}')
     census = caller_census(data)
     secs = sections(data)
-    text_rows = [s for s in secs if s['name'] == '.text' and s['type'] != 8]
-    rodata_rows = [s for s in secs if s['name'] == '.rodata' and s['type'] != 8]
+    # SHT_PROGBITS only: wrong-type sections are not .text/.rodata.
+    text_rows = [s for s in secs if s['name'] == '.text' and s['type'] == 1]
+    rodata_rows = [s for s in secs if s['name'] == '.rodata' and s['type'] == 1]
     if len(text_rows) != 1 or len(rodata_rows) != 1:
         raise ValueError('expected one file-backed .text and .rodata section')
     text, rodata = text_rows[0], rodata_rows[0]
