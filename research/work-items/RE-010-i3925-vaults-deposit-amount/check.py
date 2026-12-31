@@ -695,7 +695,7 @@ def demotions(first, second):
 
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--demotions"]:
-    print(json.dumps(demotions(*map(Path, sys.argv[2:])), indent=1))
+    print(json.dumps(demotions(*map(Path, sys.argv[2:])), indent=1, sort_keys=True))
     sys.exit(0)
 
 
@@ -736,4 +736,4 @@ if __name__ == "__main__":
         result[label] = tree_control((first/label).read_bytes(), label == "single")
     result["control"] = control((first/"control").read_bytes())
     result["direct"] = direct_control((first/"direct").read_bytes())
-    print(json.dumps(result, indent=1))
+    print(json.dumps(result, indent=1, sort_keys=True))
