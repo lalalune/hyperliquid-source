@@ -93,7 +93,7 @@ if __name__=='__main__':
     opts.output.mkdir()
     payload=b''.join(bytes.fromhex(doc['selected'][name]['raw']) for name in ORDER)
     (opts.output/'compiled.bin').write_bytes(payload)
-    (opts.output/'compiler.json').write_text(json.dumps(doc,indent=2)+'\n')
+    (opts.output/'compiler.json').write_text(json.dumps(doc,indent=2, sort_keys=True)+'\n')
     for mode,records in doc.items():
         for name,spec in records.items():
             print(mode,name,len(spec['refs']),'parent(s)',spec['refs'][0]['length'],'logical bytes',
