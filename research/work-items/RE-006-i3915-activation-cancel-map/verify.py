@@ -144,7 +144,7 @@ def main():
     if a.cargo: records["rust"]=rust(a.target_dir)
     elif "rust" in old: records["rust"]=old["rust"]
     body=json.dumps(records,indent=1,sort_keys=True)+"\n"
-    print(json.dumps(counts),json.dumps(records.get("rust",{}).get("mutations",{})))
+    print(json.dumps(counts, sort_keys=True),json.dumps(records.get("rust",{}).get("mutations",{}), sort_keys=True))
     if a.save:
         TSV.write_text(text); (HERE/"records.json").write_text(body)
     else:
