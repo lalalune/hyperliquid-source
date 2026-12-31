@@ -1740,13 +1740,13 @@ def rol32(value, count):
 
 
 def boolean(kind, x, y, z):
-    if kind == 0:
+    if (type(kind) is int and kind == 0):
         return x ^ y ^ z
-    if kind == 1:
+    if (type(kind) is int and kind == 1):
         return x & y | ~x & z
-    if kind == 2:
+    if (type(kind) is int and kind == 2):
         return (x | ~y) ^ z
-    if kind == 3:
+    if (type(kind) is int and kind == 3):
         return x & z | y & ~z
     return x ^ (y | ~z)
 
