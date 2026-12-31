@@ -632,6 +632,8 @@ def main(argv=None):
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--historical-node', type=Path, help='optionally authenticate and cross-check a separate node 94 capture')
     args = parser.parse_args(argv)
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     output = collect(data)
     if args.historical_node is not None:
