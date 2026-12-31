@@ -469,7 +469,7 @@ def main():
         ],
     }
     with open(HERE / "records.json", "w") as f:
-        json.dump(records, f, indent=1)
+        json.dump(records, f, indent=1, sort_keys=True)
         f.write("\n")
     print(f"records.json: {len(FIELDS)} fields, "
           f"{len(enum_records)} enum entries")
