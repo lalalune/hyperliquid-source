@@ -344,7 +344,7 @@ def main():
     assert len(packed) == 10026 and sum(len(r['slots']) for r in records) == 249
     doc = dict(target_sha256=v.TARGET_SHA256, helper_masked_hits=choices,
                expected_vtables=tables, records=records)
-    files = {'placed.bin': packed, 'records.json': (json.dumps(doc, indent=1)+'\n').encode()}
+    files = {'placed.bin': packed, 'records.json': (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()}
     for path, content in files.items():
         if args.write:
             (HERE/path).write_bytes(content)
