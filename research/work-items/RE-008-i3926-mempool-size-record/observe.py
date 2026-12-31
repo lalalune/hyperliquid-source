@@ -131,7 +131,7 @@ def expected(observed):
         lines.append("\t".join([step, *map(str, counts), text])+"\n")
         stats = [[name, value] for name, value in zip(COLUMNS, counts, strict=True)]
         ordered = [["0x"+key, timestamp(when)] for key, when in arrivals]
-        output.append(json.dumps([TIME, ["Size stats", stats, ordered]], separators=(",", ":"))+"\n")
+        output.append(json.dumps([TIME, ["Size stats", stats, ordered]], separators=(",", ":"), sort_keys=True)+"\n")
     if "".join(lines).encode() != observed:
         got = observed.decode().splitlines(keepends=True)
         first = next((i for i, (a, b) in enumerate(zip(got, lines)) if a != b), min(len(got), len(lines)))
