@@ -272,14 +272,14 @@ def main():
         if args.write:
             path.write_bytes(data.encode())
         require(path.read_bytes() == data.encode(), path.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("Recompiled objects" if args.objects else "Saved compiler records")
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("Recompiled objects" if args.objects else "Saved compiler records", flush=True)
     for a, n in SIZES.items():
-        print(hex(a), n, "bytes, unwind equal,", len(CALLERS[a]), "caller sites")
+        print(hex(a), n, "bytes, unwind equal,", len(CALLERS[a]), "caller sites", flush=True)
     for label_, rows in (("constructors", doc["rows"]), ("helpers", doc["helpers"])):
         print(len(rows), label_, sum(len(bytes.fromhex(r["body"])) for r in rows), "placed bytes,",
-              sum(len(r["relocations"]) for r in rows), "operands")
-    print("Excluded pending cleanup variant differs at +137..142. Collector 405 vs 380, first difference +357.")
+              sum(len(r["relocations"]) for r in rows), "operands", flush=True)
+    print("Excluded pending cleanup variant differs at +137..142. Collector 405 vs 380, first difference +357.", flush=True)
 
 
 if __name__ == "__main__":
