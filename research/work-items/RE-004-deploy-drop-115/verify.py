@@ -201,7 +201,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print("RE-004 #115", d.SHA, "capstone", capstone.__version__, flush=True)
     blob, doc = report(*build())
-    for name, content in (("bodies.bin", blob), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, content in (("bodies.bin", blob), ("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if args.write:
             (HERE / name).write_bytes(content)
         assert (HERE / name).read_bytes() == content
