@@ -31,6 +31,23 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -512,7 +529,7 @@ class Fn:
                 t = i.va + i.size + i.b
                 if role == 'resume' and img.plt_symbol(t) != RESUME_SYMBOL:
                     raise Fault('resume call is not _Unwind_Resume')
-            if self.targets.setdefault(role, t) != t and role not in ('fmt_error',):
+            if _setdefault_strict(self.targets, role, t) != t and role not in ('fmt_error',):
                 raise Fault(f'{self.start:#x}: role {role} has two targets')
             self.role[i.va] = role
         leas = {i.va + i.size + i.b[4] for i in self.insns if i.op == 'lea' and i.b[0] == 'm' and i.b[5]}
@@ -1216,7 +1233,7 @@ def generate(out_dir, data=None, huge=True):
     fns, anchors = [], {}
     for row in FUNCS:
         f = Fn(img, row, anchors.get(row[0]))
-        anchors.setdefault(row[0], f)
+        _setdefault_strict(anchors, row[0], f)
         fns.append(f)
     cases = all_cases(huge)
     out = Path(out_dir)
