@@ -63,7 +63,7 @@ def wide_relation(p,s,b):
     if any(type(v) is not int for v in p.values()):
         raise ValueError('parameter fields must be exact integers')
     if type(s) is not int or type(b) is not int or not 0<=s<=U64 or not 0<=b<=U64 \
-            or not 0<=p['left_carry_shift']<64 or not 0<=p['right_factor']<=0xffffffff \
+            or p['left_carry_shift']!=63 or not 0<=p['right_factor']<=0xffffffff \
             or not 0<=p['condition_opcode']<=0xff \
             or not 0<=p['required_first_status']<=0xff \
             or not 0<=p['fast_weight_offset']<=0xff \
