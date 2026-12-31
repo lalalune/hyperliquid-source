@@ -168,8 +168,8 @@ def main():
                "verdicts": dict(sorted(tally.items())), "moved_windows": len(moves),
                "moved_bytes": sum(v[1] for v in per.values()),
                "per_owner": {k: {"windows": v[0], "bytes": v[1]} for k, v in sorted(per.items())}}
-    (dest / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    print(json.dumps(summary))
+    (dest / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    print(json.dumps(summary, sort_keys=True))
     if apply:
         touched = set()
         for p, i, t, ow, g in moves:
@@ -179,7 +179,7 @@ def main():
             w["label"] = "%s of %s (%s)" % (kind, t, g[3])
             touched.add(p)
         for p in sorted(touched):
-            (ROOT / p).write_text(json.dumps(shards[p], separators=(",", ":")) + "\n")
+            (ROOT / p).write_text(json.dumps(shards[p], separators=(",", ":"), sort_keys=True) + "\n")
         print("applied", len(moves), "windows in", len(touched), "shards")
 
 
