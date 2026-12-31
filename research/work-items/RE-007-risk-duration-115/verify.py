@@ -420,7 +420,7 @@ def main():
                   location_path=dict(address=0x447094, object_hex=literals['path'].hex(),
                                      source_relocation='R_X86_64_64 +0', target_slot=0x6468b20),
                   unwind=cfi, fixtures=EXPECTED, comparison=metric)
-    for name, blob in [('evaluate.bin', body), ('records.json', (json.dumps(record, indent=2)+'\n').encode())]:
+    for name, blob in [('evaluate.bin', body), ('records.json', (json.dumps(record, indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, name)
