@@ -23,6 +23,17 @@ import struct
 import sys
 import types
 
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -93,7 +104,7 @@ def initial_state(case):
 def word(flag, value):
     if type(flag) is not int or type(value) is not int:
         raise ValueError('word requires exact int flag/value')
-    return struct.pack("<II", flag & 0xFFFFFFFF, value & 0xFFFFFFFF)
+    return struct.pack("<II", _exact_mask(flag, 0xFFFFFFFF), value & 0xFFFFFFFF)
 
 
 class Stop(Exception):
