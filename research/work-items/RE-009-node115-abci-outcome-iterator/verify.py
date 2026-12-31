@@ -129,7 +129,7 @@ def verify(args):
     doc = dict(target_sha256=d.SHA,records=[row],helpers=list(helpers.values()),census=census,
                calls=calls,wrong_stride=neg,collector=parent,sources={f.name:d.digest(f.read_bytes()) for f in
                [PROBE/"first.rs",PROBE/"alloc.rs",HERE/"rows.rs",Path("src/node115-base/src/l1_map.rs")]})
-    for filename,data in [("compiled.json",(json.dumps(doc,indent=2)+"\n").encode()),
+    for filename,data in [("compiled.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode()),
                           ("body.bin",bytes.fromhex(row["body"]))]:
         path = HERE/filename
         if args.write:
