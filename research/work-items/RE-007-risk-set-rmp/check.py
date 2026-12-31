@@ -185,7 +185,7 @@ def main():
             'four instances in two groups')
     helpers(t, symbols, targets)
     doc = dict(component='risk', target_sha256=elf.TARGET_SHA256, records=records)
-    for name, data in [('bodies.bin', bodies), ('records.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, data in [('bodies.bin', bodies), ('records.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
