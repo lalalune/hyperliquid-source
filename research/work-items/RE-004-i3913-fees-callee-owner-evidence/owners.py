@@ -159,7 +159,7 @@ def main():
             r.update(bytes=node.size[a], locations=node.locations(a), callers=['0x%x' % x for x in sorted(callers[a])])
             if r.get('twin'):
                 r['twin_same_shape'] = shape(node, a) == shape(node, int(r['twin'], 16))
-        (HERE / 'owners.json').write_text(json.dumps({'target_sha256': SHA, 'functions': rows}, indent=1) + '\n')
+        (HERE / 'owners.json').write_text(json.dumps({'target_sha256': SHA, 'functions': rows}, indent=1, sort_keys=True) + '\n')
     check(node, rows, callers)
     for r in rows:
         print(r['address'], r['bytes'], 'bytes', len(r['callers']), 'callers', len(r['locations']), 'locations', len(r['quoted']), 'quoted ->', r['owner'], '(%s)' % r['strength'])
