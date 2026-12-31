@@ -8,13 +8,13 @@ a = runpy.run_path(str(Path(__file__).resolve().parents[1] /
 packet = Path('research/work-items/RE-010-alt-action-serializers')
 records = (packet/'comparison.json').read_bytes()
 blob = (packet/'bodies.bin').read_bytes()
-print('RE-010 comparison and bodies', a.sha(records), a.sha(blob))
+print('RE-010 comparison and bodies', a.sha(records), a.sha(blob), flush=True)
 assert a.sha(records)=='250123f56244dd94c00a882bb4135c7c326d79540308b78932913c22567f2208'
 assert a.sha(blob)=='835593cf48c2a8498ffbd85660a1592aa1d29e88d677c557b1f3be810a4f48e3'
 slot, fmt, error = 0x64e4d08, 0x2eabb50, 0x5f3c3c
 rel, = [r for r in a.elf.get_section_by_name('.rela.dyn').iter_relocations()
         if r['r_offset']==slot]
-print('formatter',rel.entry)
+print('formatter',rel.entry, flush=True)
 assert (rel['r_info'],rel['r_addend'])==(8,fmt)
 a.body(fmt,398)
 assert 'to_hex_raw' in a.windows[fmt]['label']
@@ -34,7 +34,7 @@ def formatter(ix,site):
     assert call.bytes[:2]==b'\xff\x15' and site+6+call.disp==slot
     args = [i.op_str for i in ix.values() if site-16<=i.address<site]
     assert all(x in args for x in ['esi, 0x2a','ecx, 0x14','r8d, r8d'])
-    print('format',hex(site),args)
+    print('format',hex(site),args, flush=True)
 
 
 for va,writer,parent,field,key,site,inline,src,other,send in [
@@ -50,7 +50,7 @@ for va,writer,parent,field,key,site,inline,src,other,send in [
     p = a.ref(row[key])
     name = a.image[p:p+7]
     assert name==b'Address'
-    print(hex(p),name)
+    print(hex(p),name, flush=True)
     ix = {i.address:i for i in a.body(va,219)}
     a.trace(ix.values())
     assert ix[va+25].op_str=='rcx, 0xa' and ix[va+29].op_str==hex(va+60)
@@ -73,11 +73,11 @@ for va,writer,parent,field,key,site,inline,src,other,send in [
         a.body(v)
         assert 'write_str' in a.windows[v]['label']
     r, = [r for r in a.json.loads(records)['records'] if r['start']==va]
-    print(r)
+    print(r, flush=True)
     assert r['end']==va+219 and r['symbol'].endswith('serialize_newtype_struct')
     raw = blob[r['source_offset']:r['source_offset']+219]
     assert a.sha(raw)==r['source_body_sha256']
-    print('source',raw.hex())
+    print('source',raw.hex(), flush=True)
     relocs = r['relocations']
     assert [(x['offset'],x['width'],x['kind'],x['addend']) for x in relocs]==[
         (98,4,9,-4),(109,4,4,-4),(187,4,9,-4),(201,4,2,-4)]
@@ -100,4 +100,4 @@ for va,writer,parent,field,key,site,inline,src,other,send in [
         bad[j] ^= 1
         assert bad!=target
     print(hex(va),list(map(hex,plan)),'raw',sum(x==y for x,y in zip(raw,target)),
-          'placed',len(placed),'rejected',224)
+          'placed',len(placed),'rejected',224, flush=True)
