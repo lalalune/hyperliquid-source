@@ -55,7 +55,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         directory = build(folder, Path(tmp))
         row = recover_object(folder, source["start"], target, directory, source)
-    data = json.dumps(dict(target_sha256=uc.SHA256, records=[row]), default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=uc.SHA256, records=[row]), default=bytes.hex, indent=2, sort_keys=True) + "\n"
     if args.stdout:
         print(data, end="")
     else:
