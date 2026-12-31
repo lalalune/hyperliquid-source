@@ -159,17 +159,17 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--target', default=TARGET, type=Path)
     args = parser.parse_args()
-    with args.target.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
+    with args.target.open('rb', newline="\n") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = inspect(data)
     source = ROOT / 'research/work-items/RE-001-node115-byte-prefix-step'
     static = {name: (source / name).read_bytes() for name in ('README.md', 'verify.py')}
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+    (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8', newline="\n")
     for name, contents in static.items():
         (args.out / name).write_bytes(contents)
     names = ('README.md', 'records.json', 'verify.py')
     manifest = ''.join(hashlib.sha256((args.out / name).read_bytes()).hexdigest() + '  ' + name + '\n' for name in names)
-    (args.out / 'MANIFEST.sha256').write_text(manifest, encoding='ascii')
+    (args.out / 'MANIFEST.sha256').write_text(manifest, encoding='ascii', newline="\n")
 
 
 if __name__ == '__main__':
