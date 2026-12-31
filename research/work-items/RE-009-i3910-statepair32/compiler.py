@@ -145,7 +145,7 @@ def typed(folder):
 
 def portable(obj):
     """Keep names and aliasing, normalize crate IDs and path-induced data extents only."""
-    raw = json.loads(json.dumps(obj))
+    raw = json.loads(json.dumps(obj, sort_keys=True))
     original = "pair96" in raw
     (check_graph if original else check_typed)(raw)
     for k in (("pair80", "pair96") if original else ()):
