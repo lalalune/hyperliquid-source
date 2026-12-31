@@ -60,7 +60,7 @@ def parents(t):
                 locations[hex(pc)] = t.location(ref)
         require({tuple(v) for v in locations.values()} == {("l1/src/books.rs", 19, 47),
                 ("l1/src/spot_meta.rs", 119, 33)}, "locations")
-        print(hex(a), hex(site), "stack", hex(stack), "clear", hex(clear), "book", hex(book))
+        print(hex(a), hex(site), "stack", hex(stack), "clear", hex(clear), "book", hex(book), flush=True)
         result.append(dict(start=a, end=t.fde[a], site=site, clear=clear, stack=stack, book=book,
                            locations=locations, context_start=ins[j-1][0],
                            context=raw[ins[j-1][0]-a:ins[i+8][0]-a].hex(), clear_hex=sibling.hex()))
@@ -127,13 +127,13 @@ def inspect_loop(t, im, funcs, name):
             require(kind == 4, "PLT32")
             if dest_va == 0x3d84b60:
                 require("13drop_in_place" in sym and sym in funcs and t.fde[dest_va]-dest_va == 1045, "drop")
-                print("row destructor", funcs[sym][2], "vs", 1045)
+                print("row destructor", funcs[sym][2], "vs", 1045, flush=True)
             else:
                 require(sym == "_Unwind_Resume", "resume")
         calls.append(dict(symbol=sym, source_offset=q, target_offset=tq, kind=kind, destination=hex(dest_va)))
     why = u.cause(o.frame(sc, 0), im.frame(LOOP))
     require(why == "call-site-ranges" and not u.same_code(code, fields, raw), "helper negative control")
-    print(hex(LOOP), n, "UNMATCHED", why, diffs)
+    print(hex(LOOP), n, "UNMATCHED", why, diffs, flush=True)
     return dict(start=LOOP, end=LOOP+n, symbol=name, source_hex=code.hex(), target_hex=raw.hex(),
                 calls=calls, differences=diffs, unwind=why)
 
@@ -157,7 +157,7 @@ def build_delta(records, bodies_sha, census_sha):
 def main(first, second, write):
     t = Target()
     im = u.Image(t.b, u.TARGET_NAMES)
-    print("RE-001 #3929 node115", SHA)
+    print("RE-001 #3929 node115", SHA, flush=True)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = {a: (b, n, loc, owner) for a, b, n, loc, _, owner in csv.reader(f, delimiter="\t")}
     require(ledger[hex(ROOT_VA)] == ("0x44da780", "64", "", "") and
@@ -186,7 +186,7 @@ def main(first, second, write):
             require(accepted and dest(bad, ROOT_VA, 55) != LOOP, "redirect")
         else:
             require(not accepted, "opcode")
-    print(hex(ROOT_VA), n, stats["raw_equal_bytes"], "raw", 60, "stable, 64 mutations and shift rejected")
+    print(hex(ROOT_VA), n, stats["raw_equal_bytes"], "raw", 60, "stable, 64 mutations and shift rejected", flush=True)
     record = dict(source_offset=0, start=ROOT_VA, end=ROOT_VA+n, symbol=name, object_sha256=sha(o.data), source_body_sha256=sha(code),
                   target_body_sha256=sha(raw), target_hex=raw.hex(), relocations=masks, comparison=stats,
                   cfa=frame["cfa"].hex(), cie=frame["cie"].hex(), slot=hex(SLOT), callers=callers)
@@ -195,7 +195,7 @@ def main(first, second, write):
         if write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
-        print(sha(data), path.name)
+        print(sha(data), path.name, flush=True)
 
 
 if __name__ == "__main__":
