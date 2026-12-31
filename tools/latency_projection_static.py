@@ -31,6 +31,23 @@ RIP={0x51c9a99:(b'\xff\x15',0x64e0990),0x51c9b20:(b'\xff\x15',0x64e0fc0),
      0x51c9b75:(b'\x48\x8d\x15',0x64a3618),0x51c9c06:(b'\x48\x8d\x15',0x64a3630)}
 
 
+
+def _section_219_0004(rows, name, optional=False, predicate=None):
+    # One name, one section: a next() first-match lookup silently
+    # took the first section when the ELF carried two with the
+    # same name, so which bytes were read was decided by table
+    # order. Refuse duplicates (unique_sections siblings on the
+    # same pinned binary already require this).
+    matches = [row for row in rows if row['name'] == name
+               and (predicate is None or predicate(row))]
+    if len(matches) > 1:
+        raise ValueError('duplicate section name: ' + name)
+    if not matches:
+        if optional:
+            return None
+        raise ValueError('missing section: ' + name)
+    return matches[0]
+
 def read(data,va,n):
     # A bytes-subclass data, va=True (bool address reads
     # at 1) or n=True (bool length reads one byte) passed
@@ -103,7 +120,7 @@ def analyze(data):
     for site,target in [(0x51c9aa6,0x51c9c9e),(0x51c9ac9,0x51c9b8a)]:
         code=read(data,site,6)[1]
         if code[:2]!=b'\x0f\x84' or site+6+struct.unpack_from('<i',code,2)[0]!=target:raise ValueError('latency guard transfer changed')
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_section_219_0004(sections(data), '.rela.dyn')
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
     if any(rels.get(a)!=(8,v) for a,v in BINDINGS.items()):raise ValueError('latency relocation changed')
     path=b'node/src/abci_latency_sampler.rs'
