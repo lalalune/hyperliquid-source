@@ -105,7 +105,7 @@ def main():
             pairs={f"{p:#x}":dict(copy=f"{q:#x}",kind=t["kind"],shifted=[hex(o) for o in t["shifted"]],
                                   executed=q in hit or q in (COPY_OP,COPY_CANCEL))
                    for (p,q),t in sorted(table.items())},
-            controls=dict(controls)),indent=1)+"\n")
+            controls=dict(controls)),indent=1, sort_keys=True)+"\n")
     print(text,end="")
     if a.log: Path(a.log).write_text(text)
     require(same==len(cases) and not leaked,"copy matches the committed lines")
