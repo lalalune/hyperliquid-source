@@ -37,7 +37,7 @@ def check_sources(results):
                        and src["encoding"] == "binary"
                        and tables.digest(raw) == src["body_sha256"] == row["input_sha256"],
                        "different compiler input for " + row["consumer"])
-    print(len(results), "registered compiler inputs verified,", restored, "from before placement")
+    print(len(results), "registered compiler inputs verified,", restored, "from before placement", flush=True)
 
 
 def check_siblings(results):
@@ -59,7 +59,7 @@ def check_siblings(results):
                 cells += 1
             pairs += 1
     tables.require(pairs > 0, "no sibling controls")
-    print(pairs, "additional placements,", cells, "cells reject reuse of first placement")
+    print(pairs, "additional placements,", cells, "cells reject reuse of first placement", flush=True)
 
 
 def main():
