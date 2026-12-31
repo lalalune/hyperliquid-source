@@ -43,6 +43,15 @@ CONTROLS = [("no other LinkedList users", UNITS, THRESHOLD, ["neg_nolists"], (0x
 BITS = [(0, 0), (0x11, 3), (0x90, 1), (0x150, 5), (0x1a8, 7), (0x230, 2), (0x2a0, 4), (0x305, 6)]
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build(units, threshold, cfg=()):
     """Unlinked ThinLTO objects of one offline cargo build in its own target directory and empty CARGO_HOME."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -180,7 +189,7 @@ def rebuild(t, write=False):
     if write:
         (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
         (HERE / "bodies.bin").write_bytes(outs[0][1])
-    old = json.loads((HERE / "records.json").read_text())
+    old = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_225_0304)
     for recs, blob in outs:
         fp.check(fp.stable(document(recs, blob)) == fp.stable(old), "rebuild differs from the committed records")
         fp.check(blob == (HERE / "bodies.bin").read_bytes(), "rebuild differs from bodies.bin")
