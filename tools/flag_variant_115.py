@@ -49,6 +49,11 @@ def flag_variant(obj, flag):
     if type(obj) is not dict or not any(
             type(key) is int and key == 0x10 for key in obj):
         raise ValueError("obj is missing field 0x10")
+    # MASK32 is the leaf's dword width: rebound (e.g. to a
+    # byte mask), the field read and result wrap at a width
+    # the 0x5f6b740 leaf never uses.
+    if type(globals().get("MASK32")) is not int or globals().get("MASK32") != (1 << 32) - 1:
+        raise ValueError("flag variant mask constant is not the dword mask")
     field = _require_int("field 0x10", obj[0x10], MASK32)
     flag = _require_int("flag", flag, MASK64)
     bonus = 1 if (flag & 0xFF) == 0 else 0
