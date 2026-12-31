@@ -3311,8 +3311,8 @@ def render(result, image):
                "instructions": all_rows, "instructions_reached": reached_rows, "flaws": len(result["flaws"]),
                "corruptions": len(result["corrupt"]), "range_controls": len(result["ranges"]), "rules": len(result["pins"])}
     files["measure.json"] = json.dumps({k: metrics[k] for k in ("cases", "negative_controls", "negative_detected")} | {"mismatches": metrics["mismatches"]},
-                                       indent=1, sort_keys=True) + "\n"
-    files["evidence.json"] = json.dumps({"binary_sha256": SHA256, "metrics": metrics}, indent=1, sort_keys=True) + "\n"
+                                       indent=1, sort_keys=True, allow_nan=False) + "\n"
+    files["evidence.json"] = json.dumps({"binary_sha256": SHA256, "metrics": metrics}, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files, metrics
 
 
@@ -3327,7 +3327,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     for name, text in sorted(files.items()):
         (out / name).write_text(text)
-    print(json.dumps(metrics, sort_keys=True))
+    print(json.dumps(metrics, sort_keys=True, allow_nan=False))
     return 0 if metrics["mismatches"] == 0 and metrics["negative_detected"] == metrics["negative_controls"] else 1
 
 
