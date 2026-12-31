@@ -254,7 +254,7 @@ def main() -> int:
             (HERE / "target.disasm").write_text(disassembly(target))
             (HERE / "candidate.disasm").write_text(disassembly(candidate))
             doc = make_records(candidate, relocations, symbol, compiler, target)
-            (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+            (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
 
     doc = json.loads((HERE / "records.json").read_text())
     candidate = (HERE / "candidate.bin").read_bytes()
