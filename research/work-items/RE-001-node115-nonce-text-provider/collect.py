@@ -379,7 +379,7 @@ def collect(binary, out, gnu, llvm):
                                  'not transitive callee/literal meanings.')
     for filename, lines in [('cfg.tsv', cfg_lines), ('transfers.tsv', transfer_lines), ('rip-references.tsv', rip_lines)]:
         (out / filename).write_text('\n'.join(lines) + '\n')
-    (out / 'records.json').write_text(json.dumps(result, indent=2) + '\n')
+    (out / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     return result
 
 
@@ -393,6 +393,6 @@ if __name__ == '__main__':
         result = collect(ROOT / REL, args.out, args.gnu, args.llvm)
         print(json.dumps({'ranges': len(result['ranges']),
                           'bytes': sum(x['bytes'] for x in result['ranges'].values()),
-                          'rows': sum(x['instruction_count'] for x in result['ranges'].values())}))
+                          'rows': sum(x['instruction_count'] for x in result['ranges'].values())}, sort_keys=True))
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, str(error) + '\n')
