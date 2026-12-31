@@ -1245,9 +1245,9 @@ def main():
     (out / 'function-extents.tsv').write_text('# name\tstart\tfde_end\n' + ''.join('%s\t%#x\t%#x\n' % r for r in fde))
     summary['functions'] = {n: {'start': hex(s), 'end': hex(e)} for n, s, e in fde}
     measure = {'cases': cases, 'negative_controls': neg, 'negative_detected': det, 'mismatches': bad}
-    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
-    print(json.dumps(measure))
+    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n')
+    print(json.dumps(measure, allow_nan=False))
     return 0 if bad == 0 and det == neg else 1
 
 
