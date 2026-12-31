@@ -125,7 +125,7 @@ def main():
     check(hashlib.sha256(data).hexdigest() == BINARY_SHA256, "binary SHA-256 match")
 
     # 2. records.json shape
-    rec = json.load(open(os.path.join(packet_dir, "records.json")))
+    rec = json.load(open(os.path.join(packet_dir, "records.json"), newline="\n"))
     check(rec["packet"] == SLUG, "records packet slug")
     check(rec["base"] == "05bc2de303c05525b71e7e257426e741bc66a390", "records base hash")
     exhibits = {e["name"]: e for e in rec["exhibits"]}
@@ -154,7 +154,7 @@ def main():
         raw = open(os.path.join(packet_dir, name + ".hex"), "rb").read()
         check(raw == data[hs - 0x1000:he - 0x1000], "%s .hex equals binary slice" % name)
         check(len(raw) == he - hs, "%s length == FDE size" % name)
-        txt = open(os.path.join(packet_dir, name + ".objdump.txt")).read().splitlines()
+        txt = open(os.path.join(packet_dir, name + ".objdump.txt"), newline="\n").read().splitlines()
         strict = sum(1 for l in txt if STRICT_RE.match(l))
         check(strict == exhibits[name]["strict"], "%s strict recount %d" % (name, strict))
         check(exhibits[name]["bytes"] == he - hs, "%s records bytes" % name)
@@ -175,7 +175,7 @@ def main():
     # 6. Value mechanisms
     obj = {}
     for name, _node, hs, he, _kind in EXPECTED:
-        obj[name] = open(os.path.join(packet_dir, name + ".objdump.txt")).read()
+        obj[name] = open(os.path.join(packet_dir, name + ".objdump.txt"), newline="\n").read()
     check("# 67125f0" in obj["prof_sys_thread_name"], "g61 lea target .bss 0x67125f0")
     check("# 6712370" in obj["prof_time_resolution"], "g62 index lea .bss 0x6712370")
     check("# 64ffca0" in obj["prof_time_resolution"], "g62 table lea .data 0x64ffca0")
@@ -235,7 +235,7 @@ def main():
             if not os.path.isfile(rp):
                 continue
             try:
-                collect_ranges(json.load(open(rp)), priors)
+                collect_ranges(json.load(open(rp, newline="\n")), priors)
                 seen_slugs.add(slug)
             except Exception:
                 continue
