@@ -225,17 +225,17 @@ def main():
     report = (json.dumps(dict(target_sha256=scan.SHA256, builds=BUILDS, records=records,
                               not_transport_only=[dict(va=hex(a), size=n, users=[hex(u) for u in us],
                                                        components=c) for a, n, us, c in shared]),
-                         indent=1) + "\n").encode()
+                         indent=1, sort_keys=True) + "\n").encode()
     shard = dict(schema_version=1, windows=[], data_windows=rows)
     if args.register:
         (ROOT / SOURCE).write_bytes(bytes(data))
         (ROOT / REPORT).write_bytes(report)
-        (ROOT / SHARD).write_text(json.dumps(shard, indent=1) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, indent=1, sort_keys=True) + "\n")
         index = json.loads((ROOT / INDEX).read_text())
         index["evidence_sha256"].update({SOURCE: digest(bytes(data)), REPORT: digest(report)})
         if SHARD not in index.setdefault("shards", []):
             index["shards"].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
     require((ROOT / SOURCE).read_bytes() == bytes(data) and (ROOT / REPORT).read_bytes() == report
             and json.loads((ROOT / SHARD).read_text()) == shard, "replay equals committed files")
     print("replay equals committed records, payload and shard")
