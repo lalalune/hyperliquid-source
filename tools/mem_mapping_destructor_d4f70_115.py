@@ -123,6 +123,11 @@ def mem_mapping_release(mem, pair, env):
     if ptr == 0:
         return 0
     length = _rd64(mem, pair + 0x08)
+    # A live mapping has a positive length: munmap(ptr, 0)
+    # is EINVAL, so a zero length word beside a non-null
+    # pointer is a corrupt pair, not a release to perform.
+    if length == 0:
+        raise ValueError("mapping length is zero for a non-null pointer")
     munmap = getattr(env, "munmap", None)
     if not callable(munmap):
         raise ValueError("env must supply a callable munmap")
