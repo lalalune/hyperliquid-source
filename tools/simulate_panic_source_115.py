@@ -31,6 +31,26 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import read_va, relative_relocations, direct_calls
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -77,9 +97,9 @@ def bind(data, fdes):
             raise ValueError(f'instruction at {va:#x} changed')
     rel = relative_relocations(data)
     for rec in EXCHANGE_RECORDS:
-        if rel.get(rec) != EXCHANGE_STR[0] or struct.unpack('<Q', read_va(data, rec + 8, 8))[0] != len(EXCHANGE_STR[1]):
+        if _get_strict(rel, rec) != EXCHANGE_STR[0] or struct.unpack('<Q', read_va(data, rec + 8, 8))[0] != len(EXCHANGE_STR[1]):
             raise ValueError(f'Exchange expected-record {rec:#x} changed')
-    if rel.get(LOCUS_RECORD) != LOCUS_STR[0] or struct.unpack('<Q', read_va(data, LOCUS_RECORD + 8, 8))[0] != len(LOCUS_STR[1]):
+    if _get_strict(rel, LOCUS_RECORD) != LOCUS_STR[0] or struct.unpack('<Q', read_va(data, LOCUS_RECORD + 8, 8))[0] != len(LOCUS_STR[1]):
         raise ValueError('Locus expected-record changed')
     for va, text_ in (EXCHANGE_STR, LOCUS_STR):
         if read_va(data, va, len(text_)) != text_:
