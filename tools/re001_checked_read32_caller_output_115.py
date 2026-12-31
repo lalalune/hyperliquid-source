@@ -52,7 +52,8 @@ def extract(data):
     if actual_hash != TARGET_SHA256:
         raise ValueError(f'target digest mismatch: {actual_hash}')
     secs = sections(data)
-    texts = [s for s in secs if s['name'] == '.text' and s['type'] != 8]
+    # SHT_PROGBITS only: a wrong-type .text is not the code section.
+    texts = [s for s in secs if s['name'] == '.text' and s['type'] == 1]
     if len(texts) != 1:
         raise ValueError('expected one file-backed .text section')
     text = texts[0]
