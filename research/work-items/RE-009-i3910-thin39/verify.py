@@ -257,7 +257,7 @@ def propose(folder, prior, result):
     evidence = {PACKET+k: sha((HERE/k).read_bytes()) for k in paths}
     payload = dict(prior_shard_sha256=hashes, windows=rows, data_windows=[], evidence_sha256=evidence)
     path = folder/"replacements.json"
-    path.write_bytes((json.dumps(payload, indent=2)+"\n").encode())
+    path.write_bytes((json.dumps(payload, indent=2, sort_keys=True)+"\n").encode())
     print("PASS sidecar", len(rows), "original rows", BASE, sha(path.read_bytes()))
 
 
