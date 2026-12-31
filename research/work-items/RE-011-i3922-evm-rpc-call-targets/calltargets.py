@@ -170,11 +170,11 @@ def main():
                                               for k, v in sorted(by_owner.items(), key=lambda kv: -kv[1][1])),
                    unregistered=[[r['target_va'], r['size'], r['how'], r['owners_owner']]
                                  for r in sorted(unreg, key=lambda r: -r['size'])])
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
     print(json.dumps(dict((k, summary[k]) for k in ('counted_functions', 'counted_bytes', 'edges', 'edges_by_kind',
                                                      'distinct_targets', 'got_slots', 'got_sites',
                                                      'got_slots_relative_to_function', 'got_imports',
-                                                     'by_class', 'by_compare_state'))))
+                                                     'by_class', 'by_compare_state')), sort_keys=True))
 
 
 if __name__ == '__main__':
