@@ -862,7 +862,7 @@ def run(args):
     if args.shard:
         shard = dict(schema_version=1, windows=[], data_windows=items)
         with args.shard.open('x') as stream:
-            stream.write(json.dumps(shard, separators=(',', ':'))+'\n')
+            stream.write(json.dumps(shard, separators=(',', ':'), sort_keys=True)+'\n')
     print('OK')
 
 
