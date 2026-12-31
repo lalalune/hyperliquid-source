@@ -297,11 +297,11 @@ def register(image, stored):
     shard = json.loads(SHARD.read_text())
     added = sorted(one_destination(image, stored, free), key=lambda w: w['start'])
     shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')] + added
-    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     index = json.loads(INDEX.read_text())
     for name in ('records.json', 'bodies.bin'):
         index['evidence_sha256'][f'{REL}/{name}'] = digest((HERE / name).read_bytes())
-    INDEX.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
+    INDEX.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     return added
 
 
@@ -315,13 +315,13 @@ def main():
     if args.build:
         functions, layouts = build(args.build)
         found, data = store(functions, layouts, search(image, functions))
-        text = json.dumps(found, indent=1) + '\n'
+        text = json.dumps(found, indent=1, sort_keys=True) + '\n'
         if args.write:
             document.write_text(text)
             bodies.write_bytes(data)
         require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
     stored = json.loads(document.read_text())
-    print(json.dumps(measure(image, stored, bodies.read_bytes())))
+    print(json.dumps(measure(image, stored, bodies.read_bytes()), sort_keys=True))
     called = executor_calls(image, stored)
     print('called by a vote_global executor:', len(called), sum(image.ends[s] - s for s in called))
     if args.write:
