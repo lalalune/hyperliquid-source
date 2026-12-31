@@ -930,7 +930,7 @@ def tsv(header, rows):
 
 
 def json_bytes(value):
-    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('ascii')
+    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
 
 
 def table_record_bytes(image, va):
@@ -1263,7 +1263,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name in sorted(files):
         (args.out / name).write_bytes(files[name])
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 0
 
 
