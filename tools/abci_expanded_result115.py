@@ -984,6 +984,8 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--old-elf', type=Path, help='optional separately authenticated release 94')
     args = parser.parse_args()
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     # Authenticate before opening the optional historical input or creating output.
     authenticate(data)
