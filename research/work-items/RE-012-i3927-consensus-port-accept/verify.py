@@ -50,7 +50,7 @@ def rebuild(folder):
     ir, = (folder / 'target/release/deps').glob('node_port_accept-*.node_port_accept.*.ll')
     flags = attributes(ir.read_text())
     doc, body = collect(port.cargo(folder, *flags), flags)
-    (folder / 'records.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (folder / 'records.json').write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
     return doc, body
 
 
@@ -116,7 +116,7 @@ def collect(objects, flags):
         if 'location' in f:
             f['location'][0] = port.crate_path(f['location'][0])
     return dict(target_sha256=U.SHA256, start=START, size=SIZE, flags=flags,
-                fields=fields, helpers=helpers, unwind=json.loads(json.dumps(unwind))), body
+                fields=fields, helpers=helpers, unwind=json.loads(json.dumps(unwind, sort_keys=True))), body
 
 
 class ListenerImage(port.Node):
@@ -272,8 +272,8 @@ def main():
         body = (HERE / 'body.bin').read_bytes()
     linked = validate(doc, body, refs, node)
     for name, blob in [('body.bin', body), ('placed.bin', linked),
-                       ('records.json', (json.dumps(doc, separators=(',', ':'))+'\n').encode()),
-                       ('bindings.json', (json.dumps(refs, indent=2)+'\n').encode())]:
+                       ('records.json', (json.dumps(doc, separators=(',', ':'), sort_keys=True)+'\n').encode()),
+                       ('bindings.json', (json.dumps(refs, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE / name).write_bytes(blob)
         if args.build and name == 'records.json':
