@@ -10,6 +10,28 @@ four gate shapes and the three instrumented timed-lock helpers, all
 against the pinned binary evidence.
 """
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 # --- StatsLevel (v8.1.1 statistics.h L1079-1117) -------------------------
 K_DISABLE_ALL = 0
 K_EXCEPT_HISTOGRAM_OR_TIMERS = 1
@@ -165,7 +187,7 @@ class Statistics:
         # 0x606fbf1 adds %r12 to the ticker with a locked qword add.
         count = _qword(count)
         self.ticks[ticker_id] = _qword(
-            self.ticks.get(ticker_id, 0) + count)
+            _get_strict(self.ticks, ticker_id, 0) + count)
         if not _is_null_qword(self.delegate):
             self.delegate.record_tick(ticker_id, count)
         return True
