@@ -309,7 +309,7 @@ def audit(out, write):
     result = dict(target_sha256=sha(target.data), records=[record])
     for name, data in (
         ("bodies.bin", body),
-        ("compiled.json", (json.dumps(result, indent=2) + "\n").encode()),
+        ("compiled.json", (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()),
     ):
         path = HERE / name
         if write:
