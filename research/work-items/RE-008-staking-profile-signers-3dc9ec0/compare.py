@@ -114,7 +114,7 @@ def main():
                sources=[sha(s.encode()) for s in (up, down)], records=[row], edges=edges,
                peers=peers, slots=SLOTS, gaps=gaps, tests=tests, masked_hits=hits,
                shifted_signer=dict(raw=other.hex(), relocations=fields(wrong), differences=diffs))
-    for name, data in (("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, data in (("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if sys.argv[1:] == ["--write"]:
             (HERE/name).write_bytes(data)
         check((HERE/name).read_bytes() == data, name)
