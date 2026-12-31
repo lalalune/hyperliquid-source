@@ -243,7 +243,7 @@ def verify(args):
                 slots=SLOTS,locations={hex(a):[s.decode(),l,c] for a,(s,l,c) in LOCS.items()},
                 decimal_wrapper=candidate,decimal_mismatch=negative,changed_key=wrong["data"],
                 source=d.digest((HERE/"layout.rs").read_bytes()),lock=d.digest((HARNESS/"Cargo.lock").read_bytes()))
-    for name,blob in [("compiled.json",(json.dumps(data,indent=2)+"\n").encode()),("bodies.bin",bodies)]:
+    for name,blob in [("compiled.json",(json.dumps(data,indent=2, sort_keys=True)+"\n").encode()),("bodies.bin",bodies)]:
         path = HERE/name
         if args.write:
             path.write_bytes(blob)
