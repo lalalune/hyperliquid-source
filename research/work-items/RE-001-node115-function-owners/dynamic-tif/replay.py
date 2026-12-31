@@ -18,7 +18,7 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 assert __debug__ and sha(image) == digest
 if not __debug__:
     raise RuntimeError('run without -O')
-print(digest, sys.version.split()[0], 'capstone', cs.__version__)
+print(digest, sys.version.split()[0], 'capstone', cs.__version__, flush=True)
 frames = {f['start']: f for f in eh_frame_records(image)[1]}
 catalogue = json.loads(Path('research/catalogue/byte-coverage.json').read_text())
 windows = {w['start']: w for w in catalogue['windows'] if w['target'] == 'node115'}
@@ -36,11 +36,11 @@ def body(s, size=None):
     assert size is None or len(data) == size
     ins = list(md.disasm(data, s))
     assert ins[-1].address + ins[-1].size == e
-    print('FDE', hex(f['fde']), hex(s), hex(e), len(data), sha(data), owners[s]['class'])
+    print('FDE', hex(f['fde']), hex(s), hex(e), len(data), sha(data), owners[s]['class'], flush=True)
     if s in windows:
         w = windows[s]
         assert w['end'] == e and w['target_body_sha256'] == sha(data)
-        print(w['id'], w['label'])
+        print(w['id'], w['label'], flush=True)
     return ins
 
 
@@ -53,13 +53,13 @@ def ref(i):
 
 def trace(ins):
     for i in ins:
-        print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+        print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
 
 
 def call(ins, site, dest):
     i = next(i for i in ins if i.address == site)
     assert i.mnemonic == 'call' and i.op_str == hex(dest)
-    print('edge', hex(site), i.bytes.hex(), hex(dest))
+    print('edge', hex(site), i.bytes.hex(), hex(dest), flush=True)
 
 
 import io
@@ -96,9 +96,9 @@ for n, (off, kind, add, sym) in enumerate(relocations(obj, table)):
     assert (off, kind, obj.get_section(sym['st_shndx']).name) == (4*n, 2, variant.name)
     dest = enum + sym['st_value'] + add - off
     struct.pack_into('<i', entries, off, dest-base)
-    print('table', n, add, hex(dest))
+    print('table', n, add, hex(dest), flush=True)
 assert n == 4 and entries == image[base:base+20]
-print(hex(base), entries.hex())
+print(hex(base), entries.hex(), flush=True)
 
 
 def compare(o, sec, start, size, plan):
@@ -107,7 +107,7 @@ def compare(o, sec, start, size, plan):
     target = image[start-4096:start-4096+size]
     assert len(raw) == size
     linked = bytearray(raw)
-    print('object', sha(raw), raw.hex())
+    print('object', sha(raw), raw.hex(), flush=True)
     for (off, kind, add, sym), (offset, token, va) in zip(relocations(o, sec), plan, strict=True):
         assert (off, add, raw[off:off+4]) == (offset, -4, bytes(4))
         if isinstance(token, bytes):
@@ -122,17 +122,17 @@ def compare(o, sec, start, size, plan):
             else:
                 assert token in windows[va]['label']
         struct.pack_into('<i', linked, off, va-start-off-4)
-        print(off, kind, token, hex(va))
+        print(off, kind, token, hex(va), flush=True)
     assert linked == target
     hits = [s for s, f in frames.items() if f['end']-s == size and
             all(raw[i] == image[s-4096+i] or any(j <= i < j+4 for j,_,_ in plan)
                 for i in range(size))]
-    print('fixed-byte candidates', list(map(hex, hits)))
+    print('fixed-byte candidates', list(map(hex, hits)), flush=True)
     for i in range(size):
         bad = bytearray(target)
         bad[i] ^= 1
         assert bad != linked
-    print('raw', sum(a == b for a,b in zip(raw, target)), 'placed', size, 'rejected', size)
+    print('raw', sum(a == b for a,b in zip(raw, target)), 'placed', size, 'rejected', size, flush=True)
 
 
 w = '9write_str'
@@ -153,4 +153,4 @@ for s, site, key, arg in [(0x25db6d0, 0x25db9f9, b't', 'r8, [r15 + 0x10d]'),
     k, = [ref(i) for i in part if i.op_str.startswith('rdx, [rip')]
     assert any(i.op_str == f'ecx, {len(key)}' for i in part)
     assert image[k:k+len(key)] == key
-    print(hex(k), key.hex())
+    print(hex(k), key.hex(), flush=True)
