@@ -320,12 +320,16 @@ def repeats_own_window(row, mine, registered):
     if mine is None or registered is None or registered['id'] != mine['id']:
         return False
     target = registered['target_body_sha256']
-    if row.get('target_body_sha256', row.get('target_sha', target)) != target:
+    # The short names are those of RE-011-i3918-block-wire-clones-115; when a
+    # row states both spellings they must agree, not silently prefer one.
+    stated = {row[k] for k in ('target_body_sha256', 'target_sha') if k in row}
+    if len(stated) > 1 or (stated and stated != {target}):
         return False
     body = mine['source_body_sha256']
     if 'id' in row:
         return row['id'] == mine['id'] and row.get('unlinked_sha256') == body
-    return row.get('source_body_sha256', row.get('source_sha')) == body  # the short names are those of RE-011-i3918-block-wire-clones-115
+    stated = {row[k] for k in ('source_body_sha256', 'source_sha') if k in row}
+    return stated == {body}
 
 
 def follows_own_window(row, mine, registered):
@@ -341,8 +345,9 @@ def follows_own_window(row, mine, registered):
     if row.get('id', mine['id']) != mine['id']:
         return False
     target = registered['target_body_sha256']
-    if 'target_body_sha256' in row:
-        return row['target_body_sha256'] == target
+    stated = {row[k] for k in ('target_body_sha256', 'target_sha') if k in row}
+    if stated:
+        return stated == {target}
     try:
         body = bytes.fromhex(row['placed_hex'])
     except (KeyError, TypeError, ValueError):
