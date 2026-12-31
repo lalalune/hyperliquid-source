@@ -57,7 +57,7 @@ def run(out):
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
              if k == 8}
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     plt = elf.get_section_by_name(".rela.plt")
     names = elf.get_section(plt["sh_link"])
     slot = prior.target(prior.insns(read(RESUME, 6), RESUME)[0])
@@ -115,7 +115,7 @@ def run(out):
             fields.append(field)
         native, exception = read(a, end-a), read(lsda, size) if size else b""
         metrics = check(a, raw, fields, table, native, exception)
-        print(hex(a), hex(end), sha(raw), metrics, "LSDA", size)
+        print(hex(a), hex(end), sha(raw), metrics, "LSDA", size, flush=True)
         for off, why in [(0, "instruction"), (None, "extent")] + ([(-1, "exception table")] if size else []) + [
                 (r["offset"], "destination") for r in fields]:
             bad, bad_table = bytearray(native), bytearray(exception)
@@ -131,13 +131,13 @@ def run(out):
                 assert str(e) == why
             else:
                 raise AssertionError("accepted corruption")
-        print("rejected opcode, truncation,", int(bool(size)), "LSDA and", len(fields), "displacements")
+        print("rejected opcode, truncation,", int(bool(size)), "LSDA and", len(fields), "displacements", flush=True)
         rows.append(dict(start=a, end=end, fde=fdes[a]["fde"], source_offset=len(blob),
                          symbol=sym.name, target_body_sha256=sha(native), source_body_sha256=sha(raw),
                          comparison=metrics, relocations=fields, lsda_va=lsda, lsda=table.hex()))
         blob += raw
     assert matched[TRANSIENT][1].name != matched[WARM_MAP][1].name
-    print("caller", evidence)
+    print("caller", evidence, flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows[:1], helpers=rows[1:], caller=evidence)
 
 
