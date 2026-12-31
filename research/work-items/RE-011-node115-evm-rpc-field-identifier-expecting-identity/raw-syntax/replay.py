@@ -55,7 +55,7 @@ def compare(source,label,start,end):
         print(json.dumps(dict(target=sha(b),address=hex(start),size=end-start,label=label,
             dependency="shared serialization projection",source_sha256=sha(source.read_bytes()),
             raw_equal=b[start-4096:end-4096]==code,compiler_hex=code.hex(),offset=0,
-            compiler_size=len(code),compiler_sha256=sha(code),masks=[])))
+            compiler_size=len(code),compiler_sha256=sha(code),masks=[]), sort_keys=True))
 
 def symname(obj,label):
     row,=(r for r in check_output(["nm","-S",obj],text=True).splitlines() if label in r)
