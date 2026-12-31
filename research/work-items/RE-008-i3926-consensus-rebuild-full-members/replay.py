@@ -98,7 +98,7 @@ def main():
         comparison='extent-mismatch' if len(candidate)!=len(body) else 'raw-mismatch',masks=[],
         raw_equal_functions=0,compared_functions=1,two_builds_identical=True,
         rustc=run(['rustc','+1.95.0','--version']),capstone=capstone.__version__,compile_options=options[2:])
-    output=json.dumps(report,indent=2)+'\n'
+    output=json.dumps(report,indent=2, sort_keys=True)+'\n'
     retained=HERE/'observations.json'
     (WORK/'report.json').write_text(output)
     check(retained.read_text()==output,'observations drift')
