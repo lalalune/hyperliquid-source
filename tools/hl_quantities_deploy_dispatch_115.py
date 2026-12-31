@@ -2590,7 +2590,7 @@ def evidence(image, out):
                 second_sets[kind].append(case)
             if number < 50:
                 sample.append((kind, number, arm, key[0], hashlib.sha256(run[2]).hexdigest()[:16]))
-    with open(out / "body.tsv", "w") as body, open(out / "coverage.tsv", "w") as cover, open(out / "branches.tsv", "w") as branches:
+    with open(out / "body.tsv", "w", newline="\n") as body, open(out / "coverage.tsv", "w", newline="\n") as cover, open(out / "branches.tsv", "w", newline="\n") as branches:
         body.write("function\tva\tsize\tbytes\top\n")
         cover.write("function\tstart\tend\tinstructions\texecuted\n")
         branches.write("function\tva\tcc\ttarget\ttaken_side_executed\tfall_through_executed\n")
@@ -2601,24 +2601,24 @@ def evidence(image, out):
                 if row.op == "jcc":
                     branches.write("%s\t%#x\t%d\t%#x\t%d\t%d\n" % (name, row.va, row.cc, row.target, row.target in executed, row.next in executed))
             cover.write("%s\t%#x\t%#x\t%d\t%d\n" % (name, start, image.exact_fde(start)[1], len(rows), sum(1 for r in rows if r.va in executed)))
-    with open(out / "hits.tsv", "w") as table:
+    with open(out / "hits.tsv", "w", newline="\n") as table:
         table.write("function\tva\tcases_executing\n")
         for start, name in FUNCTIONS:
             for row in function_rows(image, start):
                 table.write("%s\t%#x\t%d\n" % (name, row.va, hits.get(row.va, 0)))
-    with open(out / "routes.tsv", "w") as table:
+    with open(out / "routes.tsv", "w", newline="\n") as table:
         table.write("route\tout_tag\tcases\n")
         for key in sorted(routes):
             table.write("%s\t%s\t%d\n" % (key + (routes[key],)))
-    with open(out / "results.tsv", "w") as table:
+    with open(out / "results.tsv", "w", newline="\n") as table:
         table.write("arm\tout_tag\tcases\n")
         for key in sorted(results):
             table.write("%s\t%s\t%d\n" % (key + (results[key],)))
-    with open(out / "cases-sample.tsv", "w") as table:
+    with open(out / "cases-sample.tsv", "w", newline="\n") as table:
         table.write("case_set\tcase\tarm\troute\theap_digest\n")
         for row in sample:
             table.write("%s\t%d\t%s\t%s\t%s\n" % row)
-    with open(out / "jumptable.tsv", "w") as table:
+    with open(out / "jumptable.tsv", "w", newline="\n") as table:
         table.write("slot\ttag_word\ttarget\tinside_function\n")
         start, end = image.exact_fde(DISPATCH_FN)
         base = image.offset(TABLE_VA)
@@ -2626,24 +2626,24 @@ def evidence(image, out):
             target = (struct.unpack_from("<i", image.blob, base + 4 * slot)[0] + TABLE_VA) & M64
             tag = "default or %#x" % (NICHE + 0x12) if slot == 5 else "%#x" % (NICHE + 13 + slot)
             table.write("%d\t%s\t%#x\t%d\n" % (slot, tag, target, start <= target < end))
-    with open(out / "constants.tsv", "w") as table:
+    with open(out / "constants.tsv", "w", newline="\n") as table:
         table.write("name\tva\tbytes\n")
         for name, va, count in (("empty-code-hash-low-half", 0x4537F0, 16), ("empty-code-hash-high-half", 0x452020, 16), ("default-code-hash", 0x4585A0, 32)):
             table.write("%s\t%#x\t%s\n" % (name, va, image_bytes(image, va, count).hex()))
         for slot, name in sorted((value, key) for key, value in GOT.items()):
             table.write("got-%s\t%#x\t%#x\n" % (name, slot, image.relative().get(slot, 0)))
-    with open(out / "layout.tsv", "w") as table:
+    with open(out / "layout.tsv", "w", newline="\n") as table:
         table.write("object\toffset\tsize\tmeaning\n")
         for row in LAYOUT:
             table.write("%s\t%#x\t%d\t%s\n" % row)
-    with open(out / "contracts.tsv", "w") as table:
+    with open(out / "contracts.tsv", "w", newline="\n") as table:
         table.write("name\ttarget\tcontract\n")
         for name, text in CONTRACTS:
             va = DIRECT.get(name) or GOT.get(name)
             table.write("%s\t%#x\t%s\n" % (name, va, text))
     mutants = mutant_list(image, executed)
     detected, missed = 0, []
-    with open(out / "controls.tsv", "w") as controls:
+    with open(out / "controls.tsv", "w", newline="\n") as controls:
         controls.write("va\tbyte\tnew\tkind\tfunction\tdetected\treason\tcase\tstage\n")
         for patch in mutants:
             hit, reason, index, stage = detect(image, [detect_sets, second_sets], patch)
@@ -2652,17 +2652,17 @@ def evidence(image, out):
                 detected += 1
             else:
                 missed.append(patch)
-    with open(out / "equivalent-mutants.tsv", "w") as table:
+    with open(out / "equivalent-mutants.tsv", "w", newline="\n") as table:
         table.write("va\tbyte\tnew\tkind\tfunction\treason\n")
         for patch in missed:
             table.write("%#x\t%d\t%#x\t%s\t%s\t%s\n" % (patch[0], patch[1], patch[2], patch[3], patch[4], equivalent_reason(image, patch, executed)))
     measure = dict(cases=total, negative_controls=len(mutants), negative_detected=detected, equivalent=len(missed))
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", newline="\n")
     summary = dict(binary_sha256=SHA256, functions={name: hex(start) for start, name in FUNCTIONS}, cases=CASES, detect_cases=DETECT, second_stage=SECOND,
                    executed_instructions=len(executed),
                    callees_stubbed={name: hex(va) for name, va in sorted(DIRECT.items()) if name not in ("pair", "record_at", "map_insert", "map_finish")},
                    real_functions={name: hex(start) for start, name in FUNCTIONS})
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", newline="\n")
 
 
 def equivalent_reason(image, patch, executed):
