@@ -249,7 +249,7 @@ def main():
         packer = compare(obj.read_bytes(), target, metadata(obj))
         core = build_core(Path(sys.argv[1]).resolve(), Path(temp))
         packer["source_built_core_helpers"] = core_helpers(core, target)
-        print(json.dumps(packer, indent=2))
+        print(json.dumps(packer, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
