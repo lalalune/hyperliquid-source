@@ -67,7 +67,7 @@ def check(rows, windows, binary):
             assert refs == [off,kind,old,dest]
             body[off:off+4] = donor_body[off:off+4] = bytes(4)
         assert bytes(body) == bytes(donor_body) == raw
-        print(f'PASS {a:#x}: {len(raw)} bytes, {len(used)} relocation bytes, donor {donor:#x}')
+        print(f'PASS {a:#x}: {len(raw)} bytes, {len(used)} relocation bytes, donor {donor:#x}', flush=True)
 
 check(records, db['windows'], node)
 
@@ -76,7 +76,7 @@ def reject(label, rows=None, windows=None, binary=None):
         check(records if rows is None else rows, db['windows'] if windows is None else windows,
               node if binary is None else binary)
     except (AssertionError, KeyError):
-        print('REJECT', label)
+        print('REJECT', label, flush=True)
     else:
         raise AssertionError('mutation accepted: '+label)
 
@@ -103,14 +103,14 @@ for offset in (0,records[i]['relocations'][0]['offset']):
 spec=importlib.util.spec_from_file_location('peer_test', ROOT/'tests/test_collections_peer_relocations_115.py')
 m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 m.CollectionReferences().test_reconstruct_from_disjoint_functions()
-print('PASS complete historical peer regression')
+print('PASS complete historical peer regression', flush=True)
 # Ensure its new ownership check, not only this proof, rejects overlap.
 mutated=dict(db,windows=db['windows']+[own])
 with patch.object(m,'load_registry',return_value=mutated):
     try:
         m.CollectionReferences().test_reconstruct_from_disjoint_functions()
     except AssertionError:
-        print('REJECT actual regression overlapping owner')
+        print('REJECT actual regression overlapping owner', flush=True)
     else:
         raise AssertionError('actual regression accepted overlap')
-print('PASS static proof and 12 mutation controls; no captured executable run')
+print('PASS static proof and 12 mutation controls; no captured executable run', flush=True)
