@@ -1,2 +1,44 @@
 Verified SBOM: 405/405 src/ dirs owned, 443 offline hl-node lock packages (0 external sources), 463 first-party Cargo.lock files offline, 247 vendored crates licensed, 0 production binary/include_bytes references.
 Negative controls rejected (9/9): external_cargo_lock_source, external_source_in_any_src_lock, first_party_manifest_without_license, missing_vendored_license_file, non_permissive_vendored_license, production_include_after_test_function, production_include_bytes_transplantation, unlisted_src_directory, unpinned_dockerfile_base
+
+RE-002 #3929 area 5 on 7bcf21c3e8100310f6e1158aaeb699a1450a820b
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rust 1.95.0 and Python 3.12, isolated network namespace, capture read as data
+Before and after audit.py --generate in a scratch copy. Commands in README.md.
+Before refresh, expecting an exact snapshot failure
+audit: Committed bom.json drifted from live repository state
+Wrote research/work-items/RE-002-i3929-release-source-license-bom/bom.json (267 vendored crates, 504 locked hl-node packages)
+Verified SBOM: 405/405 src/ dirs owned, 504 offline hl-node lock packages (0 external sources), 463 first-party Cargo.lock files offline, 267 vendored crates licensed, 0 production binary/include_bytes references.
+Negative controls rejected (9/9): external_cargo_lock_source, external_source_in_any_src_lock, first_party_manifest_without_license, missing_vendored_license_file, non_permissive_vendored_license, production_include_after_test_function, production_include_bytes_transplantation, unlisted_src_directory, unpinned_dockerfile_base
+100 packages {'no marker': 49, 'other version': 3, 'same spelling': 7, 'unversioned': 41}
+detected omitted, duplicated and unlisted package paths
+
+test_live_sbom_invariants_and_monotonic_baseline (test_audit_i8595_source_license_bom_115.TestAuditI8595SourceLicenseBom115.test_live_sbom_invariants_and_monotonic_baseline) ... ok
+test_negative_corruption_controls_fail_closed (test_audit_i8595_source_license_bom_115.TestAuditI8595SourceLicenseBom115.test_negative_corruption_controls_fail_closed) ... ok
+test_only_gated_modules_count_as_tests (test_audit_i8595_source_license_bom_115.TestAuditI8595SourceLicenseBom115.test_only_gated_modules_count_as_tests) ... ok
+test_packet_manifest_matches_committed_files (test_audit_i8595_source_license_bom_115.TestAuditI8595SourceLicenseBom115.test_packet_manifest_matches_committed_files) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 11.172s
+
+OK
+
+test_changes_are_rejected (test_i3929_native_source_licenses_115.NativeSourceLicenses.test_changes_are_rejected) ... ok
+test_tree_matches_recorded_classification (test_i3929_native_source_licenses_115.NativeSourceLicenses.test_tree_matches_recorded_classification) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.163s
+
+OK
+
+test_every_linked_package_has_its_notice (test_hl_node_notices_115.HlNodeNotices.test_every_linked_package_has_its_notice) ... ok
+test_failed_dependency_listing_is_rejected (test_hl_node_notices_115.HlNodeNotices.test_failed_dependency_listing_is_rejected) ... ok
+test_image_contains_the_notices (test_hl_node_notices_115.HlNodeNotices.test_image_contains_the_notices) ... ok
+test_other_toolchain_is_rejected (test_hl_node_notices_115.HlNodeNotices.test_other_toolchain_is_rejected) ... ok
+test_package_without_licence_file_is_rejected (test_hl_node_notices_115.HlNodeNotices.test_package_without_licence_file_is_rejected) ... ok
+test_terms_stated_only_in_compiled_sources_are_shipped (test_hl_node_notices_115.HlNodeNotices.test_terms_stated_only_in_compiled_sources_are_shipped) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 136.737s
+
+OK
