@@ -2362,11 +2362,11 @@ def main(argv=None):
     if "unclassified" in reasons:
         raise EvidenceError("unclassified undetected mutants: %s" % [hex(p[0]) for p, r in zip(equivalent, reasons) if r == "unclassified"])
     measure = dict(cases=total, negative_controls=len(mutants), negative_detected=detected, equivalent=len(equivalent))
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n")
     summary = dict(binary_sha256=SHA256, constants=consts, functions={hex(s): n for s, n in FUNCTIONS}, box_size=BOX_SIZE,
                    detection_cases=dict(ctor=len(ctor_list), verify=len(verify_list), glue=len(glue_list)), executed_instructions=len(seen), instructions=sum(len(v) for v in rows.values()),
                    families={"%s/%s" % k: v for k, v in sorted(families.items())})
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return 0
 
 
