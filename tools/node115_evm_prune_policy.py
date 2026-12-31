@@ -429,7 +429,8 @@ def exception_entries(im, frame):
     """Read selected Itanium call-site tables, without interpreting actions."""
     if frame['lsda'] is None:
         return []
-    candidates=[s for s in im.secs if s['name']=='.gcc_except_table' and s['type']!=8]
+    # SHT_PROGBITS only: a wrong-type section is not the exception table.
+    candidates=[s for s in im.secs if s['name']=='.gcc_except_table' and s['type']==1]
     if len(candidates)!=1:
         raise ValueError('missing or duplicate exception section')
     sec=candidates[0]
