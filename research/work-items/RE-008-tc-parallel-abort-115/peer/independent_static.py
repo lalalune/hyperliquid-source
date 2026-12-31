@@ -98,8 +98,8 @@ def main(root,out):
     for c in b['incoming']['callers']:
         for s in c['sites']:
             v=s['site'];n=e.read(v,5);need(n[0]==0xe8 and v+5+struct.unpack_from('<i',n,1)[0]==s['target'],'incoming E8');sites+=1
-    (out/'selected.frames.txt').write_text('\n\n'.join(frameparts)+'\n');(out/'commands.json').write_text(json.dumps(commands,indent=2)+'\n')
+    (out/'selected.frames.txt').write_text('\n\n'.join(frameparts)+'\n');(out/'commands.json').write_text(json.dumps(commands,indent=2, sort_keys=True)+'\n')
     result={'target_sha256':SHA,'body_count':len(body_results),'bodies':body_results,'bytes':sum(x['bytes'] for x in body_results),'instructions':sum(x['instructions'] for x in body_results),'whole_relocation_count':len(e.relas),'unique_selected_relocations':len(relas),'data_spans':len(b['data_spans']),'internal_branch_boundaries':branches,'actual_incoming_E8':sites,'anchors':len(b['anchor_facts']),'input_pins':{n:sha((p/n).read_bytes()) for n in ['bindings.json.gz','freeze.json','oracle.py','rust/lib.rs','rust/driver.rs']},'author_collector_imported':False,'captured_execution':False,'limits':['Body selections and claims supplied by packet; extents independently checked through GNU readelf and raw PT_LOAD bytes.','No full symbolic execution, opaque callee proof, global scheduler-order proof or native requalification.']}
-    (out/'review.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({k:v for k,v in result.items() if k!='bodies'}))
+    (out/'review.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n');print(json.dumps({k:v for k,v in result.items() if k!='bodies'}, sort_keys=True))
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('root',type=Path);a.add_argument('out',type=Path);p=a.parse_args();main(p.root,p.out)
