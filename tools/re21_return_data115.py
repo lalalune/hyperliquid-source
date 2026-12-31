@@ -815,6 +815,8 @@ def main():
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--legacy',type=Path,help='optional authenticated historical #94 ELF')
     args=parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     digest(data,TARGET)
     comparison=legacy_check(args.legacy.read_bytes(),data) if args.legacy else None
