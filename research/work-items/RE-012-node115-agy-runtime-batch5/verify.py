@@ -368,12 +368,27 @@ def controls(node, run_source_mutation=False):
 
 
 def without_hashes(model):
-    """The record with the compiler's hashes in symbol names blanked: they depend on the folder of the build."""
-    return re.sub(r'(?<=17h)[0-9a-f]{16}(?=E)|(?<=Cs)[0-9A-Za-z]+(?=_)|(?<=anon\.)[0-9a-f]{32}|(?<=\.llvm\.)[0-9]+', '',
-                  json.dumps(model, sort_keys=True))
+    """The record with the compiler's hashes in symbol names blanked: they depend on the folder of the build.
+
+    Only symbol values are blanked: the same patterns in a label, id or
+    augmentation string are evidence, not a build-folder hash.
+    """
+    def blank(value, key=None):
+        if isinstance(value, dict):
+            return {k: blank(v, k) for k, v in value.items()}
+        if isinstance(value, list):
+            return [blank(v) for v in value]
+        if key == 'symbol' and isinstance(value, str):
+            return re.sub(r'(?<=17h)[0-9a-f]{16}(?=E)|(?<=Cs)[0-9A-Za-z]+(?=_)|(?<=anon\.)[0-9a-f]{32}|(?<=\.llvm\.)[0-9]+', '', value)
+        return value
+    return json.dumps(blank(model), sort_keys=True)
 
 
 def main():
+    if (len(sys.argv[1:]) != len(set(sys.argv[1:]))
+            or not set(sys.argv[1:]) <= {'--rebuild', '--write', '--controls'}
+            or {'--write', '--rebuild'} <= set(sys.argv[1:])):
+        raise SystemExit('usage: verify.py [--rebuild] [--write] [--controls]')
     args = set(sys.argv[1:])
     node = Node()
     if '--write' in args:
