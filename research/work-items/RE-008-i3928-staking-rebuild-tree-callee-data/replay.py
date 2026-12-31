@@ -171,7 +171,7 @@ def main():
     record["source_sha256"]=sha(text.encode())
     inputs=[PRIOR,m.PARENT,m.BASE,m.HERE/"search.rs",m.HERE/"checks.rs",HERE/"checks.rs",HERE/"replay.py",ROOT/"tools/elf_index.py",ROOT/"tools/byte_progress.py"]
     record["inputs"]={str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in inputs}
-    (out/"comparison.json").write_text(json.dumps(record,indent=2)+"\n")
+    (out/"comparison.json").write_text(json.dumps(record,indent=2, sort_keys=True)+"\n")
     print("two builds agree; iterator 537/537 outside 16 actual relocation bytes; complete extent 553")
     print("two Location payloads and filename relocations agree; both GOT calls reach 0x1680c10")
     print("caller extent 822 != 838; extra 5-byte wrapper retained; no caller identity claim")
