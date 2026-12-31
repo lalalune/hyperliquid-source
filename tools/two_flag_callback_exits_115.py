@@ -51,6 +51,28 @@ The two flavour sentinels are the runtime values of the qwords at
 relocations.txt).
 """
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 MASK64 = (1 << 64) - 1
 
 def _exact(value, name, mask=(1 << 64) - 1):
@@ -147,7 +169,7 @@ def _lock_fail_map(lock_fail):
 
 def _lock(log, lock_fail, addr):
     addr = _exact(addr, "mutex address")
-    rc = _exact(lock_fail.get(addr, 0), "lock errno", 0xFFFFFFFF)
+    rc = _exact(_get_strict(lock_fail, addr, 0), "lock errno", 0xFFFFFFFF)
     if rc >= (1 << 31):
         rc -= 1 << 32
     log.append(("lock", addr, rc))
