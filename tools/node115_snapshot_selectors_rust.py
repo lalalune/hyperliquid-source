@@ -9,6 +9,21 @@ import decimal_scaled_u64 as cpu
 import snapshot_selection_static as native
 from elf_index import sections
 
+
+def _exists_strict(path):
+    """path.exists() refusing an empty/collapsed path.
+
+    A computed path that silently collapsed to "" becomes
+    Path("") == Path("."), so exists() quietly judges the
+    current working directory instead of the intended path.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("exists path is empty/collapsed to '.'; refusing to judge the current directory")
+    return path.exists()
+
+
 ROOT=Path(__file__).resolve().parents[1]
 TARGET=ROOT/'artifacts/node/115/hl-node'
 COMPONENT=ROOT/'src/node115-snapshot-selectors'
@@ -182,7 +197,7 @@ def oracle(binary=TARGET):
 
 def build(binary,rustc,output):
     output=Path(output)
-    need(not output.exists(),'output must be new')
+    need(not _exists_strict(output),'output must be new')
     result=oracle(binary)
     freeze=json.loads((PACKET/'FREEZE.json').read_text())
     need(sha(result['inputs'])==freeze['input_sha256'] and sha(result['expected'])==freeze['expected_sha256'],
