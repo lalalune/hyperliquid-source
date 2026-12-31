@@ -19,7 +19,7 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 assert __debug__ and sha(image) == digest
 if not __debug__:
     raise RuntimeError('run without -O')
-print(digest, sys.version.split()[0], 'capstone', cs.__version__)
+print(digest, sys.version.split()[0], 'capstone', cs.__version__, flush=True)
 frames = {f['start']: f for f in eh_frame_records(image)[1]}
 catalogue = json.loads(Path('research/catalogue/byte-coverage.json').read_text())
 windows = {w['start']: w for w in catalogue['windows'] if w['target'] == 'node115'}
@@ -37,11 +37,11 @@ def body(s, size=None):
     assert size is None or len(data) == size
     ins = list(md.disasm(data, s))
     assert ins[-1].address + ins[-1].size == e
-    print('FDE', hex(f['fde']), hex(s), hex(e), len(data), sha(data), owners[s]['class'])
+    print('FDE', hex(f['fde']), hex(s), hex(e), len(data), sha(data), owners[s]['class'], flush=True)
     if s in windows:
         w = windows[s]
         assert w['end'] == e and w['target_body_sha256'] == sha(data)
-        print(w['id'], w['label'])
+        print(w['id'], w['label'], flush=True)
     return ins
 
 
@@ -54,13 +54,13 @@ def ref(i):
 
 def trace(ins):
     for i in ins:
-        print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+        print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
 
 
 def call(ins, site, dest):
     i = next(i for i in ins if i.address == site)
     assert i.mnemonic == 'call' and i.op_str == hex(dest)
-    print('edge', hex(site), i.bytes.hex(), hex(dest))
+    print('edge', hex(site), i.bytes.hex(), hex(dest), flush=True)
 
 
 import io
@@ -100,7 +100,7 @@ def compare(o, sec, start, size, plan, table_va=None):
     target = image[start-4096:start-4096+size]
     assert len(raw) == size
     linked = bytearray(raw)
-    print('object', sha(raw), raw.hex() if start in (field, enum) else 'same enum')
+    print('object', sha(raw), raw.hex() if start in (field, enum) else 'same enum', flush=True)
     for (off, kind, add, sym), (offset, token, va) in zip(relocations(o, sec), plan, strict=True):
         assert (off, add, raw[off:off+4]) == (offset, -4, bytes(4))
         if isinstance(token, bytes):
@@ -115,18 +115,18 @@ def compare(o, sec, start, size, plan, table_va=None):
             else:
                 assert token in windows[va]['label']
         struct.pack_into('<i', linked, off, va-start-off-4)
-        print(off, kind, token, hex(va))
+        print(off, kind, token, hex(va), flush=True)
     assert linked == target
     hits = [s for s, f in frames.items() if f['end']-s == size and
             all(raw[i] == image[s-4096+i] or any(j <= i < j+4 for j,_,_ in plan)
                 for i in range(size))]
     assert hits == ([field] if start == field else [enum, 0x4497590, 0x5192420])
-    print('fixed-byte candidates', list(map(hex, hits)))
+    print('fixed-byte candidates', list(map(hex, hits)), flush=True)
     for i in range(size):
         bad = bytearray(target)
         bad[i] ^= 1
         assert bad != linked
-    print('raw', sum(a == b for a,b in zip(raw, target)), 'placed', size, 'rejected', size)
+    print('raw', sum(a == b for a,b in zip(raw, target)), 'placed', size, 'rejected', size, flush=True)
 
 
 reserve = ('21do_reserve_and_handle', 0x231e050)
@@ -144,9 +144,9 @@ for start, base, literal, helper in [
         assert (off, kind, obj.get_section(sym['st_shndx']).name) == (4*n, 2, variant.name)
         dest = start + sym['st_value'] + add - off
         struct.pack_into('<i', entries, off, dest-base)
-        print('table', n, add, hex(dest))
+        print('table', n, add, hex(dest), flush=True)
     assert n == 4 and entries == image[base:base+20]
-    print(hex(base), entries.hex())
+    print(hex(base), entries.hex(), flush=True)
     compare(obj, variant, start, 863, [
         (13, 'table', base), (133, b'LiquidationMarket', literal),
         *((off, reserve[0], helper) for off in calls)], base)
@@ -154,7 +154,7 @@ for start, base, literal, helper in [
         corrupt = entries.copy()
         corrupt[off] ^= 1
         assert corrupt != image[base:base+20]
-    print('rejected table mutations', len(entries))
+    print('rejected table mutations', len(entries), flush=True)
 
 sites = [m.start()+4096 for m in re.finditer(b"[\xe8\xe9]", image)
          if 0x1418300 <= m.start() < 0x63efa00 and
@@ -167,4 +167,4 @@ trace(args)
 key = ref(args[1])
 assert image[key:key+3] == b'tif' and args[3].op_str == 'ecx, 3'
 assert args[0].op_str == 'r8, [r14 + 0xa5]'
-print('key', hex(key), image[key:key+3], 'offset', 165)
+print('key', hex(key), image[key:key+3], 'offset', 165, flush=True)
