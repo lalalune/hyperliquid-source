@@ -736,8 +736,14 @@ PLAIN_REGS = ({"rax", "rcx", "rdx", "rsi", "rdi", "rbp", "rsp", "rbx"}
 
 def dst_reg(line):
     _addr, mnemonic, operands = _insn_line(line)
-    if mnemonic in ("lock", "rep", "repe", "repne"):
-        raise ValueError("prefix is not an instruction: %r" % line)
+    # objdump prints prefix words before the mnemonic (lock add,
+    # rep movsb, repz ret); the real mnemonic follows them.
+    while mnemonic in ("lock", "rep", "repe", "repne", "repz",
+                       "repnz", "bnd", "notrack"):
+        if not operands:
+            raise ValueError("prefix is not an instruction: %r" % line)
+        mnemonic, _, operands = operands.partition(" ")
+        operands = operands.strip()
     if mnemonic in _NO_DST:
         return None
     # A trailing "# target <symbol>" comment is annotation, not part of
