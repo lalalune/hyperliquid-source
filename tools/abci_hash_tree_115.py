@@ -291,7 +291,10 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    # Only the documented spellings are options: argparse prefix
+    # matching silently accepted --ou/--che as --out/--check,
+    # so a mistyped flag ran a different mode than written.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args(argv)
