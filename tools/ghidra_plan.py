@@ -23,6 +23,14 @@ def render_import_plan(ghidra, project_dir, name, binary, log, *, windows):
     # PowerShell/.bat plan for a POSIX host (or vice versa).
     if type(windows) is not bool:
         raise ValueError(f'windows must be an exact bool: {windows!r}')
+    # On Windows a reserved device stem (CON/PRN/AUX/NUL/
+    # COM1-9/LPT1-9) or a trailing dot is not a plain project
+    # name: the plan claimed to create that project while the
+    # filesystem would strip the dot or refuse the device name.
+    if windows and (name.endswith('.') or
+                    name.split('.', 1)[0].upper() in
+                    {'CON', 'PRN', 'AUX', 'NUL'} | {f'COM{i}' for i in range(1, 10)} | {f'LPT{i}' for i in range(1, 10)}):
+        raise ValueError(f'Invalid Ghidra project name: {name!r}')
     launcher = ghidra / 'support' / ('analyzeHeadless.bat' if windows else 'analyzeHeadless')
     if not launcher.is_file():
         raise ValueError(f'Selected Ghidra has no native headless launcher: {launcher}')
