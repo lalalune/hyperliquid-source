@@ -205,7 +205,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     body, record = measure(elf.Target(), args.out/"target/release")
     report = dict(target_sha256=elf.SHA, records=[record])
-    for path, buf in [("bodies.bin", body), ("census.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for path, buf in [("bodies.bin", body), ("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/path).write_bytes(buf)
         assert (HERE/path).read_bytes() == buf
