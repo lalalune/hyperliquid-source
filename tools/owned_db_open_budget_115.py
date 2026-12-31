@@ -144,8 +144,13 @@ def read_va(data, rows, va, size):
 def _relatives(data, rows):
     if type(data) is not bytes or type(rows) is not list:
         raise ValueError('_relatives requires exact bytes data and list rows')
-    section = next(row for row in rows if row["name"] == ".rela.dyn")
-    if section["size"] % 24:
+    matches = [row for row in rows if type(row) is dict and row.get("name") == ".rela.dyn"]
+    if len(matches) != 1:
+        raise ValueError("expected exactly one .rela.dyn section")
+    section = matches[0]
+    if type(section.get("offset")) is not int or type(section.get("size")) is not int \
+            or section["offset"] < 0 or section["size"] < 0 or section["size"] % 24 \
+            or section["offset"] + section["size"] > len(data):
         raise ValueError("truncated relocation section")
     found = {}
     for index in range(0, section["size"], 24):
