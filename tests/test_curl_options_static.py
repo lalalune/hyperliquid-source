@@ -34,6 +34,9 @@ class CurlOptionsTests(unittest.TestCase):
         self.assertEqual((len(self.report['owners']),sum(x['bytes'] for x in self.report['owners']),sum(x['instructions'] for x in self.report['owners'])),(8,4342,910))
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory);subject.generate(subject.TARGET,out)
+            generated={p.name for p in out.iterdir() if p.is_file()}
+            self.assertEqual(generated,{f"{int(o['start'],16):x}.objdump.txt" for o in self.spec['owners']} | {'frames.txt','records.json'})
+            self.assertEqual(len(list(out.iterdir())),len(generated))
             for p in out.iterdir():self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
 
     def test_actual_overlapping_literal_and_numeric_counterfactual_all_four(self):
@@ -75,6 +78,8 @@ class CurlOptionsTests(unittest.TestCase):
     def test_real_relocations_formatter_objects_and_fde_extents(self):
         sec=next(s for s in self.secs if s['name']=='.rela.dyn')
         offsets={struct.unpack_from('<Q',self.data,p)[0]:p for p in range(sec['offset'],sec['offset']+sec['size'],24)}
+        self.assertEqual(sec['size']%24,0)
+        self.assertEqual(len(offsets),sec['size']//24)
         for slot in [0x64df6f0,0x64df6e8,0x64e0a98,0x64df720,0x63fd790,0x649db18,0x63fd778,0x649dab8]:
             changed=bytearray(self.data);changed[offsets[slot]+16]^=1
             with self.assertRaisesRegex(ValueError,'relocation'):
