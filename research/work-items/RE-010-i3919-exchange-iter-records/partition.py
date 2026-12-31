@@ -216,7 +216,7 @@ def main():
             records.append(verify(im, rows, addr, result, baseline))
     doc = dict(target_sha256=c.TARGET, slots=slots, records=records)
     archive = HERE/"partition.json"
-    data = (json.dumps(doc, indent=2)+"\n").encode()
+    data = (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
     if args.save:
         archive.write_bytes(data)
     require(archive.read_bytes() == data, "partition archive")
