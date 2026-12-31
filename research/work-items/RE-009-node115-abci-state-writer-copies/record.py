@@ -299,7 +299,7 @@ def audit(out, write):
     require(cens["state_writer"] == [hex(c) for c in COPIES], "writer census")
     negatives = controls(out, target.body(0x50DD9D0))
     result = dict(target_sha256=sha(target.data), records=records, unmatched_closures=unmatched, census=cens, controls=negatives)
-    for fname, data in (("bodies.bin", blob), ("compiled.json", (json.dumps(result, indent=2) + "\n").encode())):
+    for fname, data in (("bodies.bin", blob), ("compiled.json", (json.dumps(result, indent=2, sort_keys=True) + "\n").encode())):
         path = HERE / fname
         if write:
             path.write_bytes(data)
