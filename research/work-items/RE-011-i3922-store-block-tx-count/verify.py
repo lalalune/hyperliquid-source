@@ -25,6 +25,15 @@ JUMP_TABLE_VA = 0x6012CC
 JUMP_TABLE_OFFSETS = [0x2E, 0x50E, 0x501, 0xA2]
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(cond, msg):
     if not cond:
         print('FAIL: ' + msg)
@@ -43,7 +52,7 @@ def self_test():
     data = BINARY.read_bytes()
     check(hashlib.sha256(data).hexdigest() == BINARY_SHA256, 'binary sha256')
     secs = sections(data)
-    rec = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
+    rec = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'), object_pairs_hook=_strict_object_pairs_219_0004)
     r = rec['records'][0]
     check((r['start'], r['end']) == (START, END), 'extent')
     tgt = va_bytes(data, secs, START, END - START)
