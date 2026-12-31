@@ -199,7 +199,7 @@ def verify(saved, bodies, tgt, image, rebuilt=None):
         data, compiled = rebuilt
         check(compiled == bodies, "recompiled sections")
     else:
-        data = json.loads(json.dumps(saved))
+        data = json.loads(json.dumps(saved, sort_keys=True))
     check(compare(data, bodies, tgt, image) == saved, "metadata")
 
 
