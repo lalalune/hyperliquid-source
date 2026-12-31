@@ -49,7 +49,7 @@ def verify(e):
  assert bytes.fromhex(rs['conversion']['hex'])[34:36]==b'\xff\x15'
  return bytes.fromhex(rs['lookup']['hex'])
 e=json.loads((P/'evidence.json').read_text());code=verify(e)
-print('Artifact, focused bytes, FDEs, relative relocations and ownership calls PASS')
+print('Artifact, focused bytes, FDEs, relative relocations and ownership calls PASS', flush=True)
 for label,mutate in [
  ('digest',lambda x:x.update(target_sha256='0'*64)),
  ('body',lambda x:x['ranges'][0].update(hex='00'+x['ranges'][0]['hex'][2:])),
@@ -57,7 +57,7 @@ for label,mutate in [
  ('relocation',lambda x:x['relocations'][0].update(target='0x1'))]:
  x=copy.deepcopy(e);mutate(x)
  try:verify(x)
- except AssertionError:print('Evidence corruption rejected:',label)
+ except AssertionError:print('Evidence corruption rejected:',label, flush=True)
  else:raise AssertionError(label)
 # Synthetic inputs: key, limit, primary len/key/pointer, secondary len/key/pointer,
 # then two primary lookup (tag,index) pairs and one secondary pair.
@@ -89,19 +89,19 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as temp:
  assert len(actual)==len(expected)
  for i,(a,b) in enumerate(zip(actual,expected)):
   assert a==b,(i,cases[i],a,b)
- print(f'PASS {len(cases)} exact modeled output/drop-count comparisons including bounds failures')
+ print(f'PASS {len(cases)} exact modeled output/drop-count comparisons including bounds failures', flush=True)
  subprocess.run(['rustc','--edition=2021','--test',str(P/'lookup.rs'),'-o',str(temp/'tests')],check=True)
  subprocess.run([str(temp/'tests')],check=True)
  with exe.open('rb') as f:
   el=ELFFile(f);sym=next(s for s in el.get_section_by_name('.symtab').iter_symbols() if s.name=='convert')
   sec=el.get_section(sym['st_shndx']);off=sym['st_value']-sec['sh_addr'];body=sec.data()[off:off+sym['st_size']]
- print('Rust convert extent',len(body),'sha256',sha(body),'target extent',len(code),'sha256',sha(code),'raw_equal',body==code)
+ print('Rust convert extent',len(body),'sha256',sha(body),'target extent',len(code),'sha256',sha(code),'raw_equal',body==code, flush=True)
  source=(P/'lookup.rs').read_text()
  for label,old,new in [('limit','key>=limit','key>limit'),('stride','index.wrapping_mul(120)','index.wrapping_mul(96)'),('tag','tag&1==0','tag!=1'),('index','index>=primary.len','index>primary.len'),('error','Error(255,Some(key))','Error(253,Some(key))')]:
   assert old in source
   src=temp/(label+'.rs');src.write_text(source.replace(old,new,1));mut=temp/label;build(src,mut)
   assert run(mut)!=expected
-  print('Rust semantic mutant rejected:',label)
+  print('Rust semantic mutant rejected:',label, flush=True)
 # Instruction mutations run only through the interpreter, never as machine code.
 for label,address,new in [('primary stride',0x469b2d3,0x60),('range branch',0x469b319,0x77),('absent tag',0x469b43e,3),('result tag',0x469b446,2)]:
  b=bytearray(code);assert b[address-BASE]!=new;b[address-BASE]=new
@@ -111,10 +111,10 @@ for label,address,new in [('primary stride',0x469b2d3,0x60),('range branch',0x46
   except (AssertionError,KeyError):rejected=True;break
   if got!=exp:rejected=True;break
  assert rejected,label
- print('Instruction semantic mutant rejected (integrity bypass only for this negative control):',label)
+ print('Instruction semantic mutant rejected (integrity bypass only for this negative control):',label, flush=True)
 ins=list(Cs(CS_ARCH_X86,CS_MODE_64).disasm(code,BASE))
 miss=[hex(i.address) for i in ins if i.address not in visited]
-print('Visited instructions',len(visited),'of',len(ins),'unvisited',','.join(miss))
-print('Visited helper sites',','.join(hex(a) for a,b in sorted(calls)))
-print(subprocess.check_output(['rustc','--version'],text=True).strip())
-print('Replay PASS; no captured code executed; map helpers/drop are fixtures; unwind excluded')
+print('Visited instructions',len(visited),'of',len(ins),'unvisited',','.join(miss), flush=True)
+print('Visited helper sites',','.join(hex(a) for a,b in sorted(calls)), flush=True)
+print(subprocess.check_output(['rustc','--version'],text=True).strip(), flush=True)
+print('Replay PASS; no captured code executed; map helpers/drop are fixtures; unwind excluded', flush=True)
