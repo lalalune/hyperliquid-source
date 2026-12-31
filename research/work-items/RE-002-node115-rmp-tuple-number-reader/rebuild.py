@@ -220,7 +220,7 @@ def generate(base,objects):
     print(hex(v),"632 to 657 of 707 raw, 643/643 literals, 16 unresolved compiler fields")
     print("33 jump entries, one short read descriptor, 14 calls, 3 callers")
     print("Rejected 643 corruptions, 16 omitted fields, 2 shifted extents, previous field layout")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),
             "bodies.bin":body}
 
 
