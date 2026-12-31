@@ -18,6 +18,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -720,7 +731,7 @@ def comment_cases(count):
     _require_fields('COMMENT', 'Case', 'lcg', 'pick')
     stream = lcg(0x2822)
     pool = (b"(", b"(", b")", b")", b"\\", b"a", b" ", b"\t", "é".encode(), b"\\(", b"\\)", b"\\\\", " ".encode(), " ".encode(), b"((", b"))", b":", b")\x80", b")\xbf", b")\xc0", "\U00010000".encode())
-    for _ in range(count):
+    for _ in _exact_range(count):
         head = pick(stream, (b"", b"", b" ", b"\t \n", " ".encode(), "　(".encode(), b"(", b"(", b"(", b"x(", b":("))
         parts = [pick(stream, pool) for _ in range(next(stream) % 14)]
         yield Case(COMMENT, head + b"".join(parts))
