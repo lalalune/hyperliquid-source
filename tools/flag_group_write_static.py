@@ -12,6 +12,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-flag-group-write-target'
@@ -71,7 +91,7 @@ def relocations(data):
 
 def slot_bindings(data):
     by_offset,_=relocations(data)
-    if by_offset.get(SLOT_WRITE)!=[(8,WRITE)]:
+    if _get_strict(by_offset, SLOT_WRITE)!=[(8,WRITE)]:
         raise ValueError('slot binding changed')
     return {hex(SLOT_WRITE):hex(WRITE)}
 
@@ -79,7 +99,7 @@ def slot_bindings(data):
 def table_method(data,table):
     by_offset,_=relocations(data)
     va=table+TABLE_METHOD_OFFSET
-    if by_offset.get(va):
+    if _get_strict(by_offset, va):
         if len(by_offset[va])!=1 or by_offset[va][0][0]!=8:
             raise ValueError('table method changed')
         return by_offset[va][0][1]
