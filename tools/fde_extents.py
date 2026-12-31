@@ -354,6 +354,8 @@ def main():
     p.add_argument('--release', choices=['115'], required=True)
     p.add_argument('--output-dir', type=Path, default=ROOT / 'work/index')
     args = p.parse_args()
+    if not args.output_dir.parts:
+        p.error('--output-dir must not be empty')
     from artifacts import check, manifest_item
     rel = f'artifacts/node/{args.release}/hl-node'
     inventory = f'research/imported/hl-node-{args.release}.inventory.json'
