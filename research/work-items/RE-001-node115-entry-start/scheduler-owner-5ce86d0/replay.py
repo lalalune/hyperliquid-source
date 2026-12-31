@@ -12,9 +12,9 @@ with contextlib.redirect_stdout(log):
     h = runpy.run_path(str(prev / "replay.py"))
 assert log.getvalue() == (prev / "offline.txt").read_text()
 ctx = h["stage"]["ctx"]
-print(ctx["digest"], "pair replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
+print(ctx["digest"], "pair replay", hashlib.sha256(log.getvalue().encode()).hexdigest(), flush=True)
 elf = h["probe"](root, "owner")
-print("6 exits x 4 layouts passed")
+print("6 exits x 4 layouts passed", flush=True)
 
 
 def local(prefix):
@@ -25,13 +25,13 @@ def local(prefix):
 def exceptions(section, va):
     data = elf.get_section_by_name(".gcc_except_table"+section[5:]).data()
     raw, rows = ctx["lsda"](va)
-    print(hex(va), "object LSDA", data.hex(), "target", raw.hex())
+    print(hex(va), "object LSDA", data.hex(), "target", raw.hex(), flush=True)
     assert data == raw
     for i in range(len(data)):
         mutant = bytearray(data)
         mutant[i] ^= 1
         assert mutant != raw
-    print(len(rows), "rows", len(data), "bytes and controls")
+    print(len(rows), "rows", len(data), "bytes and controls", flush=True)
 
 
 a = local("5first17h")
