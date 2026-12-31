@@ -138,4 +138,4 @@ assert bytes.fromhex((here/"partition.hex").read_text()).hex()==records[0]["comp
 print(json.dumps(dict(target=target,build=cmd,compiler=run("rustc","-vV"),
                       cargo=run("cargo","-V").strip(),capstone=cs.__version__,
                       sources=sources,native_calls=edges,compiler_calls=links,
-                      builds=2,masks=[],records=records),indent=2))
+                      builds=2,masks=[],records=records),indent=2, sort_keys=True))
