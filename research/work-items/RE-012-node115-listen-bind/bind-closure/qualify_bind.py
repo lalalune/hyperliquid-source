@@ -82,5 +82,5 @@ def run(directory):
 if __name__ == "__main__":
     report = run(Path(sys.argv[1]).resolve())
     output = Path(sys.argv[2]).resolve()
-    output.write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps({k: report[k] for k in ("candidate", "comparison", "controls", "native_B")}, indent=2))
+    output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    print(json.dumps({k: report[k] for k in ("candidate", "comparison", "controls", "native_B")}, indent=2, sort_keys=True))
