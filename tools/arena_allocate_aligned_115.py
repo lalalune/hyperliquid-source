@@ -41,6 +41,23 @@ the exception propagates (the binary stub at 0x605d786 disposes the
 string at rsp and resumes unwinding via _Unwind_Resume).
 """
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 ALIGNMENT = 16
 
 # Native widths: size/quantum and every arena field are qwords
@@ -66,7 +83,7 @@ def _slot(obj, name):
     construction is a clean refusal, not a raw AttributeError
     part-way through a window."""
     try:
-        return getattr(obj, name)
+        return _getattr_strict(obj, name)
     except AttributeError:
         raise ValueError("missing slot %r" % name)
 
