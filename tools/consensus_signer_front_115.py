@@ -22,6 +22,24 @@ import re
 import struct
 import sys
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1841,7 +1859,7 @@ class Run:
             machine.cache = dict(cache)
             for va in (patches or {}):
                 for back in range(16):
-                    machine.cache.pop(va - back, None)
+                    _pop_strict(machine.cache, va - back, None)
         self.log, self.top, self.fix, self.mallocs = [], ARENA, FIX_AT, 0
         self.plan = {}
         self.fail_at = None
@@ -2737,7 +2755,7 @@ def analyse(image, workers=WORKERS):
         chosen = []
         while queues and len(chosen) < MUTANT_CASES:
             for queue in list(queues):
-                chosen.append(queue.pop(0))
+                chosen.append(_pop_strict(queue, 0))
                 if not queue:
                     queues.remove(queue)
                 if len(chosen) == MUTANT_CASES:
