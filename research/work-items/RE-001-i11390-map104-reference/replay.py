@@ -190,4 +190,4 @@ if __name__ == "__main__":
             (HERE / name).write_bytes(data)
         else:
             require((HERE / name).read_bytes() == data, name)
-    print(log, end="")
+    print(log, end="", flush=True)
