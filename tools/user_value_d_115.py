@@ -185,6 +185,10 @@ def pin_check(data):
 
 
 def owner(ext, va):
+    if type(ext) is not dict or type(va) is not int or not 0 <= va < (1 << 64):
+        raise ValueError('owner requires an exact dict of extents and a qword va')
+    if any(type(fn) is not int or type(end) is not int or not 0 <= fn < end <= (1 << 64) for fn, end in ext.items()):
+        raise ValueError('owner extents are not exact u64 spans')
     hits = [fn for fn, end in ext.items() if fn <= va < end]
     if len(hits) != 1:
         raise ValueError(f'{va:#x} is outside the mapped functions')
