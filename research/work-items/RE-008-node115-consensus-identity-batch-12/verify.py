@@ -121,7 +121,7 @@ def main():
     result = dict(target_sha256=SHA, build=BUILD, object_sha256=sha(raw),
                   source_sha256={p.name: sha(p.read_bytes()) for p in sorted((HERE / "source").iterdir())},
                   got=slots(target), data=data_edges(target, obj, section), records=records)
-    for name, text in (("records.json", json.dumps(result, indent=2)), ("rebuilt.hex", code.hex())):
+    for name, text in (("records.json", json.dumps(result, indent=2, sort_keys=True)), ("rebuilt.hex", code.hex())):
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_text(text+"\n")
         check((HERE / name).read_text() == text+"\n", name)
