@@ -50,7 +50,7 @@ def rebuild(folder):
         want = target.frame(entry)
         require(uw.cause(frame, want) == "padding", "unexpected unwind difference")
         print(hex(entry), "unwind", uw.cause(frame, want), "compiled and target CFA lengths",
-              len(frame["cfa"]), len(want["cfa"]))
+              len(frame["cfa"]), len(want["cfa"]), flush=True)
 
 
 def link_updates(image):
@@ -76,7 +76,7 @@ def link_updates(image):
             struct.pack_into("<i", linked_body, offset, dest - entry - offset - 4)
         delta = [i for i, (x, y) in enumerate(zip(linked_body, want, strict=True)) if x != y]
         print(hex(entry), len(raw), "bytes, raw agreement", stats["raw_equal_bytes"],
-              "relocation bytes", stats["relocation_bytes"], "remaining", list(map(hex, delta)))
+              "relocation bytes", stats["relocation_bytes"], "remaining", list(map(hex, delta)), flush=True)
         require(delta == list(stats["non_relocation_difference_offsets"]), "field overlap")
         if entry == FLAG:
             slots(linked_body, want, delta)
@@ -183,10 +183,10 @@ def direct(image, code):
         for result in (results[0], results[2]):
             lines.append(" ".join(map(str, (*case, *result))))
     require(len(lines) == 1 + 608 * 2, "trial count")
-    print(len(lines) // 2, "inputs per update, node and compiled")
+    print(len(lines) // 2, "inputs per update, node and compiled", flush=True)
     for offset in (1, 2):
         codes = Counter(int(x.split()[9]) for x in lines[offset::2])
-        print("refusals including 0 for success", sorted(codes.items()))
+        print("refusals including 0 for success", sorted(codes.items()), flush=True)
     return "\n".join(lines) + "\n"
 
 
@@ -202,7 +202,7 @@ def controls(image, code):
         good, bad = Update(image, {}), Update(image, {entry: bytes(changed)})
         count = sum(good.trial(entry, *case) != bad.trial(entry, *case) for case in probes())
         require(count, "missed equality corruption")
-        print(hex(entry + offset), "changed equality results", count)
+        print(hex(entry + offset), "changed equality results", count, flush=True)
 
 
 def combined(image, code):
@@ -220,7 +220,7 @@ def combined(image, code):
             require(target.visits == [v for v in build.visits if v != PARENT], "helper order")
             counts.update(build.visits)
         require((counts[entry], counts[PARENT]) == (1086, 40), "update or cleanup count")
-        print(hex(cls.entry), "compiled update calls", counts[entry], "drops", counts[PARENT])
+        print(hex(cls.entry), "compiled update calls", counts[entry], "drops", counts[PARENT], flush=True)
 
 
 if __name__ == "__main__":
@@ -228,7 +228,7 @@ if __name__ == "__main__":
     parser.add_argument("--deps", type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    print("node #115", SHA)
+    print("node #115", SHA, flush=True)
     image = cpu.load_image(expected=SHA)
     if args.deps:
         rebuild(args.deps)
