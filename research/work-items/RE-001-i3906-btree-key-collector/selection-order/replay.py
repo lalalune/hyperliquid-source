@@ -99,12 +99,12 @@ impl PartialOrd for Ranked {
         assert result.returncode == (0 if name=="correct" else 101), name
         if name!="correct":
             assert "assertion" in result.stdout, result.stdout[:300]
-        print(name, result.returncode)
-print("RE-001 #3906 node #115",digest, "capstone",capstone.__version__)
-print("callback two builds",sha(callback.encode()),"raw",sha(raw),"placed",sha(placed))
-print(*frames,*imports,sep="\n")
+        print(name, result.returncode, flush=True)
+print("RE-001 #3906 node #115",digest, "capstone",capstone.__version__, flush=True)
+print("callback two builds",sha(callback.encode()),"raw",sha(raw),"placed",sha(placed), flush=True)
+print(*frames,*imports,sep="\n", flush=True)
 for r in rel:
-    print(r)
+    print(r, flush=True)
 for a,i in ins.items():
     if a in edges or 0x3900f0d<=a<=0x3900fff or 0x436368e<=a<=0x4363700 or 0x3d3a1c0<=a<=0x3d3a1e6:
-        print(f"{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+        print(f"{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
