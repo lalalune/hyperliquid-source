@@ -206,7 +206,7 @@ if __name__ == '__main__':
     print('Linux x86-64 node #115', SHA, 'Capstone', capstone.__version__)
     records = {hex(chain[0]): check(node, Path(sys.argv[1]), executor, chain)
                for executor, chain in zip(EXECUTORS, PATHS, strict=True)}
-    result = json.dumps(dict(node=SHA, records=records), indent=2) + '\n'
+    result = json.dumps(dict(node=SHA, records=records), indent=2, sort_keys=True) + '\n'
     if len(sys.argv) == 3:
         Path(sys.argv[2]).write_text(result)
     else:
