@@ -182,8 +182,8 @@ def strings(data):
 
 
 def table_entry(data, index):
-    if type(index) is not int:
-        raise ValueError('table entry requires an exact int index')
+    if type(index) is not int or index < 0 or FIELD_TABLE + 4 * index + 4 > (1 << 64):
+        raise ValueError('table entry requires an exact non-negative int index inside the address space')
     return FIELD_TABLE + struct.unpack('<i', read_va(data, FIELD_TABLE + 4 * index, 4))[0]
 
 
