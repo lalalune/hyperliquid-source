@@ -22,6 +22,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -88,7 +108,7 @@ class Mach(al.Machine):
         self.of = None
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -705,7 +725,7 @@ def install_outcome(c, got):
         return "error"
     if got["status"] == "ud2":
         return "ud2"
-    return {"has_code": "early_return"}.get(c["kind"], "installed_" + ("miss" if any(e[0] == "load" for e in got["ev"]) else "shared"))
+    return _get_strict({"has_code": "early_return"}, c["kind"], "installed_" + ("miss" if any(e[0] == "load" for e in got["ev"]) else "shared"))
 
 
 # ---------------------------------------------------------------- evidence
@@ -866,7 +886,7 @@ def generate(out_dir):
                 if mu not in caught and not compare_map(spec, c, res, frozenset([mu])):
                     caught[mu] = n
             oc = map_outcome(spec, c, res)
-            classes[(kind, keylen, stride, oc)] = classes.get((kind, keylen, stride, oc), 0) + 1
+            classes[(kind, keylen, stride, oc)] = _get_strict(classes, (kind, keylen, stride, oc), 0) + 1
             steps += res.get("steps", 0)
             h = hash_key(c["key"], c["seed"], c["g"])
             cases.append((f"{addr:#x}", n, c["kind"], c["nb"], c["items"], c["growth"], f"{h:016x}", oc,
@@ -893,7 +913,7 @@ def generate(out_dir):
             if mu not in caught and not compare_install(image, c, res, frozenset([mu])):
                 caught[mu] = n
         oc = install_outcome(c, res)
-        classes[("install", 32, 40, oc)] = classes.get(("install", 32, 40, oc), 0) + 1
+        classes[("install", 32, 40, oc)] = _get_strict(classes, ("install", 32, 40, oc), 0) + 1
         steps += res.get("steps", 0)
         cases.append((f"{INSTALL:#x}", n, c["kind"], c["nb"], c["items"], c["growth"], c["key"][:8].hex(), oc,
                       ";".join(e[0] for e in res.get("ev", [])) or "-", res.get("steps", 0), int(ok)))
@@ -956,7 +976,7 @@ def generate(out_dir):
     dec = [("function", "address", "bytes", "executed")]
     for a in sorted(sweeps):
         for va, f in sweeps[a]:
-            dec.append((f"{a:#x}", f"{va:#x}", f["bytes"].hex(), int(va in executed.get(a, set()))))
+            dec.append((f"{a:#x}", f"{va:#x}", f["bytes"].hex(), int(va in _get_strict(executed, a, set()))))
     (out / "decoded-instructions.tsv").write_text(tsv(dec))
 
     fr = [("address", "end", "bytes", "kind", "key_len", "stride", "value_offset", "reserve_slot", "reserve_target", "instructions",
