@@ -25,6 +25,23 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 
@@ -827,7 +844,7 @@ class Machine:
                 self.nz(res, ins.width)
             elif op[0] == 'j' and op not in ('jmp', 'jmpr'):
                 go = self.cond(op[1:])
-                self.taken.setdefault(rip, set()).add(go)
+                _setdefault_strict(self.taken, rip, set()).add(go)
                 if go:
                     nxt = ops[0][1]
             elif op == 'jmp':
@@ -1502,7 +1519,7 @@ def sweep(ctx, vector_rows):
                 raise EvidenceError(f"case {copy['name']}{i}: {why}")
             seen |= got['seen']
             for k, s in got['taken'].items():
-                taken.setdefault(k, set()).update(s)
+                _setdefault_strict(taken, k, set()).update(s)
             name = head_name(want['head'])
             stats['heads'][(copy['name'], name)] = stats['heads'].get((copy['name'], name), 0) + 1
             for e in want['events']:
