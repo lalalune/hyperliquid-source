@@ -96,7 +96,7 @@ def runtime_value(data, rela, va):
 def strict_count(objdump_path):
     pat = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S")
     n = 0
-    with open(objdump_path) as f:
+    with open(objdump_path, newline="\n") as f:
         for line in f:
             if pat.match(line):
                 n += 1
@@ -137,7 +137,7 @@ def collect_claimed(root):
     claimed = set()
     for f in files:
         try:
-            with open(f) as fh:
+            with open(f, newline="\n") as fh:
                 doc = json.load(fh)
         except Exception:
             continue
@@ -217,7 +217,7 @@ def main():
     man = os.path.join(PACKET, "MANIFEST.sha256")
     if os.path.exists(man):
         ok = True
-        with open(man) as f:
+        with open(man, newline="\n") as f:
             for line in f:
                 line = line.strip()
                 if not line:
