@@ -282,14 +282,20 @@ class DtorRegistry:
                     or not callable(entry[1]):
                 raise ValueError("entry must be a (t, dtor) pair")
         _exact(_field(self, "capacity", "registry"), "capacity")
+        # The runner holds the guard at -1 for the whole drain
+        # (0x5ca5410; the epilogue stores -1 + 1): a dtor that
+        # registers (or re-enters the runner) panics on the
+        # non-zero guard instead of appending to the drain.
+        self.guard = -1
         calls = []
         while entries:
             t, dtor = entries.pop()
             calls.append((dtor, t))
             dtor(t)
-            # 0x5ca545c re-checks the guard before the next pass.
+            # 0x5ca545c re-checks the guard before the next pass:
+            # it must still be the -1 the runner holds.
             guard = _signed(_field(self, "guard", "registry"), "guard")
-            if guard != 0:
+            if guard != -1:
                 raise RunnerPanic(f"guard is {guard} after a dtor call")
         # 0x5ca5477: free only a non-zero capacity. A dtor may have
         # registered (and grown the array), so read it after the drain.
