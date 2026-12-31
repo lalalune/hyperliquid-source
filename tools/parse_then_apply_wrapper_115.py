@@ -54,6 +54,13 @@ def _exact_dict(value, name):
 def _exact_str(value, name):
     if type(value) is not str:
         raise ValueError("%s must be an exact string" % name)
+    try:
+        value.encode('utf-8')
+    except UnicodeEncodeError:
+        # The native option map holds std::string bytes: a
+        # lone surrogate has no byte spelling, yet it was
+        # applied/diverted as a stored option value.
+        raise ValueError("%s must be UTF-8 text" % name) from None
     return value
 
 
