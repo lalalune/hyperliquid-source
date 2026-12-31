@@ -1299,7 +1299,7 @@ def main(argv=None):
     if argv is not None and (type(argv) not in (list, tuple)
                              or any(type(item) is not str for item in argv)):
         print('evm_permit_routing115: expected exact list of string arguments',
-              file=sys.stderr)
+              file=sys.stderr, flush=True)
         return 2
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, default=TARGET)
@@ -1316,7 +1316,7 @@ def main(argv=None):
         for name in sorted(result):
             _write_atomic(args.out / name, result[name])
     except (OSError, ValueError, struct.error, UnicodeDecodeError) as exc:
-        print(f'evm_permit_routing115: {exc}', file=sys.stderr)
+        print(f'evm_permit_routing115: {exc}', file=sys.stderr, flush=True)
         return 2
     return 0
 
