@@ -22,15 +22,15 @@ for site,addr in [(0x5cfc4f1,0x64dfe90),(0x5cfc50e,0x94dbcb)]:
     assert i.address+i.size+i.operands[1].mem.disp == addr
 message = b"fatal runtime error: thread result panicked on drop, aborting\n"
 assert window(0x94dbcb,len(message)) == message
-print("diagnostic",hex(0x94dbcb),message.hex())
+print("diagnostic",hex(0x94dbcb),message.hex(), flush=True)
 with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp)/"tests"
     subprocess.run(["rustc","--edition=2021","--test","notify.rs","-o",exe],cwd=root,check=True)
     assert "1 passed; 0 failed" in subprocess.check_output([exe],text=True)
-    print("480 synthetic paths passed")
+    print("480 synthetic paths passed", flush=True)
 obj = h["build"]("../scope-notify-5cfc3e0/notify.rs",["-Cllvm-args=-inline-cold-callsite-threshold=90"])
 initial = obj.get_section_by_name(".text.notify").data()
-print("object",len(initial),initial.hex(),"target",len(data),data.hex())
+print("object",len(initial),initial.hex(),"target",len(data),data.hex(), flush=True)
 cut = 0x5cfc4f1-a
 assert len(initial) != len(data)
 placed = bytearray(initial[:cut])
@@ -41,25 +41,25 @@ spec = [(0x62,"release",0x64df4a0),(0xc7,"syscall",0x64e06b8),
         (0x107,"_RNvNvNtCsjrHSEGnQ3l9_3std9panicking12catch_unwind7cleanup",0x64dfe88)]
 for r,(off,name,addr) in zip((r for r in rel.iter_relocations() if r["r_offset"]<cut),spec,strict=True):
     assert (r["r_offset"],r["r_info_type"],r["r_addend"],symbols.get_symbol(r["r_info_sym"]).name)==(off,9,-4,name)
-    print(off,9,-4,name,hex(addr))
+    print(off,9,-4,name,hex(addr), flush=True)
     edge(a+off-2,addr)
     struct.pack_into("<i",placed,off,addr-a-off-4)
 assert initial[cut:cut+2] == b"\x48\x8d" and data[cut:cut+2] == b"\x48\x8b"
 h["controls"](placed,data[:cut])
-print("prefix raw",sum(x==y for x,y in zip(initial[:cut],data)),"placed",cut,"masks 0")
+print("prefix raw",sum(x==y for x,y in zip(initial[:cut],data)),"placed",cut,"masks 0", flush=True)
 assert "0072ed48 " in next(l for l in h["frames"].splitlines() if "pc=0000000005cfc3e0.." in l)
 field = h["target"].get_section_by_name(".eh_frame")["sh_addr"]+0x72ed48+17
 assert window(field-1,1)==b"\x04"
 table = field+struct.unpack("<i",window(field,4))[0]
 lsda = window(table,40)
 other = obj.get_section_by_name(".gcc_except_table.notify").data()
-print("LSDA",hex(table),lsda.hex(),"object",other.hex())
+print("LSDA",hex(table),lsda.hex(),"object",other.hex(), flush=True)
 assert lsda != other and lsda[:5] == bytes.fromhex("ff9b250116")
 assert other[:5] == bytes.fromhex("ff9b29011c")
 assert lsda[5:10] == bytes.fromhex("3505cb0105")
 h["controls"](other[5:10],lsda[5:10])
 caller = window(0x5ce8398,0x20)
-print("packet slot handoff",caller.hex())
+print("packet slot handoff",caller.hex(), flush=True)
 assert [(i.mnemonic,i.op_str) for i in h["md"].disasm(caller,0x5ce8398)] == [
     ("mov","rbx, qword ptr [rdi]"),("lea","r15, [rbx + 0x10]"),("mov","rdi, r15"),
     ("call","0x5cfc3e0"),("mov","rax, qword ptr [r15]"),("test","rax, rax"),
@@ -71,4 +71,4 @@ for path,definitions in [
     lines = [" ".join(l.split()) for l in (Path("/usr/include")/path).read_text().splitlines()]
     for definition in definitions:
         assert "#define "+definition in lines
-        print(path,definition)
+        print(path,definition, flush=True)
