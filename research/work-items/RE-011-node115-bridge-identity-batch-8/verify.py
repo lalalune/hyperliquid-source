@@ -160,13 +160,13 @@ def main():
             require(not compare(bad, target, rows)["relocation_qualified"], "missed opcode change")
         record.update(shifts_rejected=len(rows), mutations_rejected=mutations, allocator_alias_rejected=True)
         files.update({key + ".o.bin": body, key + ".placed.bin": placed})
-    files["records.json"] = (json.dumps(report, indent=2) + "\n").encode()
+    files["records.json"] = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
     for name, value in files.items():
         path = HERE / name
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, name + " drift")
-    print(json.dumps(report, indent=2))
+    print(json.dumps(report, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
