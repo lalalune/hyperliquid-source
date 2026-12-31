@@ -77,7 +77,7 @@ def main():
                     source, _ = final_source(va)
                     record = recover_object(ITEMS / packet, va, target, directory, source)
                     records.append(dict(record, variant=variant))
-    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2, sort_keys=True) + "\n"
     if args.stdout:
         print(data, end="")
     else:
