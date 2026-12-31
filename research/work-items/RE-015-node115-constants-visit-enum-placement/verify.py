@@ -151,7 +151,7 @@ def main() -> None:
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
     rec, linked = derive()
-    js = json.dumps(rec, indent=1) + "\n"
+    js = json.dumps(rec, indent=1, sort_keys=True) + "\n"
     if a.write:
         (HERE / "records.json").write_text(js)
         (HERE / "linked.bin").write_bytes(linked)
