@@ -499,7 +499,7 @@ def generate(lanes, delta_path: Path | None):
         },
         "records": records,
     }
-    census_bytes = (json.dumps(doc, indent=2) + "\n").encode()
+    census_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()
     (HERE / "census.json").write_bytes(census_bytes)
     print(
         f"Generated {len(records)} pure-vendor FDEs ({total_bytes:,} B, "
@@ -512,7 +512,7 @@ def generate(lanes, delta_path: Path | None):
     if delta_path:
         delta = build_delta(records, sha(bodies_bytes), sha(census_bytes))
         delta_path.parent.mkdir(parents=True, exist_ok=True)
-        delta_path.write_text(json.dumps(delta, indent=2) + "\n")
+        delta_path.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n")
         print("Wrote delta:", delta_path, f"({len(delta['windows'])} windows)")
 
 
