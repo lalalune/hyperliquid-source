@@ -45,14 +45,14 @@ def reject(fn):
 def must_equal(a,b):check(a==b,'comparison')
 for name,digest in json.loads((P/'inputs.json').read_text()).items():
     check(sha(Path(name).read_bytes())==digest,'pinned input '+name)
-print('Target SHA-256',DIGEST)
+print('Target SHA-256',DIGEST, flush=True)
 raw_target=TARGET.read_bytes();check(sha(raw_target)==DIGEST,'target digest');te=elf(TARGET)
 target=read(te,START,SIZE)
 rs=load_registry(ROOT)['windows']
 check(not any(r['start']<START+SIZE and START<r['end'] for r in rs),'candidate now registered')
 # Read actual FDEs, not the cached start table.
 _, fdes, _=fde_extents(raw_target)
-print('FDE record',next(r for r in fdes if r['start']==START))
+print('FDE record',next(r for r in fdes if r['start']==START), flush=True)
 check(any(r['start']==START and r['end']==START+SIZE for r in fdes),'target FDE')
 md=Cs(CS_ARCH_X86,CS_MODE_64)
 ins=list(md.disasm(target,START));check(sum(i.size for i in ins)==SIZE and ins[-1].mnemonic=='ret','complete straight-line body')
@@ -140,5 +140,5 @@ for build in ['build-second','build-replay']:
 check(results[0]['source_sha256']==results[1]['source_sha256'],'two-build identity')
 report={'target_sha256':DIGEST,'start':hex(START),'end':hex(START+SIZE),'binding_targets':{str(k):hex(v[1]) for k,v in BIND.items()},'helpers':helpers,'builds':results,'scope':'complete visitor body and direct data bindings; recursive helper and application ownership not claimed'}
 (P/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
-print(json.dumps(report,indent=2))
-print('PASS: two compiler builds, complete visitor, destination bindings, boolean boundaries and corruption controls')
+print(json.dumps(report,indent=2), flush=True)
+print('PASS: two compiler builds, complete visitor, destination bindings, boolean boundaries and corruption controls', flush=True)
