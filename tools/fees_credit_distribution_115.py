@@ -22,6 +22,26 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
@@ -254,7 +274,7 @@ def decode_one(code, i, va):
     mand = None
     while code[i] in (0x66, 0xf2, 0xf3, 0x2e):
         p66 |= code[i] == 0x66
-        rep = {0xf2: 'f2', 0xf3: 'f3'}.get(code[i], rep)
+        rep = _get_strict({0xf2: 'f2', 0xf3: 'f3'}, code[i], rep)
         # For legacy SSE the mandatory prefix closest to the opcode wins:
         # 66 f3 0f 10 is movss, f3 66 0f 10 is movupd.
         if code[i] in (0x66, 0xf2, 0xf3):
@@ -771,7 +791,7 @@ class Machine:
         if o[0] != 't' and target in PANIC_SLOTS:
             loc = self.regs[R['r8']] if target == 0x576e048 else self.regs[R['rdi']]
             raise Panic(loc)
-        stub = self.stubs.get(target)
+        stub = _get_strict(self.stubs, target)
         if stub is None and o[0] == 't' and target in self.code:
             self.regs[4] -= 8
             self.run(target)
@@ -783,7 +803,7 @@ class Machine:
     def run(self, entry, limit=5000):
         rip = entry
         for _ in range(limit):
-            ins = self.code.get(rip)
+            ins = _get_strict(self.code, rip)
             if ins is None:
                 raise Unmodelled(f'no instruction at {rip:#x}')
             self.seen.add(rip)
@@ -1007,7 +1027,7 @@ class World:
         self.hooks, self.log, self.bad = [], [], []
 
     def value(self, kind, uid, key, off):
-        return self.override.get((kind, uid, key, off), default_init(kind, uid, key, off))
+        return _get_strict(self.override, (kind, uid, key, off), default_init(kind, uid, key, off))
 
     def cell(self, kind, uid, key):
         k = (kind, uid, key)
@@ -1211,7 +1231,7 @@ def model(s):
 
     def get(kind, uid, key, off):
         k = (kind, uid, key, off)
-        return cells[k] if k in cells else mem.get(k, default_init(kind, uid, key, off))
+        return cells[k] if k in cells else _get_strict(mem, k, default_init(kind, uid, key, off))
 
     def add(kind, uid, key, off, v, loc):
         old = get(kind, uid, key, off)
@@ -1637,7 +1657,7 @@ class Ledger:
 
     def word(self, kind, addr, key, off):
         uid = ADDR_UID[addr]
-        return self.init.get((kind, uid, key, off), default_init(kind, uid, key, off))
+        return _get_strict(self.init, (kind, uid, key, off), default_init(kind, uid, key, off))
 
     def cell(self, addr, key):
         k = ('L', ADDR_UID[addr], key)
@@ -1891,7 +1911,7 @@ def analyse(data, patches=None, vectors=all_vectors, controls=True):
         'flip a bit of the second half of constant punpck at 0x451218':
             'equivalent: punpckldq reads only the low 8 bytes of its memory operand',
     }
-    ctl = [(n, EQUIVALENT.get(n, o) if o == 'survived' else o) for n, o in ctl]
+    ctl = [(n, _get_strict(EQUIVALENT, n, o) if o == 'survived' else o) for n, o in ctl]
     unexplained = [n for n, o in ctl if o == 'survived']
     if unexplained:
         raise EvidenceError(f'unexplained survivors: {unexplained}')
