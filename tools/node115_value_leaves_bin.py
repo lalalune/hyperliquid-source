@@ -91,7 +91,7 @@ STRICT_RE = re.compile(r"^[ \t]+[0-9a-f]+:[ \t]+[0-9a-f ]+[ \t]+[a-z]")
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
     pkt = os.path.join(root, "research/work-items/RE-001-node115-lu-value-leaves-bin")
-    rec = json.load(open(os.path.join(pkt, "records.json")))
+    rec = json.load(open(os.path.join(pkt, "records.json"), newline="\n"))
     binary = os.path.join(root, rec["binary"]["path"])
     data = open(binary, "rb").read()
 
@@ -118,7 +118,7 @@ def main():
             fail("exhibit %s size %d != %d" % (name, len(raw), ex["bytes"]))
         else:
             ok("exhibit %s bytes %d" % (name, len(raw)))
-        txt = open(os.path.join(pkt, name + ".objdump.txt")).read()
+        txt = open(os.path.join(pkt, name + ".objdump.txt"), newline="\n").read()
         strict = sum(1 for l in txt.splitlines() if STRICT_RE.match(l))
         if strict != ex["strict"]:
             fail("exhibit %s strict %d != %d" % (name, strict, ex["strict"]))
@@ -265,7 +265,7 @@ def main():
             if slug == "RE-001-node115-lu-value-leaves-bin":
                 continue
             try:
-                obj = json.load(open(rf))
+                obj = json.load(open(rf, newline="\n"))
             except (ValueError, OSError):
                 continue
             rs = []
@@ -283,7 +283,7 @@ def main():
 
     # 8. MANIFEST
     man = {}
-    for line in open(os.path.join(pkt, "MANIFEST.sha256")):
+    for line in open(os.path.join(pkt, "MANIFEST.sha256"), newline="\n"):
         parts = line.split()
         if len(parts) == 2:
             man[parts[1]] = parts[0]
