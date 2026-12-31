@@ -2725,7 +2725,7 @@ def render(result, image):
         totals=dict(undetected=undetected, cases=total_cases, negative_controls=controls, detected=detected, equivalent=equivalent, mutants_made=len(mutants),
                     mutants_killed=killed, not_mutated=len(NOT_MUTATED)),
     )
-    files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True) + "\n"
+    files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True, allow_nan=False) + "\n"
     files["runs.tsv"] = "copy\tcase\tgroup\tlabel\toutcome\n" + "\n".join(result["listing"]) + "\n"
     files["mutations.tsv"] = "address\tkind\tbyte_address\tkilled_by_case\tcases_tried\tstatus\n" + tsv(
         (hex(va), kind, hex(at), "" if k is None else k, tried, "killed" if k is not None else ("equivalent" if va in EQUIVALENT else "SURVIVED"))
@@ -2738,7 +2738,7 @@ def render(result, image):
     files["equivalent-mutants.tsv"] = "mutant\taddress\treason\n" + tsv([(name, hex(va), reason) for va, (name, reason) in sorted(EQUIVALENT.items())] + [("constant " + EQUIVALENT_CONSTANTS_NAME(va), hex(va), reason) for (va, flip), reason in sorted(EQUIVALENT_CONSTANTS.items())])
     files["copies.tsv"] = "copy\tstart\tend\tinstructions\tsame_length_as_first\trows_that_differ\n" + tsv(result["copy_rows"])
     files["measure.json"] = json.dumps(dict(cases=total_cases, negative_controls=controls, negative_detected=detected, equivalent=equivalent,
-                                            mutants_made=len(mutants), mutants_killed=killed), indent=1, sort_keys=True) + "\n"
+                                            mutants_made=len(mutants), mutants_killed=killed), indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
@@ -2754,7 +2754,7 @@ def main(argv=None):
     for name, text in files.items():
         (out / name).write_text(text)
     totals = json.loads(files["measure.json"])
-    print(json.dumps(totals, sort_keys=True))
+    print(json.dumps(totals, sort_keys=True, allow_nan=False))
     bad = [m for m in result["mutants"] if m[3] is None and m[0] not in EQUIVALENT]
     for va, kind, at, k, tried in bad:
         print("survivor", hex(va), kind, hex(at), tried)
