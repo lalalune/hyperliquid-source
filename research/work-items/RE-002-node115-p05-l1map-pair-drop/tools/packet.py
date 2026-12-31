@@ -69,12 +69,12 @@ def drop_replaced(ids):
     removed = []; reg = ROOT / "research/byte-windows.json"; d = json.loads(reg.read_text())
     keep = [w for w in d.get("windows", []) if w["id"] not in ids]; removed += [w for w in d.get("windows", []) if w["id"] in ids]
     if len(keep) != len(d.get("windows", [])):
-        d["windows"] = keep; reg.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n")
+        d["windows"] = keep; reg.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     for sh in d["shards"]:
         p = ROOT / sh; doc = json.loads(p.read_text()); ws = doc.get("windows", [])
         if any(w["id"] in ids for w in ws):
             removed += [w for w in ws if w["id"] in ids]; doc["windows"] = [w for w in ws if w["id"] not in ids]
-            p.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n")
+            p.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     return removed
 
 
@@ -111,7 +111,7 @@ def write(packet, cfg, objects, libs):
     need(rows, "no function matched")
     need({r["start"] for r in rows} == starts, "targets not matched: %s" % [hex(x) for x in sorted(starts - {r["start"] for r in rows})])
     (packet / "bodies.bin").write_bytes(blob)
-    (packet / "records.json").write_text(json.dumps(dict(target_sha256=TARGET, captured_binary_executed=False, records=rows), indent=1) + "\n")
+    (packet / "records.json").write_text(json.dumps(dict(target_sha256=TARGET, captured_binary_executed=False, records=rows), indent=1, sort_keys=True) + "\n")
     rel = packet.relative_to(ROOT).as_posix(); wins = []
     for i, r in enumerate(rows):
         n = r["end"] - r["start"]
@@ -127,13 +127,13 @@ def write(packet, cfg, objects, libs):
             w["relocations"] = dict(path=rel + "/records.json", pointer=["records", i, "relocations"])
         wins.append(w)
     gone = drop_replaced(replaced); need({w["id"] for w in gone} == replaced, "replaced windows not removed")
-    shard = ROOT / cfg["shard"]; shard.write_text(json.dumps(dict(schema_version=1, windows=wins), separators=(",", ":")) + "\n")
+    shard = ROOT / cfg["shard"]; shard.write_text(json.dumps(dict(schema_version=1, windows=wins), separators=(",", ":"), sort_keys=True) + "\n")
     reg = ROOT / "research/byte-windows.json"; d = json.loads(reg.read_text())
     if cfg["shard"] not in d["shards"]:
         d["shards"].append(cfg["shard"])
     for f in ("bodies.bin", "records.json"):
         d["evidence_sha256"][rel + "/" + f] = sha((packet / f).read_bytes())
-    reg.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n")
+    reg.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     print("wrote", len(rows), "windows; superseded", len(gone), "; matched but not taken:", [hex(x) for x in skipped])
 
 
