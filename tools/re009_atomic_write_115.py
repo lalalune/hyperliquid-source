@@ -21,6 +21,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -92,11 +112,11 @@ def call_rows(image, start):
     rows = []
     for insn in body_insns(image, start)[2]:
         if insn.key == 0xE8:
-            rows.append((insn.va, "call", insn.target, DIRECT.get(insn.target, "?")))
+            rows.append((insn.va, "call", insn.target, _get_strict(DIRECT, insn.target, "?")))
         elif insn.key == 0xFF and (image.data[insn.modrm] >> 3) & 7 == 2:
             slot = slot_of(image, insn)
             if slot is not None:
-                rows.append((insn.va, "slot_call", image.slots.get(slot, 0), SLOTS.get(slot, "?")))
+                rows.append((insn.va, "slot_call", _get_strict(image.slots, slot, 0), _get_strict(SLOTS, slot, "?")))
     return rows
 
 
@@ -148,10 +168,10 @@ class Machine(cpu.Machine):
         self.by_target = {t: r for r, t in roles.items()}
 
     def call(self, target, where):
-        role = self.by_target.get(target)
+        role = _get_strict(self.by_target, target)
         if role is None:
             raise cpu.Done(f"unexpected call {target:#x}", where)
-        a = [self.get(r, 64) for r in (cpu.RDI, cpu.RSI, cpu.RDX, cpu.RCX)]
+        a = [_get_strict(self, r, 64) for r in (cpu.RDI, cpu.RSI, cpu.RDX, cpu.RCX)]
         ret = getattr(self, "stub_" + role)(a)
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
@@ -163,8 +183,8 @@ class Machine(cpu.Machine):
     # opaque path normaliser A(out, req): req = {ptr, len, tag 6, word 0x201, absolute flag}
     def stub_A(self, a):
         req = a[1]
-        self.log.append(("A", self.load(req, 8), self.load(req + 8, 8), self.mem.get(req + 0x10),
-                         self.load(req + 0x38, 2), self.mem.get(req + 0x3A)))
+        self.log.append(("A", self.load(req, 8), self.load(req + 8, 8), _get_strict(self.mem, req + 0x10),
+                         self.load(req + 0x38, 2), _get_strict(self.mem, req + 0x3A)))
         self.store(a[0], 1, self.case["tag"])
 
     def stub_B(self, a):
@@ -182,7 +202,7 @@ class Machine(cpu.Machine):
         return int(self.case["exists"])
 
     def stub_E(self, a):
-        self.log.append(("E", a[1], a[2], self.load(a[0], 4), self.mem.get(a[0] + 4)))
+        self.log.append(("E", a[1], a[2], self.load(a[0], 4), _get_strict(self.mem, a[0] + 4)))
         return self.case["mk"]
 
     def stub_F(self, a):
@@ -259,7 +279,7 @@ def run_body(image, start, case, seen=None):
     finally:
         if seen is not None:
             seen |= m.seen
-    return ("ret", m.get(cpu.RAX, 64), tuple(m.log))
+    return ("ret", _get_strict(m, cpu.RAX, 64), tuple(m.log))
 
 
 # ---------------------------------------------------------------- the reconstructions
@@ -471,7 +491,7 @@ def generate(out_dir, sample_every=12):
             ok = got == want
             mismatches += not ok
             key = outcome(got)
-            counts[key] = counts.get(key, 0) + 1
+            counts[key] = _get_strict(counts, key, 0) + 1
             digest.update(key.encode() + b"\n")
             for v in VARIANTS[start]:
                 if model(case, v) != got:
