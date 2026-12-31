@@ -140,7 +140,7 @@ if __name__=='__main__':
         checksums={key:hashlib.sha256((HERE/(key+'.tsv')).read_bytes()).hexdigest() for key in sizes},
         controls=controls(r,life,ops))
     path=HERE/'records.json'
-    data=(json.dumps(result,indent=2)+'\n').encode()
+    data=(json.dumps(result,indent=2, sort_keys=True)+'\n').encode()
     if sys.argv[2:]==['--write']:
         path.write_bytes(data)
     assert path.read_bytes()==data
