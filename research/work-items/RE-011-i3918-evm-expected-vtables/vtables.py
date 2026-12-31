@@ -178,8 +178,8 @@ def main():
     ctl = controls(rows, mine, img)
     records = {"target_sha256": sha(img.data), "issue": 3918, "ours_elf_sha256": sha((HERE / "ours.elf").read_bytes()),
                "ours_slots": [o["name"] for o in mine], "negative_controls": ctl, "vtables": rows}
-    text = json.dumps(records, indent=1) + "\n"
-    doc = json.dumps(shard(rows), indent=1) + "\n"
+    text = json.dumps(records, indent=1, sort_keys=True) + "\n"
+    doc = json.dumps(shard(rows), indent=1, sort_keys=True) + "\n"
     if args.write:
         (HERE / "records.json").write_text(text)
         (HERE / "vtables.bin").write_bytes(blob)
