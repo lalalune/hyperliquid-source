@@ -115,7 +115,7 @@ def controls(folder, rustc, tmp):
         slots = [[0, [[4, leaf("8403000000000000")]]], [51, selected]]
         digest = leaf("00") if stale else tree.digest(helper, tree.decode_tree(slots))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": slots}).encode())
+                                      "exchange_abci_hash": slots}, sort_keys=True).encode())
 
     zero, one, two = map(leaf, ("0000000000000000", "0100000000000000", "0200000000000000"))
     max_slip = leaf("000000000000c03f")
