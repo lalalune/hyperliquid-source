@@ -193,7 +193,11 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         if _is_null_qword(head_now):
             raise OutOfRangeError("map::at")
         cur = _node(head_now)
+        seen = set()
         while True:
+            if id(cur) in seen:
+                raise ValueError("cyclic graph chain")
+            seen.add(id(cur))
             last = cur
             nxt = _attr(cur, "next", "graph node")
             if _is_null_qword(nxt):
@@ -219,9 +223,13 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
             raise OutOfRangeError("map::at")
         cand = SENTINEL
         cur = _node(head_now)
+        seen = set()
         while True:
             if cur is SENTINEL:
                 break
+            if id(cur) in seen:
+                raise ValueError("cyclic graph chain")
+            seen.add(id(cur))
             if _kind(cur) == 0:
                 nxt = _attr(cur, "alt", "graph node")
                 if _is_null_qword(nxt):
@@ -252,9 +260,13 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         raise OutOfRangeError("map::at")
     cand = SENTINEL
     cur = _node(head_now)
+    seen = set()
     while True:
         if cur is SENTINEL:
             break
+        if id(cur) in seen:
+            raise ValueError("cyclic graph chain")
+        seen.add(id(cur))
         if _kind(cur) <= 1:
             nxt = _attr(cur, "alt", "graph node")
             if _is_null_qword(nxt):
