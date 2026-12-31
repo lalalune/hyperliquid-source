@@ -363,7 +363,7 @@ def main():
         require(diffs == ([] if a == MAP else [(195, 4, 3), (428, 4, 3)]), "element scales")
         negative.append(dict(start=a, symbol=name, body=data.hex(), operands=ops, differences=diffs))
     doc = dict(target_sha256=TARGET, records=records, helpers=controls, twin=twin, overflow=location, slots=got, callers=refs, narrow=negative)
-    for path, data in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.save:
             path.write_bytes(data)
         require(path.read_bytes() == data, "archive "+path.name)
