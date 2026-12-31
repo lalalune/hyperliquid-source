@@ -29,6 +29,23 @@ uses an exact-match "FilterPolicy" creator to exercise the dispatch; it
 is a fixture, not a pinned creator.
 """
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 # Status codes (rocksdb Status::Code), as observed at the 0x61cf670 calls.
 K_OK = 0
 K_NOT_FOUND = 1
@@ -181,7 +198,7 @@ def _is_null_qword(value):
 def _check_control_counts(control):
     """Validate a control block's counts before a release mutates it."""
     for name in ("use_count", "weak_count"):
-        value = getattr(control, name, None)
+        value = _getattr_strict(control, name, None)
         if type(value) is not int or value < 0:
             raise ValueError("control %s is not a live count: %r"
                              % (name, value))
