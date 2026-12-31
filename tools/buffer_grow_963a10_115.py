@@ -212,7 +212,16 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
         except TypeError:
             signature.bind(*args[:-1])
             args = args[:-1]
-    tag, word1, word2 = allocator(*args)
+    result = allocator(*args)
+    # The result is the (tag, word1, word2) triple: a dict
+    # unpacks as its keys and bytes as byte values, spelling a
+    # tag/words the callee never returned (a tag-1 error dict
+    # read as success). Refuse non-triple spellings before the
+    # descriptor moves.
+    if type(result) not in (tuple, list) or len(result) != 3:
+        raise ValueError(
+            "allocator result must be a (tag, word1, word2) triple")
+    tag, word1, word2 = result
     # 0x5963a74 compares the dword at (%rsp) with 1. Only the low
     # 32 bits of the allocator result tag participate. The result
     # words are qwords; validate them before storing anything, so
