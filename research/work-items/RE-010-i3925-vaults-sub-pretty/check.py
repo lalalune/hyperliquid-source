@@ -213,7 +213,7 @@ def main():
         del w['relocations']
         windows.append(w)
         placed += code
-    files = {'records.json':(json.dumps(dict(target_sha256=v.TARGET_SHA256,records=records),indent=1)+'\n').encode(),
+    files = {'records.json':(json.dumps(dict(target_sha256=v.TARGET_SHA256,records=records),indent=1, sort_keys=True)+'\n').encode(),
              'placed.bin':placed,'object.bin':body}
     for path,b in files.items():
         if args.write:
