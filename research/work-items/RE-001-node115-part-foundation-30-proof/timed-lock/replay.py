@@ -21,7 +21,7 @@ def load():
         slot = 0x64df1e8
         r, = [x for x in rel.iter_relocations() if x["r_offset"] == slot]
         assert (r["r_info"], r["r_addend"]) == (8, 0x63bfa70)
-        print("RELATIVE", hex(slot), hex(r["r_addend"]))
+        print("RELATIVE", hex(slot), hex(r["r_addend"]), flush=True)
         assert read(elf, ".rodata", 0xb9e838, 8) == bytes(8)
         code = {}
         for record in [(0x390c8c, 0x63bf680, 366), (0x390dd0, 0x63bfa70, 110),
