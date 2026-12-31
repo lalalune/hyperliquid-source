@@ -10,6 +10,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TOOLS = Path(__file__).resolve().parent
 if str(TOOLS) not in sys.path:
@@ -232,7 +252,7 @@ class Image:
                 if va in self._relocs:
                     raise ValueError('duplicate dynamic relocation slot')
                 self._relocs[va] = (info, addend, off)
-        row = self._relocs.get(slot)
+        row = _get_strict(self._relocs, slot)
         if row is None or row[0] != 8:
             raise ValueError('expected symbol-free relative relocation')
         return row[1], row[2]
@@ -404,8 +424,8 @@ def frame_records(im):
         by_start[row['start']] = row
     found = []
     for name, start, end, expected in FRAME_SPECS:
-        idx = by_start.get(start)
-        f = by_fde.get(idx['fde']) if idx else None
+        idx = _get_strict(by_start, start)
+        f = _get_strict(by_fde, idx['fde']) if idx else None
         if not f or f['start'] != start or f['end'] != end:
             raise ValueError('selected FDE and unwind index mismatch')
         body = im.read(start, end - start, True)
