@@ -81,6 +81,12 @@ def comparable_export(path):
                 raise ValueError('export manifest digest mismatch: ' + name)
             normalized = comparable_export(target)
             rows.append(hashlib.sha256(normalized).hexdigest() + '  ' + name)
+        # The comparable digest canonicalizes the authenticated
+        # file set: rows in manifest order made the same export
+        # listed in a different entry order compare as different
+        # evidence, so sort by the entry name like the duplicate
+        # check canonicalizes identity.
+        rows.sort(key=lambda row: row.split('  ', 1)[1])
         return ('\n'.join(rows) + '\n').encode()
     if path.name.endswith('.objdump.txt'):
         # Only objdump's file-format headers carry the local filename: the
