@@ -14,6 +14,26 @@ import re
 import struct
 import subprocess
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -1004,15 +1024,15 @@ def main(argv=()):
                     k = bisect.bisect_right(starts, va) - 1
                     if k < 0:
                         continue
-                    per_fde[fdes_sorted[k]] = per_fde.get(fdes_sorted[k], 0) + 1
+                    per_fde[fdes_sorted[k]] = _get_strict(per_fde, fdes_sorted[k], 0) + 1
         tiers = {}
         for f, c in per_fde.items():
-            tiers[c] = tiers.get(c, 0) + 1
+            tiers[c] = _get_strict(tiers, c, 0) + 1
         check("raw-e8 total 108", total == 108, "got %d" % total)
         check("raw-e8 tiers", tiers == {10: 1, 8: 1, 6: 2, 5: 1, 4: 8,
                                         2: 12, 1: 17}, "got %s" % (tiers,))
         check("raw-e8 this FDE 2",
-              per_fde.get((WIN_START, 280), 0) == 2)
+              _get_strict(per_fde, (WIN_START, 280), 0) == 2)
     except Exception as exc:
         check("raw-e8 census ran", False, repr(exc))
 
