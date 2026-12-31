@@ -122,7 +122,7 @@ def verify_owners(target, rows, registry):
     historical = r.shard(rows)["windows"]
     check([w["start"] for w in historical] == [*VISITORS, 0x141ADB0], "scalar rows")
     writer = placed_writer(target, registry, historical[-1], rows[historical[-1]["relocations"]["pointer"][1]])
-    shard = json.dumps(dict(schema_version=1, windows=[writer])).encode()
+    shard = json.dumps(dict(schema_version=1, windows=[writer]), sort_keys=True).encode()
     check(unchanged(r.SHARD.relative_to(ROOT), shard), "storage shard")
     raw = bytes.fromhex(pinned(registry, str(HERE.relative_to(ROOT)) + "/rebuilt.hex").decode())
     results = []
