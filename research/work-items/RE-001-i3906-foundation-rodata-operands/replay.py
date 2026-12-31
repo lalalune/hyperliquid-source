@@ -203,11 +203,11 @@ def measure():
         rows.append(dict(address=hex(addr), size=len(body), kind=kind, offset=len(output),
                          sha256=digest(body), sites=sites))
         output.extend(body)
-    print('node #115', SHA)
+    print('node #115', SHA, flush=True)
     require(len(parts) == 59 and len({p[0] for p in parts}) == 58 and len(rows) == 56, 'coverage')
-    print(len(parts), 'operands', len({x[0] for x in parts}), 'addresses', len(rows), 'windows')
-    print(Counter(r['kind'] for r in rows), sum(r['size']//4 for r in rows if r['kind']=='table'), 'slots')
-    print(len(output), 'bytes', digest(output))
+    print(len(parts), 'operands', len({x[0] for x in parts}), 'addresses', len(rows), 'windows', flush=True)
+    print(Counter(r['kind'] for r in rows), sum(r['size']//4 for r in rows if r['kind']=='table'), 'slots', flush=True)
+    print(len(output), 'bytes', digest(output), flush=True)
     return bytes(output), dict(target_sha256=SHA, records=rows)
 
 
