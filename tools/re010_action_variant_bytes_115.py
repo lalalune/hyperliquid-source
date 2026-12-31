@@ -27,6 +27,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -335,7 +355,7 @@ def decode(img, va):
         ins.op = 'int3'
     elif op == 0xff:
         reg, rm = modrm()
-        ins.op = {4: 'jmpr', 2: 'callr'}.get(reg & 7)
+        ins.op = _get_strict({4: 'jmpr', 2: 'callr'}, reg & 7)
         if ins.op is None:
             raise Fault(f'unsupported ff form at {va:#x}')
         ins.a, ins.w = rm, 64
@@ -387,7 +407,7 @@ class Machine:
         for _ in range(STEP_LIMIT):
             if not start <= pc < self.end:
                 raise Fault(f'left function at {pc:#x}')
-            ins = self.cache.get(pc)
+            ins = _get_strict(self.cache, pc)
             if ins is None:
                 ins = self.cache[pc] = decode(self.img, pc)
             self.trace.append(pc)
@@ -573,7 +593,7 @@ class Machine:
         label, start, form, variants_va, err_callee = self.copy
         if ins.op == 'callr':
             slot = self.addr(ins.a, nxt)
-            target = self.img.relative.get(slot)
+            target = _get_strict(self.img.relative, slot)
             if slot == LOSSY_SLOT and target == LOSSY_TARGET:
                 # String::from_utf8_lossy(out=rdi, bytes=(rsi, rdx)) -> Cow<str>
                 if (self.r[6], self.r[2]) != (IN_BASE, len(self.inp)):
@@ -774,9 +794,9 @@ def generate(out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     summary = {'binary_sha256': SHA256, 'variant_count': VARIANT_COUNT, 'copies': [],
                'visit_str_siblings_not_decoded': list(VISIT_STR_SIBLINGS),
-               'got_calls': {'from_utf8_lossy': {'slot': f'{LOSSY_SLOT:#x}', 'relative_target': f'{img.relative.get(LOSSY_SLOT, 0):#x}'},
-                             'free': {'slot': f'{FREE_SLOT:#x}', 'relative_target': f'{img.relative.get(FREE_SLOT, 0):#x}'}}}
-    if img.relative.get(LOSSY_SLOT) != LOSSY_TARGET or img.relative.get(FREE_SLOT) != FREE_TARGET:
+               'got_calls': {'from_utf8_lossy': {'slot': f'{LOSSY_SLOT:#x}', 'relative_target': f'{_get_strict(img.relative, LOSSY_SLOT, 0):#x}'},
+                             'free': {'slot': f'{FREE_SLOT:#x}', 'relative_target': f'{_get_strict(img.relative, FREE_SLOT, 0):#x}'}}}
+    if _get_strict(img.relative, LOSSY_SLOT) != LOSSY_TARGET or _get_strict(img.relative, FREE_SLOT) != FREE_TARGET:
         raise Fault('GOT slot targets differ')
     names_ref = None
     cases = None
@@ -814,7 +834,7 @@ def generate(out_dir):
             mismatch += got != want
             results.append(got)
             for pc in set(m.trace):
-                executed[pc] = executed.get(pc, 0) + 1
+                executed[pc] = _get_strict(executed, pc, 0) + 1
             if kind == 'exact':
                 store = next(pc for pc in reversed(m.trace) if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16)
                 stores.setdefault(store, []).append(s)
@@ -827,7 +847,7 @@ def generate(out_dir):
             unwind_mismatch += got != reconstructed_unwind(s)
             unwinds.append(got)
             for pc in set(m.trace):
-                executed[pc] = executed.get(pc, 0) + 1
+                executed[pc] = _get_strict(executed, pc, 0) + 1
         per_copy[label] = results
         per_copy_unwind[label] = unwinds
         for c in sites:
@@ -838,14 +858,14 @@ def generate(out_dir):
             by_len.setdefault(len(n), []).append(n.decode())
         for length, target in rows:
             kind = 'unknown_variant' if target == default_target else 'compare_arm'
-            table_rows.append(f'{label}\t{length}\t{target:#x}\t{kind}\t{",".join(by_len.get(length, [])) or "-"}')
+            table_rows.append(f'{label}\t{length}\t{target:#x}\t{kind}\t{",".join(_get_strict(by_len, length, [])) or "-"}')
         # one full listing per form is enough: copies of a form share shape_sha256;
         # for form B only the error tail and landing pad (the part that differs) are listed
         if label == 'A1' or label == 'B1':
             for ins in insns:
                 if label == 'B1' and ins.va < default_target:
                     continue
-                insn_rows.append(f'{label}\t{ins.va:#x}\t{ins.raw.hex()}\t{ins.op}\t{executed.get(ins.va, 0)}')
+                insn_rows.append(f'{label}\t{ins.va:#x}\t{ins.raw.hex()}\t{ins.op}\t{_get_strict(executed, ins.va, 0)}')
         unexecuted = [i for i in insns if i.va not in executed]
         unexec_code = [f'{i.va:#x}' for i in unexecuted if i.op != 'int3']
         key = shape_key(insns)
