@@ -19,6 +19,8 @@ def _load_verifier():
 
 class TestActionDispatchCallersAndHandlerTwinsWave3(unittest.TestCase):
     def test_manifest_and_static_verification(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-callers-and-handler-twins-wave3/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'offline.log', 'rebuilt.hex', 'records.json', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         for line in manifest.read_text().splitlines():
             if not line.strip():
