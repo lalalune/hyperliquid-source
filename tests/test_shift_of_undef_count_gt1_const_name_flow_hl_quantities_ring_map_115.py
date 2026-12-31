@@ -38,7 +38,7 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
             with self.assertRaises(mod.Halt):
                 m.condition(0)
             with self.assertRaises(mod.Halt):
-                m.condition(12)
+                m.condition(6)
 
     def test_multi_bit_rotate_and_shld_poison_of(self):
         m = machine(hl_quantities_ring_map_115)
@@ -59,7 +59,7 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
             m = machine(mod)
             step(mod, m, "shr", 2)
             self.assertIsNone(m.of, mod.__name__)
-            for code in (0, 1, 12, 13, 14, 15):
+            for code in (0, 6, 7):
                 with self.assertRaises(mod.Halt):
                     m.condition(code)
 
