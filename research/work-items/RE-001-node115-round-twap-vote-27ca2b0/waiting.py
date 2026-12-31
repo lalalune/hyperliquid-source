@@ -175,7 +175,7 @@ def main():
         rows.append(row)
     doc = dict(target_sha256=census.SHA, windows_total=len(rows), bytes_total=len(b),
                raw_equal_bytes=sum(row['raw_equal_bytes'] for row in rows), windows=rows)
-    for name, data in [('bodies.bin', b), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
+    for name, data in [('bodies.bin', b), ('census.json', json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
