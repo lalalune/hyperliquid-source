@@ -252,7 +252,7 @@ def main():
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as temp:
         report, binary = verify(compile_arrays(Path(temp)))
-    for filename, raw in (("records.json", (json.dumps(report, indent=2)+"\n").encode()),
+    for filename, raw in (("records.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()),
                           ("bodies.bin", binary)):
         path = HERE/filename
         if args.write:
