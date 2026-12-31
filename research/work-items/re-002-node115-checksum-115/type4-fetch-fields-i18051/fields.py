@@ -114,4 +114,4 @@ for pc, expected in checks.items():
     raw[-1] ^= 1
     assert not matches()
     print('rejected', hex(pc), raw.hex())
-print(json.dumps(dict(operands=len(checks), mutations_rejected=len(checks), linked_matches=6, readers=4)))
+print(json.dumps(dict(operands=len(checks), mutations_rejected=len(checks), linked_matches=6, readers=4), sort_keys=True))
