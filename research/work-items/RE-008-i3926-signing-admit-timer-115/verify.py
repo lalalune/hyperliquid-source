@@ -26,6 +26,15 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
     import sys as _sys
     from pathlib import Path as _Path
@@ -717,7 +726,7 @@ def main():
 
     # Verify committed bodies.bin and records.json against node #115
     bodies = (HERE / "bodies.bin").read_bytes()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_225_0304)
     records = doc["records"]
     if len(records) != len(SPECS):
         raise ValueError(f"Expected {len(SPECS)} records, got {len(records)}")
