@@ -325,7 +325,7 @@ def main():
             continue
         raise AssertionError(hex(addr))
     print('rejected', len(corrupt), 'data changes and', len(moves), 'dynamic relocation changes')
-    out = (json.dumps(result, separators=(',', ':'))+'\n').encode()
+    out = (json.dumps(result, separators=(',', ':'), sort_keys=True)+'\n').encode()
     path = HERE/'calldata.json'
     if sys.argv[1:] == ['--write']:
         path.write_bytes(out)
