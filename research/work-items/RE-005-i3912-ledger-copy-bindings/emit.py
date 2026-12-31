@@ -171,7 +171,7 @@ def extract(folder):
         roots[name] = roots["0x2415210"]
     roots["0x51ad190"] = roots["0x25eacf0"]
     index = dict(target_sha256=SHA, roots=roots, sections=records)
-    return {"unlinked.json": (json.dumps(index, separators=(",", ":"))+"\n").encode(),
+    return {"unlinked.json": (json.dumps(index, separators=(",", ":"), sort_keys=True)+"\n").encode(),
             "unlinked.bin": bytes(sections)}
 
 
