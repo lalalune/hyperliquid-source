@@ -20,6 +20,24 @@ import sys
 from elf_index import sections
 
 
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -304,7 +322,7 @@ class Emu:
             r[0] = 1 if self.flag else 0
         elif kind == 'now':
             self.trace.append(('now', r[7] & 0xffffffff))
-            sec, ns = self.nows.pop(0)
+            sec, ns = _pop_strict(self.nows, 0)
             r[0], r[2] = sec, ns
         elif kind == 'record':
             def pair(a):
@@ -634,7 +652,7 @@ def model(tag, flag, nows, ptrs, params=REAL):
     def take_now():
         if not nows:
             raise ValueError('timed arm is missing its now entry')
-        return _exact_now(nows.pop(0))
+        return _exact_now(_pop_strict(nows, 0))
 
     start = None
     if timed:
