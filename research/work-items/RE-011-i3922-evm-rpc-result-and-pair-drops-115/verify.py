@@ -394,7 +394,7 @@ def verify_or_build(mode: str) -> None:
         "summary": summary,
         "records": records,
     }
-    comp_text = json.dumps(doc, indent=2) + "\n"
+    comp_text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
 
     if mode in ("check", "double-build"):
         check((PACKET_DIR / "unlinked.bin").read_bytes() == bytes(unlinked_buf), "unlinked.bin drift")
@@ -404,7 +404,7 @@ def verify_or_build(mode: str) -> None:
             json.dumps(
                 {"status": "CHECK_PASS", "double_build_verified": double_build_verified, "summary": summary},
                 indent=2,
-            )
+             sort_keys=True)
         )
         return
 
@@ -412,7 +412,7 @@ def verify_or_build(mode: str) -> None:
     (PACKET_DIR / "unlinked.bin").write_bytes(bytes(unlinked_buf))
     (PACKET_DIR / "placed.bin").write_bytes(bytes(placed_buf))
     (PACKET_DIR / "comparison.json").write_text(comp_text)
-    print(json.dumps({"status": "BUILT", "summary": summary}, indent=2))
+    print(json.dumps({"status": "BUILT", "summary": summary}, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
