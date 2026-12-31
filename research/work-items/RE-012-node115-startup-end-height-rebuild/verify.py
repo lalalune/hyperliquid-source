@@ -158,7 +158,7 @@ def main():
     action.add_argument('--check', action='store_true')
     action.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    encode = lambda value: (json.dumps(value, indent=1) + '\n').encode()  # noqa: E731
+    encode = lambda value: (json.dumps(value, indent=1, sort_keys=True) + '\n').encode()  # noqa: E731
     if args.objects:
         fresh = encode(extract(args.objects))
         if args.write:
@@ -171,7 +171,7 @@ def main():
         (PACKET / 'records.json').write_bytes(encode(document))
     require((PACKET / 'records.json').read_bytes() == encode(document), 'Committed evidence differs')
     for r in document['records']:
-        print(json.dumps({k: v for k, v in r.items() if k not in ('residual', 'target_body_sha256', 'model_body_sha256')}))
+        print(json.dumps({k: v for k, v in r.items() if k not in ('residual', 'target_body_sha256', 'model_body_sha256')}, sort_keys=True))
 
 
 if __name__ == '__main__':
