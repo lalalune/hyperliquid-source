@@ -903,6 +903,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     args = ap.parse_args(argv)
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     data = TARGET.read_bytes()
     img, rows, targets, start, end, cases, bad, ctl = build(data)
     if bad:
