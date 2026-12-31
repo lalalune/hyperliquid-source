@@ -170,7 +170,7 @@ def main():
         require(json.loads((PACKET/'results.json').read_text())==result,'saved result drift')
     else:
         (PACKET/'results.json').write_text(encoded)
-    print(json.dumps(result['summary'],indent=2))
+    print(json.dumps(result['summary'],indent=2), flush=True)
 
 
 if __name__=='__main__':
