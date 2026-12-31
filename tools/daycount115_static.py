@@ -34,6 +34,8 @@ def days_from_civil(year,month,day):
     return era*146097+y*365+y//4-y//100+doy-719468
 
 def analyze(data,strict=True):
+    if (SHA256,BODY_SHA256,START,END,TABLE1_VA,TABLE2_VA) != ('a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301','3e1c87803439d929d85b9ff77ea4ba6fca238fe6584dfdcea4ea56e4a353581d',0x1628f50,0x16290ca,0x46bcaa,0x46be3b):
+        raise ValueError('daycount constants are not the pinned values')
     # Authenticated ELF evidence is exact bytes, and the authentication
     # toggle is an exact bool: a bytes subclass/bytearray/str spelling or
     # a truthy/falsy non-bool (1, 0, 'false', None) must not silently
