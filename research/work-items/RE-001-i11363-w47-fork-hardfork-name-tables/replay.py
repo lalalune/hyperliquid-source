@@ -121,6 +121,6 @@ def main():
     text=json.dumps(result,indent=2,sort_keys=True)+'\n'
     if args.write: (P/'measurements.json').write_text(text)
     else: assert (P/'measurements.json').read_text()==text,'measurements drift'
-    print(json.dumps({'target_sha256':SHA,'result':'PASS','totals':result['totals'],'controls':result['controls'],'fork_witnesses':len(locations)},sort_keys=True))
+    print(json.dumps({'target_sha256':SHA,'result':'PASS','totals':result['totals'],'controls':result['controls'],'fork_witnesses':len(locations)},sort_keys=True), flush=True)
 
 if __name__=='__main__': main()
