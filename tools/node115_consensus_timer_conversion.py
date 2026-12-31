@@ -10,6 +10,26 @@ import subprocess
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-consensus-timer-conversion'
@@ -80,7 +100,7 @@ def check_body(body):
         0x4eca7dd: ('mov', 'byte ptr [rsp + 0xf], r15b'),
     }
     for pc, expected in anchors.items():
-        if decoded.get(pc) != expected:
+        if _get_strict(decoded, pc) != expected:
             raise ValueError(f'Conversion instruction changed at {pc:#x}')
     return instructions
 
@@ -102,7 +122,7 @@ def check_caller(body, read):
         0x2e1c762: ('call', 'qword ptr [rip + 0x36cc070]'),
     }
     for pc, expected in anchors.items():
-        if decoded.get(pc) != expected:
+        if _get_strict(decoded, pc) != expected:
             raise ValueError(f'Caller instruction changed at {pc:#x}')
     by_addr = {i.address: i for i in instructions}
     constants = []
