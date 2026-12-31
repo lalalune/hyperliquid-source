@@ -174,7 +174,7 @@ def verify(rustc,output):
     blob=case['data'];initial=case['initial'];actions=case['actions'];stream.append(dict(input_hex=blob.hex(),initial=initial,actions=actions,origins=case['origins']))
     for alignment in range(8):
      expected=reference(blob,initial,actions,alignment);actual=evaluate(m,blob,initial,actions,alignment);require(actual==expected,'Own request/state trace mismatch');evaluations+=1
-     tracefile.write((json.dumps(dict(case=index,alignment=alignment,expected=expected,actual=actual),sort_keys=True)+'\n').encode())
+     tracefile.write((json.dumps(dict(case=index,alignment=alignment,expected=expected,actual=actual),sort_keys=True, allow_nan=False)+'\n').encode())
  changes=[('linefeed','read_volatile() } != 10','read_volatile() } != 13'),('indent_bytes','write_volatile(32)','write_volatile(9)'),('nonzero_flag','if *flag != 0','if *flag == 1'),('owned_flag','*flag = has_lf as u8','*flag = (!has_lf) as u8'),('normalize_payload','if callback(flag,piece) != 0 { return 1; }','let raw = callback(flag,piece); if raw != 0 { return raw; }'),('next_cursor','start = end;','start = end + 1;'),('indent_failure','if callback(flag,&indent) != 0','if callback(flag,&indent) == 0')]
  scripts=[[],[(128,0,0)],[(0,1,255),(0,1,0),(255,1,2)]];witnesses=list(itertools.product((b'a',b'\na',b'a\nb\n',b'\n'),(0,1,2,255),scripts));controls=[]
  for name,before,after in changes:
@@ -190,13 +190,13 @@ def verify(rustc,output):
   except ValueError as error:binding=str(error)
   else:raise ValueError('Below-identity binding admitted changed operand')
   native_controls.append(dict(name=name,va=hex(va),replacement_hex=value.hex(),input_hex=blob.hex(),initial=initial,actions=actions,expected=expected,changed=actual,rejected=True,below_identity_binding_error=binding))
- corpus_bytes=('\n'.join(json.dumps(x,sort_keys=True) for x in stream)+'\n').encode()
+ corpus_bytes=('\n'.join(json.dumps(x,sort_keys=True, allow_nan=False) for x in stream)+'\n').encode()
  result=dict(target_sha256=SHA256,native=original,source_sha256={n:hashlib.sha256((CRATE/n).read_bytes()).hexdigest() for n in ('Cargo.toml','Cargo.lock','src/lib.rs')},checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),oracle_sha256=hashlib.sha256(ORACLE_PATH.read_bytes()).hexdigest(),native_collector_sha256=hashlib.sha256((NATIVE_PACKET/'collect.py').read_bytes()).hexdigest(),frozen_vectors_sha256=hashlib.sha256(oracle.VECTORS.read_bytes()).hexdigest(),shared_engine_sha256=hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest(),compiler_version=version,compiler_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),flags=flags,unique_cases=len(fixtures),frozen_vectors_included=frozen_cases,alignments=8,evaluations=evaluations,mismatches=0,corpus_sha256=hashlib.sha256(corpus_bytes).hexdigest(),raw_comparisons_sha256=hashlib.sha256(raw.read_bytes()).hexdigest(),compiled_source_controls=controls,native_operand_controls=native_controls,own_code_bytes=len(body),own_code_instructions=len(ins),own_code_sha256=hashlib.sha256(body).hexdigest(),own_objects_reproducible=True,captured_executed=False,target_code_identity_measured=False,scope=original['scope'])
- (output/'rust-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8',newline='\n');(output/'corpus.jsonl').write_bytes(corpus_bytes)
+ (output/'rust-validation.json').write_text(json.dumps(result,indent=2, allow_nan=False)+'\n',encoding='utf8',newline='\n');(output/'corpus.jsonl').write_bytes(corpus_bytes)
  (output/'own-rust.capstone.txt').write_text('\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n',encoding='utf8',newline='\n')
  for row in original['owners']:(output/(row['role']+'.capstone.txt')).write_text('\n'.join(row['export'])+'\n',encoding='utf8',newline='\n')
  return result
 
 if __name__=='__main__':
  import argparse
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--rustc',required=True);p.add_argument('--out',required=True);a=p.parse_args();r=verify(a.rustc,a.out);print(json.dumps(dict(unique_cases=r['unique_cases'],evaluations=r['evaluations'],mismatches=r['mismatches'])))
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--rustc',required=True);p.add_argument('--out',required=True);a=p.parse_args();r=verify(a.rustc,a.out);print(json.dumps(dict(unique_cases=r['unique_cases'],evaluations=r['evaluations'],mismatches=r['mismatches']), allow_nan=False))
