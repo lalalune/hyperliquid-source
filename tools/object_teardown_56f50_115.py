@@ -142,7 +142,10 @@ def _string(name, string):
     heap_cap = string[1]
     if heap_cap is None:
         return None
-    return (_qword(name + ".capacity", heap_cap) + 1) & MASK64
+    capacity = _qword(name + ".capacity", heap_cap)
+    if capacity == MASK64:
+        raise ValueError(name + ".capacity wraps the sized delete")
+    return capacity + 1
 
 
 def _buffer(name, buf, reset):
