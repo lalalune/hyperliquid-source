@@ -21,7 +21,7 @@ def require(ok, label):
 def image(bounds):
     b = target.read_bytes()
     require(sha256(b).hexdigest() == pin, "digest")
-    print("RE-001 #115", pin, sys.version.split()[0], "capstone", capstone.__version__)
+    print("RE-001 #115", pin, sys.version.split()[0], "capstone", capstone.__version__, flush=True)
     with subprocess.Popen(["readelf", "-wf", target], stdout=subprocess.PIPE) as proc:
         for line in proc.stdout:
             if b" FDE " in line and b"pc=" in line:
@@ -30,7 +30,7 @@ def image(bounds):
                     require(bounds.pop(a) == z, "extent")
                     body = b[a-4096:z-4096]
                     require(sum(i.size for i in md.disasm(body, a)) == z-a, "decode")
-                    print(line.decode().strip(), sha256(body).hexdigest())
+                    print(line.decode().strip(), sha256(body).hexdigest(), flush=True)
     require(proc.returncode == 0 and not bounds, "FDE")
     return b
 
@@ -58,7 +58,7 @@ def audit(b, log):
         for i in decode(b, a, end):
             rows[i.address] = i
             if log:
-                print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+                print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
 
     def ref(pc):
         i = rows[pc]
@@ -73,13 +73,13 @@ def audit(b, log):
                      (0x38d815e, 0x141e3a0)]:
         require(rel.get(ref(pc)) == dest, "binding")
         if log:
-            print(f"{pc:x} [{ref(pc):x}] -> {dest:x}")
+            print(f"{pc:x} [{ref(pc):x}] -> {dest:x}", flush=True)
     for pc, name in [(0x2b41f61, b"abci_state"), (0x38d813f, b"periodic_abci_states")]:
         slot = ref(pc)
         n, = struct.unpack_from("<Q", b, slot-0x2000+8)
         require(n == len(name) and b[rel[slot]:rel[slot]+n] == name, "descriptor")
         if log:
-            print(f"{slot:x} -> {rel[slot]:x}", n, name)
+            print(f"{slot:x} -> {rel[slot]:x}", n, name, flush=True)
     for pc, val in [(0x2c7d634, b"rmp"), (0x2c7d63b, b"json"),
                     (0x2c7d6bf, b"\xc0\1.\xc0\0"),
                     (0x2c7d6f9, b"\xc0\x12/hyperliquid_data/\xc0\0"),
@@ -88,7 +88,7 @@ def audit(b, log):
                     (0x1502e07, b"mv")]:
         require(b[ref(pc):ref(pc)+len(val)] == val, "template")
         if log:
-            print(hex(ref(pc)), val)
+            print(hex(ref(pc)), val, flush=True)
     key = rows[0x2c7d617].operands[1].imm.to_bytes(8, "little")
     key += rows[0x2c7d628].operands[1].imm.to_bytes(2, "little")
     require(key == b"abci_state" and rows[0x2c7d642].mnemonic == "cmove", "key")
@@ -135,7 +135,7 @@ def audit(b, log):
     moves(0x2b41fd7, 0x2b41fe5)
     require(regs["r14"] + regs["r13"] == triple("status")[1:], "status")
     if log:
-        print("utility", args, "continuation", regs["r14"] + regs["r13"])
+        print("utility", args, "continuation", regs["r14"] + regs["r13"], flush=True)
     for pc, operand in [(0x38d7f34, "r15, rdx"), (0x38d7f3a, "r12, rdi"),
                         (0x38d7f5d, "qword ptr [rsp + 0x10], r15"),
                         (0x38d802f, "rdi, r12"), (0x38d8037, "rdx, r13"),
@@ -159,7 +159,7 @@ if __name__ == "__main__":
             audit(data, False)
         except ValueError as err:
             require(str(err) == reason, str(err))
-            print("rejected", hex(pc), reason)
+            print("rejected", hex(pc), reason, flush=True)
         else:
             raise AssertionError(hex(pc))
         data[pc-4096] ^= bit
