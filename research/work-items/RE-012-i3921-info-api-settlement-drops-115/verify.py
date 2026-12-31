@@ -35,6 +35,15 @@ FREE_SLOT = 0x64DF4A0
 TREE = 0x2F0CFC0
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -241,7 +250,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
-    saved = json.loads((HERE / "records.json").read_text())
+    saved = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_225_0304)
     print(HERE.name, NODE, SHA)
     if args.rebuild:
         print(" ".join(BUILD))
