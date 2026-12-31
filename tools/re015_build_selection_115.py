@@ -286,6 +286,23 @@ WINDOWS = (
 )
 
 
+
+def _section_219_0004(rows, name, optional=False, predicate=None):
+    # One name, one section: a next() first-match lookup silently
+    # took the first section when the ELF carried two with the
+    # same name, so which bytes were read was decided by table
+    # order. Refuse duplicates (unique_sections siblings on the
+    # same pinned binary already require this).
+    matches = [row for row in rows if row['name'] == name
+               and (predicate is None or predicate(row))]
+    if len(matches) > 1:
+        raise ValueError('duplicate section name: ' + name)
+    if not matches:
+        if optional:
+            return None
+        raise ValueError('missing section: ' + name)
+    return matches[0]
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -380,7 +397,7 @@ def relocations(data, secs, required):
         if typ == 8 and symbol_index == 0:
             symbol, symbol_meta = None, None
         elif typ == 6 and symbol_index > 0 and addend == 0:
-            dyn = next(s for s in secs if s['name'] == '.dynsym' and s['type'] == 11)
+            dyn = _section_219_0004(secs, '.dynsym', predicate=lambda s: s['type'] == 11)
             if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
                 _ds_idx = next((_i for _i, _s in enumerate(secs) if _s is dyn or (_s['name'] == '.dynsym' and _s['offset'] == dyn['offset'])), None)
                 if _ds_idx is None:
@@ -394,7 +411,7 @@ def relocations(data, secs, required):
                     raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
                 strings = secs[_sh_link]
             else:
-                strings = next(s for s in secs if s['name'] == '.dynstr' and s['type'] == 3)
+                strings = _section_219_0004(secs, '.dynstr', predicate=lambda s: s['type'] == 3)
             if symbol_index * 24 + 24 > dyn['size']:
                 raise ValueError('dynamic symbol outside table')
             sym_off = dyn['offset'] + symbol_index * 24
