@@ -161,11 +161,11 @@ def main():
     report = dict(target_sha256=v.SHA, start=hex(START), end=hex(END), size=len(target),
                   target_body_sha256=digest(target), candidates=outputs,
                   rejected_controls=rejected_count, new_windows=0, identity_gate=False)
-    content = (json.dumps(report, indent=2)+'\n').encode()
+    content = (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()
     if args.write:
         (HERE / 'records.json').write_bytes(content)
     require((HERE / 'records.json').read_bytes() == content, 'record drift')
-    print(json.dumps(report, indent=2))
+    print(json.dumps(report, indent=2, sort_keys=True))
 
 if __name__ == '__main__':
     main()
