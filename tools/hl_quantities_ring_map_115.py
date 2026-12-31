@@ -368,6 +368,40 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x03 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x70 == 0x20 and window[pos + 2] & 7 and window[pos + 3] == 0x43 and window[pos + 4] >> 6 == 3:
+        # AVX512F/VL vshufi32x4 imm8 (66 0F3A 43 W0),
+        # pp01, m-mmmm=03, masked register-source form,
+        # dest ymm16-31 via P0 bit4 (EVEX.R') clear,
+        # writemask aaa=k1-k7, z merging or zeroing,
+        # EVEX.256 (L'L=01), b=0, U=1. Shuffle of
+        # packed 32-bit integers at 128-bit granularity:
+        # low 128 dest is src1 (inverted EVEX.vvvv/V')
+        # 128-bit lane selected by imm8[0], high 128
+        # dest is src2 (r/m ymm reg only, mod == 3,
+        # inverted X/B extend rm ymm0-31) lane selected
+        # by imm8[2]; other imm8 bits ignored at 256.
+        # P0 inverted R extends dest reg, reserved bits
+        # 0, m-mmmm 0F3A. Unmasked, dest 0-15 (P0 bit4
+        # set), memory source, b=1, L'L!=01, W/U/pp/mm
+        # or opcode mismatch (23 is vshuff32x4),
+        # legacy/REX before EVEX fall through. cc packs
+        # aaa | z << 3 | src1 << 4 | imm8 << 9; width
+        # 32 (256-bit ymm).
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3) & 0xF) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        imm8 = window[pos]
+        pos += 1
+        operand = ("x", rm | evex_x | evex_b)
+        cc = aaa | z << 3 | src1 << 4 | imm8 << 9
+        return finish("vshufi32x4", ("x", reg | evex_r | 16), operand, 32, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -799,7 +833,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1440,6 +1475,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vshufi32x4":
+            # AVX512F/VL shuffle packed 32-bit integers
+            # at 128-bit granularity (66 0F3A 43 W0),
+            # masked register-source form dest above 15
+            # (row.cc packs aaa | z << 3 | src1 << 4 |
+            # imm8 << 9, width 32, b=0, EVEX.256, src2
+            # is r/m ymm, dest ymm16-31). Low 128 dest
+            # lane is src1 128-bit lane imm8[0], high
+            # 128 dest lane is src2 lane imm8[2]. For
+            # each of the 8 dword lanes with its
+            # writemask bit set, dest lane is selected
+            # dword; clear mask bit merges old dest
+            # dword, or zero ({z}); bits above 256
+            # zeroed. Writemask, both sources and old
+            # dest read before dest write (alias
+            # allowed). Vector file widened to 32, low
+            # 128 synced zmm/xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 256) - 1)
+            src1 = _full(row.cc >> 4 & 31)
+            src2 = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            imm8 = row.cc >> 9 & 0xFF
+            shuffled = ((src1 >> (128 * (imm8 & 1))) & ((1 << 128) - 1)) | (((src2 >> (128 * (imm8 >> 2 & 1))) & ((1 << 128) - 1)) << 128)
+            result = 0
+            for i in range(8):
+                if mask >> i & 1:
+                    lane = (shuffled >> (32 * i)) & 0xFFFFFFFF
+                elif row.cc >> 3 & 1:
+                    lane = 0
+                else:
+                    lane = (old >> (32 * i)) & 0xFFFFFFFF
+                result |= lane << (32 * i)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
