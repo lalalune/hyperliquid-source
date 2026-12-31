@@ -189,4 +189,4 @@ if __name__ == '__main__':
     p.add_argument('--output',type=Path,default=ROOT/'work/priority-prefix115')
     args=p.parse_args()
     result=generate(args.binary,args.output)
-    print(json.dumps({'owners':len(result['owners']), 'certified_input_value_combinations':256**3, 'executed':False}))
+    print(json.dumps({'owners':len(result['owners']), 'certified_input_value_combinations':256**3, 'executed':False}), flush=True)
