@@ -184,7 +184,7 @@ def main():
                                 trailing_nops=len(row["cfi"]) // 2 - len(native["code"]), **row))
         report = dict(target_sha256=d.SHA, personality=hex(PERSONALITY), records=records,
                       rejected=[dict(start=hex(a), source=s, difference=e) for a, s, e in sorted(rejected)])
-        text = json.dumps(report, indent=1) + "\n"
+        text = json.dumps(report, indent=1, sort_keys=True) + "\n"
         if args.write:
             path.write_text(text)
         require(path.read_text() == text, "records.json differs")
