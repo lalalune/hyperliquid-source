@@ -21,6 +21,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-rmp-signable-caller-tags'
@@ -201,14 +221,14 @@ def table_partition(data, grand, arms):
     for i in range(TABLE_ENTRIES):
         off = struct.unpack('<i', read(data, table + 4 * i, 4))[0]
         target = table + off
-        counts[target] = counts.get(target, 0) + 1
+        counts[target] = _get_strict(counts, target, 0) + 1
         if target in arms:
             arm_indices.append(i)
         elif grand['gate'] is not None and target == grand['gate']:
             gate_index = i
         elif target != grand['pad']:
             raise ValueError(f'jump table entry {i} targets unpinned block {target:#x}')
-    if counts.get(grand['pad'], 0) != grand['pad_entries']:
+    if _get_strict(counts, grand['pad'], 0) != grand['pad_entries']:
         raise ValueError('jump table pad entry count mismatch')
     if len(arm_indices) != ARM_COUNT:
         raise ValueError('jump table arm entry count mismatch')
@@ -261,7 +281,7 @@ def analyze(data):
     owners = {}
     bodies = {}
     for role, (start, end) in OWNERS.items():
-        ext = by_start.get(start)
+        ext = _get_strict(by_start, start)
         if ext is None or ext['end'] != end:
             raise ValueError(f'FDE extent mismatch for {role}')
         body = read(data, start, end - start)
