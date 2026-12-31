@@ -242,7 +242,7 @@ class AssetsI3908RelocationsTest(unittest.TestCase):
 
         # Pre-sync staged validation: apply delta in a temporary registry file inside work/i3908
         _placed, _rejected, _comp, delta = self.mod.run_placement(ROOT, ROOT / "research/byte-windows.json")
-        staged = json.loads(json.dumps(reg))
+        staged = json.loads(json.dumps(reg, sort_keys=True))
         staged["evidence_sha256"].update(delta["evidence_sha256"])
         by_id = {w["id"]: w for w in delta["windows"]}
         replaced = 0
@@ -257,7 +257,7 @@ class AssetsI3908RelocationsTest(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
         ) as tf:
-            json.dump(staged, tf)
+            json.dump(staged, tf, sort_keys=True)
             tf.flush()
             rel_stage = str(Path(tf.name).relative_to(ROOT))
             cov = bp.load_coverage(ROOT, rel_stage, comps)
