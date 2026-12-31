@@ -134,7 +134,12 @@ class Spec:
         _require_fields(self, "case", "top", "index", "log")
         _require_fields(self.case, "kind", "argv", "argc", "null_argv", "fail", "elements", "cursor", "raw")
         case = self.case
-        argc = case.argc
+        # argc is the .bss qword cell: exact int, read at qword
+        # width, so -1 is the huge count that panics and
+        # 2**64+1 is 1; bool/float spellings are refused.
+        if type(case.argc) is not int:
+            raise ValueError("argc must be an exact integer")
+        argc = case.argc & MASK[8]
         if case.null_argv:
             return ("ok", (8, 8, 0, 8), (), self.log)
         size = argc * 24
@@ -154,6 +159,11 @@ class Spec:
             entry = case.argv[i] if i < len(case.argv) else None
             if entry is None:
                 break
+            # Entries are C strings: exact bytes with no embedded
+            # NUL, or strlen would stop inside the entry the
+            # model measures at full length.
+            if type(entry) is not bytes or b"\x00" in entry:
+                raise ValueError("argv entry must be NUL-free exact bytes")
             self.log.append(("strlen", self.address(i)))
             n = len(entry)
             if n == 0:
@@ -171,12 +181,22 @@ class Spec:
         _require_fields(self, "case", "top", "index", "log")
         _require_fields(self.case, "kind", "argv", "argc", "null_argv", "fail", "elements", "cursor", "raw")
         case = self.case
+        # The cursor is a pointer offset and cap/ptr/n are qword
+        # fields: a negative cursor wrapped to the last element
+        # and an unmasked cap missed the NONE_TAG arm.
+        if type(case.cursor) is not int or case.cursor < 0:
+            raise ValueError("cursor must be an exact non-negative int")
         if case.cursor >= len(case.elements):
             return ("none", case.cursor)
         cap, ptr, n, data = case.elements[case.cursor]
+        if any(type(v) is not int for v in (cap, ptr, n)):
+            raise ValueError("element cap/ptr/n must be exact ints")
+        cap, ptr, n = cap & MASK[8], ptr & MASK[8], n & MASK[8]
         if cap == NONE_TAG:
             return ("none", case.cursor + 1)
-        if utf8_error(data) is None:
+        if type(data) is not bytes or n > len(data):
+            raise ValueError("element data must hold n exact bytes")
+        if utf8_error(data[:n]) is None:
             return ("some", case.cursor + 1, (cap, ptr, n))
         return ("panic", case.cursor + 1, (cap, ptr, n), UNWRAP_MESSAGE_AT, len(UNWRAP_MESSAGE), UNWRAP_VTABLE, UNWRAP_LOCATION)
 
@@ -189,7 +209,15 @@ class Spec:
     def drop(self):
         _require_fields(self, "case", "top", "index", "log")
         _require_fields(self.case, "kind", "argv", "argc", "null_argv", "fail", "elements", "cursor", "raw")
-        frees = [("free", ptr, cap, 0) for cap, ptr, _, _ in self.case.elements if cap]
+        if type(self.case.cursor) is not int or self.case.cursor < 0:
+            raise ValueError("cursor must be an exact non-negative int")
+        frees = []
+        for cap, ptr, _, _ in self.case.elements:
+            if type(cap) is not int or type(ptr) is not int:
+                raise ValueError("element cap/ptr must be exact ints")
+            cap, ptr = cap & MASK[8], ptr & MASK[8]
+            if cap:
+                frees.append(("free", ptr, cap, 0))
         if self.case.cursor:
             frees.append(("free", ("buffer",), self.case.cursor * 24, 0))
         return ("ok", frees)
@@ -490,12 +518,18 @@ def case_stream(total, seed=0x115A9C5):
     produced = 0
     for builder in (collect_case, next_case, drop_case):
         for _ in range(40):
+            if produced >= total:
+                return
             yield builder(rng)
             produced += 1
     for argc in (MAX_COUNT - 1, MAX_COUNT, MAX_COUNT + 1, 0x4000 // 24, 0x4000 // 24 + 1):
+        if produced >= total:
+            return
         yield Case(COLLECT, argv=[b"x"] * 3, argc=argc)
         produced += 1
     for _ in range(60):
+        if produced >= total:
+            return
         yield long_validate_case(rng)
         produced += 1
     for case in validate_edge_cases():
