@@ -328,7 +328,7 @@ def main():
                 check(candidate != target, "mutation outside operand")
     doc = dict(target_sha256=NODE, source_sha256=sha(s.encode()), flags=FLAGS, records=[row],
                rel32_sites=sites, placed=matches, other_mismatches=misses, controls=controls)
-    for path, data in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE/path).write_bytes(data)
         check((HERE/path).read_bytes() == data, path)
