@@ -143,7 +143,7 @@ def main():
     (ROOT/"work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as folder:
         doc, raw = evaluate(target, build(Path(folder), archive, args.cache.resolve()))
-    for name, data in [("records.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", raw)]:
+    for name, data in [("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", raw)]:
         path = HERE/name
         if args.write and not path.exists():
             path.write_bytes(data)
