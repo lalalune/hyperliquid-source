@@ -24,6 +24,23 @@ from byte_progress import relaxation_bytes
 from elf_index import sections
 from fde_extents import INDIRECT_PCREL_SDATA4, PCREL_SDATA4, eh_frame_records, parse_cie, sdata4, sleb, uleb
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -176,7 +193,7 @@ class Image:
         if '.symtab' in self.secs:
             for name, kind, value in self._symtab('.symtab', '.strtab'):
                 if value and kind in (1, 2):
-                    self.names.setdefault(value, name)
+                    _setdefault_strict(self.names, value, name)
                     self.symbols[name] = value
         dynamic = [name for name, _, _ in self._symtab('.dynsym', '.dynstr')] if '.dynsym' in self.secs else []
         self.slots = {}
