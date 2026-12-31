@@ -404,7 +404,7 @@ def build_and_write(data: bytes, text_sec: dict, target_dir: Path) -> None:
         "negative_controls": nc,
         "records": records,
     }
-    RECORDS_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    RECORDS_PATH.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     delta = {
         "evidence_sha256": {
@@ -418,7 +418,7 @@ def build_and_write(data: bytes, text_sec: dict, target_dir: Path) -> None:
         "windows": windows,
     }
     DELTA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    DELTA_PATH.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+    DELTA_PATH.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
         f"WROTE bodies.bin ({len(bodies)} B), records.json ({len(records)} FDEs), "
         f"and {DELTA_PATH.relative_to(REPO_ROOT)}"
