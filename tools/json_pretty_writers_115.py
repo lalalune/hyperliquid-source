@@ -916,6 +916,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, help="evidence folder to (re)generate")
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     stats = build(args.out)
     for group in GROUPS:
         print(group, *stats[group])
