@@ -206,7 +206,7 @@ def generate_packet(target_path: Path):
         "total_raw_equal_bytes": tot_raw,
         "records": records,
     }
-    (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+    (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     print(f"GENERATED: windows={len(records)}/{len(TARGETS)}, bytes={tot_bytes}, raw_equal={tot_raw}, unique_bodies={len(body_index)}, bodies_bin={len(body_buf)} B")
 
 
@@ -253,7 +253,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
     rel_set = {o for r in rec0["relocations"] for o in range(r["offset"], r["offset"] + r["width"])}
     flip_off = next(i for i in range(rec0["body_length"]) if i not in rel_set)
     bad_bodies[rec0["body_offset"] + flip_off] ^= 0xFF
-    bad_doc = json.loads(json.dumps(records_doc))
+    bad_doc = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc["bodies_sha256"] = hashlib.sha256(bytes(bad_bodies)).hexdigest()
     bad_doc["records"][0]["body_sha256"] = hashlib.sha256(
         bytes(bad_bodies[rec0["body_offset"] : rec0["body_offset"] + rec0["body_length"]])
@@ -266,7 +266,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
         rejected += 1
 
     # 2. Truncated FDE end boundary
-    bad_doc2 = json.loads(json.dumps(records_doc))
+    bad_doc2 = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc2["records"][0]["end"] -= 1
     try:
         verify_records(bad_doc2, bodies_bytes, data, secs, fde_map)
@@ -275,7 +275,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
         rejected += 1
 
     # 3. Dropped relocation entry
-    bad_doc3 = json.loads(json.dumps(records_doc))
+    bad_doc3 = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc3["records"][0]["relocations"] = bad_doc3["records"][0]["relocations"][1:]
     try:
         verify_records(bad_doc3, bodies_bytes, data, secs, fde_map)
@@ -284,7 +284,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
         rejected += 1
 
     # 4. Wrong target digest
-    bad_doc4 = json.loads(json.dumps(records_doc))
+    bad_doc4 = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc4["target_sha256"] = "0" * 64
     try:
         verify_records(bad_doc4, bodies_bytes, data, secs, fde_map)
@@ -293,7 +293,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
         rejected += 1
 
     # 5. Swapped window start VA
-    bad_doc5 = json.loads(json.dumps(records_doc))
+    bad_doc5 = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc5["records"][0]["start"], bad_doc5["records"][1]["start"] = (
         bad_doc5["records"][1]["start"], bad_doc5["records"][0]["start"]
     )
@@ -304,7 +304,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
         rejected += 1
 
     # 6. Duplicate window VA
-    bad_doc6 = json.loads(json.dumps(records_doc))
+    bad_doc6 = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc6["records"][1]["start"] = bad_doc6["records"][0]["start"]
     bad_doc6["records"][1]["end"] = bad_doc6["records"][0]["end"]
     try:
