@@ -261,7 +261,7 @@ if __name__ == "__main__":
     for r in data["records"]:
         print(r["start"], r["end"], "raw", r["raw"], "outside", r["outside"],
               "fields", len(r["fields"]), "FDE", r["fde"], "CFI surplus 0")
-    for name, content in [("bodies.bin", bodies), ("records.json", (json.dumps(data, indent=2)+"\n").encode())]:
+    for name, content in [("bodies.bin", bodies), ("records.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE / name).write_bytes(content)
         assert (HERE / name).read_bytes() == content
