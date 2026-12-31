@@ -2664,9 +2664,9 @@ def render(image, scale, rows_every, stride):
                    mutants_not_stepped=sum(1 for row in mutants if row[2] == "not stepped"),
                    mutants_survived=sum(1 for row in mutants if row[2] == "survived"), wrong_models=len(wrong), wrong_models_detected=detected_variants,
                    controls=len(controls), controls_detected=detected_controls)
-    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
+    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n"
     files["measure.json"] = json.dumps(dict(cases=total, negative_controls=negative, negative_detected=detected,
-                                            mutants_not_counted=len(mutants) - detected_mutants), indent=1, sort_keys=True) + "\n"
+                                            mutants_not_counted=len(mutants) - detected_mutants), indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
