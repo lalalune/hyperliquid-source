@@ -186,7 +186,7 @@ def main():
                 assert r['object_cfi'] == good['object_cfi']
             controls[mode] = result['records']
     doc = dict(target_sha256=SHA, controls=controls, table_controls=tables, **main_result)
-    files['records.json'] = (json.dumps(doc, indent=2)+'\n').encode()
+    files['records.json'] = (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()
     assert sys.argv[1:] in ([], ['--write'])
     for name, data in files.items():
         if sys.argv[1:]:
