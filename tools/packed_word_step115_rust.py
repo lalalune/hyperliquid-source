@@ -227,7 +227,7 @@ def verify(rustc, output):
             if actual != expected:
                 raise ValueError(f'Own {probe} mismatch for {word}, schedule {schedule}')
             row = dict(probe=probe, word=word, schedule=schedule, actual=actual, expected=expected)
-            line = (json.dumps(row, sort_keys=True) + '\n').encode()
+            line = (json.dumps(row, sort_keys=True, allow_nan=False) + '\n').encode()
             transcript.update(line)
             raw.write(line)
 
@@ -303,7 +303,7 @@ def verify(rustc, output):
         scope='Finite scheduled same-word writes before own CAS attempts. No concurrency or native provider closure.',
     )
     (output / 'rust-validation.json').write_text(
-        json.dumps(result, indent=2) + '\n', encoding='utf8', newline='\n',
+        json.dumps(result, indent=2, allow_nan=False) + '\n', encoding='utf8', newline='\n',
     )
     return result
 
@@ -316,4 +316,4 @@ if __name__ == '__main__':
     parser.add_argument('--out', required=True)
     args = parser.parse_args()
     result = verify(args.rustc, args.out)
-    print(json.dumps({k: result[k] for k in ('initialization_cases', 'step_cases', 'observed_failed_cas', 'mismatches')}))
+    print(json.dumps({k: result[k] for k in ('initialization_cases', 'step_cases', 'observed_failed_cas', 'mismatches')}, allow_nan=False))
