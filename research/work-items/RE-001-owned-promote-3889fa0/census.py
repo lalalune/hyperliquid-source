@@ -86,7 +86,7 @@ def control(directory, read, code, positive):
         diff = [i for i, (a, b) in enumerate(zip(raw, target)) if i not in masked and a != b]
         assert diff and not c.prior.equal(addr, target, raw, refs, [0x64dfb50]*2)
         result.update(insertion_sort=raw.hex(), unmasked_differences=diff)
-        print("descending root and bulk unchanged, insertion sort differences", diff)
+        print("descending root and bulk unchanged, insertion sort differences", diff, flush=True)
     return result
 
 
@@ -168,8 +168,8 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
-        print(name, prior.sha(data))
-    print(prior.SHA, "two builds, two key models, descending control, shifts and GOT redirect passed")
+        print(name, prior.sha(data), flush=True)
+    print(prior.SHA, "two builds, two key models, descending control, shifts and GOT redirect passed", flush=True)
 
 
 if __name__ == "__main__":
