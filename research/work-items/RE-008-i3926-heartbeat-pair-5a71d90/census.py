@@ -218,7 +218,7 @@ if __name__ == '__main__':
     parser.add_argument('--record', action='store_true')
     args = parser.parse_args()
     body, report = check(args.base)
-    for file, data in [('bodies.bin', body), ('census.json', (json.dumps(report, indent=2)+'\n').encode())]:
+    for file, data in [('bodies.bin', body), ('census.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode())]:
         print(file, digest(data))
         if args.record:
             (HERE/file).write_bytes(data)
