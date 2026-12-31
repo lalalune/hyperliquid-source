@@ -205,7 +205,7 @@ def main():
     record = dict(target_sha256=tier['SHA'], start=START, end=START+SIZE,
                   target_body_sha256=sha(node), source_body_sha256=sha(body), symbol=name,
                   relocations=rels, bindings=bound, comparison=result, cfi=rules)
-    for file, data in [('pair.bin', body), ('records.json', (json.dumps(record, indent=2)+'\n').encode())]:
+    for file, data in [('pair.bin', body), ('records.json', (json.dumps(record, indent=2, sort_keys=True)+'\n').encode())]:
         path = HERE / file
         if '--write' in sys.argv:
             path.write_bytes(data)
