@@ -38,7 +38,7 @@ class ConsensusI3926SerializeRelocations115Tests(unittest.TestCase):
         placed_raw, rejected_raw, comparison, _delta = mod.run_placement(
             ROOT, ROOT / "research/byte-windows.json"
         )
-        comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+        comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
         self.assertEqual(placed_raw, (PACKET_DIR / "placed.bin").read_bytes())
         self.assertEqual(rejected_raw, (PACKET_DIR / "rejected.bin").read_bytes())
@@ -64,7 +64,7 @@ class ConsensusI3926SerializeRelocations115Tests(unittest.TestCase):
         placed_raw, _rejected_raw, comparison, delta = mod.run_placement(
             ROOT, ROOT / "research/byte-windows.json"
         )
-        comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+        comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
         delta["evidence_sha256"][f"{PACKET_REL}/comparison.json"] = hashlib.sha256(comp_bytes).hexdigest()
         delta["evidence_sha256"][f"{PACKET_REL}/placed.bin"] = hashlib.sha256(placed_raw).hexdigest()
 
@@ -77,7 +77,7 @@ class ConsensusI3926SerializeRelocations115Tests(unittest.TestCase):
         bw["evidence_sha256"].update(delta["evidence_sha256"])
 
         with tempfile.NamedTemporaryFile("w", suffix=".json", dir=ROOT / "work", delete=True) as tf:
-            json.dump(bw, tf)
+            json.dump(bw, tf, sort_keys=True)
             tf.flush()
             rel_tmp = str(Path(tf.name).relative_to(ROOT))
             cov = byte_progress.load_coverage(ROOT, rel_tmp, components)
