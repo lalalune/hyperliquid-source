@@ -81,5 +81,5 @@ result = dict(target_sha256=sha(binary.read_bytes()),dependency='rust-alloc',
     before_diff=[i for i in range(len(raw)) if raw[i]!=expected[i]],after_diff=[],
     callee=leaf,callee_unlinked_sha256=leaf_hash,callee_registered_sha256=sha(callee),
     plt32_offsets=[298,638],addend=-4)
-print(json.dumps(result))
-(out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+print(json.dumps(result, sort_keys=True))
+(out/'comparison.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
