@@ -86,7 +86,9 @@ def direct_target(site, encoding):
 
 
 def validate_caller(site, encoding):
-    if site not in EXPECTED_CALLERS or encoding[0] != 0xe8 or direct_target(site, encoding) != START:
+    if type(encoding) not in (bytes, bytearray) or len(encoding) != 5 \
+            or site not in EXPECTED_CALLERS or encoding[0] != 0xe8 \
+            or direct_target(site, encoding) != START:
         raise ValueError('Unexpected direct call target or site')
 
 
