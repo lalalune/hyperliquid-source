@@ -36,6 +36,15 @@ SITES = [[83, 10, 616, 0], [146, 70, 618, 0], [216, 405, 0, 0],
          [621, 10, 639, 1], [631, 14, 0, 0]]
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(condition, detail):
     if not condition:
         raise ValueError(detail)
@@ -368,7 +377,7 @@ def main():
             (HERE/"bodies.bin").write_bytes(fresh[0])
             (HERE/"records.json").write_text(json.dumps(fresh[1], indent=2)+"\n")
     data = (HERE/"bodies.bin").read_bytes()
-    doc = json.loads((HERE/"records.json").read_text())
+    doc = json.loads((HERE/"records.json").read_text(), object_pairs_hook=_strict_object_pairs_223_0204)
     if args.builds:
         require(fresh == (data, doc), "stored evidence diverges from rebuild")
     replay(node, data, doc)
