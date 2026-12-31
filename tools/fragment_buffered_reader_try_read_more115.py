@@ -187,6 +187,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 def _require_fields(*names):
@@ -909,7 +929,7 @@ def _bindings_rows():
     for start, end, slug in funcs:
         body = data[_va_to_off(start):_va_to_off(end)]
         bodies[slug] = body
-        rec = by_start.get(start)
+        rec = _get_strict(by_start, start)
         add(f"bind-hash-body-{slug}", "body_hash",
             {"start": hex(start), "end": hex(end)},
             {"sha256": hashlib.sha256(body).hexdigest()})
@@ -944,7 +964,7 @@ def _bindings_rows():
             add(f"bind-reloc-{slug}-{n:02d}", "reloc_target",
                 {"start": hex(start), "offset": o, "kind": rel["kind"]},
                 {"target": hex(target),
-                 "name": pinned.get(target, "UNKNOWN")})
+                 "name": _get_strict(pinned, target, "UNKNOWN")})
     # Caller census (3 rows).
     for i, site in enumerate((0x5F02BAB, 0x5F02C57, 0x5F02CB6)):
         add(f"bind-caller-tryreadfragment-{i}", "caller_site",
