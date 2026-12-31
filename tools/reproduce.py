@@ -20,6 +20,29 @@ import re
 import subprocess
 import sys
 
+
+def _exact_float(value):
+    # float() accepts underscore, surrounding-whitespace and
+    # nan/inf spellings ('1_0', ' 1.5 ', 'nan'), so a respelled
+    # numeric field reads as a value it does not spell, or as a
+    # non-finite value no evidence writer emitted. Evidence
+    # numbers are exact ASCII decimal strings; anything else
+    # refuses.
+    if type(value) is bool:
+        raise TypeError('bool is not a numeric field')
+    if type(value) is str:
+        text = value[1:] if value[:1] in ('+', '-') else value
+        mantissa, sep, exponent = text.lower().partition('e')
+        digits = mantissa.replace('.', '', 1)
+        if (not digits or any(c not in '0123456789' for c in digits)
+                or mantissa.count('.') > 1
+                or (sep and (not exponent.lstrip('+-')
+                             or any(c not in '0123456789'
+                                    for c in exponent.lstrip('+-'))))):
+            raise ValueError('numeric text is not an exact decimal spelling')
+    return float(value)
+
+
 root = Path(__file__).resolve().parents[1]
 
 # Fields tools/legacy/inv.py writes for every ELF, and the conditional
@@ -133,7 +156,7 @@ def _unique_object(pairs):
 
 
 def _finite_float(text):
-    value = float(text)
+    value = _exact_float(text)
     if not math.isfinite(value):  # e.g. 1e999 overflows to inf
         raise ValueError(f'non-finite number: {text}')
     return value
