@@ -24,6 +24,26 @@ bytes of the buffer -- byte-wise, with no alphabet check and no wraparound
 at 'z', so it is not letter-ROT13 and not self-inverse: a second pass adds
 13 again. Slots 20 and 21 have identical bodies.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 DEFAULT_BLOCK_SIZE = 32
 MASK64 = (1 << 64) - 1
@@ -117,8 +137,8 @@ def parse_block_size(spec: str) -> int:
     if negative:
         value = (-value) & 0xFFFFFFFFFFFFFFFF
     if i < len(suffix):
-        shift = {"K": 10, "k": 10, "M": 20, "m": 20,
-                 "G": 30, "g": 30, "T": 40, "t": 40}.get(suffix[i])
+        shift = _get_strict({"K": 10, "k": 10, "M": 20, "m": 20,
+                 "G": 30, "g": 30, "T": 40, "t": 40}, suffix[i])
         if shift is not None:
             value = (value << shift) & 0xFFFFFFFFFFFFFFFF
     return value
