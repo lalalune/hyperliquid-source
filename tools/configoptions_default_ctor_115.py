@@ -1,3 +1,13 @@
+
+
+def _exact_bool(value):
+    # bool(text) is True for every non-empty string, so the
+    # spelling 'false' reads as the flag True it does not
+    # spell instead of refusing like any other non-flag.
+    if type(value) is not bool:
+        raise TypeError('flag is not an exact bool')
+    return value
+
 """Python model of node #115 rocksdb::ConfigOptions default construction.
 
 Pinned by research/work-items/RE-001-configoptions-default-ctor-115/:
@@ -427,7 +437,7 @@ def site_config(call_site):
 def bbtopen_gate(name_present, transform_present):
     """BlockBasedTable::Open constructs only when a stored prefix-extractor
     name exists and no transform is instantiated yet."""
-    return bool(name_present) and not bool(transform_present)
+    return _exact_bool(name_present) and not bool(transform_present)
 
 
 def persist_scalar30(db_options_220):
