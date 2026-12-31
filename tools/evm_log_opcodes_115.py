@@ -25,6 +25,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -384,7 +404,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1773,7 +1793,7 @@ def digest(obs):
 
 
 def tag(x):
-    return x if isinstance(x, str) else (STATUS_NAMES.get(x, f"{x:#x}") if isinstance(x, int) else f"{x[0]}@{x[1]:#x}")
+    return x if isinstance(x, str) else (_get_strict(STATUS_NAMES, x, f"{x:#x}") if isinstance(x, int) else f"{x[0]}@{x[1]:#x}")
 
 
 def evaluate(image, ext, tm, sh, log_rows, resize_rows):
@@ -1788,7 +1808,7 @@ def evaluate(image, ext, tm, sh, log_rows, resize_rows):
         ok = not diff(got, want)
         bad += 0 if ok else 1
         key = f"LOG{c['n']}:{tag(got['status']).split('@')[0]}"
-        classes[key] = classes.get(key, 0) + 1
+        classes[key] = _get_strict(classes, key, 0) + 1
         if k < CTL_LOG:
             real_log.append(digest(got))
         if k % STRIDE == 0:
@@ -1803,7 +1823,7 @@ def evaluate(image, ext, tm, sh, log_rows, resize_rows):
         ok = not diff(got, want)
         bad += 0 if ok else 1
         key = f"resize:{tag(got['status']).split('@')[0]}"
-        classes[key] = classes.get(key, 0) + 1
+        classes[key] = _get_strict(classes, key, 0) + 1
         if k < CTL_RESIZE:
             real_resize.append(digest(got))
         if k % STRIDE == 0:
