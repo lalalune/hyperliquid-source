@@ -117,7 +117,7 @@ def main(argv=None):
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args(argv)
     record, placed = run()
-    text = json.dumps(record, indent=1) + "\n"
+    text = json.dumps(record, indent=1, sort_keys=True) + "\n"
     if args.write:
         (HERE / "records.json").write_text(text)
         for start, code in placed.items():
@@ -127,7 +127,7 @@ def main(argv=None):
         for start, code in placed.items():
             require(bytes.fromhex((HERE / ("%x.hex" % start)).read_text()) == code, "hex is stale")
     print(json.dumps({fn: [(c["start"], c["raw_equal_unplaced"]) for c in g["copies"]]
-                      for fn, g in record["groups"].items()}))
+                      for fn, g in record["groups"].items()}, sort_keys=True))
 
 
 if __name__ == "__main__":
