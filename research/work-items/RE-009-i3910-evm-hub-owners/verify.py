@@ -262,7 +262,7 @@ if __name__ == "__main__":
     if args.elf:
         records, data = extract(node, args.elf)
         if args.record:
-            report.write_text(json.dumps(records, indent=2) + "\n")
+            report.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
             artifact.write_text(data.hex() + "\n")
         require(records == json.loads(report.read_text()) and
                 data == bytes.fromhex(artifact.read_text()), "build drift")
