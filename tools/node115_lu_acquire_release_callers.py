@@ -44,6 +44,26 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -954,7 +974,7 @@ def _validate_tables():
         _va(site, "rip site"); _va(target, "rip target")
         _label(label, "rip label")
         _int(length, "rip instruction length", 5, 15)
-        hx = known.get(site)
+        hx = _get_strict(known, site)
         if hx is None or len(hx) != 2 * length \
                 or hx[:4] not in ("ff15", "ff25"):
             raise ValueError("RIP_TARGETS/KEY_BYTES disagree")
@@ -1892,7 +1912,7 @@ def check_census(data):
              ".rela.dyn entry count is not exact")
     rela = parse_rela_relative(data)
     for slot, target in RELA_SLOTS.items():
-        _require(rela.get(slot) == target,
+        _require(_get_strict(rela, slot) == target,
                  "slot %#x relocation is not exact" % slot)
     _require(rec["relocations_relative"] == {
         "0x64e7208": "0x5a8c110", "0x64e7270": "0x5a8c9f0",
