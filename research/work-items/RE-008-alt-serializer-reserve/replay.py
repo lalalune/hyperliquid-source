@@ -211,16 +211,16 @@ def replay(write):
         linked.extend(body)
     stats["bytes"] = len(linked)
     report = dict(target_sha256=DIGEST, stats=stats, records=results)
-    for path, data in [(REPORT, (json.dumps(report, separators=(",", ":"))+"\n").encode()), (CODE, linked)]:
+    for path, data in [(REPORT, (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()), (CODE, linked)]:
         if write:
             (ROOT / path).write_bytes(data)
             registry["evidence_sha256"][path] = sha(data)
         else:
             check((ROOT / path).read_bytes() == data and registry["evidence_sha256"][path] == sha(data), path)
     if write:
-        M["REGISTRY"].write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+        M["REGISTRY"].write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
     print(HERE.name, DIGEST)
-    print(json.dumps(stats), "all field and opcode mutations rejected")
+    print(json.dumps(stats, sort_keys=True), "all field and opcode mutations rejected")
     return report
 
 
