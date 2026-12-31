@@ -17,6 +17,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2036,7 +2047,7 @@ def literal_state(kind, literals):
     """`literals` random bytes, then a 600-byte block twice: the first match follows a literal run of that length."""
     rng = Lcg(0x11AA + literals)
     block = bytes(rng.below(256) for _ in range(600))
-    src = bytes(rng.below(256) for _ in range(literals)) + block + bytes(rng.below(256) for _ in range(30)) + block + b"tail-bytes-xyz"
+    src = bytes(rng.below(256) for _ in _exact_range(literals)) + block + bytes(rng.below(256) for _ in range(30)) + block + b"tail-bytes-xyz"
     return src, 0, 0, len(src) * 2 + 64, 0, [0] * 4096
 
 
