@@ -1228,43 +1228,81 @@ def _parse_body(lines, claimed=None, start=None, end=None):
         prev_addr = addr
         expect = addr + len(shown)
         target_text = operands.split(" ", 1)[0] if operands else ""
+        # objdump prints prefix words before the mnemonic (repz ret,
+        # bnd jmp, notrack jmp); the real mnemonic follows them.
+        while mnemonic in ("rep", "repe", "repne", "repz", "repnz",
+                           "bnd", "notrack", "lock") and operands:
+            mnemonic, _, operands = operands.partition(" ")
+            operands = operands.strip()
+            target_text = operands.split(" ", 1)[0] if operands else ""
+        # Legacy prefixes may repeat and appear in any order, and a
+        # REX byte not immediately before the opcode (or before a
+        # branch opcode) is ignored.  66h makes a near branch rel16.
+        legacy = (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65,
+                  0xf2, 0xf3)
+        prefixes = []
+        i = 0
+        while i < len(shown):
+            if shown[i] in legacy:
+                prefixes.append(shown[i])
+                i += 1
+            elif 0x40 <= shown[i] <= 0x4f and i + 1 < len(shown) \
+                    and shown[i + 1] in legacy:
+                i += 1  # ignored REX
+            else:
+                break
+        if i < len(shown) and 0x40 <= shown[i] <= 0x4f:
+            i += 1  # inert REX before a branch opcode
+        op = shown[i:]
         if mnemonic == "call":
             calls.append(addr)
             if re.fullmatch(r"[0-9a-f]+", target_text):
-                if len(shown) < 5 or shown[0] != 0xE8:
+                size = 3 if 0x66 in prefixes else 5
+                if len(op) != size or op[0] != 0xE8:
                     raise ValueError(
                         "direct call byte column is not E8 rel32: %r"
                         % (line,))
-                rel = struct.unpack("<i", shown[1:5])[0]
-                if addr + 5 + rel != int(target_text, 16):
+                rel = struct.unpack("<h" if size == 3 else "<i",
+                                    op[1:size])[0]
+                if addr + len(shown) + rel != int(target_text, 16):
                     raise ValueError(
                         "direct call rel32 != operand target: %r"
                         % (line,))
         elif re.fullmatch(r"j\w+", mnemonic) and re.fullmatch(
                 r"[0-9a-f]+", target_text):
             target = int(target_text, 16)
-            if shown[0] in (0xE8, 0xE9) and len(shown) >= 5:
-                rel = struct.unpack("<i", shown[1:5])[0]
-                if addr + 5 + rel != target:
+            if op and op[0] in (0xE8, 0xE9):
+                size = 3 if 0x66 in prefixes else 5
+                if len(op) != size:
                     raise ValueError(
-                        "direct jump rel32 != operand target: %r"
+                        "direct jump byte column is not rel32: %r"
                         % (line,))
-            elif shown[0] == 0x0F and len(shown) >= 6 and                     0x80 <= shown[1] <= 0x8F:
-                rel = struct.unpack("<i", shown[2:6])[0]
-                if addr + 6 + rel != target:
+                rel = struct.unpack("<h" if size == 3 else "<i",
+                                    op[1:size])[0]
+            elif len(op) >= 2 and op[0] == 0x0F \
+                    and 0x80 <= op[1] <= 0x8F:
+                size = 4 if 0x66 in prefixes else 6
+                if len(op) != size:
                     raise ValueError(
-                        "conditional jump rel32 != operand target: %r"
+                        "conditional jump byte column is not rel32: %r"
                         % (line,))
-            elif shown[0] == 0xEB or 0x70 <= shown[0] <= 0x7F:
-                if len(shown) != 2:
+                rel = struct.unpack("<h" if size == 4 else "<i",
+                                    op[2:size])[0]
+            elif op and (op[0] == 0xEB or 0x70 <= op[0] <= 0x7F
+                         or 0xE0 <= op[0] <= 0xE3):
+                if len(op) != 2:
                     raise ValueError(
                         "short jump byte column is not rel8: %r"
                         % (line,))
-                rel = struct.unpack("<b", shown[1:2])[0]
-                if addr + 2 + rel != target:
-                    raise ValueError(
-                        "short jump rel8 != operand target: %r"
-                        % (line,))
+                rel = struct.unpack("<b", op[1:2])[0]
+            else:
+                raise ValueError(
+                    "direct jump byte column is not a relative "
+                    "branch: %r" % (line,))
+            if addr + len(shown) + rel != target:
+                raise ValueError(
+                    "direct jump displacement != operand target: %r"
+                    % (line,))
             jumps.append((addr, target))
         elif mnemonic == "ret" and not operands:
             rets.append(addr)
