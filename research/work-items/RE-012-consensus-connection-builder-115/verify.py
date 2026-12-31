@@ -495,6 +495,15 @@ FAMILIES = (
 )
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(condition, label):
     if not condition:
         raise ValueError(label)
@@ -1012,7 +1021,7 @@ def main():
         (HERE / "records.json").write_text(rendered)
         (HERE / "disassembly.txt").write_text(disassembly)
     else:
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_224_0234)
         for key in [k for k in summary if k != "controls" or "controls" in retained]:
             require(retained.get(key) == summary[key], f"records.json differs at {key}")
         require((HERE / "disassembly.txt").read_text() == disassembly, "disassembly.txt differs")
