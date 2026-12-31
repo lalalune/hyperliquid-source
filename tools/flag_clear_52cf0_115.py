@@ -180,6 +180,16 @@ def flag_clear(owner, threshold, events):
         chunk = _chunk_for(chunks, slot)
         if chunk is None:
             raise ValueError("no chunk for slot %#x" % slot)
+        # The map slot holds the chunk base itself: a Chunk
+        # whose own base differs from the slot it was stored
+        # under was walked from the slot offset into its
+        # entries, clearing flags in a chunk that does not
+        # start where the map says it does.
+        _base = chunk.__dict__.get("base") \
+            if type(chunk) is Chunk else None
+        if type(_base) is not int or _base & MASK64 != slot:
+            raise ValueError(
+                "chunk base does not match map slot %#x" % slot)
         entry = chunk.entry_at(cursor)
         key = _exact("key", entry.key, MASK64)
         if key > threshold:
