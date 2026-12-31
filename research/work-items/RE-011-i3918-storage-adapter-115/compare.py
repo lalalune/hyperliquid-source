@@ -210,7 +210,7 @@ records = dict(
                   target_body_sha256=digest(target), raw_equal=sum(a == b for a, b in zip(raw, target)),
                   relocation_bytes=len(mask), compared=len(raw)-len(mask), unmasked_mismatches=0,
                   relocations=rels, destinations=links)])
-(out / 'records.json').write_text(json.dumps(records, indent=2) + '\n')
+(out / 'records.json').write_text(json.dumps(records, indent=2, sort_keys=True) + '\n')
 print(f'Baseline {len(control)} bytes. Two identical objects {objhash}.')
 print(f'0x{start:x} to 0x{end:x}, {len(insns)} instructions, {len(raw)} bytes, '
       f'{records["records"][0]["raw_equal"]} raw equal, {len(mask)} RELA bytes, '
