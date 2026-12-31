@@ -154,7 +154,7 @@ def main():
     inputs=[Path(__file__),HERE/'checks.rs',PRIOR,p.PRIOR,m.BASE,m.PARENT,m.HERE/'search.rs',m.HERE/'checks.rs',p.HERE/'checks.rs',ROOT/'tools/elf_index.py',ROOT/'tools/byte_progress.py']
     result['inputs']={str(f.relative_to(ROOT)):sha(f.read_bytes()) for f in inputs}
     result['reference_revision']='b659f4b9efc79b7f76fd80ae79360d08b696bdea'
-    (OUT/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+    (OUT/'comparison.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     raw=[]
     for start,size in [(0x36c8430,838),(p.START,553)]:
         for i in cfg(node.read(start,size),start)[0]:
