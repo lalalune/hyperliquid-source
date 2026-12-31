@@ -30,6 +30,15 @@ TRIPLE = "x86_64-unknown-linux-gnu"
 TARGETS = json.loads((HERE / "targets.json").read_text())
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(cond, msg):
     if not cond:
         raise ValueError(msg)
@@ -280,7 +289,7 @@ def main():
         (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
         print(f"WROTE {len(doc['records'])} records, {len(blob)} B")
     blob = (HERE / "bodies.bin").read_bytes()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     if args.rebuild:
         for rec in doc["records"]:
             got = pick(funcs[rec["codegen_units"]], rec)
