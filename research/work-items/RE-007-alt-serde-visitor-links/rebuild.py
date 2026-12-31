@@ -361,9 +361,9 @@ def main():
         rows = [by_id[r['id']] for r in json.loads((HERE / 'symbols.json').read_text())['windows']]
         require(all(r['relocations'] for r in rows), 'Inputs are already linked')
         (HERE / 'previous.json').write_text(json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':'),
-                                                       ensure_ascii=False) + '\n')
+                                                       ensure_ascii=False, sort_keys=True) + '\n')
     document, output, previous, _ = build()
-    text = json.dumps(document, separators=(',', ':')) + '\n'
+    text = json.dumps(document, separators=(',', ':'), sort_keys=True) + '\n'
     if args.write:
         (HERE / 'comparison.json').write_text(text)
         (HERE / 'placed.bin').write_bytes(output)
@@ -372,7 +372,7 @@ def main():
     elif not args.dry_run:
         require((HERE / 'placed.bin').read_bytes() == output, 'placed.bin differs from the replay')
         require((HERE / 'comparison.json').read_text() == text, 'comparison.json differs from the replay')
-    print(json.dumps(document['summary'], indent=1))
+    print(json.dumps(document['summary'], indent=1, sort_keys=True))
 
 
 if __name__ == '__main__':
