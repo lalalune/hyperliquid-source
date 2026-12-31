@@ -56,7 +56,7 @@ class TestNode115RoundProgression(unittest.TestCase):
     def test_rejects_corrupted_window_hash(self):
         mod = load_verifier()
         packet = json.loads((PACKET_DIR / "records.json").read_text())
-        tampered = json.loads(json.dumps(packet))
+        tampered = json.loads(json.dumps(packet, sort_keys=True))
         tampered["windows"][0]["sha256"] = "f" * 64
         with self.assertRaises(ValueError):
             mod.verify_packet(TARGET, tampered)
