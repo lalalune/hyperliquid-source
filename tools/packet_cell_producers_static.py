@@ -58,6 +58,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from elf_index import sections, unwind_index
@@ -433,7 +450,7 @@ def rela_entries(data):
     for i in range(dyn['size'] // 24):
         off, info, add = struct.unpack_from(
             '<QQq', data, dyn['offset'] + i * 24)
-        out.setdefault(off, []).append((info & 0xffffffff, add))
+        _setdefault_strict(out, off, []).append((info & 0xffffffff, add))
     return out
 
 
@@ -581,7 +598,7 @@ def idiom_census(data):
                           ('r15', _R15)):
         for m in pattern.finditer(tb):
             body = containing(base + m.start())
-            cand.setdefault(body, set()).add(name)
+            _setdefault_strict(cand, body, set()).add(name)
     bodies = sorted(b for b, kinds in cand.items()
                     if kinds == {'imm1', 'r14', 'r15'})
     role_by_start = {v[0]: k for k, v in OWNERS.items()}
@@ -599,11 +616,11 @@ def idiom_census(data):
         triples = {}
         for va, kind, disp, breg, src in stores:
             if (kind == 'imm' and disp == '0x18' and src == 1):
-                triples.setdefault(breg, {})['state'] = hex(va)
+                _setdefault_strict(triples, breg, {})['state'] = hex(va)
             if (kind == 'reg' and disp == '0x20' and src == 'r14'):
-                triples.setdefault(breg, {})['data'] = hex(va)
+                _setdefault_strict(triples, breg, {})['data'] = hex(va)
             if (kind == 'reg' and disp == '0x28' and src == 'r15'):
-                triples.setdefault(breg, {})['vtable'] = hex(va)
+                _setdefault_strict(triples, breg, {})['vtable'] = hex(va)
         full = {b: t for b, t in triples.items()
                 if len(t) == 3}
         check(bool(full), f'idiom candidate {body:#x} did not verify')
@@ -639,7 +656,7 @@ def lea_census(data):
         tgt = va + (m.end() - m.start()) + 4 + disp
         if tgt in targets:
             i = bisect.bisect_right(starts, va) - 1
-            out.setdefault(hex(tgt), []).append(
+            _setdefault_strict(out, hex(tgt), []).append(
                 {'site': hex(va), 'body': hex(starts[i])})
     return out
 
