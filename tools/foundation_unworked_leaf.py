@@ -754,7 +754,7 @@ def verify_packet(root):
     window_path = os.path.join(packet, "window.txt")
     if os.path.isfile(window_path):
         data = read_target(root)
-        with open(window_path, "r", encoding="utf-8") as handle:
+        with open(window_path, "r", encoding="utf-8", newline="\n") as handle:
             checked = verify_objdump(handle.read(), data, elf_sections(data))
     return derived, checked
 
