@@ -380,7 +380,7 @@ def generate(binary, libcore, output):
     result = analyze(target, archive)
     payload = (json.dumps(result, indent=2, sort_keys=True) + '\n').encode('utf-8')
     output.mkdir(parents=True, exist_ok=False)
-    with (output / 'records.json').open('xb') as handle:
+    with (output / 'records.json').open('xb', newline="\n") as handle:
         handle.write(payload)
     return result
 
