@@ -206,7 +206,7 @@ if __name__ == '__main__':
     if args.controls:
         controls(node, image, doc, body)
     if args.write:
-        DOC.write_text(json.dumps(doc, indent=1) + '\n')
+        DOC.write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
         BODY.write_bytes(body)
         PLACED.write_bytes(placed)
     else:
