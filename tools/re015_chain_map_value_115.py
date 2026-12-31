@@ -123,8 +123,12 @@ def extract(data, authenticate=True):
     secs = sections(data)
 
     def read_va(va, size, section_name):
+        # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+        # debug) is not mapped at its sh_addr, so resolving a VA
+        # through it fabricates bytes for unmapped memory (cf.
+        # the flags & 2 gate in sibling VA-mapping helpers).
         matches = [s for s in secs if s['name'] == section_name and s['type'] != 8
-                   and s['address'] <= va and va + size <= s['address'] + s['size']]
+                   and s.get('flags', 2) & 2 and s['address'] <= va and va + size <= s['address'] + s['size']]
         if len(matches) != 1:
             raise ValueError(f'{va:#x}: no unique file-backed {section_name} mapping')
         sec = matches[0]
