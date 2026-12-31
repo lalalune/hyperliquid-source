@@ -224,7 +224,7 @@ def main():
     print("direct drop pointer control", len(negative), "bytes", sha(negative))
     require(len(negative) != len(t.body(LEAF)), "control now needs a full comparison")
     doc = dict(node115_sha256=sha(t.data), flags=FLAGS, callers=xrefs, records=records)
-    files = {"compiled.json": (json.dumps(doc, indent=2) + "\n").encode(), "bodies.bin": bodies}
+    files = {"compiled.json": (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(), "bodies.bin": bodies}
     pins = {}
     for file, data in files.items():
         pins[str((HERE / file).relative_to(ROOT))] = sha(data)
