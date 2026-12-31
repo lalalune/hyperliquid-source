@@ -387,7 +387,7 @@ if __name__ == "__main__":
     doc = dict(target_sha256=DIGEST, cargo=CARGO, compiler=version, builds=2,
                inputs={str(f.relative_to(ROOT)):sha(f.read_bytes()) for f in files},
                records=records, helpers=helpers, build=BUILD, keys=KEYS, control_sizes=controls, copy_control=copy_result)
-    for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / name
         if args.generate:
             path.write_bytes(payload)
@@ -407,4 +407,4 @@ if __name__ == "__main__":
         shard["windows"].extend(rows)
         del reg["windows"][-len(REGISTER):]
         for file, payload in ((root,reg),(path,shard)):
-            file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+            file.write_text(json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n")
