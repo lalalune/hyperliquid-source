@@ -192,7 +192,7 @@ def main():
         row, code = build(Path(tmp), target)
     doc = dict(target_sha256=SHA, records=[row], chain=chain, drift_slot=[DRIFT_SLOT, DRIFT],
                memcmp_slot=[MEMCMP, 6, 12, "memcmp"])
-    for name, data in [("records.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", code)]:
+    for name, data in [("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", code)]:
         path = HERE/name
         if args.write:
             path.write_bytes(data)
