@@ -91,7 +91,7 @@ def main():
                 compiler_unwind=[x.hex() for x in frames], unwind_equal=False,
                 locations=locations, direct=[node.edge(*e) for e in references], helpers=helpers,
                 wrong_operands=2*len(FIELDS))
-    payload = (json.dumps(data, indent=1)+"\n").encode()
+    payload = (json.dumps(data, indent=1, sort_keys=True)+"\n").encode()
     path = HERE/"inline.json"
     if opt.write:
         path.write_bytes(payload)
