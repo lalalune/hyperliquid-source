@@ -15,7 +15,7 @@ assert log.getvalue() == (prev / "offline.txt").read_text()
 h = owner["h"]
 spawn = h["spawn"]
 ctx = owner["ctx"]
-print(ctx["digest"], "owner replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
+print(ctx["digest"], "owner replay", hashlib.sha256(log.getvalue().encode()).hexdigest(), flush=True)
 driver = h["record"](0x5ce8b70, 0x5ce8d9f, "w2-thinlto")
 thread = h["record"](0x5ce7c90, 0x5ce7d06, "w2-thinlto")
 rows = spawn["landing"](0x5ce8b70, 0xca6ed8 + 0x72c310)
@@ -32,7 +32,7 @@ h["slot"](0x64ecc48, 0x5ce8390)
 rel, = [line for line in subprocess.check_output(
     ["readelf", "-Wr", "artifacts/node/115/hl-node"], text=True).splitlines()
         if line.startswith("00000000064dfe50 ")]
-print(rel)
+print(rel, flush=True)
 assert rel.split()[2:] == ["R_X86_64_GLOB_DAT", "0000000000000000",
                             "pthread_detach@GLIBC_2.34", "+", "0"]
 elf = h["probe"](root, "thread")
@@ -41,5 +41,5 @@ spec = [(21, 9, "pthread_detach", 0x64dfe50), (36, 9, "first", 0x64dfe58),
         (108, 4, h["resume"], 0x63f0a50), (114, 9, h["panic"], 0x64df4c0)]
 h["compare"](elf, ".text.cleanup", 0x5ce7c90, thread, spec)
 table = elf.get_section_by_name(".gcc_except_table.cleanup").data()
-print("object LSDA", table.hex())
+print("object LSDA", table.hex(), flush=True)
 assert table == ctx["lsda"](0x5ce7c90)[0]
