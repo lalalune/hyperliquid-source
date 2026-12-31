@@ -73,21 +73,21 @@ for a,want in obligations.items():
     try:check_instruction(a,bytes(bad),want)
     except ValueError:controls+=1
     else:raise ValueError('native mutation survived')
-print(f'Target digest, {len(R["functions"])} complete FDEs, literals, caller and closed main CFG pass; {controls} operand mutations rejected.')
-print(command(['rustc','+1.95.0','--version']).stdout.strip())
+print(f'Target digest, {len(R["functions"])} complete FDEs, literals, caller and closed main CFG pass; {controls} operand mutations rejected.', flush=True)
+print(command(['rustc','+1.95.0','--version']).stdout.strip(), flush=True)
 source=(P/'candidate.rs').read_text()
 common=['rustc','+1.95.0','--edition=2021','-C','opt-level=3','-C','overflow-checks=yes']
 with tempfile.TemporaryDirectory(prefix='.context-writer-', dir=P) as td:
     t=Path(td)
-    print(command(common+['--test',str(P/'candidate.rs'),'-o',str(t/'tests')]).stdout,end='')
-    print(command([str(t/'tests')]).stdout,end='')
+    print(command(common+['--test',str(P/'candidate.rs'),'-o',str(t/'tests')]).stdout,end='', flush=True)
+    print(command([str(t/'tests')]).stdout,end='', flush=True)
     for name,old,new in [('arity','Event::Map(13)','Event::Map(12)'),('option','c.tx_tag == 1','c.tx_tag != 0'),('hardfork_round','"round", c.hardfork_round','"round", c.round'),('time_lane','Event::Time(c.prev_time)','Event::Time(c.time)')]:
         implementation, tests = source.split('#[cfg(test)]',1)
         need(implementation.count(old)==1,'mutation anchor')
         q=t/(name+'.rs');q.write_text(implementation.replace(old,new)+'#[cfg(test)]'+tests)
         command(common+['--test',str(q),'-o',str(t/name)])
         test=command([str(t/name)],False);need(test.returncode!=0,'source mutation survived')
-        print(name+': compiled mutant rejected by tests')
+        print(name+': compiled mutant rejected by tests', flush=True)
     command(common+['--crate-type=lib','--crate-name=context_probe','--emit=obj',str(P/'candidate.rs'),'-o',str(t/'candidate.o')])
     obj=ELFFile(io.BytesIO((t/'candidate.o').read_bytes()))
     sym=next(s for s in obj.get_section_by_name('.symtab').iter_symbols() if s.name=='context_candidate')
@@ -96,5 +96,5 @@ with tempfile.TemporaryDirectory(prefix='.context-writer-', dir=P) as td:
     comparison={'target_start':'0x276a2d0','target_end':'0x276a739','target_length':len(original),'target_sha256':sha(original),'candidate_length':len(code),'candidate_sha256':sha(code),'candidate_hex':code.hex(),'raw_equal':code==original,'normalization':'none','status':'unmatched; helper callbacks and Result ABI differ'}
     if '--record' in sys.argv:(P/'comparison.json').write_text(json.dumps(comparison,indent=2)+'\n')
     else:need(comparison==json.loads((P/'comparison.json').read_text()),'fresh compiler comparison drift')
-    print(f'Full FUNC comparison: candidate {len(code)} bytes, target {len(original)} bytes; raw equal={code==original}; no masks.')
-print('PASS: static evidence and helper-contract candidate; no target execution or equivalence claim.')
+    print(f'Full FUNC comparison: candidate {len(code)} bytes, target {len(original)} bytes; raw equal={code==original}; no masks.', flush=True)
+print('PASS: static evidence and helper-contract candidate; no target execution or equivalence claim.', flush=True)
