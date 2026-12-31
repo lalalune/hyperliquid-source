@@ -31,6 +31,9 @@ Teardown (0x61c1d60, __cxa_atexit): free owned slot objects, delete[]
 the array, delete the 16-byte table.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 # ---------------------------------------------------------------------------
 # Constants pinned by the excerpts.
 # ---------------------------------------------------------------------------
@@ -61,6 +64,15 @@ def _qword(value, name):
 
 
 def _is_null_pointer(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # 0x61c1e6d (test %rax,%rax) and 0x61c1d9d (test %rdi,%rdi) treat any
     # pointer qword whose low 64 bits are zero as NULL.
     return value is None or (type(value) is int
