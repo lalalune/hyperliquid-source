@@ -210,7 +210,7 @@ def tests(scratch, probe, enc_tree):
 
         row = {"height": height, "abci_digest": "0x" + blake3(enc_tree(tree)).hexdigest(),
                "exchange_abci_hash": as_json(tree)}
-        return save(f"raw-{height}-{round_word}.jsonl", (json.dumps(row) + "\n").encode())
+        return save(f"raw-{height}-{round_word}.jsonl", (json.dumps(row, sort_keys=True) + "\n").encode())
 
     wire = (bytes(10) + bytes([0x31] * 20) + bytes([0, 0, 7, 0, 5, 40, 40, 4, 5])
             + bytes([0x71] * 32) + bytes(3))
@@ -221,9 +221,9 @@ def tests(scratch, probe, enc_tree):
     }
 
     def run_case(name, data):
-        manifest = save(name, json.dumps(data).encode())
+        manifest = save(name, json.dumps(data, sort_keys=True).encode())
         result = check(scratch / manifest["path"], manifest["sha256"], scratch, probe, enc_tree)
-        print(json.dumps(result))
+        print(json.dumps(result, sort_keys=True))
         return result
 
     positive = run_case("both-match.json", spec)
@@ -249,6 +249,6 @@ if __name__ == "__main__":
         probe = build(args.repo.resolve(), scratch)
         if args.case:
             result = check(args.case.resolve(), args.case_sha, scratch, probe, enc_tree)
-            print(json.dumps(result))
+            print(json.dumps(result, sort_keys=True))
             raise SystemExit(0 if result["matches_h"] and result["matches_h_plus_one"] else 1)
         tests(scratch, probe, enc_tree)
