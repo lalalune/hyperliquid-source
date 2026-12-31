@@ -173,13 +173,13 @@ def main():
         if args.write:
             file.write_bytes(data.encode())
         require(file.read_bytes() == data.encode(), file.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("Fresh builds" if args.objects else "Saved records")
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("Fresh builds" if args.objects else "Saved records", flush=True)
     for r in doc["rows"]:
         a = r["start"]
-        print(hex(a), SYMBOLS[a], SIZES[a], "bytes, unwind equal,", len(r["relocations"]), "operands")
-    print(len(calls), "address tag branches, date success adds one day, startup early return")
-    print("Two separate parser controls differ by four trailing zero CFA bytes")
+        print(hex(a), SYMBOLS[a], SIZES[a], "bytes, unwind equal,", len(r["relocations"]), "operands", flush=True)
+    print(len(calls), "address tag branches, date success adds one day, startup early return", flush=True)
+    print("Two separate parser controls differ by four trailing zero CFA bytes", flush=True)
 
 
 if __name__ == "__main__":
