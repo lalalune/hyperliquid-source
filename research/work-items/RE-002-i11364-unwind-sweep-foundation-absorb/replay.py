@@ -183,11 +183,11 @@ def main():
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("0x2cf8f20..0x2cf9c20 and 0x4d52b60..0x4d537db match after placement, 35 fields each")
-    print("Seven helper bodies agree outside relocation fields. Two helpers remain one byte short each.")
-    print("Nine exact unwind comparisons, four new ledger entries. Direct control has four extra CFA bytes.")
-    print("0x2cf8f20 placed SHA-256", sha256(placed).hexdigest())
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("0x2cf8f20..0x2cf9c20 and 0x4d52b60..0x4d537db match after placement, 35 fields each", flush=True)
+    print("Seven helper bodies agree outside relocation fields. Two helpers remain one byte short each.", flush=True)
+    print("Nine exact unwind comparisons, four new ledger entries. Direct control has four extra CFA bytes.", flush=True)
+    print("0x2cf8f20 placed SHA-256", sha256(placed).hexdigest(), flush=True)
 
 
 if __name__ == "__main__":
