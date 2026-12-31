@@ -36,8 +36,8 @@ Builds, both with features `ballast,byhand`, 4 codegen units, release profile wi
 
 ## What the node shows: `0x419c5c0`
 
-- One direct caller: `0x44bfc6e` in `0x44bfa30`, registered as `action-wire RegisterQuestion MessagePack encoder`. Before the call it loads the field key `namedOutcomes` (`0x7d2d9d`, 13 bytes) and the struct name `UnvalidatedCollection` (`0x7d39d4`, 21 bytes), the name argument of `serialize_newtype_struct`.
-- `RE-010-i3912-named-outcome-pairs-115` already gave the extent `0x419c5c0..0x419ca45` and the 48-byte element with eight `write_str` calls; its models were 1,180, 728 and 915 bytes. This packet adds the build that gives the node's 1,157 bytes.
+- One direct caller: `0x44bfc6e` in `0x44bfa30`, registered as `action-wire RegisterQuestion MessagePack encoder`. Before the call it loads the field key `namedOutcomes` (`0x7d2d9d`, length `0xd` at `0x44bfc40`) and the struct name `UnvalidatedCollection` (`0x7d39d4`, length `0x15` at `0x44bfc63`), the name argument of `serialize_newtype_struct`.
+- `RE-010-i3912-named-outcome-pairs-115` already gave the extent `0x419c5c0..0x419ca45` and the 48-byte element with eight `write_str` calls; its model with 48-byte rows compiled to 1,180 bytes, the one with 96-byte rows to 728 and 915. This packet adds the build that gives the node's 1,157 bytes.
 - Elements are 48 bytes. Each is written as the byte `0x92` (array of two) pushed straight into the buffer, growing through `do_reserve_and_handle` (`0x43bd910`), then two `write_str` calls for pointer/length at `+0x8/+0x10` and `+0x20/+0x28`.
 - The first element is written before the loop; the loop exists twice (direct writer and 128-byte buffer), so `write_str` has eight call sites.
 - Two properties that most builds of the same source do not have:
@@ -66,10 +66,10 @@ For `0x419c5c0` (build pairs) the same two devices act as follows. Unit placemen
 
 | Device | Effect before linking | Property |
 | --- | --- | --- |
-| `ballast`: 14 writer types, 4 units | `write_str` and `write_str_len` are in the unit of the list writer; `write_array_len` and `write_marker` are in another one. With all of them in one unit (12 writers, 2 units: 238 instructions against 273) the eight tests are gone. My reading: LLVM then sees that `write_str` returns `Ok` for every input and replaces the result at the call sites | `write_str` results tested |
-| `byhand` | as above: `UnknownLengthCompound::from` external. Without it and with the placement above the build differs only in those loads (275 instructions against 273) | depth and configuration read after the allocation |
+| `ballast`: 14 writer types, 4 units | `write_str` and `write_str_len` are in the unit of the list writer; `write_array_len` and `write_marker` are in another one. With all of them in one unit (12 writers, 2 units, both features: 237 instructions against 273) the eight tests are gone. My reading: LLVM then sees that `write_str` returns `Ok` for every input and replaces the result at the call sites | `write_str` results tested |
+| `byhand` | as above: `UnknownLengthCompound::from` external. Without it and with the placement above (the nohand4 control) the build differs in those loads and in the frame, 16 bytes larger for them (275 instructions against 273) | depth and configuration read after the allocation |
 
-The caller (`serialize_field` of the record) must be in another unit than the list writer, otherwise the writer is opened inside it and no function of its own is emitted (seen at 12 writers, 4 units).
+The caller (`serialize_field` of the record) must be in another unit than the list writer, otherwise the writer is opened inside it and no function of its own is emitted (seen at 12 writers, 4 units in scratch builds).
 
 Controls (`control_builds.py`, one device dropped each; every one is rejected by the comparison):
 
