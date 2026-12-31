@@ -135,7 +135,7 @@ if __name__ == "__main__":
         print("reject reversed vectors", len(wrong[1]), sha(wrong[1]), exc)
     else:
         raise AssertionError("accepted reversed vectors")
-    report = (json.dumps(dict(target_sha256=elf.SHA, records=[row]), indent=2)+"\n").encode()
+    report = (json.dumps(dict(target_sha256=elf.SHA, records=[row]), indent=2, sort_keys=True)+"\n").encode()
     for file, content in [("bodies.bin", body), ("census.json", report)]:
         if args.write:
             (HERE / file).write_bytes(content)
