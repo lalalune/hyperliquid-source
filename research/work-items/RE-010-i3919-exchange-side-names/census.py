@@ -204,7 +204,7 @@ def main():
         bodies += a[name][0]
     doc = dict(target_sha256=TARGET, records=records, xrefs=edges,
                controls=dict(last_error=other.hex(), length_only=a["size_only"].hex()))
-    for name, data in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", bodies)]:
+    for name, data in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", bodies)]:
         if args.save:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
