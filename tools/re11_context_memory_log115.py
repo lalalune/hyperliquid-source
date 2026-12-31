@@ -24,6 +24,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -376,7 +396,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1235,7 +1255,7 @@ def rd_value(c, mut=frozenset()):
 def rd_model(c, mut=frozenset()):
     """Result code, new stack length and written stack slots after one body."""
     op, n = c["op"], c["n"]
-    gate = RD_GATES.get(op)
+    gate = _get_strict(RD_GATES, op)
     if "chainid_gate_7" in mut and op == 0x46:
         gate = 7
     if "basefee_ungated" in mut and op == 0x48:
@@ -1463,10 +1483,10 @@ def rd_expected_calls(f):
 def rd_opcode_slots(image):
     rows = {}
     for table in RD_OP_TABLES:
-        if image.relative.get(table + 8 * RD_SLOAD_OP) not in RD_SLOAD_BODIES:
+        if _get_strict(image.relative, table + 8 * RD_SLOAD_OP) not in RD_SLOAD_BODIES:
             fail(f"opcode table {table:#x} is not anchored by the SLOAD slot")
         for op, body in sorted(list((o, b[0]) for o, b in RD_BODIES.items()) + list(RD_EXCLUDED.items())):
-            got = image.relative.get(table + 8 * op)
+            got = _get_strict(image.relative, table + 8 * op)
             if got != body:
                 fail(f"opcode table {table:#x} slot {op:#x} is {got}")
             rows[f"{table:#x}+{8 * op:#x}"] = {"opcode": f"{op:#x}", "target": f"{got:#x}",
@@ -1633,7 +1653,7 @@ def rd_outcome(c, want, got):
     if "error" in got:
         return name + "/error"
     tag = {RD_R_OK: "ok", RD_R_NOT_ACTIVATED: "not-activated", RD_R_UNDERFLOW: "underflow", RD_R_OVERFLOW: "overflow"}
-    out = name + "/" + tag.get(got["ret"], f"r{got['ret']:#x}")
+    out = name + "/" + _get_strict(tag, got["ret"], f"r{got['ret']:#x}")
     if got["ret"] == RD_R_OK:
         x = c["ctx"]
         if c["op"] == 0x3a:
@@ -1672,7 +1692,7 @@ def rd_generate(out):
             res = f"ret={got['ret']:#x},n={got['n']}"
             if want is not None and want["writes"]:
                 res += ",word=" + rd_wtag(next(iter(want["writes"].values())))
-        classes[oc] = classes.get(oc, 0) + 1
+        classes[oc] = _get_strict(classes, oc, 0) + 1
         lines.append(f"{i}\t{c['op']:#x}\t{RD_BODIES[c['op']][1]}\t{c['mode']}\t{c['interp'][RD_I_SPEC]:#x}\t{c['n']}\t"
                      f"{rd_wtag(c['top'][-1] if c['top'] else None)}\t{oc}\t{res}\t{'yes' if ok else 'NO'}")
     (out / "context-reads-cases.tsv").write_text("\n".join(lines) + "\n")
@@ -2301,10 +2321,10 @@ def mr_static_evidence(image):
     starts = set(MR_BODIES.values()) | {MR_EXPAND, MR_SPONGE["absorb"][1], MR_SPONGE["squeeze"][1], MR_PERMUTATION[1]}
     fdes = fde_rows(image, starts)
     for table in MR_OP_TABLES:
-        if image.relative.get(table + 8 * MR_SLOAD_OP) not in MR_SLOAD_BODIES:
+        if _get_strict(image.relative, table + 8 * MR_SLOAD_OP) not in MR_SLOAD_BODIES:
             fail(f"opcode table {table:#x} is not anchored by the SLOAD slot")
         for op in MR_OPS:
-            if image.relative.get(table + 8 * op) != MR_BODIES[op]:
+            if _get_strict(image.relative, table + 8 * op) != MR_BODIES[op]:
                 fail(f"opcode table {table:#x} slot {op:#x} does not name {mr_name(op)}")
     for va, want, _ in MR_CHECKED:
         got = mr_hexs(image.code(va, len(bytes.fromhex(want.replace(" ", "")))))
@@ -2446,9 +2466,9 @@ def mr_generate(out):
     for c, want, got, ok in rows:
         n = c["len"]
         g = lambda i: mr_wtag(c["stack"][i]) + (f":{c['stack'][i]:#x}" if i in c["stack"] and c["stack"][i] < 0x1000 else "") if i in c["stack"] else "-"
-        res = want["stack"].get(want["len"] - 1) if c["op"] == MR_KECCAK and want["ret"] == MR_R_OK else None
+        res = _get_strict(want["stack"], want["len"] - 1) if c["op"] == MR_KECCAK and want["ret"] == MR_R_OK else None
         oc = mr_outcome(c, want)
-        classes[(mr_name(c["op"]), oc)] = classes.get((mr_name(c["op"]), oc), 0) + 1
+        classes[(mr_name(c["op"]), oc)] = _get_strict(classes, (mr_name(c["op"]), oc), 0) + 1
         lines.append("\t".join([
             c["id"], mr_name(c["op"]), f"{c['spec']:#x}", str(n), g(n - 1), g(n - 2), g(n - 3), f"{c['base']:#x}",
             str(c["words"]), f"{c['mlen']:#x}", f"{c['gas']:#x}",
@@ -3023,10 +3043,10 @@ LG_CHECKED = (
 def lg_opcode_slots(image):
     rows = {}
     for table in LG_OP_TABLES:
-        if image.relative.get(table + 8 * LG_SLOAD_OP) not in LG_SLOAD_BODIES:
+        if _get_strict(image.relative, table + 8 * LG_SLOAD_OP) not in LG_SLOAD_BODIES:
             fail(f"opcode table {table:#x} is not anchored by the SLOAD slot")
         for op, (body, _) in sorted(LG_BODIES.items()):
-            got = image.relative.get(table + 8 * op)
+            got = _get_strict(image.relative, table + 8 * op)
             if got != body:
                 fail(f"opcode table {table:#x} slot {op:#x} is {got}")
             rows[f"{table:#x}+{8 * op:#x}"] = {"opcode": f"{op:#x}", "target": f"{got:#x}"}
@@ -3117,7 +3137,7 @@ def lg_static_evidence(image):
                 role = "vtable-drop"
             else:
                 role = f"direct {target:#x}"
-            roles[role] = roles.get(role, 0) + 1
+            roles[role] = _get_strict(roles, role, 0) + 1
         op, name = names[f]
         pad = lg_unwind_body(image, f, decoded[f])
         funcs[f"{f:#x}"] = {"opcode": f"{op:#x}", "inferred_name": name, "fde_end": f"{hi:#x}",
@@ -3233,7 +3253,7 @@ def lg_outcome(c, want, got):
         return name + "/error"
     if got["panic"]:
         return name + "/panic-" + got["panic"][0]
-    out = name + "/" + LG_TAGS.get(got["ret"], f"expand-error-{got['ret']:#x}")
+    out = name + "/" + _get_strict(LG_TAGS, got["ret"], f"expand-error-{got['ret']:#x}")
     rec = got["rec"]
     if got["ret"] == LG_R_UNDERFLOW and rec["drop"]:
         out += "-topics-dropped-data"
@@ -3265,7 +3285,7 @@ def lg_generate(out):
             res = f"ret={got['ret']:#x},n={got['n']},gas={got['gas']:#x}"
             if got.get("log") is not None:
                 res += ",log=" + hashlib.sha256(got["log"] + got["topics"] + got["data"]).hexdigest()[:16]
-        classes[oc] = classes.get(oc, 0) + 1
+        classes[oc] = _get_strict(classes, oc, 0) + 1
         n, w = c["n"], c["words"]
         off = f"{w[n - 1]:#x}" if n >= 1 and w[n - 1] <= M64 else ("-" if n < 1 else "high")
         ln = f"{w[n - 2]:#x}" if n >= 2 and w[n - 2] <= M64 else ("-" if n < 2 else "high")
