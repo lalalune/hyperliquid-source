@@ -494,7 +494,7 @@ def main():
             print("differs: %s" % name)
             status = 1
     print(json.dumps({k: summary[k] for k in ("scan", "cases", "mismatches_vs_model", "halts", "totals",
-                                               "negative_controls_caught_cases", "mutants")}, indent=1))
+                                               "negative_controls_caught_cases", "mutants")}, indent=1, sort_keys=True))
     if mismatches or halts or not all(negatives.values()) or summary["mutants"]["survived_reached"]:
         status = 1
     return status
