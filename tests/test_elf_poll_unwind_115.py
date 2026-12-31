@@ -12,7 +12,7 @@ spec.loader.exec_module(audit)
 class PollUnwind(unittest.TestCase):
     def test_complete_replay(self):
         actual = audit.replay()
-        self.assertEqual(json.loads(json.dumps(actual)), json.loads((PACKET/'records.json').read_text()))
+        self.assertEqual(json.loads(json.dumps(actual, sort_keys=True)), json.loads((PACKET/'records.json').read_text()))
         t = actual['totals']
         self.assertEqual(t['calls'], sum(t[k] for k in ('absent', 'no_pad', 'action', 'cleanup')))
         self.assertEqual(t['calls'], sum(t[k] for k in ('resolved_fde', 'resume', 'memcpy',
