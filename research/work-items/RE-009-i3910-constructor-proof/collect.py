@@ -171,7 +171,7 @@ def menu(base):
             print("capture", tag, "full" if full else "linked only", flush=True)
             cases[tag] = collect(path, full)
     out = dict(names=[json.loads(k) for k in NAMES], shapes=[json.loads(k) for k in SHAPES], builds=cases)
-    data = json.dumps(out, separators=(",", ":")) + "\n"
+    data = json.dumps(out, separators=(",", ":"), sort_keys=True) + "\n"
     (base/"links.json").write_text(data)
     print("links.json", sha256(data.encode()).hexdigest(), len(data), "bytes")
 
