@@ -142,7 +142,7 @@ if __name__=='__main__':
     result.update(cases=len(answers),outcomes=dict(counts),digests=len(run.hashes_by_input),
         case_sha256=hashlib.sha256(data.encode()).hexdigest(),controls=controls(run,ops))
     path=HERE/'records.json'
-    doc=(json.dumps(result,indent=2)+'\n').encode()
+    doc=(json.dumps(result,indent=2, sort_keys=True)+'\n').encode()
     if sys.argv[2:]==['--write']:
         path.write_bytes(doc)
     assert path.read_bytes()==doc
