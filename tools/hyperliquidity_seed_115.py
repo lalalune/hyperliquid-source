@@ -18,6 +18,22 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _discard_strict(container, element):
+    """container.discard(element) refusing an empty str element.
+
+    A computed element name that silently collapsed to "" never
+    identifies a real member: set.discard("") quietly does nothing
+    (when "" is not a member), so the caller believes the element
+    was removed while the real member stays in the set. Reject an
+    empty str element; every other call delegates unchanged,
+    including discard's tolerance of absent non-empty elements.
+    """
+    if isinstance(element, str) and not element:
+        raise ValueError("discard element is empty; refusing silent no-op removal from %r" % (container,))
+    return container.discard(element)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -1080,7 +1096,7 @@ def rand_R(rng, row0, a, b, present):
     if rng.random() < 0.5:
         height = rng.choice((0, 1))
         pool = set(rng.getrandbits(rng.choice((8, 40, 64))) for _ in range(rng.randint(0, 6)))
-        pool.discard(row0)
+        _discard_strict(pool, row0)
         if present:
             pool.add(row0)
         keys = sorted(pool)
