@@ -246,7 +246,7 @@ def main():
         print(f"control, {name}: {len(body)} bytes, rejected")
     data = dict(target_sha256=SHA256, build=BUILD, rustflags=FLAGS, source_control_sizes=controls, records=records,
                 source_sha256={str(p.relative_to(HERE / "source")): sha(p.read_bytes()) for p in sorted((HERE / "source").rglob("*")) if p.is_file()})
-    for name, text in (("records.json", json.dumps(data, indent=1) + "\n"), ("rebuilt.hex", blob.hex() + "\n")):
+    for name, text in (("records.json", json.dumps(data, indent=1, sort_keys=True) + "\n"), ("rebuilt.hex", blob.hex() + "\n")):
         if write:
             (HERE / name).write_text(text)
         require((HERE / name).read_text() == text, f"{name} not reproduced")
