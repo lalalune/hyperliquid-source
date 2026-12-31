@@ -3,6 +3,26 @@
 Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Transcribed from the instructions; research/work-items/RE-001-node115-options-string-parser replays the target against it.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 OK = 0
 INVALID_ARGUMENT = 4
@@ -75,7 +95,7 @@ def next_token(text, start):
         return (None, trim(text[start:]), None) if end < 0 else (None, trim(text[start:end]), _byte_offset(text, end))
     depth, close = 1, start + 1
     while close < size:
-        depth += {"{": 1, "}": -1}.get(text[close], 0)
+        depth += _get_strict({"{": 1, "}": -1}, text[close], 0)
         if depth == 0:
             break
         close += 1
