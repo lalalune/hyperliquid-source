@@ -38,6 +38,26 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import (SHA256, RELATIVE, TARGET, direct_calls, fixed, frame, read_va,
                                  relative_relocations, rip_target, text)
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-periodic-state-path-115'
 
@@ -132,7 +152,7 @@ def str_name(data, rel, ref):
         raise ValueError('string reference must be an exact qword integer')
     if type(rel) is not dict:
         raise ValueError('relocations must be an exact dict')
-    ptr = rel.get(ref)
+    ptr = _get_strict(rel, ref)
     if ptr is None:
         raise ValueError(f'string reference {ref:#x} has no relocation')
     if type(ptr) is not int or not 0 <= ptr < (1 << 64):
@@ -149,7 +169,7 @@ def bind(data, fdes):
             raise ValueError(f'reference at {va:#x} changed')
     rel = relative_relocations(data)
     for slot, target in RELOCATIONS.items():
-        if rel.get(slot) != target:
+        if _get_strict(rel, slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
     for va, expect in STRINGS.items():
         if read_va(data, va, len(expect)) != expect:
@@ -157,7 +177,7 @@ def bind(data, fdes):
     for va, (file_va, length, line, col) in LOCATIONS.items():
         raw = read_va(data, va, 24)
         _, flen, fline, fcol = struct.unpack('<QQII', raw)
-        if (rel.get(va), flen, fline, fcol) != (file_va, length, line, col):
+        if (_get_strict(rel, va), flen, fline, fcol) != (file_va, length, line, col):
             raise ValueError(f'Location at {va:#x} changed')
     names = {va: str_name(data, rel, ref).decode() for va, ref in ((0x5485fee, 0x64aa220),
                                                                    (0x38d82c0, 0x646ea00),
