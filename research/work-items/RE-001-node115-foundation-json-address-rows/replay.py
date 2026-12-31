@@ -132,11 +132,11 @@ def rebuild(t, fdes, directory):
                             symbol="JSON SmallMap visitor [layout stand-ins] " + name,
                             relocations=reloc, bindings=bindings, **result))
         pool.extend(body)
-        print(hex(a), model, len(body), result["raw_equal_bytes"], result["equal_non_relocation_bytes"])
+        print(hex(a), model, len(body), result["raw_equal_bytes"], result["equal_non_relocation_bytes"], flush=True)
     # The one-word probe is a real failed candidate, kept out of the registry.
     stamp = len(instances["Stamp"][1][1])
     assert stamp != t.fde[0x373daa0] - 0x373daa0
-    print("rejected Stamp", stamp, "vs", t.fde[0x373daa0] - 0x373daa0)
+    print("rejected Stamp", stamp, "vs", t.fde[0x373daa0] - 0x373daa0, flush=True)
     # Main already owns the other instances through p06-l1map-readers.
     # Keep their comparisons for cross-checking without registering them again.
     controls = []
@@ -151,7 +151,7 @@ def rebuild(t, fdes, directory):
             row['compiled_hex'] = code.hex()
             controls.append(row)
     windows = [row for row in windows if 'offset' in row]
-    print('registration', len(windows), len(pool), 'prior controls', len(controls))
+    print('registration', len(windows), len(pool), 'prior controls', len(controls), flush=True)
     doc = dict(target_sha256=census.SHA, prior_controls=controls, windows_total=len(windows), bytes_total=len(pool),
                raw_equal_bytes=sum(w["raw_equal_bytes"] for w in windows),
                unique_bodies=len({w["body_sha256"] for w in windows}), windows=windows)
@@ -165,7 +165,7 @@ def main():
     args = parser.parse_args()
     assert args.builds[0].resolve() != args.builds[1].resolve()
     t = census.Target()
-    print("node115", sha(t.raw))
+    print("node115", sha(t.raw), flush=True)
     fdes = {f["start"]: f for f in eh_frame_records(t.raw)[1]}
     stub = t.read(0x63f0a50, 6)
     assert stub[:2] == b"\xff\x25"
@@ -178,14 +178,14 @@ def main():
     first, second = [rebuild(t, fdes, path) for path in args.builds]
     assert first == second
     for filename, data in zip(["bodies.bin", "census.json"], first):
-        print(filename, sha(data))
+        print(filename, sha(data), flush=True)
         if args.write:
             (HERE/filename).write_bytes(data)
         assert (HERE/filename).read_bytes() == data
     census.HERE = HERE
     doc = census.verify()
     print("verified", doc["windows_total"], doc["bytes_total"], doc["raw_equal_bytes"],
-          "two builds, LSDA, caller, bindings, truncation, operand and opcode controls")
+          "two builds, LSDA, caller, bindings, truncation, operand and opcode controls", flush=True)
 
 
 if __name__ == "__main__":
