@@ -101,13 +101,13 @@ def main():
     require(bodies.read_bytes() == base.image_of(proof["models"]), "bodies drift")
     recheck(proof)
     rows = proof["records"]
-    print(HERE.name, SHA, "builds", len(args.builds))
+    print(HERE.name, SHA, "builds", len(args.builds), flush=True)
     print("windows", len(rows), "bytes", sum(r["end"]-r["start"] for r in rows), "outside relocations",
-          sum(r["outside"] for r in rows), "raw equal", sum(r["raw_equal"] for r in rows))
+          sum(r["outside"] for r in rows), "raw equal", sum(r["raw_equal"] for r in rows), flush=True)
     for r in rows:
         print(f"{r['start']:#x} {r['end']-r['start']} raw_equal {r['raw_equal']} heap reader {r['basis']['heap_reader']:#x}",
               "struct readers", " ".join(f"{g:#x}" for g in r["basis"]["struct_readers"]),
-              "callees", " ".join(f"{c['target']:#x}={c['equal']}" for c in r["callees"]))
+              "callees", " ".join(f"{c['target']:#x}={c['equal']}" for c in r["callees"]), flush=True)
 
 
 if __name__ == "__main__":
