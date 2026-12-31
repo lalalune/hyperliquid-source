@@ -1712,11 +1712,11 @@ def bh_generate(out):
     ctl = bh_controls(image, cases)
     (out / "blockhash-negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "blockhash-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "blockhash-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True, allow_nan=False) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": classes,
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "blockhash-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "blockhash-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -2573,7 +2573,7 @@ def cr_generate(out):
                   "keep_one_part_min_spec_exclusive": CR_ALL_BUT_GATE, "host_spec_large_limit_min": CR_HOST_SPEC_BIG,
                   "default_initcode_limits": ["0xc000", "0x10000"], "old_action_none_tag": f"{CR_OLD_NONE:#x}"},
     }
-    (out / "create-frame-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
+    (out / "create-frame-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True, allow_nan=False) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
     (out / "create-frame-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
     summary = {
@@ -2584,7 +2584,7 @@ def cr_generate(out):
         "negative_controls": len(ctl), "negative_controls_detected": sum(1 for r in ctl if r[2] == "detected"),
         "outcome_classes": len(classes),
     }
-    (out / "create-frame-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "create-frame-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -2669,7 +2669,7 @@ def generate(out, full=False, workers=2):
             summary["full_listings"][path.name] = pin
     summary.update({"cases": totals[0], "mismatches": totals[1],
                     "negative_controls": {"total": totals[2], "detected": totals[3]}})
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -2684,7 +2684,7 @@ def main(argv=None):
     except ToolError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps({k: summary[k] for k in ("cases", "mismatches", "negative_controls")}, sort_keys=True))
+    print(json.dumps({k: summary[k] for k in ("cases", "mismatches", "negative_controls")}, sort_keys=True, allow_nan=False))
     bad = summary["mismatches"] or summary["negative_controls"]["detected"] != summary["negative_controls"]["total"]
     return 1 if bad else 0
 
