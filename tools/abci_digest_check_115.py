@@ -237,6 +237,13 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    # Both paths are the exact Paths main()/the defaults pass:
+    # a str binary crashed raw inside the identity check and a
+    # str output crashed raw on mkdir after the bind work.
+    if not isinstance(binary, Path):
+        raise ValueError('binary path must be a Path')
+    if output is not None and not isinstance(output, Path):
+        raise ValueError('output path must be a Path or None')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
