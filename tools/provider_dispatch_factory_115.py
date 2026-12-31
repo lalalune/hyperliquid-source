@@ -23,6 +23,17 @@ E8 caller and no lea site: it is reached only through vtable slot 21.
 
 import numbers
 
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
+
 FACTORY = 0x5FFABD0
 DISPATCHER = 0x5FFA710
 WRAPPER = 0x5FFAE10
@@ -88,7 +99,7 @@ def _qword(value, label):
 def _byte(value, label):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % label)
-    return value & 0xFF
+    return _exact_mask(value, 0xFF)
 
 
 def _field(obj, name):
