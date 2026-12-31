@@ -12,7 +12,7 @@ builds.__globals__['here'] = here
 image = s.F.load_image()
 assert s.SHA256 == weight['v'].SHA256
 assert image.exact_fde(s.ENTRY) == (s.ENTRY,s.ENTRY_END)
-print('split', *map(hex,image.exact_fde(s.ENTRY)))
+print('split', *map(hex,image.exact_fde(s.ENTRY)), flush=True)
 temp = s.HEAP_BASE+0x52000
 
 
@@ -76,16 +76,16 @@ for amount,ratio,share,(first,second),n,tag in cases:
     out = u.one(amount,ratio,share,first,second,n,tag)
     counts[tuple(out.split()[:2])] += 1
     expected.append(out)
-print(counts)
+print(counts, flush=True)
 for pc in [0x44afcdd,s.APPLY,0x44ae2a4,0x44afdae,0x44afe28,0x44affa7,0x436e0a0]:
-    print(hex(pc),u.machine.counts.get(pc,0))
+    print(hex(pc),u.machine.counts.get(pc,0), flush=True)
 for i in (48,50,51,58,434,435):
-    print(inputs[i].strip(),expected[i])
+    print(inputs[i].strip(),expected[i], flush=True)
 builds(inputs,expected)
 for pc,old,new in [(0x44afc86,0xd8,0xd0),(0x44afe2c,8,16)]:
     assert image.blob[image.offset(pc)]==old
     bad = Split({pc:new})
     changed = sum(bad.one(a,r,h,x,y,n,t)!=out
                   for (a,r,h,(x,y),n,t),out in zip(cases,expected,strict=True))
-    print(hex(pc),old,new,changed,'changed')
+    print(hex(pc),old,new,changed,'changed', flush=True)
     assert changed
