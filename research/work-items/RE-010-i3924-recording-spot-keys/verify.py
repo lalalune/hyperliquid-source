@@ -174,7 +174,7 @@ def main():
     print('raw equal', record['raw_equal_bytes'], '/', SIZE, 'non-relocation equal',
           record['equal_non_relocation_bytes'], '/', record['non_relocation_bytes'])
     print('Rejected mutations:', controls(record, source, target))
-    text = json.dumps(record, indent=2) + '\n'
+    text = json.dumps(record, indent=2, sort_keys=True) + '\n'
     if args.write:
         path.write_text(text)
         body_path.write_text(source.hex() + '\n')
