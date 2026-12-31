@@ -251,4 +251,4 @@ if __name__ == "__main__":
     if args.write:
         generate(args.write)
     doc = verify()
-    print(json.dumps(doc["summary"]), len(doc["rejected"]), "rejected")
+    print(json.dumps(doc["summary"]), len(doc["rejected"]), "rejected", flush=True)
