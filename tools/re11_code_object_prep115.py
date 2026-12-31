@@ -539,6 +539,10 @@ def evaluate(image, override=None, mut=frozenset(), stop_on_first=False, machine
 def static_evidence(image):
     _, fdes = base.fde_extents.eh_frame_records(image.data, image.secs)
     rows = {f["start"]: f["end"] for f in fdes if f["start"] in FUNCS}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(rows) != sum(1 for f in fdes if f["start"] in FUNCS):
+        raise ValueError('duplicate FDE start')
     for f in FUNCS:
         if f not in rows:
             fail(f"no FDE starts at {f:#x}")
