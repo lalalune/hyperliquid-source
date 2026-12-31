@@ -155,7 +155,7 @@ def main():
         maintain(ITEMS / WORKERS[0x3D5DCA0][0], out)
         records.append(inspect(0x3D5DCA0, target, out / "split"))
         records.append(inspect(0x4D98C40, target, out / "dispatch"))
-    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2, sort_keys=True) + "\n"
     if args.stdout:
         print(data, end="")
     else:
