@@ -176,7 +176,10 @@ class RunnerPanic(Exception):
 
 def grow_capacity(old_cap):
     """New capacity from the grow helper 0x5c8b980: max(4, 2 * old)."""
-    return max(4, (2 * _exact(old_cap, "capacity")) & ((1 << 64) - 1))
+    old_cap = _exact(old_cap, "capacity")
+    if old_cap > (1 << 63) - 1:
+        raise ValueError("capacity doubling wraps the qword")
+    return max(4, 2 * old_cap)
 
 
 class KeyState:
