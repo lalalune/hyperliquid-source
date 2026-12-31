@@ -15,6 +15,17 @@ import struct
 import subprocess
 import sys
 
+
+def _exact_strip(value):
+    # str.strip() silently removes surrounding whitespace, so
+    # a padded field reads as a value it does not spell
+    # instead of refusing like any other malformed field.
+    # Evidence fields are exact; padding refuses.
+    if type(value) not in (str, bytes) or value.strip() != value:
+        raise ValueError('field is not exact (surrounding whitespace)')
+    return value
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
     ROOT, "research", "work-items",
@@ -494,7 +505,7 @@ def num(v):
     if type(v) is int:
         return _int(v, "range bound", 0, _U64)
     if type(v) is str:
-        text = v.strip()
+        text = _exact_strip(v)
         if re.fullmatch(r"0x[0-9a-fA-F]+", text) \
                 or re.fullmatch(r"[0-9a-fA-F]+", text):
             return _int(int(text, 16), "range bound", 0, _U64)
