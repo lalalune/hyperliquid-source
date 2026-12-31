@@ -251,8 +251,12 @@ def selected_section(secs, name):
 
 
 def offset(secs, va, size):
+    # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+    # debug) is not mapped at its sh_addr, so resolving a VA
+    # through it fabricates bytes for unmapped memory (cf.
+    # the flags & 2 gate in sibling VA-mapping helpers).
     found = [s['offset'] + va - s['address'] for s in secs if s['type'] != 8 and
-             s['address'] <= va and va + size <= s['address'] + s['size']]
+             s.get('flags', 2) & 2 and s['address'] <= va and va + size <= s['address'] + s['size']]
     demand(len(found) == 1, 'ambiguous or unmapped VA')
     return found[0]
 
