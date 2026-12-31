@@ -217,8 +217,8 @@ def measure(rebuild_twice):
         rows.append(dict(address=hex(addr), kind=kind, source=name, offset=len(blob), size=size,
                          sha256=sha(raw), lea=refs.get(addr, []), locations=sites.get(addr, [])))
         blob.extend(payload)
-    print(f"{len(rows)} objects, {len(blob)} raw-equal bytes, {mutations} flips rejected")
-    print(f"{sum(map(len, refs.values()))} LEAs, {sum(map(len, sites.values()))} Location slots")
+    print(f"{len(rows)} objects, {len(blob)} raw-equal bytes, {mutations} flips rejected", flush=True)
+    print(f"{sum(map(len, refs.values()))} LEAs, {sum(map(len, sites.values()))} Location slots", flush=True)
     return bytes(blob), dict(target_sha256=SHA, object_sha256=sha(obj),
                              inventory_sha256=sha((INVENTORY / "inventory.tsv").read_bytes()), records=rows)
 
@@ -252,7 +252,7 @@ def main():
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--twice", action="store_true")
     args = parser.parse_args()
-    print("Node #115", SHA)
+    print("Node #115", SHA, flush=True)
     blob, doc = measure(args.twice)
     files = {HERE/"probe.bin": blob, HERE/"records.json": (json.dumps(doc, indent=1)+"\n").encode(),
              SHARD: (json.dumps(shard(doc["records"]), separators=(",", ":"))+"\n").encode()}
@@ -260,7 +260,7 @@ def main():
         if args.write:
             path.write_bytes(expected)
         check(path.read_bytes() == expected, path.name)
-    print("PASS", sha(blob))
+    print("PASS", sha(blob), flush=True)
 
 
 if __name__ == "__main__":
