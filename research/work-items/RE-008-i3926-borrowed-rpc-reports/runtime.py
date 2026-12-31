@@ -29,7 +29,7 @@ def plan():
         # contain the query bytes.
         query = {"after_round": len(requests), "until_block_hash": "0x" + "42"*32}
         line = ["2024-02-29T07:08:09.010203", ["Rpc requester response", query, reply]]
-        lines.append(json.dumps(line, separators=(",", ":")) + "\n")
+        lines.append(json.dumps(line, separators=(",", ":"), sort_keys=True) + "\n")
         requests.append(source + "\n")
         packed.append(flag)
         if flag != 2:
