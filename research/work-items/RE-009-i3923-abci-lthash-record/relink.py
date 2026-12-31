@@ -29,7 +29,7 @@ def variant(p):
     (out/"linked.rs").write_text(s)
     config["inputs"]["linked.rs"] = sha(s.encode())
     subprocess.run(config["commands"][-1], cwd=out, check=True)
-    (out/"build.json").write_text(json.dumps(config, indent=2)+"\n")
+    (out/"build.json").write_text(json.dumps(config, indent=2, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
