@@ -219,7 +219,7 @@ def main():
     print(f'2 FDEs, {len(blob)} placed bytes, {controls} controls rejected')
     report = dict(target=dict(sha256=link.SHA, path='artifacts/node/115/hl-node'),
                   windows=windows, comparisons=comparisons)
-    files = {'windows.json': (json.dumps(report, indent=2)+'\n').encode(),
+    files = {'windows.json': (json.dumps(report, indent=2, sort_keys=True)+'\n').encode(),
              'unplaced.bin': raw, 'bodies.bin': blob}
     for f, data in files.items():
         if args.write:
