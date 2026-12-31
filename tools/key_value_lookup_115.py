@@ -275,7 +275,9 @@ def lookup_id(map_obj, key, hash_value):
     head = _pointer(map_obj, "small_head")
     node = head
     seen = set()
-    while node is not None:
+    for _step in range(count):
+        if node is None:
+            break
         _exact_dict(node, "key node")
         if id(node) in seen:
             raise ValueError("cyclic key chain")
