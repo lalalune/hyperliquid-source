@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3919-exchange-quote-token-validator-noop-a-2c52d30",
+      "component": "exchange",
+      "target": "node115",
+      "start": 46476592,
+      "end": 46478659,
+      "label": "Exchange<NoopAux> quote-token validator (0x2c52d30)",
+      "target_body_sha256": "d619119c79bec1572034c0aed691037029aa98396a010fee8c2bf4c38536ef2b",
+      "source": {
+        "path": "research/work-items/RE-010-node115-exchange-quote-token-validator-w6/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2067,
+        "body_sha256": "8eb96235738cea8aa56612fbe54647f6cb20c90ebfebd87b9e14dbfa67f1b35e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equal to one rustc 1.95.0 ThinLTO STT_FUNC outside 43 verified RELA fields; exact .eh_frame CFA/CIE and 73 B LSDA match",
+      "evidence": "research/work-items/RE-010-node115-exchange-quote-token-validator-w6/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-exchange-quote-token-validator-w6/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "056e545674255168",
+        "fde_bytes": 84,
+        "lsda_bytes": 73,
+        "evidence": "research/work-items/RE-010-node115-exchange-quote-token-validator-w6/census.json",
+        "symbol": "_ZN6hl_bin20validate_quote_token17ha15996a436528814E"
+      }
+    },
+    {
+      "id": "node115-i3919-exchange-quote-token-validator-noop-b-55c3680",
+      "component": "exchange",
+      "target": "node115",
+      "start": 89929344,
+      "end": 89931411,
+      "label": "Exchange<NoopAux> quote-token validator (0x55c3680)",
+      "target_body_sha256": "32d10bb37088a8af0e46e41af0369f50733785c72862dfd78e9530f7101b3b3f",
+      "source": {
+        "path": "research/work-items/RE-010-node115-exchange-quote-token-validator-w6/bodies.bin",
+        "encoding": "binary",
+        "offset": 2067,
+        "length": 2067,
+        "body_sha256": "8eb96235738cea8aa56612fbe54647f6cb20c90ebfebd87b9e14dbfa67f1b35e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equal to one rustc 1.95.0 ThinLTO STT_FUNC outside 43 verified RELA fields; exact .eh_frame CFA/CIE and 73 B LSDA match",
+      "evidence": "research/work-items/RE-010-node115-exchange-quote-token-validator-w6/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-exchange-quote-token-validator-w6/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "056e545674255168",
+        "fde_bytes": 84,
+        "lsda_bytes": 73,
+        "evidence": "research/work-items/RE-010-node115-exchange-quote-token-validator-w6/census.json",
+        "symbol": "_ZN6hl_bin20validate_quote_token17ha15996a436528814E"
+      }
+    },
+    {
+      "id": "node115-i3919-exchange-quote-token-validator-live-55c3ea0",
+      "component": "exchange",
+      "target": "node115",
+      "start": 89931424,
+      "end": 89933491,
+      "label": "Exchange<LiveAux> quote-token validator (0x55c3ea0)",
+      "target_body_sha256": "2646bdacbff57bc1f0e8069cbd1ae69c6ebfe0d58388d36f231a2c0086927840",
+      "source": {
+        "path": "research/work-items/RE-010-node115-exchange-quote-token-validator-w6/bodies.bin",
+        "encoding": "binary",
+        "offset": 4134,
+        "length": 2067,
+        "body_sha256": "cc3ce790cd23665d1c7ce198e1ac37fe75daa781f451addc7d5dc3cbae52fe64"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equal to one rustc 1.95.0 ThinLTO STT_FUNC outside 43 verified RELA fields; exact .eh_frame CFA/CIE and 73 B LSDA match",
+      "evidence": "research/work-items/RE-010-node115-exchange-quote-token-validator-w6/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-exchange-quote-token-validator-w6/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "056e545674255168",
+        "fde_bytes": 84,
+        "lsda_bytes": 73,
+        "evidence": "research/work-items/RE-010-node115-exchange-quote-token-validator-w6/census.json",
+        "symbol": "_ZN6hl_bin20validate_quote_token17h5aa3a4f65b1b8572E"
+      }
+    }
+  ]
+}

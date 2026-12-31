@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-exchange-outcome-question-template-448df70",
+      "label": "outcome deploy: question outcome template check (0x448df70): L1Map<String, Template> lookup (eager ok_or invalid template id), Question role check, check 0x4491d50, expanded name <= 70 bytes, named child loop 0x3d5c460, build 0x44917e0, fallback strings [stand-in types]",
+      "component": "exchange",
+      "target": "node115",
+      "start": 71884656,
+      "end": 71885733,
+      "target_body_sha256": "e70c3b3928d8628b2c09bfc88665b35d6e640ab002130e4dba6460432c9d54eb",
+      "source": {
+        "path": "research/work-items/RE-010-i3919-exchange-outcome-template-448df70/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1077,
+        "body_sha256": "e5d5b444e0380e72ef2a6190226dd4b575bc91810bfd570271cd3cdd258f4cb8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x448df70..0x448e3a5, 1077 B); rustc 1.95.0 ThinLTO (opt-level=3, overflow-checks=true, codegen-units=16) with 0 non-relocation byte diffs across 985 non-relocation bytes, all 23 relocation destinations verified, and .eh_frame/LSDA unwind parity (padding)",
+      "evidence": "research/work-items/RE-010-i3919-exchange-outcome-template-448df70/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-i3919-exchange-outcome-template-448df70/records.json",
+        "pointer": [
+          "functions",
+          0,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "padding",
+        "record": "7669b12f87ad486a",
+        "fde_bytes": 84,
+        "lsda_bytes": 32,
+        "evidence": "research/work-items/RE-010-i3919-exchange-outcome-template-448df70/records.json",
+        "harness": "research/work-items/RE-010-i3919-exchange-outcome-template-448df70/harness",
+        "symbol": "exchange_outcome_template::tpl::question"
+      }
+    },
+    {
+      "id": "node115-exchange-outcome-register-template-448ec10",
+      "label": "outcome deploy: register outcome template (0x448ec10): check_new_ids 0x448e3b0, role check (Question / Named parent lookup + Question check / Standalone side length overflow-checked saturating_add <= 100), check_keywords 0x4492f10, L1Map::insert 0x3ce1b50 [stand-in types]",
+      "component": "exchange",
+      "target": "node115",
+      "start": 71887888,
+      "end": 71888763,
+      "target_body_sha256": "bcc69386e39e7b4a6ee5be4c717c9b923830f4c3b02154329ce9c360464c4166",
+      "source": {
+        "path": "research/work-items/RE-010-i3919-exchange-outcome-template-448df70/bodies.bin",
+        "encoding": "binary",
+        "offset": 1077,
+        "length": 875,
+        "body_sha256": "6e36bc9871fec835ae14abf7e2b1b27fad7d0a4a133450abc8be7eadadc5b55b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x448ec10..0x448ef7b, 875 B); rustc 1.95.0 ThinLTO (opt-level=3, overflow-checks=true, codegen-units=16) with 0 non-relocation byte diffs across 807 non-relocation bytes, all 17 relocation destinations verified, and .eh_frame/LSDA unwind parity (equal)",
+      "evidence": "research/work-items/RE-010-i3919-exchange-outcome-template-448df70/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-i3919-exchange-outcome-template-448df70/records.json",
+        "pointer": [
+          "functions",
+          1,
+          "relocations"
+        ]
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "cfd64f39fdfd7acc",
+        "fde_bytes": 84,
+        "lsda_bytes": 45,
+        "evidence": "research/work-items/RE-010-i3919-exchange-outcome-template-448df70/records.json",
+        "harness": "research/work-items/RE-010-i3919-exchange-outcome-template-448df70/harness",
+        "symbol": "exchange_outcome_template::tpl::register_template"
+      }
+    }
+  ]
+}
