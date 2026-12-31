@@ -88,7 +88,7 @@ def main():
     image = tcp.target_image()
     blob, document = measure(image, args.builds[0])
     assert (blob, document) == measure(image, args.builds[1]), 'two builds'
-    for name, data in (('rebuilt.bin', blob), ('records.json', (json.dumps(document, indent=1) + '\n').encode())):
+    for name, data in (('rebuilt.bin', blob), ('records.json', (json.dumps(document, indent=1, sort_keys=True) + '\n').encode())):
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data, name
