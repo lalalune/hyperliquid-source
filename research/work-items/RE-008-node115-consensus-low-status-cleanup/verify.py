@@ -233,7 +233,7 @@ def verify(build=False, write=False):
                   allocator_record=row['id'], compiled=compiled, records=results)
     if write:
         archive.write_text(bodies.hex()+'\n')
-        records.write_text(json.dumps(report, indent=2)+'\n')
+        records.write_text(json.dumps(report, indent=2, sort_keys=True)+'\n')
     require(bodies == bytes.fromhex(archive.read_text()), 'compiled bytes changed')
     require(report == json.loads(records.read_text()), 'record drift')
 
