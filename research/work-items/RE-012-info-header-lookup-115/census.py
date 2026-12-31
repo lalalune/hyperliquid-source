@@ -157,7 +157,7 @@ def census(build):
     doc = dict(target_sha256=q["SHA"], records=[row], incoming=edges, pools=pools, uncredited=helpers,
                trim=dict(raw=sec.data().hex(), fields=[r[:4] for r in relocs(e, sec.name)]),
                sources={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in files})
-    return (json.dumps(doc, indent=2) + "\n").encode(), body
+    return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(), body
 
 
 def build_delta(records, bodies_sha, census_sha):
