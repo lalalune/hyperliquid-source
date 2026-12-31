@@ -197,7 +197,7 @@ def main():
         (HERE / name).write_text("\n".join([head] + ["\t".join(map(str, row)) for row in rows]) + "\n")
     write("halt-vectors.tsv", "reason\tdetail\tcode\tmessage", halts)
     write("revert-vectors.tsv", "output\tcode\tmessage as JSON\tdata",
-          [[output, code, json.dumps(message), data] for output, code, message, data in reverts])
+          [[output, code, json.dumps(message, sort_keys=True), data] for output, code, message, data in reverts])
     print("\n".join(lines))
 
 
