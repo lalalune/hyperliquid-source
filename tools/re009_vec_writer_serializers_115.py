@@ -20,6 +20,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -152,7 +172,7 @@ class Env:
             return 0
         new = self._alloc(n)
         if new:
-            k = min(self.blocks.get(ptr, 0), n)
+            k = min(_get_strict(self.blocks, ptr, 0), n)
             if k:
                 self.wr(new, self.rd(ptr, k))
         return new
@@ -532,7 +552,7 @@ def decode2(code, va):
 
 class Mach(ev.Machine):
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -661,7 +681,7 @@ def run_model(spec, tables, mut=frozenset()):
         ret = MODELS[spec["fn"]](env, spec)
     except Panic as exc:
         panic = exc.t
-    kind = RETS.get(spec["fn"])
+    kind = _get_strict(RETS, spec["fn"])
     if kind == "rax" and ret is not None:
         ret = (ret & M64,)
     return digest_env(env, panic, ret if panic is None else None)
@@ -688,7 +708,7 @@ def run_machine(m, spec, tables, img):
         panic = exc.t
     except (ToolError, KeyError) as exc:
         return {"error": f"{type(exc).__name__}: {exc}"}
-    kind = RETS.get(spec["fn"])
+    kind = _get_strict(RETS, spec["fn"])
     ret = None
     if panic is None:
         ret = (m.regs[0], m.regs[2]) if kind == "pair" else ((m.regs[0],) if kind == "rax" else None)
@@ -1041,7 +1061,7 @@ def generate(out):
     lines = ["case\tfunction\tparams\toutcome\tlog_len\tdigest\tmatch"]
     for p, want, got, ok in rows:
         cls = p["fn"] + "/" + outcome(want, p["fn"])
-        classes[cls] = classes.get(cls, 0) + 1
+        classes[cls] = _get_strict(classes, cls, 0) + 1
         rec = repr((p["fn"], p["i"], want["panic"], want["ret"], want["log"], want["mem"])).encode()
         chain.update(hashlib.sha256(rec).digest())
         if len(lines) % 1 == 0 and (p["i"] % 4 == 0):
