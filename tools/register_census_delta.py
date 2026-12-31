@@ -32,6 +32,21 @@ from pathlib import Path
 
 from byte_windows_io import _load_registry_file, _shard_paths, _unique_object
 
+
+def _casefold_strict(value):
+    """value.casefold() refusing empty text.
+
+    A computed string that silently collapsed to "" casefolds to ""
+    just as quietly, so an empty name/path flows on as a valid
+    normalised key and compares equal to every other collapsed
+    value instead of failing where it was produced. Reject empty
+    str text; every other call delegates unchanged.
+    """
+    if isinstance(value, str) and not value:
+        raise ValueError("casefold text is empty; refusing silent empty fold")
+    return value.casefold()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = "research/byte-windows.json"
 DIGEST = re.compile(r"^[0-9a-f]{64}$")
@@ -71,7 +86,7 @@ def _evidence(value, what):
         # Case-folded and NFC/NFD spellings are one file on a
         # case-/normalization-insensitive host (census_evidence
         # _path_key): two pins naming it would pin two digests.
-        folded = unicodedata.normalize("NFC", path.casefold())
+        folded = unicodedata.normalize("NFC", _casefold_strict(path))
         if folded in seen:
             _fail("%s evidence path %r duplicates %r under "
                   "case/NFC folding" % (what, path, seen[folded]))
