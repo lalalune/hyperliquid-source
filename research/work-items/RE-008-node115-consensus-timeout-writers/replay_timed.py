@@ -161,7 +161,7 @@ def main():
     rows, coverage, blobs = evaluate(objects, target)
     doc = dict(target_sha256=SHA, builds=builds, records=rows, coverage=coverage,
                callees=check_callees(rows, target))
-    for name, data in [("records.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", blobs)]:
+    for name, data in [("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", blobs)]:
         path = OUT/name
         if args.write and not path.exists():
             path.write_bytes(data)
