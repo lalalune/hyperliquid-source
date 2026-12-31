@@ -140,7 +140,7 @@ def main():
     outputs = [(HERE / 'object.bin', body), (HERE / 'placed.bin', placed)]
     for path, data in [(HERE / 'records.json', dict(target_sha256=oid.SHA, records=[record])),
                        (SHARD, dict(schema_version=1, windows=[window(record)]))]:
-        outputs.append((path, (json.dumps(data, indent=1) + '\n').encode()))
+        outputs.append((path, (json.dumps(data, indent=1, sort_keys=True) + '\n').encode()))
     for path, data in outputs:
         if args.write:
             path.write_bytes(data)
