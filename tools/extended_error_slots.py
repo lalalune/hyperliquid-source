@@ -76,6 +76,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -178,7 +198,7 @@ def cell(rel: dict, data: bytes, va: int) -> int:
 
 
 def body_bytes(data: bytes, fdes: dict, start: int) -> bytes:
-    fde = fdes.get(start)
+    fde = _get_strict(fdes, start)
     require(fde is not None, f"no FDE at {hx(start)}")
     return read(data, start, fde["bytes"])
 
