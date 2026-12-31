@@ -113,12 +113,12 @@ expected, vm = execute(inputs)
 assert {0x47175aa, 0x3ee6851, 0x4717f88, 0x44730cd, 0x447dd6d} <= vm.seen
 actual = subprocess.check_output(['work/vleaf/indexed'], input=b''.join(inputs))
 assert actual == b''.join(expected)
-print(cpu.SHA256, len(inputs), 'cases', len(actual), 'equal bytes', hashlib.sha256(actual).hexdigest())
-print('duplicate, inserted, vacant stops', [sum(o[0] == s for o in expected) for s in range(3)])
-print('overflow events', sum(o[1] for o in expected))
+print(cpu.SHA256, len(inputs), 'cases', len(actual), 'equal bytes', hashlib.sha256(actual).hexdigest(), flush=True)
+print('duplicate, inserted, vacant stops', [sum(o[0] == s for o in expected) for s in range(3)], flush=True)
+print('overflow events', sum(o[1] for o in expected), flush=True)
 for va, old, new in [(0x4472ed9, 0x98, 0xa0), (0x447db80, 0xa0, 0x98)]:
     assert vm.read_code(va, 1) == bytes([old])
     mutant, _ = execute(inputs, {va:new})
     changed = sum(a != b for a,b in zip(expected, mutant))
     assert changed
-    print(hex(va), hex(old), '->', hex(new), changed, 'different snapshots')
+    print(hex(va), hex(old), '->', hex(new), changed, 'different snapshots', flush=True)
