@@ -14,7 +14,7 @@ rows = base["window"](0x44a9430, 0x44a97af, 0x44a9430, 0x44a97af)
 for slot, dest in [(v.SLOT_INIT, 0x5c87d50), (v.SLOT_OVERFLOW, 0x4524e40),
                    (v.SLOT_BASE, 0x3beb980), (v.SLOT_MAP3, 0x369a210)]:
     assert base["rel"][slot][:2] == (8, dest)
-    print(hex(slot), hex(dest))
+    print(hex(slot), hex(dest), flush=True)
 assert rows[0x44a946c] == ("jne", "0x44a96d9")
 assert rows[0x44a94d7] == ("jne", "0x44a971f")
 assert rows[0x44a96a3] == ("jb", "0x44a978d")
@@ -40,7 +40,7 @@ codes = {("lookup", v.MAP1): "A", ("lookup", v.MAP2): "B",
          ("overflow", 0x6487460): "U", ("overflow", 0x648ba50): "S"}
 h = Trace(v.load_image())
 for slot in (0x6487460, 0x648ba50):
-    print(hex(slot), h.image.location(slot, h.image.relative()))
+    print(hex(slot), h.image.location(slot, h.image.relative()), flush=True)
 inputs, expected = [], []
 seen = Counter()
 hi = 2**63-1
@@ -63,19 +63,19 @@ for bits in range(32):
                 inputs.append(f"{bits} {cell} {other} {held} {default} {tag} {extra}\n")
                 expected.append(f"{v.signed(outcome[1])} {trace}")
                 if not seen[trace] and bits in (0, 15, 31):
-                    print(inputs[-1].strip(), expected[-1], log)
+                    print(inputs[-1].strip(), expected[-1], log, flush=True)
                 seen[trace] += 1
-print("trace counts", sorted(seen.items()))
+print("trace counts", sorted(seen.items()), flush=True)
 for event in ("IC", "BJM", "US"):
     n = sum(count for trace, count in seen.items() if event in trace)
     assert n
-    print(event, n)
+    print(event, n, flush=True)
 # A miss-only initializer and reversing simultaneous reports must be detectable.
 for name, corrupt in [("skip default on cell hit", lambda s: s.replace("IC", "C")),
                       ("reverse diagnostics", lambda s: s.replace("US", "SU"))]:
     diff = sum(corrupt(s) != s for s in expected)
     assert diff > 0
-    print(name, diff)
+    print(name, diff, flush=True)
 
 
 def builds(src, inputs, expected):
@@ -88,7 +88,7 @@ def builds(src, inputs, expected):
             subprocess.run(flags + [here/"probe.rs", "--extern", "weights="+lib, "-o", exe], check=True)
             out = subprocess.check_output([exe], input="".join(inputs), text=True)
             assert out.splitlines() == expected
-            print(level, "matches", len(expected), hashlib.sha256(out.encode()).hexdigest())
+            print(level, "matches", len(expected), hashlib.sha256(out.encode()).hexdigest(), flush=True)
 
 
 builds(base["src"], inputs, expected)
