@@ -166,8 +166,8 @@ def main():
         (HERE/'measurements.json').write_text(text)
     else:
         require(json.loads((HERE/'measurements.json').read_text())==report, 'committed measurements drift')
-    print(json.dumps(report['summary'],sort_keys=True))
-    print('PASS: two fresh builds; body/callee/key bindings; 18 unwind corruption controls plus original body controls')
+    print(json.dumps(report['summary'],sort_keys=True), flush=True)
+    print('PASS: two fresh builds; body/callee/key bindings; 18 unwind corruption controls plus original body controls', flush=True)
 
 if __name__ == '__main__':
     main()
