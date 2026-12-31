@@ -1619,7 +1619,7 @@ def main():
     candidates = [path for path in prior_corpus.paths(ROOT)
                   if os.path.basename(os.path.dirname(path)) != SLUG]
     for path in candidates:
-        with open(path) as source:
+        with open(path, newline="\n") as source:
             collect_ranges(json.load(source), priors, pskipped)
     check("pinned public prior corpus", prior_corpus.is_verified(ROOT))
     check("prior claimed ranges present", bool(priors))
