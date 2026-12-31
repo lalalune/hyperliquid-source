@@ -41,6 +41,19 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+import struct as _exact_struct
+
+def _exact_unpack_from(fmt, data, offset=0, *args, **kwargs):
+    # struct.unpack_from(fmt, data, -1) reads from the last
+    # byte and True reads as offset 1, so a negative or
+    # bool offset reads as a wrapped offset it does not
+    # spell. Offsets are exact non-negative integers.
+    if type(offset) is not int or offset < 0:
+        raise ValueError('offset is not an exact non-negative integer')
+    return _exact_struct.unpack_from(fmt, data, offset, *args, **kwargs)
+
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-003-node115-priority-prefix-dl-route'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -191,7 +204,7 @@ def _pin(body,off,hexbytes,what,who):
 
 
 def _disp(body,off):
-    return struct.unpack_from('<i',body,off)[0]
+    return _exact_unpack_from('<i',body,off)[0]
 
 
 def caller_boundary(data,key,spec,fdes):
