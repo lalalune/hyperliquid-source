@@ -143,7 +143,7 @@ def measure():
 
 def main():
     result = measure(); path = HERE/'measurements.json'
-    if sys.argv[1:] == ['--write']: path.write_text(json.dumps(result,indent=2)+'\n')
+    if sys.argv[1:] == ['--write']: path.write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else:
         check(not sys.argv[1:], 'usage: replay.py [--write]')
         check(json.loads(path.read_text()) == result, 'fresh results equal committed measurements')
