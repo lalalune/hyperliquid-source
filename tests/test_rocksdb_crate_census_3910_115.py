@@ -65,8 +65,8 @@ class RocksdbCrateCensus115Tests(unittest.TestCase):
                 (root / rel).write_bytes((ROOT / rel).read_bytes())
 
             def occupied(*candidates):
-                (root / "research/byte-windows.json").write_text(json.dumps(registry))
-                (root / inputs).write_text(json.dumps(candidates))
+                (root / "research/byte-windows.json").write_text(json.dumps(registry, sort_keys=True))
+                (root / inputs).write_text(json.dumps(candidates, sort_keys=True))
                 return self.mod.overlaps_any(self.mod.load_occupied_intervals(), owner["start"], owner["end"])
 
             self.assertFalse(occupied(row))
@@ -77,15 +77,15 @@ class RocksdbCrateCensus115Tests(unittest.TestCase):
             self.assertTrue(occupied(dict(row, target_body_sha256=owner["target_body_sha256"])))
             for role in ("prior", "object"):
                 for key in ("source", "relocations"):
-                    bad = json.loads(json.dumps(row))
+                    bad = json.loads(json.dumps(row, sort_keys=True))
                     bad[role][key]["path"] += ".other"
                     self.assertTrue(occupied(bad), (role, key))
-            bad = json.loads(json.dumps(row))
+            bad = json.loads(json.dumps(row, sort_keys=True))
             bad["object"]["source"]["offset"] = False  # False == 0 in Python
             self.assertTrue(occupied(bad))
             # A second owner even in a shard must turn the input into a conflict.
             shard = "research/other.json"
-            (root / shard).write_text(json.dumps({"schema_version": 1, "windows": [dict(owner, id="other")]}))
+            (root / shard).write_text(json.dumps({"schema_version": 1, "windows": [dict(owner, id="other")]}, sort_keys=True))
             registry["shards"] = [shard]
             self.assertTrue(occupied(row))
             del registry["shards"]
@@ -210,7 +210,7 @@ class RocksdbCrateCensus115Tests(unittest.TestCase):
         (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=ROOT / "work", suffix=".json", mode="w", delete=False) as tmp:
             tmp_path = Path(tmp.name)
-            json.dump(bw, tmp)
+            json.dump(bw, tmp, sort_keys=True)
         try:
             cov = byte_progress.load_coverage(ROOT, tmp_path.relative_to(ROOT).as_posix(), components)
         finally:
