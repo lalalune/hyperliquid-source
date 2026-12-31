@@ -16,6 +16,26 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -117,7 +137,7 @@ class Emu:
 
     # ---- memory
     def rb(self, a):
-        v = self.mem.get(a)
+        v = _get_strict(self.mem, a)
         if v is not None:
             return v
         if a in self.patches:
@@ -133,7 +153,7 @@ class Emu:
             self.mem[a + i] = (v >> (8 * i)) & 255
 
     def fetch(self, a, n):
-        return bytes(self.patches.get(a + i, None) if (a + i) in self.patches else self.img.read(a + i, 1)[0] for i in range(n))
+        return bytes(_get_strict(self.patches, a + i, None) if (a + i) in self.patches else self.img.read(a + i, 1)[0] for i in range(n))
 
     def alloc(self, n):
         a = self.heap
@@ -589,7 +609,7 @@ class Emu:
                 return
             if kind == 2 and rm[0] == 'm':
                 slot = self.ea(rm, end)
-                target = self.img.relative.get(slot)
+                target = _get_strict(self.img.relative, slot)
                 if target is None and slot in self.vtables:
                     target = self.rd(slot, 8)
                 if target is None:
@@ -964,7 +984,7 @@ def compare(img, name, model, cases, patches=None, stop_on_diff=False, sink=None
             got, want, ok = ('crash',), model(s), False
         total += 1
         key = want[-1] if want[0] == 'err' else 'ok'
-        hist[key] = hist.get(key, 0) + 1
+        hist[key] = _get_strict(hist, key, 0) + 1
         if not ok:
             bad += 1
             if stop_on_diff:
