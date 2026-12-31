@@ -638,7 +638,7 @@ def main() -> int:
     args = ap.parse_args()
     if args.generate:
         rec = generate_records()
-        RECORDS_PATH.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     rec = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
     verify_records(rec, run_self_test=args.self_test)
     if not args.self_test:
