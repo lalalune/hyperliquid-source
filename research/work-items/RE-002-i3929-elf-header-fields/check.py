@@ -277,7 +277,7 @@ for a, vk, base, cb, text, read_loc, de_loc in [
         assert (lc, cc, lt, ct) == ((597, 9, 570, 9) if off == 480 else (1750, 17, 1750, 17))
         print("Location suffix", key.decode(), hex(loc), "compiled", lc, cc, "target", lt, ct)
 data = code + source
-encoded = (json.dumps(dict(target_sha256=u.SHA256, records=rows), indent=2)+"\n").encode()
+encoded = (json.dumps(dict(target_sha256=u.SHA256, records=rows), indent=2, sort_keys=True)+"\n").encode()
 if mode == "--record":
     blob.write_bytes(data)
     doc.write_bytes(encoded)
