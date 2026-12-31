@@ -211,7 +211,7 @@ def main():
 
     data = dict(target_sha256=state.SHA, compiler=compiler, flags=FLAGS, records=[record],
                 existing_callees=existing_callees(t), fixtures_sha256=sha(rows), rejected=controls, default_folding=dict(length=len(alt), sha256=sha(alt)))
-    for name, content in [("bodies.bin", body), ("census.json", (json.dumps(data, indent=2)+"\n").encode())]:
+    for name, content in [("bodies.bin", body), ("census.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE / name).write_bytes(content)
         else:
