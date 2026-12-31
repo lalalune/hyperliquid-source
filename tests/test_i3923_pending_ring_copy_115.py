@@ -10,10 +10,14 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
 
 PACKET = ROOT / 'research/work-items/RE-009-i3923-pending-ring-copy-115'
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "body.bin", "harness/.gitignore", "harness/Cargo.lock", "harness/Cargo.toml", "harness/src/lib.rs", "records.json", "verify.py")
 
 
 class PendingRingCopy(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
