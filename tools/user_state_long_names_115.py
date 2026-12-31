@@ -216,8 +216,8 @@ def decode_field5(data):
 
 
 def slot_calls(data, slot):
-    if type(data) is not bytes or type(slot) is not int:
-        raise ValueError('slot_calls requires exact bytes data and int slot')
+    if type(data) is not bytes or type(slot) is not int or not 0 <= slot < (1 << 64):
+        raise ValueError('slot_calls requires exact bytes data and qword slot')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xff\x15', code):
