@@ -22,8 +22,8 @@ with tempfile.TemporaryDirectory(prefix='nested-remove-',dir=ROOT/'work') as tmp
  with (tmp/'build.log').open('w') as log:
   result=subprocess.run(['cargo','+1.95.0','build','-j2','--release','--offline','--locked','--target','x86_64-unknown-linux-gnu','--manifest-path',str(manifest)],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
  if result.returncode:
-  print((tmp/'build.log').read_text());raise SystemExit(result.returncode)
+  print((tmp/'build.log').read_text(), flush=True);raise SystemExit(result.returncode)
  subprocess.run(['python3','-B',str(HERE/'check.py'),str(tmp/'target')],cwd=ROOT,check=True)
  subprocess.run(['rustc','+1.95.0','--edition=2021','--test','-Copt-level=3','-Coverflow-checks=yes',str(HERE/'boundaries.rs'),'-o',str(tmp/'boundary-tests')],check=True)
  subprocess.run([str(tmp/'boundary-tests')],check=True)
-print('PASS: manifest, fourteen exact source inputs, fresh offline build, static comparison and two boundary tests')
+print('PASS: manifest, fourteen exact source inputs, fresh offline build, static comparison and two boundary tests', flush=True)
