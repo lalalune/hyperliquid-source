@@ -139,11 +139,11 @@ def main():
     require(doc['target_sha256'] == uc.SHA256, 'input digest')
     rows = doc['records']
     require(check(rows, target) == results.read_text(), 'unwind ledger changed')
-    print('Linux x86-64 node #115', uc.SHA256)
-    print(len(rows), 'exact frames;', sum(targets.values()), 'code bytes')
-    print('relocations', sorted(Counter(k for r in rows for _, k in r['relocations']).items()))
-    print('exception tables', sum(r['frame']['lsda'] is not None for r in rows))
-    print('ledger sha256', hashlib.sha256(results.read_bytes()).hexdigest())
+    print('Linux x86-64 node #115', uc.SHA256, flush=True)
+    print(len(rows), 'exact frames;', sum(targets.values()), 'code bytes', flush=True)
+    print('relocations', sorted(Counter(k for r in rows for _, k in r['relocations']).items()), flush=True)
+    print('exception tables', sum(r['frame']['lsda'] is not None for r in rows), flush=True)
+    print('ledger sha256', hashlib.sha256(results.read_bytes()).hexdigest(), flush=True)
 
 
 if __name__ == '__main__':
