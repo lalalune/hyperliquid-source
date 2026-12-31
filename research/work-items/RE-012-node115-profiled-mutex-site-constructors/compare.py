@@ -156,7 +156,7 @@ def register(doc):
     reg.LINK.FUNCTIONS = {'new': (doc['records'][0]['start'], LABEL)}
     reg.register(doc)
     if pretty:
-        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2) + chr(10))
+        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2, sort_keys=True) + chr(10))
 
 
 def report(doc):
@@ -193,7 +193,7 @@ def main():
     require(doc == run(native, nvt, args.second), 'build drift')
     require(all(s not in (998, 1062) for s in doc['direct_sizes']), 'direct-name control')
     body = b''.join(controls(rec) for rec in doc['records'])
-    for name, raw in [('records.json', (json.dumps(doc, indent=2) + chr(10)).encode()), ('rebuilt.bin', body)]:
+    for name, raw in [('records.json', (json.dumps(doc, indent=2, sort_keys=True) + chr(10)).encode()), ('rebuilt.bin', body)]:
         if args.write:
             (HERE / name).write_bytes(raw)
         require((HERE / name).read_bytes() == raw, name)
