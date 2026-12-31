@@ -72,6 +72,6 @@ result['tools']={'rustc':subprocess.check_output(['rustc','+1.95.0','-vV'],text=
 expected=P/'observations.json'
 if expected.exists(): assert json.loads(expected.read_text())==result, 'recorded observation drift'
 else: raise AssertionError('missing pinned observations.json')
-print(json.dumps({k:result[k] for k in ['one_bit_corruptions_rejected','wrong_semantics_rejected']}))
-for mode,b in result['builds'].items(): print(mode,{k:v for k,v in b.items() if not k.endswith('hex')})
-print('PASS: static paired comparison, retained extent mismatches, tests and controls')
+print(json.dumps({k:result[k] for k in ['one_bit_corruptions_rejected','wrong_semantics_rejected']}), flush=True)
+for mode,b in result['builds'].items(): print(mode,{k:v for k,v in b.items() if not k.endswith('hex')}, flush=True)
+print('PASS: static paired comparison, retained extent mismatches, tests and controls', flush=True)
