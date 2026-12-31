@@ -22,7 +22,7 @@ class EvidenceSnapshotTests(unittest.TestCase):
      if e.errno!=errno.EXDEV:raise
      shutil.copyfile(ROOT/name,dest)
    else:shutil.copyfile(ROOT/name,dest)
-  p=root/'research/byte-windows.json';p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(registry))
+  p=root/'research/byte-windows.json';p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(registry, sort_keys=True))
   components=json.loads((ROOT/'research/components.json').read_text())['components']
   return components,(root/source).resolve()
  def test_repeated_source_is_authenticated_once_in_one_invocation(self):
