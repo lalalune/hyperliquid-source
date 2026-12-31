@@ -37,6 +37,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -2488,7 +2504,7 @@ def tw_model(c, mut=frozenset()):
     if value == 0 or "remove_any" in mut:
         if c["outer_items"] == 0 and "ignore_outer_items" not in mut:
             return out
-    oslot, _ = outer.find(addr, tw_addr_hash(addr, c["secret"], c["seed"], mut), mut)
+    oslot, _ = _find_strict(outer, addr, tw_addr_hash(addr, c["secret"], c["seed"], mut), mut)
     if oslot is None:
         if value == 0:
             return out
@@ -2499,7 +2515,7 @@ def tw_model(c, mut=frozenset()):
     growth, items = inner["growth"], inner["items"]
     h = tw_key_hash(key, inner["secret"], c["seed"], mut)
     if value == 0 or "remove_any" in mut:
-        slot, _ = it.find(key, h, mut)
+        slot, _ = _find_strict(it, key, h, mut)
         if slot is None:
             return out
         old = it.slots[slot][1]
@@ -2514,7 +2530,7 @@ def tw_model(c, mut=frozenset()):
             calls.append(("reserve", addr.hex()))
             growth = TW_RESERVED_GROWTH
             edits.append(("inner", "growth", growth))
-        slot, ins = it.find(key, h, mut)
+        slot, ins = _find_strict(it, key, h, mut)
         if slot is not None:
             old = it.slots[slot][1]
             edits.append(("value", slot, value))
