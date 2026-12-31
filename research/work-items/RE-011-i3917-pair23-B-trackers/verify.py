@@ -346,7 +346,7 @@ def main():
     check([len(r["changed_destinations"]) for r in pairs] == [7, 15], "twin counts")
     report = dict(target=SHA, sources=sources, comparisons=records, pairs=pairs,
                   context=xrefs(image), rejected=rejected)
-    for name, data in (("unlinked.bin", bodies), ("records.json", (json.dumps(report, indent=1)+"\n").encode())):
+    for name, data in (("unlinked.bin", bodies), ("records.json", (json.dumps(report, indent=1, sort_keys=True)+"\n").encode())):
         if args.write:
             (HERE / name).write_bytes(data)
         check((HERE / name).read_bytes() == data, "drift " + name)
