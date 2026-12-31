@@ -1039,8 +1039,8 @@ def generate(out_dir):
     measure = {"cases": total, "negative_controls": controls, "negative_detected": detected}
     files = {"cases.tsv": "\n".join(sample_lines) + "\n", "mutants.tsv": "\n".join(mut_lines) + "\n",
              "calls.tsv": "\n".join(call_lines) + "\n",
-             "summary.json": json.dumps(summary, indent=1, sort_keys=True) + "\n",
-             "measure.json": json.dumps(measure, indent=1, sort_keys=True) + "\n"}
+             "summary.json": json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n",
+             "measure.json": json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n"}
     for name, text in files.items():
         (out_dir / name).write_text(text)
     summary["measure"] = measure
@@ -1056,7 +1056,7 @@ def main(argv=None):
     except Fail as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
-    print(json.dumps({"mismatches": s["mismatches"], "mutants": s["mutants"], "measure": s["measure"]}))
+    print(json.dumps({"mismatches": s["mismatches"], "mutants": s["mutants"], "measure": s["measure"]}, allow_nan=False))
     good = (s["mismatches"] == 0 and s["mutants"]["survived"] == 0
             and s["measure"]["negative_controls"] == s["measure"]["negative_detected"])
     return 0 if good else 2
