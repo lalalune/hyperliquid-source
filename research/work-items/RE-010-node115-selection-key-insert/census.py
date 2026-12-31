@@ -236,7 +236,7 @@ def main():
                source_sha256=sha(SOURCE.read_bytes()), lock_sha256=sha((HARNESS/"Cargo.lock").read_bytes()),
                probe_sha256=sha(PROBE_SOURCE.read_bytes()), records=[record], callers=callers(image),
                same_extent=len(candidates), matches=matches, u8_control=negative)
-    for file, body in [("census.json", (json.dumps(doc, indent=2, default=bytes.hex)+"\n").encode()),
+    for file, body in [("census.json", (json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True)+"\n").encode()),
                        ("bodies.bin", raw)]:
         if args.write:
             (HERE/file).write_bytes(body)
