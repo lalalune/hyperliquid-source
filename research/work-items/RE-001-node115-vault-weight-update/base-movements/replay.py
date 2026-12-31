@@ -63,8 +63,8 @@ if __name__ == '__main__':
                 assert evaluate(c,x,n,True,3)==out
             inputs.append(f'{c} {present} {x} {n}\n')
             expected.append(' '.join(map(str,out)))
-            print(inputs[-1].strip(),'=>',*out)
-    print(vm.steps, 'steps')
+            print(inputs[-1].strip(),'=>',*out, flush=True)
+    print(vm.steps, 'steps', flush=True)
 def build(source, inputs, expected, level, mutation=None):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -79,7 +79,7 @@ def build(source, inputs, expected, level, mutation=None):
         sp.run(flags + [source, "--extern", "weights=libweights.rlib", "-o", "probe"], cwd=root, check=True)
         out = sp.check_output([root/"probe"], input="".join(inputs), text=True)
         diff = sum(a != b for a, b in zip(out.splitlines(), expected, strict=True))
-        print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest())
+        print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest(), flush=True)
         assert bool(diff) == bool(mutation)
 
 if __name__ == '__main__':
