@@ -369,7 +369,7 @@ def generate():
                 obj = p.read_bytes()
                 funcs = list(object_functions(obj))
             except Exception as ex:  # pragma: no cover
-                print('skip', p, ex, file=sys.stderr)
+                print('skip', p, ex, file=sys.stderr, flush=True)
                 continue
             for names, body, rels in funcs:
                 if len(body) not in sizes or any(t not in OK_RELOC for _, t, _ in rels):
@@ -432,7 +432,7 @@ def generate():
             rejected.append([s, e, 'first_party_location', len(t['hits']), label_symbol(t['syms'])[1][:160]])
             continue
         rows.append((s, e, tk, tier))
-    print('rejections', dict(reasons), dict(reason_bytes), file=sys.stderr)
+    print('rejections', dict(reasons), dict(reason_bytes), file=sys.stderr, flush=True)
     (HERE / 'rejections.json').write_text(json.dumps(
         {'note': 'bucket FDEs structurally matched (relocation-qualified) by a compiled template but NOT admitted; '
                  '[start, end, reason, template_hits_in_all_text_fdes, template_symbol]',
@@ -519,7 +519,7 @@ def emit(data, text, loc_by_va, templates, rows, versions, reasons, reason_bytes
         'templates': {k: template_syms[k] for k in sorted(template_syms)},
     }
     (HERE / 'windows.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
-    print(json.dumps(doc['summary'], indent=1))
+    print(json.dumps(doc['summary'], indent=1), flush=True)
 
 
 def summarize(records, reasons=None, reason_bytes=None, cand_fdes=None, cand_bytes=None):
@@ -701,7 +701,7 @@ def verify(quiet=False, doc=None, bodies=None):
             raise SystemExit(f'summary mismatch {k}')
     if not quiet:
         print(f"PASS: {summ['windows']} windows, {summ['bytes']} B, raw-equal {summ['raw_equal_bytes']} B, "
-              f"0 overlaps, all relocation-qualified, tiers and attribution re-derived")
+              f"0 overlaps, all relocation-qualified, tiers and attribution re-derived", flush=True)
     return summ
 
 
