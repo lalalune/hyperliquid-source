@@ -94,5 +94,5 @@ def extract(directory):
 
 
 if __name__ == "__main__":
-    print(json.dumps(extract(Path(sys.argv[1])), indent=2))
+    print(json.dumps(extract(Path(sys.argv[1])), indent=2, sort_keys=True))
 
