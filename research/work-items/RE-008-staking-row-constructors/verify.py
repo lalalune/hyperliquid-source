@@ -199,7 +199,7 @@ if __name__ == "__main__":
               "outside", r["nonfield"], "fields", len(r["relocations"]), "control", r["control_length"])
     for addr, r in report["helpers"].items():
         print(addr, r["source_bytes"], r["target_bytes"], r["equal"], r.get("raw_equal", r.get("differences")))
-    for name, data in [("census.json", (json.dumps(report, separators=(",", ":"))+"\n").encode()),
+    for name, data in [("census.json", (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()),
                        ("bodies.bin", bodies), ("helpers.bin", helpers)]:
         path = HERE / name
         if args.write:
