@@ -123,7 +123,7 @@ def run(root, only):
         blobs = [b for b in (p.read_bytes() for p in paths) if b[:4] == b"\x7fELF"]
         found = X.records(blobs, wanted, target)
         rows = [found[s] for s in sorted(found)]
-        text = json.dumps(dict(build=packet, records=rows), indent=1) + "\n"
+        text = json.dumps(dict(build=packet, records=rows), indent=1, sort_keys=True) + "\n"
         (HERE / "extract" / (packet + ".json")).write_text(text)
         print(packet, "objects", len(blobs), "records kept", len(rows))
 
