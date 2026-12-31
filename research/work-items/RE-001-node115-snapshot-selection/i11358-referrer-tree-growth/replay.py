@@ -6,14 +6,14 @@ from capstone import CS_OP_REG, CS_OP_IMM
 here = Path(__file__).resolve().parent
 lib = run_path(str(here.parent/'i11358-referrer-storage/replay.py'))
 ins, show, frame = (lib[k] for k in ('ins','show','frame'))
-print(lib['digest'], lib['cs'].__version__)
+print(lib['digest'], lib['cs'].__version__, flush=True)
 frame(0x1104d90)
 frame(0x10a9ed0)
 assert lib['destination'](ins[0x23b5ae5]) == 0x1cde9f0
 assert lib['slots'][0x64df480] == 0x6355830
 for va in (0x1cdef0c,0x1cdef61,0x1cdef95):
     assert lib["destination"](ins[va]) == 0x6355830
-    print(hex(va), "via 64df480 -> 6355830")
+    print(hex(va), "via 64df480 -> 6355830", flush=True)
 BASE, SP = 0x20000000, 0x1000
 
 
@@ -152,7 +152,7 @@ class Tree:
         visit(self.get(BASE), self.get(BASE+8),0,0,True)
         assert visited == self.nodes.keys() and leaves[-1] == self.cursor
         assert self.get(BASE+16) == count and rows == [row(i) for i in range(count)]
-        print(count, self.get(BASE+8), len(visited), len(leaves), self.get(self.cursor+846,2))
+        print(count, self.get(BASE+8), len(visited), len(leaves), self.get(self.cursor+846,2), flush=True)
 
 
 def row(n):
@@ -169,7 +169,7 @@ def reject(verify, mutations):
         try:
             verify(code | {a:decode(i)})
         except (AssertionError,KeyError):
-            print('rejected',hex(a),raw.hex(),i.mnemonic,i.op_str)
+            print('rejected',hex(a),raw.hex(),i.mnemonic,i.op_str, flush=True)
         else:
             raise AssertionError(hex(a))
 
@@ -178,7 +178,7 @@ if __name__ == '__main__':
     show(0x23b5ad6,0x23b5afb)
     show(0x1cdee2d,0x1cdf0e1+5)
     show(0x1cdf1a0,0x1cdf1ad)
-    print('rows height nodes leaves last-length')
+    print('rows height nodes leaves last-length', flush=True)
     tree = Tree()
     for n in range(1729):
         tree.append(n)
