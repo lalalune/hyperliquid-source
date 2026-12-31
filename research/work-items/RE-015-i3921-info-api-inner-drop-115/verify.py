@@ -185,7 +185,7 @@ def main():
     doc, body = result(node, tables, users, others)
     records, binary = HERE / "records.json", HERE / "bodies.bin"
     if args.generate:
-        records.write_text(json.dumps(doc, indent=2) + "\n")
+        records.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
         binary.write_bytes(body)
     require(doc == json.loads(records.read_text()) and binary.read_bytes() == body, "replay")
     print(HERE.name, elf.SHA, doc["rustc"])
