@@ -299,7 +299,7 @@ def generate(base,objects):
     print("2155 to 2209 raw on prior rows,",raw,"of 2982 total, 2482/2482 literals, 125 unresolved fields")
     print(len(helpers),"independent helper checks,",len(peers),"peer checks")
     print("Rejected 2482 corruptions, 125 changed operands, 125 missing fields, 50 shifts")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),
             "bodies.bin":produced}
 
 
