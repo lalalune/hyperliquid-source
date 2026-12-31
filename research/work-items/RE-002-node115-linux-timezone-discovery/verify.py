@@ -152,4 +152,4 @@ if __name__ == "__main__":
     for v in PINS:
         with tempfile.TemporaryDirectory() as tmp:
             result["oracles"][v] = probe(v, args.cache / (v + ".crate"), Path(tmp))
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, sort_keys=True))
