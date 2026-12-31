@@ -105,7 +105,7 @@ def main():
     reg = json.loads(Path("research/byte-windows.json").read_text())
     assert unchanged(SHARD, shard.encode()), "shard is stale"
     assert SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())
-    print("windows", len(json.loads(shard)["windows"]), "shard ok")
+    print("windows", len(json.loads(shard)["windows"]), "shard ok", flush=True)
 
 
 if __name__ == "__main__":
