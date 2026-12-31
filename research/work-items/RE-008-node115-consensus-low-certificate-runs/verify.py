@@ -186,7 +186,7 @@ def verify(rebuild, write=False):
     require(offset == len(blob), 'unconsumed bytes')
     if write and rebuild:
         archive.write_text(blob.hex() + '\n')
-        records.write_text(json.dumps(out, indent=2) + '\n')
+        records.write_text(json.dumps(out, indent=2, sort_keys=True) + '\n')
     compare(bytes.fromhex(archive.read_text()), blob)
     retained = json.loads(records.read_text())
     # Cargo path dependencies can change Rust's disambiguator across checkouts.
