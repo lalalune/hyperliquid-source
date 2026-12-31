@@ -26,9 +26,9 @@ path = a.image[slots[location]:slots[location]+length]
 assert (length,line,col) == (61,525,17) and path.endswith(b'/rmp-serde/src/encode.rs')
 source = Path('src/node-runtime/vendor/rmp-serde-1.3.0/src/encode.rs').read_bytes().splitlines()
 assert source[line-1][col-1:] == b'buf.elem_count += 1;'
-print('location',hex(location),a.image[at:at+24].hex(),a.sha(path),line,col)
+print('location',hex(location),a.image[at:at+24].hex(),a.sha(path),line,col, flush=True)
 for slot, va in slots.items():
-    print('relative',hex(slot),hex(va))
+    print('relative',hex(slot),hex(va), flush=True)
 
 def load(folder, file, va):
     d = root / folder
@@ -38,7 +38,7 @@ def load(folder, file, va):
     pos = r['source_offset']
     raw = blob[pos:pos+844]
     assert a.sha(raw)==r['source_body_sha256'] and r['end']==va+844
-    print(folder,pos,a.sha(blob),a.sha(raw),raw.hex())
+    print(folder,pos,a.sha(blob),a.sha(raw),raw.hex(), flush=True)
     return r,raw
 
 
@@ -59,7 +59,7 @@ def compare(va, folder, file, header, item, finish):
         assert inst.mnemonic == ('lea' if kind==2 else 'call')
         assert (inst.imm_offset if kind==4 else inst.disp_offset)==va+off-inst.address
         assert raw[off:off+4] == bytes(4)
-        print('place',off,kind,hex(dest))
+        print('place',off,kind,hex(dest), flush=True)
         struct.pack_into('<i',placed,off,dest-va-off-4)
     assert placed==target
     for j in range(844):
@@ -69,8 +69,8 @@ def compare(va, folder, file, header, item, finish):
     uniform = placed.copy()
     struct.pack_into('<i',uniform,556,other-va-560)
     assert uniform!=target
-    print('raw',sum(x==y for x,y in zip(raw,target)),'placed',len(placed),'flips rejected',844)
-    print('borrowed buffered element rejected',uniform[556:560].hex(),target[556:560].hex())
+    print('raw',sum(x==y for x,y in zip(raw,target)),'placed',len(placed),'flips rejected',844, flush=True)
+    print('borrowed buffered element rejected',uniform[556:560].hex(),target[556:560].hex(), flush=True)
     return raw,ins
 
 
@@ -82,7 +82,7 @@ changes = [i for i,(u,v) in enumerate(zip(left,right,strict=True)) if u!=v]
 assert changes == [52,405,410,420]
 for off in changes:
     assert right[off]-left[off]==16
-    print('config',off,left[off],right[off])
+    print('config',off,left[off],right[off], flush=True)
 for s,ins in [(borrowed,x),(owned,y)]:
     ix = {i.address-s:i for i in ins}
     for off,operand in [(0x21,'rbp, rdx, 0xa8'),(0x2b,'rax, 0x20'),
@@ -95,7 +95,7 @@ for s,ins in [(borrowed,x),(owned,y)]:
     assert ix[0x23e].mnemonic=='je' and ix[0x244].mnemonic=='inc'
     assert ix[0x1b2].op_str=='qword ptr [rsp + 0x10], 0x80'
     assert ix[0x1ce].op_str=='dword ptr [rsp + 0x30], 0'
-    print('length split',hex(s),[(n,n>>32==0) for n in [0,1,2**32-1,2**32]])
+    print('length split',hex(s),[(n,n>>32==0) for n in [0,1,2**32-1,2**32]], flush=True)
 
 for va in [order,other,0x25e7940,0x25e7c10,0x227e2e0,0x227e1b0]:
     a.body(va)
@@ -105,7 +105,7 @@ sites = {borrowed:[0x21f6ffb],owned:[0x22522b3,0x22522e9,0x22523ed,0x225241b],
 hits = [m.start()+4096 for m in re.compile(b'[\xe8\xe9]').finditer(a.image,0x1418300,0x63efa00)
         if m.start()+4101+struct.unpack_from('<i',a.image,m.start()+1)[0]==order]
 assert hits == sorted(sum(sites.values(),[]))
-print('direct sites',list(map(hex,hits)))
+print('direct sites',list(map(hex,hits)), flush=True)
 index = {}
 for va, refs in sites.items():
     code = a.body(va)
@@ -127,7 +127,7 @@ def imm(site):
     return i.bytes[i.imm_offset:]
 assert imm(0x23f71e4)[:3]+imm(0x23f71dc)==b'dbOrder'
 assert imm(0x23f724b)+imm(0x23f7259)==b'priorityRate'
-print('8 calls, 5 enclosing FDEs, 2 rebuilt collector bodies, 26 placements')
+print('8 calls, 5 enclosing FDEs, 2 rebuilt collector bodies, 26 placements', flush=True)
 
 # Cross-check both record bodies independently of the stride and callers.
 def projection(va):
@@ -144,8 +144,8 @@ def projection(va):
                      and j.operands[1].type==a.cs.x86.X86_OP_IMM),0)
         if size > 1:
             labels.append(a.image[addr:addr+size].decode())
-            print(hex(i.address),i.bytes.hex(),hex(addr),size,labels[-1])
-    print('projection',hex(va),offsets,labels)
+            print(hex(i.address),i.bytes.hex(),hex(addr),size,labels[-1], flush=True)
+    print('projection',hex(va),offsets,labels, flush=True)
     return offsets,labels
 
 
@@ -162,7 +162,7 @@ r, = [r for r in rel.iter_relocations() if r['r_offset']==0x64ee178]
 assert r['r_info_type']==7
 assert a.elf.get_section(rel['sh_link']).get_symbol(r['r_info_sym']).name=='_Unwind_Resume'
 a.trace([plt])
-print('JUMP_SLOT 0x64ee178 _Unwind_Resume')
+print('JUMP_SLOT 0x64ee178 _Unwind_Resume', flush=True)
 
 # Check both ways past the length test and the initial buffer discriminator.
 for s, code, config in [(borrowed,x,12),(owned,y,28)]:
@@ -178,4 +178,4 @@ for s, code, config in [(borrowed,x,12),(owned,y,28)]:
         (0x1eb,'cmp','r12, rbx'),(0x266,'cmp','r12, rbx'),
         (0x307,'lea','rdi, [rip + '+hex(location-(s+0x30e))+']')]:
         assert (ix[off].mnemonic,ix[off].op_str)==(mnemonic,arg), (off,ix[off].op_str)
-    print('verified split and initial capacity',hex(s),config)
+    print('verified split and initial capacity',hex(s),config, flush=True)
