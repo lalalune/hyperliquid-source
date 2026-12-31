@@ -79,8 +79,16 @@ def backslash_root_prefix(buf):
     # bytes the routine reads.
     if type(buf) not in (bytes, bytearray, memoryview):
         raise TypeError("buf must be bytes")
-    if type(buf) is memoryview and (buf.ndim != 1
-                                    or not buf.c_contiguous):
+    # A released memoryview raises ValueError from ndim: it is
+    # not a readable buffer, so refuse it with the same
+    # TypeError as other non-buffer spellings instead of
+    # leaking that raw error.
+    try:
+        _released = type(buf) is memoryview and (buf.ndim != 1
+                                    or not buf.c_contiguous)
+    except ValueError:
+        raise TypeError("buf must be bytes") from None
+    if _released:
         # The routine takes a pointer/length pair over contiguous
         # bytes. bytes() on a strided view compacts it first, so
         # memoryview(b"C.:.\\")[::2] would be read as b"C:\\"
