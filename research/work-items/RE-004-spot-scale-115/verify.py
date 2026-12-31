@@ -155,7 +155,7 @@ def report(directory):
 if __name__ == "__main__":
     print("RE-004 #115", d.SHA)
     blob, doc = report(Path(sys.argv[1]))
-    for name, content in (("bodies.bin", blob), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, content in (("bodies.bin", blob), ("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if sys.argv[2:] == ["--write"]:
             (HERE / name).write_bytes(content)
         assert (HERE / name).read_bytes() == content
