@@ -163,7 +163,7 @@ def main():
     controls(target, row, proof, base)
     if opts.save:
         for path, data in ((RECORDS, rows), (PROOF, proof)):
-            path.write_text(json.dumps(data, separators=(',', ':'))+'\n')
+            path.write_text(json.dumps(data, separators=(',', ':'), sort_keys=True)+'\n')
             print('saved', path.name, sha(path.read_bytes()))
     elif opts.link:
         require(portable(rows, proof) == portable(json.loads(RECORDS.read_bytes()), json.loads(PROOF.read_bytes())),
