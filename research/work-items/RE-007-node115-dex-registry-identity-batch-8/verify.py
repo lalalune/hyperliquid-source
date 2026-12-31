@@ -79,7 +79,7 @@ def main():
         bp.require(r['va'] in linked, f"{r['va']} is not reached from a matched dex-registry encoder")
     result = dict(work_item=HERE.name, target_sha256=b4.SHA, records=rows, totals=bp.summarize(rows),
                   first_party=bp.summarize([r for r in rows if 'dependency' not in r]))
-    for path, data in [(HERE / 'records.json', b4.stable(json.dumps(result, indent=1) + '\n').encode()), (HERE / 'bodies.bin', bytes(blob))]:
+    for path, data in [(HERE / 'records.json', b4.stable(json.dumps(result, indent=1, sort_keys=True) + '\n').encode()), (HERE / 'bodies.bin', bytes(blob))]:
         if '--write' in sys.argv: path.write_bytes(data)
         else: bp.require(path.read_bytes() == data, 'stale ' + path.name)
     print(HERE.name, len(rows), 'FDEs', result['totals'], 'first-party', result['first_party'], controls, 'controls rejected')
