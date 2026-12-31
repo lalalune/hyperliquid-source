@@ -231,7 +231,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     report, placed, frames = run(layout.input_sections())
     report["objects_sha256"] = sha((HERE/"objects.json").read_bytes())
-    doc = (json.dumps(report, indent=2)+"\n").encode()
+    doc = (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()
     for name, b in (("placed.bin", placed), ("unwind.bin", frames), ("records.json", doc)):
         path = HERE/name
         if args.record:
