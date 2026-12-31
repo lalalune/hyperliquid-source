@@ -411,7 +411,7 @@ def main():
                    unwind=cfi, helpers=helpers, controls=variants, previous_candidate_sha256=sha(old),
                    nominal_set=dict(flags=set_flags, source_body_sha256=sha(nb), drop_sha256=sha(db),
                                     drop_comparison=negative))
-    for filename, blob in (('batch.bin', body), ('records.json', (json.dumps(current, indent=2)+'\n').encode())):
+    for filename, blob in (('batch.bin', body), ('records.json', (json.dumps(current, indent=2, sort_keys=True)+'\n').encode())):
         path = HERE / filename
         if '--write' in sys.argv:
             path.write_bytes(blob)
