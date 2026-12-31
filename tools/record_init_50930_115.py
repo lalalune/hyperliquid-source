@@ -90,6 +90,7 @@ def initialize_record(record):
             any(type(entry) is not tuple or len(entry) != 3 or
                 any(type(part) is not int for part in entry)
                 for entry in writes) or \
+            globals().get("UNTOUCHED") != ((0x0B, 0x0C), (0x11, 0x18), (0x52, 0x58), (0x6E, 0x70), (0x7E, 0x80), (0x88, 0xF0)) or \
             writes != (
                 (0x00, 8, 0), (0x08, 2, 0), (0x0A, 1, 0),
                 (0x0C, 4, 4), (0x10, 1, 0), (0x18, 16, 0),
