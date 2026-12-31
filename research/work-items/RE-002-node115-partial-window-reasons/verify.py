@@ -214,7 +214,7 @@ def main():
     records = examine(node, reg, pj["functions"], pbin)
     doc = {"target_sha256": TARGET_SHA256, "windows": records}
     if "--write" in sys.argv:
-        (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (PACKET / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     else:
         need(json.loads((PACKET / "records.json").read_text()) == doc, "records.json differs from the recomputation")
     n = controls(node, reg, pj["functions"], pbin)
