@@ -121,6 +121,15 @@ def format_double(value):
     # (bool is already excluded, as type(True) is bool).
     if type(value) not in (int, float):
         raise ValueError("value must be a number")
+    # The modelled ratio is a finite IEEE double: nan/inf
+    # spelled a ratio the getter never held, and an int
+    # past float range crashed raw in the %g conversion.
+    try:
+        finite = float(value)
+    except OverflowError:
+        raise ValueError("value must be a finite double") from None
+    if finite != finite or finite in (float('inf'), float('-inf')):
+        raise ValueError("value must be a finite double")
     return format(value, ".6g")
 
 
