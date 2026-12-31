@@ -362,6 +362,36 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x70 == 0x40 and window[pos + 2] & 7 and window[pos + 3] == 0x2C and window[pos + 4] >> 6 == 3:
+        # AVX512F vscalefps (66 0F38 2C, W0, pp01), pp01, m-mmmm=10,
+        # masked register-source form, dest zmm16-31
+        # via P0 bit4 (EVEX.R') clear, writemask
+        # aaa=k1-k7, z merging or zeroing, EVEX.512
+        # (L'L=10), b=0, U=1. Packed dword element
+        # operation over 16 dword element lanes (mask bit
+        # per dword element): each dest float32 is the first-source float32 scaled by 2 to the power floor(second-source float32) (Intel SCALEF; NaN in either source gives QNaN, zero/inf special cases per Intel table in execution),
+        # first source EVEX.vvvv/V', second
+        # source r/m zmm,
+        # only (mod == 3, inverted X/B extend rm
+        # zmm0-31), no imm8. P0 inverted R extends
+        # dest reg, reserved bits 0. Unmasked, dest
+        # 0-15 (P0 bit4 set), memory source, b=1,
+        # L'L!=10, W/U/pp/mm or opcode mismatch,
+        # legacy/REX before EVEX fall through. cc packs
+        # aaa | z << 3 | src1 << 4; width 64 (512-bit).
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3) & 0xF) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", rm | evex_x | evex_b)
+        cc = aaa | z << 3 | src1 << 4
+        return finish("vscalefps", ("x", reg | evex_r | 16), operand, 64, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1453,6 +1483,79 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vscalefps":
+            # AVX512F scale packed single-precision floating-point by power of two
+            # (66 0F38 2C, W0, pp01), masked register-source
+            # form dest above 15 (row.cc packs aaa |
+            # z << 3 | src1 << 4, width 64, b=0,
+            # EVEX.512, first source EVEX.vvvv/V',
+            # second source r/m zmm, dest zmm16-31).
+            # For each of the 16 dword element lanes with its
+            # writemask bit set (mask bit per dword element),
+            # each dest float32 is the first-source float32 scaled by 2 to the power floor(second-source float32) (Intel SCALEF; NaN in either source gives QNaN, zero/inf special cases per Intel table in execution).
+            # Clear mask bit merges old dest lane, or
+            # zero ({z}); bits above 512 zeroed.
+            # Writemask, both sources and old dest
+            # read before dest write (alias allowed).
+            # Vector file widened to 32, low 128
+            # synced to xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            src1 = _full(row.cc >> 4 & 31)
+            src2 = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            def _scalef(_ab, _bb):
+                # Intel SCALEF: dest = src1 * 2**floor(src2).
+                # NaN in either source -> QNaN; src1 inf with
+                # src2 -inf -> QNaN, else inf; src1 zero with
+                # src2 +inf -> QNaN, else signed zero (incl.
+                # src2 -inf); finite nonzero src1 with src2
+                # +inf -> signed inf, src2 -inf -> signed
+                # zero; overflow -> signed inf, underflow
+                # rounds via float32 pack (subnormal/zero).
+                _st = __import__("struct"); _mt = __import__("math")
+                _a = _st.unpack("<f", _st.pack("<I", _ab))[0]
+                _b = _st.unpack("<f", _st.pack("<I", _bb))[0]
+                _sign = _ab & 0x80000000
+                if _a != _a or _b != _b:
+                    return 0x7FC00000
+                if _a in (_mt.inf, -_mt.inf):
+                    return 0x7FC00000 if _b == -_mt.inf else _ab
+                if _a == 0.0:
+                    return 0x7FC00000 if _b == _mt.inf else _ab
+                if _b == _mt.inf:
+                    return _sign | 0x7F800000
+                if _b == -_mt.inf:
+                    return _sign
+                _e = _mt.floor(_b)
+                if _e > 300:
+                    return _sign | 0x7F800000
+                if _e < -300:
+                    return _sign
+                try:
+                    return _st.unpack("<I", _st.pack("<f", _mt.ldexp(_a, _e)))[0]
+                except OverflowError:
+                    return _sign | 0x7F800000
+            result = 0
+            for lane in range(16):
+                if mask >> lane & 1:
+                    lane_val = _scalef((src1 >> (32 * lane)) & 0xFFFFFFFF, (src2 >> (32 * lane)) & 0xFFFFFFFF)
+                elif row.cc >> 3 & 1:
+                    lane_val = 0
+                else:
+                    lane_val = (old >> (32 * lane)) & 0xFFFFFFFF
+                result |= lane_val << (32 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
