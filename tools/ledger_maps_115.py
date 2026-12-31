@@ -1715,7 +1715,7 @@ def main():
     constants_check(img)
     selfcheck(img, fdes)
     # decoded instructions
-    with open(out / 'instructions.tsv', 'w') as f:
+    with open(out / 'instructions.tsv', 'w', newline="\n") as f:
         f.write('function\taddress\tsize\tbytes\tdecoded\n')
         for fn in SUBJECTS:
             lo, hi = extents[fn]
@@ -1725,7 +1725,7 @@ def main():
     # vectors
     total, bad, groups = 0, 0, Counter()
     full, reached = hashlib.sha256(), set()
-    with open(out / 'vectors.tsv', 'w') as f:
+    with open(out / 'vectors.tsv', 'w', newline="\n") as f:
         f.write('index\tgroup\tfunction\tinput_a\tinput_b\tinput_c\tobserved\n')
         for idx, (group, fn, payload) in enumerate(case_stream()):
             obs, m = observe(img, code, fn, payload)
@@ -1754,7 +1754,7 @@ def main():
     crows = corrupted_inputs(data, fdes, img)
     n_neg = killed + len(wrows) + len(crows)
     n_det = killed + sum(1 for r in wrows if r[1] == 'detected') + sum(1 for r in crows if r[1])
-    with open(out / 'controls.tsv', 'w') as f:
+    with open(out / 'controls.tsv', 'w', newline="\n") as f:
         f.write('kind\tname\tresult\treason\n')
         for name, res, why in mrows:
             f.write(f'byte mutant\t{name}\t{res}\t{why}\n')
@@ -1774,9 +1774,9 @@ def main():
         'wrong_models': len(wrows), 'corrupted_inputs': len(crows),
         'sip_constants': [hex(c) for c in SIP_CONST], 'panic_locations': [hex(LOC_BOUNDS_FIND), hex(LOC_BOUNDS_ENTRY)],
     }
-    (out / 'evidence.json').write_text(json.dumps(evidence, indent=1, sort_keys=True) + '\n')
+    (out / 'evidence.json').write_text(json.dumps(evidence, indent=1, sort_keys=True) + '\n', newline="\n")
     (out / 'measure.json').write_text(json.dumps({'cases': total, 'negative_controls': n_neg,
-                                                   'negative_detected': n_det}, indent=1) + '\n')
+                                                   'negative_detected': n_det}, indent=1) + '\n', newline="\n")
     print(json.dumps({'cases': total, 'negative_controls': n_neg, 'negative_detected': n_det,
                       'survivors': equiv, 'unexecuted': len(unexecuted)}))
     if n_det != n_neg:
