@@ -11,6 +11,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-snapshot-selection'
@@ -71,7 +91,7 @@ def exit_helper_parameters(data):
 
 
 def exit_helper_projection(p,tag):
-    if type(p) is not dict or any(type(p.get(k)) is not int for k in ('lower','upper','bias','table_last')):raise ValueError('exit helper parameters must be exact ints')
+    if type(p) is not dict or any(type(_get_strict(p, k)) is not int for k in ('lower','upper','bias','table_last')):raise ValueError('exit helper parameters must be exact ints')
     if type(tag) is not int or not 0<=tag<=0xffff:raise ValueError('outside raw u16 tag domain')
     if p['lower']<tag<=p['upper'] and ((tag+p['bias'])&0xffffffff)>p['table_last']:
         return 'return-without-internal-call'
@@ -107,7 +127,7 @@ def analyze(data):
     s=next(s for s in sections(data) if s['name']=='.rela.dyn')
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']])}
     for a,row in spec['relocations'].items():
-        if rels.get(int(a))!=tuple(row):raise ValueError('snapshot relocation changed')
+        if _get_strict(rels, int(a))!=tuple(row):raise ValueError('snapshot relocation changed')
     path=b'info_server/src/save_l4_snapshots.rs'
     if read(data,0x4318ae,len(path))[1]!=path:raise ValueError('snapshot source path changed')
     for a,col in [(0x642cd18,45),(0x642cd30,80)]:
