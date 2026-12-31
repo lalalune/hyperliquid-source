@@ -17,6 +17,21 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _is_symlink_strict(path):
+    """path.is_symlink() refusing an empty/collapsed path.
+
+    A computed path that silently collapsed to "" becomes
+    Path("") == Path("."), so is_symlink() quietly judges the
+    current working directory instead of the intended path.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("is_symlink path is empty/collapsed to '.'; refusing to judge the current directory")
+    return path.is_symlink()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'adjacent-key-last'
 NAME = 'node115_adjacent_key_last'
@@ -677,7 +692,7 @@ def generate(binary, out):
     if out.exists():
         require({p.name for p in out.iterdir()} <= set(payloads), 'Unexpected output file')
         require(not any(p.is_symlink() for p in out.iterdir()), 'Symlink output rejected')
-    require(not out.is_symlink(), 'Symlink output directory rejected')
+    require(not _is_symlink_strict(out), 'Symlink output directory rejected')
     out.mkdir(parents=True, exist_ok=True)
     for name, blob in payloads.items():
         (out / name).write_bytes(blob)
@@ -688,7 +703,7 @@ def verify_packet(packet=PACKET):
     packet = Path(packet)
     allowed = set(PACKET_FILES) | set(EXTERNAL_FILES)
     require({p.name for p in packet.iterdir()} == set(PACKET_FILES) | {'MANIFEST.sha256'}, 'Packet file whitelist mismatch')
-    require(not packet.is_symlink(), 'Symlink packet rejected')
+    require(not _is_symlink_strict(packet), 'Symlink packet rejected')
     seen = set()
     for line in (packet / 'MANIFEST.sha256').read_text().splitlines():
         fields = line.split('  ')
