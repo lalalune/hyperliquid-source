@@ -783,7 +783,7 @@ def main(argv):
     names = [{"index": i, "address": hex(a), "length": n,
               "bytes_hex": bytes(image.data[image.file_offset(a):image.file_offset(a) + n]).hex()}
              for i, (a, n) in enumerate(UNIT_NAMES)]
-    (out / "unit_names.json").write_text(json.dumps(names, indent=1) + "\n")
+    (out / "unit_names.json").write_text(json.dumps(names, indent=1, allow_nan=False) + "\n")
     cover = {}
     for body in "ABC":
         t = BODIES[body]
@@ -796,10 +796,10 @@ def main(argv):
     summary = {"binary_sha256": SHA, "coverage": cover, "cases": total, "case_digest_chain_sha256": chain, "listed_cases": "every second case index is listed in cases.tsv", "mismatches": bad, "per_body": per,
                "controls_attempted": len(controls), "controls_detected": len(detected),
                "controls_undetected": [c[:2] for c in controls if not c[2]]}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, allow_nan=False) + "\n")
     (out / "measure.json").write_text(json.dumps({"cases": total, "negative_controls": len(controls),
-                                                  "negative_detected": len(detected)}, indent=1) + "\n")
-    print(json.dumps(summary))
+                                                  "negative_detected": len(detected)}, indent=1, allow_nan=False) + "\n")
+    print(json.dumps(summary, allow_nan=False))
     return 0 if bad == 0 else 1
 
 
