@@ -150,3 +150,16 @@ class Evexvnniint16bcastTests(unittest.TestCase):
                 xmm3=(lanes(2, *([0xFFFF] * (2 * n)))) & ((1 << 128) - 1))
         got = m.zmm[1] if 0 == 2 else m.ymm[1] if 0 == 1 else m.xmm[1]
         self.assertEqual(got, lanes(4, *([(-131070) & 0xFFFFFFFF] * n)))
+
+    def test_broadcast_dword_at_heap_end(self):
+        n = 16 // 4
+        machine = x86_115.Machine(None)
+        end = HEAP + x86_115.HEAP_SIZE
+        machine.regs[0] = end - 4
+        machine.memory.write(end - 4, 4, 5 | 6 << 16)
+        machine.kregs = [0, 0]
+        machine.xmm[1] = lanes(4, *([100] * n))
+        machine.xmm[2] = lanes(2, *([3, 4] * n))
+        machine.step(x86_115.decode(
+            window(evexb(2, 2, 0, 2, 0xD2, 1, ll=0)), 0))
+        self.assertEqual(machine.xmm[1], lanes(4, *([139] * n)))
