@@ -128,7 +128,7 @@ def compare(t, target, frames, directory):
                     if '4Rows' in fn[0] and 'visit_map' in fn[0]
                     and 'Rows<u64,' in census.demangle([fn[0]])[0]]
         assert len(control[1]) != len(body)
-        print('excluded u64 keys', len(control[1]), digest(control[1]))
+        print('excluded u64 keys', len(control[1]), digest(control[1]), flush=True)
         symbol, = census.demangle([fn[0]])
         f, = [f for f in frames if f['start'] == a]
         assert f['end'] == a + len(body)
@@ -141,9 +141,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # Supply the other reader at each site. Both are valid FDE starts.
         for idx, other in [(1, 0x3d411c0), (2, 0x43c46f0)]:
             assert other in t.fde
@@ -154,7 +154,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected wrong destination', hex(other), 'at', hex(a+pos))
+                print('rejected wrong destination', hex(other), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted incorrect reader')
         for r in rel:
@@ -189,7 +189,7 @@ def edges(t, target):
         (0x43c46f0, 0x43c4777, 0x43bfb80),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for a, off, op, arg in [
         (START, 0x68, 'shl', 'rcx, 6'),
         (START, 0xc9, 'jne', '0x3752f52'),
@@ -202,7 +202,7 @@ def edges(t, target):
         (0x43bbb80, 0x2c, 'mov', 'r9d, 0x40'),
     ]:
         assert any(p == a+off and i == op and operand == arg for p, _, i, operand in ins(a)), hex(a+off)
-        print(hex(a+off), op, arg)
+        print(hex(a+off), op, arg, flush=True)
     md.detail = True
     for parent, site, dest, label in [
         (0x40ea0d0, 0x40ea920, 0x7c3320, b'block_hashes'),
@@ -212,7 +212,7 @@ def edges(t, target):
         assert inst.mnemonic == 'lea' and 'rip' in inst.op_str
         assert site + inst.size + inst.disp == dest
         assert t.read(t.rel.get(dest, dest), len(label)) == label
-        print(hex(site), hex(dest), label)
+        print(hex(site), hex(dest), label, flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -223,7 +223,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -235,7 +235,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
