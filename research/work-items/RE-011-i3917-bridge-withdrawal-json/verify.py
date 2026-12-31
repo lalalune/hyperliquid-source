@@ -287,8 +287,8 @@ def check(write, va, end, wins, target, edges, body, fields, compiler):
                evidence=evidence, relocations=dict(path=evidence, pointer=["relocations"]))
     require(overlaps == [row] or (write and not overlaps), "overlap or registry mismatch")
     if write and not overlaps:
-        (ROOT / f"work/{kind}-json.row").write_text(json.dumps(row))
-    for name, data in {"vote.o.bin": body, "records.json": (json.dumps(record, indent=2)+"\n").encode()}.items():
+        (ROOT / f"work/{kind}-json.row").write_text(json.dumps(row, sort_keys=True))
+    for name, data in {"vote.o.bin": body, "records.json": (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()}.items():
         if write:
             (HERE / (prefix+name)).write_bytes(data)
         else:
