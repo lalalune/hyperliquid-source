@@ -31,6 +31,9 @@ or a dangling (unknown) node reference; the binary would loop
 or dereference on such inputs instead.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MASK64 = (1 << 64) - 1
 
 
@@ -38,6 +41,15 @@ def _null_to_none(value):
     """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
     0x5d55110 tests +0x2c0 (0x5d5512e), +0x10 next (0x5d55181), and passes
     +0x2f0/+0x18 to 0x5d4cfd0 (test %rdi,%rdi; je)."""
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     if value is None or (type(value) is int and (value & MASK64) == 0):
         return None
     return value
