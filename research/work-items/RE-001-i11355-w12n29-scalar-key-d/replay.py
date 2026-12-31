@@ -198,7 +198,7 @@ def main():
                     if sym['st_info']['type']=='STT_SECTION':name='literal:'+ef.get_section(sym['st_shndx']).data().hex()
                     rels.append({'offset':rel['r_offset'],'type':rel['r_info_type'],'addend':rel['r_addend'],'target':name})
                 eh=ef.get_section_by_name('.eh_frame')
-                print(json.dumps({'unplaced_rust_body_hex':body.hex(),'rust_relocations':rels,'rust_eh_frame_hex':eh.data().hex() if eh else None},sort_keys=True))
+                print(json.dumps({'unplaced_rust_body_hex':body.hex(),'rust_relocations':rels,'rust_eh_frame_hex':eh.data().hex() if eh else None},sort_keys=True), flush=True)
             subprocess.run(['rustc','+1.95.0','--edition=2024','-C','opt-level=3',str(out/'driver.rs'),'-o',str(out/'driver')],check=True)
             run=subprocess.run([str(out/'driver')],input=inp,text=True,capture_output=True,check=True)
             got=[[int(v,16) for v in line.split()] for line in run.stdout.splitlines()]
@@ -217,7 +217,7 @@ def main():
         print(json.dumps({'rust_body_bytes':len(objects[0]),'target_body_bytes':len(code),
           'rust_body_sha256':digest(objects[0]),'object_body_same_across_paths':True,
           'raw_equal':objects[0]==code,'rust_is_not_a_byte_match':objects[0]!=code,
-          'mutant_tag_mismatches':mutant_mismatches,'cases_per_build':len(cases),'builds':2,'corruption_controls':count,'target_executed':False},sort_keys=True))
-    print('PASS: pinned target operands/data/CFI; decisive non-copy; bounded Rust behavior with stubbed helpers')
+          'mutant_tag_mismatches':mutant_mismatches,'cases_per_build':len(cases),'builds':2,'corruption_controls':count,'target_executed':False},sort_keys=True), flush=True)
+    print('PASS: pinned target operands/data/CFI; decisive non-copy; bounded Rust behavior with stubbed helpers', flush=True)
 
 if __name__=='__main__':main()
