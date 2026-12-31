@@ -272,6 +272,8 @@ def render(result):
         raise ValueError('render requires exact dict result')
 
     def check(value, active=()):
+        if len(active) > 100:
+            raise ValueError('render requires exact evidence values')
         # Only the top-level dict was exact-checked, so fabricated
         # nested values (floats, tuples, bytes, non-text keys,
         # subclass values) were emitted by json.dumps as if they
