@@ -205,7 +205,7 @@ if __name__ == '__main__':
     parser.add_argument('--save',action='store_true')
     args = parser.parse_args()
     doc,code = verify(load_image(),args.directory)
-    for filename,content in [('records.json',json.dumps(doc,indent=2)+'\n'),('rebuilt.hex',code.hex()+'\n')]:
+    for filename,content in [('records.json',json.dumps(doc,indent=2, sort_keys=True)+'\n'),('rebuilt.hex',code.hex()+'\n')]:
         path = HERE/filename
         if args.save:
             path.write_text(content)
