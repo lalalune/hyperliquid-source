@@ -150,7 +150,7 @@ def report(target):
         writer.writeheader()
         writer.writerows(rows)
     out = summary(rows)
-    (HERE / "summary.json").write_text(json.dumps(out, indent=2) + "\n")
+    (HERE / "summary.json").write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
     return out
 
 
@@ -256,7 +256,7 @@ def rebuild(target, rows, sv1=None):
                     "rebuild_cfa_bytes": len(frame["cfa"]),
                     "node_cfa_bytes": len(target.frame(start)["cfa"]),
                 })
-                print(json.dumps(results[-1]), flush=True)
+                print(json.dumps(results[-1], sort_keys=True), flush=True)
 
     for harness in groups:
         wanted = [row for row in rows if int(row["harness"]) == harness]
@@ -314,15 +314,15 @@ def main():
     rows = classify(target)
     for run, filename, objects in ((args.rebuild, "rebuilds.json", None), (args.sv1, "sv1.json", args.sv1)):
         if run:
-            data = json.dumps(rebuild(target, rows, objects), indent=2) + "\n"
+            data = json.dumps(rebuild(target, rows, objects), indent=2, sort_keys=True) + "\n"
             if args.report:
                 (HERE / filename).write_text(data)
             else:
                 require((HERE / filename).read_text() == data, "compiler replay drift " + filename)
     if args.report:
-        print(json.dumps(report(target), indent=2))
+        print(json.dumps(report(target), indent=2, sort_keys=True))
     if args.check or not (args.report or args.rebuild):
-        print(json.dumps(check(target), indent=2))
+        print(json.dumps(check(target), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
