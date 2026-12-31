@@ -223,7 +223,7 @@ def verify(rustc,output):
                                            quotient_bound=quotient_bound,worst_case=maximum,holds=maximum<scale),
                 captured_binary_executed=False,target_code_identity_measured=False,
                 scope='Raw integer/date contract. Only freshly compiled own Rust code is interpreted; original panic policy, typed caller ABI, compiler provenance and whole-ELF identity are not claimed.')
-    (output/'rust-validation.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf8',newline='\n')
+    (output/'rust-validation.json').write_text(json.dumps(record,indent=2, allow_nan=False)+'\n',encoding='utf8',newline='\n')
     lines=['Own compiled Rust object, not captured target code. Function-relative offsets.',
            'rustc1.94.1, Linux x86-64; no text relocations or helper calls; SHA-256 '+record['own_code_sha256']]
     lines.extend(f'{i.address-0x100000:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)
@@ -238,4 +238,4 @@ if __name__=='__main__':
     args=parser.parse_args();record=verify(args.rustc,args.out_dir)
     print(json.dumps(dict(cases=record['cases'],mismatches=record['mismatches'],
                          own_object_reproducible=record['own_object_reproducible'],
-                         controls_rejected=all(c['rejected'] for c in record['source_controls']))))
+                         controls_rejected=all(c['rejected'] for c in record['source_controls'])), allow_nan=False))
