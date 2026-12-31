@@ -115,7 +115,7 @@ def main():
         print(hex(base), len(data), len(ins), "state reads", len(checks["state"]))
         records.append(dict(start=base, end=end, instructions=len(ins), sha256=sha(data), **checks))
     result = dict(target_sha256=SHA256, slots={hex(a): b for a,b in SLOTS.items()}, records=records)
-    text = json.dumps(result, indent=2)+"\n"
+    text = json.dumps(result, indent=2, sort_keys=True)+"\n"
     report = HERE / "trace.json"
     if args.write:
         report.write_text(text)
