@@ -32,6 +32,15 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 WIDTH = 4
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def rows_of(window, cache={}):
     """relocation rows of a registry window"""
     q = window.get("relocations")
@@ -355,7 +364,7 @@ def main():
         (HERE / "placed.bin").write_bytes(blob)
         (HERE / "content.json").write_text(json.dumps(content, indent=0, sort_keys=True) + "\n")
         (HERE / "records.json").write_text(json.dumps(dict(schema_version=1, target_sha256=SHA, records=rows), indent=1) + "\n")
-    stored = json.loads((HERE / "records.json").read_text())["records"]
+    stored = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_225_0304)["records"]
     known = json.loads((HERE / "content.json").read_text())
     if a.extract:
         packets = {x.split("=", 1)[0] for x in a.extract}
