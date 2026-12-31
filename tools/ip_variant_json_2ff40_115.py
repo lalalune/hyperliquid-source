@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Model of node #115 Ip variant JSON writer, 0x5a2ff40 (RE-001).
 
 The routine writes one JSON object member, {"Ip":<payload>}, into a
@@ -74,7 +85,7 @@ def _exact_bytes(value, name):
 def _dword(name, value):
     if type(value) is not int:
         raise ValueError("%s is not a dword" % name)
-    return value & 0xFFFFFFFF
+    return _exact_mask(value, 0xFFFFFFFF)
 
 
 def _field(obj, name):
