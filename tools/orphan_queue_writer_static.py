@@ -45,6 +45,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 SNAPSHOT = 'artifacts/node/115/hl-node'
@@ -241,7 +258,7 @@ def rip_scan(data, secs, table):
     def record(name, idx, k):
         end = base + idx + 4
         fde = fde_of(table, end - 1)
-        out.setdefault(name, []).append({
+        _setdefault_strict(out, name, []).append({
             'disp_end': hex(end),
             'k': k,
             'in_body': hex(fde[0]) if fde else None})
@@ -295,7 +312,7 @@ def rel32_census(data, secs, table, targets):
             tgt = base + i + 5 + rel
             if tgt in wanted:
                 fde = fde_of(table, base + i)
-                out.setdefault(wanted[tgt], []).append({
+                _setdefault_strict(out, wanted[tgt], []).append({
                     'site': hex(base + i),
                     'kind': 'call' if op == 0xe8 else 'jmp',
                     'in_body': hex(fde[0]) if fde else None})
