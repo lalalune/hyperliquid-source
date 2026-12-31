@@ -19,6 +19,25 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+
+def _exists_strict(value):
+    """value.exists() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").exists() is True for the current
+    directory, so an empty output directory is treated as the
+    current directory itself: guards either refuse it with a
+    misleading already-exists / must-be-new error naming the
+    wrong problem, or, where an existing directory is allowed,
+    proceed to read or write the current directory instead of
+    failing where the empty path was supplied. Reject a path
+    with no parts; every other call delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.exists()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-012-h2-framing-115'
@@ -287,7 +306,7 @@ def native_rows(text,start,end):
     return out,joins
 
 def export(output,gnu,llvm):
-    require(not output.exists(),'output already exists');output.mkdir(parents=True)
+    require(not _exists_strict(output),'output already exists');output.mkdir(parents=True)
     report=analyze(TARGET.read_bytes());commands=[]
     for name,b in report['bodies'].items():
         a,z=int(b['start'],16),int(b['end'],16)
