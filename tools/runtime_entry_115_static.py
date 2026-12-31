@@ -426,8 +426,8 @@ def export(binary, output):
                     'lock_prefix_presentation_only': True})
     for name, value in exports.items():
         (output / name).write_bytes(value)
-    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    (output / 'native-commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
+    (output / 'native-commands.json').write_text(json.dumps(commands, indent=2, allow_nan=False) + '\n')
     return report
 
 
@@ -439,6 +439,6 @@ def main():
     args = parser.parse_args()
     report = export(args.binary, args.output) if args.output else analyze(args.binary.read_bytes())
     print(json.dumps({'primary_bytes': report['primary_bytes'], 'fdes': len(report['bodies']),
-                      'captured_binary_executed': False}))
+                      'captured_binary_executed': False}, allow_nan=False))
 
 if __name__ == '__main__': main()
