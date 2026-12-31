@@ -140,9 +140,13 @@ def apply_group_stamp(count, groups, slot, flag_byte):
     # Only the first count groups are read, so only they are
     # shape-checked; groups beyond the count stay carried through
     # untouched below, exactly as before.
+    # Copy list groups past the count too: carrying them by
+    # reference aliased the result to the caller's lists, so
+    # editing a returned unread group rewrote the caller's.
     stamps = ([[_u64(s) for s in _groups(group, "group")]
                for group in groups[:count]]
-              + list(groups[count:]))
+              + [list(group) if type(group) is list else group
+                 for group in groups[count:]])
     slot = 1  # entry xchg writes 1 to the slot
     if _exact(flag_byte, "flag byte") & 0xFF:
         slot = _u64(slot + 1)  # lock xadd before the first log call
