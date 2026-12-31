@@ -118,9 +118,9 @@ def main():
     a = ap.parse_args()
     if a.write:
         c, pool = build_census(a.objdirs)
-        (HERE / 'census.json').write_text(json.dumps(c, indent=1) + '\n')
+        (HERE / 'census.json').write_text(json.dumps(c, indent=1, sort_keys=True) + '\n')
         (HERE / 'bodies.bin').write_bytes(pool)
-        SHARD.write_text(json.dumps(shard(c), separators=(',', ':')) + '\n')
+        SHARD.write_text(json.dumps(shard(c), separators=(',', ':'), sort_keys=True) + '\n')
     c = json.loads((HERE / 'census.json').read_text())
     pool = (HERE / 'bodies.bin').read_bytes()
     byte_progress.require(hashlib.sha256(pool).hexdigest() == c['bodies_sha256'], 'bodies drift')
