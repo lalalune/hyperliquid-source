@@ -31,6 +31,23 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402,F401
@@ -925,7 +942,7 @@ def generate(out):
             fn = c["fn"]
             ok, got, want = evaluate_one(ctx, m, c)
             total += 1
-            s = stats.setdefault(f"{fn:#x}", {"cases": 0, "mismatch": 0, "logged": 0, "panic": 0, "noop": 0,
+            s = _setdefault_strict(stats, f"{fn:#x}", {"cases": 0, "mismatch": 0, "logged": 0, "panic": 0, "noop": 0,
                                               "loggrow": 0, "growvec": 0, "bigsort": 0})
             s["cases"] += 1
             if not ok:
