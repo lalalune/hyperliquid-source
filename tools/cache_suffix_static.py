@@ -40,6 +40,8 @@ def read(data,va,n):
 
 
 def selector_constants(body):
+    if type(body) not in (bytes, bytearray) or len(body) < 0x3f:
+        raise ValueError('selector body truncated')
     if body[0x1d:0x21]!=b'\x48\x83\x7e\x08' or body[0x27:0x29]!=b'\x48\xb9' or body[0x38:0x3b]!=b'\x48\x81\xf2':
         raise ValueError('selector operand opcode changed')
     return {'length':body[0x21], 'prefix':body[0x29:0x31], 'tail_xor':struct.unpack_from('<I',body,0x3b)[0]}
