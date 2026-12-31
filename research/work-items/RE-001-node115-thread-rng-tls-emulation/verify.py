@@ -512,7 +512,19 @@ CONTROLS = {  # name -> (patches, rows expected to change)
 }
 
 
+EXPECTED_README_MD_SHA256 = 'c4932ae807139eb4782a941ff50e6d6ff156d1ec0fee7408ce6c72ef43e95460'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
