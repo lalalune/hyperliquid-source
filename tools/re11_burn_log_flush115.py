@@ -30,6 +30,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -359,7 +379,7 @@ def flush_model(st, E, F, mut):
     for a in st["pending"]:
         if st["items"] == 0 and "ignore_items" not in mut:
             continue
-        v = st["table"].get(a)
+        v = _get_strict(st["table"], a)
         if v is None or (not any(v) and "zero_value_kept" not in mut):
             continue
         recs.append((a, v))
@@ -569,7 +589,7 @@ def compare(c, want, got, mut_blocks=True):
         if (w if i < n0 else w[:0x4c]) != (g if i < n0 else g[:0x4c]):
             return False
     for base, data in want["blocks"]:
-        if got["blocks"].get(base, b"")[:len(data)] != data:
+        if _get_strict(got["blocks"], base, b"")[:len(data)] != data:
             return False
     return bool(got["regs_ok"] and got["rest_ok"])
 
@@ -712,7 +732,7 @@ def machine_for(ctx, override=None):
 def evaluate_one(ctx, m, c, mut=frozenset()):
     fn = c["fn"]
     E = ctx.E[fn]
-    F = ctx.F.get(fn)
+    F = _get_strict(ctx.F, fn)
     got = run_case(m, c, E, F, fn)
     want = expected(c, E, F, mut)
     return compare(c, want, got), got, want
@@ -754,7 +774,7 @@ def jcc_sites(rows):
 
 def detect_bytes(ctx, pool, fn, flipped_va, new):
     m = machine_for(ctx, {flipped_va: new})
-    E, F = ctx.E[fn], ctx.F.get(fn)
+    E, F = ctx.E[fn], _get_strict(ctx.F, fn)
     for c in pool:
         want = expected(c, E, F)
         try:
@@ -778,7 +798,7 @@ def run_controls(ctx, pools, rows):
             if fam == "flush" and fn not in FLUSH:
                 continue
             for c, got in pool:
-                if not compare(c, expected(c, ctx.E[fn], ctx.F.get(fn), frozenset({mut})), got):
+                if not compare(c, expected(c, ctx.E[fn], _get_strict(ctx.F, fn), frozenset({mut})), got):
                     hit = c["id"]
                     break
             if hit:
@@ -948,7 +968,7 @@ def generate(out):
                 pools[fn].append((c, got))
             if c["kind"] != "flush" and idx % 40 == 0 and not got["ret"]:
                 c2 = dict(c, stack_fill=0xa3)
-                g2 = run_case(m, c2, ctx.E[fn], ctx.F.get(fn), fn)
+                g2 = run_case(m, c2, ctx.E[fn], _get_strict(ctx.F, fn), fn)
                 pad_checked += 1
                 same = all(a[:0x4c] == b[:0x4c] for a, b in zip(got["log"], g2["log"])) and got["trace"] == g2["trace"]
                 if not same:
