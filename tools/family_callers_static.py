@@ -31,6 +31,26 @@ import struct
 import sys
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -151,9 +171,9 @@ def analyze(data):
     bodies = {}
     for name, (start, end) in BODIES.items():
         dg = _digest(data, secs, start, end)
-        if FROZEN['bodies'].get(name) not in (None, [start, end, dg]):
+        if _get_strict(FROZEN['bodies'], name) not in (None, [start, end, dg]):
             raise PacketError(f'body {name} range or digest drift')
-        if fdes.get(start, (None,))[0] != end:
+        if _get_strict(fdes, start, (None,))[0] != end:
             raise PacketError(f'body {name} is not an FDE extent')
         bodies[name] = {'start': _hx(start), 'end': _hx(end),
                         'size': end - start, 'sha256': dg,
@@ -192,13 +212,13 @@ def analyze(data):
         for va in raw[start]['call']:
             cstart = owner(va)
             rows = rows_of(cstart)
-            row = rows.get(va)
+            row = _get_strict(rows, va)
             if row is None or not row[0].startswith('e8'):
                 continue  # raw-pattern hit inside another instruction
             disp = struct.unpack('<i', bytes.fromhex(row[0][2:10]))[0]
             if va + 5 + disp != start:
                 continue
-            if FROZEN['site_pins'].get(_hx(va)) not in (None, list(row)):
+            if _get_strict(FROZEN['site_pins'], _hx(va)) not in (None, list(row)):
                 raise PacketError(f'call site {_hx(va)} pin drift')
             sites[_hx(va)] = {
                 'caller_fde': _hx(cstart),
@@ -233,7 +253,7 @@ def analyze(data):
         cend = caller_ranges[cstart]
         dg = _digest(data, secs, cstart, cend)
         key = f'{cstart:x}-{cend:x}'
-        if FROZEN['caller_digests'].get(key) not in (None, [dg]):
+        if _get_strict(FROZEN['caller_digests'], key) not in (None, [dg]):
             raise PacketError(f'caller FDE {key} digest drift')
         exported = cend - cstart <= EXPORT_MAX
         cname = f'caller_{cstart:x}'
