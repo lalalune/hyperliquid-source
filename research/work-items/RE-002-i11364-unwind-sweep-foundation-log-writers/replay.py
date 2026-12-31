@@ -190,9 +190,9 @@ def main():
             file.write_text(data)
         else:
             require(file.read_text() == data, "replay differs "+file.name)
-    print("node #115", uc.SHA256)
-    print("matching bodies and unwind records", len(SIZES), "bytes", sum(SIZES.values()))
-    print("placed fields", sum(len(r["relocations"]) for r in doc["rows"]), "padding controls", len(CONTROLS))
+    print("node #115", uc.SHA256, flush=True)
+    print("matching bodies and unwind records", len(SIZES), "bytes", sum(SIZES.values()), flush=True)
+    print("placed fields", sum(len(r["relocations"]) for r in doc["rows"]), "padding controls", len(CONTROLS), flush=True)
 
 
 if __name__ == "__main__":
