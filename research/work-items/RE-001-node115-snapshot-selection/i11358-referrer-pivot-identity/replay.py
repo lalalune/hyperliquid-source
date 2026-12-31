@@ -177,7 +177,7 @@ def proof(code, verbose=False):
                 if count == 1:
                     same = chosen
             if verbose:
-                print(hex(0x4e73cd0+d),n,len(ids),count,'equal',same,digest.hexdigest())
+                print(hex(0x4e73cd0+d),n,len(ids),count,'equal',same,digest.hexdigest(), flush=True)
 
 
 proof(ins,True)
