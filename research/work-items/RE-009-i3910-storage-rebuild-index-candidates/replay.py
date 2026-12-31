@@ -36,7 +36,7 @@ xrefs=[0x614553f,0x6145577,0x6145897,0x61458cf,0x6145fe6,0x6146387,0x6146693,0x6
 for site in xrefs:
  i=next(md.disasm(read_va(data,site,5),site))
  assert i.mnemonic=='call' and i.operands[0].type==X86_OP_IMM and i.operands[0].imm==0x61680c0
-result=json.dumps(dict(target_sha256=D,encoder_direct_xref_candidates=[hex(x) for x in xrefs],functions=rows,anchors={hex(a):h for a,h in anchors.items()},normalization='none'),indent=2)+'\n'
+result=json.dumps(dict(target_sha256=D,encoder_direct_xref_candidates=[hex(x) for x in xrefs],functions=rows,anchors={hex(a):h for a,h in anchors.items()},normalization='none'),indent=2, sort_keys=True)+'\n'
 asm='\n'.join(compact)+'\n'
 if '--record' in sys.argv:
  (P/'observations.json').write_text(result); (P/'selection.asm').write_text(asm)
