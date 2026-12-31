@@ -377,15 +377,15 @@ def main():
         comps = Seen(comps)
         compute(img, pins, comps)
         (HERE / "windows.json").write_text(json.dumps({"note": "registry windows with component constants, pinned at --write time; component_snapshot holds only the extents the audit consulted",
-                                                         "windows": pins, "component_snapshot": dict(sorted(comps.used.items()))}, indent=0) + "\n")
+                                                         "windows": pins, "component_snapshot": dict(sorted(comps.used.items()))}, indent=0, sort_keys=True) + "\n")
     store = json.loads((HERE / "windows.json").read_text())
     out = compute(img, store["windows"], store["component_snapshot"])
-    blob = (json.dumps(out, indent=1) + "\n").encode()
+    blob = (json.dumps(out, indent=1, sort_keys=True) + "\n").encode()
     if "--write" in sys.argv:
         (HERE / "records.json").write_bytes(blob)
     elif (HERE / "records.json").read_bytes() != blob:
         sys.exit("records.json mismatch")
-    print(json.dumps({k: out[k] for k in ("window_set", "cgu", "own_anchor_census", "text_anchor_census", "decoder_census", "masked_twins")}))
+    print(json.dumps({k: out[k] for k in ("window_set", "cgu", "own_anchor_census", "text_anchor_census", "decoder_census", "masked_twins")}, sort_keys=True))
 
 
 if __name__ == "__main__":
