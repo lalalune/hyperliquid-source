@@ -65,6 +65,24 @@ import numpy as np
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_RIP
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
@@ -284,15 +302,15 @@ def track_uses(stream, lea_idx, base, slot):
                 and ops[1].type == X86_OP_MEM:
             dst = reg_root(insn.reg_name(ops[0].reg))
             if ops[1].mem.base == X86_REG_RIP:
-                known.pop(dst, None)
+                _pop_strict(known, dst, None)
             elif ops[1].mem.index == 0 and ops[1].mem.base != 0:
                 src = reg_root(insn.reg_name(ops[1].mem.base))
                 if src in known:
                     known[dst] = known[src] + ops[1].mem.disp
                 else:
-                    known.pop(dst, None)
+                    _pop_strict(known, dst, None)
             else:
-                known.pop(dst, None)
+                _pop_strict(known, dst, None)
             continue
         if insn.mnemonic == 'mov' and len(ops) == 2 \
                 and ops[0].type == X86_OP_REG \
@@ -302,7 +320,7 @@ def track_uses(stream, lea_idx, base, slot):
             if src in known:
                 known[dst] = known[src]
             else:
-                known.pop(dst, None)
+                _pop_strict(known, dst, None)
             continue
         if insn.mnemonic in ('add', 'sub') and len(ops) == 2 \
                 and ops[0].type == X86_OP_REG \
@@ -314,10 +332,10 @@ def track_uses(stream, lea_idx, base, slot):
             continue
         if ops and ops[0].type == X86_OP_REG \
                 and insn.mnemonic not in ('cmp', 'test', 'push'):
-            known.pop(reg_root(insn.reg_name(ops[0].reg)), None)
+            _pop_strict(known, reg_root(insn.reg_name(ops[0].reg)), None)
         if insn.mnemonic == 'call':
             for r in CALLER_SAVED:
-                known.pop(r, None)
+                _pop_strict(known, r, None)
     return uses
 
 
