@@ -65,7 +65,7 @@ def replay(im, directory):
         assert len(rows) == len(keyed) == 26
         return keyed
 
-    live = json.loads(json.dumps(current))
+    live = json.loads(json.dumps(current, sort_keys=True))
     old, new = index(original), index(live)
     assert live["callers"] == original["callers"] and live["target_sha256"] == TARGET
     for a, r in new.items():
