@@ -47,6 +47,15 @@ ROLES = [
 ]
 
 
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def must(cond, msg):
     if not cond:
         raise RuntimeError(str(msg))
@@ -189,7 +198,7 @@ def controls(target, body, rows):
 
 def main(argv):
     target = Target()
-    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8")) if (HERE / "records.json").exists() else None
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_226_0334) if (HERE / "records.json").exists() else None
     if "--rebuild" in argv or "--write" in argv:
         symbol, body, rows = build(1)
         again = build(1)
