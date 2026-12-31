@@ -50,8 +50,8 @@ def register(results, write):
                  components=dict(sorted(Counter(r["component"] for r in records).items())),
                  builds=dict(sorted(Counter(r["build"] for r in records).items())),
                  instructions=dict(sorted(Counter(r["op"] for r in records).items())))
-    print("node #115", scan.SHA256)
-    print(json.dumps(stats, sort_keys=True), digest(data))
+    print("node #115", scan.SHA256, flush=True)
+    print(json.dumps(stats, sort_keys=True), digest(data), flush=True)
     report = (json.dumps(dict(target_sha256=scan.SHA256, builds=BUILDS, metrics=stats,
                               sections=records), indent=1) + "\n").encode()
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
@@ -76,7 +76,7 @@ def register(results, write):
     require((ROOT / SOURCE).read_bytes() == data and (ROOT / REPORT).read_bytes() == report
             and all(bp.load_registry(ROOT, path) == shard and path in index["shards"]
                     for path, shard in shards.items()), "replay")
-    print("All input bytes equal without masks. Both shifts and three bit flips per section rejected.")
+    print("All input bytes equal without masks. Both shifts and three bit flips per section rejected.", flush=True)
 
 
 if __name__ == "__main__":
