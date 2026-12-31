@@ -235,6 +235,11 @@ def render(result):
                 raise ValueError(
                     'render requires UTF-8 text') from None
             return
+        if type(value) is int and not -10**4300 < value < 10**4300:
+            # json.dumps refuses ints past Python's digit
+            # limit with a raw ValueError, not the evidence
+            # refusal every other unrenderable value gets.
+            raise ValueError('render requires exact evidence values')
         if type(value) in (int, bool, type(None)):
             return
         if type(value) is list or type(value) is dict:
