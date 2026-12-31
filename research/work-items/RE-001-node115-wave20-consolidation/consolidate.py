@@ -145,7 +145,7 @@ def records_doc(merged, skipped, per_packet, evidence):
 
 
 def serialize(registry):
-    return json.dumps(registry, separators=(',', ':')) + '\n'
+    return json.dumps(registry, separators=(',', ':'), sort_keys=True) + '\n'
 
 
 SERDE_PEERS = 'research/work-items/RE-002-node115-deps-wave-serde/'
@@ -1365,7 +1365,7 @@ def main(argv):
     index = json.loads(REGISTRY.read_bytes(), object_pairs_hook=byte_progress.unique_object)
     baseline, merged, skipped, per_packet, evidence = plan(registry)
     doc = records_doc(merged, skipped, per_packet, evidence)
-    text = json.dumps(doc, indent=1) + '\n'
+    text = json.dumps(doc, indent=1, sort_keys=True) + '\n'
     apply_placements(merged, evidence)
     if '--verify' in argv:
         assert (HERE / 'records.json').read_text() == text, 'records.json differs from recomputation'
@@ -1391,8 +1391,8 @@ def main(argv):
             REGISTRY.write_text(serialize(registry))
     (HERE / 'records.json').write_text(text)
     for p in per_packet:
-        print(json.dumps(p))
-    print(json.dumps(doc['totals']))
+        print(json.dumps(p, sort_keys=True))
+    print(json.dumps(doc['totals'], sort_keys=True))
 
 
 if __name__ == '__main__':
