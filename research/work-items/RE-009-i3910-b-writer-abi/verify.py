@@ -91,7 +91,7 @@ if __name__ == '__main__':
         for row in report['builds'][args.variant]:
             disassembly.append(subprocess.check_output(['objdump', '-d', '--start-address='+str(row['start']), '--stop-address='+str(row['start']+row['length']), str(args.capture)], text=True))
         (HERE / (args.variant+'.asm')).write_text(''.join(disassembly))
-        path.write_text(json.dumps(report,indent=2)+'\n')
+        path.write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
     report=verify(json.loads(path.read_text()))
     print(v.SHA)
     print('target lengths', [(hex(r['start']),r['length']) for r in report['targets']])
