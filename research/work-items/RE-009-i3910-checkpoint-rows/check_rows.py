@@ -230,7 +230,7 @@ def main():
         doc['lanes'][lane]=dict(edges=trace(group),consumer=inspect(sub,group,True),
                                 fold=inspect(sub,group,False))
     out=HERE/'rows.json'
-    content=json.dumps(doc,indent=2)+'\n'
+    content=json.dumps(doc,indent=2, sort_keys=True)+'\n'
     if args.write:
         out.write_text(content)
     require(content==out.read_text(),'replay')
