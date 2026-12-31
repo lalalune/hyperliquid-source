@@ -16,5 +16,5 @@ for f in m["fields"]:
         if start in want:
             sites[start] = [[va, f["offset"], 2, f["addend"], m["symbol"], 0]]
 owner = dict(size=m["bytes"], symbol=m["symbol"], obj=f"{sys.argv[2]}/bodies.bin", raw=raw.hex(), rows=[[f["offset"], f["kind"], f["addend"], f["symbol"]] for f in m["fields"]])
-(Path(os.environ["CAPS"]) / f"{name}.json").write_text(json.dumps(dict(name=name, owners={va: owner}, objects={}, sites=sites, frames={})))
+(Path(os.environ["CAPS"]) / f"{name}.json").write_text(json.dumps(dict(name=name, owners={va: owner}, objects={}, sites=sites, frames={}), sort_keys=True))
 print(name, "sites", [hex(s) for s in sites])
