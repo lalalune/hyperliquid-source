@@ -173,7 +173,7 @@ def fixed(data, va, expect):
 
 
 def rip_target(data, va, prefix, length):
-    if type(prefix) is not bytes or type(length) is not int:
+    if type(prefix) is not bytes or not prefix or type(length) is not int:
         raise ValueError('rip target requires exact bytes prefix and int length')
     if length < len(prefix) + 4:
         raise ValueError(f'instruction at {va:#x} changed')
