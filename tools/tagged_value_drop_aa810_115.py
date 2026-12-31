@@ -141,7 +141,7 @@ def _words(value):
     return tag & 0xFF, a & MASK64, b & MASK64, c & MASK64
 
 
-def drop(value, heap, emit=None):
+def drop(value, heap, emit=None, _active=()):
     """Return the ordered effects of dropping ``value``.
 
     ``heap`` resolves a pointer to the Value stored there; it is
@@ -170,6 +170,8 @@ def drop(value, heap, emit=None):
     # mutates the record mid-drop must not rewrite the arm, the
     # element count, or the deallocation the binary already read.
     tag, a, b, c = _words(value)
+    if id(value) in _active:
+        raise ValueError('box child cycle in tagged value')
     effects = []
 
     def record(effect):
@@ -242,7 +244,7 @@ def drop(value, heap, emit=None):
         # landing-pad cleanup deallocation does not run.
         _words(child)
         try:
-            effects.extend(drop(child, heap, emit))
+            effects.extend(drop(child, heap, emit, _active + (id(value),)))
         except CleanupPanic:
             raise
         except Exception:
