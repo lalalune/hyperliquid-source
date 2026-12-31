@@ -212,7 +212,7 @@ def main():
         code += body
     print("two builds agree;", len(records), "records,", sum(r["end"] - r["start"] for r in records), "bytes")
     proof = {"target_sha256": TARGET, "rustc": "1.95.0", "records": records}
-    for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", code.hex())):
+    for name, data in (("bindings.json", json.dumps(proof, indent=2, sort_keys=True)), ("rebuilt.hex", code.hex())):
         if args.save:
             (HERE / name).write_text(data + "\n")
         require((HERE / name).read_text() == data + "\n", "archive differs: " + name)
