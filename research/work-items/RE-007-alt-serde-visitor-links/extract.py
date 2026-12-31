@@ -181,7 +181,7 @@ def main(root):
             rows.append({'id': window['id'], 'body_sha256': digest, 'options': options})
     rows.sort(key=lambda r: r['id'])
     json.dump({'schema_version': 1, 'bodies': dict(sorted(bodies.items())), 'windows': rows}, sys.stdout,
-              separators=(',', ':'), ensure_ascii=False)
+              separators=(',', ':'), ensure_ascii=False, sort_keys=True)
     print()
     print('not described:', dict(skipped), file=sys.stderr)
 
