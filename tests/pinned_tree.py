@@ -25,6 +25,11 @@ def extract(commit, prefixes, destination):
 
     Blobs are written raw, so a Git LFS file stays the pointer the commit holds.
     """
+    if isinstance(prefixes, str):
+        prefixes = (prefixes,)
+    prefixes = tuple(prefixes)
+    if not prefixes or any(type(prefix) is not str or not prefix for prefix in prefixes):
+        raise ValueError("prefixes must be non-empty strings")
     listing = subprocess.run(
         ["git", "-C", str(ROOT), "ls-tree", "-r", "-z", "--full-tree", commit],
         env=ENV, check=True, capture_output=True,
@@ -32,8 +37,10 @@ def extract(commit, prefixes, destination):
     selected = []
     for entry in listing.split("\0")[:-1]:
         meta, path = entry.split("\t", 1)
-        if not path.startswith(tuple(prefixes)):
+        if not path.startswith(prefixes):
             continue
+        if path.startswith("/") or ".." in Path(path).parts:
+            raise ValueError("unsafe path in pinned tree: %s" % path)
         mode, kind, oid = meta.split()
         if kind != "blob" or mode == "120000":
             raise ValueError("not a regular file at %s: %s" % (commit, path))
@@ -53,6 +60,9 @@ def extract(commit, prefixes, destination):
         size = int(header[2])
         target = Path(destination) / path
         target.parent.mkdir(parents=True, exist_ok=True)
+        root = Path(destination).resolve()
+        if Path(os.path.commonpath([root, target.resolve()])) != root:
+            raise ValueError("pinned path escapes destination: %s" % path)
         target.write_bytes(blobs[position:position + size])
         position += size + 1
     return len(selected)
