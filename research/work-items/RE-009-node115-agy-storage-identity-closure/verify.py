@@ -54,6 +54,15 @@ MOVED |= {va: ("abci", None) for va in (0x14CEAA0, 0x14CEAC0, 0x3EF3790, 0x3EF37
 MOVED |= {va: ("foundation", "vendored-crates") for va in (0x25EABA0, 0x3D525A0, 0x57D0EC0)}
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok: bool, msg: str) -> None:
     if not ok:
         raise ValueError(f"FAIL: {msg}")
@@ -477,7 +486,7 @@ def main() -> int:
         print("WROTE records.json")
 
     if args.check or args.self_test:
-        comm = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+        comm = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_225_0304)
         check(audit == comm, "recomputed audit differs from committed records.json")
         p = audit["pillars"]
         c_msg = ""
