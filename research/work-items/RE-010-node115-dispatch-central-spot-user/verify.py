@@ -292,7 +292,7 @@ def main(argv=None):
 
     if args.write:
         (HERE / "rebuilt.hex").write_text(b1.hex() + "\n")
-        (HERE / "records.json").write_text(json.dumps(record, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
     else:
         committed_hex = (HERE / "rebuilt.hex").read_text().strip()
         check(committed_hex == b1.hex(), "committed rebuilt.hex differs from fresh rebuild")
@@ -302,7 +302,7 @@ def main(argv=None):
         check(committed_rec["rebuilt"]["sha256"] == record["rebuilt"]["sha256"], "rebuilt sha256 drift")
 
     print(f"0x{START:x}..0x{END:x} ({SIZE} B): raw_equal={raw_eq}/{SIZE}, non_rel_equal={SIZE - 4*len(enriched)}/{SIZE - 4*len(enriched)}, relocs={len(enriched)}, cfi_equal=True, two_build_sha256={sha256(b1)}")
-    print(f"controls: {json.dumps(controls)}")
+    print(f"controls: {json.dumps(controls, sort_keys=True)}")
 
 
 if __name__ == "__main__":
