@@ -54,6 +54,23 @@ LIMITS=('Format consumer 0x141e3a0 only: the tagged third argument (odd is an in
  'or reconstruction gate is claimed.')
 
 
+
+def _section_219_0004(rows, name, optional=False, predicate=None):
+    # One name, one section: a next() first-match lookup silently
+    # took the first section when the ELF carried two with the
+    # same name, so which bytes were read was decided by table
+    # order. Refuse duplicates (unique_sections siblings on the
+    # same pinned binary already require this).
+    matches = [row for row in rows if row['name'] == name
+               and (predicate is None or predicate(row))]
+    if len(matches) > 1:
+        raise ValueError('duplicate section name: ' + name)
+    if not matches:
+        if optional:
+            return None
+        raise ValueError('missing section: ' + name)
+    return matches[0]
+
 def read(data,va,n):
     matches=[s for s in sections(data) if s['type']!=8 and (s.get('flags', 2) & 2) and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
@@ -63,7 +80,7 @@ def read(data,va,n):
 
 
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_section_219_0004(sections(data), '.rela.dyn')
     by_offset={}
     target_hits=[]
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
@@ -173,7 +190,7 @@ def rdx_path(rdx):
 
 
 def address_as_data_count(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_section_219_0004(sections(data), '.rela.dyn')
     needle=struct.pack('<Q',CONSUMER);count=0;index=data.find(needle)
     while index!=-1:
         if not (sec['offset']<=index<sec['offset']+sec['size']):
@@ -183,7 +200,7 @@ def address_as_data_count(data):
 
 
 def slot_call_census(data,fdes):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_section_219_0004(sections(data), '.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     ff15=[];index=body.find(b'\xff\x15')
     while index!=-1:
