@@ -133,7 +133,7 @@ def build(args):
         (folder/'target-vectors.tsv').write_bytes(expected)
         if name == 'ignore-scale-cap':
             # Incorrect cap mutant must still finish normally for value comparison.
-            path.write_text(path.read_text().replace('scale -= 1;', 'scale = scale.saturating_sub(1);', 1))
+            path.write_text(path.read_text(encoding="utf-8").replace('scale -= 1;', 'scale = scale.saturating_sub(1);', 1))
         mutants.append(profile('mutant-'+name, path, 0, mutant=True))
     native.need(before == {p.name: native.digest(p.read_bytes()) for p in (source, args.rustc, args.linker, Path(__file__))}, 'build input changed')
     native.need(native.digest(args.binary.read_bytes()) == native.SHA, 'target input changed')
