@@ -93,7 +93,7 @@ def controls(target, rec):
               ('digest altered', lambda r: r.update(record=r['record'][::-1])),
               ('other start', lambda r: r.update(start=f'{START + 16:x}'))]
     for name, change in cases:
-        bad = json.loads(json.dumps(rec))
+        bad = json.loads(json.dumps(rec, sort_keys=True))
         change(bad)
         try:
             check(target, bad)
