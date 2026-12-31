@@ -147,7 +147,7 @@ def measure(body, captured, fde, tlocs, plocs):
                   relocations=rows, target_locations=tlocs,
                   probe_location_lines=[list(l[1:]) for l in plocs], target_body_sha256=digest(captured),
                   source_body_sha256=digest(body), comparison=result, rejected_mutations=rejected)
-    return (json.dumps(report, indent=2) + "\n").encode(), result
+    return (json.dumps(report, indent=2, sort_keys=True) + "\n").encode(), result
 
 
 def verify_layout(linked, archived, report):
@@ -179,7 +179,7 @@ def main():
         require(body == second, "build drift")
         if args.controls:
             for name in CONTROLS:
-                print(json.dumps(control(name, captured, tmp)))
+                print(json.dumps(control(name, captured, tmp), sort_keys=True))
     report, result = measure(body, captured, fde, tlocs, plocs)
     if not args.write:
         archived = (HERE / "body.bin").read_bytes()
@@ -194,7 +194,7 @@ def main():
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
-    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
+    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]], sort_keys=True))
 
 
 if __name__ == "__main__":
