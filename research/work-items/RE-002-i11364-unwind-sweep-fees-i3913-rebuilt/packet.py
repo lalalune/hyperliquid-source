@@ -138,7 +138,7 @@ def main():
             rows.append(find(image, start, build(start, folder.resolve())))
             shutil.rmtree(folder / f"{start:x}")
             print(f"built {start:#x}: code equal, unwind record {rows[-1]['result']}", flush=True)
-        text = json.dumps({"target_sha256": hashlib.sha256((ROOT / unwind.TARGET).read_bytes()).hexdigest(), "records": rows}, indent=1) + "\n"
+        text = json.dumps({"target_sha256": hashlib.sha256((ROOT / unwind.TARGET).read_bytes()).hexdigest(), "records": rows}, indent=1, sort_keys=True) + "\n"
         if args.write:
             (HERE / "records.json").write_text(text)
             (HERE / "results.tsv").write_text(table(rows))
