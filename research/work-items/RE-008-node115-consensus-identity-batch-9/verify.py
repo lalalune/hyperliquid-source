@@ -124,7 +124,7 @@ def main():
         records.append(record)
         rebuilt.extend(body)
     result = dict(target_sha256=SHA, source_sha256=sha(SOURCE.read_bytes()), records=records)
-    for name, data in (("records.json", json.dumps(result, indent=2)), ("rebuilt.hex", rebuilt.hex())):
+    for name, data in (("records.json", json.dumps(result, indent=2, sort_keys=True)), ("rebuilt.hex", rebuilt.hex())):
         dest = HERE / name
         if sys.argv[1:] == ["--write"]:
             dest.write_text(data + "\n")
