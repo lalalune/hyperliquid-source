@@ -449,7 +449,7 @@ def build_records(data):
 
 
 def json_text(record):
-    return json.dumps(record, indent=2, sort_keys=True) + '\n'
+    return json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + '\n'
 
 
 def operand_text(operand):
@@ -609,7 +609,7 @@ def main():
     except (ValueError, OSError) as error:
         print(f'record-insertion: {error}', file=sys.stderr)
         return 1
-    print(json.dumps(records['metrics'], sort_keys=True))
+    print(json.dumps(records['metrics'], sort_keys=True, allow_nan=False))
     return 0
 
 
