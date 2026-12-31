@@ -72,6 +72,11 @@ def _field70(obj):
 
 def increment_field70(obj):
     """Apply the 0x5d8d0b0 leaf to obj; return the new +0x70 value."""
+    # MASK32 is the leaf's dword width: rebound to a byte
+    # mask, the field read and the stored increment wrapped
+    # at 8 bits instead of the mov/add dword width.
+    if type(globals().get("MASK32")) is not int or globals().get("MASK32") != (1 << 32) - 1:
+        raise ValueError("incrementer mask constant is not the dword mask")
     new_value = (_field70(obj) + 1) & MASK32
     obj[0x70] = new_value
     return new_value
