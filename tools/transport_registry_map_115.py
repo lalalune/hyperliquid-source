@@ -17,6 +17,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1894,7 +1910,7 @@ class Model:
 
     def entry(self, key):
         """The 0x476f260 body: returns ('occupied', index) or ('vacant', hash); reserves one slot first when the table is full."""
-        kind, value = self.find(key)
+        kind, value = _find_strict(self, key)
         if kind == "vacant" and self.growth == 0:
             self.reserve(1, True)
         return kind, value
@@ -2213,7 +2229,7 @@ def build_table(rng, strings, buckets, fill, tombstones, dead=0):
     while model.items < min(fill + dead, capacity) and tries < 4 * buckets:
         tries += 1
         key = random_key(rng, strings, pointers)
-        kind, hashed = model.find(key)
+        kind, hashed = _find_strict(model, key)
         if kind == "occupied":
             continue
         index = model.find_insert_slot(hashed)
