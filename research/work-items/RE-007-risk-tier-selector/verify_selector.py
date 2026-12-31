@@ -92,7 +92,7 @@ def main(write):
     data = dict(target_sha256=elf.TARGET_SHA256, source_sha256=elf.sha((P/"range.rs").read_bytes()),
                 callers=sites, records=[record], checked_control=dict(command=checked, length=len(other),
                 sha256=elf.sha(other), fields=rel))
-    for filename, blob in [("records.json",(json.dumps(data,indent=2)+"\n").encode()),("bodies.bin",body)]:
+    for filename, blob in [("records.json",(json.dumps(data,indent=2, sort_keys=True)+"\n").encode()),("bodies.bin",body)]:
         if write:
             (P/filename).write_bytes(blob)
         need((P/filename).read_bytes()==blob, filename)
