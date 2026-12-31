@@ -80,14 +80,14 @@ def main():
         constants=[r['data'] for r in compiled['relocations'] if 'data' in r]
         target_constants=[image.blob[image.offset(a):image.offset(a)+n].hex() for a,n in [(0x451210,16),(0x450170,16),(0x458d50,8),(0x459010,8)]]
         need(constants==target_constants,'four constant pools bind without masks')
-        run(cmd+[P/'probe.rs','-o',work/'probe']);print(run([work/'probe'],input=fixtures).decode().strip())
+        run(cmd+[P/'probe.rs','-o',work/'probe']);print(run([work/'probe'],input=fixtures).decode().strip(), flush=True)
         source=(P/'helper.rs').read_text();probe=(P/'probe.rs').read_text();(work/'probe.rs').write_text(probe)
         mutations=[('clock id','clock_sample(1)','clock_sample(0)'),('argument order','&now, &start','&start, &now'),('tag width','result.tag as u8 == 0','result.tag == 0'),('fraction signedness','(result.nanos as i32) as f64','result.nanos as f64'),('divisor','1_000_000_000.0','1_000_000.0'),('unsigned seconds','result.seconds as f64','(result.seconds as i64) as f64')]
         for label,old,new in mutations:
             need(old in source,'mutation site');(work/'helper.rs').write_text(source.replace(old,new))
             run(cmd+[work/'probe.rs','-o',work/'mutant']);r=subprocess.run([work/'mutant'],input=fixtures,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
             need(r.returncode!=0,'undetected '+label)
-        print('PASS six compiled source corruption controls')
+        print('PASS six compiled source corruption controls', flush=True)
         compiler_dis=run(['objdump','-dr','-Mintel',work/'a.o']).decode();compiler_dis=compiler_dis.replace(str(work/'a.o'),'candidate.o')
         compiler_dis='\n'.join(line.rstrip() for line in compiler_dis.splitlines())+'\n'
     result=dict(target=target,compiler=compiled,fixture_count=len(rows),fixture_sha256=sha(fixtures),comparison='extent-mismatch; no aligned-byte credit or masks',tools=dict(rust=run(['rustc','+1.95.0','-V']).decode().strip(),capstone=capstone.__version__,objdump=run(['objdump','--version']).decode().splitlines()[0]))
@@ -107,7 +107,7 @@ def main():
     except Exception:pass
     else:raise AssertionError('interior boundary accepted')
     need(image.fde_ends[START]!=END+1,'extended boundary')
-    print(f'PASS complete target FDE {len(body)} bytes / {len(instructions)} instructions; candidate {compiled["length"]} bytes, two builds')
-    print(f'PASS nine incoming slot calls; four exact constant pools; {len(body)} evidence byte controls and two boundary controls')
-    print('LIMIT: extent mismatch; helpers mocked, not executed; no full identity credit')
+    print(f'PASS complete target FDE {len(body)} bytes / {len(instructions)} instructions; candidate {compiled["length"]} bytes, two builds', flush=True)
+    print(f'PASS nine incoming slot calls; four exact constant pools; {len(body)} evidence byte controls and two boundary controls', flush=True)
+    print('LIMIT: extent mismatch; helpers mocked, not executed; no full identity credit', flush=True)
 if __name__=='__main__':main()
