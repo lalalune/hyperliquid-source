@@ -74,7 +74,7 @@ def tests(scratch, inputs):
                              use_bin_type=True)
 
     def run_case(label, payload):
-        case = save(f"case-{label}.json", json.dumps(payload).encode())
+        case = save(f"case-{label}.json", json.dumps(payload, sort_keys=True).encode())
         temporary = scratch / label
         temporary.mkdir()
         return run(scratch / case["path"], case["sha256"], temporary, *inputs)
@@ -92,7 +92,7 @@ def tests(scratch, inputs):
     require(result["restored_checkpoint"]["hardfork_words"] == [5, 40]
             and result["restored_checkpoint"]["cadence"] == 1
             and result["restored_checkpoint"]["round"] == 40, "wrong restored Context controls")
-    print(json.dumps(result))
+    print(json.dumps(result, sort_keys=True))
 
     alt = run_case("successor-divergence", spec | {"reference_h_plus_one": existing("raw-43-42.jsonl")})
     require(alt["matches_h"] and not alt["matches_h_plus_one"], "wrong independently reference-specific divergence")
@@ -132,6 +132,6 @@ if __name__ == "__main__":
         inputs = prepare(args.repo.resolve(), scratch)
         if args.case:
             result = run(args.case.resolve(), args.case_sha, scratch, *inputs)
-            print(json.dumps(result))
+            print(json.dumps(result, sort_keys=True))
             raise SystemExit(0 if result["matches_h"] and result["matches_h_plus_one"] else 1)
         tests(scratch, inputs)
