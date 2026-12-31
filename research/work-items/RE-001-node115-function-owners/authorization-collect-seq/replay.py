@@ -9,7 +9,7 @@ a, check = prior['a'], prior['check']
 wave = here.parents[1]/'RE-005-node115-wave20-rmp-serde-c-census'
 doc = (wave/'windows.json').read_bytes()
 blob = (wave/'bodies.bin').read_bytes()
-print(wave.name, a.sha(doc), a.sha(blob))
+print(wave.name, a.sha(doc), a.sha(blob), flush=True)
 records = a.json.loads(doc)['records']
 slots = {0x64df480:0x6355830,0x64df4a0:0x635de30,0x64df498:0x141e264,
          0x64df520:0x1681da0,0x642c1e0:0x43ec7e}
@@ -18,7 +18,7 @@ entries = [(r['r_offset'],r['r_info_type'],r['r_addend'])
            if r['r_offset'] in slots]
 assert sorted(entries)==sorted((p,8,v) for p,v in slots.items())
 for p,v in slots.items():
-    print('RELATIVE',hex(p),hex(v))
+    print('RELATIVE',hex(p),hex(v), flush=True)
     if p!=0x642c1e0:
         assert v in a.frames
 loc = a.elf.get_section_by_name('.data.rel.ro')
@@ -27,14 +27,14 @@ rawloc = loc.data()[k:k+24]
 assert rawloc==struct.pack('<QQII',0,61,525,17)
 path = a.image[0x43ec7e:0x43ec7e+61]
 assert path.endswith(b'z_vendor/rmp-serde/src/encode.rs')
-print('encode.rs',a.sha(path),rawloc.hex())
+print('encode.rs',a.sha(path),rawloc.hex(), flush=True)
 plt = a.image[0x63efa50:0x63efa56]
 assert plt==b'\xff\x25'+struct.pack('<i',0x64ee178-0x63f0a56)
 rel = a.elf.get_section_by_name('.rela.plt')
 jump, = [r for r in rel.iter_relocations() if r['r_offset']==0x64ee178]
 assert jump['r_info_type']==7
 assert a.elf.get_section(rel['sh_link']).get_symbol(jump['r_info_sym']).name=='_Unwind_Resume'
-print('PLT',plt.hex(),'_Unwind_Resume')
+print('PLT',plt.hex(),'_Unwind_Resume', flush=True)
 write, vec = 0x2337060, 0x23372c0
 for element in (write,vec):
     code = a.body(element)
@@ -59,7 +59,7 @@ for index,v,adapter,array,element,end in [
     k = r['source_offset']
     raw = blob[k:k+844]
     assert r['bytes']==844 and a.sha(raw)==r['source_body_sha256']
-    print('extract',index,k,r['source_symbol'],a.sha(raw),raw.hex())
+    print('extract',index,k,r['source_symbol'],a.sha(raw),raw.hex(), flush=True)
     ins = a.body(v,844)
     a.trace(ins)
     ix = {i.address:i for i in ins}
@@ -80,7 +80,7 @@ for index,v,adapter,array,element,end in [
         assert (f['type'],f['width'],f['addend'])==(kind,4,-4)
         assert raw[j:j+4]==bytes(4)
         struct.pack_into('<i',out,j,dest-pc)
-        print('binding',hex(i.address),kind,hex(dest))
+        print('binding',hex(i.address),kind,hex(dest), flush=True)
     assert out==target
     check(ix,v+0x24,'shl','rbp, 7')
     check(ix,v+0x2b,'shr','rax, 0x20')
@@ -100,4 +100,4 @@ for index,v,adapter,array,element,end in [
         struct.pack_into('<i',bad,j,wrong-v-j-4)
         assert bad!=target
     print('raw',sum(x==y for x,y in zip(raw,target)),'placed',len(out),
-          'rejected 844 bit changes and 13 wrong bindings')
+          'rejected 844 bit changes and 13 wrong bindings', flush=True)
