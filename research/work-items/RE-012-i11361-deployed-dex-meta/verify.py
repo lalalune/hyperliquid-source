@@ -189,7 +189,7 @@ def main():
     image = X.load_image()
     found, tables, states = replies(image)
     status = [[units, World(image, ROWS).body(40, struct.pack("<d", units / 1e6))] for units in (0, -122, 5_000_000)]
-    text = json.dumps(dict(metas=found, tables=tables, states=states, status=status), indent=1) + "\n"
+    text = json.dumps(dict(metas=found, tables=tables, states=states, status=status), indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         (HERE / "vectors.json").write_text(text)
     require((HERE / "vectors.json").read_text() == text, "vectors.json")
@@ -199,7 +199,7 @@ def main():
             print("  meta %s %s" % (name, body))
         main_dex, *others = json.loads(case["all"])
         require(others == [json.loads(body) for body in case["meta"].values()], "allPerpMetas has the replies of meta")
-    print("allPerpMetas, the entry of Main:", json.dumps(main_dex, separators=(",", ":")))
+    print("allPerpMetas, the entry of Main:", json.dumps(main_dex, separators=(",", ":"), sort_keys=True))
     for number, body in tables:
         print("marginTable %d: %s" % (number, "error %#x" % body if isinstance(body, int) else body))
     for name, user, body in states:
