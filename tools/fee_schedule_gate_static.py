@@ -312,7 +312,7 @@ def pair_passes(desc, pairs):
         if not taken(sb, cf, zf):
             return False
         prev_a, prev_b = a, b
-    for cap, v in zip(desc['caps_on_last_or_initial'], (prev_a, prev_b)):
+    for cap, v in zip(desc['caps_on_last_or_initial'], (prev_a, prev_b), strict=True):
         cf, zf = flags('f64', v, cap['value'])
         if taken(cap['fail_if'], cf, zf):
             return False
