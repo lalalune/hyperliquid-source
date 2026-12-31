@@ -71,7 +71,7 @@ def write(objdir):
     doc = {"target_sha256": census.SHA, "windows_total": 1, "bytes_total": END - START,
            "raw_equal_bytes": r["raw_equal_bytes"], "windows": [w]}
     (HERE / "bodies.bin").write_bytes(body)
-    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
     show(doc)
 
 
@@ -126,12 +126,12 @@ def register():
                      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length (same extent, not byte-identical)",
                      "evidence": rel + "/census.json",
                      "relocations": {"path": rel + "/census.json", "pointer": ["windows", i, "relocations"]}})
-    (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n")
+    (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":"), sort_keys=True) + "\n")
     if shard not in index["shards"]:
         index["shards"] = sorted(index["shards"] + [shard])
     for name in ("bodies.bin", "census.json"):
         index["evidence_sha256"][rel + "/" + name] = sha((HERE / name).read_bytes())
-    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":"), sort_keys=True) + "\n")
     print("registered", len(rows), "in", shard)
 
 
