@@ -43,7 +43,7 @@ class HandlerFrames(unittest.TestCase):
         new = list(v['selectors'](self.target))
         self.assertEqual(len(new), 6)
         saved = [r for r in self.data['rows'] if 'baseline' in r]
-        self.assertEqual(sorted(json.loads(json.dumps(new)), key=lambda r: r['start']), saved)
+        self.assertEqual(sorted(json.loads(json.dumps(new, sort_keys=True)), key=lambda r: r['start']), saved)
         for row in saved:
             if row['start'] in (0x5349d90, 0x5349ec0):
                 sites = row['compiled_frame']['sites']
