@@ -262,7 +262,7 @@ def main():
                   got={hex(k):hex(v) for k,v in got.items()})
     record["support"] = check_helpers(args.objects, rows, fdes, read)
     report = dict(target_sha256=DIGEST, records=[record])
-    for name, data in [("bodies.bin", source), ("census.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", source), ("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         if args.generate:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
