@@ -19,6 +19,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -374,7 +394,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1524,13 +1544,13 @@ class Env:
                 return m.load(at, 8).to_bytes(8, "little")[:width]
 
         def pieces_args(p, args_at):
-            n = PIECES.get(p)
+            n = _get_strict(PIECES, p)
             if n is None:
                 fail(f"unknown format pieces {p:#x}")
             out = []
             for k in range(n):
                 ptr, fn = u(m.load_bytes(args_at + 16 * k, 16), 0, 8), u(m.load_bytes(args_at + 16 * k, 16), 8, 8)
-                width = {0x37be6f0: 24, 0x43cd590: 24, 0x1699c10: 16, K.kind_fn: 1, 0x1696d50: 8}.get(fn, 8)
+                width = _get_strict({0x37be6f0: 24, 0x43cd590: 24, 0x1699c10: 16, K.kind_fn: 1, 0x1696d50: 8}, fn, 8)
                 out.append((self.s(ptr), fn, peek(ptr, width)))
             return tuple(out)
 
@@ -1792,9 +1812,9 @@ def run_case(m, c, which):
         got["regs_ok"] = [m.regs[k] for k in SAVED_REGS] == SAVED and m.regs[4] == ENTRY_SP
         if which == "c":
             by = {p: bytes(b) for p, s, b in env.allocs}
-            got["box"] = by.get(m.regs[0])
+            got["box"] = _get_strict(by, m.regs[0])
             got["leaf"] = next((bytes(b) for p, s, b in env.allocs if s == 0x70), None)
-            got["clone"] = by.get(u(got["box"], 0x18, 8)) if got["box"] else None
+            got["clone"] = _get_strict(by, u(got["box"], 0x18, 8)) if got["box"] else None
     got["inputs_ok"] = all(bytes(regs[k]) == c[k] for k in ("ctx", "ares", "vec", "state") if k in regs)
     return got
 
@@ -2037,7 +2057,7 @@ def static_evidence(image):
                       "ret": f"{rets[0]:#x}", "landing_pad_start": f"{pad:#x}"}
         for va, kind, target in call_sites(decoded, lo, hi):
             if kind == "got":
-                tgt = image.relative.get(target)
+                tgt = _get_strict(image.relative, target)
                 if target == MEMCPY_SLOT:
                     role, shown = "memcpy", "import memcpy"
                 elif target in SLOT_ROLE:
@@ -2051,7 +2071,7 @@ def static_evidence(image):
             elif kind == "register":
                 role, shown, target = "indirect (error object drop through its vtable, or memcpy via r15)", "register", 0
             else:
-                role = ROLE.get(target) or {FN_A: "trio callee a", FN_B: "trio callee b", FN_C: "trio callee c"}.get(target) \
+                role = _get_strict(ROLE, target) or _get_strict({FN_A: "trio callee a", FN_B: "trio callee b", FN_C: "trio callee c"}, target) \
                     or ("landing" if target in LANDING_DIRECT + (0x63f0a50,) else None)
                 if role is None:
                     fail(f"unexpected direct call target {target:#x}")
@@ -2191,9 +2211,9 @@ def generate(out):
             plan_bad += bool(errs)
             pkey = (which, "mode0" if mode_zero else ("-" if which != "b" else "mode1"), got.get("abort") or "ok",
                     " ".join(plan) or "-")
-            plans[pkey] = plans.get(pkey, 0) + 1
+            plans[pkey] = _get_strict(plans, pkey, 0) + 1
             key = (which, got.get("abort") or "ok", "gate" if c["gate"] else "quiet")
-            classes[key] = classes.get(key, 0) + 1
+            classes[key] = _get_strict(classes, key, 0) + 1
             if c["idx"] % 8 == 0:
                 digest = hashlib.sha256(got.get("out") or got.get("box") or b"-").hexdigest()[:16] if not got.get("error") \
                     else got["error"]
