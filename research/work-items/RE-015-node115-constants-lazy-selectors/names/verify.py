@@ -143,7 +143,7 @@ def main():
                         "--manifest-path", HERE / "probe/Cargo.toml"], check=True,
                        env=dict(os.environ, CARGO_TARGET_DIR=build, RUSTFLAGS="-Csave-temps"))
         report, source = compare(Path(build) / "release/deps")
-    for filename, data in [("records.json", (json.dumps(report, indent=2)+"\n").encode()),
+    for filename, data in [("records.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()),
                            ("source.bin", source)]:
         path = HERE / filename
         if args.write:
