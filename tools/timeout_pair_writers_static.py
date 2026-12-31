@@ -712,7 +712,7 @@ def analyze(data):
 def generate(records):
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n')
     for role in OWNERS:
         (OUT / f'{role}.objdump.txt').write_text(exports(role))
     (OUT / 'frames.txt').write_text(''.join(frame_lines()))
@@ -729,10 +729,10 @@ def main(argv):
     records = analyze(data)
     if '--generate' in argv:
         generate(records)
-        print(json.dumps({'generated': True}))
+        print(json.dumps({'generated': True}, allow_nan=False))
         return 0
     expected = json.loads((OUT / 'records.json').read_text())
-    print(json.dumps({'matches': records == expected}))
+    print(json.dumps({'matches': records == expected}, allow_nan=False))
     return 0 if records == expected else 1
 
 
