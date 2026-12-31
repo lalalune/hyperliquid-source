@@ -12,6 +12,26 @@ from pathlib import Path
 import random
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -119,7 +139,7 @@ class Cpu:
 
     def fetch(self, va):
         _require_fields(self, "image", "patches")
-        return self.patches.get(va, None) if va in self.patches else self.image.byte(va)
+        return _get_strict(self.patches, va, None) if va in self.patches else self.image.byte(va)
 
     # -- memory
     def addr(self, ea):
@@ -383,7 +403,7 @@ class Cpu:
 
     def step(self):
         ip = self.ip
-        ins = self.cache.get(ip)
+        ins = _get_strict(self.cache, ip)
         if ins is None:
             ins = self.decode(ip)
             self.cache[ip] = ins
@@ -394,19 +414,19 @@ class Cpu:
         if name == 'nop':
             pass
         elif name == 'mov':
-            self.put(ops[0], ops[2], self.get(ops[1], ops[2]))
+            self.put(ops[0], ops[2], _get_strict(self, ops[1], ops[2]))
         elif name == 'alu':
             op, dst, src, size = ops
-            res = self.alu(op, self.get(dst, size), self.get(src, size), size)
+            res = self.alu(op, _get_strict(self, dst, size), _get_strict(self, src, size), size)
             if op != 'cmp':
                 self.put(dst, size, res)
         elif name == 'lea':
             self.put(ops[0], ops[2], self.ea(ops[1]))
         elif name == 'cmov':
             if self.cond(ops[0]):
-                self.put(ops[1], ops[3], self.get(ops[2], ops[3]))
+                self.put(ops[1], ops[3], _get_strict(self, ops[2], ops[3]))
             elif ops[3] == 32:
-                self.put(ops[1], 32, self.get(ops[1], 32))
+                self.put(ops[1], 32, _get_strict(self, ops[1], 32))
         elif name == 'push':
             r[4] = (r[4] - 8) & M64
             self.store(r[4], 64, r[ops[0][1]])
@@ -427,19 +447,19 @@ class Cpu:
                 self.ip = ops[1]
         elif name == 'test':
             size = ops[2]
-            res = self.get(ops[0], size) & self.get(ops[1], size)
+            res = _get_strict(self, ops[0], size) & _get_strict(self, ops[1], size)
             self.cf = self.of = 0
             self.setszf(res, size)
         elif name == 'xchg':
             size = ops[2]
-            x, y = self.get(ops[0], size), self.get(ops[1], size)
+            x, y = _get_strict(self, ops[0], size), _get_strict(self, ops[1], size)
             self.put(ops[0], size, y)
             self.put(ops[1], size, x)
         elif name == 'not':
-            self.put(ops[0], ops[1], ~self.get(ops[0], ops[1]))
+            self.put(ops[0], ops[1], ~_get_strict(self, ops[0], ops[1]))
         elif name == 'neg':
             size = ops[1]
-            v = self.get(ops[0], size)
+            v = _get_strict(self, ops[0], size)
             res = (-v) & mask(size)
             self.cf = int(v != 0)
             self.of = int(v == 1 << (size - 1))
@@ -447,16 +467,16 @@ class Cpu:
             self.put(ops[0], size, res)
         elif name == 'incdec':
             dec, dst, size = ops
-            v = self.get(dst, size)
+            v = _get_strict(self, dst, size)
             cf = self.cf
             res = self.alu('sub' if dec else 'add', v, 1, size)
             self.cf = cf
             self.put(dst, size, res)
         elif name == 'shift':
             kind, dst, cnt, size = ops
-            n = self.get(cnt, 8) & (63 if size == 64 else 31)
+            n = _get_strict(self, cnt, 8) & (63 if size == 64 else 31)
             if n:
-                v = self.get(dst, size)
+                v = _get_strict(self, dst, size)
                 if kind == 'shl':
                     res = (v << n) & mask(size)
                     self.cf = (v >> (size - n)) & 1 if n <= size else 0
@@ -477,9 +497,9 @@ class Cpu:
                 self.put(dst, size, res)
         elif name == 'shd':
             left, dst, src, cnt, size = ops
-            n = self.get(cnt, 8) & (63 if size == 64 else 31)
+            n = _get_strict(self, cnt, 8) & (63 if size == 64 else 31)
             if n:
-                d, s = self.get(dst, size), self.get(src, size)
+                d, s = _get_strict(self, dst, size), _get_strict(self, src, size)
                 if left:
                     res = ((d << n) | (s >> (size - n))) & mask(size)
                     self.cf = (d >> (size - n)) & 1
