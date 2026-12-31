@@ -1275,6 +1275,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
+    if not Path(args.out).parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     if not check_digest(data):
         raise SystemExit("node #115 digest mismatch")
