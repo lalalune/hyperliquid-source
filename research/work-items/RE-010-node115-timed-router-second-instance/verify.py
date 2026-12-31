@@ -424,7 +424,7 @@ def window_texts(image, rebuilt):
     doc = {"target_sha256": SHA256, "start": start, "end": end, "source_offset": 0,
            "source_body_sha256": sha(body), "target_body_sha256": sha(target), "relocations": rows,
            "comparison": metrics}
-    return "\n".join(shifted["body"]) + "\n", json.dumps(doc, indent=1) + "\n"
+    return "\n".join(shifted["body"]) + "\n", json.dumps(doc, indent=1, sort_keys=True) + "\n"
 
 
 def main(argv=None):
@@ -435,7 +435,7 @@ def main(argv=None):
     image = load_image()
     require(sha(image.blob) == SHA256, "pins", "target digest")
     if args.rebuild:
-        fresh = json.dumps(rebuild(), indent=1) + "\n"
+        fresh = json.dumps(rebuild(), indent=1, sort_keys=True) + "\n"
         if args.write:
             REBUILD.write_text(fresh)
         else:
