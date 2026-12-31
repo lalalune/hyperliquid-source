@@ -102,7 +102,7 @@ def main():
         print(row['start'], row['size'], 'raw', row['raw_equal_bytes'], 'outside',
               row['equal_non_relocation_bytes'], 'CFA', row['unwind']['cfa_bytes'])
     controls(t, record)
-    text = json.dumps(record, indent=2) + '\n'
+    text = json.dumps(record, indent=2, sort_keys=True) + '\n'
     path = HERE / 'records.json'
     if args.write:
         path.write_text(text)
