@@ -51,7 +51,11 @@ class AdjacentJemallocTests(unittest.TestCase):
         self.assertEqual(sorted(jemalloc_facts(blob)), sorted([V1, V2]))
 
     def test_unterminated_string_is_not_a_fact(self):
-        self.assertEqual(jemalloc_facts(('\0' + V1).encode()), [])
+        # derive() scans the whole file, and the synthetic ELF's section
+        # headers (zero-filled) follow .rodata, so a blob ending in V1 is
+        # in fact NUL-terminated by those header bytes. A trailing non-NUL
+        # byte makes the string genuinely unterminated in the scanned data.
+        self.assertEqual(jemalloc_facts(('\0' + V1 + '\x01').encode()), [])
 
 
 if __name__ == '__main__':
