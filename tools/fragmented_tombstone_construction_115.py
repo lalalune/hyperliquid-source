@@ -1,3 +1,23 @@
+
+
+def _exact_dict(*args, **kwargs):
+    # dict(pairs) silently keeps the last value for a
+    # duplicated key, so a record spelling a key twice reads
+    # as a record it is not. Evidence records spell each key
+    # once; a duplicate refuses.
+    if kwargs or not args:
+        return dict(*args, **kwargs)
+    value = args[0]
+    if type(value) is dict:
+        return dict(value)
+    items = list(value)
+    seen = []
+    for key, _val in items:
+        if any(key == old and type(key) is type(old) for old in seen):
+            raise ValueError('duplicate key in record pairs')
+        seen.append(key)
+    return dict(items)
+
 """Model of node #115 FragmentedRangeTombstoneIterator construction paths.
 
 Pinned from the node #115 binary (SHA-256 a6e2897c...; see
@@ -391,7 +411,7 @@ def truncated_split_by_snapshot(inner_map, truncated_fields):
     for snapshot in sorted(inner_map):
         result[snapshot] = {
             "wrapped_iterator": inner_map[snapshot],
-            "outer_fields": dict(truncated_fields),
+            "outer_fields": _exact_dict(truncated_fields),
         }
     return result
 
