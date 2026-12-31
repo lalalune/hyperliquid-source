@@ -26,6 +26,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1202,19 +1218,19 @@ def load(c, mut=frozenset()):
     if "ignore_skip" in mut:
         skip = False
     h = hash_slot_key(key, st.seed, g[0], mut)
-    i = st.find(h, key, lambda p, k: p[:32] == k)
+    i = _find_strict(st, h, key, lambda p, k: p[:32] == k)
 
     def cold():
         mp = c["warm"]
         if mp.items == 0:
             return True
-        j = mp.find(hash_addr(addr, mp.seed, g[0], mut), addr, lambda e, k: e.addr == k)
+        j = _find_strict(mp, hash_addr(addr, mp.seed, g[0], mut), addr, lambda e, k: e.addr == k)
         if j is None:
             return True
         s = mp.slots[j].inner
         if s.items == 0:
             return "empty_set_warm" not in mut
-        return s.find(hash_key(key, s.seed, g, mut), key, lambda a, b: a == b) is None
+        return _find_strict(s, hash_key(key, s.seed, g, mut), key, lambda a, b: a == b) is None
 
     if i is not None:
         p = st.slots[i]
@@ -1823,8 +1839,7 @@ def outcome(c, got):
     dl = got["ret"][0]
     head = ["warm", "cold", "skipped"][dl] if dl in (0, 1, 2) else f"dl{dl}"
     names = [e[0] for e in got["events"]]
-    hit = c["storage"].find(hash_slot_key(c["key"], c["storage"].seed, c["g"][0]), c["key"],
-                            lambda p, k: p[:32] == k) is not None
+    hit = _find_strict(c["storage"], hash_slot_key(c["key"], c["storage"].seed, c["g"][0]), c["key"], lambda p, k: p[:32] == k) is not None
     src = "hit" if hit else "miss"
     if not hit and "account_db" not in names and dl != 2:
         src = "created"
