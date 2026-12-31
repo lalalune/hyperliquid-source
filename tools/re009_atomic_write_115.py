@@ -524,9 +524,9 @@ def generate(out_dir, sample_every=12):
     (out_dir / "mutants.tsv").write_text("\n".join(mut_lines) + "\n")
     (out_dir / "variants.tsv").write_text("\n".join(var_lines) + "\n")
     (out_dir / "calls.tsv").write_text("\n".join(call_lines) + "\n")
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     (out_dir / "measure.json").write_text(json.dumps(
-        {"cases": total, "negative_controls": neg_total, "negative_detected": neg_detected}, indent=1) + "\n")
+        {"cases": total, "negative_controls": neg_total, "negative_detected": neg_detected}, indent=1, allow_nan=False) + "\n")
     return summary
 
 
@@ -567,7 +567,7 @@ def main(argv=None):
     except Fail as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
-    print(json.dumps({k: s[k] for k in ("cases", "mismatches", "negative_controls", "negative_detected")}))
+    print(json.dumps({k: s[k] for k in ("cases", "mismatches", "negative_controls", "negative_detected")}, allow_nan=False))
     good = s["mismatches"] == 0 and s["negative_controls"] == s["negative_detected"]
     return 0 if good else 2
 
