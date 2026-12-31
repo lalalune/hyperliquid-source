@@ -438,7 +438,7 @@ def record(release):
 def diff(old, new):
     """Facts whose (key, label, value) appear in only one record; evidence offsets are ignored."""
     def keyed(rec):
-        return {(i['key'], i['label'], json.dumps(i['value'], sort_keys=True)) for i in rec['facts']}
+        return {(i['key'], i['label'], json.dumps(i['value'], sort_keys=True, allow_nan=False)) for i in rec['facts']}
     a, b = keyed(old), keyed(new)
     return sorted(a - b), sorted(b - a)
 
@@ -461,7 +461,7 @@ def main():
     stale = []
     for release in args.releases:
         path = OUT / f'provenance-{release}.json'
-        text = json.dumps(record(release), indent=1, sort_keys=True) + '\n'
+        text = json.dumps(record(release), indent=1, sort_keys=True, allow_nan=False) + '\n'
         if args.check:
             # Byte-exact: a text comparison would translate CRLF back to LF
             # and certify a record whose bytes drifted (e.g. a Windows
