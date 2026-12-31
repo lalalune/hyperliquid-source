@@ -310,7 +310,7 @@ def report(ledger, target, prior, owners):
         "totals": {k: dict(v) for k, v in sorted(totals.items())},
         "top_packets": {k: dict(v) for k, v in sorted(by_packet.items(), key=lambda kv: (-kv[1]["windows"], kv[0]))[:40]},
     }
-    (HERE / "summary.json").write_text(json.dumps(out, indent=1) + "\n")
+    (HERE / "summary.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
     return out
 
 
@@ -423,11 +423,11 @@ def main():
             run_cargo_open(ledger, prior, owners, args.jobs, args.max_crates, args.min_open, args.retry_failed)
         if args.report:
             out = report(ledger, target, prior, owners)
-            print("REPORT:", json.dumps(out["totals"], indent=1), flush=True)
+            print("REPORT:", json.dumps(out["totals"], indent=1, sort_keys=True), flush=True)
 
     rows, dropped, totals = check(target)
     print(f"{rows} windows rechecked against #115 ({dropped} no longer registered as compared)")
-    print(json.dumps(totals, indent=1))
+    print(json.dumps(totals, indent=1, sort_keys=True))
     ctrl = controls(target)
     for name, outcome in ctrl:
         print(f"control: {name}: {outcome}")
