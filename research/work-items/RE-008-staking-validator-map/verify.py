@@ -251,7 +251,7 @@ if __name__ == "__main__":
         print(hex(r["start"]), r["end"]-r["start"], "raw", r["raw_equal"], "unmasked", r["unmasked"],
               "relocations", len(r["fields"]), "table entries", sum(len(x.get("table", [])) for x in r["fields"]))
     print("Ten descriptors. Truncation, bit flip and individual missing masks rejected.")
-    for filename, data in [("census.json", (json.dumps(report, separators=(",", ":"))+"\n").encode()),
+    for filename, data in [("census.json", (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()),
                            ("bodies.bin", body), ("helpers.bin", helpers), ("control.bin", negative)]:
         path = HERE / filename
         if args.write:
