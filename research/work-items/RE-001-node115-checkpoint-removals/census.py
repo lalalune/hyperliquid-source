@@ -194,7 +194,7 @@ def main():
               r['fixed'],'fixed',len(r['bindings']),'bindings, fixed FDE',r['frame']['equal_fixed'])
         print('Err(_) control',gaps[r['family']]['length'],'bytes')
     print('Two builds agree. Rejected one bit flip per byte and both length mutations.')
-    for fn,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2)+'\n').encode())]:
+    for fn,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:]==['--write']:
             (HERE/fn).write_bytes(data)
         else:
