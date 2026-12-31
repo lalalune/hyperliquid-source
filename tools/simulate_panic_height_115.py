@@ -31,6 +31,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, TARGET, fixed, frame, read_va, relative_relocations, rip_target, text
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-simulate-panic-height-115'
 
@@ -160,7 +180,7 @@ def immediate_compares(data, disp):
             if b == 4:
                 continue
             imm = code[d + 4]
-            counts[imm] = counts.get(imm, 0) + 1
+            counts[imm] = _get_strict(counts, imm, 0) + 1
     return {hex(k): v for k, v in sorted(counts.items())}
 
 
@@ -169,7 +189,7 @@ def location(data, va):
         raise ValueError('location requires exact bytes data and int va')
     raw = read_va(data, va, 24)
     rel = relative_relocations(data)
-    ptr = rel.get(va, struct.unpack_from('<Q', raw, 0)[0])
+    ptr = _get_strict(rel, va, struct.unpack_from('<Q', raw, 0)[0])
     length, line, col = struct.unpack_from('<QII', raw, 8)
     return read_va(data, ptr, length).decode(), line, col
 
