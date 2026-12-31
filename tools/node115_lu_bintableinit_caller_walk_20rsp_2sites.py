@@ -14,6 +14,17 @@ import struct
 import sys
 from bisect import bisect_right
 
+
+def _exact_strip(value):
+    # str.strip() silently removes surrounding whitespace, so
+    # a padded field reads as a value it does not spell
+    # instead of refusing like any other malformed field.
+    # Evidence fields are exact; padding refuses.
+    if type(value) not in (str, bytes) or value.strip() != value:
+        raise ValueError('field is not exact (surrounding whitespace)')
+    return value
+
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SLUG = "RE-001-node115-lu-bintableinit-caller-2sites-walk-20rsp"
 NAME = "bintableinit_caller_walk_20rsp_2sites"
@@ -744,7 +755,7 @@ def num(x):
     if type(x) is int:
         return _int(x, "range bound", 0, _U64)
     if type(x) is str:
-        text = x.strip()
+        text = _exact_strip(x)
         if re.fullmatch(r"0x[0-9a-fA-F]+", text) \
                 or re.fullmatch(r"[0-9a-fA-F]+", text):
             return _int(int(text, 16), "range bound", 0, _U64)
