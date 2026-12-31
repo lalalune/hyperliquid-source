@@ -172,7 +172,7 @@ def main(argv=None):
     else:
         body, operands = (HERE / "body.bin").read_bytes(), json.loads((HERE / "records.json").read_text())["operands"]
     document = report(Image(), body, operands)
-    text = json.dumps(document, indent=1) + "\n"
+    text = json.dumps(document, indent=1, sort_keys=True) + "\n"
     if args.write:
         (HERE / "body.bin").write_bytes(body)
         (HERE / "records.json").write_text(text)
