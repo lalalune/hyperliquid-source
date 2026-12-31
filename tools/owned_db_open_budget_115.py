@@ -12,6 +12,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -225,7 +245,7 @@ def inspect(data, *, authenticated=True):
     relatives = _relatives(data, rows)
     locations = []
     for slot, addend, path, line, column in LOCATIONS:
-        if relatives.get(slot) != addend:
+        if _get_strict(relatives, slot) != addend:
             raise ValueError("location changed")
         raw, _ = read_va(data, rows, slot, 24)
         pointer, length, got_line, got_column = struct.unpack_from("<QQII", raw)
@@ -235,7 +255,7 @@ def inspect(data, *, authenticated=True):
         locations.append({"slot": hex(slot), "file": path.decode(), "line": line, "column": column})
     slots = []
     for slot, addend, role in SLOTS:
-        if relatives.get(slot) != addend:
+        if _get_strict(relatives, slot) != addend:
             raise ValueError("slot addend changed")
         slots.append({"slot": hex(slot), "addend": hex(addend), "role": role})
     text, base = _text(data, rows)
