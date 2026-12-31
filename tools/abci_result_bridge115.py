@@ -576,7 +576,12 @@ def split_pivot(index, facts):
                 'split_left_pivot', 'split_mid_pivot', 'split_right_pivot'))
             or type(facts.get('split_right_adjust')) is not int
             or not facts['split_lower_cut'] <= facts['split_upper_cut']
-            <= facts['leaf_entry_limit']):
+            <= facts['leaf_entry_limit']
+            # A pivot is an entry index inside the leaf: a
+            # pivot past leaf_entry_limit was returned as a
+            # split position outside the leaf.
+            or any(facts[k] > facts['leaf_entry_limit'] for k in (
+                'split_left_pivot', 'split_mid_pivot', 'split_right_pivot'))):
         raise ValueError('split facts must be exact ordered int')
     if type(index) is not int or not 0 <= index <= facts['leaf_entry_limit']:
         raise ValueError('split insertion index out of range')
