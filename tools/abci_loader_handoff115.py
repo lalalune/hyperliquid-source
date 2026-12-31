@@ -929,6 +929,12 @@ def clone_guard_table(data, secs):
 
 
 def collect(data, check_digest=True):
+    # The authentication switch is a bool: 0/None/'' silently
+    # skipped authenticate() and 'false' enabled it by
+    # truthiness, so evidence could be collected from an
+    # unauthenticated capture while reading as checked.
+    if type(check_digest) is not bool:
+        raise ValueError('check_digest must be an exact bool')
     _require_fields('authenticate', 'clone_guard_table', 'copies_table', 'edges_table', 'expanded_projection_table', 'fields_table', 'forwarding_table', 'literals_table', 'locations_table', 'projection_table', 'references_table', 'sections', 'selected_fdes', 'selected_relocations', 'stitch_table', 'tables_table', 'windows_table')
     if check_digest:
         authenticate(data)
