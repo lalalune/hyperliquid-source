@@ -26,7 +26,7 @@ def check(name, start, end, slot, table, thunk, stop, indirect, select, cold, fi
         assert dest == expected
     for p, va in [(slot, start), (table+32, thunk), (0x64df9f0, 0x5c87d50)]:
         assert b["rel"][p][:2] == (8, va)
-        print(hex(p), b["rel"][p])
+        print(hex(p), b["rel"][p], flush=True)
     assert int.from_bytes(image.get(slot+size_of_value, 4), "little") == 3
 
     def compile_body(mutant):
@@ -45,13 +45,13 @@ def check(name, start, end, slot, table, thunk, stop, indirect, select, cold, fi
                 return sp.check_output(["readelf", "-W", flag, "weights.o"], cwd=root, text=True)
             symbol, = [r.split() for r in read("-s").splitlines()
                        if name in r and " FUNC " in r and "7default" in r]
-            print(" ".join(symbol))
+            print(" ".join(symbol), flush=True)
             section = ".text."+symbol[-1]
             assert int(symbol[1], 16) == 0 and ".rela"+section not in read("-S")
             sp.run(["objcopy", "--dump-section", section+"=body", "weights.o"], cwd=root, check=True)
             body = (root/"body").read_bytes()
             assert len(body) == int(symbol[2])
-            print("mutant", mutant, body.hex(), hashlib.sha256(body).hexdigest())
+            print("mutant", mutant, body.hex(), hashlib.sha256(body).hexdigest(), flush=True)
             return body
 
     for _ in range(2):
@@ -61,7 +61,7 @@ def check(name, start, end, slot, table, thunk, stop, indirect, select, cold, fi
         damaged = bytearray(target)
         damaged[offset] ^= 1
         assert damaged != target
-    print(dict(raw_equal=len(target), total=len(target), rejected=len(target), builds=2))
+    print(dict(raw_equal=len(target), total=len(target), rejected=len(target), builds=2), flush=True)
 
 
 
