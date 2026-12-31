@@ -144,7 +144,7 @@ def main(save):
     proof = dict(target_sha256=SHA, registry_commit=BASE, rows=rows)
     path = HERE / "ranges.json"
     if save:
-        path.write_text(json.dumps(proof, indent=2) + "\n")
+        path.write_text(json.dumps(proof, indent=2, sort_keys=True) + "\n")
     require(json.loads(path.read_text()) == proof, "range or site drift")
 
     # Replay an existing lower-half reconstruction, without adding window credit.
