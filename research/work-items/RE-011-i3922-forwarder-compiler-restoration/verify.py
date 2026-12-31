@@ -24,6 +24,15 @@ base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -94,7 +103,7 @@ def run(found=None, record=False):
     _, fdes, _ = fde_extents(data)
     original = base.load_records()
     blob = (ORIGINAL / 'bodies.bin').read_bytes()
-    saved = None if record else json.loads((PACKET / 'records.json').read_text())
+    saved = None if record else json.loads((PACKET / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     rows = []
     for r in original['records']:
         if r['start'] not in STARTS:
