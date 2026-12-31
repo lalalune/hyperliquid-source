@@ -180,7 +180,7 @@ def main():
         if m and int(m.group(1), 16) == PAIR_CTOR:
             blocks.append((i, cur))
             cur = []
-    print(f"pair-ctor blocks: {len(blocks)}")
+    print(f"pair-ctor blocks: {len(blocks)}", flush=True)
 
     out_blocks = []
     for bi, (call_idx, binstrs) in enumerate(blocks):
@@ -288,15 +288,15 @@ def main():
         f.write("call\tfunc\tobj\tdso\n")
         for r in atexits:
             f.write(f"{r['call']}\t{r['func']}\t{r['obj']}\t{r['dso']}\n")
-    print("ranges:")
+    print("ranges:", flush=True)
     for r in ranges:
-        print(" ", r)
-    print("mid helpers:")
+        print(" ", r, flush=True)
+    print("mid helpers:", flush=True)
     for r in mids:
-        print(" ", r)
-    print("atexit:")
+        print(" ", r, flush=True)
+    print("atexit:", flush=True)
     for r in atexits:
-        print(" ", r)
+        print(" ", r, flush=True)
     return 0
 
 
