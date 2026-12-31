@@ -68,7 +68,15 @@ def corrected_pair(s,n,correction=-1000000000):
     if not -(1<<63)<=s<(1<<63) or not -(1<<31)<=n<(1<<31) \
             or not -(1<<31)<=correction<(1<<31):
         raise ValueError('outside raw signed return-pair domain')
-    return (s+1,n+correction) if s<0 and n>0 else (s,n)
+    if s<0 and n>0:
+        # The corrected n is still the i32 half of the raw pair:
+        # n at the i32 ceiling plus a positive correction returned
+        # a pair no i32 field can hold, and numeric_projection
+        # then projected a record value from that impossible pair.
+        if not -(1<<31) <= n+correction < (1<<31):
+            raise ValueError('outside raw signed return-pair domain')
+        return (s+1,n+correction)
+    return (s,n)
 
 
 def numeric_projection(p,s,n):
