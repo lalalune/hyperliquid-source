@@ -69,6 +69,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -571,8 +591,8 @@ def tables(data):
     for base, family, role in ENTRIES:
         _, raw = read(base + 8, data, 16)
         size, align = struct.unpack('<QQ', raw)
-        drop = rel.get(base)
-        method = rel.get(base + 0x18)
+        drop = _get_strict(rel, base)
+        method = _get_strict(rel, base + 0x18)
         check(drop is not None and method is not None,
               f'table entry {base:#x} missing relocations')
         check(method == DISPATCHER_START[role],
@@ -597,7 +617,7 @@ def slots(data):
                         ('cell_drop_x4', 0x64ecb50),
                         ('cell_drop_x5', 0x64ecc48),
                         ('thread_create', 0x64e1580)):
-        rows = rela.get(slot)
+        rows = _get_strict(rela, slot)
         check(bool(rows), f'slot {label} {slot:#x} has no relocation')
         typ, sym, add = rows[0]
         rec = {'slot': hex(slot), 'type': typ,
@@ -609,7 +629,7 @@ def slots(data):
           'detach slot is not pthread_detach')
     join_slots = {}
     for slot in (JOIN_SLOT_USED, JOIN_SLOT_UNUSED):
-        rows = rela.get(slot)
+        rows = _get_strict(rela, slot)
         check(bool(rows), f'join slot {slot:#x} has no relocation')
         typ, sym, add = rows[0]
         check(name(sym) == 'pthread_join',
@@ -766,7 +786,7 @@ def detach_census(data):
     records = {}
     for role, want in expect.items():
         start = hex(OWNERS[role][0])
-        got = sorted(by_body.get(start, []))
+        got = sorted(_get_strict(by_body, start, []))
         check(len(got) == want,
               f'detach sites in {role}: {len(got)} != {want}')
         records[role] = got
