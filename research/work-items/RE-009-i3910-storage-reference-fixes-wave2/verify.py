@@ -448,8 +448,8 @@ def main():
         lib = placer.library()
         recs, blob, comp = rebuild_all(target, lib, run_controls=True)
         BODIES_PATH.write_bytes(blob)
-        RECORDS_PATH.write_text(json.dumps(recs, indent=2) + "\n")
-        COMPARISON_PATH.write_text(json.dumps(comp, indent=2) + "\n")
+        RECORDS_PATH.write_text(json.dumps(recs, indent=2, sort_keys=True) + "\n")
+        COMPARISON_PATH.write_text(json.dumps(comp, indent=2, sort_keys=True) + "\n")
         check_committed(target)
         run_mutation_controls(target, recs, blob, comp)
         with tempfile.TemporaryDirectory(prefix="hl115_wave2_tests_") as td:
