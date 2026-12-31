@@ -43,6 +43,26 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import (SHA256, direct_calls, fixed, frame, read_va,
                                  relative_relocations, rip_target, text)
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -149,7 +169,7 @@ def location(data, va):
     if type(data) is not bytes or type(va) is not int or not 0 <= va < 1 << 64:
         raise ValueError(
             'location requires exact bytes data and unsigned qword int va')
-    ptr = relative_relocations(data).get(va)
+    ptr = _get_strict(relative_relocations(data), va)
     if ptr is None:
         raise ValueError(f'Location {va:#x} has no relocation')
     length, line, col = struct.unpack('<QII', read_va(data, va + 8, 16))
@@ -166,7 +186,7 @@ def bind(data, fdes):
             raise ValueError(f'reference at {va:#x} changed')
     rel = relative_relocations(data)
     for slot, target in RELOCATIONS.items():
-        if rel.get(slot) != target:
+        if _get_strict(rel, slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
     for va, expect in STRINGS.items():
         if read_va(data, va, len(expect)) != expect:
@@ -235,7 +255,7 @@ def render(result):
     }
 
     def check(value, active=(), path=()):
-        if type(value) is float and measured.get(path) == value:
+        if type(value) is float and _get_strict(measured, path) == value:
             return
         # Only the top-level dict was exact-checked, so fabricated
         # nested values (floats, tuples, bytes, non-text keys,
