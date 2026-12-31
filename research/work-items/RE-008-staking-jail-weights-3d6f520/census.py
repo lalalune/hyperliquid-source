@@ -309,7 +309,7 @@ def main():
                   control_sha256=sha(other), control_length=len(other), records=rows)
     record = HERE / 'census.json'
     bodies = HERE / 'bodies.bin'
-    data = json.dumps(result, indent=2) + '\n'
+    data = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if sys.argv[1:] == ['--write']:
         record.write_text(data)
         bodies.write_bytes(body)
