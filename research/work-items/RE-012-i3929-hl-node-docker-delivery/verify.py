@@ -240,7 +240,7 @@ def main() -> None:
     root = find_repo_root(HERE)
     sbom = verify(root)
     if args.write_sbom:
-        (HERE / "sbom.json").write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
+        (HERE / "sbom.json").write_text(json.dumps(sbom, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
         f"VERIFIED: {sbom['total_locked_packages']} locked pkgs, "
         f"{sbom['linked_top_level_src_dirs']} linked src/* dirs, "
