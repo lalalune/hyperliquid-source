@@ -91,7 +91,7 @@ def compare(t, target, frames, directory):
             if '4Rows' in symbol and 'visit_map' in symbol:
                 if 'ValidatorState' in symbol or 'EpochDelegation' in symbol:
                     if 'ValidatorState' in symbol:
-                        print('excluded ValidatorState', len(fn[1]), 'target', len(target.body(0x3766880)))
+                        print('excluded ValidatorState', len(fn[1]), 'target', len(target.body(0x3766880)), flush=True)
                     continue
                 a, = [a for a, (_, _, model) in CALLERS.items() if model in symbol]
                 assert a not in rows
@@ -140,8 +140,8 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
-        print('direct helper checks', helpers)
+              len(rel), constants, flush=True)
+        print('direct helper checks', helpers, flush=True)
         if a != MULTI:
             table = next(x for x in constants if int(x, 16) in TABLE)
             base = int(table, 16)
@@ -161,7 +161,7 @@ def compare(t, target, frames, directory):
             other = HIP if a == OUTCOME else OUTCOME
             swapped = census.byte_progress.compare(body, target.body(other), rel)
             assert swapped['non_relocation_difference_offsets'] == [187, 193, 359]
-            print('crossed enum fails at +0xbb, +0xc1, +0x167')
+            print('crossed enum fails at +0xbb, +0xc1, +0x167', flush=True)
         for r in rel:
             changed = bytearray(code)
             changed[r['offset']] ^= 1
@@ -203,7 +203,7 @@ def edges(t, target):
             assert (a+0x164, 4, 'cmp', 'r12b, ' + ('5' if a == OUTCOME else '0x17')) in ins(a)
         else:
             assert (a+0x31, 6, 'je', hex(a+0x293)) in ins(a)
-        print(hex(site), 'calls', hex(a), 'stride', stride, 'capacity cap', (1 << 20) // stride)
+        print(hex(site), 'calls', hex(a), 'stride', stride, 'capacity cap', (1 << 20) // stride, flush=True)
 
     for parent, offset, child in [
         (0x33a5080, 0x2de, 0x325ec80), (0x33a5080, 0x8d7, 0x325ec80),
@@ -211,13 +211,13 @@ def edges(t, target):
         (0x3098250, 0x4d6, 0x444f660), (0x444ad70, 0x3ae, 0x2f3df30),
     ]:
         assert (parent+offset, 5, 'call', hex(child)) in ins(parent)
-        print(hex(parent+offset), 'calls', hex(child))
+        print(hex(parent+offset), 'calls', hex(child), flush=True)
     for off, data in [(0xb0c, b'authorizedUsers'), (0xef6, b'threshold')]:
         site = 0x33a5080 + off
         assert any(x == site and m == 'lea' and 'rip' in op for x, _, m, op in ins(0x33a5080))
         va = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
         assert t.read(va, len(data)) == data
-        print(hex(site), hex(va), data)
+        print(hex(site), hex(va), data, flush=True)
     for off, name in [(0x96, b'setFeeRecipient'), (0xba, b'setDeployerFees'),
                       (0x17e, b'haltTrading'), (0x1a2, b'setFeeScale')]:
         base = 0x444f660
@@ -237,7 +237,7 @@ def edges(t, target):
             continue
         assert (base+off+30, 6, 'jne', '0x444f965') in code
         assert (base+off+36, 5, 'mov', 'word ptr [rdi], 0x909') in code
-        print(hex(base+off), name, '=> 0x0909')
+        print(hex(base+off), name, '=> 0x0909', flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 def extra_variant(target, directory):
@@ -252,7 +252,7 @@ def extra_variant(target, directory):
     result = census.byte_progress.compare(body, code, census.rows_for(fn))
     assert result['non_relocation_difference_offsets'] == [0x167]
     assert body[0x167] == 24 and code[0x167] == 23
-    print('separate SetFeeScale', len(body), digest(body), 'rejected +0x167, 24 vs 23')
+    print('separate SetFeeScale', len(body), digest(body), 'rejected +0x167, 24 vs 23', flush=True)
 
 
 if __name__ == '__main__':
@@ -263,7 +263,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     extra_variant(target, args.control)
     cies, frames = eh_frame_records(t.raw)
@@ -276,7 +276,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode, table and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode, table and binding controls', flush=True)
