@@ -10,6 +10,23 @@ import struct
 import subprocess
 import sys
 
+
+def _is_dir_strict(value):
+    """value.is_dir() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").is_dir() is True for the current
+    directory, so an empty packet/output directory passes the
+    existence check and the caller reads or writes the current
+    directory itself instead of failing where the empty path was
+    supplied. Reject a path with no parts; every other call
+    delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.is_dir()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -338,7 +355,7 @@ def derive(target):
 
 def _packet_names(packet, complete):
     packet = Path(packet)
-    if packet.is_symlink() or not packet.is_dir():
+    if packet.is_symlink() or not _is_dir_strict(packet):
         raise AssertionError('missing packet: %s' % packet)
     names = []
     for entry in packet.iterdir():
