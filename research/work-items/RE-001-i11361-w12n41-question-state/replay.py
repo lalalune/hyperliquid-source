@@ -79,14 +79,14 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as work:
     for name,old,new in mutations:
         require(old in source,'mutant source anchor')
         require(build_run(source.replace(old,new,1))!=expected,f'undetected Rust mutant {name}')
-        print('rejected Rust mutant:',name)
+        print('rejected Rust mutant:',name, flush=True)
     obj=work/'question.o'
     subprocess.run(['rustc','--edition=2021','-C','opt-level=3','--crate-type=lib','--emit=obj',str(P/'question.rs'),'-o',str(obj)],check=True,capture_output=True)
     with obj.open('rb') as f:
         elf=ELFFile(f); sym=next(s for s in elf.get_section_by_name('.symtab').iter_symbols() if s.name=='append_json')
         body=elf.get_section(sym['st_shndx']).data()[sym['st_value']:sym['st_value']+sym['st_size']]
-    print('complete source extent:',len(body),'target extent:',len(code),'raw equal:',body==code)
-    print('source body sha256:',hashlib.sha256(body).hexdigest())
+    print('complete source extent:',len(body),'target extent:',len(code),'raw equal:',body==code, flush=True)
+    print('source body sha256:',hashlib.sha256(body).hexdigest(), flush=True)
 # Semantic mutations bypass digest validation deliberately: the comparator must detect altered operations.
 for name,offset,old,new in [('tag',9,1,0),('payload-offset',0xcb,8,0),('closing-brace',0xe4,0x7d,0x5d)]:
     require(code[offset]==old,f'mutation anchor {name}: {code[offset]:x}')
@@ -95,10 +95,10 @@ for name,offset,old,new in [('tag',9,1,0),('payload-offset',0xcb,8,0),('closing-
         try: got=interpret(bytes(mutant),literals,*case)[0].decode()
         except (AssertionError,KeyError,UnicodeError): detected=True; break
         if got!=want: detected=True; break
-    require(detected,f'undetected instruction mutant {name}'); print('rejected instruction mutant:',name)
+    require(detected,f'undetected instruction mutant {name}'); print('rejected instruction mutant:',name, flush=True)
 altered_literals={0x644474:b'Active'+literals[0x644474][6:]}
 require(interpret(code,altered_literals,0,0,0,b'')[0]!=b'{"active":0}', 'literal mutation')
-print('rejected semantic literal mutation: active capitalization')
+print('rejected semantic literal mutation: active capitalization', flush=True)
 # Independent metadata corruption controls.
 for name in ('digest','range','fde','literal'):
     import copy
@@ -108,9 +108,9 @@ for name in ('digest','range','fde','literal'):
     elif name=='fde': bad['fdes'][hex(BASE)]['size']-=1
     else: bad['ranges'][1]['hex']='00'+bad['ranges'][1]['hex'][2:]
     try: validate(raw,bad)
-    except AssertionError: print('rejected evidence mutation:',name)
+    except AssertionError: print('rejected evidence mutation:',name, flush=True)
     else: raise AssertionError('accepted corrupted evidence')
-print('target:',E['target_sha256'])
-print('tools:',sys.version.split()[0], 'capstone',capstone_version,subprocess.check_output(['rustc','--version'],text=True).strip())
-print('comparisons:',len(cases),'instructions visited:',len(visited),'of',len(all_pcs),'reserve sites:',len(reserves))
-print('PASS: static reads and reconstructed Rust execution only; no captured target execution')
+print('target:',E['target_sha256'], flush=True)
+print('tools:',sys.version.split()[0], 'capstone',capstone_version,subprocess.check_output(['rustc','--version'],text=True).strip(), flush=True)
+print('comparisons:',len(cases),'instructions visited:',len(visited),'of',len(all_pcs),'reserve sites:',len(reserves), flush=True)
+print('PASS: static reads and reconstructed Rust execution only; no captured target execution', flush=True)
