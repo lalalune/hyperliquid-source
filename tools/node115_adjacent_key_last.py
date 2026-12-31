@@ -17,6 +17,21 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _exists_strict(path):
+    """path.exists() refusing an empty/collapsed path.
+
+    A computed path that silently collapsed to "" becomes
+    Path("") == Path("."), so exists() quietly judges the
+    current working directory instead of the intended path.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("exists path is empty/collapsed to '.'; refusing to judge the current directory")
+    return path.exists()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'adjacent-key-last'
 NAME = 'node115_adjacent_key_last'
@@ -674,7 +689,7 @@ def generate(binary, out):
     # Build everything, including hashes, before creating any output.
     payloads['MANIFEST.sha256'] = manifest_text(payloads).encode()
     out = Path(out)
-    if out.exists():
+    if _exists_strict(out):
         require({p.name for p in out.iterdir()} <= set(payloads), 'Unexpected output file')
         require(not any(p.is_symlink() for p in out.iterdir()), 'Symlink output rejected')
     require(not out.is_symlink(), 'Symlink output directory rejected')
