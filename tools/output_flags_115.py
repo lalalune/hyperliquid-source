@@ -122,13 +122,20 @@ def rip_target(data, va, prefix, length):
 
 
 def relative(data, slot):
+    if type(data) is not bytes or type(slot) is not int or not 0 <= slot < (1 << 64):
+        raise ValueError('relative requires exact bytes data and a qword slot')
+    hits = []
     for sec in sections(data):
-        if sec['type'] != 4:
+        if type(sec) is not dict or sec.get('type') != 4:
             continue
+        if type(sec.get('offset')) is not int or type(sec.get('size')) is not int or sec['offset'] < 0 or sec['size'] < 0 or sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
+            raise ValueError('relocation section is truncated or out of bounds')
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if va == slot and info & 0xffffffff == 8:
-                return addend
-    return None
+                hits.append(addend)
+    if len(hits) > 1:
+        raise ValueError(f'duplicate relative relocation at {slot:#x}')
+    return hits[0] if hits else None
 
 
 def slot_calls(data, slot):
