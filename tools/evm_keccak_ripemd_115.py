@@ -2633,7 +2633,7 @@ def generate(out_dir):
             handle.write(tsv_row(name, "%#x" % start, "%#x" % end, len(body), len(binary.rows[name]), hashlib.sha256(body).hexdigest(), role))
     with open(out / "decoded-instructions.tsv", "w", newline="\n") as handle:
         rows = instruction_table(binary, handle)
-    (out / "constants.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(report, indent=1, sort_keys=True, allow_nan=False) + "\n")
     slots = {}
     for name in ("absorb", "squeeze"):
         slots[name] = ["%#x" % s for s in sorted(set(slot_targets(binary.rows[name])))]
@@ -2650,9 +2650,9 @@ def generate(out_dir):
         "negative_detected": len(detected),
         "equivalent": len(missed),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     (out / "measure.json").write_text(json.dumps({"cases": cases, "negative_controls": len(controls), "negative_detected": len(detected),
-                                                   "equivalent": len(missed)}, indent=1, sort_keys=True) + "\n")
+                                                   "equivalent": len(missed)}, indent=1, sort_keys=True, allow_nan=False) + "\n")
     manifest = []
     for path in sorted(out.iterdir()):
         if path.name in ("MANIFEST.sha256", "README.md"):
@@ -2675,7 +2675,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     summary = generate(args.out)
-    print(json.dumps({k: summary[k] for k in ("cases_by_family", "negative_controls", "negative_detected", "equivalent")}, sort_keys=True))
+    print(json.dumps({k: summary[k] for k in ("cases_by_family", "negative_controls", "negative_detected", "equivalent")}, sort_keys=True, allow_nan=False))
     return 0
 
 
