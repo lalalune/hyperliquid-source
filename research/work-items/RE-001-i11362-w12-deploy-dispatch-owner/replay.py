@@ -166,5 +166,5 @@ if __name__=='__main__':
  p=Path(__file__).resolve().parent/'measurements.json'
  if args.write:p.write_text(json.dumps(result,indent=2)+'\n')
  else:assert result==json.loads(p.read_text()),'Evidence differs; inspect input and analysis versions'
- print('PASS: authenticated ELF; FDEs; full primary call census; callers; locations; tables; helper; boundary controls')
- print('No captured binary execution. No byte normalization or implementation comparison.')
+ print('PASS: authenticated ELF; FDEs; full primary call census; callers; locations; tables; helper; boundary controls', flush=True)
+ print('No captured binary execution. No byte normalization or implementation comparison.', flush=True)
