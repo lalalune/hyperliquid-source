@@ -189,4 +189,4 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("directory", type=Path)
     args = cli.parse_args()
-    print(json.dumps(extract(args.directory), indent=2))
+    print(json.dumps(extract(args.directory), indent=2, sort_keys=True))
