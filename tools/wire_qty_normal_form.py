@@ -13,6 +13,28 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-wire-qty-normal-form'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -300,7 +322,7 @@ def analyze(data):
         if branch[0]!=0x76 or not 0<branch[1]<0x80:
             raise ValueError('divisibility JBE polarity changed')
     rels=_rela_records(secs,data)
-    if any(rels.get(a)!=(8,v) for a,v in BINDINGS.items()):
+    if any(_get_strict(rels, a)!=(8,v) for a,v in BINDINGS.items()):
         raise ValueError('WireQty code/source relocation changed')
     path=b'l1/src/wire_qty.rs'
     if _read(secs,data,0x43e2bd,len(path))[1]!=path or _read(secs,data,0x6482058,16)[1]!=struct.pack('<QII',len(path),29,48):
