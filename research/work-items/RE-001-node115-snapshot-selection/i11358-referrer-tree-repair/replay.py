@@ -11,7 +11,7 @@ drain = here.parent/'i11358-referrer-tree-drain'
 with redirect_stdout(StringIO()) as log:
     d = run_path(str(drain/'replay.py'))
     assert log.getvalue() == (drain/'trace.txt').read_text()
-print('drain trace verified',d['total'])
+print('drain trace verified',d['total'], flush=True)
 g = run_path(str(here.parent/'i11358-referrer-tree-growth/replay.py'))
 BASE = g['BASE']
 assert BASE == d['BASE']
@@ -21,7 +21,7 @@ rel = check_output(['readelf','-rW','artifacts/node/115/hl-node'],text=True)
 for a, name in slots.items():
     line, = [s for s in rel.splitlines() if s.startswith(f'{a:016x} ')]
     assert line.split()[2:] == ['R_X86_64_GLOB_DAT','0000000000000000',name,'+','0']
-    print(line)
+    print(line, flush=True)
 
 
 class Border(g['Tree']):
@@ -85,7 +85,7 @@ class Border(g['Tree']):
 sizes = {11,12,13,17,23,24,64,65,66,71,72,143,287,288,431,1727}
 sizes.update(range(144,216))
 sizes.update(range(1728,1735))
-print('rows height nodes leaves last-length')
+print('rows height nodes leaves last-length', flush=True)
 tree = Border()
 cases = 0
 for count in range(1,max(sizes)+1):
@@ -99,14 +99,14 @@ for count in range(1,max(sizes)+1):
     t.finish(count,g['code'])
     assert t.spine() == prior[:1]+[max(5,x) for x in prior[1:]]
     if count in (65,144,148,149,1728):
-        print('last path',count,prior,'->',t.spine())
+        print('last path',count,prior,'->',t.spine(), flush=True)
     t.drain(count,None)
     cases += 1
     if count in (65,144,145,1728):
         for k in (0,5,count-7,count-6,count-1):
             t.drain(count,k)
             cases += 1
-print('shapes',len(sizes),'drains',cases)
+print('shapes',len(sizes),'drains',cases, flush=True)
 
 
 def verify(program):
