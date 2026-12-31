@@ -69,5 +69,5 @@ report = {
     'results': results,
     'limits': 'Helper-stubbed static comparison; no target execution, raw-byte identity, native ABI or helper closure claim.'
 }
-(WORK / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
-print(json.dumps(report, indent=2))
+(WORK / 'report.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+print(json.dumps(report, indent=2, sort_keys=True))
