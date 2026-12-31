@@ -99,7 +99,7 @@ def outputs():
             'unwind': {'result': ' '.join(bad) or 'equal', 'record': digest, 'fde_bytes': sizes[0], 'lsda_bytes': sizes[1]}, 'relocations': fields})
         placed += body
     doc = {'target_sha256': engine.SHA256, 'records': records}
-    return {'placed.bin': placed, 'comparison.json': (json.dumps(doc, indent=1) + '\n').encode()}
+    return {'placed.bin': placed, 'comparison.json': (json.dumps(doc, indent=1, sort_keys=True) + '\n').encode()}
 
 
 def report(files):
