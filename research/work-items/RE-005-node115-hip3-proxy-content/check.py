@@ -125,7 +125,7 @@ def verify(doc, blob, env):
         rel = row["relocations"]
         result = R.compare(source, target, rel)
         assert result == row["result"] and result["relocation_qualified"]
-        print(hex(a), hex(a+size), json.dumps(result, separators=(",", ":")))
+        print(hex(a), hex(a+size), json.dumps(result, separators=(",", ":"), sort_keys=True))
         native = frames.get(a)
         assert (native["size"], native["fde"], native["lsda"]) == (size, fde, lsda_va)
         cie, code, lsda = (bytes.fromhex(doc["frames"][hex(a)][k]) for k in ("cie", "cfi", "lsda"))
@@ -190,7 +190,7 @@ def main():
         doc, blob = collect(args.build, env)
         verify(doc, blob, env)
         if args.write:
-            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+            meta.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
             data.write_bytes(blob)
         else:
             assert doc == json.loads(meta.read_bytes()) and blob == data.read_bytes()
