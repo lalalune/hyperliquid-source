@@ -92,5 +92,5 @@ for name,start,end in [("handle_token_delegate_at",0x2c68bb0,0x2c68e80),
             assert sha(code)==bodies[-1]["source_body_sha256"] and reloc==bodies[-1]["relocations"]
 report=dict(artifact_sha256=digest,builds=2,bodies=bodies,cases=sum(counts.values()),counts=counts,
             corrected=changed,controls=len(pins),output_sha256=sha(data.encode()))
-(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n")
+(out/"comparison.json").write_text(json.dumps(report,indent=2, sort_keys=True)+"\n")
 print(counts,len(changed),len(pins))
