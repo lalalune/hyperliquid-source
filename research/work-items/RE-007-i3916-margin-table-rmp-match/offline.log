@@ -1,0 +1,9 @@
+packet=RE-007-i3916-margin-table-rmp-match node115=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+toolchain=rustc 1.95.0 (59807616e 2026-04-14) capstone=5.0.7 pyelftools=0.33
+crate=src/node115-risk-margin-table-serde rustflags='-Csymbol-mangling-version=v0 -Csave-temps -Cdebuginfo=2' cmd=cargo +1.95.0 rustc --release --offline --locked --bin risk_margin_table_serde -- -C linker=true
+REBUILD OK: pass_a == pass_b == e1540cebed2b45c72b9eda06a618c220b7c627b1e345e64d5874635380312594 (1263 B, 26 relocs, unwind deterministic)
+MATCH lower 0x274e900..0x274edef: non_reloc=1159/1159 (diffs=0), raw=1161/1263, relocs=26 (104 B unlinked 00000000), insns=300, unwind=equal (25a7fa041af02a89, FDE=84 B, LSDA=44 B, sites=7)
+MATCH mid   0x38b60e0..0x38b65cf: non_reloc=1159/1159 (diffs=0), raw=1174/1263, relocs=26 (104 B unlinked 00000000), insns=300, unwind=equal (25a7fa041af02a89, FDE=84 B, LSDA=44 B, sites=7)
+MATCH upper 0x4d71b30..0x4d7201f: non_reloc=1159/1159 (diffs=0), raw=1173/1263, relocs=26 (104 B unlinked 00000000), insns=300, unwind=equal (25a7fa041af02a89, FDE=84 B, LSDA=44 B, sites=7)
+CHECK OK: writer.bin=e1540cebed2b45c72b9eda06a618c220b7c627b1e345e64d5874635380312594 records.json=19a487a283d17a6cc203122a232e5304747bf575114c1458651144c1289d9e71
+SELF-TEST OK: rejected 99/99 negative corruption controls
