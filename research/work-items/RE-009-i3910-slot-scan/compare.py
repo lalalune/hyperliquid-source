@@ -127,7 +127,7 @@ if __name__ == '__main__':
     print('Rejected shift, truncation, first opcode and nonzero RELA input in each build')
     doc = dict(target_sha256=SHA, start=START, end=START+SIZE, body=native.hex(), sha256=sha(native),
                fde=fde.hex(), cie=tc.hex(), lsda=read(lsda, 72).hex(), variants=variants)
-    result = (json.dumps(doc, indent=2)+'\n').encode()
+    result = (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()
     file = HERE/'comparison.json'
     if args.write:
         file.write_bytes(result)
