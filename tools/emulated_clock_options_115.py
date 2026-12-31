@@ -21,6 +21,23 @@ when the Status is kOk -- the binary's 0x6025f92..0x6025fae tail
 """
 
 
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
+
 def _flag(value, name):
     # A bool member byte: bool or exact byte, never a float spelling.
     if type(value) is bool:
@@ -88,7 +105,7 @@ def _callee(wrapped, name):
     # callable, refused before any state store: a missing one
     # crashed raw with AttributeError after the sleep count/offset
     # had already advanced.
-    fn = getattr(wrapped, name, None)
+    fn = _getattr_strict(wrapped, name, None)
     if not callable(fn):
         raise ValueError("wrapped clock %s callee is required" % name)
     return fn
