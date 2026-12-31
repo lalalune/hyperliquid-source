@@ -283,7 +283,7 @@ def matrix(trace, gates):
                         events.append("load root//last_known_public_ip.json")
                         public = ["N/A", "", "old\naddress"][case%3]
                         if case%3:
-                            events.append(f"critical falling back to last known public ip @@ [ip: {json.dumps(public)}]")
+                            events.append(f"critical falling back to last known public ip @@ [ip: {json.dumps(public, sort_keys=True)}]")
                             stats["fallback"] += 1
                         else:
                             events.append("critical unable to load last known public ip: unreadable")
@@ -313,7 +313,7 @@ def main():
     trace = (args.objects/"trace.jsonl").read_bytes() if args.objects else lzma.decompress(packed.read_bytes())
     result = compare(doc, uc.load_target(), trace)
     for file, item in [(path, doc), (HERE/"observed.json", result)]:
-        text = json.dumps(item, indent=2)+"\n"
+        text = json.dumps(item, indent=2, sort_keys=True)+"\n"
         if args.write:
             file.write_text(text)
         else:
