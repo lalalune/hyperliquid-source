@@ -100,7 +100,7 @@ for parent, site, target, callee, sink in [
     print("sink", hex(sink), "relative addend", hex(image.rel[sink]))
 
 files = {"body.bin": body, "candidates.json": (json.dumps(
-    {"schema_version": 1, "windows": rows}, indent=2) + "\n").encode()}
+    {"schema_version": 1, "windows": rows}, indent=2, sort_keys=True) + "\n").encode()}
 for name, data in files.items():
     if sys.argv[1:] == ["--emit"]:
         (packet / name).write_bytes(data)
