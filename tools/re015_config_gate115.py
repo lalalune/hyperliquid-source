@@ -1302,6 +1302,8 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--compare-94', type=Path, help='optional separately authenticated historical capture')
     args = p.parse_args()
+    if args.out is not None and not args.out.parts:
+        p.error('--out must not be empty')
     im = Image(CAPTURE.read_bytes())
     # Do not create partial output if the optional historical image is invalid.
     historical = compare_historical(args.compare_94) if args.compare_94 else None
