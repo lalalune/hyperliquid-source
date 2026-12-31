@@ -243,7 +243,7 @@ def main():
     print("sites", sum(len(r["sites"]) for r in rows),
           "caller references", sum(len(r["reference_pcs"]) for r in rows))
     check(len(rows) == 96 and sum(r["end"]-r["start"] for r in rows) == 32713, "comparison set")
-    for file, content in [("records.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", source)]:
+    for file, content in [("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", source)]:
         if args.write:
             (THIS / file).write_bytes(content)
         check((THIS / file).read_bytes() == content, file)
