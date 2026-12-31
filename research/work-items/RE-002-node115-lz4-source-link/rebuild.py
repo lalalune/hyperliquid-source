@@ -195,8 +195,8 @@ def rebuild(args, tmp):
                                    dropped_freeStreamDecode_count=25, body_bytes=total,
                                    alignment_bytes=len(whole)-total, sha256=digest(whole)),
                   tables=tables, merge_classes=classes, fixups=dict(sorted(counts.items())), unresolved=[])
-    header = json.dumps(report, indent=2)[:-2]
-    body = ",\n".join(json.dumps(r, separators=(",", ":")) for r in records)
+    header = json.dumps(report, indent=2, sort_keys=True)[:-2]
+    body = ",\n".join(json.dumps(r, separators=(",", ":"), sort_keys=True) for r in records)
     manifest = (header + ',\n  "records": [\n' + body + '\n  ]\n}\n').encode()
     print(len(records), "additional FDEs,", len(image), "code bytes,", len(whole), "contiguous bytes")
     print(digest(whole), "complete text including alignment")
