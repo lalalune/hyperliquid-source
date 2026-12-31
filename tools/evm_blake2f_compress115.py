@@ -831,6 +831,13 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            # OF is undefined after a rotate/shift with masked count
+            # greater than 1 (Intel SDM) and is poisoned to None; a
+            # condition reading it (jo/jno/jl/jge/jle/jg, table index
+            # code >> 1) must halt instead of consuming None via the
+            # sf != of comparison.
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1023,6 +1030,10 @@ class Machine:
                 self.cf = bool(result & (1 if op == "rol" else SIGN[width]))
                 if count == 1:
                     self.of = bool(result & SIGN[width]) != (self.cf if op == "rol" else bool(result >> (bits - 2) & 1))
+                else:
+                    # OF is undefined for a masked count > 1; poison
+                    # it instead of retaining the stale previous value.
+                    self.of = None
         elif op in ("btsi", "btri", "btci"):
             bit = row.b[1] & (8 * width - 1)
             value = self.get(row.a, width)
@@ -1125,6 +1136,10 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                else:
+                    # OF is undefined for a masked count > 1; poison
+                    # it instead of the definite False set_logic wrote.
+                    self.of = None
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
