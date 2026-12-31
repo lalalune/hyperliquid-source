@@ -321,7 +321,7 @@ def main():
     print('total',sum(r['before']['raw_equal_bytes'] for x in regions for r in x['records']),len(placed))
     doc = dict(target_sha256=v.TARGET_SHA256,regions=regions)
     files = {'placed.bin':placed,'object.bin':results[1520][1]+results[607][1],
-             'records.json':(json.dumps(doc,indent=1)+'\n').encode()}
+             'records.json':(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode()}
     for key,b in files.items():
         if args.write:
             (HERE/key).write_bytes(b)
