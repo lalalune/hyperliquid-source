@@ -340,6 +340,38 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x03 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x70 == 0x20 and window[pos + 2] & 7 and window[pos + 3] == 0xCF and window[pos + 4] >> 6 == 3:
+        # GFNI/VL vgf2p8affineinvqb imm8 (66 0F3A CF W1),
+        # pp01, m-mmmm=03, masked register-source form,
+        # dest ymm16-31 via P0 bit4 (EVEX.R') clear,
+        # writemask aaa=k1-k7, z merging or zeroing,
+        # EVEX.256 (L'L=01), b=0, U=1. Packed byte
+        # GF(2^8) inverse affine transform over 32 bytes: data
+        # source is inverted EVEX.vvvv/V', matrix source
+        # is r/m ymm reg only (mod == 3, inverted X/B
+        # extend rm ymm0-31), imm8 is the affine
+        # constant byte. P0 inverted R extends dest reg,
+        # reserved bits 0, m-mmmm 0F3A. Unmasked, dest
+        # 0-15 (P0 bit4 set), memory source, b=1,
+        # L'L!=01, W/U/pp/mm or opcode mismatch (CE is
+        # vgf2p8affineqb), legacy/REX before EVEX
+        # fall through. cc packs aaa | z << 3 | src1
+        # << 4 | imm8 << 9; width 32 (256-bit ymm).
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3) & 0xF) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        imm8 = window[pos]
+        pos += 1
+        operand = ("x", rm | evex_x | evex_b)
+        cc = aaa | z << 3 | src1 << 4 | imm8 << 9
+        return finish("vgf2p8affineinvqb", ("x", reg | evex_r | 16), operand, 32, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -722,7 +754,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1444,6 +1477,79 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgf2p8affineinvqb":
+            # GFNI/VL packed byte GF(2^8) inverse affine
+            # transform (66 0F3A CF W1 imm8), masked
+            # register-source form dest above 15
+            # (row.cc packs aaa | z << 3 | src1 << 4 |
+            # imm8 << 9, width 32, b=0, EVEX.256, data
+            # source is EVEX.vvvv/V', matrix source is
+            # r/m ymm, dest ymm16-31). For each of the
+            # 32 byte lanes with its 32-bit writemask
+            # bit set, the 8x8 bit matrix is the 64-bit
+            # qword of the matrix source containing the
+            # lane (lane // 8); result bit i is the
+            # parity of matrix byte (7 - i) of that
+            # qword AND the GF(2^8) inverse of the data
+            # byte (0 maps to 0, poly 0x11B), XOR imm8
+            # bit i.
+            # Clear mask bit merges old dest byte, or
+            # zero ({z}); bits above 256 zeroed.
+            # Writemask, both sources and old dest read
+            # before dest write (alias allowed). Vector
+            # file widened to 32, low 128 synced.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 256) - 1)
+            src1 = _full(row.cc >> 4 & 31)
+            src2 = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            imm8 = row.cc >> 9 & 0xFF
+            result = 0
+            for lane in range(32):
+                if mask >> lane & 1:
+                    xx = (src1 >> (8 * lane)) & 0xFF
+                    if xx:
+                        # GF(2^8) inverse xx**254, poly
+                        # x^8+x^4+x^3+x+1 (0x11B); 0 maps to 0
+                        def _mul(a, b):
+                            prod = 0
+                            for i in range(8):
+                                if (b >> i) & 1:
+                                    prod ^= a << i
+                            for i in range(14, 7, -1):
+                                if (prod >> i) & 1:
+                                    prod ^= 0x11B << (i - 8)
+                            return prod & 0xFF
+                        inv, base, exp = 1, xx, 254
+                        while exp:
+                            if exp & 1:
+                                inv = _mul(inv, base)
+                            base = _mul(base, base)
+                            exp >>= 1
+                        xx = inv
+                    qword = lane // 8
+                    lane_bits = 0
+                    for bit in range(8):
+                        rowbits = (src2 >> (8 * (qword * 8 + 7 - bit))) & 0xFF
+                        parity = bin(rowbits & xx).count("1") & 1
+                        lane_bits |= (parity ^ ((imm8 >> bit) & 1)) << bit
+                    lane_val = lane_bits
+                elif row.cc >> 3 & 1:
+                    lane_val = 0
+                else:
+                    lane_val = (old >> (8 * lane)) & 0xFF
+                result |= lane_val << (8 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
