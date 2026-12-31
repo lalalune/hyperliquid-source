@@ -29,7 +29,7 @@ with (ROOT/'artifacts/node/115/hl-node').open('rb') as f:
    fdes[hex(a)]=dict(size=struct.unpack_from('<I',r,12)[0],fde_va=hex(v),fde_prefix_hex=r.hex(),header_va=hex(h['sh_addr']+12+8*i),header_hex=hd[12+8*i:20+8*i].hex())
  records=[dict(name=n,va=hex(a),size=l,hex=at(a,l).hex(),sha256=sha(at(a,l))) for n,a,l in ranges]
  out=dict(target_sha256=sha(raw),base_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),coordinator_commit=subprocess.check_output(['git','rev-parse','refs/remotes/coordinator/w13'],cwd=ROOT,text=True).strip(),ranges=records,fdes=fdes,relocations=rels)
- P.joinpath('evidence.json').write_text(json.dumps(out,indent=2)+'\n')
+ P.joinpath('evidence.json').write_text(json.dumps(out,indent=2, sort_keys=True)+'\n')
  P.joinpath('target.asm').write_text(subprocess.check_output(['objdump','-d','-Mintel','--start-address=0x2f173b0','--stop-address=0x2f175d5',str(ROOT/'artifacts/node/115/hl-node')],text=True).replace(str(ROOT)+'/',''))
 P.joinpath('target.asm').write_text('\n'.join(line.rstrip() for line in P.joinpath('target.asm').read_text().splitlines())+'\n')
 # Duplicate audit is contextual, not a mutable input dependency of replay.
@@ -37,5 +37,5 @@ j=json.loads((ROOT/'research/byte-windows.json').read_text());w=list(j['windows'
 for p in j['shards']:w+=json.loads((ROOT/(p if isinstance(p,str) else p['path'])).read_text())['windows']
 hits=[x['id'] for x in w if x['start']<0x2f175d5 and x['end']>0x2f173b0]
 assert not hits
-P.joinpath('duplicate-check.json').write_text(json.dumps(dict(base=out['base_commit'],coordinator=out['coordinator_commit'],registered_overlaps=hits,existing_reference='RE-015-node115-info-api-identity-batch-5 README: detail layout only; function not reconstructed',prior_worker_targets=['0x2f19330','0x2f162c0'],reserved_excluded=['0x3eca790','margin_tiers.rs']),indent=2)+'\n')
+P.joinpath('duplicate-check.json').write_text(json.dumps(dict(base=out['base_commit'],coordinator=out['coordinator_commit'],registered_overlaps=hits,existing_reference='RE-015-node115-info-api-identity-batch-5 README: detail layout only; function not reconstructed',prior_worker_targets=['0x2f19330','0x2f162c0'],reserved_excluded=['0x3eca790','margin_tiers.rs']),indent=2, sort_keys=True)+'\n')
 print('Captured 549-byte FDE and focused ownership records; no registered overlap')
