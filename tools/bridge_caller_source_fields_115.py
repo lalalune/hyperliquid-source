@@ -119,6 +119,7 @@ def relative_relocations(data: bytes, rows: list[dict]) -> dict[int, tuple[int, 
     result = {}
     for off in range(rela["offset"], rela["offset"] + rela["size"], 24):
         slot, info, addend = struct.unpack_from("<QQq", data, off)
+        require(slot not in result, "duplicate relocation slot")
         result[slot] = (info >> 32, info & 0xFFFFFFFF, addend)
     return result
 
