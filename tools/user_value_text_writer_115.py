@@ -46,6 +46,28 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-user-value-text-writer-115'
@@ -193,7 +215,7 @@ def matcher(data):
             raise ValueError(f'1-byte key {ch!r} no longer goes to {arm:#x}')
         fields[ch] = INDEX_AT[arm]
     for length in range(1, 12):
-        want = LEN_ARMS.get(length, OTHER_ARM)
+        want = _get_strict(LEN_ARMS, length, OTHER_ARM)
         if table(data, LEN_TABLE, length - 1) != want:
             raise ValueError(f'key length {length} no longer goes to {want:#x}')
     for name, arm in (('szi', 0x44558f0), ('leverage', 0x44558d8),
@@ -240,8 +262,8 @@ def chain(data):
     callers = call_census(data)
     rows = []
     for callee, caller, loaded in CHAIN:
-        if callers.get(callee) != {caller}:
-            got = sorted(hex(x) for x in callers.get(callee, ()))
+        if _get_strict(callers, callee) != {caller}:
+            got = sorted(hex(x) for x in _get_strict(callers, callee, ()))
             raise ValueError(f'{callee:#x} direct callers are {got}, not only {caller:#x}')
         if loaded:
             addr, text = loaded
@@ -251,9 +273,9 @@ def chain(data):
                 raise ValueError(f'{caller:#x} does not load {addr:#x}')
         rows.append({'callee': hex(callee), 'caller': hex(caller),
                      'caller_loads': loaded[1].decode() if loaded else None})
-    if callers.get(ENTRY) != set(ENTRY_CALLERS):
+    if _get_strict(callers, ENTRY) != set(ENTRY_CALLERS):
         raise ValueError('entry 0x422ed40 callers changed')
-    if callers.get(JSON_MATCHER) != {JSON_POSITION}:
+    if _get_strict(callers, JSON_MATCHER) != {JSON_POSITION}:
         raise ValueError('JSON matcher 0x4455890 is not called only from 0x402e7c0')
     return {'path': rows, 'entry_callers': [hex(x) for x in ENTRY_CALLERS],
             'json_matcher_caller': hex(JSON_POSITION)}
