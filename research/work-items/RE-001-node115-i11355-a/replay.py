@@ -98,7 +98,7 @@ for site in SITES:
 for name, obj in [("candidates.json", dict(schema_version=1, windows=out)),
                   ("evidence.json", dict(target_sha256=s.SHA, twin=twin["id"], relocations=rows,
                                          starts=SITES, depth=s.DEPTH))]:
-    data = json.dumps(obj, indent=2) + "\n"
+    data = json.dumps(obj, indent=2, sort_keys=True) + "\n"
     (WORK/name).write_text(data)
     if (HERE/name).exists():
         assert (HERE/name).read_text() == data
