@@ -22,7 +22,7 @@ def probe(path, cases):
         out = sp.check_output([exe], text=True, input="\n".join(cases)).splitlines()
         for key, actual in zip(cases, out, strict=True):
             assert cases[key] == actual, (key, cases[key], actual)
-        print("Rust matches", len(out), "inputs")
+        print("Rust matches", len(out), "inputs", flush=True)
 
 
 def body(elf, offset, start, size):
@@ -34,12 +34,12 @@ def body(elf, offset, start, size):
     data = v.read(elf, ".text", start, size)
     seq = list(v.MD.disasm(data, start))
     assert sum(i.size for i in seq) == size
-    print("fde", hex(addr), raw.hex(), hex(start), size, hashlib.sha256(data).hexdigest())
+    print("fde", hex(addr), raw.hex(), hex(start), size, hashlib.sha256(data).hexdigest(), flush=True)
     return {i.address: i for i in seq}
 
 
 def load():
-    print("RE-001 #3906 #115", v.SHA, v.cs.__version__, v.elftools.__version__)
+    print("RE-001 #3906 #115", v.SHA, v.cs.__version__, v.elftools.__version__, flush=True)
     with v.TARGET.open("rb") as stream:
         assert hashlib.sha256(stream.read()).hexdigest() == v.SHA
         elf = v.ELFFile(stream)
@@ -121,7 +121,7 @@ def main():
         bad = ins.copy()
         bad[pc] = changed
         assert any(project(bad, *x) != cases["%d %d %d" % x] for x in inputs)
-        print("rejected", hex(pc), changed.mnemonic)
+        print("rejected", hex(pc), changed.mnemonic, flush=True)
 
 
 if __name__ == "__main__":
