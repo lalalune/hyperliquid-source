@@ -195,7 +195,7 @@ def main():
             " ".join("%#x" % c for c in calls),
             len(jumps), " ".join("%#x" % j for j in jumps),
             len(qw), " ".join("%#x" % q for q in qw),
-            len(rel), " ".join("%#x" % r for r in rel)))
+            len(rel), " ".join("%#x" % r for r in rel)), flush=True)
         for site in calls:
             rows.append((site, target, "call"))
         for site in jumps:
@@ -211,11 +211,11 @@ def main():
             parts = line.split()
             if len(parts) >= 4 and int(parts[3], 16) in RELOCATED:
                 handle.write(line + "\n")
-    print("--- pair sites (init followed by preset on the same object) ---")
+    print("--- pair sites (init followed by preset on the same object) ---", flush=True)
     init_calls, _ = scan(sites, 0x60B3FB0)
     preset_calls, _ = scan(sites, 0x606EAD0)
-    print("init calls: %s" % " ".join("%#x" % c for c in init_calls))
-    print("preset calls: %s" % " ".join("%#x" % c for c in preset_calls))
+    print("init calls: %s" % " ".join("%#x" % c for c in init_calls), flush=True)
+    print("preset calls: %s" % " ".join("%#x" % c for c in preset_calls), flush=True)
 
 
 if __name__ == "__main__":
