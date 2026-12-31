@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Node #115 slot lookup with accumulator apply and group append.
 
 Maps RE-001 windows 0x5f45cf0 (365 bytes), 0x5f6b620 (64 bytes) and
@@ -112,7 +123,7 @@ def _u32(value):
 def _byte(value):
     if type(value) is not int:
         raise SlotLookupError("byte field must be an integer")
-    return value & 0xFF
+    return _exact_mask(value, 0xFF)
 
 
 def _signed32(value):
