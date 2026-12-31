@@ -55,7 +55,7 @@ def expected(fmt,consumed):
         lines=prefix.encode().split(bytes([imm(0x5c56944)]))
         data=suffix.format(detail,len(lines),len(lines[-1]))
         return json.dumps(dict(jsonrpc="2.0",id=7,error=dict(code=code,message=message,data=data)),
-                          separators=(',',':'))
+                          separators=(',',':'), sort_keys=True)
     cases=[]
     for params,prefix in consumed:
         request='{"id":7,"method":"eth_sendRawTransaction","params": \n '+params+'  }'
@@ -90,7 +90,7 @@ def compare(here,cases):
     assert len(lines)==len(cases)
     diff = [(x,y,z) for (x,y),z in zip(cases,lines) if y!=z]
     print(json.dumps(dict(cases=len(cases),mismatches=len(diff),input_sha=sha(payload),
-                          output_sha=sha(output),first=diff[:1])))
+                          output_sha=sha(output),first=diff[:1]), sort_keys=True))
     assert (len(diff)>0 if "--before" in sys.argv else not diff)
     if "--before" not in sys.argv:
         count=sum(y.replace(" column "," columN ")!=z for (_,y),z in zip(cases,lines))
