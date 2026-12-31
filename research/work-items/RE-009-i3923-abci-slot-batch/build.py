@@ -36,7 +36,7 @@ def compare(p, node, target, source, commands):
         shutil.copy(f, dest/f.name)
     record = dict(commands=commands[:2]+commands[2]+commands[3:],
                   inputs={f.name: sha(f.read_bytes()) for f in files if f.suffix == ".rs"})
-    (dest/"build.json").write_text(json.dumps(record, indent=1)+"\n")
+    (dest/"build.json").write_text(json.dumps(record, indent=1, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
