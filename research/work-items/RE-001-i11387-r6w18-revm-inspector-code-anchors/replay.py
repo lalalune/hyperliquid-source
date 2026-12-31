@@ -183,6 +183,6 @@ def main():
     else:
         require(result == json.loads((HERE/'measurements.json').read_text()), 'measurements differ')
         require(assembly == (HERE/'code-traces.txt').read_text(), 'code traces differ')
-    print(json.dumps(result['counts'],sort_keys=True)); print('PASS: static evidence and three negative controls')
+    print(json.dumps(result['counts'],sort_keys=True), flush=True); print('PASS: static evidence and three negative controls', flush=True)
 if __name__ == '__main__':
     main()
