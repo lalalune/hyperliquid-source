@@ -31,11 +31,11 @@ def harness_lines(pk, f):
     """Lines of harness/<f>, or of the file a packet.json crate writes to path f (place_at_line marks applied)."""
     for h in (os.path.join(pk, 'harness', f), os.path.join(pk, f)):
         if os.path.exists(h):
-            return open(h).read().split('\n')
+            return open(h, newline="\n").read().split('\n')
     cfg = os.path.join(pk, 'packet.json')
-    for c in (json.load(open(cfg)).get('crates', []) if os.path.exists(cfg) else []):
+    for c in (json.load(open(cfg, newline="\n")).get('crates', []) if os.path.exists(cfg) else []):
         if c.get('path') == f and os.path.exists(os.path.join(pk, 'harness', c.get('source', ''))):
-            text = open(os.path.join(pk, 'harness', c['source'])).read()
+            text = open(os.path.join(pk, 'harness', c['source']), newline="\n").read()
             for mark, line in c.get('place_at_line', {}).items():
                 head, tail = text.split(mark)
                 text = head + '\n' * (line - 1 - head.count('\n')) + tail
