@@ -79,13 +79,13 @@ for f in R['functions'][:2]:
     for i in ins:
         if i.mnemonic.startswith('j'):
             require(f['start']<=int(i.op_str,16)<f['end'],'external jump')
-print(f'Static: 8 complete body digests; 2 fully decoded control-flow extents; {controls} operand-byte controls; caller, CIE/FDE, keys and calls pass')
-print(run(['rustc','+1.95.0','--version']).strip())
+print(f'Static: 8 complete body digests; 2 fully decoded control-flow extents; {controls} operand-byte controls; caller, CIE/FDE, keys and calls pass', flush=True)
+print(run(['rustc','+1.95.0','--version']).strip(), flush=True)
 with tempfile.TemporaryDirectory(prefix='metadata-replay-') as t:
     t=Path(t)
     common=['rustc','+1.95.0','--edition=2021','-C','opt-level=3','-C','overflow-checks=yes']
-    print(run(common+['--test',str(P/'candidate.rs'),'-o',str(t/'tests')]),end='')
-    print(run([str(t/'tests')]),end='')
+    print(run(common+['--test',str(P/'candidate.rs'),'-o',str(t/'tests')]),end='', flush=True)
+    print(run([str(t/'tests')]),end='', flush=True)
     run(common+['--crate-type=lib','--crate-name=metadata_probe','--emit=obj',str(P/'candidate.rs'),'-o',str(t/'candidate.o')])
     obj=ELFFile(io.BytesIO((t/'candidate.o').read_bytes()))
     syms=[s for s in obj.get_section_by_name('.symtab').iter_symbols() if s.name=='metadata_candidate']
@@ -97,7 +97,7 @@ with tempfile.TemporaryDirectory(prefix='metadata-replay-') as t:
         'result':'raw equal' if body==target else 'unmatched','helper_ABI':'trait callbacks, not native Rust ABI'}
     saved=P/'comparison.json'
     if saved.exists():require(json.loads(saved.read_text())==comparison,'comparison reproducibility')
-    print(json.dumps(comparison,sort_keys=True))
+    print(json.dumps(comparison,sort_keys=True), flush=True)
     # Compile and execute deliberately corrupted independent candidates. Native bytes never run.
     source=(P/'candidate.rs').read_text()
     for name,old,new in [('freeze-tag','m.freeze_present == 1','m.freeze_present != 0'),
@@ -108,5 +108,5 @@ with tempfile.TemporaryDirectory(prefix='metadata-replay-') as t:
         run(common+['--test',str(t/'bad.rs'),'-o',str(t/'bad')])
         result=subprocess.run([str(t/'bad')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         require(result.returncode!=0,'corrupt candidate accepted')
-        print('Rejected candidate mutation:',name)
-print('PASS; no captured execution, no byte-equivalence or completion claim')
+        print('Rejected candidate mutation:',name, flush=True)
+print('PASS; no captured execution, no byte-equivalence or completion claim', flush=True)
