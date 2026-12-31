@@ -102,7 +102,7 @@ def fixtures(folder, rustc, tmp):
             cls.insert(0, [0, [[0, [[0, universe]]]]])
         nodes = [[0, [[0, [[2, leaf(struct.pack("<Q", height))]]], [1, cls]]]]
         return write("raw.json", json.dumps({"height": height, "exchange_abci_hash": nodes,
-                                             "abci_digest": tree.digest(helper, tree.decode_tree(nodes))}).encode())
+                                             "abci_digest": tree.digest(helper, tree.decode_tree(nodes))}, sort_keys=True).encode())
 
     def run(checkpoint, reference):
         return compare(scalars, kit, helper, height, *checkpoint, *reference)
