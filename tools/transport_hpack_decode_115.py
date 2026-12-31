@@ -16,6 +16,24 @@ import pathlib
 import struct
 import sys
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2895,7 +2913,7 @@ class BuildRig(HdrRig):
         super().__init__(image, patches, byte_overrides)
         m = self.m
         m.real = frozenset(set(m.real) | {F_BUILD_IDX})
-        m.calls.pop(F_BUILD_IDX, None)
+        _pop_strict(m.calls, F_BUILD_IDX, None)
         relative = image.relative()
         for slot, target in ((0x64DF480, F_MALLOC), (0x64DFCA8, F_UTF8), (0x64E24C8, F_METHOD), (0x64DF498, F_ALLOC_FAIL),
                              (0x64DF4C0, 0x1680CAB)):
@@ -3141,7 +3159,7 @@ class NameRig(BuildRig):
         super().__init__(image, patches, byte_overrides)
         m = self.m
         m.real = frozenset(set(m.real) | {F_BUILD_NEW, F_PARSE_STR, F_PARSE_PROTO, F_STATUS})
-        m.calls.pop(F_BUILD_NEW, None)
+        _pop_strict(m.calls, F_BUILD_NEW, None)
         relative = image.relative()
         assert relative[0x64E24D0] == F_NAME_PARSE
         m.memory.statics[0x64E24D0] = F_NAME_PARSE
@@ -3311,7 +3329,7 @@ class DropRig(HdrRig):
         super().__init__(image, patches, byte_overrides)
         m = self.m
         m.real = frozenset(set(m.real) | {F_DROP_HDR, F_DROP_METHOD})
-        m.calls.pop(F_DROP_HDR, None)
+        _pop_strict(m.calls, F_DROP_HDR, None)
         assert image.relative()[0x64DF4A0] == F_FREE
         m.memory.statics[0x64DF4A0] = F_FREE
         m.slots[F_FREE] = self.free
