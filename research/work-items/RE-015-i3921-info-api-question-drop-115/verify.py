@@ -178,7 +178,7 @@ def main():
         rebuilt = generate(node)
         check(*rebuilt, node, panic)
         if args.generate:
-            records.write_text(json.dumps(rebuilt[0], indent=2) + "\n")
+            records.write_text(json.dumps(rebuilt[0], indent=2, sort_keys=True) + "\n")
             binary.write_bytes(rebuilt[1])
             callee.write_bytes(rebuilt[2])
     doc, body, helper = json.loads(records.read_text()), binary.read_bytes(), callee.read_bytes()
