@@ -84,7 +84,7 @@ def compare(deps, tmp):
     rows = [r for r in windows if r["target"] == "node115" and r["start"] in starts]
     require(len(rows) == len(starts) == 79, "input windows")
     registry = tmp / "selected.json"
-    registry.write_text(json.dumps({"windows": rows}))
+    registry.write_text(json.dumps({"windows": rows}, sort_keys=True))
     image = CODEC["NodeImage"]()
     objs = CODEC["load_objects"](deps)[0]
     fresh, plan, blob, _ = CODEC["build_plan_and_link"](image, objs, registry)
@@ -123,7 +123,7 @@ def main():
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as d:
         result = compare(build(Path(d)), Path(d))
-    data = (json.dumps(result, indent=2)+"\n").encode()
+    data = (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()
     path = HERE / "linked-unwind.json"
     if args.write:
         path.write_bytes(data)
