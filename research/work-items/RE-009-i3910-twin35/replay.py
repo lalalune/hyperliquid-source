@@ -14,7 +14,7 @@ def checked(name, actual, write):
     if isinstance(actual, bytes):
         data = actual
     else:
-        data = (json.dumps(actual, indent=2)+"\n").encode()
+        data = (json.dumps(actual, indent=2, sort_keys=True)+"\n").encode()
     path = HERE/name
     if write:
         path.write_bytes(data)
