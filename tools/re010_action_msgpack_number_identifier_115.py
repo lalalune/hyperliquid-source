@@ -33,6 +33,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -112,7 +132,7 @@ class Image:
 
     def extent(self, start):
         _require_fields(self, 'fde')
-        rows = self.fde.get(start, [])
+        rows = _get_strict(self.fde, start, [])
         if len(rows) != 1:
             raise Fault(f'{start:#x} is not the start of exactly one FDE')
         return rows[0]['end']
@@ -408,7 +428,7 @@ class Copy:
         self.end = img.extent(start)
         if self.end - start != DISPATCH_SIZE:
             raise Fault(f'{label}: FDE extent is {self.end - start} bytes')
-        if img.relative.get(slot) != start:
+        if _get_strict(img.relative, slot) != start:
             raise Fault(f'{label}: GOT slot {slot:#x} does not hold the dispatcher')
         self.insns = sweep(img, start, self.end)
         self.callees = []
@@ -450,14 +470,14 @@ class Copy:
         u64_leas = [rip_operand(i) for i in u64 if i.op == 'lea' and rip_operand(i)]
         # lea expected (&str), lea its vtable, lea Display fn, lea message pieces
         exp = u64_leas[1]
-        ptr = img.relative.get(exp)
+        ptr = _get_strict(img.relative, exp)
         n = struct.unpack('<Q', img.read(exp + 8, 8))[0]
         self.expected_text = img.str_at(ptr, n)
         self.consts = {'expected_str': exp, 'expected_vtable': u64_leas[2], 'value_msg': u64_leas[-1]}
         small = self.funcs[self.by_role['visit_unit']]
         sl = [rip_operand(i) for i in small if i.op == 'lea' and rip_operand(i)]
         self.consts['visitor_vtable'], self.consts['type_msg'] = sl[0], sl[-1]
-        eptr = img.relative.get(self.eof_err)
+        eptr = _get_strict(img.relative, self.eof_err)
         en = struct.unpack('<Q', img.read(self.eof_err + 8, 8))[0]
         self.eof_text = img.str_at(eptr, en)
         self.eof_kind = img.read(self.eof_err + 16, 1)[0]
@@ -531,7 +551,7 @@ class Machine:
         self.calls, self.entered = [], []
         pc = self.c.start
         for _ in range(STEP_LIMIT):
-            ins = self.cache.get(pc)
+            ins = _get_strict(self.cache, pc)
             if ins is None:
                 raise Fault(f'execution left the decoded functions at {pc:#x}')
             self.covered.add(pc)
@@ -814,7 +834,7 @@ def reconstructed(marker, data, inp, n_variants, eof_ptr, model=None):
     """(result, input bytes consumed) for one dispatcher call."""
     if marker == 0:
         return visit_u64(data, n_variants, model), 0
-    spec = SCALARS.get(marker)
+    spec = _get_strict(SCALARS, marker)
     if model == 'u8_as_i8' and marker in (0xcc, 0xd0):
         spec = SCALARS[0xd0 if marker == 0xcc else 0xcc]
     if spec is None or (model == 'no_fixneg' and marker == 0xe0):
@@ -881,7 +901,7 @@ def payloads(kind, n, bound):
 def build_cases(bound):
     cases = []
     for marker in range(256):
-        spec = SCALARS.get(marker)
+        spec = _get_strict(SCALARS, marker)
         if marker == 0:
             for d in range(256):
                 cases.append((marker, d, b''))
