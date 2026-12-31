@@ -77,22 +77,22 @@ for case,line in zip(cases,observed,strict=True):
     early += count
     late += len(after)
     kept += ok
-    print('native',line)
+    print('native',line, flush=True)
     if case==(342,1,341):
         assert immediate[0][1]==immediate[1][1]
         assert [immediate[1],immediate[0],*immediate[2:]]!=native
-        print('detected equal-size node swap',immediate[:2])
+        print('detected equal-size node swap',immediate[:2], flush=True)
     if case==(48,1,48):
         assert native and count==0
         assert native!=immediate
-        print('detected premature release',len(native))
+        print('detected premature release',len(native), flush=True)
     if case==(11,2,10):
         assert immediate==[(0,352)]
         altered = ((2**63+1,0,0,0),(12,*right[1:]),image+bytes(32))
         assert normalize(result(altered,code),names)!=native
-        print('detected changed queue capacity')
+        print('detected changed queue capacity', flush=True)
 actual = subprocess.check_output([tmp/'join'],input=blob)
 assert [list(map(int,line.split())) for line in actual.splitlines()]==expected
 print(json.dumps(dict(cases=len(cases),retained=kept,immediate=early,fixture_drop=late,
     image_sha256=sha(blob),result_sha256=sha(actual),native_sha256=sha((tmp/'a.txt').read_bytes()),
-    target_sha256=sha(prior['caller']['data']))))
+    target_sha256=sha(prior['caller']['data']))), flush=True)
