@@ -162,6 +162,14 @@ def install_handle(slot, node):
         raise ValueError("slot must hold None or an exact Cell")
     if type(node) is not Node:
         raise ValueError("handle must hold an exact Node")
+    # The freed flags are the model's record of the sized deletes:
+    # installing over an already-freed cell frees it a second time,
+    # and installing an already-freed node creates a handle whose
+    # erase frees the node again. Refuse both before replacing.
+    if not _is_null_qword(old) and _field(old, "freed", "cell") is not False:
+        raise ValueError("slot cell is already freed")
+    if _field(node, "freed", "node") is not False:
+        raise ValueError("handle node is already freed")
     slot.cell = Cell(node)
     if _is_null_qword(old):
         return []
@@ -207,9 +215,16 @@ def erase(holder, slot):
     # another) and can drop the freed-flag stores.
     if type(cell) is not Cell:
         raise ValueError("slot must hold an exact Cell holding a Node")
+    # A cell/node already marked freed has had its sized delete;
+    # erasing through it again returns a second pair of frees for
+    # the same allocations. Refuse before the size decrement.
+    if _field(cell, "freed", "cell") is not False:
+        raise ValueError("handle cell is already freed")
     node = _field(cell, "node", "cell")
     if type(node) is not Node or type(holder) is not Holder:
         raise ValueError("slot must hold an exact Cell holding a Node")
+    if _field(node, "freed", "node") is not False:
+        raise ValueError("handle node is already freed")
     sentinel = _field(holder, "sentinel", "holder")
     if type(sentinel) is not Node:
         raise ValueError("slot must hold an exact Cell holding a Node")
