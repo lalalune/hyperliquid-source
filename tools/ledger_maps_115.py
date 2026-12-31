@@ -24,6 +24,22 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -120,9 +136,9 @@ class Image:
         _, off, size, _ = self.sec['.rela.dyn']
         data = self.data
         needle = struct.pack('<QQ', slot, 8)
-        i = data.find(needle, off, off + size)
+        i = _find_strict(data, needle, off, off + size)
         while i != -1 and (i - off) % 24:
-            i = data.find(needle, i + 1, off + size)
+            i = _find_strict(data, needle, i + 1, off + size)
         if i == -1:
             raise EvidenceError(f'no RELATIVE relocation fills {slot:#x}')
         return struct.unpack_from('<Q', data, i + 16)[0]
@@ -592,7 +608,7 @@ class Machine:
         return None
 
     def load(self, addr, size):
-        a = self.find(addr, size)
+        a = _find_strict(self, addr, size)
         if a is None:
             if self.img.in_rodata(addr, size):
                 return int.from_bytes(self.img.read(addr, size), 'little')
@@ -603,7 +619,7 @@ class Machine:
         return int.from_bytes(a.mem[o:o + size], 'little')
 
     def store(self, addr, size, val):
-        a = self.find(addr, size)
+        a = _find_strict(self, addr, size)
         if a is None:
             raise Unmodelled(f'store {addr:#x}')
         o = addr - a.base
