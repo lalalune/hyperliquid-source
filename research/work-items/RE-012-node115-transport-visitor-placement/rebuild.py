@@ -137,7 +137,7 @@ def replay(directory=None, write=False):
     if write:
         require(directory is not None, "fresh objects required")
         linked.write_text(code.hex()+"\n")
-        record.write_text(json.dumps(result, indent=2)+"\n")
+        record.write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
     saved = json.loads(record.read_text())
     for key, function in funcs.items():
         previous = saved["functions"][key]
