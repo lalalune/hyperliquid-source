@@ -217,14 +217,14 @@ def main():
         if args.write:
             file.write_text(text)
         require(file.read_text() == text, file.name)
-    print("Linux x86-64 #115", uc.SHA256)
+    print("Linux x86-64 #115", uc.SHA256, flush=True)
     for result in report["polls"]:
-        print(result["start"], "request calls", *result["request_calls"], "resume", *result["resume"])
-    print("Delays", report["delays"], "error template", FORMAT.hex())
+        print(result["start"], "request calls", *result["request_calls"], "resume", *result["resume"], flush=True)
+    print("Delays", report["delays"], "error template", FORMAT.hex(), flush=True)
     drops = list(report["drops"].values())
     print("Fresh objects" if args.objects else "Saved records", len(drops), "drop functions,",
-          sum(d["size"] for d in drops), "bytes,", sum(d["fields"] for d in drops), "fields, six exact frames")
-    print("Object-only retry control is 311 bytes. Both full poll functions remain open.")
+          sum(d["size"] for d in drops), "bytes,", sum(d["fields"] for d in drops), "fields, six exact frames", flush=True)
+    print("Object-only retry control is 311 bytes. Both full poll functions remain open.", flush=True)
 
 
 if __name__ == "__main__":
