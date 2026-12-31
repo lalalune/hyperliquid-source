@@ -796,7 +796,7 @@ def main():
             print("differs: %s" % name)
             status = 1
     print(json.dumps({k: summary[k] for k in ("cases", "mismatches_vs_model", "copy_disagreements", "halts", "totals",
-                                               "negative_controls_caught_cases", "mutants")}, indent=1))
+                                               "negative_controls_caught_cases", "mutants")}, indent=1, sort_keys=True))
     if mismatches or copy_diffs or halts or not all(negatives.values()):
         status = 1
     if not all(t.get("shape_equal") for t in summary["twin_shape"].values()):
