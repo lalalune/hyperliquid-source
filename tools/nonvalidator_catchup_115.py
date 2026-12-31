@@ -39,6 +39,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import fixed, read_va, relative_relocations, rip_target, text
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -168,7 +188,7 @@ def bind(data, fdes):
     for va, piece in TEMPLATES.items():
         if piece not in read_va(data, va, 0x60):
             raise ValueError(f'template at {va:#x} changed')
-    if relative_relocations(data).get(POLL_RELOC) != POLL[0]:
+    if _get_strict(relative_relocations(data), POLL_RELOC) != POLL[0]:
         raise ValueError('poll relocation changed')
     hits = [f for f in fdes if f['start'] == POLL[0]]
     if len(hits) != 1 or hits[0]['end'] != POLL[1]:
