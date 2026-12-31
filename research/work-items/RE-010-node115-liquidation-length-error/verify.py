@@ -153,7 +153,7 @@ if __name__ == "__main__":
     print("RE-010 #3924", SHA, cs.__version__)
     rows = [analyze(image, *args) for args in [(0x523f7f0, 0x7c0, 0x4d90ba0),
                                               (0x523ff20, 0x1330, 0x4d90d40)]]
-    result = json.dumps(dict(target_sha256=SHA, attempts=rows), indent=2) + "\n"
+    result = json.dumps(dict(target_sha256=SHA, attempts=rows), indent=2, sort_keys=True) + "\n"
     output = HERE / "attempts.json"
     if sys.argv[1:] == ["--write"]:
         output.write_text(result)
