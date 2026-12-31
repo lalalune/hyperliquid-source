@@ -106,6 +106,10 @@ class Elf:
         return found[0]
 
     def read(self, va, size):
+        # __init__ required exact bytes, but a post-construction mutation
+        # to str/list made read() return that spelling instead of bytes.
+        if type(_field(self, "data")) is not bytes:
+            raise ValueError('Elf data must be exact bytes')
         sec = self.section(va, size)
         if sec['type'] == 8:
             return bytes(size)
