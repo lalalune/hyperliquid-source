@@ -62,7 +62,7 @@ def main():
    if name=='u8_payload':changed=changed.replace('Mode::Unchecked(x as u64)','Mode::Unchecked(x)')
    code,_,_=build(changed);variants.append(dict(name=name,length=len(code),sha256=base.digest(code)))
   record=dict(target_sha256=base.TARGET,component='staking',issue=3928,slice='A: below 0x3000000',start=prior.OWNER,end=prior.OWNER_END,target_length=720,target_body_sha256=base.digest(target),candidate_length=len(body),candidate_sha256=base.digest(body),comparison='extent-mismatch; raw prefix comparison only; no normalization or placement',raw_prefix_differences=sum(x!=y for x,y in zip(body,target)),uncompared_tail_bytes=abs(len(body)-720),matched_fdes=0,credited_bytes=0,flags=FLAGS,compiler=run(['rustc','+1.95.0','--version']).strip(),relocations=[list(r) for r in rel],literal_hex=literals,target_literal_va=prior.LOCK_CONSTANT,helper_equivalence=False,behavior='256 interpreted non-self action kinds versus source-built wrapper with recording helpers; no target execution',controls=controls,variants=variants)
-  output=json.dumps(record,indent=2)+'\n'
+  output=json.dumps(record,indent=2, sort_keys=True)+'\n'
   if a.write:
    (HERE/'records.json').write_text(output);(HERE/'candidate.hex').write_text(body.hex()+'\n');(HERE/'target-kinds.csv').write_text('\n'.join(rows)+'\n')
    (HERE/'candidate.objdump.txt').write_text(disassembly)
