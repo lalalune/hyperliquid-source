@@ -39,6 +39,15 @@ PAIRS = {
 }
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -306,7 +315,7 @@ def report(target, compiled):
 
 
 def load():
-    records = json.loads((HERE / "records.json").read_bytes())["layouts"]
+    records = json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_221_0104)["layouts"]
     return {k: ((HERE / (k + ".bin")).read_bytes(), v["fields"], v["compiler"]["first_pad"])
             for k, v in records.items()}
 
