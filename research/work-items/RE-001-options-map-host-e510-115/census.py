@@ -120,11 +120,11 @@ def main() -> int:
             rows.append(f"{vaddr:#x}\t{slot}\t{slot * 8:#x}\t"
                         f"{tgt if tgt is None else hex(tgt)}\t{note}")
     (HERE / "vtables.tsv").write_text("\n".join(rows) + "\n")
-    print("callers.tsv:", sum(1 for _ in open(HERE / "callers.tsv")) - 1, "sites")
-    print("bss-string-lea.tsv:", len(lea), "sites")
-    print("shared-helper-counts.tsv written")
-    print("vtables.tsv:", sum(1 for _ in open(HERE / "vtables.tsv")) - 1, "slots")
-    print("base predicate 0x5d2e770 vtable slots binary-wide:", base_pred_slots)
+    print("callers.tsv:", sum(1 for _ in open(HERE / "callers.tsv")) - 1, "sites", flush=True)
+    print("bss-string-lea.tsv:", len(lea), "sites", flush=True)
+    print("shared-helper-counts.tsv written", flush=True)
+    print("vtables.tsv:", sum(1 for _ in open(HERE / "vtables.tsv")) - 1, "slots", flush=True)
+    print("base predicate 0x5d2e770 vtable slots binary-wide:", base_pred_slots, flush=True)
     return 0
 
 
