@@ -256,6 +256,8 @@ def apply_produce_result(result, allow_aux=True):
     # that can answer differently per read.
     if type(result) is not ProduceResult:
         raise ValueError("produce must return a ProduceResult")
+    if type(allow_aux) is not bool:
+        raise ValueError("allow_aux must be an exact bool")
     # Only the arm taken is read: a nonzero flag leaves
     # value/aux/replacement unread, and the aux arm leaves the
     # plain value unread (and vice versa).
