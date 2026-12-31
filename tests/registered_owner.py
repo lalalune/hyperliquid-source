@@ -16,6 +16,8 @@ def registry_windows(root):
 
 
 def owner(windows, start, end, body=None):
+    if type(start) is not int or type(end) is not int or not 0 <= start < end:
+        raise AssertionError("window must be exact ints with 0 <= start < end: %r..%r" % (start, end))
     hits = [w for w in windows if w["start"] < end and start < w["end"]]
     if len(hits) != 1:
         raise AssertionError("%#x..%#x registered %d times: %r" % (start, end, len(hits), [w["id"] for w in hits]))
