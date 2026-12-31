@@ -24,6 +24,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2462,10 +2478,10 @@ def site_rows(rows):
             out.append(("%#x" % row.va, row.size, "imm", "%#x" % value, row.data.hex()))
         for disp in WATCH_DISP:
             pat = disp.to_bytes(4, "little")
-            at = row.data.find(pat)
+            at = _find_strict(row.data, pat)
             if at >= 1 and value != disp:
                 out.append(("%#x" % row.va, row.size, "disp", "%#x" % disp, row.data.hex()))
-        if row.data.find(MAGIC10K.to_bytes(8, "little")) >= 0:
+        if _find_strict(row.data, MAGIC10K.to_bytes(8, "little")) >= 0:
             out.append(("%#x" % row.va, row.size, "magic", "%#x" % MAGIC10K, row.data.hex()))
         if row.op == "shr" and row.data[-1] == 0x0B:
             out.append(("%#x" % row.va, row.size, "shift", "0xb", row.data.hex()))
@@ -2489,12 +2505,12 @@ def mutants_of(rows, region):
                           "%02x->%02x" % (row.data[at + 1], row.data[at + 1] ^ 1)))
         if region in ("dispatch", "dex-by-name-a", "dex-by-name-b", "dex-at"):
             for disp in WATCH_DISP:
-                at = row.data.find(disp.to_bytes(4, "little"))
+                at = _find_strict(row.data, disp.to_bytes(4, "little"))
                 if at >= 1 and value != disp:
                     found.append((region, "displacement-plus-8", row.va, {row.va + at: (row.data[at] + 8) & 255},
                                   "%#x" % disp))
-        if row.data.find(MAGIC10K.to_bytes(8, "little")) >= 0:
-            at = row.data.find(MAGIC10K.to_bytes(8, "little"))
+        if _find_strict(row.data, MAGIC10K.to_bytes(8, "little")) >= 0:
+            at = _find_strict(row.data, MAGIC10K.to_bytes(8, "little"))
             found.append((region, "magic-low-bit", row.va, {row.va + at: row.data[at] ^ 1}, "%#x" % MAGIC10K))
         if row.op == "shr" and row.data[-1] == 0x0B:
             found.append((region, "shift-plus-one", row.va, {row.va + row.size - 1: 0x0C}, "0xb"))
