@@ -190,7 +190,7 @@ def build(directory):
 def write_evidence(image, path, target, candidate, data):
     (HERE / 'target.bin').write_bytes(target)
     (HERE / 'candidate.bin').write_bytes(candidate)
-    (HERE / 'comparison.json').write_text(json.dumps(data, indent=2) + '\n')
+    (HERE / 'comparison.json').write_text(json.dumps(data, indent=2, sort_keys=True) + '\n')
     (HERE / 'target-disassembly.txt').write_text(subprocess.check_output([
         'objdump', '-d', f'--start-address={START}', f'--stop-address={END}', str(NODE)], text=True))
     (HERE / 'candidate-disassembly.txt').write_text(subprocess.check_output([
@@ -240,12 +240,12 @@ def main():
     parser.add_argument('--manifest', action='store_true')
     args = parser.parse_args()
     if args.manifest:
-        print(json.dumps({'manifest_files': check_manifest()}))
+        print(json.dumps({'manifest_files': check_manifest()}, sort_keys=True))
         return
     image = Image(NODE.read_bytes())
     if args.replay:
         data = replay(image)
-        print(json.dumps({'replay': data['status'], 'target_bytes': 193, 'candidate_bytes': 189}))
+        print(json.dumps({'replay': data['status'], 'target_bytes': 193, 'candidate_bytes': 189}, sort_keys=True))
         return
     require(args.build is not None, 'use --build DIR, --replay, or --manifest')
     path, name, body, linked = build(args.build)
@@ -253,12 +253,12 @@ def main():
     data['corruption_controls'] = controls(image, path, name, body, linked)
     if args.write:
         write_evidence(image, path, target, body, data)
-        (HERE / 'comparison.json').write_text(json.dumps(data, indent=2) + '\n')
+        (HERE / 'comparison.json').write_text(json.dumps(data, indent=2, sort_keys=True) + '\n')
     print(json.dumps({'status': data['status'], 'target_bytes': 193, 'candidate_bytes': len(body),
                       'target_sha256': data['target']['body_sha256'],
                       'candidate_sha256': data['candidate']['body_sha256'],
                       'candidate_relocation_offsets': [f['offset'] for f, _ in linked],
-                      'corruption_controls': len(data['corruption_controls'])}, indent=2))
+                      'corruption_controls': len(data['corruption_controls'])}, indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
