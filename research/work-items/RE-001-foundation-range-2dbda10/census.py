@@ -186,7 +186,7 @@ def main():
     rec = dict(start=START,end=frame['end'],method='range through inclusive 20-byte key',symbol='prefix',
                raw_equal=raw,source_offset=0,source_body_sha256=sha(code),target_body_sha256=sha(t),
                relocations=fields,destinations=DESTS,source_references=names,caller=CALL,fde=frame)
-    doc = json.dumps(dict(target_sha256=SHA, records=[rec]), indent=2)+'\n'
+    doc = json.dumps(dict(target_sha256=SHA, records=[rec]), indent=2, sort_keys=True)+'\n'
     for name, data in [('census.json',doc.encode()),('bodies.bin',code)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
