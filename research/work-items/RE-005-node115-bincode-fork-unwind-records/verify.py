@@ -262,7 +262,7 @@ def main():
         print(f"rebuild: {len(rows)} windows bound to compiled functions; cold_invalid_int candidates equal: {cold}")
         if args.write:
             path.write_text(json.dumps(dict(target=dict(path=TARGET, sha256=SHA256),
-                                            rustc="1.95.0 (59807616e 2026-04-14)", windows=rows), indent=1) + "\n")
+                                            rustc="1.95.0 (59807616e 2026-04-14)", windows=rows), indent=1, sort_keys=True) + "\n")
         check(json.loads(path.read_text())["windows"] == rows, "rebuild reproduces committed records")
         print("rebuild: records identical to records.json")
     rows = json.loads(path.read_text())["windows"]
