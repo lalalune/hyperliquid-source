@@ -168,12 +168,12 @@ def main():
     a, b = [analyse(node, args.directory / k / "release/pending_prune") for k in ("first", "second")]
     require(a == b, "drift")
     doc, bodies = a
-    print("node #115", trees.SHA, "two builds", doc["text_sha256"])
-    print("dispatch", [hex(r["arm"]) for r in doc["table"]], "32 mutations rejected")
+    print("node #115", trees.SHA, "two builds", doc["text_sha256"], flush=True)
+    print("dispatch", [hex(r["arm"]) for r in doc["table"]], "32 mutations rejected", flush=True)
     for r in doc["records"]:
         c = r["comparison"]
         print(hex(r["start"]), hex(r["linked"]), c["bytes"], "bytes", c["raw_equal_bytes"], "raw",
-              c["equal_non_relocation_bytes"], "outside", len(r["fields"]), "fields", r["rejected"], "rejected")
+              c["equal_non_relocation_bytes"], "outside", len(r["fields"]), "fields", r["rejected"], "rejected", flush=True)
     for name, data in (("bodies.bin", bodies), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
         if args.write:
             (HERE / name).write_bytes(data)
