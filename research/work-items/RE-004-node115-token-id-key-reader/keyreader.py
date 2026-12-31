@@ -58,7 +58,7 @@ def write(objdir):
            'raw_equal_bytes': r['raw_equal_bytes'], 'relocations': rel}
     (HERE / 'bodies.bin').write_bytes(f[1])
     doc = {'crate': 'map_rows', 'windows_total': 1, 'bytes_total': e - START, 'raw_equal_bytes': r['raw_equal_bytes'], 'windows': [row]}
-    (HERE / 'census.json').write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / 'census.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
     print(hex(START), e - START, 'raw-equal', r['raw_equal_bytes'], 'operands', dict(sorted(counts.items())), 'caller site', hex(sites[0]))
     print('direct call', calls)
     print('panic Location', loc)
