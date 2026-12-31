@@ -82,7 +82,18 @@ def check_facts(image, relocations, packet, decoder):
             raise ValueError("unknown fact kind")
 
 
+EXPECTED_OPENSSL_COMPARISON_JSON_EXACT = {'independent_reference': 'OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)', 'matching_digests': 64, 'input_lengths': [20, 29, 40, 49], 'target_execution': False}
+
+def openssl_comparison_json_exact_mismatch(value):
+    return None if value == EXPECTED_OPENSSL_COMPARISON_JSON_EXACT else 'openssl-comparison.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if openssl_comparison_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'openssl-comparison.json'))):
+        raise AssertionError('openssl-comparison.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     args = parser.parse_args()
