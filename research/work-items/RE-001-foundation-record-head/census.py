@@ -125,7 +125,7 @@ def main(root):
                source_body_sha256=v.sha(code), target_body_sha256=v.sha(raw), source_offset=0,
                comparison=stats, relocations=rels, references=references, peers=twins, unwind=unwind)
     report = dict(target_sha256=v.SHA, objects=hashes, records=[row], controls=controls)
-    for filename, data in [('census.json', (json.dumps(report, indent=2)+'\n').encode()), ('bodies.bin', code)]:
+    for filename, data in [('census.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', code)]:
         if '--write' in sys.argv:
             (PACKET/filename).write_bytes(data)
         assert (PACKET/filename).read_bytes() == data
