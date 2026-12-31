@@ -310,7 +310,7 @@ if __name__ == '__main__':
     parser.add_argument('--overlay', default=Path('.'), type=Path)
     args = parser.parse_args()
     result = check(args.overlay)
-    raw = json.dumps(result, indent=2) + '\n'
+    raw = json.dumps(result, indent=2, sort_keys=True) + '\n'
     path = HERE / 'trace.json'
     if args.write:
         path.write_text(raw)
