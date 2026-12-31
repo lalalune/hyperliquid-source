@@ -26,7 +26,7 @@ RECORD = '--record' in sys.argv
 
 def retain(name, data):
     if not isinstance(data, bytes):
-        data = (json.dumps(data, indent=2) + '\n').encode()
+        data = (json.dumps(data, indent=2, sort_keys=True) + '\n').encode()
     if RECORD:
         (P / name).write_bytes(data)
     else:
