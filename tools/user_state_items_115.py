@@ -157,7 +157,11 @@ def read_va(data, va, size):
 def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip target requires exact bytes data/prefix and int va/length')
+    if not 0 <= va or va + length > (1 << 64) or length < len(prefix) + 4:
+        raise ValueError('rip target requires a qword va and length covering prefix plus disp32')
     raw = read_va(data, va, length)
+    if type(raw) is not bytes or len(raw) != length:
+        raise ValueError('rip target read is truncated')
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
     return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
