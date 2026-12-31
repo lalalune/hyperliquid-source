@@ -599,7 +599,7 @@ def check_excerpts(derived):
 
 
 def corruption_control(derived, recorded):
-    broken = json.loads(json.dumps(derived))
+    broken = json.loads(json.dumps(derived, allow_nan=False))
     broken["eh_frame_hdr"]["version"] = derived["eh_frame_hdr"]["version"] + 1
     try:
         compare(broken, recorded)
@@ -628,7 +628,7 @@ def main(argv=None):
          "usage: foundation_ehframe_hdr_index.py [--derive-json]")
     derived = derive()
     if "--derive-json" in argv:
-        print(json.dumps(derived, indent=2, sort_keys=True))
+        print(json.dumps(derived, indent=2, sort_keys=True, allow_nan=False))
         return 0
     need(os.path.isdir(PACKET), "packet directory %s is missing" % PACKET)
     for name in PACKET_FILES:
