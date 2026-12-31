@@ -166,6 +166,8 @@ def make_group(items=None, cap=None):
     cursor order; cap is the capacity end (number of element slots).
     """
     items = list(items) if items is not None else []
+    if cap is not None and (type(cap) is not int or cap < len(items)):
+        raise SlotLookupError("group capacity must be an exact int covering the stored items")
     return {"items": items, "cap": len(items) if cap is None else cap}
 
 
