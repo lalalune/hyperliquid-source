@@ -251,7 +251,7 @@ class Blind:
                 if rip(insn) == dst:
                     occupied[dst] = (caller, addr, raw.hex())
         self.eliminations = dict(count=len(occupied),
-                                 digest=sha(json.dumps(sorted(occupied.items())).encode()))
+                                 digest=sha(json.dumps(sorted(occupied.items()), sort_keys=True).encode()))
         remaining = {k: sorted(set(rows) - occupied.keys()) for k, rows in lists.items()}
         self.filters = {k: dict(candidates=len(v), remaining=list(map(hex, remaining[k])))
                         for k, v in lists.items()}
