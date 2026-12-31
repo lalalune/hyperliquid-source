@@ -110,7 +110,7 @@ if __name__ == "__main__":
     assert [i for i,x in enumerate(pool) if control[1][i] != x] == [36,37]
     assert not key.visitors.matches(control[1], t.read(START,203),key.state.rows_for(control))
     print("control",key.sha(control[1]), control[1][35:39].hex(), pool[35:39].hex())
-    for name, blob in [("bodies.bin",pool),("census.json",json.dumps(doc,indent=2).encode()+b"\n")]:
+    for name, blob in [("bodies.bin",pool),("census.json",json.dumps(doc,indent=2, sort_keys=True).encode()+b"\n")]:
         if args.write:
             (P/name).write_bytes(blob)
         assert (P/name).read_bytes() == blob
