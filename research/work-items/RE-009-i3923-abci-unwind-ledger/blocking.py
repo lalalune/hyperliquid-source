@@ -160,7 +160,7 @@ def main():
         record = extract(Path(tmp))
     code = target.body(VA, target.fdes[VA]["end"] - VA)
     record.update(target_sha256=uc.SHA256, start=VA, target_body_sha256=hashlib.sha256(code).hexdigest())
-    data = json.dumps(record, default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(record, default=bytes.hex, indent=2, sort_keys=True) + "\n"
     check_blocking(target, json.loads(data))
     import capstone
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
