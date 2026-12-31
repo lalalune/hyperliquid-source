@@ -105,7 +105,7 @@ def main():
     record = dict(target_sha256=elf.TARGET_SHA256, scale_sha256=elf.sha(helper), records=[dict(
         start=VA, end=VA+927, symbol="accumulate", target_body_sha256=elf.sha(t), source_offset=0,
         source_body_sha256=elf.sha(s), size=len(s), relocations=rows)])
-    for name, data in [("records.json", (json.dumps(record, indent=2)+"\n").encode()), ("bodies.bin", s)]:
+    for name, data in [("records.json", (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", s)]:
         if sys.argv[3:] == ["--write"]:
             (HERE/name).write_bytes(data)
         need((HERE/name).read_bytes() == data, name)
