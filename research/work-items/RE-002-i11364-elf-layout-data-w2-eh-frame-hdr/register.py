@@ -223,8 +223,8 @@ def build(node, frames, texts, rows, taken):
     lines = [HEADER] + [f'{g[0]}\t{g[1]:x}\t{r[1]:x}\t{r[2]}\t{r[0]}' for r, g in kept]
     files = {'hdr.bin': b''.join(g[2] for _, g in kept),
              'entries.tsv': ('\n'.join(lines) + '\n').encode(),
-             'summary.json': (json.dumps(summary, indent=1) + '\n').encode()}
-    rows_json = ',\n'.join(json.dumps(w, separators=(',', ':')) for w in windows)
+             'summary.json': (json.dumps(summary, indent=1, sort_keys=True) + '\n').encode()}
+    rows_json = ',\n'.join(json.dumps(w, separators=(',', ':'), sort_keys=True) for w in windows)
     shard = '{"schema_version":1,"windows":[],"data_windows":[\n' + rows_json + '\n]}\n'
     return files, shard
 
@@ -235,7 +235,7 @@ def index_doc():
         doc['shards'].append(SHARD)
     for name in ('entries.tsv', 'hdr.bin'):
         doc['evidence_sha256'][f'{PACKET}/{name}'] = sha((HERE / name).read_bytes())
-    return json.dumps(doc, indent=2) + '\n'
+    return json.dumps(doc, indent=2, sort_keys=True) + '\n'
 
 
 def self_test(node, frames, texts, rows):
