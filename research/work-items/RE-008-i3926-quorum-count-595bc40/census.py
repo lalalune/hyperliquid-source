@@ -253,7 +253,7 @@ def main():
         return check(Path(sys.argv[1]), joint=True, qc=True)
     raw, report = check(Path(sys.argv[1]))
     body, census = HERE/'bodies.bin', HERE/'census.json'
-    files = {body: raw, census: (json.dumps(report, indent=2)+'\n').encode()}
+    files = {body: raw, census: (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()}
     if '--record' in sys.argv:
         for f, data in files.items():
             f.write_bytes(data)
