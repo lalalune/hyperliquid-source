@@ -16,7 +16,7 @@ probe = runpy.run_path(str(prior/('check.py' if incoming else 'replay.py')))
 check = probe['require']
 original = json.loads((prior/'records.json').read_text())
 report, raw = probe['compare_all' if incoming else 'replay'](args.directory)
-report = json.loads(json.dumps(report))
+report = json.loads(json.dumps(report, sort_keys=True))
 updated = dict(target_sha256=report['target_sha256'], polls=[])
 old_raw = bytes.fromhex((prior/'rebuilt.hex').read_text())
 new_raw = bytes.fromhex(raw)
@@ -44,7 +44,7 @@ for new, old in zip(report['records'], original['records'], strict=True):
     print(hex(new['start']), new['end']-new['start'], size, new['source_body_sha256'])
 check(original == report, 'target trace, other bodies and comparisons')
 output = HERE/(args.path+'.json')
-data = json.dumps(updated, indent=2)+'\n'
+data = json.dumps(updated, indent=2, sort_keys=True)+'\n'
 if args.write:
     output.write_text(data)
 else:
