@@ -19,6 +19,26 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -130,14 +150,14 @@ def slot_targets(data, secs):
     }
     roles = {}
     for slot, want in expect.items():
-        got = rel.get(slot)
+        got = _get_strict(rel, slot)
         if got != want:
             raise ValueError(f'slot {slot:#x}: expected {want}, found {got}')
         roles[slot] = {SLOT_BCMP: 'bcmp', SLOT_MEMCPY: 'memcpy',
                        SLOT_ALLOC: 'alloc', SLOT_ALLOC_ERR: 'alloc_err',
                        SLOT_PANIC_ADD: 'panic_add',
                        SLOT_PANIC_MUL: 'panic_mul'}[slot]
-    lookup = rel.get(LOOKUP_SLOT)
+    lookup = _get_strict(rel, LOOKUP_SLOT)
     if lookup != ('relative', BODY_START):
         raise ValueError(f'lookup slot: expected the body, found {lookup}')
     return roles
@@ -254,7 +274,7 @@ def decode_body(body, start=BODY_START, end=BODY_END):
             reg, opnd, pos = _modrm(body, pos, bits)
             imm = struct.unpack_from('<b', body, pos)[0]
             pos += 1
-            name = {0: 'add', 5: 'sub'}.get(reg)
+            name = _get_strict({0: 'add', 5: 'sub'}, reg)
             if name is None:
                 raise DecodeError(f'{va:#x}: unsupported 83 /{reg}')
             pos = done(name, opnd, ('i', imm),
@@ -530,7 +550,7 @@ def run_body(insns, fx, slot_roles):
     while True:
         if rip == RET_SENTINEL:
             break
-        ins = by_va.get(rip)
+        ins = _get_strict(by_va, rip)
         if ins is None:
             raise Trap('control', ('rip left the body', rip))
         steps += 1
@@ -605,7 +625,7 @@ def run_body(insns, fx, slot_roles):
             pass
         elif op == 'call_slot':
             slot = a[1]
-            role = slot_roles.get(slot)
+            role = _get_strict(slot_roles, slot)
             if role is None:
                 raise Trap('control', ('call through an unknown slot', slot))
             if role == 'bcmp':
