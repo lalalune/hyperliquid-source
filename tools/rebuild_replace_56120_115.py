@@ -10,6 +10,26 @@ event counts (plain vs locked increment is not observable in the model).
 The 0x6099ce0 subobject call is recorded as an event; its inner effect
 is unknown and is not modelled.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
@@ -217,7 +237,7 @@ def apply(dest, src_a, src_b, singleton, emit):
     new.sub.table = DERIVED_TABLE
     new.b0, new.b1 = b0, b1
     incref(b1, events)
-    new.singleton_link = singleton.get(events)["first_slot"]
+    new.singleton_link = _get_strict(singleton, events)["first_slot"]
     # 0x5d561f1..0x5d56204: reload 0x28(%rbx) AFTER the earlier movups zero-store
     # and install (new+0x10, new); pre-existing dest.owner is already NULL.
     old_owner = dest.owner
