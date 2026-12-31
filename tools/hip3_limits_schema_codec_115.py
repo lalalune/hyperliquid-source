@@ -35,6 +35,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -115,7 +135,7 @@ class Insn:
 
     def __init__(self, **kw):
         for k in self.__slots__:
-            setattr(self, k, kw.get(k))
+            setattr(self, k, _get_strict(kw, k))
 
 
 GROUP1 = {0: 'add', 1: 'or', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
@@ -442,11 +462,11 @@ class Machine:
             m = (1 << (8 * size)) - 1
             if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'sbb'):
                 if ins.ext == 'imm':
-                    a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
-                    a, b, dst = self.regs[ins.reg] & m, self.get(ins.rm, size), ('reg', ins.reg)
+                    a, b, dst = self.regs[ins.reg] & m, _get_strict(self, ins.rm, size), ('reg', ins.reg)
                 else:
-                    a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 if op == 'add':
                     r = a + b
                     self.setflags(r, size, r > m)
@@ -471,7 +491,7 @@ class Machine:
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
                 elif ins.ext == 'to_reg':
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
             elif op == 'movimm':
@@ -479,15 +499,15 @@ class Machine:
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
-                self.put(('reg', ins.reg), u64(sx(self.get(ins.rm, 4), 32)), 8)
+                self.put(('reg', ins.reg), u64(sx(_get_strict(self, ins.rm, 4), 32)), 8)
             elif op == 'jmp_reg':
                 nxt = self.regs[ins.rm[1]]
                 self.jumps.append((pc, nxt))
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 1), size)
             elif op == 'shl':
                 count = ins.imm & 31
-                a = self.get(ins.rm, 1)
+                a = _get_strict(self, ins.rm, 1)
                 r = (a << count) & 0xff
                 if count:
                     cf = bool((a >> (8 - count)) & 1) if count <= 8 else False
@@ -509,7 +529,7 @@ class Machine:
                 if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
                     raise Reject('unaligned paddq m128 source at 0x%x' % pc)
                 a = self.xmm[ins.reg]
-                b = self.get(ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]
+                b = _get_strict(self, ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]
                 self.xmm[ins.reg] = (
                     ((a & MASK) + (b & MASK)) & MASK
                     | ((((a >> 64) + (b >> 64)) & MASK) << 64))
@@ -522,7 +542,7 @@ class Machine:
                 # 0f 10 MOVUPS form may load unaligned.
                 if ins.ext == 'aligned' and ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
                     raise Reject('misaligned movaps load at 0x%x' % pc)
-                self.xmm[ins.reg] = self.get(ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]
+                self.xmm[ins.reg] = _get_strict(self, ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]
             elif op == 'movups_store':
                 if ins.rm[0] != 'mem':
                     raise Reject('register movups store at 0x%x' % pc)
@@ -532,7 +552,7 @@ class Machine:
                 self.store(addr, self.xmm[ins.reg], 16)
             elif op in ('inc', 'dec'):
                 # INC/DEC set ZF from the result and preserve CF.
-                r = (self.get(ins.rm, size) + (1 if op == 'inc' else -1)) & m
+                r = (_get_strict(self, ins.rm, size) + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja'):
@@ -832,7 +852,7 @@ def recon_serialize(copy, flag, tags, cap, length, fail_at, variant=None):
         return bytes(w.data), log, w.len, result
 
     struct_name = copy['struct']
-    fields = v.get('fields', {}).get(struct_name, FIELDS[struct_name])
+    fields = _get_strict(v.get('fields', {}), struct_name, FIELDS[struct_name])
     count = v.get('count', FIELD_COUNT)[struct_name]
     header = v.get('header', lambda f, n: (((f ^ 1) << 4) | 0x80 | n) & 0xff)
     w.put(bytes([header(flag, count)]))
@@ -1068,10 +1088,10 @@ def build(data):
         sites = {}
         for r in rows:
             if r.op in ('call', 'call_ind'):
-                sites[r.target] = sites.get(r.target, 0) + 1
+                sites[r.target] = _get_strict(sites, r.target, 0) + 1
         for role, target in sorted(list(copy['roles'].items()) + [('grow', copy['grow'])], key=lambda x: x[0]):
             how = 'got slot' if role == 'hex' else 'direct'
-            role_rows.append((copy['struct'], '0x%x' % va, role, KINDS.get(role, 'grow'), how, '0x%x' % target,
+            role_rows.append((copy['struct'], '0x%x' % va, role, _get_strict(KINDS, role, 'grow'), how, '0x%x' % target,
                               sites[target]))
 
     # Jump tables: the rip-relative lea right before each movsxd is the table
