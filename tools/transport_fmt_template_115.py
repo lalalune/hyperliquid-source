@@ -1331,8 +1331,8 @@ def build(binary, out):
     )
     measure = dict(cases=cases, negative_controls=len(controls), negative_detected=detected, equivalent=0)
     files = {
-        'records.json': json.dumps(records, indent=2, sort_keys=True) + '\n',
-        'measure.json': json.dumps(measure, indent=2, sort_keys=True) + '\n',
+        'records.json': json.dumps(records, indent=2, sort_keys=True, allow_nan=False) + '\n',
+        'measure.json': json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + '\n',
         'display-arms.tsv': lines([('tag', 'arm', 'arm_va', 'kind', 'data_va', 'printers', 'rendered')] + arm_rows),
         'templates.tsv': lines([('template_va', 'bytes', 'nargs', 'sites', 'signature', 'rendered')] + [
             (hex(va), t['length'], t['nargs'], t['sites'], spec_signature(t['pieces']), render_template(t['pieces']))
@@ -1375,7 +1375,7 @@ def main(argv=None):
     data = Path(args.binary).read_bytes()
     binary = Binary(data)
     records, measure = build(binary, Path(args.out))
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True, allow_nan=False))
 
 
 # ---------------------------------------------------------------- argument printers used by the Display body
