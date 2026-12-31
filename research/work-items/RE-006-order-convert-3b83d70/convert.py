@@ -125,7 +125,7 @@ def run(args):
                   raw_sha256=sha(raw), differences=diff,
                   fields=[dict(offset=i, type=k, addend=ad, symbol=s.name, address=bindings[s.name])
                           for i, k, s, ad in fields])
-    for file, data in [('windows.json', (json.dumps(report, indent=2)+'\n').encode()),
+    for file, data in [('windows.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()),
                        ('raw.bin', raw), ('bodies.bin', out)]:
         if args.generate:
             (HERE/file).write_bytes(data)
