@@ -83,14 +83,14 @@ class TestConcreteCratesWave17Census115(unittest.TestCase):
                        prior_candidate={'source': {'body_sha256': 'b' * 64}})
 
             def occupied(*, pinned=True, target=self.mod.TARGET_SHA256, sharded=True, **change):
-                peer.write_text(json.dumps(dict(target_sha256=target, records=[dict(record, **change)])))
+                peer.write_text(json.dumps(dict(target_sha256=target, records=[dict(record, **change)]), sort_keys=True))
                 digest = hashlib.sha256(peer.read_bytes()).hexdigest()
                 registry = dict(schema_version=1, windows=[row], evidence_sha256={path: digest if pinned else '0' * 64})
                 if sharded:
                     registry['shards'] = ['research/wave17.json']
                     (root / registry['shards'][0]).write_text(json.dumps(
-                        dict(schema_version=1, windows=registry.pop('windows'))))
-                (root / 'research/byte-windows.json').write_text(json.dumps(registry))
+                        dict(schema_version=1, windows=registry.pop('windows')), sort_keys=True))
+                (root / 'research/byte-windows.json').write_text(json.dumps(registry, sort_keys=True))
                 return self.mod.load_occupied_intervals()
 
             self.assertFalse(occupied(sharded=False))
@@ -121,7 +121,7 @@ class TestConcreteCratesWave17Census115(unittest.TestCase):
                 bodies.write_bytes(archived)
                 row = dict(start=4096, end=4098, source_offset=1, source_body_sha256=sha)
                 row.update(changes)
-                path.write_text(json.dumps(dict(target_sha256=target, records=[row])))
+                path.write_text(json.dumps(dict(target_sha256=target, records=[row]), sort_keys=True))
                 pins = {str(p.relative_to(root)): self.mod.sha(p.read_bytes()) if p != bad_pin else '0'*64
                         for p in (path, bodies)}
                 prior = dict(id='node115-alt-action-serialize-1000', start=4096, end=4098, target_body_sha256='a'*64,
@@ -135,7 +135,7 @@ class TestConcreteCratesWave17Census115(unittest.TestCase):
                 elif named:
                     owner['prior_candidate'] = prior
                 registry = dict(schema_version=1, windows=[owner], evidence_sha256=pins)
-                (root / 'research/byte-windows.json').write_text(json.dumps(registry))
+                (root / 'research/byte-windows.json').write_text(json.dumps(registry, sort_keys=True))
                 return self.mod.load_occupied_intervals(exempted=exempted)
 
             exempted = set()
@@ -208,11 +208,11 @@ class TestConcreteCratesWave17Census115(unittest.TestCase):
             row = dict(id=wid, target='node115', start=start, end=end, target_body_sha256=linked,
                        source={'body_sha256': linked}, evidence=path, prior_candidate=prior)
             registry = dict(schema_version=1, windows=[row], evidence_sha256={path: '0' * 64})
-            (root / 'research/byte-windows.json').write_text(json.dumps(registry))
+            (root / 'research/byte-windows.json').write_text(json.dumps(registry, sort_keys=True))
 
             def occupied(target=self.mod.TARGET_SHA256, **change):
                 record = dict(dict(start=start, end=end, source_body_sha256=unlinked), **change)
-                peer.write_text(json.dumps(dict(target_sha256=target, records=[record])))
+                peer.write_text(json.dumps(dict(target_sha256=target, records=[record]), sort_keys=True))
                 return self.mod.load_occupied_intervals()
 
             # The unlinked body, the linked body and the window's own id were
