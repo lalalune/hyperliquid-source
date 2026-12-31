@@ -143,7 +143,7 @@ def main():
     compiler=['rustc','+1.95.0','--edition=2024','--test','-C','opt-level=2',str(PACKET/'startup.rs'),'-o',str(scratch/'startup-tests')]
     subprocess.run(compiler,cwd=ROOT,env=env,check=True)
     output=run([str(scratch/'startup-tests'),'--test-threads=1'])
-    print(output,end='')
+    print(output,end='', flush=True)
     # Counterfactual source control: suppress metadata destruction after decode.
     needle='    validate_hardfork_version(state_version, expected).map_err(StartupVersionError::Mismatch)'
     require(latest_excerpt.count(needle)==1, 'startup helper mutation site')
@@ -154,10 +154,10 @@ def main():
     subprocess.run(mutant_compiler,cwd=ROOT,env=mutant_env,check=True)
     rejected=subprocess.run([str(scratch/'mutant-tests'),'--exact','latest_metadata_is_released_before_completed_handoff'],cwd=ROOT,text=True,capture_output=True)
     require(rejected.returncode==101 and 'FAILED' in rejected.stdout, 'lifetime mutation was not rejected')
-    print('PASS: metadata-forget source mutation rejected by lifetime test')
+    print('PASS: metadata-forget source mutation rejected by lifetime test', flush=True)
     if write:
         (PACKET/'mutation-output.txt.gz').write_bytes(gzip.compress((rejected.stdout+rejected.stderr).encode(),mtime=0))
-    print(f'PASS: {len(windows)} static windows; {len(controls)} rejected mutations; 4 audited source scopes agree across pinned base/reference')
+    print(f'PASS: {len(windows)} static windows; {len(controls)} rejected mutations; 4 audited source scopes agree across pinned base/reference', flush=True)
     if write:
         versions={'source_commit':run(['git','rev-parse','HEAD']).strip(),'origin_main':run(['git','rev-parse','origin/main']).strip(),
             'rustc':run(['rustc','+1.95.0','--version','--verbose']),
