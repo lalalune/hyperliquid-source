@@ -160,7 +160,7 @@ def fdiv(a, b):
     the x86 result instead of raising: +inf / -inf, or the indefinite
     QNaN (which the stream prints as "-nan") for 0.0 / 0.0."""
     if b == 0.0:
-        if a == 0.0:
+        if a == 0.0 or math.isnan(a):
             return _NEG_QNAN
         return math.inf if a > 0 else -math.inf
     return a / b
