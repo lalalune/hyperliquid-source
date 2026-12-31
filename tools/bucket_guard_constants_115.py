@@ -341,9 +341,9 @@ def render(result):
         # it appears.
         if type(value) in (str, int, bool, type(None)):
             return
-        # The packet holds measured finite doubles.
-        if type(value) is float and math.isfinite(value):
-            return
+        # No other float location is measured (see above):
+        # a finite float anywhere else fell through this
+        # arm and rendered as if bind had measured it there.
         if type(value) is list:
             if id(value) in active:
                 raise ValueError('render requires exact evidence values')
