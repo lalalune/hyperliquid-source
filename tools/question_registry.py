@@ -10,6 +10,22 @@ import re
 import subprocess
 import sys
 
+
+def _isascii_strict(value):
+    """value.isascii() refusing empty text.
+
+    A computed string that silently collapsed to "" reports
+    "".isascii() == True (vacuously), so an empty field passes
+    the ascii check and only a downstream check, if any, catches
+    it with a generic error instead of failing where the text
+    was produced. Reject empty str/bytes text; every other call
+    delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) and not value:
+        raise ValueError("isascii text is empty; refusing vacuous ascii pass")
+    return value.isascii()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "lalalune/hyperliquid-source"
 SNAPSHOT_MAX_AGE_SECONDS = 1800
@@ -194,7 +210,7 @@ def validate_ownership_snapshot(data):
         if not isinstance(entries, dict):
             raise ValueError(f"ownership snapshot {section} is not an object")
         for number, entry in entries.items():
-            if not isinstance(number, str) or not number.isascii() \
+            if not isinstance(number, str) or not _isascii_strict(number) \
                     or not number.isdigit() \
                     or str(int(number)) != number or int(number) < 1:
                 raise ValueError(
