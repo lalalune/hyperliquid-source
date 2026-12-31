@@ -138,15 +138,15 @@ def report(image, result, control):
     context(image)
     symbols = bindings(result)
     records = []
-    print("node #115", SHA256)
+    print("node #115", SHA256, flush=True)
     for va in COUNTS:
         linked = inspect(image, va, result)
         name, raw, rel, frame = result[va]
         size, n, fixed = COUNTS[va]
-        print(hex(va), hex(va+size), f"raw {n}/{size} fixed {fixed}/{fixed} placed {size}/{size}", digest(linked))
-        print("unwind sites", frame["sites"])
+        print(hex(va), hex(va+size), f"raw {n}/{size} fixed {fixed}/{fixed} placed {size}/{size}", digest(linked), flush=True)
+        print("unwind sites", frame["sites"], flush=True)
         for r in rel:
-            print(r["offset"], r["kind"], r["symbol"], hex(symbols[r["symbol"]]))
+            print(r["offset"], r["kind"], r["symbol"], hex(symbols[r["symbol"]]), flush=True)
         records.append(dict(start=va, end=va+size, registered_here=va == RECORD, symbol=name,
                             raw=raw.hex(), raw_sha256=digest(raw), placed_sha256=digest(linked),
                             raw_equal=n, fixed=fixed, fields=rel,
@@ -154,7 +154,7 @@ def report(image, result, control):
     raw, fields = control[RECORD][1:3]
     diff = compare(raw, image.body(RECORD, 406), fields)["non_relocation_difference_offsets"]
     require(list(diff) == [15] and raw[15] == 2 and result[RECORD][1][15] == 3, "control")
-    print("outer state 2 fixed difference", list(diff))
+    print("outer state 2 fixed difference", list(diff), flush=True)
     doc = dict(target_sha256=SHA256, commands=[DEP, MAIN],
                sources={f: digest((HERE / f).read_bytes()) for f in ("delay.rs", "scheduler.rs")},
                bindings=symbols, slots=GOT, records=records, control_raw=raw.hex(), control_fixed_diff=list(diff))
