@@ -44,7 +44,7 @@ def symbols(out, pattern, folder="obj"):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -63,7 +63,7 @@ def run(out):
         ins = {i.address: i for i in prior.insns(read(parent, fdes[parent]["end"]-parent), parent)}
         assert ins[call].mnemonic == ins[convert].mnemonic == "call"
         assert prior.target(ins[call]) == BLOCK and prior.target(ins[convert]) == 0x64e22d0
-        print("caller", hex(parent), "clone", hex(call), "convert", hex(convert))
+        print("caller", hex(parent), "clone", hex(call), "convert", hex(convert), flush=True)
     assert links[0x64e22d0] == 0x176b890
     key, = prior.insns(read(0x5af7ab1, 7), 0x5af7ab1)
     assert prior.target(key) == 0x93e49a and read(0x93e49a, 7) == b"Reth115"
@@ -81,7 +81,7 @@ def run(out):
     control, = [s for _, s in symbols(out, "block.block.*.rcgu.o", "control")
                 if "..Block$LT$" in s.name and "5clone" in s.name]
     assert control["st_size"] == 559 != CASES[BLOCK][0]
-    print("transaction without drop rejected", control["st_size"], "vs", CASES[BLOCK][0])
+    print("transaction without drop rejected", control["st_size"], "vs", CASES[BLOCK][0], flush=True)
     rows, blob = [], b""
     for a, (length, lsda, size, targets) in CASES.items():
         fde = fdes[a]
@@ -113,7 +113,7 @@ def run(out):
         native = read(a, end-a)
         exception = read(lsda, len(table)) if lsda else b""
         metrics = check(a, raw, fields, table, native, exception)
-        print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table))
+        print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table), flush=True)
         cases = [(0, "instruction"), (None, "extent")] + [(-1, "exception table")] * bool(lsda)
         cases.extend((r["offset"], "destination") for r in fields)
         for pos, reason in cases:
@@ -130,7 +130,7 @@ def run(out):
                 assert str(e) == reason
             else:
                 raise AssertionError("accepted corruption")
-        print("rejected", len(cases), "mutations")
+        print("rejected", len(cases), "mutations", flush=True)
         rows.append(dict(start=a, end=end, fde=fde["fde"], source_offset=len(blob), symbol=sym.name,
                          target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                          relocations=fields, lsda_va=lsda, lsda=table.hex()))
