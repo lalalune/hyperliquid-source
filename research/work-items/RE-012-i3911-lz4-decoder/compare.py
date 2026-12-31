@@ -266,7 +266,7 @@ def register(doc):
     pretty = reg.SHARD.read_text().startswith('{\n  "schema_version"')
     reg.register(doc)
     if pretty:
-        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2) + "\n")
+        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2, sort_keys=True) + "\n")
 
 
 def measure(native, directory):
@@ -301,7 +301,7 @@ def main():
     require((code, doc) == measure(native, paths[1]), "two builds")
     rec, = doc["records"]
     controls(native, code, rec)
-    for name, data in (("rebuilt.bin", code), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, data in (("rebuilt.bin", code), ("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
