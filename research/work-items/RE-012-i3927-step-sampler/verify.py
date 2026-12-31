@@ -185,7 +185,7 @@ def check(image, doc, body):
 
 
 def frame_record(frame):
-    return json.loads(json.dumps({k: frame[k] for k in (*U.FIELDS, 'sites')}, default=bytes.hex))
+    return json.loads(json.dumps({k: frame[k] for k in (*U.FIELDS, 'sites')}, default=bytes.hex, sort_keys=True))
 
 
 def compare(folder, image):
@@ -212,7 +212,7 @@ def compare(folder, image):
           len(fields), 'relocation fields')
     print('5 call sites, 23 bindings, four constants, observer Location and unwind checked')
     print('placed', len(placed), 'bytes, SHA-256', sha256(placed).hexdigest())
-    return {'records.json': (json.dumps(doc, indent=1) + '\n').encode(), 'plain.bin': old,
+    return {'records.json': (json.dumps(doc, indent=1, sort_keys=True) + '\n').encode(), 'plain.bin': old,
             'body.bin': body, 'placed.bin': placed}
 
 
