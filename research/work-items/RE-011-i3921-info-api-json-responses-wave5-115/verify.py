@@ -685,7 +685,7 @@ def main() -> None:
                 comp2, bodies2 = evaluate(b2, ctx)
                 check(comp2 == comp1 and bodies2 == bodies1, "double-build nondeterminism")
             BODIES_PATH.write_bytes(bodies1)
-            COMPARISON_PATH.write_text(json.dumps(comp1, indent=2) + "\n", encoding="utf-8")
+            COMPARISON_PATH.write_text(json.dumps(comp1, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             write_manifest()
             if args.verify:
                 verify_pinned(ctx)
@@ -698,11 +698,11 @@ def main() -> None:
                         "negative_controls": neg,
                     },
                     indent=2,
-                )
+                 sort_keys=True)
             )
             return
 
-    print(json.dumps({"mode": "verify", **verify_pinned(ctx)}, indent=2))
+    print(json.dumps({"mode": "verify", **verify_pinned(ctx)}, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
