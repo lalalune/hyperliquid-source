@@ -142,6 +142,6 @@ if __name__=='__main__':
     if '--write' in sys.argv: path.write_text(json.dumps(result,indent=2)+'\n')
     else: assert json.loads(path.read_text())==result
     for r in result['rows']:
-        print(r['start'],r['augmentation'],'range',r['target_range']==r['compiled_range'],'program',r['target_program']==r['compiled_program'],'lsda',r['target_lsda']==r['compiled_lsda'])
+        print(r['start'],r['augmentation'],'range',r['target_range']==r['compiled_range'],'program',r['target_program']==r['compiled_program'],'lsda',r['target_lsda']==r['compiled_lsda'], flush=True)
 
-    print(json.dumps(result['summary'],sort_keys=True))
+    print(json.dumps(result['summary'],sort_keys=True), flush=True)
