@@ -114,7 +114,7 @@ def compare(t, target, directory):
                             target_body_sha256=digest(code), body_sha256=digest(body),
                             relocations=rel, bindings=bound, **result))
         pool.extend(body)
-        print(hex(a), model, len(body), result["raw_equal_bytes"], result["equal_non_relocation_bytes"])
+        print(hex(a), model, len(body), result["raw_equal_bytes"], result["equal_non_relocation_bytes"], flush=True)
     assert len({w["body_sha256"] for w in windows}) == len(ROWS)
     assert len(built["Pair"][1][1]) == 436 and len(target.body(0x375be10)) == 437
     assert built["key"] == 175 and len(target.body(0x3f4ca70)) == 184
@@ -122,7 +122,7 @@ def compare(t, target, directory):
     rejected = census.byte_progress.compare(wide[1], target.body(0x37339d0), census.rows_for(wide))
     assert len(rejected["non_relocation_difference_offsets"]) == 9
     print("rejected Pair 436/437, key 175/184, Wide non-relocation diffs",
-          rejected["non_relocation_difference_offsets"])
+          rejected["non_relocation_difference_offsets"], flush=True)
     # Main already owns the other instances through the L1Map serde packet.
     # Keep their comparisons for cross-checking without registering them again.
     controls = []
@@ -137,7 +137,7 @@ def compare(t, target, directory):
             row['compiled_hex'] = code.hex()
             controls.append(row)
     windows = [row for row in windows if 'offset' in row]
-    print('registration', len(windows), len(pool), 'prior controls', len(controls))
+    print('registration', len(windows), len(pool), 'prior controls', len(controls), flush=True)
     doc = dict(target_sha256=census.SHA, prior_controls=controls, windows_total=len(windows), bytes_total=len(pool),
                raw_equal_bytes=sum(w["raw_equal_bytes"] for w in windows), windows=windows)
     return bytes(pool), json.dumps(doc, indent=2).encode()+b"\n"
@@ -150,18 +150,18 @@ def main():
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), insert.Target()
-    print("node115", digest(t.raw))
+    print("node115", digest(t.raw), flush=True)
     first, second = [compare(t, target, d) for d in args.dirs]
     assert first == second
     for file, data in zip(("bodies.bin", "census.json"), first):
         if args.write:
             (HERE / file).write_bytes(data)
         assert (HERE / file).read_bytes() == data
-        print(file, digest(data))
+        print(file, digest(data), flush=True)
     census.HERE = HERE
     doc = census.verify()
     print("verified", doc["windows_total"], doc["bytes_total"], doc["raw_equal_bytes"],
-          "two builds, LSDA, xrefs, imports, opcode and masked operand controls")
+          "two builds, LSDA, xrefs, imports, opcode and masked operand controls", flush=True)
 
 
 if __name__ == "__main__":
