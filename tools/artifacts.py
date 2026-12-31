@@ -13,6 +13,21 @@ import tempfile
 import unicodedata
 import urllib.request
 
+
+def _is_file_strict(path):
+    """path.is_file() refusing an empty/collapsed path.
+
+    A computed path that silently collapsed to "" becomes
+    Path("") == Path("."), so is_file() quietly judges the
+    current working directory instead of the intended path.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("is_file path is empty/collapsed to '.'; refusing to judge the current directory")
+    return path.is_file()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -37,7 +52,7 @@ def check(path, item):
     path = Path(path)
     if type(item) is not dict or 'size' not in item or 'sha256' not in item:
         raise ValueError(f'Invalid artifact record: {path}')
-    if not path.is_file():
+    if not _is_file_strict(path):
         raise ValueError(f'Missing artifact: {path}')
     if path.stat().st_size != item['size'] or digest(path) != item['sha256']:
         if is_lfs_pointer(path, item):
