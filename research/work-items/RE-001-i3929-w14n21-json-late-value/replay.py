@@ -99,7 +99,7 @@ def reject(fn, label):
     try:
         fn()
     except AssertionError:
-        print('REJECT:', label)
+        print('REJECT:', label, flush=True)
         return
     raise AssertionError('negative control accepted: ' + label)
 
@@ -204,8 +204,8 @@ def main():
     reject(lambda: require(hashlib.sha256(data[:-1]).hexdigest() == TARGET, 'wrong target'),
            'target truncation')
     print(f'PASS: #115 helper ABI/CFG: {END-START} bytes, {counts[0]} instructions, '
-          f'{counts[1]} branch edges; 339-byte four-variant caller recovered; 8 negative controls; zero registry overlap')
-    print('Census regression remains unresolved; no compiled equivalence or full-scope gate claimed.')
+          f'{counts[1]} branch edges; 339-byte four-variant caller recovered; 8 negative controls; zero registry overlap', flush=True)
+    print('Census regression remains unresolved; no compiled equivalence or full-scope gate claimed.', flush=True)
 
 
 if __name__ == '__main__':
