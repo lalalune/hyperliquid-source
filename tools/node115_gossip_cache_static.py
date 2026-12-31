@@ -79,7 +79,7 @@ def sha(data):
 
 
 def encoded(value):
-    return json.dumps(value, sort_keys=True, indent=2) + '\n'
+    return json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + '\n'
 
 
 def core(data, identity=True, body_hashes=True, _layout=None):
