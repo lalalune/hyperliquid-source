@@ -56,8 +56,8 @@ def main():
             fdes[fde['initial_location']] = fde['address_range']
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
-    print('target', DIGEST)
-    print('Python static parser; pyelftools', elftools.__version__, 'capstone', capstone.__version__)
+    print('target', DIGEST, flush=True)
+    print('Python static parser; pyelftools', elftools.__version__, 'capstone', capstone.__version__, flush=True)
     for row in records['sites']:
         start, length = row['start'], row['length']
         assert fdes[start] == length
@@ -102,10 +102,10 @@ def main():
             corrupt = bytearray(body)
             corrupt[offset] ^= 1
             rejected(lambda: assert_hash(corrupt, row['body_sha256']))
-        print(hex(start), 'FDE length', length, '-> log4rs/src/lib.rs:%d:%d' % (row['line'],row['column']))
-        print('location', hex(loc), 'xref', hex(ip), 'message', repr(row['message']))
-        print('PASS: full decode, FDE extent, RELATIVE pointer, panic arguments; boundary/tuple controls and every body-byte mutation rejected')
-    print('No captured code executed. No source reconstruction, version, feature or fork-exclusion claim.')
+        print(hex(start), 'FDE length', length, '-> log4rs/src/lib.rs:%d:%d' % (row['line'],row['column']), flush=True)
+        print('location', hex(loc), 'xref', hex(ip), 'message', repr(row['message']), flush=True)
+        print('PASS: full decode, FDE extent, RELATIVE pointer, panic arguments; boundary/tuple controls and every body-byte mutation rejected', flush=True)
+    print('No captured code executed. No source reconstruction, version, feature or fork-exclusion claim.', flush=True)
 
 def assert_hash(data, expected):
     assert digest(data) == expected
