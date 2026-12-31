@@ -47,6 +47,15 @@ LINK = ["-Clto=thin", "--extern", "ext=libext.rlib", "-Clink-arg=-Wl,--emit-relo
 BRANCH = "-Cllvm-args=-disable-branch-fold"
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, reason):
     if not ok:
         raise ValueError(reason)
@@ -276,7 +285,7 @@ def measure():
 if __name__ == "__main__":
     print(HERE.name, SHA)
     record = measure()
-    check(json.loads((HERE / "records.json").read_text()) == record, "record drift")
+    check(json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_221_0104) == record, "record drift")
     for row in record["copies"]:
         check((HERE / (row["copy"]+".hex")).read_text().strip() == row["linked"]["body"], "body drift")
         print(row["copy"], hex(row["start"]), "two identical links", row["linked"]["elf_sha256"])
