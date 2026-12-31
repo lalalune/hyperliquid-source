@@ -205,9 +205,9 @@ def compare(tmp):
             relocations=[dict(offset=0, width=8, kind=k, addend=t)]))
     require(used == source.keys(), "unmatched build")
     return {"linked.bin": bytes(blob),
-            "records.json": json.dumps(dict(target=digest, records=records),indent=1).encode()+b"\n",
+            "records.json": json.dumps(dict(target=digest, records=records),indent=1, sort_keys=True).encode()+b"\n",
             "candidates.json": json.dumps(dict(schema_version=1, windows=[], data_windows=windows),
-                                         indent=1).encode()+b"\n"}
+                                         indent=1, sort_keys=True).encode()+b"\n"}
 
 
 with tempfile.TemporaryDirectory(dir="work") as folder:
