@@ -229,7 +229,12 @@ def seconds_model(secs, nanos):
     if type(secs) is not int or type(nanos) is not int:
         raise ValueError('seconds_model requires exact int secs and nanos')
     """The f64 the two channel futures store: max(0, secs + nanos / 1e9), +inf -> 0."""
-    value = max(float(secs) + float(nanos) / 1e9, 0.0)
+    try:
+        value = max(float(secs) + float(nanos) / 1e9, 0.0)
+    except OverflowError:
+        # An int too wide for f64 is the +inf/-inf the stored
+        # double saturates to; both arms of the model give 0.0.
+        return 0.0
     return 0.0 if value == float('inf') else value
 
 
