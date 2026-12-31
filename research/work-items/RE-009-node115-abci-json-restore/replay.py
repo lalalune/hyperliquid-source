@@ -222,7 +222,7 @@ def main():
                jem_lock=lock("RE-010-node115-l1-shared-hash-byte-matches"),
                records=[record,graph],helpers=helpers)
     for name,content in [("bodies.bin",outer[0]+inner[0]),
-                         ("census.json",json.dumps(doc,indent=2,default=bytes.hex).encode()+b"\n")]:
+                         ("census.json",json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b"\n")]:
         p = HERE/name
         if "--write" in sys.argv:
             p.write_bytes(content)
