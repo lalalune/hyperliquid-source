@@ -36,6 +36,28 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import fixed, frame, read_va, relative_relocations, rip_target, text
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-user-state-long-names-115'
@@ -237,7 +259,7 @@ def bind(data, fdes):
             raise ValueError(f'reference at {va:#x} changed')
     rel = relative_relocations(data)
     for slot, target in RELOCATIONS.items():
-        if rel.get(slot) != target:
+        if _get_strict(rel, slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
     for va, expect in STRINGS.items():
         if read_va(data, va, len(expect)) != expect:
@@ -255,7 +277,7 @@ def bind(data, fdes):
         raise ValueError('Position Debug offsets do not match the serde writer')
     if {off: f['name'] for off, f in by_offset.items()} != POSITION_DEBUG_NAMES:
         raise ValueError('Position Debug field names changed')
-    vt_fmt = {f['name']: rel.get(f['vtable'] + 0x18) for f in fields}
+    vt_fmt = {f['name']: _get_strict(rel, f['vtable'] + 0x18) for f in fields}
     if vt_fmt['leverage'] != LEVERAGE_DEBUG or vt_fmt['cum_funding'] != CUM_DEBUG:
         raise ValueError('field vtables changed')
     calls = slot_calls(data, FIELD5_SLOT)
@@ -276,7 +298,7 @@ def bind(data, fdes):
                           % (hex(FIELD5_SLOT), hex(FIELD5)),
             'debug_fields_in_order': [{'name': f['name'], 'offset': hex(f['offset']), 'by_reference': f['by_reference'],
                                        'vtable': hex(f['vtable']), 'vtable_size': f['size'],
-                                       'vtable_fmt': hex(rel.get(f['vtable'] + 0x18, 0))} for f in fields],
+                                       'vtable_fmt': hex(_get_strict(rel, f['vtable'] + 0x18, 0))} for f in fields],
             'serde_writer': hex(POSITION_JSON),
             'short_to_long': position,
         },
