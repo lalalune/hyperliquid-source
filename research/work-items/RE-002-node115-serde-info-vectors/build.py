@@ -22,7 +22,7 @@ def resolve(release, metadata):
         directory = release / '.fingerprint'
         match, = [f for alias in {crate, crate.replace('_', '-')}
                   for f in directory.glob(alias + '-*/lib-*')
-                  if not f.name.endswith('.json') and f.read_text() == expected]
+                  if not f.name.endswith('.json') and f.read_text(encoding="utf-8") == expected]
         stem = 'lib' + crate + '-' + match.parent.name.split('-')[-1] + '.rlib'
         links[name] = release / 'deps' / stem
     return links
@@ -78,7 +78,7 @@ def main():
         sub = item.stem[3:]
         metadata = json.loads((directory/'.fingerprint'/sub/'lib-serde_json.json').read_bytes())
         itoa = resolve(directory, metadata)['itoa']
-        dep = (directory/'deps'/(itoa.stem[3:]+'.d')).read_text()
+        dep = (directory/'deps'/(itoa.stem[3:]+'.d')).read_text(encoding="utf-8")
         require('/itoa-'+version+'/src/lib.rs' in dep, 'itoa version')
         print(itoa.name, version, digest(itoa.read_bytes()), flush=True)
     api = pinned(base/'RE-011-i3921-info-api-json-serializers-wave2-115/src/lib.rs',
@@ -109,7 +109,7 @@ def main():
             code = code.replace(field,'    #[serde(rename = "tokenx")]\n'+field)
             model = web.replace(b'serialize_field("openOrders"', b'serialize_field("openOrderx"')
         src = work/'typed.rs'
-        src.write_text(code)
+        src.write_text(code, encoding="utf-8")
         (work/'api.rs').write_bytes(api)
         (work/'web.rs').write_bytes(model)
         extra.extend(['--remap-path-prefix='+str(out)+'=/projection',
