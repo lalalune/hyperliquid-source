@@ -22,7 +22,7 @@ def build():
     shutil.copyfile(crate / "Cargo.toml", work / "Cargo.toml")
     (work / "src").mkdir(exist_ok=True)
     shutil.copyfile(packet / "probe.rs", work / "src/main.rs")
-    rows = [f"Wire{i:03} => {json.dumps(name)}" for i, name in enumerate(names)]
+    rows = [f"Wire{i:03} => {json.dumps(name, sort_keys=True)}" for i, name in enumerate(names)]
     (work / "src/names.rs").write_text("probes! {\n" + ",\n".join(rows) + "\n}\n")
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked",
                     "-j2", "--manifest-path", str(work / "Cargo.toml"),
