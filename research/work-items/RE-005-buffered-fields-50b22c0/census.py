@@ -246,7 +246,7 @@ def main():
     assert bytes.fromhex('be22000000b910000000') in im.body(FIXED)
     print('20-byte control, same outer, child', len(wide), digest(wide), 'buffer 42, input 20')
     doc = dict(target_sha256=R.SHA, records=rows[:3], helpers=rows[3:])
-    for filename, content in [('bodies.bin', data), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for filename, content in [('bodies.bin', data), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/filename).write_bytes(content)
         assert (HERE/filename).read_bytes() == content
@@ -292,7 +292,7 @@ def register(rows):
         for name in ('census.py', 'census.json', 'bodies.bin'):
             (folder/name).symlink_to(HERE/name)
         index = scratch/'research/byte-windows.json'
-        index.write_text(json.dumps(dict(windows=[], evidence_sha256={})))
+        index.write_text(json.dumps(dict(windows=[], evidence_sha256={}), sort_keys=True))
         previous = register_census_delta.ROOT
         try:
             register_census_delta.ROOT = scratch
@@ -305,7 +305,7 @@ def register(rows):
         doc = json.loads(path.read_bytes())
         doc['windows'] = [w for w in doc['windows'] if not w['id'].startswith(WINDOW_PREFIX)]
         doc['windows'].extend(w for w in result['windows'] if w['component'] == component)
-        path.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False)+'\n')
+        path.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False, sort_keys=True)+'\n')
     pins = json.loads((ROOT/'research/byte-windows.json').read_bytes())['evidence_sha256']
     replace_windows(ROOT, {}, {**pins, **result['evidence_sha256']})
 
