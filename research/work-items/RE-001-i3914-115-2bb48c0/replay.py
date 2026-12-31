@@ -38,7 +38,7 @@ def frame(m, start, end):
     require(cie in (0x103d604, 0xca6ed8) and length >= 12, "CIE")
     require(m[cie+(24 if cie == 0x103d604 else 16)] == 0x1b, "pcrel sdata4")
     require((p+8+delta, size) == (start, end-start), "FDE")
-    print(f"FDE {p:#x} CIE {cie:#x} [{start:#x},{end:#x}) {size}")
+    print(f"FDE {p:#x} CIE {cie:#x} [{start:#x},{end:#x}) {size}", flush=True)
 
 
 def witnesses(d):
@@ -76,11 +76,11 @@ def witnesses(d):
 
 def replay(m):
     require(hashlib.sha256(m).hexdigest() == SHA, "wrong node")
-    print("RE-001 #3914 node115", SHA, "capstone", capstone.__version__)
+    print("RE-001 #3914 node115", SHA, "capstone", capstone.__version__, flush=True)
     inv = Path("research/work-items/RE-001-node115-l1-shared-binary-inventory/undecided.tsv")
     rows = [line for line in inv.read_text().splitlines() if line.startswith("0x2bb48c0\t")]
     require(len(rows) == 1, "baseline")
-    print("before", rows[0])
+    print("before", rows[0], flush=True)
     for start, end in [(0x2761fe0, 0x27622e6), (TARGET, 0x2bb5293),
                        (0x2bb98a0, 0x2bba0f5), (0x35bf460, 0x35bf4f2),
                        (0x4556410, 0x4556544)]:
@@ -93,11 +93,11 @@ def replay(m):
                 hits.append(i+4096)
             i += 1
     require(hits == [0x2762116], "direct references")
-    print("text E8/E9 candidate", hex(hits[0]))
+    print("text E8/E9 candidate", hex(hits[0]), flush=True)
     rel = [(v,t,a) for v,t,a in struct.iter_unpack("<QQq", m[0x6be8:0x16a8b0])
            if v == 0x64e6498 or (t == 8 and a == TARGET)]
     require(rel == [(0x64e6498, 8, 0x369a210)], "user fallback")
-    print("RELATIVE 0x64e6498 -> 0x369a210, no RELATIVE to target")
+    print("RELATIVE 0x64e6498 -> 0x369a210, no RELATIVE to target", flush=True)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     d = {}
     for start, end in [(0x2761fe0, 0x276211b), (TARGET, 0x2bb4b69),
@@ -107,7 +107,7 @@ def replay(m):
         cursor = start
         for ins in md.disasm(m[start-4096:end-4096], start):
             d[cursor] = (ins.mnemonic+" "+ins.op_str).strip()
-            print(f"{cursor:x} {ins.bytes.hex()} {d[cursor]}")
+            print(f"{cursor:x} {ins.bytes.hex()} {d[cursor]}", flush=True)
             cursor += ins.size
         require(cursor == end, "decode gap")
     witnesses(d)
@@ -116,10 +116,10 @@ def replay(m):
         try:
             witnesses({**d, at: d[at].replace(old, new)})
         except ValueError as err:
-            print("rejected", err)
+            print("rejected", err, flush=True)
         else:
             raise ValueError("control accepted")
-    print("after: RSI user, capture+32 collection, capture+48 key, tree 176 / ring 184+offset 8")
+    print("after: RSI user, capture+32 collection, capture+48 key, tree 176 / ring 184+offset 8", flush=True)
 
 
 with open("artifacts/node/115/hl-node", "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as node:
