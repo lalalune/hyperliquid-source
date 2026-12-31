@@ -12,6 +12,22 @@ import json
 import sys
 from pathlib import Path
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -478,7 +494,7 @@ def byte_mutants(image):
         off = text_offset(image, entry)
         at = -1
         for _ in range(nth + 1):
-            at = d.find(pattern, off if at < 0 else at + 1, off + span)
+            at = _find_strict(d, pattern, off if at < 0 else at + 1, off + span)
         if at < 0:
             raise Error('pattern missing at %#x' % entry)
         return at - off + entry
