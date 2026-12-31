@@ -24,6 +24,17 @@ import json
 import struct
 import sys
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -559,7 +570,7 @@ DATA_LENS = (0, 1, 5, 0x7f, 0x80, 0x81, 0x100, 300)
 
 
 def blob(n, salt):
-    return bytes((i * 37 + n + salt) & 0xff for i in range(n))
+    return bytes((i * 37 + n + salt) & 0xff for i in _exact_range(n))
 
 
 def scenarios(body):
