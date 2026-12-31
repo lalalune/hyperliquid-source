@@ -27,6 +27,28 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 SNAPSHOT = 'artifacts/node/115/hl-node'
@@ -110,7 +132,7 @@ def fde_map():
 
 
 def body_record(data, start, end, want_sha, extents):
-    check(extents.get(start) == end, f'no FDE for body {start:#x}')
+    check(_get_strict(extents, start) == end, f'no FDE for body {start:#x}')
     raw = read(start, data, end - start)
     digest = sha(raw)
     check(digest == want_sha, f'digest drift {start:#x}')
@@ -243,13 +265,13 @@ def resolve_slots(data):
     names = dynsym_names(data)
     records = {}
     for slot, want in SLOTS_EXPECTED.items():
-        entries = rela.get(slot, [])
+        entries = _get_strict(rela, slot, [])
         check(len(entries) == 1, f'slot {slot:#x} rela count drift')
         typ, sym_idx, add = entries[0]
         if typ == 8:
             got = ('relative', hex(add))
         elif typ == 6:
-            got = ('glob_dat', names.get(sym_idx, '').split('@')[0])
+            got = ('glob_dat', _get_strict(names, sym_idx, '').split('@')[0])
         else:
             got = (f'type{typ}', hex(add))
         check(got == want, f'slot {slot:#x} resolution drift: {got}')
@@ -341,7 +363,7 @@ def locations_record(data):
                 cand = int(m.group(1), 16)
                 if not (0x6400000 <= cand < 0x6600000):
                     continue
-                for (typ, _sym, add) in rela.get(cand, []):
+                for (typ, _sym, add) in _get_strict(rela, cand, []):
                     if typ != 8:
                         continue
                     raw = read(add, data, 200)
@@ -680,7 +702,7 @@ def analyze(data):
         check(got == want, f'call census drift for {role}')
     rrefs = rela_refs(data, starts)
     for role, hits in rrefs.items():
-        want = RELA_REFS_EXPECTED.get(role, [])
+        want = _get_strict(RELA_REFS_EXPECTED, role, [])
         check(hits == want, f'rela refs drift for {role}: {hits}')
     srefs = stored_ptr_refs(data, starts)
     for role, hits in srefs.items():
