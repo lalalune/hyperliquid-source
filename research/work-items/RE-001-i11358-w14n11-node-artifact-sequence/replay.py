@@ -180,7 +180,7 @@ def main():
         b=bytearray(body);b[i]^=1;require(sha(b)!=evidence['windows'][0]['sha256'],'fingerprint corruption')
     rust=['rustc','+1.95.0','--edition=2024','-C','opt-level=2']
     run(rust+['--test',str(P/'sequence.rs'),'-o',str(S/'tests')])
-    testlog=run([str(S/'tests')]);print(testlog,end='');save('rust-tests.log',testlog)
+    testlog=run([str(S/'tests')]);print(testlog,end='', flush=True);save('rust-tests.log',testlog)
     run(rust+[str(P/'sequence.rs'),'-o',str(S/'probe')])
     rows=cases();stdin=''.join(' '.join(map(str,x))+'\n' for x in rows)
     oracle=[expected(x) for x in rows]
@@ -214,7 +214,7 @@ def main():
         require(len(got)==len(rows) and bad,'surviving mutant '+name)
         i=bad[0];mutation_logs.append(f'{name}: {len(bad)} differences; input={rows[i]}\nexpected={oracle[i]}\nactual={got[i]}\n')
     save('mutations.log','\n'.join(mutation_logs))
-    print(f'{len(rows)} static-contract/Rust comparisons; {len(mutants)} source mutants rejected; {len(body)} fingerprint controls')
+    print(f'{len(rows)} static-contract/Rust comparisons; {len(mutants)} source mutants rejected; {len(body)} fingerprint controls', flush=True)
     result={'comparisons':len(rows),'mismatches':0,'rust_tests':5,'source_mutants':len(mutants),'fingerprint_controls':len(body),
             'rustc':run(['rustc','+1.95.0','--version']).strip(),'python':sys.version.split()[0],
             'objdump':run(['objdump','--version']).splitlines()[0],
