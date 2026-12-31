@@ -361,7 +361,7 @@ def main():
             doc = dict(target_sha256=SHA, base=BASE_COMMIT, inputs=inputs(), records=[row],
                        helper_registrations=older, compiler=subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True))
             BIN.write_bytes(body)
-            DOC.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+            DOC.write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
     doc = json.loads(DOC.read_bytes())
     require(doc['target_sha256'] == SHA and doc['base'] == BASE_COMMIT, 'target provenance')
     saved, = doc['records']
@@ -372,7 +372,7 @@ def main():
         require(registered(args.registry, image, saved['helpers']) == doc['helper_registrations'],
                 'helper registration drift')
     if args.candidate:
-        args.candidate.write_text(json.dumps(candidate(saved), separators=(',', ':')) + '\n')
+        args.candidate.write_text(json.dumps(candidate(saved), separators=(',', ':'), sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
