@@ -224,7 +224,7 @@ def main():
                target_body_sha256=digest(captured), comparison=result, relocations=rels, references=refs)
     doc = dict(target_sha256=SHA256, records=[rec], **proof,
                controls=controls(body, captured, rels, bytes.fromhex(proof['chain_table'])))
-    for filename, text in [('records.json', json.dumps(doc, indent=2)+'\n'), ('rebuilt.hex', body.hex()+'\n')]:
+    for filename, text in [('records.json', json.dumps(doc, indent=2, sort_keys=True)+'\n'), ('rebuilt.hex', body.hex()+'\n')]:
         if args.write:
             (HERE / filename).write_text(text)
         require((HERE / filename).read_text() == text, f'evidence drift in {filename}')
