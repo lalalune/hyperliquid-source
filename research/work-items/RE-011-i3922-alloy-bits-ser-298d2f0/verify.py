@@ -739,7 +739,7 @@ def main():
         need(doc_a == doc_b, "independent builds a and b produced different records")
         if "--write" in args:
             (HERE / "bodies.bin").write_bytes(blob_a)
-            (HERE / "records.json").write_text(json.dumps(doc_a, indent=2) + "\n", encoding="utf-8")
+            (HERE / "records.json").write_text(json.dumps(doc_a, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         else:
             need(blob_a == (HERE / "bodies.bin").read_bytes(), "rebuilt bodies.bin differs from recorded")
             need(doc_a == json.loads((HERE / "records.json").read_text(encoding="utf-8")), "rebuilt records.json differs from recorded")
