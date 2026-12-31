@@ -868,6 +868,21 @@ def rip_reference(data, secs, site, prefix):
 
 
 def tsv(header, rows):
+    # Evidence TSV is read back column-wise: csv quoting a
+    # cell containing a tab/newline/quote, or a row shorter
+    # than the header, silently produced a table whose
+    # columns no longer match the header. Refuse both.
+    if type(header) not in (list, tuple) or not header or any(
+            type(h) is not str or any(c in h for c in '\t\r\n"') for h in header):
+        raise ValueError('invalid TSV header')
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid TSV rows')
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(header) or any(
+                type(cell) not in (str, int)
+                or (type(cell) is str and any(c in cell for c in '\t\r\n"'))
+                for cell in row):
+            raise ValueError('invalid TSV rows')
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
