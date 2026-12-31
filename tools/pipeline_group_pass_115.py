@@ -61,6 +61,11 @@ class PipelineGroupPass:
     """Mutable object state for the 0x5f801f0 step."""
 
     def __init__(self, count, f30, inline, heap, groups):
+        # ZERO is the 16-byte zero record the pass fills
+        # with: rebound, inline slots were handed to the
+        # callee holding bytes no zero-fill produced.
+        if type(globals().get("ZERO")) is not bytes or globals().get("ZERO") != b"\x00" * 16:
+            raise ValueError("zero record constant is not 16 zero bytes")
         self.count = count
         self.f30 = f30
         # The stored vectors are lists of slots/entries: list()
