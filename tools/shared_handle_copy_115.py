@@ -29,6 +29,9 @@ binary claim. The selector flag and global byte are single bytes and the
 count is a dword, so integer inputs are read at that native width.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
@@ -137,7 +140,7 @@ def copy_active_handle(holder, global_byte=0):
     # the holder never held. Exact int/str and other opaque
     # tokens pass through unchanged, and the unselected
     # slot stays unread.
-    if isinstance(pointer, (int, str, float, complex)) and \
+    if isinstance(pointer, (int, str, float, complex, Decimal, Fraction)) and \
             type(pointer) not in (int, str):
         raise TypeError("pointer must be an exact qword or opaque token")
     if _is_null_qword(control):
