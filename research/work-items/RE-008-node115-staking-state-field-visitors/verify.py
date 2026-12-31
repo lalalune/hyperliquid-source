@@ -368,7 +368,7 @@ def run(write: bool, self_test: bool) -> int:
                 "toolchain": {"rustc": version, "flags": FLAGS},
                 "bodies": {"path": "bodies.bin", "bytes": len(bodies), "sha256": sha256(bytes(bodies))},
                 "totals": totals, "records": records}
-    text = json.dumps(document, indent=1) + "\n"
+    text = json.dumps(document, indent=1, sort_keys=True) + "\n"
     summary = (f"{totals['relocation_qualified_windows']}/{totals['windows']} relocation-qualified, "
                f"{totals['bytes']} B, {totals['raw_equal_bytes']} raw-equal bytes, "
                f"{totals['data_references_equal']}/{totals['data_references']} data references equal")
