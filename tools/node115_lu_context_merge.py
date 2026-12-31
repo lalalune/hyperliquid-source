@@ -81,6 +81,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -1504,7 +1524,7 @@ def _loop_coverage(rows):
         if mn == "movups":
             m = re.search(r"movups\s+%xmm\d+,-0x([0-9a-f]+)\(%rax\)", rest)
             if m:
-                stores[int(m.group(1), 16)] = stores.get(int(m.group(1), 16), 0) + 1
+                stores[int(m.group(1), 16)] = _get_strict(stores, int(m.group(1), 16), 0) + 1
         elif mn == "movdqu":
             m = re.search(r"movdqu\s+-0x([0-9a-f]+)\(%rcx\),%xmm\d+", rest)
             if m:
