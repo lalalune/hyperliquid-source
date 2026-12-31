@@ -1771,6 +1771,8 @@ def main(argv=None):
     parser.add_argument("--vectors", type=int, default=12000)
     parser.add_argument("--no-mutants", action="store_true")
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     image = load_image()
     files = render(analyse(image, vectors=args.vectors, mutate=not args.no_mutants))
     args.out.mkdir(parents=True, exist_ok=True)
