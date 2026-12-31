@@ -35,6 +35,23 @@ subcode at +0x01, builder-arg byte at +0x02, message pointer at
 """
 from types import MappingProxyType
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 FORMAT_VERSION_KEY = b"__persistent_stats_format_version__"
 COMPATIBLE_VERSION_KEY = b"__persistent_stats_compatible_version__"
 NOT_FOUND_PREFIX = b"Persistent stats version key "
@@ -341,7 +358,7 @@ def _source_field(source, name):
     # surrogate string, a bare object) died raw with
     # AttributeError instead of refusing the operand itself.
     try:
-        return getattr(source, name)
+        return _getattr_strict(source, name)
     except AttributeError:
         raise ValueError(
             "produce source must carry an exact %s field" % name)
