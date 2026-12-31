@@ -178,7 +178,7 @@ def main():
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as build_dir:
         report, raw, linked = compare(build(Path(build_dir)))
-    for filename, data in [("records.json", (json.dumps(report, indent=2)+"\n").encode()),
+    for filename, data in [("records.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()),
                            ("source.bin", raw), ("linked.bin", linked)]:
         path = HERE / filename
         if args.write:
