@@ -475,7 +475,7 @@ def main(write=False):
                   layout_hypothesis="Nearest eligible writer and child within this link, tested by raw equality",
                   witnesses=proof, records=rows, frames=frames, data=unwind_rows)
     files = {"placed.bin": placed, "frames.bin": data,
-             "comparison.json": (json.dumps(result, indent=2)+"\n").encode()}
+             "comparison.json": (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()}
     for name, blob in files.items():
         if write:
             (HERE / name).write_bytes(blob)
