@@ -159,7 +159,12 @@ def destroy_chain(obj):
     # (end - begin) / 8 term of the total, even when no
     # second-chunk slot is visited.
     second_chunk = _chunk("second_chunk", _field(obj, "second_chunk", "object"))
-    total = (first_count + len(second_chunk)) & MASK64
+    # The walk total is a count, not a wrapping qword sum:
+    # first_count at 2**64-1 plus one second-chunk element
+    # wrapped to zero, so no element was destroyed at all.
+    if first_count > MASK64 - len(second_chunk):
+        raise ValueError("element count wraps the walk total")
+    total = first_count + len(second_chunk)
     first_needed = min(total, FIRST_CHUNK_LIMIT)
     second_needed = total - FIRST_CHUNK_LIMIT if total > FIRST_CHUNK_LIMIT else 0
     elements = []
