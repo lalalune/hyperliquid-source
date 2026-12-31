@@ -213,9 +213,9 @@ if __name__ == "__main__":
         facts = extract(image, args.build)
         if args.write:
             verify(image, facts)
-            path.write_text(json.dumps(facts, indent=2)+"\n")
+            path.write_text(json.dumps(facts, indent=2, sort_keys=True)+"\n")
         require(facts == json.loads(path.read_bytes()), "compiled object evidence changed")
     else:
         require(not args.write, "--write requires --build")
         facts = json.loads(path.read_bytes())
-    print(json.dumps(verify(image, facts), indent=2))
+    print(json.dumps(verify(image, facts), indent=2, sort_keys=True))
