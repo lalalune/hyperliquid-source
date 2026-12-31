@@ -282,7 +282,7 @@ def main(argv: list[str] | None = None) -> int:
 
     rec = build_records(args.target)
     if args.write_records:
-        args.write_records.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
+        args.write_records.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
         f"RE-002 patch analysis PASS: {rec['anchors_verified']}/{len(EXPECTED_ANCHORS)} anchors, "
         f"{rec['negative_controls_caught']}/{len(EXPECTED_ANCHORS)} negative controls caught, "
