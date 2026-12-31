@@ -313,7 +313,7 @@ def main():
                        ('records.json', report), ('placed.bin', placed)]:
         file = HERE / name
         if not isinstance(data, bytes):
-            data = (json.dumps(data, indent=2) + '\n').encode()
+            data = (json.dumps(data, indent=2, sort_keys=True) + '\n').encode()
         if args.save:
             file.write_bytes(data)
         else:
