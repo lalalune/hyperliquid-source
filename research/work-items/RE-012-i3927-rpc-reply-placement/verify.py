@@ -105,7 +105,7 @@ def main():
         code, packet = measure(C["build"](Path(tmp)))
     row, = packet["records"]
     for path, value in ((HERE / "placed.bin", code), (HERE / "records.json", packet), (SHARD, window(row))):
-        data = value if isinstance(value, bytes) else (json.dumps(value, indent=2)+"\n").encode()
+        data = value if isinstance(value, bytes) else (json.dumps(value, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
