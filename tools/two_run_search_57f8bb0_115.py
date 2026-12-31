@@ -155,6 +155,8 @@ def two_run_search(f0, f2, f3, keys, key):
         raise ValueError(
             "descriptor start %d past ring end %d" % (start, f0))
     skip = (f0 - start) & MASK
+    if f3 > f0:
+        raise ValueError("descriptor total past the ring capacity")
     if f3 <= skip:
         return _search_from_base(keys, start, f3, key)
     len1 = f3 - skip
