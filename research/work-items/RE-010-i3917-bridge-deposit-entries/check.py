@@ -478,7 +478,7 @@ def main():
                         '--target-dir', str(first/'target'), 'limits::'], check=True)
         require(result == pair(Path(tmp)/'second', node, bounds), 'build drift')
     bodies, records = result
-    for name, content in [('bodies.bin', bodies), ('records.json', (json.dumps(records, indent=2)+'\n').encode())]:
+    for name, content in [('bodies.bin', bodies), ('records.json', (json.dumps(records, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(content)
         require((HERE/name).read_bytes() == content, 'packet drift')
