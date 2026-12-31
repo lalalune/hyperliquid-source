@@ -134,7 +134,7 @@ def main():
               r['non_relocation_bytes'], r['relocation_qualified'], r.get('controls'))
     print(doc['records'][0]['panic'])
     for name, data in [('channel.bin', body), ('helpers.bin', helpers), ('control.bin', sample),
-                       ('records.json', (json.dumps(doc, indent=1)+'\n').encode())]:
+                       ('records.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(data)
         else:
