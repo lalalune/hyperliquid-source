@@ -84,7 +84,10 @@ def _begin(container, name):
 
 
 def _span(begin, cap):
-    return (_qword("cap", cap) - begin) & MASK64
+    # "cap" is documented int-or-None like "begin": None is the
+    # null capacity-end pointer, so the span wraps at qword
+    # width exactly as the cap=0 spelling does.
+    return ((0 if cap is None else _qword("cap", cap)) - begin) & MASK64
 
 
 def _snapshot_string_vector(vec, name):
