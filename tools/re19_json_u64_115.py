@@ -623,17 +623,17 @@ def generate(out):
     (out / "cases.tsv").write_text("\n".join(rows) + "\n")
     (out / "outcome-classes.tsv").write_text(
         "class\tcases\n" + "".join(f"{key}\t{classes[key]}\n" for key in sorted(classes)))
-    (out / "constants.json").write_text(json.dumps(k, indent=2, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(k, indent=2, sort_keys=True, allow_nan=False) + "\n")
     ctl = controls(image, cases)
     (out / "negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\tfirst_case\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
     total = sum(classes.values())
     summary = {"binary_sha256": SHA256, "cases": total, "mismatches": bad, "outcome_digest": digest.hexdigest(),
                "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     (out / "measure.json").write_text(json.dumps(
         {"cases": total, "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)},
-        indent=2, sort_keys=True) + "\n")
+        indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -654,7 +654,7 @@ def main(argv=None):
     except ToolError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 1 if summary["mismatches"] or summary["negative_detected"] != summary["negative_controls"] else 0
 
 
