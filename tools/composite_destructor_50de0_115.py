@@ -66,6 +66,9 @@ routine resets are reported as reset events, not silently
 applied to the inputs.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 SENTINEL_SLOT = 0x5D48450
 DELETE_ENTRY = 0x63F0D80
 DESTROY_CALLEE = 0x5D8D820
@@ -87,6 +90,15 @@ def _is_null_qword(value):
     """Null test for a pointer-vector slot qword: phase 4 skips on
     `test %rbp,%rbp` / `je` at 0x5d50f8c/0x5d50f8f for any zero qword.
     """
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
