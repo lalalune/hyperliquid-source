@@ -40,6 +40,15 @@ VTABLES = {table: ((DROP_PAGED, 80, 8) if name == "name_paged" else (DROP_NAMED,
            for name, (_, _, _, table) in WRAPPERS.items()}
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def destinations(name):
     """Linked destination of every relocation, in field order."""
     _, _, jumps, table = WRAPPERS[name]
@@ -259,7 +268,7 @@ def main():
         doc, bodies = generate(node, args.target_dir)
         (HERE / "bodies.bin").write_bytes(bodies)
         (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_224_0234)
     bodies = (HERE / "bodies.bin").read_bytes()
     check(doc, bodies, node)
     if args.rebuild:
