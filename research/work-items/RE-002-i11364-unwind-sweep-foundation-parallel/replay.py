@@ -180,15 +180,15 @@ def main():
         if args.write:
             path.write_bytes(data.encode())
         require(path.read_bytes() == data.encode(), path.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("Recompiled objects" if args.objects else "Saved records", "match the packet.")
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("Recompiled objects" if args.objects else "Saved records", "match the packet.", flush=True)
     print(len(TARGETS), "exact collectors,", sum(TARGETS.values()), "bytes after placement,",
-          sum(map(len, traces.values())), "call sites")
+          sum(map(len, traces.values())), "call sites", flush=True)
     for key, trace in traces.items():
         print(key, len(trace), "calls, cleanup transfers to panic at",
-              [hex(pad) for _, pad, action in trace if action])
-    print(len(NEW), "new exact unwind records covering", sum(NEW.values()), "bytes")
-    print("Plain vector, two booleans and inline packing controls confirmed.")
+              [hex(pad) for _, pad, action in trace if action], flush=True)
+    print(len(NEW), "new exact unwind records covering", sum(NEW.values()), "bytes", flush=True)
+    print("Plain vector, two booleans and inline packing controls confirmed.", flush=True)
 
 
 if __name__ == "__main__":
