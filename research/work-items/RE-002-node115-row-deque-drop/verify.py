@@ -175,7 +175,7 @@ def main():
                 for va in SIZES:
                     (HERE / NAMES[va]).write_bytes(raw[va])
                 code.write_bytes(placed)
-                json_path.write_text(json.dumps(doc, indent=2) + "\n")
+                json_path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
                 opts.write = False
             require(placed == code.read_bytes() and doc == json.loads(json_path.read_bytes()), "rebuild")
             require(all(raw[va] == (HERE / NAMES[va]).read_bytes() for va in SIZES), "objects")
