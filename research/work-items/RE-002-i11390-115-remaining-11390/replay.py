@@ -147,7 +147,7 @@ def main():
     print(json.dumps(dict(node115=sha, start=hex(START), end=hex(END), bytes=len(expected),
                           target_sha256=digest(expected), compiler=version, identical_builds=2,
                           relocations=FIELDS, destinations=list(map(hex, DEST)), got_target="0x635de30",
-                          original=baseline, rebuilt=result, rejected_mutations=7), indent=2))
+                          original=baseline, rebuilt=result, rejected_mutations=7), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
