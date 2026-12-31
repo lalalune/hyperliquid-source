@@ -34,6 +34,6 @@ def build(rustc,out):
     if run([exe],out/'own-rlib-repeat.tsv',input=inputs)!=actual:raise ValueError('own rlib repeat differs')
    results.append({'variant':name,'opt':opt,'rows':record['rows'],'mismatches':mismatches,'smoke_exit':smoke.returncode,'actual_sha256':hashlib.sha256(actual).hexdigest()})
  report={'target_sha256':native.SHA,'pre_rust_freeze_commit':'4897719e','source_sha256':hashlib.sha256((source/'lib.rs').read_bytes()).hexdigest(),'driver_sha256':hashlib.sha256((source/'input_only_driver.rs').read_bytes()).hexdigest(),'native_full_expected_sha256':record['expected_sha256'],'semantic_projection_sha256':record['semantic_projection_sha256'],'excluded_native_field':'division-width metadata; Z/D are boundary tags','compiler':compiler,'runs':results,'captured_process_executed':False,'whole_function_or_abi_equivalence':False}
- (out/'results.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+ (out/'results.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n');print(json.dumps(report, sort_keys=True))
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--rustc',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();build(a.rustc.resolve(),a.output.resolve())
