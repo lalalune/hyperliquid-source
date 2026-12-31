@@ -19,6 +19,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -372,7 +392,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1385,7 +1405,7 @@ def model(c, mem, mut=frozenset()):
 # ---------------------------------------------------------------- evaluation
 class CaseMachine(TraceMachine):
     def transfer(self, target, call, va):
-        role = self.role_of.get(target)
+        role = _get_strict(self.role_of, target)
         if role == "entry" and call:
             rsi, rdx, rcx = self.regs[6], self.regs[2], self.regs[1]
             if not STACK_TOP - 0x10000 <= self.regs[7] < STACK_TOP or not STACK_TOP - 0x10000 <= rcx < STACK_TOP:
@@ -1738,13 +1758,13 @@ def symbolic(image, copy, rows, lo, hi):
     out = []
     for kind, target, _ in rows:
         if kind == "got":
-            out.append("got:" + gots.get(target, f"{target:#x}"))
+            out.append("got:" + _get_strict(gots, target, f"{target:#x}"))
         elif kind == "j" and lo <= target < hi:
             out.append("j:")
         elif target == UNWIND:
             out.append("c:unwind")
         else:
-            out.append(f"{kind}:" + names.get(target, f"{target:#x}"))
+            out.append(f"{kind}:" + _get_strict(names, target, f"{target:#x}"))
     return tuple(out)
 
 
@@ -1927,7 +1947,7 @@ def generate(out, n=CASES, controls=True):
                "coverage": {f"{cp}:{role}": [hit, total] for cp, role, _, total, hit, _ in cov}}
     for got in results:
         if got["panic"]:
-            summary["panics"][got["panic"]] = summary["panics"].get(got["panic"], 0) + 1
+            summary["panics"][got["panic"]] = _get_strict(summary["panics"], got["panic"], 0) + 1
     summary["panics"] = dict(sorted(summary["panics"].items()))
     if controls:
         crow = model_controls(cases, results)
