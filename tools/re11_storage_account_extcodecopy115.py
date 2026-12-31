@@ -1604,11 +1604,11 @@ def sl_generate(out):
     ctl = sl_controls(image, cases)
     (out / "sl-negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "sl-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "sl-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True, allow_nan=False) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": classes,
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "sl-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "sl-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -2354,7 +2354,7 @@ def ar_generate(out):
         "stack_limit": AR_STACK_LIMIT,
         "loader_tags_written": {str(k): v for k, v in ar_loader_tags(insns).items()},
     }
-    (out / "ar-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
+    (out / "ar-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True, allow_nan=False) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
     (out / "ar-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
     summary = {
@@ -2367,7 +2367,7 @@ def ar_generate(out):
         "negative_controls": len(ctl), "negative_controls_detected": sum(1 for r in ctl if r[2] == "detected"),
         "outcome_classes": len(classes),
     }
-    (out / "ar-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "ar-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -3086,11 +3086,11 @@ def tw_generate(out):
     ctl = tw_controls(image, cases)
     (out / "tw-negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "tw-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "tw-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True, allow_nan=False) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": classes,
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "tw-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "tw-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -3923,7 +3923,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
                     "underflow": EC_R_UNDERFLOW, "fatal": EC_R_FATAL},
         "rip_references": {str(k): sorted(f"{x:#x}" for x in v if isinstance(x, int)) for k, v in refs.items()},
     }
-    (out / "ec-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
+    (out / "ec-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True, allow_nan=False) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
     (out / "ec-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
     summary = {
@@ -3935,7 +3935,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
         "negative_controls": len(ctl), "negative_controls_detected": sum(1 for r in ctl if r[2] == "detected"),
         "outcome_classes": len(classes),
     }
-    (out / "ec-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "ec-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -4009,7 +4009,7 @@ def generate(out, full=False, parallel=True):
         "negative_controls_detected": sum(f["negative_controls_detected"] for f in fams.values()),
         "case_listing": "full" if full else f"every {SAMPLE_EVERY}th row; full listing pinned by sha256",
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -4024,7 +4024,7 @@ def main(argv=None):
         print(f"error: {exc}", file=sys.stderr)
         return 1
     print(json.dumps({k: s[k] for k in ("cases", "mismatches", "negative_controls", "negative_controls_detected")},
-                     sort_keys=True))
+                     sort_keys=True, allow_nan=False))
     return 0
 
 
