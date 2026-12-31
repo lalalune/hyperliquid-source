@@ -173,7 +173,7 @@ class TestActionDispatchI3924RelocationsWave2(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory(dir=work_dir, prefix="stage_s4_reloc_") as td:
             staged_path = Path(td) / "byte-windows-staged.json"
-            staged_path.write_text(json.dumps(staged), encoding="utf-8")
+            staged_path.write_text(json.dumps(staged, sort_keys=True), encoding="utf-8")
             cov = byte_progress.load_coverage(ROOT, staged_path, comps)
             c_entry = cov["components"]["action-dispatch"]
             self.assertEqual(c_entry["windows"], 337)
