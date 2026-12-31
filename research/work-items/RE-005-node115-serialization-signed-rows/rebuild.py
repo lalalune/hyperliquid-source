@@ -347,7 +347,7 @@ def main():
     print(rec['unwind'])
     if args.controls:
         controls(data, rec, blob)
-    raw = json.dumps(rec, indent=2)+'\n'
+    raw = json.dumps(rec, indent=2, sort_keys=True)+'\n'
     if args.write:
         (HERE/'records.json').write_text(raw)
         (HERE/'bodies.bin').write_bytes(blob)
