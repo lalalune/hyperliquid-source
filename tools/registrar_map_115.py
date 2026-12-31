@@ -11,6 +11,9 @@ fields plus an allocation log, so tests can assert the exact operation
 sequence the binary performs.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 # --- pinned constants (see records.json) -----------------------------------
 
 MAP_ADDR = 0x6509540
@@ -73,6 +76,15 @@ def _addr(value, name="address"):
 
 
 def _is_null_qword(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # Node links and std::function managers are tested as whole
     # qwords (test %rbx,%rbx at 0x61f923f/0x620a50f, test %rbp,%rbp
     # at 0x620a564, test %rax,%rax at 0x620a52a): address 0 is
