@@ -58,6 +58,26 @@ from pathlib import Path
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -347,7 +367,7 @@ def resolved_word(data, by_offset, va):
     """The value a pointer cell holds after load-time fixups:
     the RELATIVE addend when one targets the cell, else the raw
     stored word."""
-    entry = by_offset.get(va)
+    entry = _get_strict(by_offset, va)
     if entry is not None and entry[0] == 'RELATIVE':
         return entry[1]
     return word(data, va)
@@ -457,7 +477,7 @@ def init_fn_calls(data, by_offset):
                            '<i', raw[1:5])[0])})
         elif raw[:2] == b'\xff\x15' and len(raw) == 6:
             slot = va + 6 + struct.unpack('<i', raw[2:6])[0]
-            kind, val = by_offset.get(slot, (None, None))
+            kind, val = _get_strict(by_offset, slot, (None, None))
             slots.append({'site': hex(va), 'slot': hex(slot),
                           'target': (hex(val) if isinstance(val, int)
                                      else val)})
@@ -555,7 +575,7 @@ def text_census(data):
     wrapper_hits = []
     for fva, target, op in range_hits:
         key = (hex(target), hex(op))
-        by_target_op[key] = by_target_op.get(key, 0) + 1
+        by_target_op[key] = _get_strict(by_target_op, key, 0) + 1
         if target in (CELL + 8, CELL + 0x10):
             value_load_bodies.add(containing(fva))
         if containing(fva) == OWNERS['wrapper_a'][0]:
@@ -579,7 +599,7 @@ def text_census(data):
     hist = {}
     for s in features.values():
         key = ','.join(sorted(s))
-        hist[key] = hist.get(key, 0) + 1
+        hist[key] = _get_strict(hist, key, 0) + 1
     require(len(sys_slot_sites) == 1553,
             'sys once slot call census changed')
     require(rel32[ACCESSOR] == [] and rel32[SYS_ONCE] == [],
@@ -650,7 +670,7 @@ def analyze(data):
     _, rows, _ = fde_extents(data)
     by_start = {r['start']: r for r in rows}
     for role, (a, b, want) in sorted(OWNERS.items()):
-        row = by_start.get(a)
+        row = _get_strict(by_start, a)
         require(row is not None and row['end'] == b,
                 f'{role} FDE extent changed')
         digest = hashlib.sha256(read(data, a, b - a)[1]).hexdigest()
@@ -754,7 +774,7 @@ def exports(data):
              ['objdump', '-d', f'--start-address={a:#x}',
               f'--stop-address={b:#x}', str(snapshot)], text=True)
             ins = decode_export(asm, a, b, read(data, a, b - a)[1])
-            for va in PIN_STARTS.get(role, []):
+            for va in _get_strict(PIN_STARTS, role, []):
                 require(va in ins,
                         f'{role} instruction start missing')
             out[role] = asm.replace(str(snapshot),
