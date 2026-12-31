@@ -33,8 +33,8 @@ def build(test):
 if __name__ == "__main__":
     built = build(True)
     assert built == build(False)
-    print("RE-001 #3906 node #115", m["digest"])
-    print("Two builds agree. Ordering and parallel split tests passed.")
+    print("RE-001 #3906 node #115", m["digest"], flush=True)
+    print("Two builds agree. Ordering and parallel split tests passed.", flush=True)
     frames = sp.check_output(["readelf", "-wf", m["node"]], text=True).splitlines()
     dyn = sp.check_output(["readelf", "-rW", m["node"]], text=True).splitlines()
     bindings = []
@@ -75,7 +75,7 @@ if __name__ == "__main__":
             bad=placed.copy()
             bad[j]^=1
             assert bad!=t
-        print(hex(a),stats["raw_equal_bytes"],"raw",len(r),"fields",n,"placed and corruptions rejected")
+        print(hex(a),stats["raw_equal_bytes"],"raw",len(r),"fields",n,"placed and corruptions rejected", flush=True)
         records.append(dict(name=name,frame=frame,source=b.hex(),target=t.hex(),relocations=r,
                             destinations=list(map(hex,edges)),stats=stats))
     assert records[0]["relocations"][2]["symbol"]==records[1]["name"]
@@ -89,7 +89,7 @@ if __name__ == "__main__":
     wrong=bytearray.fromhex(records[1]["target"])
     struct.pack_into("<i",wrong,106,0x35c3940-0x3ebd810-110)
     assert wrong!=read(0x3ebd810,554)
-    print("Wrong completion destination rejected at consume call. Panic site rayon/src/vec.rs 221:35.")
+    print("Wrong completion destination rejected at consume call. Panic site rayon/src/vec.rs 221:35.", flush=True)
     result=dict(target_sha256=m["digest"],command=command,source_sha256=sha(source.encode()),
                 bindings=bindings,records=records)
     files={"records.json":json.dumps(result,indent=2)+"\n","bridge.hex":records[1]["source"]+"\n"}
