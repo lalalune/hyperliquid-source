@@ -79,7 +79,7 @@ if __name__ == '__main__':
     if args.capture:
         report=json.loads(path.read_text()) if path.exists() else dict(target_sha256=v.SHA, targets=target(),builds={})
         report['builds'][args.variant]=capture(args.capture)
-        path.write_text(json.dumps(report,indent=2)+'\n')
+        path.write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
     report=verify(json.loads(path.read_text()))
     print(v.SHA)
     print('target lengths', [(hex(r['start']),r['length']) for r in report['targets']])
