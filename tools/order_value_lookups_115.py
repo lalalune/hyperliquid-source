@@ -1114,6 +1114,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     measure = generate(args.out)
     print(json.dumps(measure, sort_keys=True))
     return 0 if measure["mismatches"] == 0 and measure["negative_controls"] == measure["negative_detected"] else 1
