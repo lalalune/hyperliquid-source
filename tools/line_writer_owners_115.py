@@ -46,6 +46,8 @@ FLUSH_BYTE = 0xaa
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read_va requires exact bytes data and int va/size')
+    if va < 0 or size < 0:
+        raise ValueError('read_va requires unsigned va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
