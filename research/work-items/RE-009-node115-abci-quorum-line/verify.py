@@ -160,7 +160,7 @@ def verify(args):
     data = dict(target_sha256=d.SHA, records=[row], census=census, fields=FIELDS, witnesses=witnesses(node),
                 source=d.digest((HERE / "quorum.rs").read_bytes()), lock=d.digest((HARNESS / "Cargo.lock").read_bytes()),
                 caller_sha256=d.digest(wrapper), prior=negative, wrong_key=wrong["keys"])
-    body = json.dumps(data, indent=2) + "\n"
+    body = json.dumps(data, indent=2, sort_keys=True) + "\n"
     if args.write:
         (HERE / "compiled.json").write_text(body)
     require((HERE / "compiled.json").read_text() == body, "record drift")
