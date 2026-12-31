@@ -139,7 +139,7 @@ def main():
         'local_branches':aa[3], 'old_64_byte_first_difference':first,
         'old_64_byte_target_hex':read(x,64).hex(),'old_64_byte_reference_hex':read(y,64).hex(),
         'controls':controls,'verdict':'not admissible as exact copy; literal objection corrected; both callees unequal'}
-    print(json.dumps(result,indent=2))
+    print(json.dumps(result,indent=2), flush=True)
     expected=HERE/'observations.json'
     if expected.exists():require(json.loads(expected.read_text())==json.loads(json.dumps(result)), 'saved observations drift')
 
