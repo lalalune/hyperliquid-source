@@ -801,6 +801,11 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            # OF is undefined after a shift/rotate with masked count
+            # greater than 1 (Intel SDM); a condition reading it must
+            # halt instead of consuming an invented/stale value.
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -913,6 +918,8 @@ class Machine:
             else:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
+            if self.of is None:
+                raise Halt("overflow flag read after an instruction that leaves OF undefined")
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
@@ -1024,7 +1031,7 @@ class Machine:
             self.put(row.a, width, result)
             if masked:  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & SIGN[width])
-                self.of = self.cf != bool(result >> (bits - 2) & 1)
+                self.of = (self.cf != bool(result >> (bits - 2) & 1)) if masked == 1 else None
         elif op == "rol":
             bits = 8 * width
             masked = self.get(row.b, 1) & (63 if width == 8 else 31)
@@ -1034,7 +1041,7 @@ class Machine:
             self.put(row.a, width, result)
             if masked:  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & 1)
-                self.of = bool(result & SIGN[width]) != self.cf
+                self.of = (bool(result & SIGN[width]) != self.cf) if masked == 1 else None
         elif op == "bt":
             # BT copies the selected bit to CF without modifying the
             # destination; the index is an immediate (0f ba /4) or a
@@ -1134,6 +1141,10 @@ class Machine:
                     self.cf = bool(source >> (count - 1) & 1)
                 if count == 1:
                     self.of = bool((value ^ result) & SIGN[width])
+                else:
+                    # OF is defined only for a masked count of 1; poison
+                    # it instead of the False set_logic invented.
+                    self.of = None
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -1202,6 +1213,8 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+                else:
+                    self.of = None  # OF undefined for SHLD/SHRD count > 1 (Intel SDM)
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
