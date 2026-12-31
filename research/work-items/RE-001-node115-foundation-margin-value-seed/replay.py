@@ -44,7 +44,7 @@ def location(t, obj, sym):
     va = FIELDS[3][1]
     assert struct.unpack('<QII', t.read(va+8, 16)) == (60, 570, 9)
     assert t.read(t.rel[va], 60).endswith(b'serde_json/src/read.rs')
-    print('Location serde_json/src/read.rs, probe 597:9 vs target 570:9')
+    print('Location serde_json/src/read.rs, probe 597:9 vs target 570:9', flush=True)
 
 
 def cfi(t, frame, obj, fn):
@@ -60,7 +60,7 @@ def cfi(t, frame, obj, fn):
     compiled = raw[start:start+44]
     assert compiled[:4] == original[:4] == struct.pack('<I', 40)
     assert compiled[12:] == original[12:] and compiled[8:12] == bytes(4)
-    print('CIE', raw[cie:cie+24].hex(), 'object FDE', compiled.hex(), 'target', original.hex())
+    print('CIE', raw[cie:cie+24].hex(), 'object FDE', compiled.hex(), 'target', original.hex(), flush=True)
 
 
 def edges(t):
@@ -85,12 +85,12 @@ def edges(t):
         (0x3f4a617, 'mov', 'qword ptr [rsp + 8], 6'),
     ]:
         assert decoded[site] == (op, text), decoded[site]
-        print(hex(site), op, text)
+        print(hex(site), op, text, flush=True)
     mask = int.from_bytes(t.read(0x3f4a564, 8), 'little')
     for b in range(256):
         branch = 6 if b > 58 else 'skip' if mask >> b & 1 else 'value' if b == 58 else 6
         assert branch == ('skip' if b in b' \t\r\n' else 'value' if b == ord(':') else 6)
-    print('delimiter classes over 256 bytes verified')
+    print('delimiter classes over 256 bytes verified', flush=True)
 
 
 def compare(t, frame, directory):
@@ -136,7 +136,7 @@ def compare(t, frame, directory):
                           names, strict=True):
         assert role in name, name
     print(hex(SITE), 'calls', hex(A), len(body), metrics['raw_equal_bytes'],
-          metrics['equal_non_relocation_bytes'], names, helpers)
+          metrics['equal_non_relocation_bytes'], names, helpers, flush=True)
     cfi(t, frame, obj, fn)
     # Every one-bit change tested here must fail either comparison or destination checks.
     for i in range(len(code)):
@@ -158,7 +158,7 @@ def compare(t, frame, directory):
         try:
             bind(t, changed, fields)
         except AssertionError:
-            print('rejected', hex(other), 'at', hex(A+pos))
+            print('rejected', hex(other), 'at', hex(A+pos), flush=True)
         else:
             raise AssertionError('accepted wrong destination')
     row = dict(**frame, offset=0, component='foundation', dependency='vendored-crates',
@@ -176,7 +176,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t = census.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t)
     cies, frames = eh_frame_records(t.raw)
     frame, = [f for f in frames if f['start'] == A]
@@ -190,7 +190,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, shift, bit flip at every offset, bindings and CFI')
+    print('verified two builds, shift, bit flip at every offset, bindings and CFI', flush=True)
