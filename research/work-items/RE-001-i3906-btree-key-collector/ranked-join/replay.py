@@ -25,7 +25,7 @@ def collect(test):
 def repeat():
     built = collect(True)
     assert built == collect(False)
-    print("RE-001 #3906 node #115", w["m"]["digest"], "two builds agree, two Rust tests passed")
+    print("RE-001 #3906 node #115", w["m"]["digest"], "two builds agree, two Rust tests passed", flush=True)
     assert "join_context" in built[4][0] and "join_context" in built[7][0]
     assert "execute" in built[5][0] and "JobResult" in built[6][0]
     for i, offsets in [(4, (421, 246, 868)), (7, (424, 249, 853))]:
@@ -53,7 +53,7 @@ def repeat():
         path.write_text(output)
     else:
         assert path.read_text() == output
-    print("Cold callback excluded: 729 source bytes vs 421 target bytes")
+    print("Cold callback excluded: 729 source bytes vs 421 target bytes", flush=True)
     return built
 
 
