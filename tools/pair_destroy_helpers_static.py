@@ -757,7 +757,7 @@ def main(argv):
     if args.verify:
         packet = Path(__file__).resolve().parents[1] / 'research' / \
             'work-items' / 'RE-015-node115-pair-destroy-helpers'
-        committed = json.loads((packet / 'records.json').read_text())
+        committed = json.loads((packet / 'records.json').read_text(encoding="utf-8"))
         report = analyze(data)
         print(json.dumps({'matches': report == committed}))
         return 0 if report == committed else 1
