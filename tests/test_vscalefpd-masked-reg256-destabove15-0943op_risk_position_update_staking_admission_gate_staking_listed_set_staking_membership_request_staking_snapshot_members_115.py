@@ -47,7 +47,7 @@ def scalef(a_bits, b_bits):
         return 0xFFF8000000000000 if (math.isinf(b) and b > 0) else a_bits
     if math.isinf(b):
         return (a_bits & (1 << 63)) if b < 0 else (a_bits & (1 << 63)) | 0x7FF0000000000000
-    n = math.trunc(b)
+    n = math.floor(b)
     if n > 3000: return (a_bits & (1 << 63)) | 0x7FF0000000000000
     if n < -3000: return a_bits & (1 << 63)
     try: return dbits(math.ldexp(a, n))
@@ -94,7 +94,12 @@ class MaskedReg256DestAbove15Vscalefpd(unittest.TestCase):
                     self.assertEqual(m.zmm[17], model(SRC1, SRC2, OLD, mask, 1), hex(mask))
                 m = machine(mod, k={2: 0xF}, ymm={17: packq(OLD), 3: packq(SRC1), 4: packq(SRC2)})
                 m.step(dec(mod, [0x62, 0xE2, 0xE5, 0x2A, 0x2C, 0xCC]))
-                self.assertEqual([dval((m.zmm[17] >> (64*i)) & ((1<<64)-1)) for i in range(4)], [6.0, -1.5, 2.5, -0.75])
+                self.assertEqual([dval((m.zmm[17] >> (64*i)) & ((1<<64)-1)) for i in range(4)], [6.0, -0.75, 2.5, -0.375])
+                s1 = [dbits(1.0), dbits(1.0), dbits(2.0), dbits(-1.0)]
+                s2 = [dbits(-0.5), dbits(-1.5), dbits(-0.5), dbits(-1.5)]
+                m = machine(mod, k={2: 0xF}, ymm={17: packq(OLD), 3: packq(s1), 4: packq(s2)})
+                m.step(dec(mod, [0x62, 0xE2, 0xE5, 0x2A, 0x2C, 0xCC]))
+                self.assertEqual([dval((m.zmm[17] >> (64*i)) & ((1<<64)-1)) for i in range(4)], [0.5, 0.25, 1.0, -0.25])
                 s1 = [dbits(float("inf")), dbits(0.0), dbits(1.0), 0x7FF4000000000001]
                 s2 = [dbits(float("-inf")), dbits(float("inf")), dbits(float("inf")), dbits(1.0)]
                 m = machine(mod, k={2: 0xF}, ymm={17: packq(OLD), 3: packq(s1), 4: packq(s2)})
