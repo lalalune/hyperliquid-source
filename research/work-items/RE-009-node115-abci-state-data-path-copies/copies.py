@@ -115,7 +115,7 @@ def audit(write):
                             source_offset=0, source_length=SIZE, source_body_sha256=sha(body), symbol=first["symbol"],
                             relocations=relocs, links=links, comparison=comparison, callers=calls[start]))
     result = dict(target_sha256=sha(target.data), first_copy=hex(FIRST), census=[hex(s) for s in qualified], records=records)
-    data = (json.dumps(result, indent=2) + "\n").encode()
+    data = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
     path = HERE / "compiled.json"
     if write:
         path.write_bytes(data)
