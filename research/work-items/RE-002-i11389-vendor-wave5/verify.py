@@ -484,7 +484,7 @@ def main() -> int:
             "rust_unit_tests": unit_tests,
             "records": records,
         }
-        (PKT / "records.json").write_text(json.dumps(payload, indent=2) + "\n")
+        (PKT / "records.json").write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
         log_lines = [
             f"target_sha256: {NODE115_SHA256}",
             f"rustc: {rustc_ver}",
