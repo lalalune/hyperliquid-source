@@ -46,6 +46,26 @@ u64->double conversion.
 """
 
 import math
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 MASK64 = (1 << 64) - 1
 TWO63 = 1 << 63
@@ -603,7 +623,7 @@ class Statistics:
         count = 1 << (shard_bits & 63)
         total = 0
         for i in range(count):
-            total = (total + shards[i]["counters"].get(index, 0)) & MASK64
+            total = (total + _get_strict(shards[i]["counters"], index, 0)) & MASK64
         return total
 
     def locked_ticker_read(self, index):
@@ -642,7 +662,7 @@ class Statistics:
         count = 1 << (shard_bits & 63)
         temp = Histogram()
         for i in range(count):
-            record = shards[i]["histograms"].get(hist_id)
+            record = _get_strict(shards[i]["histograms"], hist_id)
             if record is not None:
                 temp._merge_inner(record)
         return temp
