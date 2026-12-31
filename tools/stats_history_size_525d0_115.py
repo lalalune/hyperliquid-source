@@ -151,6 +151,8 @@ def _check_history(history, all_entries=False):
     if type(history) is not History:
         raise ValueError("history must be an exact History")
     slices = _exact_items(history.slices, Slice, "slices")
+    if len({id(s) for s in slices}) != len(slices):
+        raise ValueError("history slice is shared across positions")
     walked = slices if all_entries else slices[:1]
     for slice_ in walked:
         for entry in _exact_items(slice_.entries, Entry, "entries"):
