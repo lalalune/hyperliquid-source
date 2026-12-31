@@ -221,7 +221,7 @@ if __name__ == "__main__":
     record = dict(target=q["SHA"], inputs={str(p.resolve().relative_to(Path.cwd())): sha(p.read_bytes())
                                           for p in paths}, observations=observe(image),
                   **compare(image, args.build))
-    serialized = json.dumps(record, indent=2)+"\n"
+    serialized = json.dumps(record, indent=2, sort_keys=True)+"\n"
     path = HERE/"comparison.json"
     if args.write:
         path.write_text(serialized)
