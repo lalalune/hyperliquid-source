@@ -172,6 +172,8 @@ class GroupVector:
             raise ValueError("capacity above MAX_SIZE: vector triple broken")
         if capacity < size:
             raise ValueError("capacity below size: vector triple broken")
+        if size >= MAX_SIZE:
+            raise ValueError("vector at MAX_SIZE: length_error")
         if size == capacity:
             capacity = 1 if capacity == 0 else min(
                 2 * size, MAX_SIZE)
