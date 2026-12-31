@@ -194,13 +194,16 @@ def _exact_field(record, name):
 def frame(fdes, va):
     if type(fdes) is not list or type(va) is not int:
         raise ValueError('frame requires exact list fdes and int va')
+    if not 0 <= va < (1 << 64):
+        raise ValueError('frame lookup va is outside the address space')
     hits = []
     for f in fdes:
         start = _exact_field(f, 'start')
-        if start <= va:
-            end = _exact_field(f, 'end')
-            if va < end:
-                hits.append((start, end))
+        end = _exact_field(f, 'end')
+        if type(start) is not int or type(end) is not int or not 0 <= start < end <= (1 << 64):
+            raise ValueError('frame FDE extent is not an exact u64 span')
+        if start <= va < end:
+            hits.append((start, end))
     if len(hits) != 1:
         raise ValueError(f'{va:#x} is not in exactly one FDE')
     return hits[0]
