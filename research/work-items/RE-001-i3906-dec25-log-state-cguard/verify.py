@@ -344,7 +344,7 @@ def rebuild(img, write=False):
     outs = [fp.records(t, [WINDOW], lambda w, f=f: fp.pick(f, w)) for f in (a, b)]
     fp.check(outs[0][1] == outs[1][1], "two builds differ")
     if write:
-        (HERE / "records.json").write_text(json.dumps(document(*outs[0]), indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(document(*outs[0]), indent=1, sort_keys=True) + "\n")
         (HERE / "bodies.bin").write_bytes(outs[0][1])
     old = json.loads((HERE / "records.json").read_text())
     for recs, blob in outs:
