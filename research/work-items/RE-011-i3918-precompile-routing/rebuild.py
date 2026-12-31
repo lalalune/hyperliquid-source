@@ -393,7 +393,7 @@ def build_all() -> tuple[bytes, dict, dict, list[str]]:
         "records": records,
     }
 
-    records_bytes = (json.dumps(records_doc, indent=2) + "\n").encode("utf-8")
+    records_bytes = (json.dumps(records_doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta_doc = {
         "evidence_sha256": {
             f"{PACKET_REL}/bodies.bin": sha256_hex(bodies_bytes),
@@ -416,7 +416,7 @@ def main() -> int:
     args = parser.parse_args()
 
     bodies_bytes, records_doc, delta_doc, commands = build_all()
-    records_text = json.dumps(records_doc, indent=2) + "\n"
+    records_text = json.dumps(records_doc, indent=2, sort_keys=True) + "\n"
 
     summary = records_doc["summary"]
     log_lines = [
@@ -444,7 +444,7 @@ def main() -> int:
         (PACKET_DIR / "offline.log").write_text(log_text, encoding="utf-8")
         delta_path = Path(args.delta_out)
         delta_path.parent.mkdir(parents=True, exist_ok=True)
-        delta_path.write_text(json.dumps(delta_doc, indent=2) + "\n", encoding="utf-8")
+        delta_path.write_text(json.dumps(delta_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(log_text, end="")
         print(f"Wrote bodies.bin, records.json, offline.log, and {delta_path}")
         return 0
