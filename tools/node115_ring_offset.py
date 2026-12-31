@@ -255,6 +255,8 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--binary', type=Path, default=TARGET)
     a = p.parse_args()
+    if a.out is not None and not a.out.parts:
+        p.error('--out must not be empty')
     r = generate(a.binary.read_bytes(), a.out)
     print(json.dumps(r['counts'], sort_keys=True))
 
