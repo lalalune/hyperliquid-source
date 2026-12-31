@@ -213,7 +213,7 @@ def bucket_index(value, boundaries):
 def load_boundaries(path):
     """Read the 109 histogram boundaries from boundaries.tsv."""
     rows = []
-    with open(path) as handle:
+    with open(path, newline="\n") as handle:
         header = handle.readline()
         assert header.strip() == "index\tboundary"
         for line in handle:
