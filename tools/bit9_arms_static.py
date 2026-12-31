@@ -62,6 +62,24 @@ import tempfile
 from pathlib import Path
 
 
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts/node/115/hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -1047,7 +1065,7 @@ def track_fde(insns, fde):
     for event in tracker.events:
         if event["kind"] in ("mask_test", "bt_test", "sign_test",
                              "bit_extract") and event.get("bits"):
-            bits_tested.setdefault(event["word"], set()).update(
+            _setdefault_strict(bits_tested, event["word"], set()).update(
                 event["bits"])
     # canonical order: may-analysis value sets iterate in
     # hash-dependent order, so events and loads are sorted by site
@@ -1354,7 +1372,7 @@ def analyse_consumer_arms(insns, fde, events, slot_targets):
                 clear_b, branch_b, merge, exit_node, fde, slot_targets),
         }
         key = (blocks[set_b][0].va, blocks[clear_b][0].va)
-        group = grouped.setdefault(key, {"tests": [], "analysis": []})
+        group = _setdefault_strict(grouped, key, {"tests": [], "analysis": []})
         group["tests"].append({
             "site": hx(site), "word": event["word"],
             "branch": hx(branch.va), "jcc": branch.mnemonic})
@@ -1490,7 +1508,7 @@ def analyse(data):
                 rejected.append({**site, "reason":
                                  "no decoded instruction with this target"})
                 continue
-            owner_sites.setdefault(fde, []).append(
+            _setdefault_strict(owner_sites, fde, []).append(
                 {**site, "insn_va": match.va})
 
         records_by_fde = {}
@@ -1596,7 +1614,7 @@ def analyse(data):
                     seq["clear_arm"]["region_sha256"]
                     if seq["clear_arm"]["kind"] == "inbody" else None,
             }
-            seq_members.setdefault(arm_pair_key(seq), []).append(member)
+            _setdefault_strict(seq_members, arm_pair_key(seq), []).append(member)
     sequence_groups = [
         {"set_arm": key[0], "clear_arm": key[1],
          "sequences": len(members), "members": members}
@@ -1607,7 +1625,7 @@ def analyse(data):
         pairs = sorted({arm_pair_key(seq)
                         for seq in record["sequences"]})
         key = json.dumps(pairs)
-        body_members.setdefault(key, []).append(record["range"])
+        _setdefault_strict(body_members, key, []).append(record["range"])
     body_groups = [
         {"pairs": [list(p) for p in json.loads(key)],
          "bodies": len(members), "members": members}
