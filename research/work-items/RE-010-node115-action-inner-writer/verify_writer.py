@@ -171,8 +171,8 @@ def main():
     outputs = {
         "rebuilt.hex": body.hex()+"\n",
         "records.json": json.dumps(dict(target_sha256=SHA, records=[row], caller_relocations=caller,
-                                        writer_cases=cases), indent=2)+"\n",
-        "helpers.json": json.dumps(dict(target_sha256=SHA, unequal_extents=gaps), indent=2)+"\n",
+                                        writer_cases=cases), indent=2, sort_keys=True)+"\n",
+        "helpers.json": json.dumps(dict(target_sha256=SHA, unequal_extents=gaps), indent=2, sort_keys=True)+"\n",
     }
     print(HERE.name, SHA)
     for filename, raw in outputs.items():
