@@ -145,7 +145,7 @@ def controls(rows):
     bad=copy.deepcopy(rows); bad[58]['rust_compact_projection']='fabricated'; cases.append(('unsupported compact Rust claim',bad))
     for name,bad in cases:
         try: check_rows(bad)
-        except AssertionError: print('REJECT',name)
+        except AssertionError: print('REJECT',name, flush=True)
         else: raise AssertionError(name)
 
 def main():
@@ -157,7 +157,7 @@ def main():
     else:
         assert result == json.loads((PACKET/'measurements.json').read_text())
     controls(result['rows'])
-    print(json.dumps(result['counts'],sort_keys=True))
-    print('PASS: target bytes, 59 field/descriptor joins, recorded constructor and shape bodies, source and packet pins')
+    print(json.dumps(result['counts'],sort_keys=True), flush=True)
+    print('PASS: target bytes, 59 field/descriptor joins, recorded constructor and shape bodies, source and packet pins', flush=True)
 
 if __name__=='__main__': main()
