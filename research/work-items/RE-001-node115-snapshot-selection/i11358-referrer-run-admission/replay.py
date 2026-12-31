@@ -37,7 +37,7 @@ def check(code, verbose=False):
             threshold = ((n>>shift)+(imm(0xc6e8)<<shift))>>imm(0xc6f9)
         assert threshold == want
         if verbose:
-            print('n minimum',n,threshold)
+            print('n minimum',n,threshold, flush=True)
 
     # Short tail or failed scan uses remaining count, not the failed prefix.
     assert op(0xc8ff).op_str == 'rcx, rbp'
@@ -60,7 +60,7 @@ def check(code, verbose=False):
             tag = 2*min(left,minimum)
         assert tag == want
         if verbose:
-            print('n remaining prefix descriptor',n,left,scan,tag)
+            print('n remaining prefix descriptor',n,left,scan,tag, flush=True)
 
     # Distinct byte offsets as provenance, including both exterior guards.
     ops = [code[a] for a in sorted(code) if 0x4f9c950 <= a < 0x4f9c99c]
@@ -91,7 +91,7 @@ def check(code, verbose=False):
         expected[start:end] = reversed(expected[start:end])
         assert mem == [80*r+j for r in expected for j in range(80)]
         if verbose:
-            print('reverse start rows checked bytes',start,n,len(mem))
+            print('reverse start rows checked bytes',start,n,len(mem), flush=True)
 
 
 check(ins,True)
