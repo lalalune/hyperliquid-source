@@ -234,7 +234,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(SHA256, "Capstone", cs.__version__)
     report, code = compare_build(args.directory, args.shared)
-    for filename, text in [("records.json", json.dumps(report, indent=2)+"\n"), ("rebuilt.hex", code)]:
+    for filename, text in [("records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", code)]:
         path = HERE / (("shared-" if args.shared else "") + filename)
         if args.write:
             path.write_text(text)
