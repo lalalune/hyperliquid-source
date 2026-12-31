@@ -335,7 +335,7 @@ def verify_all(write_outputs: bool, run_self_test: bool) -> None:
                 "total_raw_equal_bytes": total_raw_eq,
                 "windows": records,
             }
-            (HERE / "records.json").write_text(json.dumps(rec_obj, indent=2) + "\n")
+            (HERE / "records.json").write_text(json.dumps(rec_obj, indent=2, sort_keys=True) + "\n")
         else:
             stored_bodies = (HERE / "bodies.bin").read_bytes()
             require(stored_bodies == bytes(bodies), "stored bodies.bin differs from rebuilt probe bodies")
