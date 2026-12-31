@@ -70,8 +70,8 @@ def main(write):
     short = obj.body(sec)
     require(len(short) == 560 and short[:136] == body[:136] and short[136] != body[136],
             "common prefix boundary")
-    print("ThinLTO", digest(body), "563 B, 531 fixed, 8 fields")
-    print("rlib", digest(short), "560 B, first difference at +136")
+    print("ThinLTO", digest(body), "563 B, 531 fixed, 8 fields", flush=True)
+    print("rlib", digest(short), "560 B, first difference at +136", flush=True)
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     cs.detail = True
     insns = {i.address: i for i in cs.disasm(raw, f)}
@@ -91,7 +91,7 @@ def main(write):
         h, n = digest(data), len(data)
         require(a == (0x46f332, 0x46f3b4)[j] and node.section(a) == node.section(a+n-1) == ".rodata"
                 and expected == data == node.read(a, n), "three-way comparison")
-        print(hex(i.address), i.bytes.hex(), hex(a), n, h)
+        print(hex(i.address), i.bytes.hex(), hex(a), n, h, flush=True)
         records.append(dict(address=hex(a), size=n, source=name, sha256=h, consumer=hex(f),
                             lea=hex(i.address), instruction=i.bytes.hex(), offset=off, addend=add))
         require(data != node.read(a-1, n) and data != node.read(a+1, n), "shift control")
@@ -109,9 +109,9 @@ def main(write):
                          source=dict(path=SOURCE, encoding="binary", offset=len(compiled),
                                      length=n, body_sha256=h)))
         compiled.extend(data)
-    print(scan.SHA256, "node #115")
-    print(len(rows), "sections,", len(compiled), "bytes")
-    print(digest(compiled), "compiled.bin")
+    print(scan.SHA256, "node #115", flush=True)
+    print(len(rows), "sections,", len(compiled), "bytes", flush=True)
+    print(digest(compiled), "compiled.bin", flush=True)
     report = (json.dumps(dict(target_sha256=scan.SHA256, archive_sha256=ARCHIVE, sections=records,
                               consumer_sha256=digest(body), rlib_code_sha256=digest(short)), indent=2)+"\n").encode()
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
@@ -132,7 +132,7 @@ def main(write):
     checked = [r for r in coverage["data_windows"] if r["evidence"] == REPORT]
     require(len(checked) == len(rows) and all(r["raw_equal"] and not r["relocation_bytes"]
             for r in checked), "coverage")
-    print("Raw equal without masks. Both shifts and three bit flips rejected for every section.")
+    print("Raw equal without masks. Both shifts and three bit flips rejected for every section.", flush=True)
 
 
 if __name__ == "__main__":
