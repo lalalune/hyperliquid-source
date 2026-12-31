@@ -76,6 +76,93 @@ class TestManifestExactEntries2200034(unittest.TestCase):
                 self.check(packet), [],
                 'a digest mismatch was accepted')
 
+    def test_nested_unpinned_file_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            packet, digests = self._packet(folder, ['a.txt', 'b.txt'])
+            lines = [f'{digests[name]}  {name}' for name in ('a.txt', 'b.txt')]
+            self._write_manifest(packet, lines)
+            sub = packet / 'sub'
+            sub.mkdir()
+            (sub / 'extra.txt').write_bytes(b'unpinned nested content')
+            self.assertNotEqual(
+                self.check(packet), [],
+                'an unpinned nested file was accepted')
+
+    def test_nested_file_pinned_with_relative_posix_path_passes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            packet, digests = self._packet(folder, ['a.txt'])
+            sub = packet / 'sub'
+            sub.mkdir()
+            data = b'nested content'
+            (sub / 'nested.txt').write_bytes(data)
+            nested_digest = hashlib.sha256(data).hexdigest()
+            self._write_manifest(packet, [
+                f'{digests["a.txt"]}  a.txt',
+                f'{nested_digest}  sub/nested.txt',
+            ])
+            self.assertEqual(self.check(packet), [])
+
+    def test_path_traversal_manifest_entry_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            packet, digests = self._packet(folder, ['a.txt'])
+            outside = Path(folder) / 'outside.txt'
+            outside_data = b'outside packet'
+            outside.write_bytes(outside_data)
+            outside_digest = hashlib.sha256(outside_data).hexdigest()
+            self._write_manifest(packet, [
+                f'{digests["a.txt"]}  a.txt',
+                f'{outside_digest}  ../outside.txt',
+            ])
+            self.assertNotEqual(
+                self.check(packet), [],
+                'a path-traversal manifest entry was accepted')
+
+    def test_absolute_path_manifest_entry_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            packet, digests = self._packet(folder, ['a.txt'])
+            outside = Path(folder) / 'outside.txt'
+            outside_data = b'outside packet'
+            outside.write_bytes(outside_data)
+            outside_digest = hashlib.sha256(outside_data).hexdigest()
+            self._write_manifest(packet, [
+                f'{digests["a.txt"]}  a.txt',
+                f'{outside_digest}  {outside.as_posix()}',
+            ])
+            self.assertNotEqual(
+                self.check(packet), [],
+                'an absolute manifest path was accepted')
+
+    def test_symlink_in_packet_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            packet, digests = self._packet(folder, ['a.txt'])
+            outside = Path(folder) / 'secret.txt'
+            outside_data = b'outside secret'
+            outside.write_bytes(outside_data)
+            outside_digest = hashlib.sha256(outside_data).hexdigest()
+            link = packet / 'link.txt'
+            try:
+                link.symlink_to(outside)
+            except OSError as exc:
+                self.skipTest(f'symlinks unavailable in this environment: {exc}')
+            self._write_manifest(packet, [
+                f'{digests["a.txt"]}  a.txt',
+                f'{outside_digest}  link.txt',
+            ])
+            self.assertNotEqual(
+                self.check(packet), [],
+                'a symlink inside the packet was accepted')
+
+    def test_malformed_manifest_line_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            packet, digests = self._packet(folder, ['a.txt'])
+            self._write_manifest(packet, [
+                f'{digests["a.txt"]}  a.txt',
+                'not-a-valid-manifest-line',
+            ])
+            self.assertNotEqual(
+                self.check(packet), [],
+                'a malformed manifest line was accepted')
+
 
 if __name__ == '__main__':
     unittest.main()
