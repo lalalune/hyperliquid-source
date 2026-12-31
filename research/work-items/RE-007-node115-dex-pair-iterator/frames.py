@@ -77,7 +77,7 @@ def header(image, wanted):
 def frame(record):
     """Preserve CFI padding, exception bytes, decoded sites, and resolved names."""
     keys = (*uw.FIELDS, 'sites', 'filters')
-    return json.loads(json.dumps({k: record[k] for k in keys}, default=bytes.hex))
+    return json.loads(json.dumps({k: record[k] for k in keys}, default=bytes.hex, sort_keys=True))
 
 
 def arms(image, table, start):
@@ -265,7 +265,7 @@ def build(node, work):
     for row in records:
         row['target_header'] = lookup[row['start']]
     payload = dict(node=uw.SHA256, records=records)
-    return {'frames.json': (json.dumps(payload, indent=2) + '\n').encode(), 'bodies.bin': bodies}
+    return {'frames.json': (json.dumps(payload, indent=2, sort_keys=True) + '\n').encode(), 'bodies.bin': bodies}
 
 
 def main():
