@@ -244,7 +244,7 @@ def register(image, stored):
             evidence=f'{REL}/comparison.json',
             relocations=dict(path=f'{REL}/comparison.json', pointer=['records', index, 'relocations'])))
     shard['windows'] += added
-    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     return len(added), sum(w['end'] - w['start'] for w in added)
 
 
@@ -263,7 +263,7 @@ def main():
             return
         print('compiled functions', len(compiled), 'matched FDEs', len(stored))
         if args.write:
-            document.write_text(json.dumps(dict(target_sha256=SHA, records=stored), indent=1) + '\n')
+            document.write_text(json.dumps(dict(target_sha256=SHA, records=stored), indent=1, sort_keys=True) + '\n')
             bodies.write_bytes(data)
         else:
             old = json.loads(document.read_text())['records']
@@ -271,7 +271,7 @@ def main():
                     [(r['start'], r['source_body_sha256']) for r in stored], 'build differs from stored result')
             print('build reproduces the stored result')
     stored = json.loads(document.read_text())['records']
-    print(json.dumps(measure(image, stored, bodies.read_bytes())))
+    print(json.dumps(measure(image, stored, bodies.read_bytes()), sort_keys=True))
     if args.write:
         print('registered functions, bytes:', *register(image, stored))
 
