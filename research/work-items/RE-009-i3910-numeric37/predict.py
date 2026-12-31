@@ -364,4 +364,4 @@ if __name__ == "__main__":
     print("PASS two simultaneous redactions", result["target"])
     for k, p in result["plans"].items():
         print(k,p["key"],len(p["placed"])//2,p["sha256"],"open",[f["offset"] for f in p["fields"] if f["to"] is None])
-    Path(sys.argv[2]).write_text(json.dumps(result,indent=2)+"\n")
+    Path(sys.argv[2]).write_text(json.dumps(result,indent=2, sort_keys=True)+"\n")
