@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Model of node #115 routine 0x5d51c20: a one-byte getter.
 
 The routine takes two arguments: a flag-holder pointer in rdi
@@ -47,7 +58,7 @@ def _byte(value, label):
         raise ValueError("%s must be an integer byte" % label)
     # The routine reads one byte (cmpb $0x1 for the flag, a byte load
     # for the default): bits above bit 7 are not in the object.
-    return value & 0xFF
+    return _exact_mask(value, 0xFF)
 
 
 def _selector(value):
