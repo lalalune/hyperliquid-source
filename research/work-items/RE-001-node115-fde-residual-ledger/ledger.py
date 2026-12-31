@@ -243,7 +243,7 @@ def main():
     result, tsv = classify(data, registry)
     result = {"registry": {"path": "research/byte-windows.json", "commit": commit,
                            "sha256": blob_sha}, **result}
-    summary = (json.dumps(result, indent=1) + "\n").encode()
+    summary = (json.dumps(result, indent=1, sort_keys=True) + "\n").encode()
     if a.write:
         (HERE / "summary.json").write_bytes(summary)
         (HERE / "residual.tsv").write_bytes(tsv)
