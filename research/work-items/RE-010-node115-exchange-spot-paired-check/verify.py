@@ -139,7 +139,7 @@ def target(image):
             print(i,f,[hex(k) for k in list(replay.cache)[-6:]])
             raise
         calls.append(replay.calls_seen)
-    trace=json.dumps(calls,separators=(",",":")).encode()
+    trace=json.dumps(calls,separators=(",",":"), sort_keys=True).encode()
     (OUT/"calls.target").write_bytes(trace)
     raw="".join(row+"\n" for row in expected).encode()
     (OUT/"spot.target").write_bytes(raw)
