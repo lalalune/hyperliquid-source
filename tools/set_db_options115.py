@@ -106,6 +106,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
@@ -328,7 +348,7 @@ class Status:
 
     def as_dict(self):
         return {"code": self.code,
-                "code_name": CODE_NAME.get(self.code, "?"),
+                "code_name": _get_strict(CODE_NAME, self.code, "?"),
                 "subcode": self.subcode, "severity": self.severity,
                 "state": self.state,
                 "state_bytes_hex": None if self.state is None else
@@ -343,7 +363,7 @@ class Status:
 
     def __repr__(self):
         return "Status(%s, sub=%d, sev=%d, state=%r)" % (
-            CODE_NAME.get(self.code, self.code), self.subcode,
+            _get_strict(CODE_NAME, self.code, self.code), self.subcode,
             self.severity, self.state)
 
 
@@ -1156,7 +1176,7 @@ def _apply_overrides(db, overrides):
     for key, value in (overrides or {}).items():
         if key == "column_families":
             db["column_families"] = value
-        elif isinstance(value, dict) and isinstance(db.get(key), dict):
+        elif isinstance(value, dict) and isinstance(_get_strict(db, key), dict):
             db[key].update(value)
         else:
             db[key] = value
