@@ -162,6 +162,15 @@ SWEEP_CGUS = list(range(1, 17)) + [32]
 SWEEP_COLUMNS = ['codegen_units', 'start_va', 'function', 'target_bytes', 'compiled', 'matched']
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -925,7 +934,7 @@ def verify(build: Path | None) -> None:
     node = Node()
     tables = check_tables(node)
     rows = tables['rows']
-    doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
+    doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'), object_pairs_hook=_strict_object_pairs_225_0304)
     rebuilt = (PACKET / 'rebuilt.bin').read_bytes()
     require(doc['target_sha256'] == TARGET_SHA256 and doc['flags'] == FLAGS
             and doc['entry_context'] == entry_context_header(), 'records header')
