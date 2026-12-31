@@ -25,6 +25,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -376,7 +396,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1038,12 +1058,12 @@ def tload_value(c, mut=frozenset()):
     """0x295f490 reconstructed: value of (address, key) in the transient map, zero when absent."""
     if c["outer_items"] == 0 and "ignore_outer_items" not in mut:
         return 0
-    inner = c["maps"].get(c["addr"])
+    inner = _get_strict(c["maps"], c["addr"])
     if inner is None:
         return 0
     if inner["items"] == 0 and "ignore_inner_items" not in mut:
         return 0
-    return inner["values"].get(c["stack"][-1], 0 if "absent_ones" not in mut else M256)
+    return _get_strict(inner["values"], c["stack"][-1], 0 if "absent_ones" not in mut else M256)
 
 
 def model(c, mut=frozenset()):
@@ -1380,11 +1400,11 @@ def opcode_slots(image):
     for table in OP_TABLES:
         for op, want in ((TLOAD_OP, TLOAD), (TSTORE_OP, TSTORE)):
             slot = table + 8 * (op - 0x54)
-            got = image.relative.get(slot)
+            got = _get_strict(image.relative, slot)
             if got != want:
                 fail(f"opcode table {table:#x} slot {op:#x} is {got}")
             rows[f"{table:#x}+{8 * (op - 0x54):#x}"] = {"opcode": f"{op:#x}", "target": f"{got:#x}"}
-        sload = image.relative.get(table)
+        sload = _get_strict(image.relative, table)
         rows[f"{table:#x}+0x0"] = {"opcode": "0x54", "target": f"{sload:#x}"}
     return rows
 
@@ -1533,7 +1553,7 @@ def outcome(c, want, got):
     if kind == "panic":
         return "panic"
     names = {R_OK: "ok", R_STATIC: "static-call", R_NOT_ACTIVATED: "not-activated", R_UNDERFLOW: "underflow"}
-    head = ("tload/" if c["op"] == TLOAD_OP else "tstore/") + names.get(code, f"r{code:#x}")
+    head = ("tload/" if c["op"] == TLOAD_OP else "tstore/") + _get_strict(names, code, f"r{code:#x}")
     if code != R_OK:
         return head
     if c["op"] == TSTORE_OP:
@@ -1553,7 +1573,7 @@ def generate(out):
     classes = {}
     for i, c, want, got, ok in rows:
         oc = outcome(c, want, got)
-        inner = c["maps"].get(c["addr"])
+        inner = _get_strict(c["maps"], c["addr"])
         inp = (f"op={c['op']:#x},spec={c['spec']},static={c['static']:#x},n={c['n']},buckets={c['buckets']},"
                f"items={c['outer_items']},addrs={len(c['order'])},present={int(inner is not None)},"
                f"inner_items={inner['items'] if inner else '-'},inner_buckets={inner['buckets'] if inner else '-'},"
@@ -1571,7 +1591,7 @@ def generate(out):
         else:
             s = got["state"]
             res = f"ret={got['ret'][1]:#x},n={s['n']},top={wtag(s['top'])}"
-        classes[oc] = classes.get(oc, 0) + 1
+        classes[oc] = _get_strict(classes, oc, 0) + 1
         lines.append(f"{i}\t{inp}\t{oc}\t{write}\t{res}\t{'yes' if ok else 'NO'}")
     (out / "cases.tsv").write_text("\n".join(lines) + "\n")
     (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
