@@ -2192,8 +2192,8 @@ def build(data, out):
         if n % 32 == 0:
             spec = case.get('iter') or case.get('value') or case.get('item3') or case.get('state') or ''
             case_rows.append((n, fam, ci + 1, case['mode'], json.dumps(spec, default=lambda o: o.hex() if isinstance(o, bytes) else str(o), sort_keys=True),
-                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:]),
-                              json.dumps(case.get('plan')), case.get('alloc_fail', ''), steps, '%x' % got['out'][0],
+                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:], sort_keys=True),
+                              json.dumps(case.get('plan'), sort_keys=True), case.get('alloc_fail', ''), steps, '%x' % got['out'][0],
                               got['cap'], len(got['data']), len(got['log']), 'ok' if not r else 'MISMATCH'))
     if mism:
         raise Reject('%d of %d cases differ from the reconstruction' % (mism, total))
