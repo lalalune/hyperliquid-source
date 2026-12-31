@@ -61,7 +61,7 @@ class ExchangeOutcomeDeployLimit115Test(unittest.TestCase):
         try:
             doc = json.loads(original)
             doc["windows"][0]["literals"] = list(reversed(doc["windows"][0]["literals"]))
-            config.write_text(json.dumps(doc, indent=1) + chr(10))
+            config.write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
             self.assertNotEqual(run().returncode, 0)
         finally:
             config.write_text(original)
