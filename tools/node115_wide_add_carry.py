@@ -70,9 +70,10 @@ def model(a, b):
     """Unsigned arithmetic, disjoint valid input/output buffers assumed."""
     if type(a) is not int or type(b) is not int:
         raise ValueError('expected unsigned 256-bit inputs')
-    # Four qword limbs per operand: bits above 256 never participate.
-    a &= (1 << 256) - 1
-    b &= (1 << 256) - 1
+    # Four qword limbs per operand: outside 0..2**256-1 is
+        # not an unsigned 256-bit input, not a value to truncate.
+    if not 0 <= a < (1 << 256) or not 0 <= b < (1 << 256):
+        raise ValueError("expected unsigned 256-bit inputs")
     total = a + b
     return total & ((1 << 256) - 1), total >> 256
 
