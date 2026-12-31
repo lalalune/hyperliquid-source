@@ -231,7 +231,7 @@ def main(first,second):
             else:
                 require(record==controls[-1],'repeat control')
     doc = dict(node115=SHA,records=records,inputs=inputs,helpers=helpers,controls=controls)
-    for name,blob in [('census.json',(json.dumps(doc,indent=2)+'\n').encode()),('bodies.bin',source)]:
+    for name,blob in [('census.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode()),('bodies.bin',source)]:
         if sys.argv[3:]==['--save']:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes()==blob,name)
