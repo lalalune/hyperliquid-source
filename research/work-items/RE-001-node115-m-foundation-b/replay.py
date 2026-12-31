@@ -7,7 +7,7 @@ node = Path('artifacts/node/115/hl-node')
 digest = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 sha = lambda b: hashlib.sha256(b).hexdigest()
 assert sha(node.read_bytes()) == digest
-print('node115', digest)
+print('node115', digest, flush=True)
 base = 0x6482698
 names = ['write_str','write_char','write_fmt']
 starts = [0x14cd3b0,0x41c6bb0,0x41c6cf0]
@@ -60,24 +60,24 @@ def check(out):
             tables.append(o.get_section(r['sh_info']).data())
     raw, = tables
     assert len(raw)==48
-    print('ET_REL',raw.hex(),'R_X86_64_64',names)
+    print('ET_REL',raw.hex(),'R_X86_64_64',names, flush=True)
     lr,tr = relative(l),relative(t)
     src = [s['st_value'] for s in methods]
     lb, = [x-24 for x,v in lr.items() if v==(8,src[0]) and
            slots(lr,x-24)=={24+8*i:(8,a) for i,a in enumerate(src)}]
     sec = '.data.rel.ro'
     assert data(l,sec,lb,48)==raw
-    print('linked',hex(lb),[hex(a) for a in src])
+    print('linked',hex(lb),[hex(a) for a in src], flush=True)
     for s,a in zip(methods+[writer],starts+[core]):
         u,n = s['st_value'],s['st_size']
         assert fde[a]==n
         b,c = data(l,'.text',u,n),data(t,'.text',a,n)
-        print(hex(u),hex(a),n,sha(b),sha(c))
+        print(hex(u),hex(a),n,sha(b),sha(c), flush=True)
         if a==starts[2]:
             assert n==19 and b[:9]+b[13:15]==c[:9]+c[13:15]
             for body,addr,table,rel,dest in [(b,u,lb,lr,writer['st_value']),(c,a,base,tr,core)]:
                 tab,got = refs(body,addr)
-                print('write_fmt',body.hex(),hex(tab),hex(got),hex(rel[got][1]))
+                print('write_fmt',body.hex(),hex(tab),hex(got),hex(rel[got][1]), flush=True)
                 assert tab==table and rel[got]==(8,dest)
         else:
             assert b==c
@@ -86,7 +86,7 @@ def check(out):
         return body==raw and ptr==expected
     actual = data(t,sec,base,48)
     ptr = slots(tr,base)
-    print('target',actual.hex(),ptr)
+    print('target',actual.hex(),ptr, flush=True)
     assert match(actual,ptr)
     near = slots(tr,base-48)
     for label,body,r in [
@@ -97,7 +97,7 @@ def check(out):
         ('missing',actual,{k:v for k,v in ptr.items() if k!=40}),
         ('size bit',actual[:8]+bytes([actual[8]^1])+actual[9:],ptr)]:
         assert not match(body,r)
-        print('reject',label,body[:24].hex(),r)
+        print('reject',label,body[:24].hex(),r, flush=True)
     path = packet.as_posix()
     info = dict(target_sha256=digest,relocations=[
         dict(offset=k,width=8,kind=v[0],addend=v[1]) for k,v in sorted(ptr.items())])
