@@ -185,7 +185,7 @@ def main(path, write):
                   relocations=rows, placements=expected, comparison=metrics, unwind=unwind,
                   callers=old["callers"], got=got, masked_matches=twins, byte_mutations=SIZE)
     data = dict(target_sha256=c.DIGEST, records=[record], support=support)
-    for filename, payload in [("records.json", (json.dumps(data, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for filename, payload in [("records.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         if write:
             (HERE / filename).write_bytes(payload)
         assert (HERE / filename).read_bytes() == payload
