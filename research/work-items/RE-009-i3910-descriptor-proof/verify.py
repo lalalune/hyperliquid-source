@@ -668,7 +668,7 @@ class Proof:
         print('NOBITS', len(self.report['runtime_objects']), 'objects, no file-backed windows')
         print('Native string records 22/22, including four previously ambiguous records')
         print('Rust error paths', json.dumps({k: [v['preceding'], v['nested']]
-                                               for k, v in self.report['rust'].items()}))
+                                               for k, v in self.report['rust'].items()}, sort_keys=True))
         print('New dependency data only', json.dumps(totals, sort_keys=True))
         for name in sorted(files):
             print(sha(files[name]), name)
