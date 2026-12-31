@@ -228,7 +228,7 @@ def run(target, limit, max_workspaces, workers, jobs, harvest_data):
                 if note and not m.rows:
                     print(f"[w4] FAIL {ws} ({secs:.1f}s): {note}", flush=True)
                 else:
-                    out_path.write_text(json.dumps(doc) + "\n")
+                    out_path.write_text(json.dumps(doc, sort_keys=True) + "\n")
 
                 d_bytes = 0
                 d_cnt = 0
@@ -250,7 +250,7 @@ def run(target, limit, max_workspaces, workers, jobs, harvest_data):
                         d_path.write_text(json.dumps(dict(
                             crate=ws, packet=pkt, objects=len(blobs),
                             bound=len(dm.bound), found=new_found,
-                        )) + "\n")
+                        ), sort_keys=True) + "\n")
 
                 print(f"[w4] {ws}: {secs:.1f}s objs={len(blobs)} +{len(m.rows)} FDEs "
                       f"(FDE={fde_b:,d} B, LSDA={lsda_b:,d} B, HDR={len(m.rows)*8:,d} B, DATA={d_bytes:,d} B/{d_cnt}) "
