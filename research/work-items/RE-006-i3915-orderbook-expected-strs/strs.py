@@ -79,8 +79,8 @@ def scan():
         if component != 'orderbook':
             rec.update(component=component, dependency=dependency)
         out.append(rec)
-    (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=SHA, records=out), indent=1) + NL)
-    (HERE / 'withdrawn.json').write_text(json.dumps(dict(note='qualify but another data window already covers the extent; not registered here', records=withdrawn), indent=1) + NL)
+    (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=SHA, records=out), indent=1, sort_keys=True) + NL)
+    (HERE / 'withdrawn.json').write_text(json.dumps(dict(note='qualify but another data window already covers the extent; not registered here', records=withdrawn), indent=1, sort_keys=True) + NL)
     print(len(withdrawn), 'qualifying objects already covered by another data window (withdrawn.json)')
     for r in out:
         print(r['address'], repr(r['text']), 'referenced by', ' '.join(r['functions']))
@@ -95,7 +95,7 @@ def build(directory):
     (directory / 'Cargo.toml').write_text(NL.join(['[package]', 'name = "ob_expected_strs"', 'version = "0.1.0"',
                                                    'edition = "2021"', '', '[lib]', 'path = "src/lib.rs"', '']))
     q = chr(39)
-    src = ''.join(chr(35) + '[inline(never)] pub fn e%d() -> &%sstatic &%sstatic str { &%s }' % (i, q, q, json.dumps(t)) + NL
+    src = ''.join(chr(35) + '[inline(never)] pub fn e%d() -> &%sstatic &%sstatic str { &%s }' % (i, q, q, json.dumps(t, sort_keys=True)) + NL
                   for i, t in enumerate(texts))
     (directory / 'src/lib.rs').write_text(src)
     env = dict(os.environ, CARGO_INCREMENTAL='0', RUSTFLAGS='-C save-temps')
@@ -142,7 +142,7 @@ def objects(directory):
                          relocations=[dict(offset=0, width=8, kind=8, addend=int(r['text_address'], 16))]))
     (HERE / 'probe.bin').write_bytes(blob)
     (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, probe_sha256=digest(blob), probe_records=len(found),
-                                                       records=rows), indent=1) + NL)
+                                                       records=rows), indent=1, sort_keys=True) + NL)
     print('probe &str constants', len(found), 'for', len(rows), '#115 records')
 
 
@@ -194,7 +194,7 @@ def register():
         va = int(r['address'], 16)
         windows.append(dict(
             id='node115-ob-expected-str-%x' % va, target='node115', component=r.get('component', 'orderbook'),
-            label='&str %s, serde invalid-length message (%#x)' % (json.dumps(r['text']), va),
+            label='&str %s, serde invalid-length message (%#x)' % (json.dumps(r['text'], sort_keys=True), va),
             section='.data.rel.ro', address=va, size=16, target_body_sha256=r['target_body_sha256'],
             source=dict(path=REL + '/probe.bin', encoding='binary', offset=r['source_offset'], length=16,
                         body_sha256=r['source_body_sha256']),
@@ -204,14 +204,14 @@ def register():
             relocations=dict(path=REL + '/records.json', pointer=['records', i, 'relocations'])))
         if r.get('dependency'):
             windows[-1]['dependency'] = r['dependency']
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':')) + NL)
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':'), sort_keys=True) + NL)
     path = ROOT / 'research/data-windows.json'
     reg = json.loads(path.read_text())
     if SHARD not in reg['shards']:
         reg['shards'].append(SHARD)
     for name in ('probe.bin', 'records.json'):
         reg['evidence_sha256'][REL + '/' + name] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(reg, indent=2) + NL)
+    path.write_text(json.dumps(reg, indent=2, sort_keys=True) + NL)
     print('registered', len(windows), 'data windows', 16 * len(windows), 'B')
 
 
