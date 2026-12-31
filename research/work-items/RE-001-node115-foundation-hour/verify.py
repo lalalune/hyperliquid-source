@@ -190,7 +190,7 @@ if __name__ == '__main__':
             path.write_bytes(data)
         else:
             require(path.read_bytes() == data, f'changed {filename}')
-    for filename,content in [('records.json',json.dumps(doc,indent=2)+'\n'),('rebuilt.hex',code.hex()+'\n')]:
+    for filename,content in [('records.json',json.dumps(doc,indent=2, sort_keys=True)+'\n'),('rebuilt.hex',code.hex()+'\n')]:
         path = HERE/filename
         if args.save:
             path.write_text(content)
