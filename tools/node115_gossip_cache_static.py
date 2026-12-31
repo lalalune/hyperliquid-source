@@ -12,6 +12,26 @@ import decimal_scaled_u64 as elf
 from elf_index import sections
 from fde_extents import eh_frame_records
 import capstone
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -105,10 +125,10 @@ def core(data, identity=True, body_hashes=True, _layout=None):
         need(actual.hex() == raw, 'instruction obligation: ' + label)
         anchors.append({'label': label, 'va': hex(va), 'raw_hex': raw})
     raw, length, line, column = struct.unpack_from('<QQII', data, image.file_offset(LOCATION))
-    need(raw == 0 and image.slots.get(LOCATION) == LOCATION_PATH, 'Location relocation')
+    need(raw == 0 and _get_strict(image.slots, LOCATION) == LOCATION_PATH, 'Location relocation')
     need((length, line, column) == (22, 245, 43), 'Location coordinates')
     need(data[image.file_offset(LOCATION_PATH):image.file_offset(LOCATION_PATH)+22] == b'node/src/gossip_rpc.rs', 'source path')
-    need(image.slots.get(UPDATE_SLOT) == 0x5a5d5a0, 'update slot')
+    need(_get_strict(image.slots, UPDATE_SLOT) == 0x5a5d5a0, 'update slot')
     return image, {'target_sha256': SHA, 'bodies': bodies, 'anchors': anchors,
                    'location': {'va': hex(LOCATION), 'relative_addend': hex(LOCATION_PATH), 'raw_pointer': raw,
                                 'path': 'node/src/gossip_rpc.rs', 'length': length, 'line': line, 'column': column},
