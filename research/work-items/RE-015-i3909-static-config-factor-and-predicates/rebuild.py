@@ -398,11 +398,11 @@ def main() -> None:
 
     img = NodeImage()
     if args.check:
-        print(json.dumps(check_committed(img), indent=2))
+        print(json.dumps(check_committed(img), indent=2, sort_keys=True))
         return
 
     comparison, blob, delta_windows = build_and_verify(img, args.registry)
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
     if args.write:
         (HERE / "linked-code.bin").write_bytes(blob)
         (HERE / "linked-comparison.json").write_bytes(comp_bytes)
@@ -424,9 +424,9 @@ def main() -> None:
             "windows": delta_windows,
         }
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-    print(json.dumps(comparison["summary"], indent=2))
+    print(json.dumps(comparison["summary"], indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
