@@ -124,7 +124,7 @@ def compare():
 if __name__ == "__main__":
     assert __debug__
     blob, doc = compare()
-    for name, raw in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, raw in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(raw)
         else:
