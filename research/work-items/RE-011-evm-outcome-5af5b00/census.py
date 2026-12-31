@@ -216,7 +216,7 @@ if __name__ == "__main__":
     assert [e["site"] for e in calls] == [0x505683a, 0x50568ad]
     edges.extend(calls)
     body += seq
-    report = (json.dumps(dict(target_sha256=elf.SHA, callers=edges, records=[row, loop]), indent=2)+"\n").encode()
+    report = (json.dumps(dict(target_sha256=elf.SHA, callers=edges, records=[row, loop]), indent=2, sort_keys=True)+"\n").encode()
     report = re.sub(rb"\.llvm\.[0-9]+(?=\x22)", b"", report)
     for file, content in [("bodies.bin", body), ("census.json", report)]:
         if args.write:
