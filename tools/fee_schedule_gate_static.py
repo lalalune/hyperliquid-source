@@ -580,5 +580,7 @@ if __name__ == '__main__':
     p.add_argument('--binary', type=Path, default=TARGET)
     p.add_argument('--output', type=Path, default=ROOT/'work/fee-schedule-gate115')
     args = p.parse_args()
+    if not args.output.parts:
+        p.error('--output must not be empty')
     r = generate(args.binary, args.output)
     print(json.dumps({'checks': len(r['certificate']['loops'])+4, 'executed': False}))
