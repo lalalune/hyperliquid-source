@@ -16,12 +16,12 @@ frames = [s for s in headers['frames'].splitlines() if ' FDE ' in s]
 for start,end in [(0x53dbda0,0x53dc0ab),(0x53dc0b0,0x53dc16b),(0x51dcbd0,0x51dcf7a),
                   (0x635de30,0x635ded5),(0x1680c10,0x1680c29),(0x1680e60,0x1680e72)]:
     line, = [s for s in frames if f'pc={start:016x}..{end:016x}' in s]
-    print(line)
+    print(line, flush=True)
 
 def block(start,end):
     body = {}
     for i in md.disasm(data[start-4096:end-4096],start):
-        print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+        print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
         body[i.address] = i
     assert i.address+i.size==end
     return body
@@ -34,20 +34,20 @@ for slot,dest in [(0x64df4a0,0x635de30),(0x64df830,0x1680c10),(0x64df730,0x1680e
                   (0x64a3718,0x43a956),(0x64a2068,0x43a956)]:
     line, = [s for s in rel if s.startswith(f'{slot:016x} ')]
     assert 'R_X86_64_RELATIVE' in line and int(line.split()[-1],16)==dest
-    print(line)
+    print(line, flush=True)
 for loc,expected in [(0x64a3718,(534,47)),(0x64a2068,(161,36))]:
     raw = data[loc-8192:loc-8192+24]
     _,n,l,c = struct.unpack('<QQII',raw)
     path = data[0x43a956:0x43a956+n]
     assert (l,c)==expected and path.endswith(b'/btree/navigate.rs')
-    print(hex(loc),raw.hex(),path,l,c)
+    print(hex(loc),raw.hex(),path,l,c, flush=True)
 for site,loc in [(0x4e5665a,0x64a3718),(0x4e56669,0x64a3718),(0x4e56678,0x64a2068),(0x4e56685,0x64a3718)]:
     body = block(site-7,site+6)
     assert rip(body[site-7])==loc and rip(body[site])==0x64df830
 panic = block(0x1680c10,0x1680c29)
 addr = rip(panic[0x1680c17])
 assert rip(panic[0x1680c23])==0x64df730
-print(hex(addr),data[addr:addr+panic[0x1680c1e].operands[-1].imm])
+print(hex(addr),data[addr:addr+panic[0x1680c1e].operands[-1].imm], flush=True)
 caller = block(0x5379d60,0x5379d89)
 assert caller[0x5379d60].op_str=='rdi, [rsp + 8]' and caller[0x5379d65].operands[0].imm==0x53dbda0
 drop = block(0x53dbda0,0x53dbdce)
@@ -55,7 +55,7 @@ assert drop[0x53dbda7].operands[1].imm==20
 table = rip(drop[0x53dbdbe])
 slot = table+(95-20)*4
 dest = table+struct.unpack_from('<i',data,slot)[0]
-print(hex(slot),data[slot:slot+4].hex(),hex(dest))
+print(hex(slot),data[slot:slot+4].hex(),hex(dest), flush=True)
 assert dest==0x53dbf19
 tail = block(dest,dest+16)
 assert tail[dest].op_str=='rdi, 8' and tail[dest+11].operands[0].imm==0x53dc0b0
@@ -183,15 +183,15 @@ if actual!=expected:
         if actual[j:j+88]!=expected[j:j+88]:
             raise ValueError(j//88,actual[j:j+88].hex(),expected[j:j+88].hex())
     raise ValueError('length')
-print('joined PASS',sum(counts.values()),counts,'record PCs',len(seen),'cleanup PCs',len(visited))
-print('input sha256',sha(rows),'result sha256',sha(actual))
+print('joined PASS',sum(counts.values()),counts,'record PCs',len(seen),'cleanup PCs',len(visited), flush=True)
+print('input sha256',sha(rows),'result sha256',sha(actual), flush=True)
 for pos in (0x53dc11c,0x53dc120,0x53dc0d9,0x53dc13b,0x53dc10c):
     raw = bytearray(data[0x53dc0b0-4096:0x53dc16b-4096])
     raw[pos-0x53dc0b0] ^= 8 if pos!=0x53dc120 else 1
     alt = {i.address:i for i in md.disasm(raw,0x53dc0b0)}
     for b,result in samples.items():
         if handoff(b,alt)!=result:
-            print('detected',hex(pos),b)
+            print('detected',hex(pos),b, flush=True)
             break
     else:
         raise ValueError(hex(pos))
