@@ -32,6 +32,15 @@ MUTATIONS=[
 ]
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok,what):
     if not ok: raise SystemExit("FAIL: "+what)
 
@@ -100,7 +109,7 @@ def main():
     ap.add_argument("--target-dir",default=str(ROOT/"work/target")); a=ap.parse_args()
     image=x.load_image()
     require(hashlib.sha256(image.blob).hexdigest()==TARGET,"node #115")
-    records=json.loads((HERE/"records.json").read_text()) if (HERE/"records.json").exists() else {}
+    records=json.loads((HERE/"records.json").read_text(), object_pairs_hook=_strict_object_pairs_219_0004) if (HERE/"records.json").exists() else {}
     fresh=dict(sha256=TARGET,static=static(image))
     src=hashlib.sha256(SOURCE.read_bytes()).hexdigest(); cp=hashlib.sha256(COPY.read_bytes()).hexdigest()
     require(src==cp,"the test data is not a copy of the target vectors")
