@@ -82,12 +82,12 @@ def run(out):
     assert relative(0x5be0551, 0x5be0555) == 0x44f8f3
     template = b"\x0flack of funds (\xc0\x0f) for max fee (\xc0\x01)\0"
     assert read(0x44f8f3, len(template)) == template
-    print("caller 0x5bd74a0 cleanup", read(0x5bd799a, 13).hex(), "tag 6", template.hex())
+    print("caller 0x5bd74a0 cleanup", read(0x5bd799a, 13).hex(), "tag 6", template.hex(), flush=True)
     raw, symbol, fields = compile_drop(out)
     native = read(A, END-A)
     metrics = check(A, raw, fields, None, native, None)
-    print(prior.SHA, hex(A), hex(END), symbol, sha(raw))
-    print(metrics)
+    print(prior.SHA, hex(A), hex(END), symbol, sha(raw), flush=True)
+    print(metrics, flush=True)
     for off, error in [(9, "instruction"), (57, "destination"), (93, "destination"), (None, "extent")]:
         bad = bytearray(native)
         if off is None:
@@ -98,7 +98,7 @@ def run(out):
             check(A, raw, fields, None, bad, None)
         except AssertionError as e:
             assert str(e) == error
-            print("rejected", off, error)
+            print("rejected", off, error, flush=True)
         else:
             raise AssertionError("mutation accepted")
     return raw, dict(target_sha256=prior.SHA, start=A, end=END, target_body_sha256=sha(native),
