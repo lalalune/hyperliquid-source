@@ -205,6 +205,8 @@ def _release_control(control):
     drops, and its last owner disposes, then reloads and drops weak."""
     use = _exact(control.use_count, "use count", 0xFFFFFFFF)
     weak = _exact(control.weak_count, "weak count", 0xFFFFFFFF)
+    if use == 0:
+        raise ValueError("control block use count is already 0")
     if (weak << 32) | use == COUNTS_QWORD:
         control.use_count = control.weak_count = 0
         control.disposed = control.destroyed = True
