@@ -29,6 +29,26 @@ level.  Value rules, all read from the binary:
 """
 
 import math
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 # InfoLogLevel values used by the leveled log helper 0x5fceda0.
 DEBUG_LEVEL = 0
@@ -292,7 +312,7 @@ def _byte(value, name):
 
 def compression_type_name(value):
     """Name of a CompressionType byte, per 0x5d8b3c0."""
-    return COMPRESSION_NAMES.get(_byte(value, "compression type"), "")
+    return _get_strict(COMPRESSION_NAMES, _byte(value, "compression type"), "")
 
 
 def bool_str(value):
@@ -347,7 +367,7 @@ def registry_name(table, value):
         v = _s32(value, "registry value")
     else:
         v = _signed_byte(value, "registry value")
-    name = table.get(v)
+    name = _get_strict(table, v)
     if name is not None:
         return name
     return f"unknown_{v}"
@@ -436,7 +456,7 @@ def dump_lines(opts):
     out = []
     for line, fmt, _off, kind, key in FIELDS:
         if line == 10:
-            levels = opts.get(key, [])
+            levels = _get_strict(opts, key, [])
             if levels:
                 for i, value in enumerate(levels):
                     out.append(_py_fmt(fmt) % (i, compression_type_name(value)))
@@ -445,7 +465,7 @@ def dump_lines(opts):
                            compression_type_name(opts.get("compression", 0)))
             continue
         if line == 44:
-            for i, value in enumerate(opts.get(key, [])):
+            for i, value in enumerate(_get_strict(opts, key, [])):
                 out.append(_py_fmt(fmt) % (i, _s32(value, key)))
             continue
         if line == 62:
@@ -453,7 +473,7 @@ def dump_lines(opts):
             # name, the last included; 0x60b5e69..0x60b5ec2 copies the
             # whole stream buffer, so nothing is trimmed.
             out.append(_py_fmt(fmt) % "".join(
-                _text(name, key) + ";" for name in opts.get(key, [])))
+                _text(name, key) + ";" for name in _get_strict(opts, key, [])))
             continue
         if line in (87, 88, 89) and _is_null_qword(opts.get("blob_cache")):
             continue
@@ -468,10 +488,10 @@ def dump_lines(opts):
             # reached only when compression_per_level is empty, which
             # the line-10 branch above already emitted.
             continue
-        value = opts.get(key)
+        value = _get_strict(opts, key)
         if kind == "name":
             if _is_null_qword(value):
-                value = NAME_NULL_DEFAULTS.get(key)
+                value = _get_strict(NAME_NULL_DEFAULTS, key)
             if key == "table_factory" and value == "default":
                 value = "BlockBasedTable"
             if key == "sst_partitioner_factory" and value == "default":
@@ -494,7 +514,7 @@ def dump_lines(opts):
             out.append(_py_fmt(fmt) % registry_name(table, byte))
         elif kind == "slot":
             if key == "blob_cache_options":
-                out.append(_py_fmt(fmt) % _c_str(opts.get(key) or ""))
+                out.append(_py_fmt(fmt) % _c_str(_get_strict(opts, key) or ""))
             elif key == "blob_cache":
                 out.append(_py_fmt(fmt) % _c_str(value))
             else:
