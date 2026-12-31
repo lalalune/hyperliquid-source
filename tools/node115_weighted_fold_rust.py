@@ -3,6 +3,26 @@ First provider result is an explicit register boundary; no helper is substituted
 """
 import sys,hashlib,json
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import weighted_comparison_static as native
@@ -41,7 +61,7 @@ def evaluate(image,status,basis,first,second):
   for i,value in enumerate(values):put(m,start+32*i+24,8,value)
  m.pc=0x422e2d9
  for _ in range(1024):
-  if m.pc==0x422e3f5:return str(m.get(cpu.RAX,8)),m.seen
+  if m.pc==0x422e3f5:return str(_get_strict(m, cpu.RAX, 8)),m.seen
   if not (0x422e2d9<=m.pc<0x422e352 or 0x422e3cd<=m.pc<0x422e3f5):raise ValueError('escaped closed fastfold')
   m.step()
  raise ValueError('step bound')
