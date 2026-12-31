@@ -66,7 +66,7 @@ def wr(mem, at, size, value):
 
 
 def tzcnt(value):
-    return 64 if value == 0 else (value & -value).bit_length() - 1
+    return 64 if (type(value) is int and value == 0) else (value & -value).bit_length() - 1
 
 
 class Env:
