@@ -260,7 +260,7 @@ def run(folder, write):
                            0x50eeac0, 0x64df4c0, 0x5b1ca90, FREE, RESUME, 0x64df4c0],
                 }[d]
                 compare(d, pair, goals, read, idx, True)
-    census = json.dumps(dict(target_sha256=cert.SHA, records=rows), indent=2)+"\n"
+    census = json.dumps(dict(target_sha256=cert.SHA, records=rows), indent=2, sort_keys=True)+"\n"
     for name, payload in [("census.json", census.encode()), ("bodies.bin", blob)]:
         if write:
             (HERE/name).write_bytes(payload)
