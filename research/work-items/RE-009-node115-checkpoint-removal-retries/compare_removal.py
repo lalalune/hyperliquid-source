@@ -36,7 +36,7 @@ def main():
                   relocations=refs, matched=False)
     file = HERE / "comparison.json"
     if args.write:
-        file.write_text(json.dumps(report, indent=2)+"\n")
+        file.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
     require(json.loads(file.read_text()) == report, "comparison")
     print(hex(start), len(source), "rebuilt bytes,", len(target), "target bytes, excluded")
 
