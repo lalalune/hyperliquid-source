@@ -92,7 +92,7 @@ def write(out):
     doc = {'target_sha256': base.SHA, 'windows_total': len(rows), 'bytes_total': sum(r['end'] - r['start'] for r in rows),
            'raw_equal_bytes': sum(r['raw_equal_bytes'] for r in rows), 'unique_bodies': len(where), 'windows': rows}
     (HERE / 'bodies.bin').write_bytes(pool)
-    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
 
 
 def verify(out=None):
@@ -136,13 +136,13 @@ def register():
                    evidence=rel + '/census.json',
                    relocations={'path': rel + '/census.json', 'pointer': ['windows', i, 'relocations']})
         rows.append(row)
-    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':')) + '\n')
+    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':'), sort_keys=True) + '\n')
     if SHARD not in index['shards']:
         s = index['shards']
         index['shards'] = sorted(s + [SHARD]) if s == sorted(s) else s + [SHARD]
     for name in ('bodies.bin', 'census.json'):
         index['evidence_sha256'][f'{rel}/{name}'] = sha((HERE / name).read_bytes())
-    path.write_text(json.dumps(index, separators=(',', ':')) + '\n')
+    path.write_text(json.dumps(index, separators=(',', ':'), sort_keys=True) + '\n')
     print('registered', len(rows))
 
 
