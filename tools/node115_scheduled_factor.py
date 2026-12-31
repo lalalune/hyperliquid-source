@@ -385,7 +385,7 @@ def template(image, va, expected):
 
 def matches_prefix(value, prefix):
     """The selected length/SIMD gate admits the prefix and any following bytes."""
-    need(isinstance(value, bytes) and isinstance(prefix, bytes), 'prefix inputs must be bytes')
+    need(type(value) is bytes and type(prefix) is bytes, 'prefix inputs must be bytes')
     return len(value) >= len(prefix) and value[:len(prefix)] == prefix
 
 
