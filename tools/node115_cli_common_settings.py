@@ -99,6 +99,7 @@ def validate_anchors(image, spec):
 
 
 def splice(chunks, size):
+    require(type(size) is int and size >= 0, 'comparison size')
     result = [None] * size
     for offset, data in chunks:
         require(offset >= 0 and offset + len(data) <= size, 'comparison chunk bounds')
