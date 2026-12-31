@@ -19,7 +19,7 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 assert __debug__ and sha(image) == digest
 if not __debug__:
     raise RuntimeError('run without -O')
-print(digest, sys.version.split()[0], 'capstone', cs.__version__)
+print(digest, sys.version.split()[0], 'capstone', cs.__version__, flush=True)
 frames = {f['start']: f for f in eh_frame_records(image)[1]}
 catalogue = json.loads(Path('research/catalogue/byte-coverage.json').read_text())
 windows = {w['start']: w for w in catalogue['windows'] if w['target'] == 'node115'}
@@ -37,11 +37,11 @@ def body(s, size=None):
     assert size is None or len(data) == size
     ins = list(md.disasm(data, s))
     assert ins[-1].address + ins[-1].size == e
-    print('FDE', hex(f['fde']), hex(s), hex(e), len(data), sha(data), owners[s]['class'])
+    print('FDE', hex(f['fde']), hex(s), hex(e), len(data), sha(data), owners[s]['class'], flush=True)
     if s in windows:
         w = windows[s]
         assert w['end'] == e and w['target_body_sha256'] == sha(data)
-        print(w['id'], w['label'])
+        print(w['id'], w['label'], flush=True)
     return ins
 
 
@@ -54,13 +54,13 @@ def ref(i):
 
 def trace(ins):
     for i in ins:
-        print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+        print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
 
 
 def call(ins, site, dest):
     i = next(i for i in ins if i.address == site)
     assert i.mnemonic == 'call' and i.op_str == hex(dest)
-    print('edge', hex(site), i.bytes.hex(), hex(dest))
+    print('edge', hex(site), i.bytes.hex(), hex(dest), flush=True)
 
 
 import io
@@ -91,7 +91,7 @@ elf = ELFFile(io.BytesIO(image))
 def verify(field, size, write, offsets, lsda, parent, sites):
     o, sec, name = function('7dynamic17')
     raw = sec.data()
-    print('source', name, len(raw), sha(raw), raw.hex())
+    print('source', name, len(raw), sha(raw), raw.hex(), flush=True)
     assert len(raw) == size
     ins = body(field, size)
     trace(ins)
@@ -103,7 +103,7 @@ def verify(field, size, write, offsets, lsda, parent, sites):
     for va in [write, *got.values()]:
         w = windows[va]
         assert w['target_body_sha256'] == sha(image[va-4096:w['end']-4096])
-        print(hex(va), w['id'], w['label'], w['target_body_sha256'])
+        print(hex(va), w['id'], w['label'], w['target_body_sha256'], flush=True)
     plt = next(md.disasm(image[0x63efa50:0x63efa60], 0x63f0a50))
     trace([plt])
     assert plt.mnemonic == 'jmp' and plt.address + plt.size + plt.disp == 0x64ee178
@@ -117,24 +117,24 @@ def verify(field, size, write, offsets, lsda, parent, sites):
         assert (off, kind, add, raw[off:off+4]) == (expected, typ, -4, bytes(4))
         label = sym.name or o.get_section(sym['st_shndx']).name
         assert token in label
-        print(off, typ, label, hex(va), 'destination', hex(got.get(va, va)))
+        print(off, typ, label, hex(va), 'destination', hex(got.get(va, va)), flush=True)
         struct.pack_into('<i', linked, off, va-field-off+add)
     target = image[field-4096:field-4096+size]
     assert linked == target
     fixed = set(range(size)).difference(*(range(i, i+4) for i in offsets))
     hits = [s for s, f in frames.items() if f['end']-s == size and
             all(raw[i] == image[s-4096+i] for i in fixed)]
-    print('fixed-byte candidates', list(map(hex, hits)))
+    print('fixed-byte candidates', list(map(hex, hits)), flush=True)
     assert hits == [field]
     loc = frames[field]['lsda']
     table = o.get_section_by_name('.gcc_except_table.' + name).data()
     assert table == bytes.fromhex(lsda) == image[loc:loc+len(table)]
-    print('LSDA', hex(loc), table.hex())
+    print('LSDA', hex(loc), table.hex(), flush=True)
     for i in range(len(linked) + len(table)):
         bad = linked + table
         bad[i] ^= 1
         assert bad != target + image[loc:loc+len(table)]
-    print('raw', sum(a == b for a,b in zip(raw, target)), 'placed', size, 'rejected', size+len(table))
+    print('raw', sum(a == b for a,b in zip(raw, target)), 'placed', size, 'rejected', size+len(table), flush=True)
     refs = [m.start()+4096 for m in re.finditer(b"[\xe8\xe9]", image)
             if 0x1418300 <= m.start() < 0x63efa00 and
             m.start()+4101+struct.unpack_from("<i", image, m.start()+1)[0] == field]
@@ -147,7 +147,7 @@ def verify(field, size, write, offsets, lsda, parent, sites):
         assert args[0].mnemonic == 'movsd' and args[0].op_str == f'xmm0, qword ptr [r14 + {offset:#x}]'
         addr = ref(args[1])
         assert args[3].op_str == f'ecx, {len(key)}' and image[addr:addr+len(key)] == key
-        print(hex(addr), key, offset)
+        print(hex(addr), key, offset, flush=True)
 
 
 if __name__ == '__main__':
