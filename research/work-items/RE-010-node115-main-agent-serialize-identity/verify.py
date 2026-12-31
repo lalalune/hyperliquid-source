@@ -213,15 +213,15 @@ def main():
     parser.add_argument("--controls", action="store_true")
     args = parser.parse_args()
     captured, fde, tgot, nt_size = target()
-    print(json.dumps(dict(direct_callers=[hex(c) for c in CALLERS], got_targets=tgot, newtype_callee_size=nt_size)))
+    print(json.dumps(dict(direct_callers=[hex(c) for c in CALLERS], got_targets=tgot, newtype_callee_size=nt_size), sort_keys=True))
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         body, link, psizes = build(Path(tmp) / "first")
         second, second_link, second_sizes = build(Path(tmp) / "second")
         require(body == second and link == second_link and psizes == second_sizes, "build drift")
-        print(json.dumps(dict(probe_main_agent_serialize_sizes=psizes)))
+        print(json.dumps(dict(probe_main_agent_serialize_sizes=psizes), sort_keys=True))
         if args.controls:
-            print(json.dumps(control(captured, tmp)))
+            print(json.dumps(control(captured, tmp), sort_keys=True))
     rows = rows_of()
     result = compare(body, captured, rows)
     require(result["relocation_qualified"], "non-relocation difference")
@@ -245,13 +245,13 @@ def main():
                   target_body_sha256=digest(captured), source_body_sha256=digest(body), comparison=result,
                   rejected_mutations=rejected)
     if args.write:
-        for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
+        for name, value in [("records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()), ("body.bin", body)]:
             path = HERE / name
             path.write_bytes(value)
             require(path.read_bytes() == value, "drift in " + name)
     else:
         replay(HERE, report, body, [captured], [link])
-    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
+    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]], sort_keys=True))
 
 
 if __name__ == "__main__":
