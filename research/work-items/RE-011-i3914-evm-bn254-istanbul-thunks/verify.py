@@ -194,7 +194,7 @@ def run(log):
                        "raw_equal_bytes": sum(r["raw_equal_bytes"] for r in records),
                        "masked_relocation_bytes": 4 * len(records)},
            "negative_controls": {"tested": tested, "rejected": rejected}, "records": records}
-    return bytes(bodies), (json.dumps(doc, indent=1) + "\n").encode()
+    return bytes(bodies), (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode()
 
 
 def register():
@@ -217,7 +217,7 @@ def register():
         for w in registry_windows().values():
             if w.get("target") == "node115" and w["id"] != row["id"] and w["start"] < row["end"] and row["start"] < w["end"]:
                 raise SystemExit("FAIL: %s overlaps %s" % (row["id"], w["id"]))
-    shard = json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n"
+    shard = json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":"), sort_keys=True) + "\n"
     (ROOT / SHARD_REL).write_text(shard, encoding="utf-8")
     idx_path = ROOT / "research/byte-windows.json"
     idx = json.loads(idx_path.read_text(encoding="utf-8"))
@@ -225,7 +225,7 @@ def register():
         idx["shards"].append(SHARD_REL)
     idx["evidence_sha256"][rec_rel] = sha((HERE / "records.json").read_bytes())
     idx["evidence_sha256"][bod_rel] = sha((HERE / "bodies.bin").read_bytes())
-    idx_path.write_text(json.dumps(idx, separators=(",", ":")) + "\n", encoding="utf-8")
+    idx_path.write_text(json.dumps(idx, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
     print(f"registered {len(rows)} windows in {SHARD_REL}")
 
 
