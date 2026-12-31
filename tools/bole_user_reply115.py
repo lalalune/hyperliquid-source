@@ -1760,8 +1760,8 @@ def render(result):
                                 "by_function": {name: sum(1 for row in mutations if row[0] == name) for name in ("body", "pairs", "users", "tree_search")}}
         measure.update({"byte_edits": len(mutations), "byte_edits_killed": killed, "byte_edits_equivalent": equivalent,
                         "byte_edits_stub_dependent": stub_dependent})
-    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
-    files["measure.json"] = json.dumps(measure, indent=1, sort_keys=True) + "\n"
+    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n"
+    files["measure.json"] = json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
@@ -1776,7 +1776,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (args.out / name).write_text(text, encoding="ascii", newline="\n")
-    print(json.dumps({"files": sorted(files)}))
+    print(json.dumps({"files": sorted(files)}, allow_nan=False))
     return 0
 
 
