@@ -209,7 +209,7 @@ def main():
                              'source': {'offset': len(data), 'body_sha256': sha(body)}, 'relocations': relocations})
                 data += body
             blob.write_bytes(data)
-            path.write_text(json.dumps({'target_sha256': NODE_SHA, 'windows': rows}, indent=1) + '\n')
+            path.write_text(json.dumps({'target_sha256': NODE_SHA, 'windows': rows}, indent=1, sort_keys=True) + '\n')
         for w in json.loads(path.read_text())['windows']:
             _, body, relocations = found[w['start']]
             assert sha(body) == w['source']['body_sha256'] and relocations == w['relocations'], 'rebuild differs'
