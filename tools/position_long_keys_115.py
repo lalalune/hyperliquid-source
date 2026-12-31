@@ -227,8 +227,17 @@ def spell_bytes(data, sites):
 
 
 def spell_string(data, parts):
-    if type(parts) is not list:
-        raise ValueError('spell_string requires exact list parts')
+    if type(parts) is not list or not parts:
+        raise ValueError('spell_string requires a non-empty exact list parts')
+    spans = []
+    for part in parts:
+        if type(part) is not tuple or len(part) != 3 or any(
+                type(v) is not int for v in part) or part[1] <= 0 or part[2] < 0:
+            raise ValueError('spell_string parts must be exact (site, positive size, non-negative offset) tuples')
+        spans.append((part[2], part[2] + part[1]))
+    spans.sort()
+    if any(spans[i][1] > spans[i + 1][0] for i in range(len(spans) - 1)):
+        raise ValueError('spell_string parts must not overlap')
     key = bytearray(max(off + size for _, size, off in parts))
     for site, size, off in parts:
         key[off:off + size] = read_va(data, site, size)
