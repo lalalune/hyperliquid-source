@@ -62,7 +62,15 @@ def _exact_entry(entry):
 def _exact_dict(value, what, allowed):
     if type(value) is not dict or any(
             type(key) is not str for key in value) or not (
-            set(value) <= allowed):
+            set(value) == allowed):
+        # The wrapper chain reads exactly one member per level
+        # (member788, then sub30, then entries): a wrapper
+        # missing that member is not the modelled (outer, out)
+        # shape, and the bare subscript crashed raw with
+        # KeyError instead of the ValueError every other
+        # malformed spelling gets. Entry dicts keep their
+        # subset rule in _exact_entry; only wrappers pin the
+        # full key set.
         raise ValueError("%s must be an exact dict" % what)
     return value
 
