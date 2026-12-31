@@ -785,7 +785,7 @@ def build(data):
     preflight_rows = []
     for label, items in preflight_cases:
         status, keys = preflight_model(len(items), items, limit, success, forbidden, magic)
-        preflight_rows.append((label, len(items), json.dumps(items, separators=(',', ':')),
+        preflight_rows.append((label, len(items), json.dumps(items, separators=(',', ':'), sort_keys=True),
                                hex(status), ','.join(str(x) for x in keys)))
     boundary_rows = []
     repeat_item = (success, 0, 10000)
