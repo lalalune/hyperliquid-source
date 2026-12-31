@@ -527,7 +527,10 @@ def header_bytes(value, schema):
                 'array_small_base', 'array16_marker', 'array32_marker')):
         raise ValueError('selected header domain is unsigned 32-bit')
     if not (0 <= schema['array_small_limit_exclusive']
-            <= schema['array16_limit_exclusive'] <= 1 << 32) \
+            # The array16 arm encodes the value in exactly
+            # 2 bytes: a limit past 1<<16 let values that
+            # cannot fit reach to_bytes(2) and crash raw.
+            <= schema['array16_limit_exclusive'] <= 1 << 16) \
             or not 0 <= schema['array_small_base'] <= 255 \
             or not 0 <= schema['array16_marker'] <= 255 \
             or not 0 <= schema['array32_marker'] <= 255 \
