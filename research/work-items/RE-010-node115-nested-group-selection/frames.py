@@ -68,7 +68,7 @@ def main(write):
             results.update(got)
     require(len(results) == 16, "scope")
     doc = dict(target_sha256=unwind.SHA256, frames={hex(k): results[k] for k in sorted(results)})
-    encoded = json.dumps(doc, indent=2, default=bytes.hex) + "\n"
+    encoded = json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True) + "\n"
     out = HERE/"frames.json"
     if write:
         out.write_text(encoded)
