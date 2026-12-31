@@ -23,6 +23,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1410,7 +1421,7 @@ def reserve_cases(kind, total):
     s = Stream(f"re11-warm-table-{kind}")
     out = []
     shapes = ["grow", "cluster", "dense", "inplace", "inplace", "cluster", "static", "huge", "allocfail", "dense"]
-    for n in range(total):
+    for n in _exact_range(total):
         shape = shapes[n % len(shapes)] if n >= 60 else ["grow", "inplace", "static", "huge", "allocfail", "dense"][n % 6]
         g = [rand_word(s) for _ in range(6)]
         seed = rand_word(s)
