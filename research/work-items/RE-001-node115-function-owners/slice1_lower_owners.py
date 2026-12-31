@@ -499,7 +499,7 @@ def compute(commit):
             "statically_indeterminate_with_reason": sum(1 for r in unreg_unk_rows if not r[6] and r[8]),
         },
     }
-    files["slice1-lower-summary.json"] = json.dumps(summary, indent=2) + "\n"
+    files["slice1-lower-summary.json"] = json.dumps(summary, indent=2, sort_keys=True) + "\n"
     return files, summary
 
 
@@ -641,7 +641,7 @@ def main():
                 raise SystemExit(f"{name}: recomputed table differs from committed file")
         else:
             (PACKET / name).write_text(text)
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
