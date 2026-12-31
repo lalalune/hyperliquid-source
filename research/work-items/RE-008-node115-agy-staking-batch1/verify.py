@@ -375,7 +375,7 @@ def do_write(hl_raw: bytes, hl_secs: dict[str, dict], fde_starts: set[int]) -> N
         "bodies_sha256": sha256_bytes(bytes(placed_buf)),
         "records": records,
     }
-    (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     print(f"WROTE unlinked.bin ({len(unlinked_buf)} B), bodies.bin ({len(placed_buf)} B), records.json ({len(records)} FDEs)")
 
 
