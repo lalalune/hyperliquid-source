@@ -451,7 +451,7 @@ def stage_check(root: Path, bodies: bytes, rec_bytes: bytes, delta_windows: list
 
     tmp = root / "work/i3914/_staged_bw_l1_w1.json"
     tmp.parent.mkdir(parents=True, exist_ok=True)
-    tmp.write_text(json.dumps(bw_copy), encoding="utf-8")
+    tmp.write_text(json.dumps(bw_copy, sort_keys=True), encoding="utf-8")
     try:
         return bp.load_coverage(root, str(tmp.relative_to(root)), components)
     finally:
@@ -470,7 +470,7 @@ def main() -> int:
     bodies, rec, delta_windows = build_packet(
         REPO_ROOT, double_build=args.double_build, run_rust_tests=args.rust_tests
     )
-    rec_bytes = (json.dumps(rec, indent=2) + "\n").encode("utf-8")
+    rec_bytes = (json.dumps(rec, indent=2, sort_keys=True) + "\n").encode("utf-8")
     s = rec["summary"]
     if args.write:
         (PACKET_DIR / "bodies.bin").write_bytes(bodies)
