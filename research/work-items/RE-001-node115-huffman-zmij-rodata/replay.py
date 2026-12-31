@@ -74,7 +74,7 @@ def referenced(node, registry, frames, f, a, data, count):
     diff = [i for i, (x, y) in enumerate(zip(raw, linked, strict=True)) if x != y]
     require(len(diff) == (0 if f == 0x5d0e4c0 else 40) and set(diff) <= mask,
             "all differences confined to source relocations")
-    print(hex(f), "linked differences", len(diff))
+    print(hex(f), "linked differences", len(diff), flush=True)
     for i in cs.disasm(raw, f):
         if (i.mnemonic != "lea" or i.operands[1].mem.base != capstone.x86.X86_REG_RIP
                 or i.address+i.size+i.disp != a):
@@ -85,7 +85,7 @@ def referenced(node, registry, frames, f, a, data, count):
         refs.append([hex(i.address), i.bytes.hex(), off])
     require(len(refs) == count and node.section(a) == node.section(a+len(data)-1) == ".rodata"
             and data == node.read(a, len(data)), "whole table")
-    print(hex(a), len(data), digest(data), hex(f), refs)
+    print(hex(a), len(data), digest(data), hex(f), refs, flush=True)
     return dict(va=hex(a), size=len(data), consumer=hex(f), length=n, source_sha256=digest(body),
                 target_sha256=digest(raw), linked_differences=diff, refs=refs, data_sha256=digest(data))
 
@@ -126,7 +126,7 @@ def main(out, write):
         unpadded[256*state+16*nibble+9] = 4
     require(bp.compare_data(unpadded, dec, [], {}, 0x4884a0)["raw_difference_offsets"]
             == [64761, 65017, 65529], "EOS flag negative control")
-    print("EOS rows", errors)
+    print("EOS rows", errors, flush=True)
     rows, records, compiled = [], [], bytearray()
     for f, a, data, count, label in [
             (0x179d760, 0x487490, enc, 2, "h2 encode"),
@@ -149,9 +149,9 @@ def main(out, write):
                          source=dict(path=SOURCE, encoding="binary", offset=len(compiled),
                                      length=n, body_sha256=h)))
         compiled.extend(data)
-    print(scan.SHA256, "node #115")
-    print(len(rows), "sections,", len(compiled), "bytes")
-    print(digest(compiled), "compiled.bin")
+    print(scan.SHA256, "node #115", flush=True)
+    print(len(rows), "sections,", len(compiled), "bytes", flush=True)
+    print(digest(compiled), "compiled.bin", flush=True)
     report = (json.dumps(dict(target_sha256=scan.SHA256, sections=records,
                               eos=errors), indent=2)+"\n").encode()
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
@@ -172,7 +172,7 @@ def main(out, write):
     checked = [r for r in coverage["data_windows"] if r["evidence"] == REPORT]
     require(len(checked) == len(rows) and all(r["raw_equal"] and not r["relocation_bytes"]
             for r in checked), "coverage")
-    print("Raw equal without masks. Both shifts and three bit flips rejected for every section.")
+    print("Raw equal without masks. Both shifts and three bit flips rejected for every section.", flush=True)
 
 
 if __name__ == "__main__":
