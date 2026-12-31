@@ -194,7 +194,7 @@ def build() -> None:
                 if e.section_of(t) == ".data.rel.ro" and t in e.relative and e.section_of(e.relative[t]) == ".rodata")
     out = dict(fn=dict(symbol=name, size=n, sha256=sha(code), relocations=relocs, data=data_refs, str_objects=strs))
     (HERE / "ours.bin").write_bytes(code)
-    (HERE / "ours.json").write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / "ours.json").write_text(json.dumps(out, indent=1, sort_keys=True) + chr(10))
     print("build: fn", name, n, "B sha256", sha(code), "relocations", len(relocs))
 
 
@@ -298,7 +298,7 @@ def main() -> None:
     if "--build" in sys.argv:
         build()
     rec = analyze()
-    text = json.dumps(rec, indent=1) + chr(10)
+    text = json.dumps(rec, indent=1, sort_keys=True) + chr(10)
     if "--check" in sys.argv:
         require((HERE / "records.json").read_text() == text, "records.json drift")
         print("check: records.json reproduces")
