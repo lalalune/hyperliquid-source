@@ -431,6 +431,8 @@ class StatisticsImpl:
         # the counter moves or the seed advances.
         value = _exact(value, "ticker value")
         self._validate_store()
+        if self.delegate is self:
+            raise ValueError("delegate must not be the StatisticsImpl itself")
         if not _is_null_qword(self.delegate) and not callable(
                 getattr(self.delegate, "record_ticker", None)):
             raise ValueError("delegate has no record_ticker slot")
@@ -459,6 +461,8 @@ class StatisticsImpl:
             raise ValueError("histogram id past the record store")
         value = _exact(value, "histogram value")
         self._validate_store()
+        if hist_id <= HISTOGRAM_FORWARD_MAX and self.delegate is self:
+            raise ValueError("delegate must not be the StatisticsImpl itself")
         if hist_id <= HISTOGRAM_FORWARD_MAX \
                 and not _is_null_qword(self.delegate) and not callable(
                     getattr(self.delegate, "record_histogram", None)):
