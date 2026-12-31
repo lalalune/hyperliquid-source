@@ -16,6 +16,26 @@ import re
 import struct
 import subprocess
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -868,18 +888,18 @@ def main(argv=()):
                 va = tva + pos
                 k = bisect.bisect_right(starts, va) - 1
                 if k >= 0 and fdes[k][0] <= va < fdes[k][1]:
-                    counts[fdes[k][0]] = counts.get(fdes[k][0], 0) + 1
+                    counts[fdes[k][0]] = _get_strict(counts, fdes[k][0], 0) + 1
         pos = tbytes.find(b"\xe8", pos + 1)
     tiers = {}
     for v in counts.values():
-        tiers[v] = tiers.get(v, 0) + 1
+        tiers[v] = _get_strict(tiers, v, 0) + 1
     check("raw-e8 total 108", sum(counts.values()) == 108,
           str(sum(counts.values())))
     check("raw-e8 tiers",
           tiers == {10: 1, 8: 1, 6: 2, 5: 1, 4: 8, 2: 12, 1: 17},
           str(tiers))
-    check("this FDE raw 1", counts.get(START, 0) == 1,
-          str(counts.get(START, 0)))
+    check("this FDE raw 1", _get_strict(counts, START, 0) == 1,
+          str(_get_strict(counts, START, 0)))
 
     # survey consistency: 17 candidates, 1 exclusion, #214 overlap real
     survey = rec.get("survey", {})
