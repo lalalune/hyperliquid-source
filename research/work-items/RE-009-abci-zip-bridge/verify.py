@@ -136,7 +136,7 @@ if __name__=='__main__':
     args = parser.parse_args()
     print('RE-009 #3923',SHA)
     code,report = verify(args.image)
-    for name,data in [('bodies.bin',code),('census.json',(json.dumps(report,indent=2,default=bytes.hex)+'\n').encode())]:
+    for name,data in [('bodies.bin',code),('census.json',(json.dumps(report,indent=2,default=bytes.hex, sort_keys=True)+'\n').encode())]:
         print(name,elf.sha(data))
         if args.write:
             (HERE/name).write_bytes(data)
