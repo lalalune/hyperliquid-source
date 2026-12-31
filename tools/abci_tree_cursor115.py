@@ -839,7 +839,7 @@ def analyse(data, expected_sha=SHA115):
         'search-layout.tsv': tsv(['field','instruction_va','file_offset','raw_hex','value'], search_fields),
         'families.tsv': tsv(['family','size','normalization','normalized_sha256'], families),
         'family-edges.tsv': tsv(['role','label','site_va','file_offset','raw_hex','form','target_va'], family_edges),
-        'symbol-binding.json': (json.dumps(symbol_binding, indent=2) + '\n').encode(),
+        'symbol-binding.json': (json.dumps(symbol_binding, indent=2, allow_nan=False) + '\n').encode(),
         'functions.tsv': tsv(['role','start_va','end_va_exclusive','file_offset','size','fde_va','cie_va','lsda_va','unwind_index','sha256','raw_hex'], functions),
         'windows.tsv': tsv(['role','label','start_va','end_va_exclusive','file_offset','size','raw_hex'], windows),
         'transfers.tsv': tsv(['role','label','site_va','file_offset','raw_hex','form','target_va_or_slot'], transfers),
@@ -849,9 +849,9 @@ def analyse(data, expected_sha=SHA115):
         'unwind-calls.tsv': tsv(['role','call_va','range_start','range_end','landing_va','landing_bytes','action'], unwind_calls),
         'descent.tsv': tsv(['role','phase','step','length_load_va','length_load_hex','length_offset','child_load_va','child_load_hex','child_base_offset'], descent),
         'differences.tsv': tsv(['relative_offset','length','cursor_a_hex','cursor_b_hex'], diffs),
-        'locations.json': (json.dumps(locations, indent=2) + '\n').encode(),
-        'relocations.json': (json.dumps([relocs[x] for x in sorted(relocs)], indent=2) + '\n').encode(),
-        'summary.json': (json.dumps(summary, indent=2) + '\n').encode(),
+        'locations.json': (json.dumps(locations, indent=2, allow_nan=False) + '\n').encode(),
+        'relocations.json': (json.dumps([relocs[x] for x in sorted(relocs)], indent=2, allow_nan=False) + '\n').encode(),
+        'summary.json': (json.dumps(summary, indent=2, allow_nan=False) + '\n').encode(),
     }
 
 
@@ -890,7 +890,7 @@ def main():
     result = analyse(TARGET.read_bytes())
     if args.historical is not None:
         old = historical(args.historical.read_bytes())
-        print('historical Location:', json.dumps(old, sort_keys=True))
+        print('historical Location:', json.dumps(old, sort_keys=True, allow_nan=False))
     args.out.mkdir(parents=True, exist_ok=True)
     for name, content in sorted(result.items()):
         (args.out / name).write_bytes(content)
