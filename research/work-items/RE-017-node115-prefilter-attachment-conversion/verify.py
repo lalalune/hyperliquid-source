@@ -77,7 +77,7 @@ def tests(scratch, operations, fixtures):
             and report["cursor"][0]["successor"] == 41
             and report["selected_wire_header"]["height"] == 43
             and report["selected_root_comparison"]["selected_checks_pass"], "wrong early first conversion")
-    print(json.dumps(report))
+    print(json.dumps(report, sort_keys=True))
 
     wrong = {key: spec[key] for key in spec if key != "successful_rows"}
     wrong["records"] = [{**row, "prepared_count": 0}]
@@ -106,7 +106,7 @@ if __name__ == "__main__":
         operations, fixtures = prepare(args.repo.resolve(), scratch)
         if args.case:
             result = run(args.case.resolve(), args.case_sha, scratch, operations)
-            print(json.dumps(result))
+            print(json.dumps(result, sort_keys=True))
             passed = result["archive_keys"]["matched"] and result["selected_root_comparison"]["selected_checks_pass"]
             raise SystemExit(0 if passed else 1)
         tests(scratch, operations, fixtures)
