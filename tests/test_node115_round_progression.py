@@ -19,6 +19,8 @@ def load_verifier():
 
 class TestNode115RoundProgression(unittest.TestCase):
     def test_manifest_sha256_complete_and_valid(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-round-progression/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'records.json', 'verify.py'])
         manifest_path = PACKET_DIR / "MANIFEST.sha256"
         self.assertTrue(manifest_path.is_file(), "MANIFEST.sha256 missing")
         entries = {}
