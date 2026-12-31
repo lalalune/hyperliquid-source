@@ -2411,13 +2411,13 @@ def render(image, per_twin, rows_every, next_count):
                    coverage=[dict(owner=c[1], bytes=c[3], instructions=c[4], stepped=c[5]) for c in coverage],
                    mutants=len(mutants), mutants_detected=detected_mutants, survivors=survivors,
                    variants=len(variants), variants_detected=detected_variants, controls=len(controls))
-    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
+    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n"
     negative = len(mutants) + len(variants) + len(controls) + len(next_mutants) + len(next_variants)
     detected = (detected_mutants + detected_variants + sum(1 for _, ok in controls if ok) + next_detected
                 + next_variants_detected)
     measure = dict(cases=total + next_total, negative_controls=negative, negative_detected=detected, equivalent=len(equivalent),
                    owner_cases=total, next_cases=next_total)
-    files["measure.json"] = json.dumps(measure, indent=1, sort_keys=True) + "\n"
+    files["measure.json"] = json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
