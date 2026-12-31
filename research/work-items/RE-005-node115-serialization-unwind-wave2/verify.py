@@ -55,6 +55,15 @@ mask_body = _W1["mask_body"]
 target_record = _W1["target_record"]
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def linked_program(row):
     """LLVM pads the last FDE of an object to 8 bytes; a linked FDE is padded to 4 unless it was also last in its target object."""
     prog = bytes.fromhex(row["program"])
@@ -560,7 +569,7 @@ def main():
         print("WROTE records.json:", json.dumps(stats))
         return
 
-    committed = json.loads((HERE / "records.json").read_text())
+    committed = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_224_0234)
     stats = verify_records(committed, tgt)
     if args.rebuild:
         rebuilt = compile_records()
