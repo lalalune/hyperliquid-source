@@ -32,7 +32,7 @@ def main():
             evidence=f'{REL}/records.json',
             relocations=dict(path=f'{REL}/records.json', pointer=['records', i, 'relocations'])))
     SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
-    print('registered', len(report['records']), 'windows,', sum(r['end'] - r['start'] for r in report['records']), 'bytes')
+    print('registered', len(report['records']), 'windows,', sum(r['end'] - r['start'] for r in report['records']), 'bytes', flush=True)
 
 
 if __name__ == '__main__':
