@@ -8,12 +8,12 @@ here = Path(__file__).resolve().parent
 a = runpy.run_path(str(here.parent/"address-probes/replay.py"))
 base, image = a["base"], a["image"]
 for slot, target in [(b.SLOT_LOOP, b.LOOP), (b.SLOT_CALLEE, b.CALLEE)]:
-    print(hex(slot), base["rel"][slot])
+    print(hex(slot), base["rel"][slot], flush=True)
     assert base["rel"][slot][:2] == (8, target)
 base["window"](*image.exact_fde(0x44a9430), 0x44a9480, 0x44a94a8)
 for start in [b.LOOP, b.RANGE, b.CALLEE]:
     base["window"](*image.exact_fde(start), *image.exact_fde(start))
-print(hex(b.JUMP_TABLE), base["image"].get(b.JUMP_TABLE, 20).hex(), b.jump_rows(image))
+print(hex(b.JUMP_TABLE), base["image"].get(b.JUMP_TABLE, 20).hex(), b.jump_rows(image), flush=True)
 
 
 class Trace(b.Harness):
@@ -58,9 +58,9 @@ for i in range(256):
             expected.append(" ".join(map(str, (*out, events))))
             group = (tree, len(items), out[0])
             if not counts[group]:
-                print(i, group, values, start, row, expected[-1])
+                print(i, group, values, start, row, expected[-1], flush=True)
             counts[group] += 1
-print(sorted(counts.items()))
+print(sorted(counts.items()), flush=True)
 for level in (0, 3):
     a["build"](here/"probe.rs", inputs, expected, level)
 for mutation in [("key % 10_000", "key % 10001"), ("row[0] >> 32", "(row[0] >> 32).min(255)"),
