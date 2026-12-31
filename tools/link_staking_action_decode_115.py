@@ -169,6 +169,9 @@ def generate(binary, out):
         str(out).encode("utf-8")
     except UnicodeEncodeError:
         raise ValueError("generate requires an exact out path")
+    if binary.resolve() in ((out / 'summary.json').resolve(),
+                            (out / 'descriptor-relocations.tsv').resolve()):
+        raise ValueError('generate output would overwrite the binary')
     summary, rows = parse(binary)
     out.mkdir(parents=True, exist_ok=True)
     (out/'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
