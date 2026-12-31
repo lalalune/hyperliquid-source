@@ -57,7 +57,7 @@ def crates():
         if used != version:
             text = (found[0] / 'Cargo.toml').read_text()
             (out / 'Cargo.toml').write_text(re.sub(r'(?m)^version = "[^"]*"', f'version = "{version}"', text, count=1))
-        (out / '.cargo-checksum.json').write_text(json.dumps({'files': {}, 'package': checksum}))
+        (out / '.cargo-checksum.json').write_text(json.dumps({'files': {}, 'package': checksum}, sort_keys=True))
 
 
 def main(wanted):
