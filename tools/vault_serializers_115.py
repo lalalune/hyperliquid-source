@@ -18,6 +18,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -244,7 +255,7 @@ class Case:
 
 
 def pattern(size, seed):
-    return bytes((seed + index * 7) & 0xFF for index in range(size))
+    return bytes((seed + index * 7) & 0xFF for index in _exact_range(size))
 
 
 def get64(blob, at):
