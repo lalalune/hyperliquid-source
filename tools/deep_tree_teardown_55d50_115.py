@@ -85,7 +85,7 @@ def _check_events(events):
     # The event sink is a list (a subclass stays readable, as
     # the pinned load-order trace reads through one): anything
     # else crashed raw on append, after owners had moved.
-    if not isinstance(events, list):
+    if not type(events) is list:
         raise ValueError("events must be a list")
 
 
