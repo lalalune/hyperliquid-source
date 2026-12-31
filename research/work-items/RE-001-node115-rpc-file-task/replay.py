@@ -128,11 +128,11 @@ def run(root):
         w = registry.get(a,{})
         assert a == POLL or w['dependency']=='vendored-crates'
         methods.append([a,ends[a],w.get('id'),inv.status(w)])
-    print('node 115',SHA,inv.BASE)
-    print('tables',len(tables),'slots',7*len(tables),'unique',len(targets),'bytes',sum(ends[d]-d for d in targets))
-    print('methods',[(hex(a),state) for a,_,_,state in methods])
-    print('cleanup',hex(CLEAN),len(raw),'raw',sum(x==y for x,y in zip(b,raw,strict=True)),'fixed',55,'GOT',hex(SLOT),hex(FREE))
-    print('stride 21 fixed differences',[i for i in range(55) if b[i]!=control[i]])
+    print('node 115',SHA,inv.BASE, flush=True)
+    print('tables',len(tables),'slots',7*len(tables),'unique',len(targets),'bytes',sum(ends[d]-d for d in targets), flush=True)
+    print('methods',[(hex(a),state) for a,_,_,state in methods], flush=True)
+    print('cleanup',hex(CLEAN),len(raw),'raw',sum(x==y for x,y in zip(b,raw,strict=True)),'fixed',55,'GOT',hex(SLOT),hex(FREE), flush=True)
+    print('stride 21 fixed differences',[i for i in range(55) if b[i]!=control[i]], flush=True)
     return dict(target=SHA,snapshot=inv.BASE,positive=good,negative=bad,original=raw.hex(),slot=SLOT,destination=FREE,
                 tables=[[p,*tables[p],*xrefs[p][0]] for p in sorted(tables)],roles=METHODS,methods=methods,
                 sites=witnesses,calls=calls,reader=[VECTOR,ends[VECTOR]],cleanup=[CLEAN,ends[CLEAN]])
