@@ -851,7 +851,7 @@ def produce(image, out):
         'hour_exhaustive_quotient_domain_size': limit,
         'limitations': 'Selected static witnesses only; external helper behavior, runtime values, concurrent initialization, complete xrefs and Rust equivalence remain unresolved.',
     }
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
     return summary
 
 
@@ -920,11 +920,11 @@ def main(argv=None):
         comparison = compare_historical(image, args.compare_94.read_bytes())
     summary = produce(image, args.out)
     if comparison is not None:
-        print(json.dumps(comparison, indent=2, sort_keys=True))
+        print(json.dumps(comparison, indent=2, sort_keys=True, allow_nan=False))
     else:
         print(json.dumps({'binary_sha256': summary['binary_sha256'],
                           'selected_fde_count': summary['selected_fde_count'],
-                          'selected_branch_count': summary['selected_branch_count']}, sort_keys=True))
+                          'selected_branch_count': summary['selected_branch_count']}, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
