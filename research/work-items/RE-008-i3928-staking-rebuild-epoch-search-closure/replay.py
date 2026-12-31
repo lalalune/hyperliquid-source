@@ -134,7 +134,7 @@ def main():
     run_tests(mutant,out/'first-equal-mutant',False)
     record['controls']['old_placeholder_tests']='rejected'
     record['controls']['first_equal_mutant_tests']='rejected'
-    (out/'comparison.json').write_text(json.dumps(record,indent=2)+'\n')
+    (out/'comparison.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
     print('two builds agree; search 283/283 raw; caller 826/826 outside 12 relocation bytes')
     print('remaining callees:',[(e['symbol'],e['compiled_extent'],e['target_fde_extent']) for e in record['parent']['edges'][1:]])
 if __name__=='__main__': main()
