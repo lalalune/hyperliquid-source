@@ -19,7 +19,7 @@ def keys(a,*lengths):
 def body(v,rows,t):
     x,y,c,w,p,k=outer
     return json.dumps({x:dict(zip(inner,v[:4])),y:dict(zip(inner,v[4:8])),c:v[8],w:v[9],
-        p:[{kind:way,pos:r} for r in rows],k:t},separators=(',',':'),ensure_ascii=False)
+        p:[{kind:way,pos:r} for r in rows],k:t},separators=(',',':'),ensure_ascii=False, sort_keys=True)
 outer=keys(0x644274,13,18,26,12,14)+keys(0x459e8c,4)
 inner=keys(0x644232,12,11,11,15)
 kind,pos,way=keys(0x45a144,4)+keys(0x459870,8)+keys(0x642367,6)
