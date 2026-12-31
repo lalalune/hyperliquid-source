@@ -137,6 +137,7 @@ def validate_unwind_record(record, start, target):
     require(type(fde_bytes) is int and fde_bytes > 0, "fde_bytes must be a positive int")
     require(type(lsda_bytes) is int and lsda_bytes >= 0, "lsda_bytes must be a non-negative int")
     require(type(evidence) is str and len(evidence) > 0, "evidence must be a non-empty path string")
+    require(not evidence.startswith('/') and '\\' not in evidence and '..' not in evidence.split('/'), "evidence must be a repo-relative path")
     if "harness" in record and record["harness"] is not None:
         require(type(record["harness"]) is str and len(record["harness"]) > 0, "harness must be a non-empty string")
     if "symbol" in record and record["symbol"] is not None:
