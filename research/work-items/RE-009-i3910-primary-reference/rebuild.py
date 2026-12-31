@@ -40,7 +40,7 @@ def need(ok, message):
 
 
 def emit(path, rows):
-    path.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows) + '\n]\n')
+    path.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':'), sort_keys=True) for r in rows) + '\n]\n')
 
 
 def inventory(paths, prefix, log):
