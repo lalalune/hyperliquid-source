@@ -128,7 +128,7 @@ def compare(root,img,frames):
                     assert (diff==[116,117,118,122] and '21$u5d$' in name) if a==F else diff==[]
     assert any(r['mode']=='file' and r['start']==F and len(r['diff'])==47 for r in controls)
     for a,r in selected.items():
-        print(hex(a),r['end']-a,'raw',r['raw'],'fixed',r['fixed'],'fields',len(r['fields']))
+        print(hex(a),r['end']-a,'raw',r['raw'],'fixed',r['fixed'],'fields',len(r['fields']), flush=True)
     return selected,controls
 
 
@@ -153,7 +153,7 @@ def siblings(img,ends,selected):
             assert set(matches)=={D,0x2e8d5f0} and matches[0x2e8d5f0][2]==0x2e8d830
         else:
             assert len(matches)==77
-        print('same extent',hex(a),len(candidates),'same fixed bytes',len(matches))
+        print('same extent',hex(a),len(candidates),'same fixed bytes',len(matches), flush=True)
         results[hex(a)] = dict(candidates=len(candidates),references=[[q,*ds] for q,ds in matches.items()])
     return results
 
@@ -252,8 +252,8 @@ def async_stages(root,img,ends,registry):
     assert all(r['unwind']['same_fixed'] for r in rows)
     assert sum(r['raw'] for r in rows)==2317 and sum(len(r['companion']) for r in rows)==4
     print('async stages',len(rows),'incoming',sum(map(len,calls.values())),
-          'raw',sum(r['raw'] for r in rows),'fixed',153*len(rows),'companions',sum(len(r['companion']) for r in rows))
-    print('future comparisons',sorted(Counter(r['future'][3] for r in rows).items()))
+          'raw',sum(r['raw'] for r in rows),'fixed',153*len(rows),'companions',sum(len(r['companion']) for r in rows), flush=True)
+    print('future comparisons',sorted(Counter(r['future'][3] for r in rows).items()), flush=True)
     return dict(shapes=shapes,rows=rows)
 
 
@@ -286,7 +286,7 @@ def inventory(img,ends,registry,workers):
         assert all(int(members[a]['end'],16)==ends[a] for a in group)
         states = Counter(members[a]['comparison'] for a in group)
         summary[c] = dict(intervals=len(group),bytes=sum(ends[a]-a for a in group),comparisons=states)
-        print(c,len(group),sorted(states.items()))
+        print(c,len(group),sorted(states.items()), flush=True)
     assert summary['node-runtime']['intervals']==745 and len(members)==10040
     return dict(members_source=info['members_sha256'], exclude=[DS,FS]+[r['start'] for r in workers['rows']], components=summary)
 
@@ -331,7 +331,7 @@ def trace(img,ends,reg):
     for a in sorted(set(LAYOUT)|{r[0] for r in edges}|{FREE}):
         w = reg.get(a,{})
         history[hex(a)] = [ends[a],w.get('id'),w.get('component'),w.get('dependency'),inv.status(w)]
-    print('caller sites',sum(r[5] in CALLERS for r in edges),'table',hex(table),'slot 3',hex(slots[3]))
+    print('caller sites',sum(r[5] in CALLERS for r in edges),'table',hex(table),'slot 3',hex(slots[3]), flush=True)
     return dict(table=table,slots=slots,edges=edges,registry=history)
 
 
@@ -340,7 +340,7 @@ def run(root):
     assert sha(img.data)==SHA
     ends = dict(load_fdes(img.data))
     frames = {r['start']:dict(r,end=ends[r['start']]) for r in eh_frame_records(img.data)[1] if r['start'] in LAYOUT}
-    print('node 115',SHA,'registry',BASE)
+    print('node 115',SHA,'registry',BASE, flush=True)
     selected,controls = compare(root,img,frames)
     inv.BASE = BASE
     registry,_ = inv.registry(img,ends)
@@ -351,7 +351,7 @@ def run(root):
                   inventory=inventory(img,ends,registry,workers))
     assert all(r['unwind']['same_fixed'] for r in selected.values())
     print('file and DNS intervals',len(selected),'bytes',sum(r['end']-r['start'] for r in selected.values()),
-          'raw',sum(r['raw'] for r in selected.values()),'fixed',sum(r['fixed'] for r in selected.values()))
+          'raw',sum(r['raw'] for r in selected.values()),'fixed',sum(r['fixed'] for r in selected.values()), flush=True)
     return json.dumps(result,indent=2,sort_keys=True)+'\n'
 
 
