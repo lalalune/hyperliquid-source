@@ -646,5 +646,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (OSError, ValueError, struct.error, UnicodeError) as error:
-        print('abci_ring_growth115: ' + str(error), file=sys.stderr)
+        print('abci_ring_growth115: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
