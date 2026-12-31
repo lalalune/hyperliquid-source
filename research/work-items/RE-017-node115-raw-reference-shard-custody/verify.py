@@ -21,7 +21,7 @@ def write(folder, name, raw):
 
 
 def write_json(folder, name, row):
-    return write(folder, name, (json.dumps(row) + "\n").encode())
+    return write(folder, name, (json.dumps(row, sort_keys=True) + "\n").encode())
 
 
 def verify(repo, scratch):
@@ -41,7 +41,7 @@ def verify(repo, scratch):
     raw_h = b"  " + (scratch / base["reference_h"]["path"]).read_bytes()
     raw_h1 = b"\t" + (scratch / base["reference_h_plus_one"]["path"]).read_bytes()
     neighbor = (json.dumps({"height": 44, "abci_digest": "0x" + "20" * 32,
-                "exchange_abci_hash": "0x" + "21" * 32}) + "\n").encode()
+                "exchange_abci_hash": "0x" + "21" * 32}, sort_keys=True) + "\n").encode()
     shard_h = write(scratch, "raw-export-a.jsonl", neighbor + raw_h)
     shard_h1 = write(scratch, "raw-export-b.jsonl", raw_h1 + neighbor)
 
@@ -60,7 +60,7 @@ def verify(repo, scratch):
         original = (scratch / coordinate["source_path"]).read_bytes()
         start = coordinate["byte_offset"]
         require(original[start:start+coordinate["byte_length"]] == raw, "wrong physical source range")
-    print(json.dumps(report))
+    print(json.dumps(report, sort_keys=True))
     header = write_json(output, "header.json", {"height": 43, "round": 41,
                 "time": {"unix_seconds": 0, "subsec_nanos": 120_000_000}})
     case = write_json(output, "case.json", {
@@ -71,12 +71,12 @@ def verify(repo, scratch):
     })
     compared = compare_case(output / case["path"], case["sha256"], kit, helper)
     require(compared["selected_checks_pass"], "original export bytes did not pass selected Context comparison")
-    print(json.dumps(compared))
+    print(json.dumps(compared, sort_keys=True))
 
     modified_tail = write(scratch, "different-tail.jsonl", raw_h1 + b" " + neighbor)
     digest_only = write(scratch, "digest-only.jsonl", (json.dumps({
         "height": 43, "abci_digest": "0x" + "14" * 32,
-    }) + "\n").encode())
+    }, sort_keys=True) + "\n").encode())
     repeated = write(scratch, "repeated-target.jsonl", raw_h1)
     for label, sources, expected in (
         ("duplicate", [shard_h, shard_h1, repeated], "ambiguous raw reference height 43"),
