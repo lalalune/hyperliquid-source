@@ -27,9 +27,9 @@ with TemporaryDirectory(dir=root / "work") as tmp:
     (stage / "research").mkdir()
     # The sharder groups a single small dependency delta in dep-other.
     # Place these validated rows with the existing vendored-crates chunk.
-    (stage / "research/byte-windows.json").write_text(json.dumps(dict(schema_version=1, windows=new)))
+    (stage / "research/byte-windows.json").write_text(json.dumps(dict(schema_version=1, windows=new), sort_keys=True))
     single = "research/byte-windows/dep-other.json"
     assert shard_registry(stage)["shards"] == [single]
     rows["windows"].extend(json.loads((stage / single).read_text())["windows"])
-    (root / shard).write_text(json.dumps(rows, separators=(",", ":")) + "\n")
-index.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (root / shard).write_text(json.dumps(rows, separators=(",", ":"), sort_keys=True) + "\n")
+index.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
