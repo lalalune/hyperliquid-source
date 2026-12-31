@@ -27,6 +27,15 @@ SLOTS = {0x64e5bd8: 0x44a61d0, 0x64df4a0: 0x635de30}
 REFS = {**DIRECT, **GOT, **LITERALS}
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, reason):
     if not ok:
         raise ValueError(reason)
@@ -181,7 +190,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--build', action='store_true')
     args = parser.parse_args()
-    rec = json.loads((HERE/'records.json').read_text())
+    rec = json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_219_0004)
     body = (HERE/'caller.bin').read_bytes()
     check(inspect(body, rec['relocations']) == rec, 'stored comparison')
     if args.build:
