@@ -1630,9 +1630,9 @@ def build(data, out):
         if n % 8 == 0:
             spec = case.get('iter') or case.get('container') or case.get('state') or case.get('n')
             case_rows.append((n, fam, kind, ci + 1, json.dumps(spec if not isinstance(spec, dict) else
-                                                                  dict((k, v) for k, v in spec.items()), default=str),
-                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:]),
-                              json.dumps(case.get('plan')), case.get('alloc_fail', ''), steps,
+                                                                  dict((k, v) for k, v in spec.items()), default=str, sort_keys=True),
+                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:], sort_keys=True),
+                              json.dumps(case.get('plan'), sort_keys=True), case.get('alloc_fail', ''), steps,
                               '%x' % got['out'][0], got['cap'], len(got['data']), len(got['log']),
                               'ok' if not r else 'MISMATCH'))
     if mism:
