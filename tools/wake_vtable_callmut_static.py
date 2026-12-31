@@ -50,6 +50,23 @@ from pathlib import Path
 
 import numpy as np
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 WAKE_VTABLE = 0x64c54b8
 WAKE_CALL = 0x5cdcda0
 WAKE_CALL_ONCE = 0x5cdd040
@@ -365,7 +382,7 @@ def _decode_layer(elf, path):
             else:
                 dm = _DISP_RE.search(asm)
                 if dm:
-                    disp.setdefault(dm.group(1), []).append(hex(site))
+                    _setdefault_strict(disp, dm.group(1), []).append(hex(site))
         inventory[name] = {'disp': disp, 'reg': sorted(reg),
                            'rip_indirect': rip}
     return genuine, phantom, inventory
