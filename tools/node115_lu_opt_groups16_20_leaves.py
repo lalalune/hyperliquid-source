@@ -67,6 +67,8 @@ def ok(msg):
 
 
 def fail(msg):
+    if type(msg) is not str:
+        raise ValueError('fail requires exact str message')
     failures.append(msg)
 
 
