@@ -122,6 +122,11 @@ def trim_trailing_empty_groups(count, groups):
             raise PipelineTrimError(
                 "group entry is not an exact (begin, end) pair")
         begin, end = entry
+        # Begin/end are pointer qwords with no negative
+        # spelling: masking (-1, -1) re-read it as an empty
+        # group at 2**64-1 and trimmed a live group away.
+        if type(begin) is int and type(end) is int and (begin < 0 or end < 0):
+            raise PipelineTrimError("group begin/end is negative")
         begin = _u64(begin)
         end = _u64(end)
         if begin == end:
