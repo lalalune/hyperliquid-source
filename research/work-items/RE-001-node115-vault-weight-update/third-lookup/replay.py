@@ -67,7 +67,7 @@ for cap, head, n in [(0, 0, 0), (0, 0, 7), (0, 0, 23), (9, 0, 0),
                     else:
                         assert m.memory.read(result, 8) == m.memory.read(result+24, 8) == 0
                     answers.append(f"{index} {len(h.events)} {100 if index else 0}")
-    print(form, n, len(answers))
+    print(form, n, len(answers), flush=True)
 
 assert v.USER_SEARCH in m.seen and 0x369a2ec in m.seen
 for level, change in [(0, None), (3, None), (3, "lazy"), (3, "prefix")]:
@@ -93,5 +93,5 @@ for level, change in [(0, None), (3, None), (3, "lazy"), (3, "prefix")]:
         assert len(got) == len(answers)
         differences = sum(x != y for x, y in zip(got, answers))
         print(level, change, "differences", differences, "of", len(answers),
-              hashlib.sha256(out.encode()).hexdigest())
+              hashlib.sha256(out.encode()).hexdigest(), flush=True)
         assert bool(differences) == bool(change)
