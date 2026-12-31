@@ -224,6 +224,8 @@ class Image:
     def _offset(self, name, va):
         _require_fields(self, "secs")
         s = self.secs[name]
+        # SHF_ALLOC only: a non-allocated section is not mapped at sh_addr.
+        require(s.get('flags', 2) & 2, f'{va:#x} in non-allocated {name}')
         require(s['address'] <= va < s['address'] + s['size'], f'{va:#x} outside {name}')
         return s['offset'] + va - s['address']
 
