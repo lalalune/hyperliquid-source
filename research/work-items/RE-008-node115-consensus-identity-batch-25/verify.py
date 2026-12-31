@@ -138,7 +138,7 @@ def main():
     result = dict(target_sha256=SHA, builds=[prior.UPSTREAM, NODE],
                   source_sha256={p.name: sha(p.read_bytes()) for p in sorted((HERE / "source").iterdir())},
                   **known, control=control(), records=records)
-    for name, content in (("records.json", json.dumps(result, indent=1)), ("rebuilt.hex", code.hex())):
+    for name, content in (("records.json", json.dumps(result, indent=1, sort_keys=True)), ("rebuilt.hex", code.hex())):
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_text(content+"\n")
         check((HERE / name).read_text() == content+"\n", name)
