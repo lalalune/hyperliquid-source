@@ -192,7 +192,7 @@ def frame_match(obj, sec, begin, node, va):
     require(uw.cause(left, right) == "equal" and left["sites"] == right["sites"]
             and left["filters"] == right["filters"], "unwind comparison")
     record = {k: v.hex() if isinstance(v, bytes) else v for k, v in right.items()}
-    print("CFI and normalized unwind", json.dumps(record))
+    print("CFI and normalized unwind", json.dumps(record, sort_keys=True))
     for key in ("cie", "cfa", "lsda"):
         if left[key]:
             broken = dict(left)
@@ -233,7 +233,7 @@ def function(node, obj, va, key, n, expected):
         print("RELA", pos, kind, add, links[-1])
     require(matches(built, captured, va, fields, expected), "qualified comparison")
     metrics = compare(built, captured, fields)
-    print("raw comparison", json.dumps(metrics))
+    print("raw comparison", json.dumps(metrics, sort_keys=True))
     controls(built, captured, va, fields, expected)
     frame = frame_match(obj, sec, begin, node, va)
     rec = dict(start=va, end=va+n, file_offset=node._offset(".text", va), symbol=names[0],
@@ -420,7 +420,7 @@ def main():
     linked(node, binaries["spot"])
     payload = {"target_sha256": NODE, "component": "risk", "records": records,
                "auxiliary_unregistered": helpers, "outside_sites": anchors}
-    for name, blob in [("records.json", (json.dumps(payload, indent=2)+"\n").encode()),
+    for name, blob in [("records.json", (json.dumps(payload, indent=2, sort_keys=True)+"\n").encode()),
                        ("bodies.bin", bytes(bodies)), ("placed.bin", b"".join(placed))]:
         if sys.argv[2:]:
             (P/name).write_bytes(blob)
