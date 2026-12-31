@@ -143,7 +143,7 @@ def main():
         snapshot=P/'observations.json'
         if snapshot.exists():
             assert json.loads(json.dumps(result)) == json.loads(snapshot.read_text()), 'recorded replay result changed'
-        print(json.dumps(result,indent=2,sort_keys=True))
+        print(json.dumps(result,indent=2,sort_keys=True), flush=True)
 
 if __name__=='__main__':
     main()
