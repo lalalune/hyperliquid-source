@@ -30,7 +30,7 @@ def need(ok, why):
 
 
 def plain(data):
-    return json.loads(json.dumps(data, default=bytes.hex))
+    return json.loads(json.dumps(data, default=bytes.hex, sort_keys=True))
 
 
 def digest(data):
