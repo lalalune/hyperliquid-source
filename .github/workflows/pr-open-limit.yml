@@ -35,6 +35,7 @@ jobs:
         run: |
           import json
           import os
+          import re
           import sys
           from datetime import datetime
           from urllib.parse import quote, urlencode
@@ -80,7 +81,10 @@ jobs:
                           if (pr["head"].get("repo") or {}).get("id") == head["id"]
                           and pr["head"]["ref"] == run["head_branch"] and pr["head"]["sha"] == run["head_sha"]]
               if EVENT == "workflow_dispatch" and payload.get("inputs", {}).get("number"):
-                  return [api(f"pulls/{number(int(payload['inputs']['number']))}")]
+                  raw = payload["inputs"]["number"]
+                  if not isinstance(raw, str) or not re.fullmatch(r"[0-9]+", raw):
+                      raise ValueError("Invalid PR number")
+                  return [api(f"pulls/{number(int(raw))}")]
               results = []
               for page in range(1, 11):
                   batch = api(f"pulls?state=open&sort=created&direction=desc&per_page=100&page={page}")
