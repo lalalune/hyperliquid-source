@@ -33,6 +33,26 @@ Inputs are abstract: a control pointer is None or its count
 (int); a string element is {"inline": bool, "capacity": int};
 a buffer span is None (null begin, no free) or its byte size.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SENTINEL = 0x100000001
 RECORD_STRIDE = 0x300
@@ -166,19 +186,19 @@ def destroy_record(rec):
                              "(elements, buffer_size) pair" % member)
     ops = []
     for field in ("0x2f8", "0x2e8"):
-        outcome = release(rec["inlined"].get(field))
+        outcome = release(_get_strict(rec["inlined"], field))
         if outcome != "skip":
             ops.append(("release", field, outcome))
     ops.extend(string_vector(*rec["strings"]))
     for field in ("0x2c0",):
-        outcome = release(rec["helpers"].get(field))
+        outcome = release(_get_strict(rec["helpers"], field))
         if outcome != "skip":
             ops.append(("release", field, outcome))
     outcome = release(rec["inlined"].get("0x298"))
     if outcome != "skip":
         ops.append(("release", "0x298", outcome))
     for field in ("0x210", "0x1f8", "0x1d8"):
-        outcome = release(rec["helpers"].get(field))
+        outcome = release(_get_strict(rec["helpers"], field))
         if outcome != "skip":
             ops.append(("release", field, outcome))
     ops.extend(shared_vector(*rec["shared"]))
@@ -186,7 +206,7 @@ def destroy_record(rec):
     if outcome != "skip":
         ops.append(("release", "0x130", outcome))
     for field in ("0xb0", "0x70"):
-        size = rec["plain"].get(field)
+        size = _get_strict(rec["plain"], field)
         if size is not None:
             ops.append(("free_buffer", field, _qword("size", size)))
     outcome = release(rec.get("last"))
