@@ -745,7 +745,7 @@ def run_verify(write_records: bool, self_test: bool) -> None:
     }
 
     if write_records:
-        RECORDS_PATH.write_text(json.dumps(record_doc, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(record_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     elif RECORDS_PATH.is_file():
         committed = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
         if committed != record_doc:
