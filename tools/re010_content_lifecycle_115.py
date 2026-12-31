@@ -1840,10 +1840,10 @@ def generate(out_dir, data=None):
                'instructions_covered': f'{covered}/{allins}', 'outcomes': dict(sorted(outcomes.items())),
                'results_sha256': digest.hexdigest(), 'utf8_cases': len(uc),
                'case_rows': len(rows) - 1, 'utf8_rows': len(urows) - 1}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n')
     measure = {'cases': total, 'negative_controls': len(controls), 'negative_detected': summary['negative_detected'],
                'mismatches': mismatches}
-    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
+    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + '\n')
     return summary
 
 
@@ -1859,7 +1859,7 @@ def main():
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     s = generate(a.out)
-    print(json.dumps(s, sort_keys=True))
+    print(json.dumps(s, sort_keys=True, allow_nan=False))
     return 0 if s['mismatches'] == 0 and s['negative_controls'] == s['negative_detected'] else 1
 
 
