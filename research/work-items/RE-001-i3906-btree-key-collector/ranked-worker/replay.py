@@ -112,7 +112,7 @@ def measure(folder, specs, slots, locations, built):
             bad = bytearray(t)
             bad[j] ^= 1
             assert placed != bad
-        print(hex(a), label, stats["raw_equal_bytes"], "raw", len(r), "fields", n, "placed, shifted and bit flips rejected")
+        print(hex(a), label, stats["raw_equal_bytes"], "raw", len(r), "fields", n, "placed, shifted and bit flips rejected", flush=True)
         path = str(folder.relative_to(Path.cwd()))
         evidence = path + "/records.json"
         files[f"{a:x}.hex"] = b.hex() + "\n"
@@ -139,7 +139,7 @@ def measure(folder, specs, slots, locations, built):
 def repeat():
     built = select(build(True))
     assert built == select(build(False))
-    print("RE-001 #3906 node #115", m["digest"], "two builds agree, two Rust tests passed")
+    print("RE-001 #3906 node #115", m["digest"], "two builds agree, two Rust tests passed", flush=True)
     assert read(0x3ebd964, 5) == b"\xe8" + struct.pack("<i", 0x3b92090-0x3ebd969)
     return built
 
