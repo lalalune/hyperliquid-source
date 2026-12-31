@@ -98,6 +98,8 @@ def destroy_holder(nodes, begin, count):
     freed). count: the element count at holder+0x08.
     """
     count = _qword("count", count)
+    if count > MASK64 // 8:
+        raise ValueError("buffer byte size wraps the qword")
     if _is_null_qword(begin):
         begin = None
     if begin is not None and type(begin) is not str:
