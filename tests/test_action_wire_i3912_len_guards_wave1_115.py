@@ -23,7 +23,7 @@ class ActionWireLenGuardsWave1Tests(unittest.TestCase):
         cls.bodies, cls.rec, cls.delta = cls.mod.build_packet(
             ROOT, double_build=False, run_rust_tests=True
         )
-        cls.rec_bytes = (json.dumps(cls.rec, indent=2) + "\n").encode("utf-8")
+        cls.rec_bytes = (json.dumps(cls.rec, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     def test_committed_artifacts_match_fresh_build(self):
         self.assertEqual((PACKET / "bodies.bin").read_bytes(), self.bodies)
