@@ -160,7 +160,7 @@ def outputs(raw):
                    relocations=[dict(offset=i, width=8, kind=8, addend=a)
                                 for i, a in [(0, DROP), (24, ENTRY)]])
     def encode(obj):
-        return (json.dumps(obj, indent=2)+'\n').encode()
+        return (json.dumps(obj, indent=2, sort_keys=True)+'\n').encode()
     return {'table.bin': raw, 'records.json': encode(records), 'candidate.json': encode(candidate(raw))}
 
 
