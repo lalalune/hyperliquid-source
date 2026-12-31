@@ -152,6 +152,6 @@ if __name__ == "__main__":
         if args.write:
             (HERE/name).write_text(text)
         require((HERE/name).read_text() == text, name)
-    print(uc.SHA256, "compiled objects" if args.objects else "saved records")
-    print(ledger.rstrip())
-    print(sum(SIZES.values()), "placed bytes,", len(sites), "cleanup sites, two padded controls")
+    print(uc.SHA256, "compiled objects" if args.objects else "saved records", flush=True)
+    print(ledger.rstrip(), flush=True)
+    print(sum(SIZES.values()), "placed bytes,", len(sites), "cleanup sites, two padded controls", flush=True)
