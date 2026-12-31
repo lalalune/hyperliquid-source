@@ -22,6 +22,18 @@ import struct
 import sys
 import types
 
+
+def _exact_int_arg(value):
+    # argparse type=int accepts underscore, surrounding-whitespace
+    # and non-ASCII digit spellings ('1_0', ' 10 '), so a respelled
+    # CLI count reads as a value it does not spell. CLI counts are
+    # exact ASCII decimal strings; anything else refuses.
+    text = value[1:] if type(value) is str and value[:1] in ('+', '-') else value
+    if type(value) is not str or not text or any(c not in '0123456789' for c in text):
+        raise ValueError('integer argument is not an exact decimal spelling: %r' % (value,))
+    return int(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2431,9 +2443,9 @@ def write_outputs(folder, files):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--cases", type=int, default=5200, help="cases per owner")
-    parser.add_argument("--sample", type=int, default=4, help="keep every Nth case in cases.tsv")
-    parser.add_argument("--next-cases", type=int, default=5000, help="cases for the tree next function")
+    parser.add_argument("--cases", type=_exact_int_arg, default=5200, help="cases per owner")
+    parser.add_argument("--sample", type=_exact_int_arg, default=4, help="keep every Nth case in cases.tsv")
+    parser.add_argument("--next-cases", type=_exact_int_arg, default=5000, help="cases for the tree next function")
     args = parser.parse_args(argv)
     image = load_image()
     write_outputs(args.out, render(image, args.cases, args.sample, args.next_cases))
