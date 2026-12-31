@@ -99,7 +99,7 @@ def main():
     else:
         fail("binary sha256 mismatch")
 
-    rec = json.load(open(os.path.join(pkt, "records.json")))
+    rec = json.load(open(os.path.join(pkt, "records.json"), newline="\n"))
     exhibits = rec["exhibits"]
 
     def toff(va):
@@ -119,7 +119,7 @@ def main():
     # 3+4. strict counts + objdump regeneration (header lines stripped)
     for ex in exhibits:
         s, e = int(ex["range"][0], 16), int(ex["range"][1], 16)
-        stored = open(os.path.join(pkt, ex["name"] + ".objdump.txt")).read()
+        stored = open(os.path.join(pkt, ex["name"] + ".objdump.txt"), newline="\n").read()
         strict = sum(1 for l in stored.splitlines() if STRICT.match(l))
         if strict == ex["strict"]:
             ok("strict count %s = %d" % (ex["name"], strict))
@@ -258,7 +258,7 @@ def main():
             if slug == OWN_SLUG:
                 continue
             try:
-                obj = json.load(open(rf))
+                obj = json.load(open(rf, newline="\n"))
             except (ValueError, OSError):
                 continue
             rs = []
@@ -288,7 +288,7 @@ def main():
 
     # 9. MANIFEST
     man = {}
-    for line in open(os.path.join(pkt, "MANIFEST.sha256")):
+    for line in open(os.path.join(pkt, "MANIFEST.sha256"), newline="\n"):
         parts = line.split()
         if len(parts) == 2:
             man[parts[1]] = parts[0]
