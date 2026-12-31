@@ -274,7 +274,7 @@ if __name__ == "__main__":
                key_copies=collectors, selector_edges=edges, key_helpers=key_helpers, selector=boundary,
                copies=twins, locations=locations, callers_e8=observed, slots=c.slots(im), parent=parent, callers=raw(im, 0x2beee92, 59).hex(),
                external=[rows[a] for a in (0x28ab0a0, 0x28aa370, 0x2daf740, 0x28ac490, 0x28aced0)])
-    for p, data in [(HERE/"bodies.bin", body), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for p, data in [(HERE/"bodies.bin", body), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[3:] == ["--save"]:
             p.write_bytes(data)
         require(p.read_bytes() == data, "archive "+p.name)
