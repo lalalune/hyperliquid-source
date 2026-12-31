@@ -26,6 +26,26 @@ Parse and serialize mirror the binary's helpers:
 
 Usage: python3 -m tools.enum_registries_115
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 # option type -> (enum name, registry address, field width in bytes)
 TYPES = {
@@ -121,7 +141,7 @@ def _hash_lookup(registry, name):
     # Same observable result as the hash path; the bucket walk is
     # internal to the container and cannot change the hit/miss or
     # the value returned.
-    return registry.get(name)
+    return _get_strict(registry, name)
 
 
 def serialize(option_type, value):
