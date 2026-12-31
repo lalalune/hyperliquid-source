@@ -20,6 +20,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -376,7 +396,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1720,7 +1740,7 @@ def all_cases(per_body=PER_BODY, per_chain=CHAIN_PER, locs=None):
     for va in sorted(CHAINS):
         stream = Stream(f"rmp-vecdeque-u64/chain/{va:#x}")
         for k in range(per_chain):
-            out.append(make_chain_case(stream, va, k, (locs or {}).get(va, 0)))
+            out.append(make_chain_case(stream, va, k, _get_strict(locs or {}, va, 0)))
     out.extend(exhaustive_cases())
     return out
 
@@ -1745,7 +1765,7 @@ def facts(image, ext, va):
     if len(calls) != 3:
         fail(f"body {va:#x} has {len(calls)} direct calls, expected 3")
     hdr, chain, end = calls
-    if CHAINS.get(chain) != (fam, layout):
+    if _get_strict(CHAINS, chain) != (fam, layout):
         fail(f"body {va:#x} chain writer {chain:#x} is not the {fam}/{layout} writer")
     if end != ENDS[(fam, layout)]:
         fail(f"body {va:#x} ends with {end:#x}, expected {ENDS[(fam, layout)]:#x}")
@@ -2034,7 +2054,7 @@ def generate(out, per_body=PER_BODY, per_chain=CHAIN_PER):
         else:
             p = chain_model(c)
             kind = "chain_panic" if p["boundary"] else ("chain_fault" if p["result"] else "chain_ok_" + c["mode"])
-        kinds[kind] = kinds.get(kind, 0) + 1
+        kinds[kind] = _get_strict(kinds, kind, 0) + 1
         evs = got["events"]
         short = ",".join(e_[0][0] for e_ in evs[:12]) + ("+" + str(len(evs) - 12) if len(evs) > 12 else "")
         if c["kind"] == "body" and c["k"] % 12 in (0, 3, 5, 8) and (not c.get("exhaustive") or c["k"] % 12 == 8):
