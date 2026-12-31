@@ -11,6 +11,26 @@ import sys
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_OP_MEM, __version__ as CAPSTONE_VERSION
 from capstone.x86_const import X86_REG_RSP
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -31,8 +51,8 @@ def _pinned(name, expected):
     # another relocation pair was reported as the outer
     # helper; dropped spans returned no source-span
     # evidence beside the caller claims.
-    if type(globals().get(name)) is not type(expected) or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not type(expected) or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned value" % name)
 
 
@@ -177,14 +197,14 @@ def collect(binary: Path) -> dict:
         0x44D72ED: ("call", "qword ptr [rip + 0x20137f5]"),
     }
     for va, expected in expected_anchors.items():
-        insn = decoded_by_va.get(va)
+        insn = _get_strict(decoded_by_va, va)
         require(insn is not None and (insn.mnemonic, insn.op_str) == expected,
                 f"changed caller anchor at {va:#x}")
     relocs = relative_relocations(data, rows)
-    require(relocs.get(0x64E8CB8) == (0, 8, 0x364CC80),
+    require(_get_strict(relocs, 0x64E8CB8) == (0, 8, 0x364CC80),
             "tag-4 preparatory helper relocation changed")
-    require(relocs.get(OUTER_SLOT) == (0, 8, OUTER_HELPER), "outer helper relocation changed")
-    require(relocs.get(CONSTRUCTOR_SLOT) == (0, 8, CONSTRUCTOR), "tagged constructor relocation changed")
+    require(_get_strict(relocs, OUTER_SLOT) == (0, 8, OUTER_HELPER), "outer helper relocation changed")
+    require(_get_strict(relocs, CONSTRUCTOR_SLOT) == (0, 8, CONSTRUCTOR), "tagged constructor relocation changed")
 
     span_facts = []
     for variant, spans in (("tag4", TAG4_SPANS), ("tag5", TAG5_SPANS)):
