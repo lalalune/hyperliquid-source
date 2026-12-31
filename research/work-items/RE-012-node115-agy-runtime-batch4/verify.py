@@ -395,7 +395,7 @@ def main():
             models=models,
         )
         (HERE / 'bodies.bin').write_bytes(bytes(blob))
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=2, sort_keys=True) + '\n')
         print(f'WROTE {len(models)} models, {len(blob)} bytes')
     else:
         rec, fs = load()
