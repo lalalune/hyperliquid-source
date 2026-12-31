@@ -661,7 +661,7 @@ def main() -> int:
 
     rec, raw_pairs = build_records()
     if args.write:
-        RECORDS_PATH.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     else:
         pinned = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
         if pinned != rec:
