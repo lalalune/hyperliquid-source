@@ -154,6 +154,13 @@ def object_teardown(obj):
         op = _read_string(key, members[key])
         if op is not None:
             ops.append(op)
+    # Every delete frees its pointer once: two members (or a
+    # chain node and a string) carrying the same heap pointer
+    # spelled a double free the op list reported as two
+    # legitimate deletes. Refuse before any op list escapes.
+    _ptrs = [op[1] for op in ops if op[0] == "delete"]
+    if len(set(_ptrs)) != len(_ptrs):
+        raise ValueError("teardown deletes the same pointer twice")
     return ops
 
 
