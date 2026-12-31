@@ -19,6 +19,15 @@ CODE_TABLE = (0x480CD4, [40001, 40003, 40004])
 FMT_PIECE = (0x449BD5, b"Unexpected error (code=")
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def va_bytes(data, secs, va, n):
     for s in secs:
         if s["address"] and s["address"] <= va < s["address"] + s["size"]:
@@ -37,7 +46,7 @@ def rela_addend(data, secs, where):
 
 
 def relocs():
-    rec = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+    rec = json.loads((PACKET / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_221_0104)
     return rec["records"][0]["relocations"]
 
 
