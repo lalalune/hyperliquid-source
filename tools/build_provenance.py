@@ -63,7 +63,7 @@ def grouped(data, pattern):
     """Map each distinct match tuple to (first file offset, occurrence count)."""
     seen = {}
     for m in re.finditer(pattern, data):
-        key = tuple(g.decode() for g in m.groups())
+        key = tuple(g.decode() if g is not None else None for g in m.groups())
         first, n = seen.get(key, (m.start(), 0))
         seen[key] = (first, n + 1)
     return dict(sorted(seen.items()))
