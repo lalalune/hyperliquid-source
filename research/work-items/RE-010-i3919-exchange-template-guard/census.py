@@ -253,7 +253,7 @@ def main():
                   unwind=dict(addresses=row, cie=cie.hex(), source=fde.hex(), placed=fixed.hex(), target=raw.hex()))
     pair, second = owned(im, rows, len(body))
     doc = dict(target_sha256=TARGET, records=[record, second], controls=dict(default=other.hex(), changes=changes))
-    for name, data in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body + pair)]:
+    for name, data in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body + pair)]:
         if args.save:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
