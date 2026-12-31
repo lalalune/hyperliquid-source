@@ -204,7 +204,7 @@ def main():
         check(row[1] == line, f"case {index}: {row[0]} want {row[1]} got {line}")
     result.update(streams={p.name:digest(p.read_bytes()) for p in paths}, cases=len(got), mismatches=0)
     record = HERE/"records.json"
-    text = json.dumps(result,indent=2)+"\n"
+    text = json.dumps(result,indent=2, sort_keys=True)+"\n"
     if args.save:
         record.write_text(text)
     check(record.read_text() == text, "evidence mismatch")
