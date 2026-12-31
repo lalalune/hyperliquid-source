@@ -353,7 +353,7 @@ if __name__ == "__main__":
     ap.add_argument("--record", action="store_true")
     args = ap.parse_args()
     records, blob, data_blob, constants_blob = run()
-    for path, data in [(HERE/"records.json", json.dumps(records, indent=2)+"\n"),
+    for path, data in [(HERE/"records.json", json.dumps(records, indent=2, sort_keys=True)+"\n"),
                        (HERE/"placed.hex", blob.hex()+"\n"),
                        (HERE/"unwind.hex", data_blob.hex()+"\n"),
                        (HERE/"constants.hex", constants_blob.hex()+"\n")]:
