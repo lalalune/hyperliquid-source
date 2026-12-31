@@ -144,7 +144,7 @@ def audit(im, roots):
     print(len(fdes), "complete FDEs,", len(CALLS), "call targets,", len(controls),
           "corruption controls,", [(b['name'], b['length'], b['comparison']['raw_equal_bytes'])
                                    for b in builds])
-    return {"records.json": json.dumps(data, indent=2) + "\n",
+    return {"records.json": json.dumps(data, indent=2, sort_keys=True) + "\n",
             "sites.tsv": "\n".join(sites) + "\n", "rebuilt.hex": "\n".join(rebuilt) + "\n"}
 
 
