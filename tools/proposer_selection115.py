@@ -254,7 +254,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', type=Path, default=TARGET)
     args = parser.parse_args()
-    with gzip.open(PACKET / 'bindings.json.gz', 'rt') as f:
+    with gzip.open(PACKET / 'bindings.json.gz', 'rt', newline="\n") as f:
         expected = json.load(f)
     print(json.dumps(verify(args.target.read_bytes(), expected), indent=2))
 
