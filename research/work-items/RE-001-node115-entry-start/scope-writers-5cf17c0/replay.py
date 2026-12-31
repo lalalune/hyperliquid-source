@@ -39,25 +39,25 @@ for name, a, end, key, fde, lsda, offsets in [
     expected = h["body"](a,end,key)
     sec = obj.get_section_by_name(".text."+name)
     raw = sec.data()
-    print(name,raw.hex())
+    print(name,raw.hex(), flush=True)
     placed = bytearray(raw)
     for (off,k,sym,add,sub),pos,(kind,tag,dst) in zip(refs(sec), offsets, roles, strict=True):
         assert (off,k,add) == (pos,kind,-4) and tag in sym
-        print(off,k,sym,add,hex(dst))
+        print(off,k,sym,add,hex(dst), flush=True)
         if kind == 2:
             (at,t,child,bias,payload), = refs(sub)
             assert (at,t,bias)==(0,1,0)
-            print(child,sub.data().hex(),payload.data().hex())
+            print(child,sub.data().hex(),payload.data().hex(), flush=True)
             if dst == 0x64c6428:
                 controls(sub.data(),window(dst,24))
                 controls(payload.data(),window(0x94d44a,28))
             else:
                 assert len(sub.data())==24 and sub.data()!=window(dst,24)
-                print("location mismatch",window(dst,24).hex())
+                print("location mismatch",window(dst,24).hex(), flush=True)
         if kind == 4:
             h["edge"](a+off-1,dst)
             if sub:
-                print("local helper",len(sub.data()),sub.data().hex())
+                print("local helper",len(sub.data()),sub.data().hex(), flush=True)
         struct.pack_into("<i",placed,off,dst-a-off+add)
     controls(placed,expected)
     wrong = bytearray(placed)
@@ -65,16 +65,16 @@ for name, a, end, key, fde, lsda, offsets in [
         struct.pack_into("<i",wrong,pos,dst-a-pos-4)
     assert wrong != expected
     print(dict(name=name,raw_equal=sum(x==y for x,y in zip(raw,expected)),
-               placed_equal=len(expected),extent=end-a,masks=0,swapped_rejected=True))
+               placed_equal=len(expected),extent=end-a,masks=0,swapped_rejected=True), flush=True)
     assert any(x.startswith(f"{fde:08x} ") and f"pc={a:016x}.." in x for x in h["frames"].splitlines())
     field = h["target"].get_section_by_name(".eh_frame")["sh_addr"] + fde + 17
     assert window(field-1,1)==b"\x04" and field+struct.unpack("<i",window(field,4))[0]==lsda
     table = obj.get_section_by_name(".gcc_except_table."+name).data()
-    print("LSDA",hex(lsda),table.hex())
+    print("LSDA",hex(lsda),table.hex(), flush=True)
     controls(table,window(lsda,20))
 
 with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp)/"fake"
     subprocess.run(["rustc","--edition=2021","-O","--test",root/"writers.rs","-o",exe],check=True)
     assert "1 passed; 0 failed" in subprocess.check_output([exe],text=True)
-    print("156 scripted writes and empty string passed")
+    print("156 scripted writes and empty string passed", flush=True)
