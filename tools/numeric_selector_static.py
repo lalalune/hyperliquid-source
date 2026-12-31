@@ -75,6 +75,7 @@ def parameters(data):
 def render_integer(value,p,table):
     """Four-digit integer grouping equations; no instruction state or PC."""
     require(type(value)is int and 0<=value<=U64,'outside u64 rendering')
+    require(type(table)is bytes and len(table)>=200,'pair table must hold 100 two-digit pairs')
     original=value;parts=[]
     def pair(n):
         require(0<=n<100,'pair lookup outside proved domain')
