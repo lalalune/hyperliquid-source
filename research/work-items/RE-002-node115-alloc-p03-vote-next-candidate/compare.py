@@ -121,7 +121,7 @@ def main():
     report = {"work_item": ITEM, "target_sha256": TARGET, "compiler": "rustc 1.95.0", "records": rows}
     if "--write" in sys.argv:
         (HERE / "candidate.bin").write_bytes(body)
-        (HERE / "records.json").write_text(json.dumps(report, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n")
     elif stored is not None and stored != report:
         raise SystemExit("records.json does not match this comparison")
     for r in rows:
