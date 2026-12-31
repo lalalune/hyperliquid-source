@@ -21,8 +21,9 @@ def dump(v):return json.dumps(v,indent=2,sort_keys=True)+'\n'
 class Image:
  def __init__(self,b):self.b=b;self.ss=sections(b)
  def offset(self,a,n):
+  require(type(a) is int and type(n) is int and a>=0 and n>=0,'ambiguous VA')
   hits=[s for s in self.ss if s['type']!=8 and s['address']<=a and a+n<=s['address']+s['size']]
-  require(n>=0 and len(hits)==1,'ambiguous VA');s=hits[0];return s['offset']+a-s['address']
+  require(len(hits)==1,'ambiguous VA');s=hits[0];return s['offset']+a-s['address']
  def read(self,a,n):
   o=self.offset(a,n);return self.b[o:o+n]
 def obligations(im,only=None):
@@ -40,7 +41,8 @@ def native_rows(text,join_lock=False):
   if match:
    address=int(match[1],16);raw=bytes.fromhex(match[2])
    if join_lock and rows and rows[-1][1]==b'\xf0' and rows[-1][0]+1==address:rows[-1]=(rows[-1][0],b'\xf0'+raw)
-   else:rows.append((address,raw))
+   else:
+    require(not rows or address>rows[-1][0],'native row order');rows.append((address,raw))
  return rows
 
 def imports(im):
