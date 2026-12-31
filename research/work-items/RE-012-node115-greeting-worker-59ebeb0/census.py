@@ -205,7 +205,7 @@ def main():
         require(len(body) == 836 and not matches(image.read(START, END-START), other), 'control')
         print(name, 'rejected', len(body), bp.digest(body))
     payload = json.dumps(dict(target_sha256=rep.readers.SHA, records=[record],
-                              controls=controls), indent=2)+'\n'
+                              controls=controls), indent=2, sort_keys=True)+'\n'
     if args.write:
         report.write_text(payload)
         binary.write_bytes(bytes.fromhex(a['body']))
