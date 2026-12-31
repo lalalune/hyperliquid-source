@@ -61,7 +61,7 @@ def main():
     if SHARED:
         require(all(s == SHARED[0] for s in SHARED), 'the two builds with a shared counter differ')
         if '--write' in sys.argv:
-            path.write_text(json.dumps(SHARED[0], indent=1) + '\n')
+            path.write_text(json.dumps(SHARED[0], indent=1, sort_keys=True) + '\n')
         require(json.loads(path.read_text()) == SHARED[0], 'the build with a shared counter gives another function')
         print('rebuilt control equals shared.json')
     row = json.loads(path.read_text())
