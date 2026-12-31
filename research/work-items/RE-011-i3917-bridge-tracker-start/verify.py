@@ -187,14 +187,14 @@ def main():
                   path_only=sorted(hex(v) for v in FUNCTIONS if not FUNCTIONS[v][1]),
                   profile=toml[toml.index("[profile.release]"):toml.index("[workspace]")].strip(),
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip())
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", blob)]:
+    for name, value in [("records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()), ("body.bin", blob)]:
         path = HERE / name
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
     total = [f["comparison"] for f in functions.values()]
     print(json.dumps([len(total)] + [sum(c[k] for c in total) for k in
-                                     ("bytes", "equal_non_relocation_bytes", "non_relocation_bytes")]))
+                                     ("bytes", "equal_non_relocation_bytes", "non_relocation_bytes")], sort_keys=True))
 
 
 if __name__ == "__main__":
