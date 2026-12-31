@@ -114,7 +114,7 @@ def main():
     require(set(copies) == {START, 0x4e517c0, 0x5955290}, "twin list")
     doc = dict(target_sha256=c.TARGET, records=[record], all_bindings=copies,
                slots=slots, tables=tables, edges=chain, tree=im.exact_fde(TREE[2]))
-    for filename, data in (("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for filename, data in (("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if args.save:
             (HERE/filename).write_bytes(data)
         require((HERE/filename).read_bytes() == data, "archived " + filename)
