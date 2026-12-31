@@ -46,7 +46,7 @@ def digest(data):
 
 
 def as_json(value):
-    return json.loads(json.dumps(value, default=lambda x: x.hex()))
+    return json.loads(json.dumps(value, default=lambda x: x.hex(), sort_keys=True))
 
 
 def frame(info):
@@ -366,14 +366,14 @@ def main():
         if args.write:
             replay(node, *fresh)
             (HERE/"bodies.bin").write_bytes(fresh[0])
-            (HERE/"records.json").write_text(json.dumps(fresh[1], indent=2)+"\n")
+            (HERE/"records.json").write_text(json.dumps(fresh[1], indent=2, sort_keys=True)+"\n")
     data = (HERE/"bodies.bin").read_bytes()
     doc = json.loads((HERE/"records.json").read_text())
     if args.builds:
         require(fresh == (data, doc), "stored evidence diverges from rebuild")
     replay(node, data, doc)
     if args.candidate:
-        args.candidate.write_text(json.dumps(candidate(doc), indent=2)+"\n")
+        args.candidate.write_text(json.dumps(candidate(doc), indent=2, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
