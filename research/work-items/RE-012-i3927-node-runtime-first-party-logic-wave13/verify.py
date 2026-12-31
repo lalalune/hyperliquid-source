@@ -609,13 +609,13 @@ def main() -> None:
             bodies = build_harness_bodies(PACKET_DIR / "harness", Path(td), run_tests=args.rust_tests)
         placed, doc, _ = verify_and_build_records(REPO_ROOT, bodies)
         neg = run_negative_controls(REPO_ROOT, placed, doc)
-        rec_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+        rec_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
         (PACKET_DIR / "bodies.bin").write_bytes(bodies)
         (PACKET_DIR / "placed.bin").write_bytes(placed)
         (PACKET_DIR / "records.json").write_bytes(rec_bytes)
         write_manifest(PACKET_DIR)
-        print("SUMMARY:", json.dumps(doc["summary"]))
-        print("NEG:", json.dumps(neg))
+        print("SUMMARY:", json.dumps(doc["summary"], sort_keys=True))
+        print("NEG:", json.dumps(neg, sort_keys=True))
         return
 
     if args.double_build:
@@ -629,18 +629,18 @@ def main() -> None:
         placed, doc, _ = verify_and_build_records(REPO_ROOT, b1)
         if placed != (PACKET_DIR / "placed.bin").read_bytes():
             raise RuntimeError("Rebuilt placed.bin differs from committed placed.bin")
-        rec_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+        rec_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
         if rec_bytes != (PACKET_DIR / "records.json").read_bytes():
             raise RuntimeError("Rebuilt records.json differs from committed records.json")
         run_negative_controls(REPO_ROOT, placed, doc)
-        print(json.dumps({"double_build": "ok", "summary": doc["summary"]}, indent=2))
+        print(json.dumps({"double_build": "ok", "summary": doc["summary"]}, indent=2, sort_keys=True))
         return
 
     bodies = (PACKET_DIR / "bodies.bin").read_bytes()
     placed, doc, _ = verify_and_build_records(REPO_ROOT, bodies)
     if placed != (PACKET_DIR / "placed.bin").read_bytes():
         raise RuntimeError("placed.bin mismatch")
-    rec_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+    rec_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
     if rec_bytes != (PACKET_DIR / "records.json").read_bytes():
         raise RuntimeError("records.json mismatch")
     neg = run_negative_controls(REPO_ROOT, placed, doc)
@@ -648,7 +648,7 @@ def main() -> None:
         "target_sha256": TARGET_SHA256,
         "summary": doc["summary"],
         "negative_controls": neg,
-    }, indent=2))
+    }, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
