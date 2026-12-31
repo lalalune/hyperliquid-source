@@ -15,7 +15,7 @@ sha = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 digest = lambda b: hashlib.sha256(b).hexdigest()
 if not __debug__ or digest(node.read_bytes()) != sha:
     raise ValueError('require assertions and #115')
-print('RE-001 #11364', sha)
+print('RE-001 #11364', sha, flush=True)
 catalogue = json.loads(Path('research/catalogue/byte-coverage.json').read_bytes())
 rust, = [w for w in catalogue['windows'] if w['id'] == 'node115-std-5cad7b0']
 assert 'rust_eh_personality' in rust['label'] and rust['raw_equal_bytes'] == 1439
@@ -105,18 +105,18 @@ for name, (lang, off, blob) in sources.items():
     slot = slots.get(name)
     va, = [v for v, b in targets.items() if place(blob, v, slot) == b]
     target = targets[va]
-    print(name, hex(va), counts[va], 'source', blob.hex(), 'target', target.hex())
+    print(name, hex(va), counts[va], 'source', blob.hex(), 'target', target.hex(), flush=True)
     if slot:
         wrong = slots[C if name == R else R]
         assert place(blob, va, wrong) != target and place(blob, va+1, slot) != target
-        print('rejected swapped slot', hex(wrong), 'and PC +1')
+        print('rejected swapped slot', hex(wrong), 'and PC +1', flush=True)
     for i in range(len(blob)):
         if slot and 19 <= i < 23:
             continue
         bad = bytearray(blob)
         bad[i] ^= 1
         assert place(bad, va, slot) != target
-    print('rejected single-bit changes at', len(blob)-(4 if slot else 0), 'nonrelocated positions')
+    print('rejected single-bit changes at', len(blob)-(4 if slot else 0), 'nonrelocated positions', flush=True)
     rows.append(f'.eh_frame\t{va:#x}\t{va+len(blob):#x}\t{counts[va]}\t{lang}.o\t{off:#x}\t{name}\t{hex(slot) if slot else "-"}\t{digest(target)}')
 (out/'candidates.tsv').write_text('\n'.join(rows)+'\n')
-print('PASS', sum(map(len, targets.values())), 'placed CIE bytes')
+print('PASS', sum(map(len, targets.values())), 'placed CIE bytes', flush=True)
