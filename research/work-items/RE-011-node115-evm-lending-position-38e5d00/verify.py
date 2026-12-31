@@ -712,7 +712,7 @@ def main():
                     referents=[dict(symbol=a, target=t, basis=v) for (a, t), v in sorted(referents.items())],
                 ),
                 indent=1,
-            )
+             sort_keys=True)
             + "\n"
         )
         if "--write" in sys.argv:
