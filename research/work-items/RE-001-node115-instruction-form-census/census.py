@@ -156,7 +156,7 @@ def main():
     data = NODE.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         raise SystemExit("another node binary")
-    text = json.dumps(report(data), indent=1) + "\n"
+    text = json.dumps(report(data), indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv[1:]:
         (HERE / "census.json").write_text(text)
     elif (HERE / "census.json").read_text() != text:
