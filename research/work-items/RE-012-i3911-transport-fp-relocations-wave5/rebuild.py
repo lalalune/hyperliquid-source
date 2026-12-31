@@ -942,7 +942,7 @@ def stage_check(repo_root: Path, placed_bytes: bytes, summary: dict) -> dict:
         pbin = tdir / "placed.bin"
         cjson = tdir / "comparison.json"
         pbin.write_bytes(placed_bytes)
-        cjson.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+        cjson.write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
         staged = copy.deepcopy(reg)
         staged.pop("shards", None)
@@ -994,7 +994,7 @@ def main() -> None:
     if args.write:
         placed_bytes, summary = compute_wave5(REPO_ROOT)
         (PACKET_DIR / "placed.bin").write_bytes(placed_bytes)
-        (PACKET_DIR / "comparison.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+        (PACKET_DIR / "comparison.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         print(f"Wrote placed.bin ({len(placed_bytes)} B) and comparison.json ({summary['upgraded_windows']} windows)")
 
     if args.check or not args.write:
