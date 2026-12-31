@@ -133,7 +133,7 @@ def main():
                       'return': 'input rdi in rax', 'direct_e8_candidates': calls,
                       'byte_mutations_rejected': 28, 'demangler_call_targets': list(map(hex,destinations)),
                       'regression': 'retained failure: two inconsistent labels; no waiver',
-                      'full_scope_gate_changes': 0}, indent=2))
+                      'full_scope_gate_changes': 0}, indent=2), flush=True)
 
 def assert_identity(data):
     assert sha(data) == TARGET
