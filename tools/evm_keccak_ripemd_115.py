@@ -20,6 +20,22 @@ import pathlib
 import struct
 import sys
 
+
+def _hasattr_strict(obj, name):
+    """hasattr(obj, name) refusing an empty attribute name.
+
+    A computed name that silently collapsed to "" never identifies a
+    real field: hasattr(obj, "") quietly returns False (unless a
+    stray "" attribute was stored), so a stripped field name reads
+    as "field absent" and the caller takes the missing-field path
+    instead of failing where the name was produced. Reject an empty
+    str name; every other call delegates unchanged.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("hasattr name is empty; refusing false absent on %r" % (obj,))
+    return hasattr(obj, name)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1840,7 +1856,7 @@ class KeccakVariant:
         self.iota_lane = 0
         self.rc_reverse = False
         for key, value in changes.items():
-            if not hasattr(self, key):
+            if not _hasattr_strict(self, key):
                 raise KeyError(key)
             setattr(self, key, value)
 
@@ -1880,7 +1896,7 @@ class SpongeVariant:
         self.permute_between_blocks = True
         self.clone = True
         for key, value in changes.items():
-            if not hasattr(self, key):
+            if not _hasattr_strict(self, key):
                 raise KeyError(key)
             setattr(self, key, value)
 
@@ -2027,7 +2043,7 @@ class RipemdVariant:
         self.add_k = True
         self.swap_lines = False
         for key, value in changes.items():
-            if not hasattr(self, key):
+            if not _hasattr_strict(self, key):
                 raise KeyError(key)
             setattr(self, key, value)
 
