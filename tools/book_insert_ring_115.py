@@ -2435,6 +2435,8 @@ def main(argv=None):
     parser.add_argument("--sample", type=int, default=4, help="keep every Nth case in cases.tsv")
     parser.add_argument("--next-cases", type=int, default=5000, help="cases for the tree next function")
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     image = load_image()
     write_outputs(args.out, render(image, args.cases, args.sample, args.next_cases))
     return 0
