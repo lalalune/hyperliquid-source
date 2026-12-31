@@ -178,7 +178,7 @@ if __name__ == "__main__":
     data, doc = inspect(sys.argv[1], image)
     assert (data, doc) == inspect(sys.argv[2], image)
     print("Linux x86-64 #115", h.SHA256)
-    for name, blob in [(SRC, data), (EV, (json.dumps(doc, indent=1)+"\n").encode())]:
+    for name, blob in [(SRC, data), (EV, (json.dumps(doc, indent=1, sort_keys=True)+"\n").encode())]:
         if "--write" in sys.argv:
             Path(name).write_bytes(blob)
         assert Path(name).read_bytes() == blob
