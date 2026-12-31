@@ -165,7 +165,7 @@ def main(write):
         raw.extend(code)
         print(after, len(code), sha(code))
     for name, data in [("bodies.bin", bytes(raw)),
-                       ("census.json", (json.dumps(doc,indent=2,default=bytes.hex)+"\n").encode())]:
+                       ("census.json", (json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True)+"\n").encode())]:
         path = HERE / name
         if write:
             path.write_bytes(data)
