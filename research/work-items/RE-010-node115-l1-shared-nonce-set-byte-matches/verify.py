@@ -37,6 +37,15 @@ FUNCTION = '<NonceSet as Deserialize>::deserialize'
 SLOTS = {'core::panicking::panic_fmt': 0x1680E80, '_rjem_sdallocx': 0x635DE30}
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -231,7 +240,7 @@ def main():
         need(bodies == (PACKET / 'bodies.bin').read_bytes(), 'rebuilt bytes differ from bodies.bin')
         need(text == (PACKET / 'records.json').read_text(), 'rebuilt records differ from records.json')
         print('rebuild reproduces bodies.bin and records.json')
-    stored = json.loads((PACKET / 'records.json').read_text())
+    stored = json.loads((PACKET / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_224_0234)
     bodies = (PACKET / 'bodies.bin').read_bytes()
     need([(r['start'], r['end']) for r in stored['records']] == [w[:2] for w in WINDOWS], 'window list differs')
     for r, window in zip([*stored['records'], stored['sibling']], [*WINDOWS, SIBLING]):
