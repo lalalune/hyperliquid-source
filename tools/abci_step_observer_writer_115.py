@@ -239,9 +239,16 @@ def dynamic_symbol_name(data, index):
     secs = sections(data)
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
     dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    if index < 0 or (index + 1) * 24 > dynsym['size']:
+        raise ValueError('dynamic symbol index is outside .dynsym')
     name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
+    if name_off >= dynstr['size']:
+        raise ValueError('dynamic symbol name offset is outside .dynstr')
     start = dynstr['offset'] + name_off
-    return data[start:data.index(b'\0', start)]
+    end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+    if end < 0:
+        raise ValueError('dynamic symbol name is not NUL-terminated in .dynstr')
+    return data[start:end]
 
 
 def frame(fdes, va):
