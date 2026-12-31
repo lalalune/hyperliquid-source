@@ -104,6 +104,23 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _iterdir_strict(path):
+    """path.iterdir() refusing an empty/collapsed directory path.
+
+    A computed directory that silently collapsed to "" becomes
+    Path("") == Path("."), so iterdir() quietly lists the current
+    working directory instead of the intended output/packet
+    directory: entries from the wrong directory are then judged,
+    compared, or even unlinked as if they were the output's own.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("iterdir path is empty/collapsed to '.'; refusing to list the current directory")
+    return path.iterdir()
+
+
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -792,7 +809,7 @@ def generate(records, packet):
         (packet / f'{role}.objdump.txt').write_text(asm)
     (packet / 'frames.txt').write_text('\n'.join(frames) + '\n')
     (packet / 'README.md').write_text(README)
-    names = sorted(p.name for p in packet.iterdir()
+    names = sorted(p.name for p in _iterdir_strict(packet)
                    if p.name != 'MANIFEST.sha256')
     lines = []
     for name in names:
