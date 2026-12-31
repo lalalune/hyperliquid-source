@@ -76,6 +76,9 @@ beyond the call sites, or behavior on cyclic structures (the
 model raises on a repeated node instead of looping forever).
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 HEADER = "header"
 
 MASK32 = (1 << 32) - 1
@@ -131,6 +134,15 @@ def _ptr(obj, name):
     # (test %rbx,%rbx at 0x5d4ead6, test %rdi,%rdi at 0x5d4e75d,
     # test %rax,%rax at 0x5d4e6cd).
     value = _field(obj, name)
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     if type(value) is int and value & MASK64 == 0:
         return None
     return value
