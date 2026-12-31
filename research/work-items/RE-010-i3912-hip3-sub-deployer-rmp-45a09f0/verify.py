@@ -258,7 +258,7 @@ def main():
             doc, body = doc1, body1
             replay(image, node, doc, body)
             if args.write:
-                DOC.write_text(json.dumps(doc, indent=1) + '\n')
+                DOC.write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
                 BODY.write_bytes(body)
             saved = json.loads(DOC.read_text())
             require(
@@ -271,7 +271,7 @@ def main():
         doc, body = extract(args.build, image, node)
         replay(image, node, doc, body)
         if args.write:
-            DOC.write_text(json.dumps(doc, indent=1) + '\n')
+            DOC.write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
             BODY.write_bytes(body)
         saved = json.loads(DOC.read_text())
         require(
