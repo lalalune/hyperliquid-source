@@ -107,6 +107,6 @@ def main():
     report = dict(target_sha256=u.SHA256, rustc=subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip(),
         windows=rows, controls=dict(controls), complete_functions=len(rows),
         exact_unwind=len(rows), absent_lsda=len(rows), captured_execution=False)
-    print(json.dumps(report, separators=(',',':')))
+    print(json.dumps(report, separators=(',',':')), flush=True)
 
 if __name__ == '__main__': main()
