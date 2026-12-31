@@ -152,14 +152,14 @@ def main():
     rows = doc["records"]
     if len(sys.argv) == 2:
         require(extract(image, targets, Path(sys.argv[1])) == rows, "fresh compiler export")
-        print("Compiler records reproduced.")
+        print("Compiler records reproduced.", flush=True)
     text = compare(image, targets, rows)
     require(text == (HERE / "results.tsv").read_text(), "ledger mismatch")
-    print("Linux x86-64 node #115", uc.SHA256)
-    print(len(rows), "exact frames across", sum(r["frame"]["range"] for r in rows), "code bytes")
-    print("Exception tables", sum(r["frame"]["lsda"] is not None for r in rows))
-    print("Relocations", sorted(Counter(k for r in rows for _, k in r["fields"]).items()))
-    print("Ledger SHA-256", digest(text.encode()))
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print(len(rows), "exact frames across", sum(r["frame"]["range"] for r in rows), "code bytes", flush=True)
+    print("Exception tables", sum(r["frame"]["lsda"] is not None for r in rows), flush=True)
+    print("Relocations", sorted(Counter(k for r in rows for _, k in r["fields"]).items()), flush=True)
+    print("Ledger SHA-256", digest(text.encode()), flush=True)
 
 
 if __name__ == "__main__":
