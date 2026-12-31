@@ -258,7 +258,7 @@ def main():
         first, second = [inspect(node, build(Path(directory)/run)) for run in ('a', 'b')]
     require(first == second, 'rebuild drift')
     blob, report = first
-    for name, data in [('cleanup.bin', blob), ('cleanup.json', (json.dumps(report, indent=1)+'\n').encode())]:
+    for name, data in [('cleanup.bin', blob), ('cleanup.json', (json.dumps(report, indent=1, sort_keys=True)+'\n').encode())]:
         file = HERE/name
         if args.write:
             file.write_bytes(data)
