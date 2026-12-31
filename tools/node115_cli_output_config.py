@@ -16,6 +16,25 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+
+def _exists_strict(value):
+    """value.exists() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").exists() is True for the current
+    directory, so an empty output directory is treated as the
+    current directory itself: guards either refuse it with a
+    misleading already-exists / must-be-new error naming the
+    wrong problem, or, where an existing directory is allowed,
+    proceed to read or write the current directory instead of
+    failing where the empty path was supplied. Reject a path
+    with no parts; every other call delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.exists()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = Path('artifacts/node/115/hl-node')
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -340,7 +359,7 @@ def native_crosscheck(image, records, executable, cwd, artifact):
 
 def generate(out, artifact=ROOT/ARTIFACT, objdump='objdump'):
     out = Path(out)
-    need(not out.exists() or not any(out.iterdir()), 'Output directory must be empty')
+    need(not _exists_strict(out) or not any(out.iterdir()), 'Output directory must be empty')
     data = Path(artifact).read_bytes()
     records = collect(data)
     # The normal repository-relative artifact argument keeps raw native exports
