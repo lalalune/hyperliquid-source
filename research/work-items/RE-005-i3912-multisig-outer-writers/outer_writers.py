@@ -235,7 +235,7 @@ def analyze(node, specs, sources):
 
 
 def render(record):
-    return json.dumps(record, indent=2)+'\n'
+    return json.dumps(record, indent=2, sort_keys=True)+'\n'
 
 
 if __name__ == '__main__':
