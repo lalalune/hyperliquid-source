@@ -37,6 +37,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -503,7 +523,7 @@ class Fn:
                         raise Fault(f'{i.va:#x}: direct call target {t:#x} has no role')
                     role = ANCHOR_DIRECT[t]
                 else:
-                    role = anchor.role.get(anchor.start + o)
+                    role = _get_strict(anchor.role, anchor.start + o)
                     if role is None:
                         raise Fault(f'{i.va:#x}: call offset +{o:#x} is not a call in the anchor copy')
             if self.targets.setdefault(role, t) != t:
@@ -584,7 +604,7 @@ class Machine:
             for _ in range(4000):
                 if not self.f.start <= pc < self.f.end:
                     raise Fault(f'left function at {pc:#x}')
-                ins = self.f.cache.get(pc)
+                ins = _get_strict(self.f.cache, pc)
                 if ins is None:
                     raise Fault(f'jump into the middle of an instruction at {pc:#x}')
                 self.trace.append(pc)
@@ -1484,7 +1504,7 @@ def generate(out_dir, data=None):
     for c in cases:
         r = m.run(c)
         key = r[0] + ':' + (r[2][0][0] if r[2] else '-')
-        counts[key] = counts.get(key, 0) + 1
+        counts[key] = _get_strict(counts, key, 0) + 1
     summary['outcomes'] = {k: counts[k] for k in sorted(counts)}
     # mutants.tsv
     lines = ['kind\tname\tchanged_cases']
