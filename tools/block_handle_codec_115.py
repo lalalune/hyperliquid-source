@@ -42,6 +42,11 @@ def _exact(value, name):
 def encode_varint64(value):
     """The encoder loop shared by both EncodeTo bodies."""
     _exact(value, "varint64 value")
+    # MASK64 is the uint64 field width: rebound to a byte
+    # mask, genuine offsets/sizes above 255 were refused as
+    # out of range by an encoder that writes up to 10 bytes.
+    if type(globals().get("MASK64")) is not int or globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("block handle mask constant is not the qword mask")
     if not 0 <= value <= MASK64:
         raise ValueError("varint64 value out of range")
     out = bytearray()
