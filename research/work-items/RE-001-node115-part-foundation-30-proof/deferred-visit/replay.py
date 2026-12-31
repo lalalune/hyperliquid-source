@@ -154,9 +154,9 @@ def compare(code, inputs, run, mutations, path):
         assert changed.size == i.size
         altered = {**code, pc: changed}
         witness = next(row for row in inputs if run(altered, *row) != run(code, *row))
-        print("rejected", hex(pc), changed.bytes.hex(), witness)
+        print("rejected", hex(pc), changed.bytes.hex(), witness, flush=True)
     for key in dict.fromkeys(cases.values()):
-        print(next(row for row in cases if cases[row] == key), "=>", key)
+        print(next(row for row in cases if cases[row] == key), "=>", key, flush=True)
     pair.probe(path, cases)
 
 
