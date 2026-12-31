@@ -23,6 +23,15 @@ TARGET_REFS = [(77, 0x64df498), (97, 0x64df480), (234, 0x64443f0),
                (274, 0x64df498), (300, 0x64df4a0), (308, 0x63f0a50)]
 ROLES = ['raw_vec12handle_error', '_rjem_malloc', 'anon.', 'panic_const_mul_overflow',
          'anon.', 'panic_const_add_overflow', 'raw_vec12handle_error', '_rjem_sdallocx', '_Unwind_Resume']
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(b): return hashlib.sha256(b).hexdigest()
 
 def extract(release):
@@ -74,7 +83,7 @@ def main():
         records=inspect(data,body,meta)
         (HERE/'body.bin').write_bytes(body)
         (HERE/'records.json').write_text(json.dumps(records,indent=2)+'\n')
-    records=json.loads((HERE/'records.json').read_text());body=(HERE/'body.bin').read_bytes()
+    records=json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_226_0334);body=(HERE/'body.bin').read_bytes()
     require(json.loads(json.dumps(inspect(data,body,records['source'])))==records,'record drift')
     if args.rebuild:
         require(subprocess.check_output(['rustc','+1.95.0','-V'],text=True).strip()=='rustc 1.95.0 (59807616e 2026-04-14)','compiler')
