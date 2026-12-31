@@ -65,6 +65,10 @@ PREFIXES = sorted(ENCODINGS, key=len, reverse=True)
 
 
 def immediate(raw, kind):
+    widths = {'u8': 1, 'rel8': 1, 'zx32': 4, 'sx32': 4, 'rel32': 4, 'u64': 8}
+    if type(kind) is not str or kind not in widths \
+            or type(raw) is not bytes or len(raw) != widths[kind]:
+        raise ValueError('immediate requires exact bytes of the kind width')
     if kind == 'zx32' or kind == 'u8' or kind == 'u64':
         return int.from_bytes(raw, 'little')
     if kind == 'sx32':
