@@ -96,7 +96,9 @@ def need(ok,message):
  if type(ok) is not bool or type(message) is not str:
      raise ValueError('need requires exact bool condition and str message')
  if not ok:raise ValueError(message)
-def sha(raw):return hashlib.sha256(raw).hexdigest()
+def sha(raw):
+ if type(raw) is not bytes:raise ValueError('sha requires exact bytes')
+ return hashlib.sha256(raw).hexdigest()
 def build(binary,rustc,output):
  import subprocess
  output=Path(output);need(not output.exists(),'output must be new')
