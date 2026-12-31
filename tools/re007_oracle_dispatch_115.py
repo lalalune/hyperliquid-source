@@ -2936,7 +2936,7 @@ def generate(out):
     tsv(out / "equivalent-mutants.tsv", ("mutation", "address", "same-because"), equivalent_rows)
     measure = {"cases": total, "negative_controls": len(controls), "negative_detected": detected, "equivalent": len(equivalent_rows),
                "case_failures": sum(summary.values()), "binary_sha256": SHA256}
-    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return measure
 
 
@@ -2944,7 +2944,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
-    print(json.dumps(generate(args.out), sort_keys=True))
+    print(json.dumps(generate(args.out), sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
