@@ -8,13 +8,13 @@
 //!    `self.ledgers.evm`, supplying live Exchange state to the `#115` deposit filter
 //!    (`0x42100c0`, `hype_token` + `evm_token_map`) and CoreWriter user gate
 //!    (`0x38c01c4..0x38c0245`, `multi_sig_tracker`, `locus.ust`, `locus.vlt`).
-//! 2. **Phase 1 — EVM -> L1 Deposits (`0x2c717d0..0x2c71b52`):**
+//! 2. **Phase 1 â€” EVM -> L1 Deposits (`0x2c717d0..0x2c71b52`):**
 //!    Runs EVERY extracted `DepositRecord` BEFORE any CoreWriter action, regardless of
 //!    transaction order within the block. Each deposit is mapped to `Action::SystemSpotSend`
 //!    (`0xbf`) with sender `HYPE_SYSTEM_ADDRESS` (`0x22*20`) for `hype_token` or
 //!    `token_system_address(token)` (`0x20 || 0x00*11 || token.to_be_bytes()`) via
 //!    `exchange::end_block::SystemSend::sender`.
-//! 3. **Phase 2 — CoreWriter v1 Actions (`0x2c71b52..0x2c71cca` -> `0x2c70fe0`):**
+//! 3. **Phase 2 â€” CoreWriter v1 Actions (`0x2c71b52..0x2c71cca` -> `0x2c70fe0`):**
 //!    Dispatches admitted CoreWriter actions into `self.ledgers` in log order using the
 //!    reconstructed `#115` L1 handlers (`Staking`, `usd::system_class_transfer`,
 //!    `Vaults`, `Agents`, `builder_approval`, `SystemSpotSend`). Active action IDs whose
@@ -24,7 +24,6 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use action_dispatch::builder_approval::{self, Status as BuilderApprovalStatus};
 use clearinghouse::spot_clearinghouse::{HYPERLIQUIDITY_ADDRESS, SpotClearinghouse};
 use dex_registry::registry::Pdi;
 use evm::core_writer_action::core_writer_action_variant;
@@ -40,8 +39,7 @@ use evm::{
 use exchange::end_block::{SYSTEM_SPOT_SEND, SystemSend};
 
 use crate::block_actions::{
-    MIN_BUILDER_BALANCE, STAKING_LIMIT, Staking, TAG_BUILDER_BALANCE, TAG_STAKING_LIMIT,
-    native_token, staking_time,
+    STAKING_LIMIT, Staking, TAG_STAKING_LIMIT, approve_builder, native_token, staking_time,
 };
 use crate::delegation;
 use crate::engine::{NodeEngine, chain_to_staking_chain};
@@ -671,49 +669,11 @@ impl NodeEngine {
                                 if fee >= STAKING_LIMIT {
                                     EvmL1EffectOutcome::Rejected(TAG_STAKING_LIMIT)
                                 } else {
-                                    let mut rejected_tag = None;
-                                    if fee != 0 {
-                                        if perps.markets.is_empty() {
-                                            return Err(
-                                                "approving a builder needs a perpetual DEX".into()
-                                            );
-                                        }
-                                        let dex = venue
-                                            .dex_registry
-                                            .get(Pdi(0))
-                                            .map_err(|e| format!("{e:?}"))?;
-                                        let account =
-                                            dex.clearinghouse.funding.accounts.get(&builder);
-                                        if account.is_some_and(|a| {
-                                            a.positions.values().any(|p| p.size != 0)
-                                        }) {
-                                            return Err(
-                                                "approving a builder with a position is not implemented"
-                                                    .into(),
-                                            );
-                                        }
-                                        if account.map_or(0, |a| a.cross_balance)
-                                            < MIN_BUILDER_BALANCE
-                                        {
-                                            rejected_tag = Some(TAG_BUILDER_BALANCE);
-                                        }
-                                    }
-                                    if let Some(tag) = rejected_tag {
-                                        EvmL1EffectOutcome::Rejected(tag)
-                                    } else {
-                                        match builder_approval::approve(
-                                            builder_approvals,
-                                            user,
-                                            builder,
-                                            fee,
-                                        ) {
-                                            BuilderApprovalStatus::Accepted => {
-                                                EvmL1EffectOutcome::Applied
-                                            }
-                                            refused => {
-                                                EvmL1EffectOutcome::Rejected(refused as u16)
-                                            }
-                                        }
+                                    match approve_builder(
+                                        venue, perps, builder_approvals, user, builder, fee,
+                                    )? {
+                                        Ok(()) => EvmL1EffectOutcome::Applied,
+                                        Err(tag) => EvmL1EffectOutcome::Rejected(tag),
                                     }
                                 }
                             }

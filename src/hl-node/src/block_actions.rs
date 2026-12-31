@@ -839,6 +839,65 @@ fn approval(action: &NamedAction<'_>) -> Option<Step> {
     Some(Step::ApproveBuilder { builder, fee })
 }
 
+/// The first word of 0x3beb980 at 0x55f4450. Prices come from the
+/// live mark array at +0x148. Include isolated rows and saturate each
+/// addition in market order. RE-010-i11358-builder-value.
+fn builder_value(venue: &Venue, perps: &PerpLedger, builder: Address) -> Result<i64, String> {
+    use vaults::amount::{ConversionMode, ConversionRow, base_entry_amount};
+
+    if perps.markets.is_empty() {
+        // #115 panics without the first DEX.
+        return Err("approving a builder needs a perpetual DEX".into());
+    }
+    let dex = venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+    let house = &dex.clearinghouse;
+    let Some(account) = house.funding.accounts.get(&builder) else { return Ok(0) };
+    let mut value = account.cross_balance;
+    for (&asset, pos) in &account.positions {
+        let terms = house.margin.terms.get(&(builder, PerpAsset(asset)))
+            .ok_or("a builder position without a leverage")?;
+        let index = (asset % 10_000) as usize;
+        let mark = house.oracle_prices.get(index)
+            .ok_or("a builder position without a mark")?;
+        // with_exchange substitutes zero for a mark outside the signed
+        // range. At 0x448b810 that value panics, but a real zero is valid.
+        if *mark == 0 && perps.markets.get(index).is_some_and(|m| m.mark_px > i64::MAX as u64) {
+            return Err("builder position mark out of range".into());
+        }
+        let row = ConversionRow {
+            tag: pos.margin_mode.into(),
+            divisor: terms.leverage.into(),
+            offset: pos.isolated_balance,
+            multiplier: pos.size,
+            precision: 0, // unused in direct division
+        };
+        let entry = base_entry_amount(row, *mark as u64, ConversionMode::DirectDivisor, 0, |_, _, _| {
+            unreachable!("direct division")
+        }).map_err(|e| format!("builder position: {e:?}"))?;
+        value = value.saturating_add(entry.first);
+    }
+    Ok(value)
+}
+
+/// User and CoreWriter approvals both reach `0x55f43a0`. A removal
+/// bypasses the account value check, even if the builder has no account.
+pub(crate) fn approve_builder(
+    venue: &Venue,
+    perps: &PerpLedger,
+    approvals: &mut builder_approval::Users,
+    user: Address,
+    builder: Address,
+    fee: u64,
+) -> Result<Result<(), u16>, String> {
+    if fee != 0 && builder_value(venue, perps, builder)? < MIN_BUILDER_BALANCE {
+        return Ok(Err(TAG_BUILDER_BALANCE));
+    }
+    Ok(match builder_approval::approve(approvals, user, builder, fee) {
+        Status::Accepted => Ok(()),
+        refused => Err(refused as u16),
+    })
+}
+
 /// The 16 addresses of `0x421a520` and `0x421a3c0`.
 fn is_hlp(user: &Address) -> bool {
     PROTECTED_VAULT_SET_A.contains(user) || PROTECTED_VAULT_SET_B.contains(user)
@@ -1700,7 +1759,10 @@ impl Planned {
                 )
             }
             Step::ApproveBuilder { fee: Err(tag), .. } => ActionResult::Rejected(tag),
-            Step::ApproveBuilder { builder, fee: Ok(fee) } => state.approve(signer, builder, fee)?,
+            Step::ApproveBuilder { builder, fee: Ok(fee) } => {
+                approve_builder(state.venue, state.perps, state.approvals, signer, builder, fee)?
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
             Step::DisableTradingUser(trading) => {
                 if action_dispatch::selection::check_trading_link(state.staking_links.get(&trading), signer).is_err() {
                     ActionResult::Rejected(0x16f)
@@ -2181,29 +2243,6 @@ impl State<'_> {
         // `0x59308b0` reads the index of the sub-accounts (+0x3ca0) and nothing else.
         let owner = self.sub_accounts.owner(user).unwrap_or(*user);
         Ok(perp_ledger::BuilderTerms { owner, spot_users })
-    }
-
-    /// `0x55f43a0`. A removal is not checked against the balance.
-    fn approve(&mut self, user: Address, builder: Address, fee: u64) -> Result<ActionResult, String> {
-        if fee != 0 {
-            if self.perps.markets.is_empty() {
-                // #115 panics without a DEX.
-                return Err("approving a builder needs a perpetual DEX".into());
-            }
-            let dex = self.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
-            let account = dex.clearinghouse.funding.accounts.get(&builder);
-            // The summary in #115 adds positions.
-            if account.is_some_and(|account| account.positions.values().any(|p| p.size != 0)) {
-                return Err("approving a builder with a position is not implemented".into());
-            }
-            if account.map_or(0, |account| account.cross_balance) < MIN_BUILDER_BALANCE {
-                return Ok(ActionResult::Rejected(TAG_BUILDER_BALANCE));
-            }
-        }
-        Ok(match builder_approval::approve(self.approvals, user, builder, fee) {
-            Status::Accepted => ActionResult::Applied,
-            refused => ActionResult::Rejected(refused as u16),
-        })
     }
 
     /// Whether a cancel of `(asset, id)` would follow links that this state

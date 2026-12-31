@@ -1,0 +1,61 @@
+Linux x86-64 node #115 gate 0x55f43a0
+Input SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0, Python 3.12.3, offline
+Reference 1975fae88d4fcb3ed71dee77396896fe713c060f
+
+Instruction model
+38 approvals matched through the writer or rejection
+99,999,999 rejected, accepted after lowering the bound by one
+short position, mark 17 -> 89: 100000000 -> 99999856, rejected
+excluded isolated position: 100000000 -> 99999925, rejected
+zero mark accepted, out-of-range mark and product stop before the writer
+
+Reference with initial outcome regression before adding post-reload value checks
+test block_actions::tests::builder_fees::approvals_include_the_builders_positions ... FAILED
+assertion `left == right` failed: 99999960	7	0,7,0,3,13,101	99999999	0x138	0
+  left: Err("action 0: approving a builder with a position is not implemented")
+ right: Ok(Rejected(312))
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 588 filtered out; finished in 0.02s
+
+Shared user and system gate
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... ok
+test block_actions::tests::builder_fees::a_zero_mark_and_an_out_of_range_mark_have_different_results ... ok
+test block_actions::tests::builder_fees::a_builder_fee_of_a_vault_refuses_the_block ... ok
+test block_actions::tests::builder_fees::a_builder_claims_the_fees_of_its_orders ... ok
+test block_actions::tests::builder_fees::shares_of_a_builder_fee_with_another_dex_refuse_the_block ... ok
+test block_actions::tests::builder_fees::approvals_include_the_builders_positions ... ok
+test block_actions::tests::builder_fees::an_edited_vector_is_detected ... ok
+test block_actions::tests::builder_fees::builder_fees_are_charged_and_paid_as_in_the_target ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 582 filtered out; finished in 3.28s
+test negative_controls_user_gate_insufficient_balance_revert_disabled_and_unsupported ... ok
+test erc20_deposit_and_core_writer_actions_spot_send_withdraw_usd_class_agent_builder ... ok
+test same_block_reversed_tx_order_proves_deposits_run_before_core_writer_and_survives_restart ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+Four Rust controls (separate runs)
+cash
+assertion `left == right` failed: 99999960	7	0,7,0,3,13,101	99999999	0x138	0
+  left: Ok(99999960)
+ right: Ok(99999999)
+isolated
+assertion `left == right` failed: 99999924	7	1,4,53,2,11,97	99999999	0x138	0
+  left: Ok(99999946)
+ right: Ok(99999999)
+reverse
+assertion `left == right` failed: 9223372036854775807	7	0,4,0,1,10,7;1,3,-9223372036754775807,-1,1,7	99999999	0x138	0
+  left: Ok(Applied)
+ right: Ok(Rejected(312))
+bound
+assertion `left == right` failed: 100000000	7	-	100000000	0x1a2	7
+  left: Ok(Rejected(312))
+ right: Ok(Applied)
+restored 3801359999cef6a7e07db8c38a28856b4d41de434e50dde163230293e23009e7
+
+Standalone library, including the existing ledger-prefix regression addressed by #56991
+test block_actions::tests::state_clocks::only_the_canonical_classes_decode ... FAILED
+test result: FAILED. 589 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.51s
+
+Local integration with #56440 ce64adff2, #56598 352a91069 and #56991 03dd41650
+test block_actions::tests::state_clocks::only_the_canonical_classes_decode ... ok
+test block_actions::tests::builder_fees::approvals_include_the_builders_positions ... ok
+test result: ok. 595 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 40.57s

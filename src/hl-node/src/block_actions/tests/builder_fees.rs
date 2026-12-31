@@ -318,3 +318,84 @@ fn shares_of_a_builder_fee_with_another_dex_refuse_the_block() {
     assert_eq!(refused, "action 0: shares of a builder fee with a HIP-3 DEX are not implemented");
     assert!(matches!(run(4, "K:5"), Ok(ActionResult::Placed(_))));
 }
+
+/// #115 0x55f43a0 through 0x3beb980 and the approval writer. Exercise the
+/// actual block path and the stored approval after a ledger round trip.
+#[test]
+fn approvals_include_the_builders_positions() {
+    use crate::trades::Held;
+    let cases = include_str!("../../../../../research/work-items/RE-010-i11358-builder-value/cases.tsv");
+    let (signer, builder) = ([0x45; 20], [0x21; 20]);
+    let mut counts = [0; 3];
+    for line in cases.lines().skip(1) {
+        let columns: [&str; 6] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
+        let [cash, fee, positions, value, tag, stored] = columns;
+        let (cash, fee) = (cash.parse::<i64>().unwrap(), number(fee));
+        let mut ledgers = market("A", 0);
+        ledgers.replay.time_ms = NOW - 1;
+        let perps = &mut ledgers.perps;
+        perps.balances = [(builder, cash), (signer, 0)].into();
+        let template = perps.markets[0].clone();
+        for (asset, data) in positions.split(';').filter(|_| positions != "-").enumerate() {
+            let [mode, leverage, isolated_balance, size, mark, oracle]: [i64; 6] =
+                data.split(',').map(|x| x.parse().unwrap()).collect::<Vec<_>>().try_into().unwrap();
+            let mut row = template.clone();
+            row.name = format!("M{asset}");
+            row.mark_px = mark.try_into().unwrap();
+            row.oracle_px = oracle.try_into().unwrap();
+            if asset == 0 { perps.markets[0] = row; } else { perps.markets.push(row); }
+            let choice = leverage::Choice { is_cross: mode == 0, leverage: leverage.try_into().unwrap(), margin_table: 50 };
+            perps.leverages.insert((builder, asset as u64), choice);
+            let held = Held { size, isolated_balance, ..Default::default() };
+            perps.trading.as_mut().unwrap().hold(builder, asset as u32, held);
+        }
+        let request = Step::ApproveBuilder { builder, fee: Ok(fee) };
+        let got = block(ChainName::Mainnet, &mut ledgers, NOW, signer, request);
+        let want = match (fee, tag) {
+            (0, "0x1a2") => { counts[0] += 1; ActionResult::Applied }
+            (_, "0x138") => { counts[1] += 1; ActionResult::Rejected(0x138) }
+            (_, "0x1a2") => { counts[2] += 1; ActionResult::Applied }
+            _ => panic!("{line}"),
+        };
+        assert_eq!(got, Ok(want), "{line}");
+        if fee != 0 {
+            assert_eq!(value.parse::<i64>().unwrap() >= MIN_BUILDER_BALANCE, tag == "0x1a2");
+        }
+        let back = Ledgers::decode(ChainName::Mainnet, &ledgers.encode()).unwrap();
+        assert_eq!(back.builder_approvals.contains_key(&signer), tag == "0x1a2", "{line}");
+        let approval = back.builder_approvals.get(&signer).and_then(|rows| rows.get(&builder));
+        assert_eq!(approval.copied(), (stored != "0").then(|| number(stored)), "{line}");
+        assert_eq!(back.perps.balances[&builder], cash, "{line}");
+        if fee != 0 {
+            let actual = back.perps.clone().with_exchange(&mut Default::default(), |venue, perps, _| {
+                builder_value(venue, perps, builder)
+            });
+            assert_eq!(actual, Ok(value.parse().unwrap()), "{line}");
+        }
+    }
+    assert_eq!(counts, [9, 10, 19]);
+}
+
+#[test]
+fn a_zero_mark_and_an_out_of_range_mark_have_different_results() {
+    use crate::trades::Held;
+    let (signer, builder) = ([0x45; 20], [0x21; 20]);
+    for (mark, size) in [(0, 1), (1 << 63, 1), (i64::MAX as u64, 2)] {
+        let mut ledgers = market("A", 0);
+        ledgers.replay.time_ms = NOW - 1;
+        let perps = &mut ledgers.perps;
+        perps.balances = [(builder, MIN_BUILDER_BALANCE), (signer, 0)].into();
+        perps.markets[0].mark_px = mark;
+        let choice = leverage::Choice { is_cross: true, leverage: 3, margin_table: 50 };
+        perps.leverages.insert((builder, 0), choice);
+        perps.trading.as_mut().unwrap().hold(builder, 0, Held { size, ..Default::default() });
+        let request = Step::ApproveBuilder { builder, fee: Ok(7) };
+        let got = block(ChainName::Mainnet, &mut ledgers, NOW, signer, request);
+        if mark == 0 {
+            assert_eq!(got, Ok(ActionResult::Applied));
+        } else {
+            assert!(got.unwrap_err().contains("builder position"));
+            assert!(!ledgers.builder_approvals.contains_key(&signer));
+        }
+    }
+}

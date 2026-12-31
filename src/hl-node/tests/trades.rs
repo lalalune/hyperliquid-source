@@ -274,16 +274,59 @@ fn a_block_that_needs_missing_state_changes_nothing() {
     apply(&mut engine, NOW + HOUR - 1, &rest).unwrap();
     refused(&mut engine, NOW + HOUR, &rest, "funding of open positions needs its terms");
 
-    // The balance of a builder would count its position.
-    let approve = |builder| {
-        let action = UserAction::ApproveBuilderFee { max_fee_rate: "0.001%", builder, nonce: NOW };
-        let mut signature_chain_id_le = [0; 32];
-        signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
-        let action = UserSignedAction { signature_chain_id_le, chain: ChainSelector::Testnet, action };
-        [action.encode(ContainerMode::Map, DataMode::Binary).unwrap()]
-    };
+    // A valid position is priced below. An out-of-range mark still
+    // refuses the whole block, preserving the root and the accounts.
     engine.perps_mut().balances.insert(users[0], 200_000_000);
-    refused(&mut engine, NOW, &approve(users[0]), "a builder with a position");
+    engine.perps_mut().markets[0].mark_px = u64::MAX;
+    let approve = builder_request(users[0], NOW + HOUR - 1);
+    refused(&mut engine, NOW + HOUR - 1, &[approve], "builder position mark out of range");
+}
+
+fn builder_request(builder: Address, nonce: u64) -> Vec<u8> {
+    let action = UserAction::ApproveBuilderFee { max_fee_rate: "0.001%", builder, nonce };
+    let mut signature_chain_id_le = [0; 32];
+    signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+    let action = UserSignedAction { signature_chain_id_le, chain: ChainSelector::Testnet, action };
+    action.encode(ContainerMode::Map, DataMode::Binary).unwrap()
+}
+
+/// RE-010-i11358-builder-value. The short removes 10 USD from the
+/// builder's cash at the mark, including for a signed approval after a fill.
+#[test]
+fn a_builder_with_a_short_is_approved_at_the_value_threshold() {
+    let dir = Dir::new("builder-short");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    let trade = [orders(vec![order(false, 10_000, 1_000)]), orders(vec![order(true, 10_000, 1_000)])];
+    let builder = apply(&mut engine, NOW, &trade).unwrap()[0];
+    assert_eq!(size(&engine, &builder), -1_000);
+    assert_eq!(engine.perps().markets[0].mark_px, 10_000);
+
+    for (cash, expected) in [
+        (109_999_999, ActionResult::Rejected(0x138)),
+        (110_000_000, ActionResult::Applied),
+        (200_000_000, ActionResult::Applied),
+    ] {
+        let height = engine.latest_height() + 1;
+        let nonce = NOW + height;
+        let body = builder_request(builder, nonce);
+        let record = signed(&body, nonce);
+        let user = signer(&record);
+        engine.perps_mut().balances.insert(builder, cash);
+        let tx_payload = encode_payload(nonce, &[record]).unwrap();
+        engine.apply_block(NodeBlock { height, round: height, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] }).unwrap();
+        assert_eq!(engine.last_action_results(), std::slice::from_ref(&expected), "{cash}");
+        let fee = (expected == ActionResult::Applied).then_some(1);
+        assert_eq!(engine.approved_builder_fee(&user, &builder), fee);
+        let root = engine.abci_state_root();
+        engine.persist_checkpoint().unwrap();
+        drop(engine);
+        engine = dir.open();
+        assert_eq!(engine.abci_state_root(), root);
+        assert_eq!(engine.approved_builder_fee(&user, &builder), fee);
+        assert_eq!(engine.perps().balances[&builder], cash);
+        assert_eq!(size(&engine, &builder), -1_000);
+    }
 }
 
 #[test]
