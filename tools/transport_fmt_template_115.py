@@ -1372,6 +1372,8 @@ def main(argv=None):
     ap.add_argument('--out', required=True)
     ap.add_argument('--binary', default=str(ROOT / BINARY))
     args = ap.parse_args(argv)
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     data = Path(args.binary).read_bytes()
     binary = Binary(data)
     records, measure = build(binary, Path(args.out))
