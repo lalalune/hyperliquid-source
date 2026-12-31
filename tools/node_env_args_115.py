@@ -784,8 +784,8 @@ def render(result):
         "rule_variants_killed": variant_killed, "rule_variants": len(result["variants"]),
         "structural_killed": structural_killed, "structural": len(result["structural"]),
     }
-    files["summary.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
-    files["measure.json"] = json.dumps({"cases": cases, "negative_controls": controls, "negative_detected": controls}, indent=1, sort_keys=True) + "\n"
+    files["summary.json"] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n"
+    files["measure.json"] = json.dumps({"cases": cases, "negative_controls": controls, "negative_detected": controls}, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
@@ -798,7 +798,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (args.out / name).write_text(text, encoding="ascii", newline="\n")
-    print(json.dumps({"files": sorted(files)}))
+    print(json.dumps({"files": sorted(files)}, allow_nan=False))
     return 0
 
 
