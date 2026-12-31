@@ -112,6 +112,9 @@ def link(header, nodes):
     # mutating the header or any node.
     if len({id(node) for node in nodes}) != len(nodes):
         raise ValueError("nodes holds a duplicate list node")
+    if not nodes:
+        header.first = header
+        return header
     prev = header
     for node in nodes:
         if prev is header:
