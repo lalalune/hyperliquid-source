@@ -476,7 +476,7 @@ def verify_all(generate: bool = False) -> dict[str, Any]:
     img = ElfImage(TARGET_BIN)
     fresh = build_records(img)
     if generate:
-        RECORDS_PATH.write_text(json.dumps(fresh, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(fresh, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     else:
         existing = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
         if existing != fresh:
@@ -503,7 +503,7 @@ def main() -> int:
     ap.add_argument("--generate", action="store_true", help="regenerate records.json from node #115")
     args = ap.parse_args()
     summary = verify_all(generate=args.generate)
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2, sort_keys=True))
     return 0
 
 
