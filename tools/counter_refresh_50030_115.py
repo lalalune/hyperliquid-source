@@ -17,6 +17,26 @@ value after the run (None when the counter pointer is null), exit is
 "return", "handler_call" or "tail_dispatch", and ops records the
 observable steps in order.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 MASK = (1 << 64) - 1
 KNOWN_PRODUCER = 0x5D4D490
@@ -55,8 +75,8 @@ def _pinned_identity(name, expected):
     # rebound, the delegate/direct and known/direct-call arms
     # swap for the genuine slot values; deleted, the comparison
     # crashed raw. Checked only where the identity is compared.
-    if type(globals().get(name)) is not int or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not int or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned identity" % name)
 
 
