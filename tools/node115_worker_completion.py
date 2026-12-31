@@ -462,8 +462,8 @@ def export(binary, output):
                     'display_joins': [hex(a) for a in LLVM_LOCK_JOINS if start <= a < end] if label == 'llvm' else []})
     for name, value in exports.items():
         (output / name).write_bytes(value)
-    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    (output / 'native-commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
+    (output / 'native-commands.json').write_text(json.dumps(commands, indent=2, allow_nan=False) + '\n')
     return report
 
 
@@ -480,7 +480,7 @@ def main():
     print(json.dumps({'primary_bytes': report['primary_bytes'], 'bodies': len(report['bodies']),
         'total_bytes': sum(r['bytes'] for r in report['bodies']),
         'instructions': sum(r['instructions'] for r in report['bodies']),
-        'captured_binary_executed': False}, sort_keys=True))
+        'captured_binary_executed': False}, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
