@@ -30,6 +30,8 @@ class DexRegistryVoteEvent115Tests(unittest.TestCase):
         self.components = json.loads((ROOT / "research" / "components.json").read_text(encoding="utf-8"))["components"]
 
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-dex-registry-vote-event/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/src/clearinghouses.rs', 'probe/src/main.rs', 'probe/support/Cargo.toml', 'probe/support/src/lib.rs', 'rebuild.py', 'records.json', 'twin_scan.py', 'verify.py'])
         lines = [
             line.strip()
             for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
