@@ -59,6 +59,23 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _is_dir_strict(value):
+    """value.is_dir() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").is_dir() is True for the current
+    directory, so an empty packet/output directory passes the
+    existence check and the caller reads or writes the current
+    directory itself instead of failing where the empty path was
+    supplied. Reject a path with no parts; every other call
+    delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.is_dir()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 
@@ -1376,7 +1393,7 @@ def generate(data, dest, count=CASE_COUNT, seed=CASE_SEED):
     """
     dest = _dest_path(dest)
     contents, result = _packet_contents(data, count, seed)
-    if dest.exists() and not dest.is_dir():
+    if dest.exists() and not _is_dir_strict(dest):
         raise ValueError(f'packet destination is not a directory: {dest}')
     dest.mkdir(parents=True, exist_ok=True)
     for name, text in contents.items():
@@ -1452,7 +1469,7 @@ def read_packet(dest=PACKET):
     """Read and strictly validate a committed evidence packet."""
     _validate_constants()
     dest = _dest_path(dest, 'packet directory')
-    if not dest.is_dir():
+    if not _is_dir_strict(dest):
         raise ValueError(f'packet directory does not exist: {dest}')
     raw = {}
     for name in _PACKET_FILES + ('MANIFEST.sha256',):
