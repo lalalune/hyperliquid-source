@@ -278,7 +278,7 @@ if __name__ == "__main__":
         print(row["initializer"], row["vtable"], [m["method"] for m in row["methods"]],
               hex(row["signature_offset"]), row["target"])
     controls(image, objects, source)
-    for name, data in [("bodies.bin", bodies), ("census.json", (json.dumps(result, indent=2) + "\n").encode())]:
+    for name, data in [("bodies.bin", bodies), ("census.json", (json.dumps(result, indent=2, sort_keys=True) + "\n").encode())]:
         if args.write:
             (HERE / name).write_bytes(data)
         check((HERE / name).read_bytes() == data, name + " drift")
