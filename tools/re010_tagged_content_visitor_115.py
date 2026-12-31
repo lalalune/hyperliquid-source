@@ -31,6 +31,24 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -816,7 +834,7 @@ class Machine:
         if role == 'alloc_error':
             return ('alloc_error', r[7], r[6]), None
         if role == 'key_read' or (role == 'ident' and self.f.form == 'seq'):
-            self.cur = self.events.pop(0) if self.events else ('end',)
+            self.cur = _pop_strict(self.events, 0) if self.events else ('end',)
         ev = self.cur
         if role == 'key_read':
             rec = ('key_read', w(r[6]), w(r[2]), r[1], r[8] & 0xffffffff)
@@ -959,7 +977,7 @@ class Model:
         if n == 0:
             return self.missing()
         self.acc8 = n - 1
-        ev = evs.pop(0)
+        ev = _pop_strict(evs, 0)
         if self.call('ident', 'des', 1):
             return self.done('escape')
         res = ev[0]
@@ -1004,7 +1022,7 @@ class Model:
         while True:
             if self.v != 'no_writeback':
                 self.acc8 = remaining & 0xffffffff
-            ev = evs.pop(0) if evs else ('end',)
+            ev = _pop_strict(evs, 0) if evs else ('end',)
             if self.call('key_read', 'des', 'name', c['name_len'], 1):
                 return self.unwind('vec', vec)
             if ev[0] == 'kerr':
