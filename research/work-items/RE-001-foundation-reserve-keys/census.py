@@ -367,13 +367,13 @@ def main():
         body, compiler = blob.read_bytes(), json.loads(report.read_bytes())['compiler']
     records, support, changes = replay(t, body, compiler, guard)
     data = (json.dumps(dict(target_sha256=SHA, compiler=compiler, records=records, support=support,
-                            controls=changes), indent=2)+'\n').encode()
+                            controls=changes), indent=2, sort_keys=True)+'\n').encode()
     if args.write:
         blob.write_bytes(body)
         report.write_bytes(data)
     check(blob.read_bytes() == body and report.read_bytes() == data, 'archive')
     if args.delta:
-        args.delta.write_text(json.dumps(build_delta(records, sha(body), sha(data)), indent=2)+'\n')
+        args.delta.write_text(json.dumps(build_delta(records, sha(body), sha(data)), indent=2, sort_keys=True)+'\n')
     print('RE-001 #3906 node #115', SHA)
     for root in records:
         print('collector', hex(root['start']), root['callers'])
