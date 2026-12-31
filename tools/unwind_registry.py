@@ -20,6 +20,28 @@ from pathlib import Path
 import re
 import sys
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import unwind_compare_115 as uc  # noqa: E402
@@ -107,7 +129,7 @@ def compiled_frame(row):
     if row["lsda"] is not None:
         types = {at: uc.plain(name) for at, _, name, _ in row["lsda_relocations"]}
         table = bytes.fromhex(row["lsda"])
-        lsda = uc.parse_lsda(table, 0, len(table), lambda at, raw: types.get(at))
+        lsda = uc.parse_lsda(table, 0, len(table), lambda at, raw: _get_strict(types, at))
     return uc.record(None, int.from_bytes(fde[12:16], "little"), uc.strip_lsda(fde[16:], cie["lsda_encoding"]),
                      blank, None if field is None else uc.plain(names[field]), lsda)
 
@@ -173,7 +195,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     def put(va, rec):
         validate_unwind_record(rec, va, target)
-        prev = merged.get(va)
+        prev = _get_strict(merged, va)
         if prev is None or RANK[rec["result"]] < RANK[prev["result"]]:
             merged[va] = rec
 
@@ -368,7 +390,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
                 continue
             hdr = lines[0]
             rows_d = [dict(zip(hdr, r)) for r in lines[1:]]
-            vas = [int(r[col], 16) for r in rows_d if want is None or r.get(want[0]) == want[1]]
+            vas = [int(r[col], 16) for r in rows_d if want is None or _get_strict(r, want[0]) == want[1]]
         for va in vas:
             if va not in target.fdes:
                 continue
@@ -398,9 +420,9 @@ def summarize_registry_unwind(target, root=ROOT):
     for w in cat["windows"]:
         if w.get("target", "node115") != "node115":
             continue
-        fde = target.fdes.get(w["start"])
+        fde = _get_strict(target.fdes, w["start"])
         if w["relocation_qualified"] and fde and fde["end"] == w["end"]:
-            compared[w["start"]] = compared.get(w["start"], False) or w["raw_equal"]
+            compared[w["start"]] = _get_strict(compared, w["start"], False) or w["raw_equal"]
     merged = import_ledgers(target, root)
 
     by_verdict = Counter()
@@ -411,7 +433,7 @@ def summarize_registry_unwind(target, root=ROOT):
     open_compared_lsda = 0
 
     for va in compared:
-        rec = merged.get(va)
+        rec = _get_strict(merged, va)
         has_lsda = target.fdes[va]["lsda"] is not None
         if rec is None:
             open_compared += 1
