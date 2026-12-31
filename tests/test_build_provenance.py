@@ -235,7 +235,7 @@ class CapturedTargetTests(unittest.TestCase):
     def test_committed_records_reproduce_from_verified_targets(self):
         for release in TARGETS:
             committed = json.loads((OUT / f'provenance-{release}.json').read_text())
-            self.assertEqual(committed, json.loads(json.dumps(record(release))), release)
+            self.assertEqual(committed, json.loads(json.dumps(record(release), sort_keys=True)), release)
 
     def test_node_94_and_115_toolchains_differ(self):
         def commits(release):
@@ -320,17 +320,17 @@ class RecordTests(unittest.TestCase):
 
     def test_missing_target_entry_is_rejected(self):
         self._write_manifest(json.dumps({'files': [{'path': 'artifacts/node/115/hl-node',
-                                                    'sha256': '0' * 64, 'size': 1}]}))
+                                                    'sha256': '0' * 64, 'size': 1}]}, sort_keys=True))
         with self.assertRaises(ValueError):
             record('115')
 
     def test_non_dict_files_entry_is_rejected(self):
-        self._write_manifest(json.dumps({'files': ['not-a-record']}))
+        self._write_manifest(json.dumps({'files': ['not-a-record']}, sort_keys=True))
         with self.assertRaises(ValueError):
             record('115')
 
     def test_valid_manifest_still_records(self):
-        self._write_manifest(json.dumps({'files': [self._valid_item()]}))
+        self._write_manifest(json.dumps({'files': [self._valid_item()]}, sort_keys=True))
         rec = record('115')
         self.assertEqual((rec['target'], rec['sha256'], rec['size']), (TARGETS['115'], self._valid_item()['sha256'], self._valid_item()['size']))
 
