@@ -480,7 +480,7 @@ def analyze(data):
 
 
 def analyze_path(binary=TARGET):
-    with Path(binary).open('rb') as handle:
+    with Path(binary).open('rb', newline="\n") as handle:
         require(handle.seek(0, 2) == SIZE, 'Node #115 size/SHA-256 mismatch')
         handle.seek(0)
         with mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
