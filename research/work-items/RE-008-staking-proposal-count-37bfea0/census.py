@@ -143,7 +143,7 @@ def main():
                source_sha256=sha(src.encode()), records=[row], caller=frames[CALLER],
                incoming=[hex(SITE-2), caller.hex()], slots=SLOTS, tests=tests, masked_hits=hits,
                shifted=dict(raw=other.hex(), changes=changed, relocations=fields(fn)))
-    for file, buf in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for file, buf in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE/file).write_bytes(buf)
         check((HERE/file).read_bytes() == buf, file)
