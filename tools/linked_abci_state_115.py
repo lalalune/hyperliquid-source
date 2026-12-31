@@ -149,7 +149,11 @@ def location(data, va):
     """Rust core::panic::Location: (&'static str file, line u32, col u32); file pointer by relocation."""
     if type(va) is not int or not 0 <= va <= (1 << 64) - 24:
         raise ValueError('Location address must be an exact qword integer')
+    if type(data) is not bytes:
+        raise ValueError('Location lookup requires exact bytes data')
     raw = read_va(data, va, 24)
+    if type(raw) is not bytes or len(raw) != 24:
+        raise ValueError('Location record read is truncated')
     length = int.from_bytes(raw[8:16], 'little')
     line = int.from_bytes(raw[16:20], 'little')
     col = int.from_bytes(raw[20:24], 'little')
