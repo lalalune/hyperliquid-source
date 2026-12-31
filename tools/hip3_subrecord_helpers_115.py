@@ -65,8 +65,11 @@ def u64(x):
 
 
 def sx(value, bits):
-    if type(value) is not int or type(bits) is not int:
-        raise ValueError('sx requires exact int value and bits')
+    # bits is a field width (1..64 in every helper body):
+    # zero/negative widths crashed raw on the negative
+    # shift, and an unbounded width built a giant mask.
+    if type(value) is not int or type(bits) is not int or not 1 <= bits <= 64:
+        raise ValueError('sx requires exact int value and bits in 1..64')
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
