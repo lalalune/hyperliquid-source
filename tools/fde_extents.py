@@ -89,6 +89,11 @@ def parse_cie(data, start, body, end, va, base):
         raise ValueError(f'Unsupported CIE augmentation {augmentation!r}; do not guess')
     pos = terminator + 1
     code_align, pos = uleb(data, pos, end)
+    if code_align == 0:
+        # Every advance_loc multiplies by this factor; zero makes
+        # each advance a no-op, so the CIE describes no code motion
+        # and any FDE extent derived from it is meaningless.
+        raise ValueError(f'CIE code alignment factor is zero at {va + start - base:#x}')
     data_align, pos = sleb(data, pos, end)
     if pos >= end:
         raise ValueError('Truncated CIE')
