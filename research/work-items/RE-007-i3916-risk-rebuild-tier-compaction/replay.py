@@ -105,11 +105,11 @@ def derive():
   testflags=['--edition=2021','--test','-C','opt-level=3','-C','overflow-checks=yes',*LAYOUT]
   subprocess.run(['rustc','+1.95.0',*testflags,str(P/'tests.rs'),'-o',str(tmp/'tests')],check=True)
   subprocess.run([str(tmp/'tests')],check=True)
-  originals=(P/'candidate.rs').read_text()
+  originals=(P/'candidate.rs').read_text(encoding="utf-8")
   mutants={'keep_first':originals.replace('std::mem::swap(&mut later.payload, &mut earlier.payload);',''), 'wrong_equality':originals.replace('later.bound == earlier.bound','later.bound != earlier.bound'), 'partial_payload':originals.replace('&mut later.payload, &mut earlier.payload','&mut later.payload[0], &mut earlier.payload[0]')}
-  (tmp/'tests.rs').write_text((P/'tests.rs').read_text())
+  (tmp/'tests.rs').write_text((P/'tests.rs').read_text(encoding="utf-8"), encoding="utf-8")
   for name,source in mutants.items():
-   assert source!=originals;(tmp/'candidate.rs').write_text(source)
+   assert source!=originals;(tmp/'candidate.rs').write_text(source, encoding="utf-8")
    subprocess.run(['rustc','+1.95.0',*testflags,str(tmp/'tests.rs'),'-o',str(tmp/'mutant')],check=True)
    p=subprocess.run([str(tmp/'mutant')],capture_output=True,text=True)
    assert p.returncode!=0 and 'FAILED' in p.stdout
@@ -117,7 +117,7 @@ def derive():
  result['tools']={'rustc':subprocess.check_output(['rustc','+1.95.0','-vV'],text=True)}
  return result
 if __name__=='__main__':
- for line in (P/'MANIFEST.sha256').read_text().splitlines():
+ for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
   digest,name=line.split(None,1);assert sha((P/name).read_bytes())==digest,name
- result=derive();assert result==json.loads((P/'observations.json').read_text()),'observation drift'
+ result=derive();assert result==json.loads((P/'observations.json').read_text(encoding="utf-8")),'observation drift'
  print('PASS: 238/249 raw bytes; complete CFG bijection; zero calls/relocations; controls',result['cfg_controls_rejected'])
