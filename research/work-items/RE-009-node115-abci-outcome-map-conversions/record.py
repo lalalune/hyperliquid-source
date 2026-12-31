@@ -242,7 +242,7 @@ def audit(out, write):
                   comparison["non_relocation_bytes"]), len(links), "bound", "apply_block only" if owned else "shared")
     print(len(records), "bodies", sum(r["end"] - r["start"] for r in records), "bytes")
     result = dict(target_sha256=sha(target.data), records=records, controls=controls(out, target))
-    for name, data in (("bodies.bin", bytes(blob)), ("compiled.json", (json.dumps(result, indent=1) + "\n").encode())):
+    for name, data in (("bodies.bin", bytes(blob)), ("compiled.json", (json.dumps(result, indent=1, sort_keys=True) + "\n").encode())):
         path = HERE / name
         if write:
             path.write_bytes(data)
