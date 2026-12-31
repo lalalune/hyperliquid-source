@@ -39,7 +39,7 @@ def macros():
         crate = pkg["name"] + "-" + pkg["version"]
         path, = Path.home().glob(".cargo/registry/cache/*/" + crate + ".crate")
         require(digest(path.read_bytes()) == pkg["checksum"], "archive checksum")
-        print(crate, pkg["checksum"])
+        print(crate, pkg["checksum"], flush=True)
         with tarfile.open(path) as tar:
             for member in tar:
                 if not member.name.endswith(".rs.data"):
@@ -138,7 +138,7 @@ def main(out, write):
         require(a == 0x624a10+len(compiled), "gap or overlap")
         h, n = digest(data), len(data)
         records.append(record)
-        print(hex(a), record["name"], record["part"], record["elements"], "x", record["width"], h)
+        print(hex(a), record["name"], record["part"], record["elements"], "x", record["width"], h, flush=True)
         require(data != node.read(a-1, n) and data != node.read(a+1, n), "shift control")
         for off in (0, n//2, n-1):
             bad = bytearray(data)
@@ -155,9 +155,9 @@ def main(out, write):
                                      length=n, body_sha256=h)))
         compiled.extend(data)
     require(len(compiled) == 114213, "total size")
-    print(scan.SHA256, "node #115")
-    print(len(rows), "sections,", len(compiled), "bytes")
-    print(digest(compiled), "compiled.bin")
+    print(scan.SHA256, "node #115", flush=True)
+    print(len(rows), "sections,", len(compiled), "bytes", flush=True)
+    print(digest(compiled), "compiled.bin", flush=True)
     report = (json.dumps(dict(target_sha256=scan.SHA256, sections=records,
                               consumer=hex(F)), indent=2)+"\n").encode()
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
@@ -178,7 +178,7 @@ def main(out, write):
     checked = [r for r in coverage["data_windows"] if r["evidence"] == REPORT]
     require(len(checked) == len(rows) and all(r["raw_equal"] and not r["relocation_bytes"]
             for r in checked), "coverage")
-    print("Raw equal without masks. Both shifts and three bit flips rejected for every section.")
+    print("Raw equal without masks. Both shifts and three bit flips rejected for every section.", flush=True)
 
 
 if __name__ == "__main__":
