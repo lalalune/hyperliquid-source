@@ -47,6 +47,22 @@ import tempfile
 from pathlib import Path
 
 
+def _discard_strict(container, element):
+    """container.discard(element) refusing an empty str element.
+
+    A computed element name that silently collapsed to "" never
+    identifies a real member: set.discard("") quietly does nothing
+    (when "" is not a member), so the caller believes the element
+    was removed while the real member stays in the set. Reject an
+    empty str element; every other call delegates unchanged,
+    including discard's tolerance of absent non-empty elements.
+    """
+    if isinstance(element, str) and not element:
+        raise ValueError("discard element is empty; refusing silent no-op removal from %r" % (container,))
+    return container.discard(element)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts/node/115/hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -957,7 +973,7 @@ class Tracker:
             if new_values:
                 defined_here.add(name)
             else:
-                defined_here.discard(name)
+                _discard_strict(defined_here, name)
 
         def kill(name):
             values[name] = set()
