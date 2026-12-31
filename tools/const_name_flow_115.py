@@ -2686,6 +2686,8 @@ def main(argv=None):
     parser.add_argument("--scale", type=int, default=1, help="divide the random case counts")
     parser.add_argument("--stride", type=int, default=3, help="mutate every Nth return immediate of the plain classifier")
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     image = load_image()
     write_outputs(args.out, render(image, args.scale, ROWS_EVERY, args.stride))
     return 0
