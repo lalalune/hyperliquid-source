@@ -374,6 +374,36 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x70 == 0x40 and window[pos + 2] & 7 and window[pos + 3] == 0x5F and window[pos + 4] >> 6 == 3:
+        # AVX512F vmaxpd (66 0F 5F, W1, pp01), pp01, m-mmmm=01,
+        # masked register-source form, dest zmm16-31
+        # via P0 bit4 (EVEX.R') clear, writemask
+        # aaa=k1-k7, z merging or zeroing, EVEX.512
+        # (L'L=10), b=0, U=1. Packed qword element
+        # operation over 8 qword element lanes (mask bit
+        # per qword element): dest double i is first-source double i if first-source > second-source else second-source double i (NaN or equal, including signed zeros, returns second source) for i=0..7,
+        # first source EVEX.vvvv/V', second
+        # source r/m zmm,
+        # only (mod == 3, inverted X/B extend rm
+        # zmm0-31), no imm8. P0 inverted R extends
+        # dest reg, reserved bits 0. Unmasked, dest
+        # 0-15 (P0 bit4 set), memory source, b=1,
+        # L'L!=10, W/U/pp/mm or opcode mismatch,
+        # legacy/REX before EVEX fall through. cc packs
+        # aaa | z << 3 | src1 << 4; width 64 (512-bit).
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3) & 0xF) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", rm | evex_x | evex_b)
+        cc = aaa | z << 3 | src1 << 4
+        return finish("vmaxpd", ("x", reg | evex_r | 16), operand, 64, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1525,6 +1555,49 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vmaxpd":
+            # AVX512F packed double-precision maximum
+            # (66 0F 5F, W1, pp01), masked register-source
+            # form dest above 15 (row.cc packs aaa |
+            # z << 3 | src1 << 4, width 64, b=0,
+            # EVEX.512, first source EVEX.vvvv/V',
+            # second source r/m zmm, dest zmm16-31).
+            # For each of the 8 qword element lanes with its
+            # writemask bit set (mask bit per qword element),
+            # dest double i is first-source double i if first-source > second-source else second-source double i (NaN or equal, including signed zeros, returns second source) for i=0..7.
+            # Clear mask bit merges old dest lane, or
+            # zero ({z}); bits above 512 zeroed.
+            # Writemask, both sources and old dest
+            # read before dest write (alias allowed).
+            # Vector file widened to 32, low 128
+            # synced to xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            def _maxpd(_a, _b):
+                return _a if to_float(_a) > to_float(_b) else _b
+            src1 = _full(row.cc >> 4 & 31)
+            src2 = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            result = 0
+            for lane in range(8):
+                if mask >> lane & 1:
+                    lane_val = _maxpd((src1 >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF, (src2 >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF)
+                elif row.cc >> 3 & 1:
+                    lane_val = 0
+                else:
+                    lane_val = (old >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                result |= lane_val << (64 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
