@@ -178,6 +178,10 @@ def call_census(data, targets):
     _summary, extents, _records = fde_extents(data)
     starts = sorted(e['start'] for e in extents)
     ends = {e['start']: e['end'] for e in extents}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(ends) != len(extents):
+        raise ValueError('duplicate FDE start')
 
     def owner(va):
         i = bisect.bisect_right(starts, va) - 1
@@ -211,6 +215,10 @@ def slot_census(data, slot):
     _summary, extents, _records = fde_extents(data)
     starts = sorted(e['start'] for e in extents)
     ends = {e['start']: e['end'] for e in extents}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(ends) != len(extents):
+        raise ValueError('duplicate FDE start')
 
     def owner(va):
         i = bisect.bisect_right(starts, va) - 1
