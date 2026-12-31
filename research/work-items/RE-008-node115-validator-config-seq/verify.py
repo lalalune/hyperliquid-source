@@ -21,6 +21,15 @@ PC32, PLT, GOT, ABS64 = 2, 4, 9, 1
 VENDORED = b"serde_core-1.0.229/"
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build():
     """Compile the probe and pick the one ValidatorConfig visit_seq body."""
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as out:
@@ -170,7 +179,7 @@ def main(argv=None):
         require((again[0], [clean(r) for r in again[1]]) == (body, operands), "two builds differ")
         print("two clean builds agree,", len(body), "compiled bytes")
     else:
-        body, operands = (HERE / "body.bin").read_bytes(), json.loads((HERE / "records.json").read_text())["operands"]
+        body, operands = (HERE / "body.bin").read_bytes(), json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)["operands"]
     document = report(Image(), body, operands)
     text = json.dumps(document, indent=1) + "\n"
     if args.write:
