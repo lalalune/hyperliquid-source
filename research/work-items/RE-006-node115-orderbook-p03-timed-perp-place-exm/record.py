@@ -144,7 +144,7 @@ def audit(out, write):
                             target_frame=frame(native), built_frame=frame(body), relocations=rel,
                             non_relocation_difference_offsets=diff, instruction_alignment=shape_))
     result = dict(target_sha256=TARGET_SHA, toolchain=TOOLCHAIN, flags=FLAGS[3:], records=records)
-    for fname, data in (('bodies.bin', body), ('records.json', (json.dumps(result, indent=1) + '\n').encode())):
+    for fname, data in (('bodies.bin', body), ('records.json', (json.dumps(result, indent=1, sort_keys=True) + '\n').encode())):
         path = HERE / fname
         if write:
             path.write_bytes(data)
