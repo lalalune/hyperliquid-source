@@ -24,10 +24,10 @@ for i, (w, r) in enumerate(zip(json.loads((HERE / "windows.json").read_text()), 
         row["dependency"] = "vendored-crates"
         row["source_kind"] = "clean-room rebuild of code derived in alloy-rpc-types-eth"
     rows.append(row)
-(ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n")
+(ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":"), sort_keys=True) + "\n")
 if SHARD not in index["shards"]:
     index["shards"].append(SHARD)
 for name in ("bodies.bin", "records.json"):
     index["evidence_sha256"][REL + "/" + name] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 sys.exit(subprocess.run([sys.executable, "tools/byte_window_overlaps.py"], cwd=ROOT).returncode)
