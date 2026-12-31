@@ -28,6 +28,9 @@ from __future__ import annotations
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 )
+from decimal import Decimal
+from fractions import Fraction
+
 DEREF_FLAG_MASK = 0x200 | 0x400 | 0x800
 FLAG_0X100 = 0x100
 NOT_CHANGEABLE_PREFIX = "Option not changeable: "
@@ -114,7 +117,10 @@ def resolve_field(store, base, offset, flags):
             raise ValueError("store must be an exact dict")
         for key in store:
             if type(key) is int and key == addr:
-                return store[key]
+                stored = store[key]
+                if isinstance(stored, (bool, float, complex, Decimal, Fraction)) or (isinstance(stored, (int, str)) and type(stored) not in (int, str)):
+                    raise ValueError("stored target is not a pointer value")
+                return stored
         raise KeyError(addr)
     return addr
 
