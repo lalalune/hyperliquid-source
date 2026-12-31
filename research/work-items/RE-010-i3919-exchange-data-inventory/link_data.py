@@ -182,7 +182,7 @@ def main():
         print('check', 'equal' if ok else 'DIFFERS')
         return 0 if ok else 1
     path.write_text(text)
-    print(json.dumps(doc['summary'], indent=1))
+    print(json.dumps(doc['summary'], indent=1, sort_keys=True))
     return 0
 
 
