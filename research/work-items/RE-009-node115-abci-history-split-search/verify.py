@@ -252,7 +252,7 @@ def audit(root, write):
                   target=r.sha(t.data), start=VA, end=VA+len(code), callers=callers,
                   source_sha256=r.sha(code), target_body_sha256=r.sha(body), symbol=sym,
                   relocations=rel, comparison=metric, links=links, unwind=frame, helpers=helpers, mismatch=miss, append=tree, combined=joint)
-    blob = (json.dumps(result, indent=2)+"\n").encode()
+    blob = (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()
     for name, data in (("compiled.json", blob), ("body.bin", code)):
         path = HERE / name
         if write:
