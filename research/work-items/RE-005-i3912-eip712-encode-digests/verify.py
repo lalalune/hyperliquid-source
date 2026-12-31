@@ -28,6 +28,15 @@ DOMAIN_TYPE = b"EIP712Domain(string name,string version,uint256 chainId,address 
 CHAIN_ID = 42161
 
 
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def domain_separator() -> bytes:
     return B.keccak256(B.keccak256(DOMAIN_TYPE) + B.keccak256(b"HyperliquidSignTransaction") + B.keccak256(b"1")
                        + CHAIN_ID.to_bytes(32, "big") + bytes(32))
@@ -223,7 +232,7 @@ def generate(build: Path, delta: Path) -> None:
 def self_test() -> None:
     node, sec, frames, rel = B.load_node()
     enc = node_encoders(node, sec, frames, rel)
-    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_226_0334)
     rebuilt = (PACKET / "rebuilt.bin").read_bytes()
     assert doc["target_sha256"] == B.TARGET_SHA256 and B.sha(rebuilt) == doc["rebuilt_sha256"]
     assert sorted(r["builder"] for r in doc["records"]) == sorted(s["start"] for s in B.SPECS)
