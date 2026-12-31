@@ -14,6 +14,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -265,7 +285,7 @@ class Image:
         return bytes(self.data[offset:offset + size])
 
     def relative(self, slot, expected=None):
-        ps = self.rela.get(slot, [])
+        ps = _get_strict(self.rela, slot, [])
         if len(ps) != 1:
             raise ValueError('missing or duplicate relocation')
         p = ps[0]
@@ -279,11 +299,11 @@ class Image:
 
     def function(self, spec):
         role, start, end, expected_hash = spec
-        fs = self.fdes.get(start, [])
+        fs = _get_strict(self.fdes, start, [])
         if len(fs) != 1 or fs[0]['end'] != end:
             raise ValueError('FDE range mismatch')
         f = fs[0]
-        row = self.index.get(start)
+        row = _get_strict(self.index, start)
         if row is None or row['fde'] != f['fde']:
             raise ValueError('unwind index and FDE disagree')
         sec, off = locate(self.secs, start, end - start)
@@ -371,7 +391,7 @@ class Image:
     def exception_sites(self, spec):
         """Decode only the selected LSDA call-site tables, leaving actions opaque."""
         role, start, end, _ = spec
-        fs = self.fdes.get(start, [])
+        fs = _get_strict(self.fdes, start, [])
         if len(fs) != 1 or fs[0]['end'] != end or fs[0]['lsda'] is None:
             raise ValueError('missing selected LSDA')
         lsda = fs[0]['lsda']
@@ -438,7 +458,7 @@ def pair_transfers():
         for role, site, form, dest in source:
             out.append(('ack_' + role, site, form, dest))
             # Calls to type-specialized functions have different targets.
-            paired = {0x1504330: 0x1504c10, 0x1503670: 0x15039e0}.get(dest, dest) if form == 'direct' else dest
+            paired = _get_strict({0x1504330: 0x1504c10, 0x1503670: 0x15039e0}, dest, dest) if form == 'direct' else dest
             out.append(('ignore_' + role, site + delta, form, paired))
     out += [
         ('ack_text_decode', 0x150388b, 'direct', 0x1574d70),
