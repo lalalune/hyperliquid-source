@@ -634,7 +634,9 @@ class Image:
         _require_fields(self, "data", "secs")
         off = self.offset(va, size)
         if executable:
-            matches = [s for s in self.secs if s['type'] != 8 and s['flags'] & 4
+            # SHF_ALLOC too: a non-allocated executable section is not
+            # mapped at its sh_addr, so it cannot prove executability.
+            matches = [s for s in self.secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['flags'] & 4
                        and s['address'] <= va and va + size <= s['address'] + s['size']]
             if len(matches) != 1:
                 raise ValueError('interval is not uniquely executable')
