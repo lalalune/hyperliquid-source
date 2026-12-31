@@ -150,3 +150,14 @@ class Evex512sqrtphbcastTests(unittest.TestCase):
                 xmm3=(halves(*([2.25] * n))) & ((1 << 128) - 1))
         got = m.zmm[1] if 2 == 2 else m.ymm[1] if 2 == 1 else m.xmm[1]
         self.assertEqual(got, halves(*([1.5] * n)))
+
+    def test_broadcast_element_at_heap_end(self):
+        n = 64 // 2
+        machine = x86_115.Machine(None)
+        end = HEAP + x86_115.HEAP_SIZE
+        machine.regs[0] = end - 2
+        machine.memory.write(end - 2, 2, f16(4.0))
+        machine.kregs = [0, 0]
+        machine.step(x86_115.decode(
+            window(evexb(1, 0, 0, 0, 0x51, 1, ll=2, ext=1)), 0))
+        self.assertEqual(machine.zmm[1], halves(*([2.0] * n)))

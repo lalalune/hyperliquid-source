@@ -2039,7 +2039,7 @@ class Machine:
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
         elif op == "vevex512sqrtphbcast":
-            src2 = src_read(self, row.b, 64)
+            src2 = src_read(self, row.b, 2)
             size = 2
             lane = src2 & ((1 << (8 * size)) - 1)
             src2 = pack_lanes([lane] * (64 // size), size)
