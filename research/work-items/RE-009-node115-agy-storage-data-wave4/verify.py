@@ -596,8 +596,8 @@ def main() -> int:
             items=records,
             total=dict(items=len(records), bytes=len(blob)),
         )
-        (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
-        (ROOT / SHARD_REL).write_text(json.dumps(make_shard(records), indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
+        (ROOT / SHARD_REL).write_text(json.dumps(make_shard(records), indent=2, sort_keys=True) + "\n")
         print(f"WROTE {len(records)} items ({len(blob)} B)")
 
     if args.rebuild:
