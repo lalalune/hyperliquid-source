@@ -102,6 +102,14 @@ def _check(value, name):
 def assign_produced(dest, produced):
     _check(dest, "dest")
     _check(produced, "produced")
+    if dest is produced:
+        # Self move-assignment is a no-op (as in the sibling
+        # record move's self-move guard): the move path freed
+        # the destination's old buffer and then handed that
+        # same freed buffer back as the new destination.
+        return {"data": _data(dest), "heap": dest["heap"],
+                "capacity": (_qword("capacity", dest["capacity"])
+                             if dest["heap"] else None)}, []
     frees = []
     if produced["heap"]:
         # Move path (routine: destination short-form + heap produced,
