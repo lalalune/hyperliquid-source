@@ -299,7 +299,7 @@ def windows(node, recs):
 
 def shard_text(rows):
     return '{"schema_version":1,"windows":[],"data_windows":[\n' + ',\n'.join(
-        json.dumps(w, separators=(',', ':')) for w in rows) + '\n]}\n'
+        json.dumps(w, separators=(',', ':'), sort_keys=True) for w in rows) + '\n]}\n'
 
 
 def index_text():
@@ -308,7 +308,7 @@ def index_text():
         doc['shards'].append(SHARD)
     for name in OUTPUTS:
         doc['evidence_sha256'][f'{PACKET}/{name}'] = sha((HERE / name).read_bytes())
-    return json.dumps(doc, indent=2) + '\n'
+    return json.dumps(doc, indent=2, sort_keys=True) + '\n'
 
 
 def self_test(node):
@@ -361,11 +361,11 @@ def main():
         (HERE / 'rela.bin').write_bytes(blob)
         report['records'] = dict(equal=len(recs), bytes=len(blob), windows=len(rows),
                                  relative_slots_not_predicted=[f'{s:#x}' for s in missing])
-        (HERE / 'summary.json').write_text(json.dumps(report, indent=1) + '\n')
+        (HERE / 'summary.json').write_text(json.dumps(report, indent=1, sort_keys=True) + '\n')
         if args.register:
             (ROOT / SHARD).write_text(shard_text(rows))
             (ROOT / 'research/data-windows.json').write_text(index_text())
-        print(json.dumps(report, indent=1))
+        print(json.dumps(report, indent=1, sort_keys=True))
     else:
         require((HERE / 'rela.bin').read_bytes() == blob, 'rela.bin differs')
         require((ROOT / SHARD).read_text() == shard_text(rows), 'shard differs')
