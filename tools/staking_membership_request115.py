@@ -344,6 +344,43 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] in (0x08, 0x28, 0x48) and window[pos + 3] == 0x4F:
+        # AVX512F VRSQRT14SS, plain unmasked
+        # scalar register form only
+        # (EVEX.LIG.66.0F38.W0 4F /r, pp=66,
+        # m-mmmm=0F38; P0 mask 0x1F == 0x12
+        # fixes EVEX.R'=1 and m-mmmm, P1 mask
+        # 0x87 == 0x05 fixes W=0, EVEX.U=1 and
+        # pp=66 with EVEX.vvvv free as src1,
+        # P2 in 08/28/48 fixes z=0, EVEX.b=0,
+        # EVEX.V'=1, aaa=0 and L'L in 00/01/10
+        # as LIG): dest is the ModRM reg
+        # field, src1 is EVEX.vvvv inverted
+        # (packed in cc), src2 the r/m field,
+        # an xmm register (mod=3 only).
+        # Registers above xmm15 (EVEX.R'=0,
+        # EVEX.V'=0, or B/X extension) are
+        # rejected, as only xmm0-15 are
+        # modelled. Masked, memory source,
+        # W=1 (vrsqrt14sd), opcode 4D/4E and
+        # xmm16-31 forms execute natively as
+        # separate variants; L'L=11, z without
+        # a mask, EVEX.b with a register
+        # source, EVEX.U=0, pp other than 66,
+        # m-mmmm 00/0F/0F3A, a reserved EVEX
+        # bit, and a legacy prefix or REX
+        # before EVEX are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3 or evex_x:
+            raise EvidenceError("vrsqrt14ss register at %#x" % va)
+        return finish("vrsqrt14ss", ("x", reg | evex_r), ("x", rm | evex_b), 16, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1458,6 +1495,51 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrsqrt14ss":
+            # AVX512F VRSQRT14SS (EVEX.LIG.66.0F38
+            # .W0 4F /r, unmasked scalar register
+            # form): dest bits 31:0 are an
+            # approximation of 1/sqrt(low f32 of
+            # src2, row.b) with maximum relative
+            # error 2^-14, and dest bits 127:32
+            # are copied from src1 (EVEX.vvvv,
+            # packed in cc). The model computes
+            # the reciprocal square root directly
+            # in double precision and rounds to
+            # f32, well inside that bound
+            # (hardware differs in the low bits,
+            # e.g. 2 gives 0x3F350280 natively).
+            # A NaN src2 is returned SNaN-quieted
+            # with sign and payload preserved;
+            # any negative nonzero src2,
+            # including -inf and a negative
+            # denormal, gives the indefinite
+            # QNaN 0xFFC00000; signed zero gives
+            # infinity of the same sign; +inf
+            # gives +0. Both sources are read
+            # before dest is written.
+            src1_value = self.xmm[row.cc & 15]
+            a = self.xmm[row.b[1]] & 0xFFFFFFFF
+            sign = a & 0x80000000
+            exp = (a >> 23) & 0xFF
+            frac = a & 0x7FFFFF
+            if exp == 0xFF and frac:
+                lane_bits = a | 0x400000
+            elif sign and (exp or frac):
+                lane_bits = 0xFFC00000
+            elif exp == 0xFF:
+                lane_bits = 0
+            elif exp == 0 and not frac:
+                lane_bits = sign | 0x7F800000
+            else:
+                value = struct.unpack(
+                    "<f", struct.pack("<I", a))[0]
+                lane_bits = struct.unpack(
+                    "<I", struct.pack(
+                        "<f", 1.0 / math.sqrt(value)))[0]
+            self.xmm[row.a[1]] = (
+                src1_value & ~0xFFFFFFFF) | lane_bits
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
