@@ -228,6 +228,8 @@ def validate_ownership_snapshot(data):
 def parse_utc(value, field="timestamp"):
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{field} must be an ISO-8601 UTC string")
+    if 'T' not in value:
+        raise ValueError(f"{field} must be an ISO-8601 UTC string")
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError as error:
