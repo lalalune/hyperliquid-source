@@ -83,7 +83,7 @@ def main():
         print('live independently linked comparison:', [(hex(r['start']), r['end']-r['start'], r['comparison']) for r in rows])
         if args.generate:
             (HERE / 'rebuilt.hex').write_text(data.hex() + '\n')
-            (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=v.SHA, rows=rows), indent=2) + '\n')
+            (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=v.SHA, rows=rows), indent=2, sort_keys=True) + '\n')
     records = json.loads((HERE / 'records.json').read_text())
     v.check(records['target_sha256'] == v.SHA, 'target identity')
     data = bytes.fromhex((HERE / 'rebuilt.hex').read_text())
