@@ -136,9 +136,9 @@ def main():
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as t:
             c, pool = census(build(t), img)
         if a.write:
-            (HERE / "census.json").write_text(json.dumps(c, indent=1) + "\n")
+            (HERE / "census.json").write_text(json.dumps(c, indent=1, sort_keys=True) + "\n")
             (HERE / "bodies.bin").write_bytes(pool)
-            SHARD.write_text(json.dumps(shard(c), separators=(",", ":")) + "\n")
+            SHARD.write_text(json.dumps(shard(c), separators=(",", ":"), sort_keys=True) + "\n")
         byte_progress.require(json.loads((HERE / "census.json").read_text()) == c, "rebuild drift")
         print("rebuild equals census")
     check(json.loads((HERE / "census.json").read_text()), (HERE / "bodies.bin").read_bytes(), img)
