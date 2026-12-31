@@ -128,7 +128,7 @@ def main():
     info=dict(target_sha256=x.SHA256,**result,windows=len(records),bytes=len(raw),
               field_bytes=sum(4*len(r['relocations']) for r in records))
     packet=dict(**info,records=records,**proof,**traces,other_helpers=helpers)
-    for name,data in [('records.json',json.dumps(packet,indent=2)+'\n'),('rebuilt.hex',raw.hex()+'\n'),
+    for name,data in [('records.json',json.dumps(packet,indent=2, sort_keys=True)+'\n'),('rebuilt.hex',raw.hex()+'\n'),
                       ('cases.tsv',files)]:
         if args.write:
             (HERE/name).write_text(data)
