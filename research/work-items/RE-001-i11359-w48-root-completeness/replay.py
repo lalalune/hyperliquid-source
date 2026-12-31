@@ -71,5 +71,5 @@ result={'target_sha256':TARGET,'platform':platform.system()+' '+platform.machine
 saved = json.loads((P/'measurements.json').read_text())
 for key in ['target_sha256','known_slots','missing_slots','single_missing_controls','all_missing_count','cases','root_claim']:
     assert result[key] == saved[key], key
-(W/'measurements.json').write_text(json.dumps(result,indent=2)+'\n')
-print(json.dumps(result,indent=2))
+(W/'measurements.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
+print(json.dumps(result,indent=2, sort_keys=True))
