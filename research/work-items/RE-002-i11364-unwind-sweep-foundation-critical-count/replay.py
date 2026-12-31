@@ -124,10 +124,10 @@ def main():
         if args.write:
             file.write_bytes(data)
         require(file.read_bytes() == data, file.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("0x1545390..0x15458f1, 1,377 equal bytes after placement, 9 fields, exact unwind")
-    print("rustc-hash 2.1.1 differs only at +0x1f2, rotate left 26 instead of 20")
-    print("Placed SHA-256", sha256(placed).hexdigest())
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("0x1545390..0x15458f1, 1,377 equal bytes after placement, 9 fields, exact unwind", flush=True)
+    print("rustc-hash 2.1.1 differs only at +0x1f2, rotate left 26 instead of 20", flush=True)
+    print("Placed SHA-256", sha256(placed).hexdigest(), flush=True)
 
 
 if __name__ == "__main__":
