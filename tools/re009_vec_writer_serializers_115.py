@@ -912,6 +912,10 @@ def cases_for(fn, limit=None):
 def function_rows(img, name_to_va):
     _, fdes = ev.fde_extents.eh_frame_records(img.data, img.secs)
     ext = {f["start"]: f["end"] for f in fdes}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(ext) != len(fdes):
+        raise ValueError('duplicate FDE start')
     return {n: (va, ext[va]) for n, va in name_to_va.items()}
 
 
