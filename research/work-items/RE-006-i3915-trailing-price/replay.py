@@ -206,7 +206,7 @@ def main():
     print('adjustment through kind call', hi-lo, 'bytes,', len(fields), 'RELA,', hi-lo+len(fields), 'controls')
     print('object', raw.hex())
     print('placed', placed.hex())
-    print('target SHA256', sha(target), 'raw differences', json.dumps(diff(raw)))
+    print('target SHA256', sha(target), 'raw differences', json.dumps(diff(raw), sort_keys=True))
     print('relocations', json.dumps(rows, sort_keys=True))
     print('unwind', c.hex(), f.hex(), table.hex())
 
