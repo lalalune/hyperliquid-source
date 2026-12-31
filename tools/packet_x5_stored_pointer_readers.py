@@ -913,7 +913,7 @@ def objdump_text():
 def render_files(records, data):
     files = {}
     files['records.json'] = json.dumps(records, indent=2,
-                                       sort_keys=True) + '\n'
+                                       sort_keys=True, allow_nan=False) + '\n'
     files['frames.txt'] = '\n'.join(frames_lines(data, records)) + '\n'
     files['README.md'] = readme_text(records)
     files['reader_sites.objdump.txt'] = objdump_text()
