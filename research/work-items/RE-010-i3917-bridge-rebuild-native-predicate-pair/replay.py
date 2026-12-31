@@ -117,7 +117,7 @@ def main():
         (d/'predicate.rs').write_text(source.replace(old,new));(d/'driver.rs').write_bytes((HERE/'driver.rs').read_bytes())
         actual=execute(d,f'mutant-exe{i}');n=sum(a!=b for a,b in zip(actual,want));assert n>0;killed.append(n)
     summary=dict(target_sha256=PIN,caller_fde=normalizer['fde'],caller_sha256=normalizer['sha256'],callers=callers,compiler=run(['rustc','--version','--verbose']),object_sha256=sha(obj),records=records,cases=len(cases),mutant_failures=killed,comparison_controls=controls)
-    text=json.dumps(summary,indent=2)+'\n';listing='\n'.join(asm)+'\n'
+    text=json.dumps(summary,indent=2, sort_keys=True)+'\n';listing='\n'.join(asm)+'\n'
     if '--record' in __import__('sys').argv:
         (HERE/'results.json').write_text(text);(HERE/'observations.asm').write_text(listing)
     else:
