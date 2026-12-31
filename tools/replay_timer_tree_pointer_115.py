@@ -228,7 +228,7 @@ def main():
             rows.extend(f'0x{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str or "<none>"}'
                         for i in row)
         (PACKET / 'instructions.tsv').write_text('\n'.join(rows) + '\n')
-    elif (PACKET / 'records.json').read_text() != json.dumps(result, indent=2, sort_keys=True) + '\n':
+    elif (PACKET / 'records.json').read_text(encoding="utf-8") != json.dumps(result, indent=2, sort_keys=True) + '\n':
         raise ValueError('retained records differ from authenticated target')
     print(json.dumps({'target_sha256': SHA, 'windows': len(FDE_SPECS),
                       'anchors': len(ANCHORS), 'mutations_rejected': rejected}))
