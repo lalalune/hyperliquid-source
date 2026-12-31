@@ -163,7 +163,7 @@ if __name__ == '__main__':
     print('RE-009 #3923', SHA, flush=True)
     subprocess.run(['rustc', '+1.95.0', '-Vv'], check=True)
     code, doc = measure(t)
-    raw = (json.dumps(doc, indent=2, default=bytes.hex) + '\n').encode()
+    raw = (json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True) + '\n').encode()
     for filename, data in [('bodies.bin', code), ('census.json', raw)]:
         dest = HERE / filename
         if args.write:
