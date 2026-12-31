@@ -70,7 +70,7 @@ def main():
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
         require(sha256((HERE / name).read_bytes()).hexdigest() == digest, f"manifest {name}")
-    print(json.dumps({f"{a:#x}": [f"{e:#x}", e - a, ev.split("/")[2]] for a, (e, ev) in EXPECTED.items()}, indent=1))
+    print(json.dumps({f"{a:#x}": [f"{e:#x}", e - a, ev.split("/")[2]] for a, (e, ev) in EXPECTED.items()}, indent=1, sort_keys=True))
     print("verify OK: 9 FDEs, 9 registered abci windows, int3 padding only, control rejected")
 
 
