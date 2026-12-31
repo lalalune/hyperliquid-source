@@ -914,6 +914,8 @@ def main(argv=None):
     parser.add_argument('--out', required=True, type=Path, help='directory for deterministic generated evidence')
     parser.add_argument('--compare-94', type=Path, help='optional separately authenticated historical capture')
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     image = Image((ROOT / 'artifacts/node/115/hl-node').read_bytes())
     comparison = None
     if args.compare_94 is not None:
