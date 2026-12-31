@@ -182,6 +182,8 @@ def bind(data, fdes):
             raise ValueError(f'Location at {va:#x} changed')
         locs[hex(va)] = f'{name}:{line}:{col}'
     starts = {f['start']: f['end'] for f in fdes}
+    if len(starts) != len(fdes):
+        raise ValueError('duplicate FDE start')
     for start, end in EXTENTS.items():
         if starts.get(start) != end:
             raise ValueError(f'FDE extent at {start:#x} changed')
