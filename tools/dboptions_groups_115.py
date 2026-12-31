@@ -49,6 +49,11 @@ def _name(value):
 
 
 def _entries(value):
+    # map_entries is an entry count, not a raw qword:
+    # masking -1 spelled a near-2**64-entry map that no
+    # options map holds.
+    if type(value) is not int or value < 0:
+        raise ValueError("map_entries must be a non-negative count")
     return _exact(value, 64, "map_entries")
 
 
