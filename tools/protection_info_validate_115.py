@@ -116,7 +116,13 @@ def parse_length_prefix(buf, pos):
         i += 1
         result |= (byte & 0x7F) << shift
         if byte < 0x80:
-            return (result & 0xffffffff, i)
+            # Only the canonical minimal spelling is a length:
+            # an overlong form (80 00 for 0) aliased a shorter
+            # prefix, and bits past bit 31 were silently
+            # truncated by the mask onto a different length.
+            if result > 0xffffffff or (result < 0x80 and i - pos > 1) or (i - pos > 1 and result >> (7 * (i - pos - 1)) == 0):
+                return None
+            return (result, i)
         shift += 7
     return None
 
