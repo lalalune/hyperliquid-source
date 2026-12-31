@@ -237,7 +237,7 @@ def main() -> int:
                     }
                 ],
             }
-            (PACKET / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+            (PACKET / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
             print(f"WROTE bodies.bin ({len(code)} B) and records.json")
         if args.rebuild:
             committed = (PACKET / "bodies.bin").read_bytes()
