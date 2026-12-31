@@ -241,7 +241,7 @@ def main():
     print(len(report["corruptions"]), "changed results after corruption. Probe bytes",
           report["layout"]["source_size"], "target bytes", report["layout"]["target_size"])
     path = HERE / "records.json"
-    archive = json.dumps(report, indent=2)+"\n"
+    archive = json.dumps(report, indent=2, sort_keys=True)+"\n"
     if args.save:
         path.write_text(archive)
     require(path.read_text() == archive, "replay")
