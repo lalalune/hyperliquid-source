@@ -136,7 +136,7 @@ def build():
     (HERE / "records.json").write_text(json.dumps({"rows": rows}, indent=1, sort_keys=True) + "\n")
     tsha = json.loads((ROOT / "research/byte-windows.json").read_text())["targets"]["node115"]["sha256"]
     (HERE / "windows.json").write_text(json.dumps({"target": {"sha256": tsha}, "windows": windows, "relocations": relocs},
-                                                  indent=1) + "\n")
+                                                  indent=1, sort_keys=True) + "\n")
 
 
 def check():
