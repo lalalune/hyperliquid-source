@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Python model of node #115's span-count predicate at 0x5f6ea90.
 
 RE-001 work item: research/work-items/RE-001-span-count-predicate-115/.
@@ -111,5 +122,5 @@ def site_disposition(pred, begin, end, stack70):
     end = _exact_int(end, "end") & MASK64
     if begin == end:
         stack70 = _exact_int(stack70, "stack70")
-        return "followup" if stack70 & 0xFF == 0 else "block-0x5fa1674"
+        return "followup" if _exact_mask(stack70, 0xFF) == 0 else "block-0x5fa1674"
     return "loop:%d:followup" % loop_steps(begin, end)
