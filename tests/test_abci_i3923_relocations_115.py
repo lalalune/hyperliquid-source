@@ -16,6 +16,8 @@ import byte_progress
 
 class TestAbciI3923Relocations115(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3923-abci-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'comparison.json', 'offline.log', 'placed.bin', 'rebuild.py', 'rejected.bin'])
         res = subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=PACKET_DIR,
