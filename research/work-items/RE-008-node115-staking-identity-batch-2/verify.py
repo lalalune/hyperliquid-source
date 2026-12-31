@@ -258,7 +258,7 @@ def main():
                 records_path.write_text(json.dumps(dict(
                     schema_version=1, target_sha256=base.TARGET, flags=base.FLAGS, rustc="1.95.0",
                     crates={n: dict(version=v, src_sha256=d) for n, v, d, _ in CRATES},
-                    jump_tables=jumps, records=records), indent=1) + "\n")
+                    jump_tables=jumps, records=records), indent=1, sort_keys=True) + "\n")
         saved = json.loads(records_path.read_text())
         require(saved["target_sha256"] == base.TARGET, "record target")
         bodies = bodies_path.read_bytes()
