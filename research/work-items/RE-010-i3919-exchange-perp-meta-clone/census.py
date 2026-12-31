@@ -222,7 +222,7 @@ if __name__ == "__main__":
     doc = dict(target_sha256=c.TARGET, records=records, controls=results, negative=negative,
                copies=copies, callers=callers, locations=locations, slots=c.slots(im),
                unresolved=[rows[a] for a in sorted(direct-functions.keys())])
-    for p, data in [(HERE/"bodies.bin", body), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for p, data in [(HERE/"bodies.bin", body), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[3:] == ["--save"]:
             p.write_bytes(data)
         require(p.read_bytes() == data, "archive "+p.name)
