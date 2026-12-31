@@ -33,6 +33,26 @@ import struct
 import sys
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -119,10 +139,10 @@ def _pins(mapping):
 
 def _check_rows(rows, pins, what):
     for address, want in pins.items():
-        if rows.get(address) != want:
+        if _get_strict(rows, address) != want:
             raise PacketError(
                 f'{what} instruction at {address:#x} differs: '
-                f'{rows.get(address)!r} != {want!r}')
+                f'{_get_strict(rows, address)!r} != {want!r}')
     return rows
 
 
@@ -457,7 +477,7 @@ FROZEN = {'bodies': {'flag_accessor': [63727216,
 
 
 def _frozen_rows(section, rows, what):
-    pins = FROZEN.get(section)
+    pins = _get_strict(FROZEN, section)
     if pins:
         _check_rows(rows, _pins(pins), what)
 
@@ -483,10 +503,10 @@ def analyze(data):
     decoded = {}
     for name, (start, end, exported) in BODIES.items():
         dg = _digest(data, secs, start, end)
-        want = FROZEN.get('bodies', {}).get(name)
+        want = _get_strict(FROZEN.get('bodies', {}), name)
         if want is not None and want != [start, end, dg]:
             raise PacketError(f'body {name} range or digest drift')
-        if fdes.get(start, (None,))[0] != end:
+        if _get_strict(fdes, start, (None,))[0] != end:
             raise PacketError(f'body {name} is not an FDE extent')
         bodies[name] = {'start': _hx(start), 'end': _hx(end),
                         'size': end - start, 'sha256': dg,
@@ -502,7 +522,7 @@ def analyze(data):
     for name in CHAIN:
         start, end, _e = BODIES[name]
         rows = rows_of(start, end)
-        if FROZEN.get('chain_rows', {}).get(name):
+        if _get_strict(FROZEN.get('chain_rows', {}), name):
             if rows != _pins(FROZEN['chain_rows'][name]):
                 raise PacketError(f'chain body {name} rows drift')
         refs = _slot_refs_all(rows)
@@ -586,7 +606,7 @@ def analyze(data):
     raw = _raw_slot_scan(data, secs, GATE_SLOT)
     kinds = {}
     for kind in raw.values():
-        kinds[kind] = kinds.get(kind, 0) + 1
+        kinds[kind] = _get_strict(kinds, kind, 0) + 1
     if kinds != {'call': 89}:
         raise PacketError(f'gate slot reference kinds drift: {kinds}')
     starts = sorted(fdes)
@@ -606,7 +626,7 @@ def analyze(data):
         dg = _digest(data, secs, start, end)
         key = f'{start:x}-{end:x}'
         census_digests[key] = dg
-        want = FROZEN.get('census_digests', {}).get(key)
+        want = _get_strict(FROZEN.get('census_digests', {}), key)
         if want is not None and want != dg:
             raise PacketError(f'census FDE {key} digest drift')
     if FROZEN.get('census_digests') is not None and \
@@ -735,7 +755,7 @@ def analyze(data):
                     f'branchless site {_hx(a)}: unclassifiable cmov '
                     f'{cmov_text}')
             # first read of the destination after the cmov
-            names = _ALIASES.get(dst, (dst,))
+            names = _get_strict(_ALIASES, dst, (dst,))
             first_use = None
             ci = addrs.index(cx)
             for x in addrs[ci + 1:ci + 9]:
@@ -755,7 +775,7 @@ def analyze(data):
     class_counts = {}
     for entry in branchless.values():
         class_counts[entry['class']] = \
-            class_counts.get(entry['class'], 0) + 1
+            _get_strict(class_counts, entry['class'], 0) + 1
     sign_tests = sum(1 for e in branchless.values()
                      if e['first_dst_use']
                      and e['first_dst_use'][1].startswith('test'))
@@ -782,7 +802,7 @@ def analyze(data):
     raw_fmt = _raw_slot_scan(data, secs, FMT_SLOT)
     fmt_kinds = {}
     for kind in raw_fmt.values():
-        fmt_kinds[kind] = fmt_kinds.get(kind, 0) + 1
+        fmt_kinds[kind] = _get_strict(fmt_kinds, kind, 0) + 1
     fmt_groups = {}
     for va in sorted(raw_fmt):
         fmt_groups.setdefault(owner(va), []).append(va)
