@@ -198,7 +198,7 @@ if __name__ == '__main__':
         windows.append(w)
         details.append(d)
         blob += b
-        print(hex(w['start']), w['raw_equal_bytes'], d['comparison']['non_relocation_bytes'],len(b))
+        print(hex(w['start']), w['raw_equal_bytes'], d['comparison']['non_relocation_bytes'],len(b), flush=True)
     doc = dict(target_sha256=base.SHA,windows=windows,details=details,windows_total=len(windows),
                bytes_total=len(blob),raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows))
     for file, data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=1,sort_keys=True)+'\n').encode())]:
