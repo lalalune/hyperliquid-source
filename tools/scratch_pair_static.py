@@ -67,7 +67,14 @@ def read(data,va,n):
 
 
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    if type(data) is not bytes:
+        raise ValueError('relocations requires exact bytes data')
+    matches=[s for s in sections(data) if type(s) is dict and s.get('name')=='.rela.dyn']
+    if len(matches)!=1:
+        raise ValueError('expected exactly one .rela.dyn section')
+    sec=matches[0]
+    if type(sec.get('offset')) is not int or type(sec.get('size')) is not int or sec['offset']<0 or sec['size']<0 or sec['size']%24 or sec['offset']+sec['size']>len(data):
+        raise ValueError('relocation section is truncated or out of bounds')
     by_offset={}
     accessor_hits=[]
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
