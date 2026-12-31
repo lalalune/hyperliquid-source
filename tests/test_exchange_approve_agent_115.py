@@ -47,7 +47,7 @@ class ApproveAgent(unittest.TestCase):
             self.assertFalse(self.v.compare(bytes(body), native, bound)["relocation_qualified"])
 
     def test_wrong_relocation_rejected(self):
-        rec = json.loads(json.dumps(self.doc["records"][0]))
+        rec = json.loads(json.dumps(self.doc["records"][0], sort_keys=True))
         rec["relocations"][4]["data"] = "0000000000001c40"
         with self.assertRaises(ValueError):
             self.bind(rec)
