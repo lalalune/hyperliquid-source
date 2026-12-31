@@ -37,7 +37,7 @@ def harness_lines(pk, f):
         if c.get('path') == f and os.path.exists(os.path.join(pk, 'harness', c.get('source', ''))):
             text = open(os.path.join(pk, 'harness', c['source'])).read()
             for mark, line in c.get('place_at_line', {}).items():
-                head, tail = text.split(mark)
+                head, tail = text.split(mark, 1)
                 text = head + '\n' * (line - 1 - head.count('\n')) + tail
             return text.split('\n')
     return []
