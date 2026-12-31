@@ -15,6 +15,15 @@ import unwind_compare_115 as uc
 STARTS = (0x294af20, 0x294bd80, 0x480e170, 0x57e77f0, 0x5ba4680, 0x2cc00c0)
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(condition, what):
     if not condition:
         raise ValueError(what)
@@ -210,5 +219,5 @@ def calculate(image):
 if __name__ == "__main__":
     body, document = calculate(uc.load_target())
     check(body == (HERE / "linked.bin").read_bytes(), "linked bytes")
-    check(document == json.loads((HERE / "records.json").read_bytes()), "records")
+    check(document == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_223_0204), "records")
     print("Six consensus placements", len(body), document["counts"])
