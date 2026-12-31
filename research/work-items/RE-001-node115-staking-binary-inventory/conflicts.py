@@ -58,7 +58,7 @@ def main():
     if '--write' in sys.argv:
         (I.HERE / 'conflicts.tsv').write_text(I.text(CONFLICTS, found))
         (I.HERE / 'weak-state.tsv').write_text(I.text(STATE, state))
-        (I.HERE / 'conflicts.json').write_text(json.dumps(digests, indent=1) + '\n')
+        (I.HERE / 'conflicts.json').write_text(json.dumps(digests, indent=1, sort_keys=True) + '\n')
     old = json.loads((I.HERE / 'conflicts.json').read_text())
     same = {n for n in old if digests.get(n) == old[n]}
     for n in sorted(set(old) | set(digests)):
