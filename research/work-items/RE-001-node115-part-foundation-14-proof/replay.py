@@ -41,8 +41,8 @@ def verify():
     image = Path("artifacts/node/115/hl-node").read_bytes()
     sha = hashlib.sha256(image).hexdigest()
     assert sha == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("RE-001 #3906 Linux AMD64 node #115", sha, "Capstone", capstone.__version__)
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print("RE-001 #3906 Linux AMD64 node #115", sha, "Capstone", capstone.__version__, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     decoder.detail = True
     instructions = {}
@@ -59,7 +59,7 @@ def verify():
                  and i.operands[0].type == capstone.CS_OP_IMM]
         assert all(i.operands[0].imm in code for i in jumps)
         print(f"FDE {fde:#x} [{start:#x},{end:#x}) {size} bytes",
-              hashlib.sha256(body).hexdigest(), len(jumps), "local direct branches")
+              hashlib.sha256(body).hexdigest(), len(jumps), "local direct branches", flush=True)
         instructions.update(code)
 
     for addr, expected in {
@@ -78,7 +78,7 @@ def verify():
     i = instructions[0x1549b05]
     slot = i.address + i.size + i.disp
     assert slot == 0x64e0a10 and struct.unpack_from("<QQQ", image, 0x138690) == (slot, 8, 0x15027d0)
-    print(f"RELA {slot:#x} -> 0x15027d0")
+    print(f"RELA {slot:#x} -> 0x15027d0", flush=True)
     assert image[0x432625:0x43264c] == b"&Error updating FileModTimeTracker for "
     for a, b in [(0x1549af2, 0x1549b8e), (0x1549c2f, 0x1549c60),
                  (0x1549d22, 0x1549d69), (0x1549d84, 0x1549d8b),
@@ -86,7 +86,7 @@ def verify():
                  (0x1503bfb, 0x1503c00), (0x1507fbb, 0x1507fdd)]:
         for addr, i in instructions.items():
             if a <= addr < b:
-                print(f"{addr:x} {i.bytes.hex():18} {i.mnemonic} {i.op_str}".rstrip())
+                print(f"{addr:x} {i.bytes.hex():18} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
     edge = instructions[0x1549b49]
 
     def strict(data):
