@@ -58,7 +58,7 @@ class InventoryPacketTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = self.stage(folder, HEADER + ROW,
                               json.dumps({'replaces_scope_of': [
-                                  'RE-011-node115-evm-owned-inventory']}))
+                                  'RE-011-node115-evm-owned-inventory']}, sort_keys=True))
             self.stage(folder, HEADER + '0x200\t0x214\t20\tevm_owned\n',
                        packet='RE-011-node115-evm-owned-inventory')
             self.assertEqual(self.code(root)['evm'], {0x100: (10, False)})
@@ -75,12 +75,12 @@ class InventoryPacketTests(unittest.TestCase):
                              ' "replaces_scope_of": []}' % PACKET)
         self.refused(records='[]')
         self.refused(records='{')
-        self.refused(records=json.dumps({'replaces_scope_of': PACKET}))
-        self.refused(records=json.dumps({'replaces_scope_of': [1]}))
-        self.refused(records=json.dumps({'replaces_scope_of': [PACKET, PACKET]}))
-        self.refused(records=json.dumps({'replaces_scope_of': [PACKET]}))
+        self.refused(records=json.dumps({'replaces_scope_of': PACKET}, sort_keys=True))
+        self.refused(records=json.dumps({'replaces_scope_of': [1]}, sort_keys=True))
+        self.refused(records=json.dumps({'replaces_scope_of': [PACKET, PACKET]}, sort_keys=True))
+        self.refused(records=json.dumps({'replaces_scope_of': [PACKET]}, sort_keys=True))
         self.refused(records=json.dumps(
-            {'replaces_scope_of': ['RE-011-node115-evm-owned-inventory']}))
+            {'replaces_scope_of': ['RE-011-node115-evm-owned-inventory']}, sort_keys=True))
 
     def test_tsv_shape_is_enforced(self):
         self.refused(tsv='')
