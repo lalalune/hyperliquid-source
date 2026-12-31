@@ -65,7 +65,7 @@ def main():
     result = compare(row, prior, image, target)
     doc = dict(sha256=SHA, start=hex(VA), compiled=row, result=result)
     if args.write:
-        path.write_text(json.dumps(doc, indent=2) + '\n')
+        path.write_text(json.dumps(doc, indent=2, sort_keys=True) + '\n')
     expected = json.loads(path.read_text())
     need(expected['compiled']['code'] == row['code'] and
          expected['compiled']['unwind'] == row['unwind'], 'object drift')
@@ -87,7 +87,7 @@ def main():
         code[off] ^= 1
         reject(dict(row, code=code.hex()))
     for index in (0, 2, 4):
-        fields = json.loads(json.dumps(row['fields']))
+        fields = json.loads(json.dumps(row['fields'], sort_keys=True))
         if index == 2:
             fields[index][4][1] = '69'
         else:
