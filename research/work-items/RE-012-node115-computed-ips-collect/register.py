@@ -57,13 +57,13 @@ def main():
         evidence=REL + "/bindings.json",
         relocations=dict(path=REL + "/bindings.json", pointer=["records", 1, "relocations"]),
     )
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[window, window_next]), separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[window, window_next]), separators=(",", ":"), sort_keys=True) + "\n")
     index = json.loads(INDEX.read_text())
     if SHARD not in index["shards"]:
         index["shards"].append(SHARD)
     for name in ("rebuilt.hex", "bindings.json"):
         index["evidence_sha256"][REL + "/" + name] = sha(REL + "/" + name)
-    INDEX.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    INDEX.write_text(json.dumps(index, separators=(",", ":"), sort_keys=True) + "\n")
     for w in (window, window_next):
         print("registered", w["id"], hex(w["start"]), w["end"] - w["start"], "bytes")
 
