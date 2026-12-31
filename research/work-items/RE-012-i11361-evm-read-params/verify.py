@@ -161,7 +161,7 @@ def main():
     node = Node(image)
     find_full(node)
     rows = [[*row, node.ask(*row)] for row in dict.fromkeys(requests())]
-    text = "[\n" + ",\n".join(json.dumps(row) for row in rows) + "\n]\n"
+    text = "[\n" + ",\n".join(json.dumps(row, sort_keys=True) for row in rows) + "\n]\n"
     if "--write" in sys.argv:
         (HERE / "vectors.json").write_text(text)
     require((HERE / "vectors.json").read_text() == text, "vectors.json")
