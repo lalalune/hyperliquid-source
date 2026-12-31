@@ -94,7 +94,7 @@ def objects(directory):
         blob += r['body']
     (HERE / 'descriptors.bin').write_bytes(blob)
     (HERE / 'descriptors.json').write_text(json.dumps(dict(target_sha256=SHA, probe_sha256=digest(blob), skipped=skipped,
-                                                           records=rows), indent=1) + NL)
+                                                           records=rows), indent=1, sort_keys=True) + NL)
     print('model descriptors for', len(rows), '#115 descriptors,', len(blob), 'B; skipped', dict(skipped))
 
 
@@ -218,7 +218,7 @@ def verify(write=False):
         abci = owners == [('abci', None)]
         equal = body == target
         fresh = json.loads(json.dumps(dict(code_references=len(refs[va]), owners=owners, data_references=[hex(o) for o in data[va]],
-                                           raw_equal=equal, layout_equal=layout, abci_only=abci)))
+                                           raw_equal=equal, layout_equal=layout, abci_only=abci), sort_keys=True))
         if not write and any(r.get(k) != v for k, v in fresh.items()):
             raise ValueError('stored result differs for ' + r['address'])
         r.update(fresh)
@@ -231,7 +231,7 @@ def verify(write=False):
     kept = [r for r in doc['records'] if r['raw_equal'] and r['layout_equal'] and r['abci_only']]
     print(len(kept), 'of', len(doc['records']), 'descriptors kept,', 40 * len(kept), 'B')
     if write:
-        (HERE / 'descriptors.json').write_text(json.dumps(doc, indent=1) + NL)
+        (HERE / 'descriptors.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + NL)
     return doc, kept
 
 
@@ -253,14 +253,14 @@ def register():
             boundary_basis='one 40-byte .data.rel.ro input section in the model; the #115 visitor names the same address at the same code offset; RELATIVE words at the model relocation offsets only',
             evidence=REL + '/descriptors.json',
             relocations=dict(path=REL + '/descriptors.json', pointer=['records', i, 'relocations'])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=out), separators=(',', ':')) + NL)
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=out), separators=(',', ':'), sort_keys=True) + NL)
     path = ROOT / 'research/data-windows.json'
     reg = json.loads(path.read_text())
     if SHARD not in reg['shards']:
         reg['shards'].append(SHARD)
     for name in ('descriptors.bin', 'descriptors.json'):
         reg['evidence_sha256'][REL + '/' + name] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(reg, indent=2) + NL)
+    path.write_text(json.dumps(reg, indent=2, sort_keys=True) + NL)
     print('registered', len(out), 'data windows', 40 * len(out), 'B')
 
 
