@@ -36,6 +36,15 @@ OPERANDS = (
 )
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def source_offset(raw):
     if raw == bytes.fromhex("4c89fe"):
         return 0
@@ -104,7 +113,7 @@ def main():
     entries = entry_table(data)
     assert len(inputs) == 74 and len(entries) == 59
     assert [index for index, _ in entries] == [None] + list(range(16, 74))
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_225_0304)
     assert [(row["scope"], row["index"]) for row in records] == (
         [("locus", i) for i in range(17)] + [("exchange", i) for i in range(1, 59)]
     )
