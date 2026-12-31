@@ -131,5 +131,5 @@ def main():
         if '--write' in sys.argv:(P/name).write_text(content)
         else:require((P/name).read_text()==content,'replay differs: '+name)
     print(json.dumps({'target_sha256':SHA,'layout':layout,'siblings':[{k:r[k] for k in ['start','raw_equal_bytes_to_first','normalized_equal_bytes_to_first']} for r in rows],
-                      'probes':len(probes),'equal_extent_probes':sum(r['extent_equal'] for r in probes),'negative_controls':len(control)},indent=2))
+                      'probes':len(probes),'equal_extent_probes':sum(r['extent_equal'] for r in probes),'negative_controls':len(control)},indent=2), flush=True)
 if __name__=='__main__':main()
