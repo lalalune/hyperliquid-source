@@ -16,20 +16,20 @@ image = x.load_image(expected=digest)
 here = Path(__file__).parent
 source = Path('src/node115-staking-projection/src/lib.rs')
 print('RE-008 #3928', digest, system(), machine(), python_version(), capstone.__version__,
-      check_output(['rustc', '-V'], text=True).strip())
-print('source', sha256(source.read_bytes()).hexdigest())
+      check_output(['rustc', '-V'], text=True).strip(), flush=True)
+print('source', sha256(source.read_bytes()).hexdigest(), flush=True)
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 from struct import pack_into, unpack_from
 epoch = Path('src/node115-validator-epoch-ring/src/lib.rs')
-print(epoch, sha256(epoch.read_bytes()).hexdigest())
+print(epoch, sha256(epoch.read_bytes()).hexdigest(), flush=True)
 for entry, end in [(0x36c7b30, 0x36c7f6d), (0x4551810, 0x455192b)]:
     assert image.exact_fde(entry) == (entry, end)
-    print('FDE', hex(entry), hex(end))
+    print('FDE', hex(entry), hex(end), flush=True)
     raw = image.blob[image.offset(entry):image.offset(end)]
     rows = list(decoder.disasm(raw, entry))
     assert sum(i.size for i in rows) == len(raw)
     for i in rows:
-        print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-')
+        print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-', flush=True)
 
 
 class Lookup(x.Machine):
@@ -143,7 +143,7 @@ for h, w in [(0, 0), (0, 11), (1, 3), (2, 2)]:
 oracle = Lookup()
 expected = [oracle.run(*c) for c in cases]
 excluded = [(i, s) for i, s in enumerate(expected) if s.startswith('outside')]
-print('outside ring, stopped before descriptor read', len(excluded), excluded[:3])
+print('outside ring, stopped before descriptor read', len(excluded), excluded[:3], flush=True)
 assert (259, 'outside 352') in excluded
 expected = ['bounds' if s.startswith('outside') else s for s in expected]
 with TemporaryDirectory() as tmp:
@@ -162,8 +162,8 @@ wrong = [(i, a, b) for i, (a, b) in enumerate(zip(expected, actual, strict=True)
 print('ring', ring_count, 'tree', len(cases)-ring_count, 'miss', expected.count('155 0'),
       'empty hit', sum(len(s.split()) == 3 for s in expected),
       'records', sum(max(0, len(s.split())-3) for s in expected),
-      'stream sha256', sha256('\n'.join(expected).encode()).hexdigest())
-print('mismatches', len(wrong), '/', len(cases), wrong[:1])
+      'stream sha256', sha256('\n'.join(expected).encode()).hexdigest(), flush=True)
+print('mismatches', len(wrong), '/', len(cases), wrong[:1], flush=True)
 assert not wrong
 for va, old, new, indices in [(0x36c7ba2, 0x97, 0x93, range(ring_count, len(cases))),
                               (0x45518f6, 0x47, 0x43, range(ring_count)),
@@ -175,7 +175,7 @@ for va, old, new, indices in [(0x36c7ba2, 0x97, 0x93, range(ring_count, len(case
             continue
         got = mutant.run(*cases[i])
         if got != actual[i]:
-            print('detected', hex(va), hex(old), '->', hex(new), 'case', i, actual[i], 'mutant', got)
+            print('detected', hex(va), hex(old), '->', hex(new), 'case', i, actual[i], 'mutant', got, flush=True)
             break
     else:
         raise AssertionError(hex(va))
