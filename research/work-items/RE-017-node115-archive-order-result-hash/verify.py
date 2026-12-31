@@ -155,6 +155,6 @@ if __name__ == "__main__":
             def read(path):
                 return json.loads(path.read_bytes(), object_pairs_hook=prior.unique_object)
             result = compare(read(args.archive), read(args.full), prior)
-            print(json.dumps({**vars(result), "matches": result.matches}))
+            print(json.dumps({**vars(result), "matches": result.matches}, sort_keys=True))
             raise SystemExit(0 if result.matches else 1)
         fixtures(repo, scratch, prior)
