@@ -560,6 +560,8 @@ def main():
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     record, _ = generate(args.binary, args.out)
     print(f"Bound {record['window']['start']:#x}: {record['window']['size']} bytes, "
           f"{len(record['instructions'])} instructions; static only")
