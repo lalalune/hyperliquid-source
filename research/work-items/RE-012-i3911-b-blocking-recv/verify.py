@@ -170,7 +170,7 @@ if __name__ == '__main__':
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     record, obj, linked = compare(args.release)
-    for name, data in [('records.json', json.dumps(record, indent=2)),
+    for name, data in [('records.json', json.dumps(record, indent=2, sort_keys=True)),
                        ('rebuilt.hex', obj.hex()), ('linked.hex', linked.hex())]:
         if args.write:
             (HERE / name).write_text(data + '\n')
