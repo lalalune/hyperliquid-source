@@ -159,7 +159,7 @@ def build() -> None:
     fmt = [k for k in out["callees"] if FMT_SYM in k]
     require(len(fmt) == 1, "formatter symbol: %d hits" % len(fmt))
     (HERE / "formatter.bin").write_bytes(bytes.fromhex(out["callees"][fmt[0]]["code"]))
-    (HERE / "ours.json").write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / "ours.json").write_text(json.dumps(out, indent=1, sort_keys=True) + chr(10))
     print("build: fn", name, n, "B sha256", sha(code), "relocations", len(relocs))
 
 
@@ -345,7 +345,7 @@ def main() -> None:
     if "--build" in sys.argv:
         build()
     rec = analyze()
-    text = json.dumps(rec, indent=1) + chr(10)
+    text = json.dumps(rec, indent=1, sort_keys=True) + chr(10)
     if "--check" in sys.argv:
         require((HERE / "records.json").read_text() == text, "records.json drift")
         print("check: records.json reproduces")
