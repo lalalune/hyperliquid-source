@@ -239,7 +239,7 @@ def order(image, raw, patches=None):
     for line in ORDERS:
         bodies = []
         for kind in line.split():
-            body = w.body(json.dumps(KINDS[kind.lstrip("*")]))
+            body = w.body(json.dumps(KINDS[kind.lstrip("*")], sort_keys=True))
             if kind[0] == "*":
                 inner, body = body, w.zero(0x200)
                 w.words(body, 0xBA)
