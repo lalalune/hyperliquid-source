@@ -123,7 +123,7 @@ def run(directory):
                                 source_body_sha256=sha(raw), target_body_sha256=sha(native),
                                 relocations=fields, comparison=metrics))
             blob.extend(raw)
-            print(hex(a), label, metrics["raw_equal_bytes"], "/", len(raw), "raw,", len(fields), "fields")
+            print(hex(a), label, metrics["raw_equal_bytes"], "/", len(raw), "raw,", len(fields), "fields", flush=True)
             if j == 7:
                 assert blob == bytes.fromhex((PRIOR / "compiler.hex").read_text())
             if j == 8:
@@ -137,7 +137,7 @@ def run(directory):
                         qualify(a, raw, bad, fields)
                     except AssertionError as e:
                         assert str(e) == why
-                        print("rejected", why, off)
+                        print("rejected", why, off, flush=True)
                     else:
                         raise AssertionError("accepted corrupt builder")
         for a in [0x5bcf6e0, 0x5bd2f30]:
@@ -146,7 +146,7 @@ def run(directory):
             assert m["relocation_qualified"]
             controls.append(dict(start=a, symbol=symbol, comparison=m, body_sha256=sha(raw)))
     summary = summarize([r["comparison"] for r in records])
-    print(sha(blob), summary)
+    print(sha(blob), summary, flush=True)
     doc = dict(target_sha256=prior.SHA, summary=summary, records=records, uncredited_controls=controls)
     return bytes(blob), (json.dumps(doc, indent=2)+"\n").encode()
 
