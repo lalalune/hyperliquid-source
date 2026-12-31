@@ -133,7 +133,7 @@ def replay():
               f"{check['non_relocation_bytes']}, {len(rel)} memcmp fields -> {SLOT:#x}")
     print("Two equal builds. Rejected 9 guard changes, 1440 target byte changes and 4 truncations.")
     data = dict(target_sha256=ad.SHA256, rust=RUST, callers=callers, records=records)
-    for name, value in [("records.json", json.dumps(data, indent=2)+"\n"),
+    for name, value in [("records.json", json.dumps(data, indent=2, sort_keys=True)+"\n"),
                         ("rebuilt.hex", rebuilt.hex()+"\n")]:
         path = HERE / name
         if sys.argv[1:] == ["--write"]:
