@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-012-node115-slow-abci-runner-ctor"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "bodies.bin", "cases.json", "compare.py", "harness/Cargo.lock", "harness/Cargo.toml", "harness/boundary/Cargo.toml", "harness/boundary/src/lib.rs", "harness/src/main.rs", "harness/src/runner.rs", "harness/src/slow.rs", "model.json", "offline.log", "records.json", "result.json")
 SPEC = importlib.util.spec_from_file_location("slow_abci_runner_ctor_compare", PACKET / "compare.py")
 COMPARE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(COMPARE)
@@ -20,6 +21,9 @@ class SlowAbciRunnerCtor(unittest.TestCase):
         cls.fresh = [COMPARE.compare(m, c) for m, c in zip(cls.models, COMPARE.CASES["cases"])]
 
     def test_manifest(self):
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
