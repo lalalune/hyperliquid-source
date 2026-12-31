@@ -408,7 +408,7 @@ def generate(data, out_dir):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "records.json").write_text(
-        json.dumps(payload, indent=1, sort_keys=True) + "\n")
+        json.dumps(payload, indent=1, sort_keys=True, allow_nan=False) + "\n")
     (out / "frames.txt").write_text("\n".join(frames) + "\n")
     for start, text in exports.items():
         (out / f"body_{start:x}.txt").write_text(text)
@@ -417,7 +417,7 @@ def generate(data, out_dir):
 
 def main():
     payload = generate(BINARY.read_bytes(), PACKET)
-    print(json.dumps(payload["counts"], indent=1, sort_keys=True))
+    print(json.dumps(payload["counts"], indent=1, sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
