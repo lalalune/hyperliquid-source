@@ -164,8 +164,12 @@ def slot_replace(owner, key, a, b, slot, hooks):
         raise ValueError("flag byte must be an exact integer")
     a = _exact_qword(a, "value a")
     b = _exact_qword(b, "value b")
-    node = hooks.alloc(NODE_SIZE)
     flag_zero = (flag_byte & 0xFF) == 0
+    for _hook in ("alloc", "insert_a" if flag_zero else "insert_b",
+                  "release", "notify"):
+        if not callable(getattr(hooks, _hook, None)):
+            raise ValueError("hooks.%s must be callable" % _hook)
+    node = hooks.alloc(NODE_SIZE)
     node.fields[0x00] = VTABLE_FLAG_NONZERO
     if flag_zero:
         node.fields[0x00] = VTABLE_FLAG_ZERO
