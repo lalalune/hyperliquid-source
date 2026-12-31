@@ -22,6 +22,15 @@ NAME = re.compile(r'(_ZN[^\s"]+?)17h[0-9a-f]{16}E')
 ISO, OFFSET, LOG = 0x162ab10, 0x1629fb0, 0x15a6510
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -186,7 +195,7 @@ def summarize(bodies, masks, builds, matches):
 
 
 def replay(bodies, records, calls):
-    saved = json.loads((P/'records.json').read_text())
+    saved = json.loads((P/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_219_0004)
     assert saved['target'] == SHA and saved['records'] == records and saved['calls'] == calls
     assert saved['order'] == list(map(hex,bodies)) and list(saved['builds']) == CASES
     masks, matches, checked = saved['masks'], {}, 0
