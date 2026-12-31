@@ -16,6 +16,24 @@ import pathlib
 import struct
 import sys
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -940,7 +958,7 @@ class Machine:
         elif op == "push":
             self.push(self.regs[row.a[1]], width)
         elif op == "pop":
-            self.put(row.a, width, self.pop(width))
+            self.put(row.a, width, _pop_strict(self, width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
@@ -2763,8 +2781,8 @@ def model_view(node, height, root=True):
 def merge_children(parent, at, log):
     """Left child, separator at `at` and right child become the left child; the right node is released, the parent loses one separator."""
     left, right = parent.kids[at], parent.kids[at + 1]
-    left.keys += [parent.keys.pop(at)] + right.keys
-    left.vals += [parent.vals.pop(at)] + right.vals
+    left.keys += [_pop_strict(parent.keys, at)] + right.keys
+    left.vals += [_pop_strict(parent.vals, at)] + right.vals
     left.kids += right.kids
     left.relink()
     del parent.kids[at + 1]
@@ -2831,7 +2849,7 @@ def rebalance(node, count, log, events, tracked=None):
 
 def remove_leaf_kv(leaf, idx, log, events):
     """Model of 0x4d19d30: remove entry idx of a leaf, repair the underfull leaf and its ancestors; returns (key, value, position, root emptied)."""
-    key, val = leaf.keys.pop(idx), leaf.vals.pop(idx)
+    key, val = _pop_strict(leaf.keys, idx), _pop_strict(leaf.vals, idx)
     pos = (leaf, idx)
     emptied = False
     if len(leaf.keys) >= MIN_LEN or leaf.parent is None:
