@@ -124,4 +124,4 @@ if '--record' in sys.argv:
 else:
     assert json.loads((HERE/'measurements.json').read_text())==report
     assert (HERE/'compiler-data.bin').read_bytes()==b''.join(data_blocks)
-print('PASS: 448/448 target data bytes; 288 compiler data bytes; 8 exact 96-bit thresholds; 448 corruption controls; two identical builds; no target execution')
+print('PASS: 448/448 target data bytes; 288 compiler data bytes; 8 exact 96-bit thresholds; 448 corruption controls; two identical builds; no target execution', flush=True)
