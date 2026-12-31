@@ -1392,7 +1392,7 @@ def generate(binary, output):
 
 def main(argv=None):
     import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--binary", type=Path, default=TARGET)
     parser.add_argument("--output", type=Path,
                         default=ROOT / "work/bit9-f3-trace-check")
