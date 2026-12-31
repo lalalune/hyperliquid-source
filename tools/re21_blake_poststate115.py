@@ -764,6 +764,8 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--legacy', type=Path, help='optionally verify historical cross-release anchors')
     args = parser.parse_args()
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     current = TARGET.read_bytes()
     if args.legacy is not None:
         cross_release_check(current, args.legacy.read_bytes())
