@@ -122,7 +122,7 @@ def verify(rebuild, write=False):
                raw_equal=len(raw), mutations_rejected=len(raw), sha256=sha(raw), masks=[], relocations=[])])
     if write and rebuild:
         archive.write_text(raw.hex() + '\n')
-        records.write_text(json.dumps(out, indent=2) + '\n')
+        records.write_text(json.dumps(out, indent=2, sort_keys=True) + '\n')
     compare(bytes.fromhex(archive.read_text()), raw)
     require(json.loads(records.read_text()) == out, 'record drift')
     print(hex(START), hex(END), len(raw), 'raw equal, byte mutations rejected', len(raw), 'CFI equal')
