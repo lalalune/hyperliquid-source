@@ -1932,6 +1932,8 @@ def main(argv=None):
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--binary', type=Path, default=ROOT / GROUND)
     args = ap.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        ap.error('--out must not be empty')
     try:
         data = args.binary.read_bytes()
         result, img, insns, rows, ctl = analyse(data)
