@@ -100,6 +100,8 @@ def teardown_record(record):
     for token in (buffer_80, buffer_70):
         if not _is_null_qword(token) and type(token) is not str:
             raise TypeError("buffer token must be a string or None")
+    if not _is_null_qword(buffer_80) and buffer_80 == buffer_70:
+        raise ValueError("both buffer slots hold the same buffer")
     events = []
     if flag != 0:
         events.append(("condition_variable", "destroy"))
