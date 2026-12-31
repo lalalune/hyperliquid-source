@@ -26,6 +26,23 @@ import os
 from pathlib import Path
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import byte_progress
@@ -86,10 +103,10 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
         _require(isinstance(w, dict), f'byte registry window record is not an object: {w!r}')
         dep = w.get('dependency')
         if dep is not None:
-            dep_groups.setdefault(_group_name('dependency', dep), []).append(w)
+            _setdefault_strict(dep_groups, _group_name('dependency', dep), []).append(w)
         else:
             _require('component' in w, f'byte registry window record has no component: {w!r}')
-            fp_groups.setdefault(_group_name('component', w['component']), []).append(w)
+            _setdefault_strict(fp_groups, _group_name('component', w['component']), []).append(w)
 
     shard_dir, shard_dir_posix = _contained_dir(root, shard_dir_rel)
     registry_path = (root / registry_rel).resolve()
