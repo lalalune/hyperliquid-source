@@ -89,6 +89,8 @@ class Mem:
         self.base = _exact(base, "memory base")
         if type(size) is not int or size < 0:
             raise ValueError("memory size must be an exact count")
+        if self.base + size > (1 << 64):
+            raise ValueError('memory range wraps past the address space')
         self.buf = bytearray(size)
 
     def _i(self, addr, n):
