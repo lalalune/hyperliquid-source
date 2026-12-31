@@ -116,7 +116,7 @@ def outputs(rows, layout):
             blob.extend(data)
     check(len(windows) == 6, "window count")
     shard = dict(schema_version=1, windows=[], data_windows=windows)
-    return {SHARD: (json.dumps(shard, indent=2)+"\n").encode(), HERE/"data.bin": bytes(blob),
+    return {SHARD: (json.dumps(shard, indent=2, sort_keys=True)+"\n").encode(), HERE/"data.bin": bytes(blob),
             HERE/"results.tsv": ("\n".join(results)+"\n").encode()}
 
 
@@ -137,7 +137,7 @@ def main():
             return [extract(pc, items[pc], target) for pc in SIZES]
         one, two = run(), run()
         check(one == two, "compiler drift")
-        data = (json.dumps(one, indent=2)+"\n").encode()
+        data = (json.dumps(one, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             path.write_bytes(data)
         check(path.read_bytes() == data, "compiler records")
