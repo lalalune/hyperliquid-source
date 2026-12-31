@@ -305,7 +305,7 @@ def main(out, generate):
     result = dict(target_sha256=Q["SHA"], caller=hex(0x2bb33a0), slots=SLOTS,
                   context={hex(a):i.bytes.hex() for a,i in caller.items() if 0x2bb355f<=a<=0x2bb35dc},
                   locations=locations, external=D["external_edges"](node), records=[final,*rows])
-    for name, data in [("bodies.bin",blob),("census.json",(json.dumps(result,indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin",blob),("census.json",(json.dumps(result,indent=2, sort_keys=True)+"\n").encode())]:
         if generate:
             (HERE/name).write_bytes(data)
         check((HERE/name).read_bytes() == data, "stale " + name)
