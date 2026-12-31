@@ -158,6 +158,8 @@ def dispose_record_strings(record):
             # that cannot be written as UTF-8. Inline pointers
             # stay unread, as the routine leaves them.
             raise ValueError("pointer must be exact UTF-8 text")
-        snapshot.append((pointer,
-                         (_qword("capacity", capacity) + 1) & MASK64))
+        capacity = _qword("capacity", capacity)
+        if capacity == MASK64:
+            raise ValueError("capacity + 1 wraps the freed size")
+        snapshot.append((pointer, capacity + 1))
     return [entry for entry in snapshot if entry is not None]
