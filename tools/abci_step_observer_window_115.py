@@ -554,7 +554,7 @@ def render(result):
 
     check(result)
     _refuse_surrogate_text(result)
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    return (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
