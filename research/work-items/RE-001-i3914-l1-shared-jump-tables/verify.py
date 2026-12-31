@@ -153,7 +153,7 @@ def main():
                 checked_by_census=census, controls_rejected=controls(target, rows))
     path = PACKET / "records.json"
     if args.write:
-        path.write_text(json.dumps(live, indent=1) + "\n")
+        path.write_text(json.dumps(live, indent=1, sort_keys=True) + "\n")
     kept = json.loads(path.read_text())
     if kept != live:
         raise ValueError("records.json differs from the rebuild")
