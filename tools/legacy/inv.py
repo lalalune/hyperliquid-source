@@ -11,6 +11,26 @@ import json
 import re
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 path, out_path = sys.argv[1], sys.argv[2]
 data = open(path, "rb").read()
@@ -39,8 +59,8 @@ def blob(name):
 
 report = collections.OrderedDict()
 report["file_size"] = len(data)
-report["elf_type"] = {2: "EXEC", 3: "DYN (PIE)"}.get(e_type, e_type)
-report["machine"] = {0x3E: "x86-64", 0xB7: "aarch64"}.get(e_machine, e_machine)
+report["elf_type"] = _get_strict({2: "EXEC", 3: "DYN (PIE)"}, e_type, e_type)
+report["machine"] = _get_strict({0x3E: "x86-64", 0xB7: "aarch64"}, e_machine, e_machine)
 report["entry"] = hex(e_entry)
 report["sections"] = {s["name"]: s["size"] for s in secs if s["name"]}
 report["has_symtab"] = ".symtab" in sec
