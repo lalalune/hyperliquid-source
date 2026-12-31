@@ -136,5 +136,5 @@ for x in md.disasm(data[offset(start):offset(start)+size],start):
         if not all(start<=v<start+size for v in dest): raise ValueError("slow table escapes")
         slowtable={"site":hex(x.address),"base":hex(base),"raw":data[offset(base):offset(base)+16].hex(),"signedEntries":list(entries),"destinations":[hex(v) for v in dest]}
 report={"targetSha256":digest,"targetExecuted":False,"mainHead":"8fd8db680ec4bfef40996e5616bce3d5156d0b86","scope":"Full .text raw E8/E9 and FF15/FF25 to roots/actual RELATIVE slots; containing FDE decode confirms instruction boundaries. No dataflow-derived function pointer census claimed.","rawReferences":len(raw),"relativeSlots":{hex(k):hex(v) for k,v in slots.items()},"confirmedReferences":refs,"unresolved":unresolved,"slowJumpTable":slowtable}
-(OUT/"caller-census.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
-print(json.dumps({"raw":len(raw),"confirmed":len(refs),"unresolved":len(unresolved),"owners":len(byowner),"relativeSlots":len(slots)}),flush=True)
+(OUT/"caller-census.json").write_text(json.dumps(report,indent=2, sort_keys=True)+"\n",encoding="utf-8")
+print(json.dumps({"raw":len(raw),"confirmed":len(refs),"unresolved":len(unresolved),"owners":len(byowner),"relativeSlots":len(slots)}, sort_keys=True),flush=True)
