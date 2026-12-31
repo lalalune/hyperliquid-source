@@ -926,5 +926,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (ValueError, OSError, struct.error, UnicodeError) as error:
-        print('re010_set_referrer_115: ' + str(error), file=sys.stderr)
+        print('re010_set_referrer_115: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
