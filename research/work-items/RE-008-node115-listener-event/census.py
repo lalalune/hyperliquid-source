@@ -186,7 +186,7 @@ def run(folder, write):
         print("opt-cgu", variant, sha(alt), "nonrelocation differences", count)
         controls[variant] = dict(sha256=sha(alt), comparison=stats)
     doc = dict(target_sha256=SHA, records=records[:1], helpers=records[1:], controls=controls)
-    for filename, raw in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for filename, raw in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE/filename
         if write:
             path.write_bytes(raw)
