@@ -258,7 +258,7 @@ def run(out):
 if __name__ == "__main__":
     result = run(Path(sys.argv[1]))
     path = Path(__file__).with_name("records.json")
-    rendered = json.dumps(result,indent=2)+"\n"
+    rendered = json.dumps(result,indent=2, sort_keys=True)+"\n"
     if sys.argv[2:] == ["--write"]:
         path.write_text(rendered)
     else:
