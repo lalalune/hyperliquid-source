@@ -18,6 +18,26 @@ import tempfile
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-entry-start'
@@ -201,12 +221,12 @@ def analyze(data):
     # __libc_start_main binds through a GLOB_DAT slot to the versioned dynamic
     # symbol; lang_start_internal binds through a RELATIVE slot to its body.
     rels = relocations(data)
-    libc = rels.get(LIBC_SLOT)
+    libc = _get_strict(rels, LIBC_SLOT)
     if libc is None or libc[0] & 0xffffffff != GLOB_DAT or libc[1] != 0:
         raise ValueError('libc_start_main relocation changed')
     if dynsym_name(data, libc[0] >> 32) != '__libc_start_main':
         raise ValueError('libc_start_main dynamic symbol changed')
-    lang = rels.get(LANG_SLOT)
+    lang = _get_strict(rels, LANG_SLOT)
     if lang is None or lang[0] != RELATIVE or lang[1] != LANG_START_INTERNAL:
         raise ValueError('lang_start_internal relocation changed')
 
