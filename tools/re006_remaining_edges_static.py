@@ -879,7 +879,7 @@ def generate(data, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n')
     fdes = _fde_index(data)
     lines = []
     retained = {(s, e) for s, e, _x in BODIES.values()}
@@ -910,7 +910,7 @@ def _verify():
                  and p.name != 'MANIFEST.sha256'}
     ok = generated == committed
     print(json.dumps({'matches': ok,
-                      'packet': 'RE-006-node115-remaining-edges'}))
+                      'packet': 'RE-006-node115-remaining-edges'}, allow_nan=False))
     return 0 if ok else 1
 
 
