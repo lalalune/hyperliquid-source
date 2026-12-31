@@ -276,6 +276,8 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
         self.assertFalse(check(row, dict(owner, label='other'), original))
 
     def test_manifest_and_licenses(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-collections-monomorph-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin_coll/Cargo.toml', 'harness/bin_coll/src/main.rs', 'harness/lib_coll/Cargo.toml', 'harness/lib_coll/src/btree.rs', 'harness/lib_coll/src/lib.rs', 'harness/lib_coll/src/sort.rs', 'harness/lib_coll/src/vd.rs', 'i3929-overlap-repair.md', 'i3929-reader-replay/README.md', 'i3929-reader-replay/after.log', 'i3929-reader-replay/before.log', 'i3929-reader-replay/build.log', 'i3929-reader-replay/linked.log', 'i3929-reader-replay/readers.log', 'i3929-reader-replay/stale-pin.log', 'i3929-reader-replay/target.log', 'licenses.json'])
         manifest = PACKET / 'MANIFEST.sha256'
         self.assertTrue(manifest.is_file())
         entries = verify_packets.parse_manifest(manifest)
