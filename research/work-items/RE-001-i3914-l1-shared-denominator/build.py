@@ -180,7 +180,7 @@ def build():
     }
     cols = list(rows[0])
     tsv = "\t".join(cols) + "\n" + "".join("\t".join(str(r[c]) for c in cols) + "\n" for r in rows)
-    return tsv, json.dumps(out, indent=2) + "\n"
+    return tsv, json.dumps(out, indent=2, sort_keys=True) + "\n"
 
 
 def main():
