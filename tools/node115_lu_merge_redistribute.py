@@ -63,6 +63,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = "RE-001-node115-lu-merge-redistribute"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1815,7 +1835,7 @@ def _validate_records(rec):
     _exact_keys(rec, list(EXPECTED_RECORDS), "records")
     if rec != EXPECTED_RECORDS:
         for key in EXPECTED_RECORDS:
-            if rec.get(key) != EXPECTED_RECORDS[key]:
+            if _get_strict(rec, key) != EXPECTED_RECORDS[key]:
                 raise ValueError("records.json %s is not exact" % key)
         raise ValueError("records.json is not exact")
     for name, key in (("merge", "merge"),
@@ -2135,7 +2155,7 @@ def _rela_rows(image):
         if offset in rows:
             raise ValueError(".rela.dyn has duplicate offsets")
         rtype = info & 0xFFFFFFFF
-        rows[offset] = (_RELA_TYPES.get(rtype, "R_X86_64_%d" % rtype),
+        rows[offset] = (_get_strict(_RELA_TYPES, rtype, "R_X86_64_%d" % rtype),
                         symbol(info >> 32), addend)
     return rows
 
@@ -2262,7 +2282,7 @@ def verify(root, packet_dir, binary_path):
             if fde != pinned[name]:
                 fail("%s packet hex does not match binary FDE bytes"
                      % name)
-            if fde_map.get(s) != e:
+            if _get_strict(fde_map, s) != e:
                 fail("%s FDE bounds in .eh_frame mismatch" % name)
             # Stored objdump regenerates exactly from the binary.
             stored = [(int(a, 16), b.split(),
@@ -2276,7 +2296,7 @@ def verify(root, packet_dir, binary_path):
         # GOT relocations, resolved in-process.
         rows = _rela_rows(image)
         for slot, want in GOT_CHECKS.items():
-            typ, sym, addend = rows.get(slot, (None, None, None))
+            typ, sym, addend = _get_strict(rows, slot, (None, None, None))
             if "@" in want:
                 if sym != want:
                     fail("GOT %#x resolution mismatch: %r"
@@ -2291,7 +2311,7 @@ def verify(root, packet_dir, binary_path):
                                  "Location")
             _q0, ln, line, col = struct.unpack_from(
                 "<QQII", image, off)
-            typ, sym, addend = rows.get(loc_va, (None, None, None))
+            typ, sym, addend = _get_strict(rows, loc_va, (None, None, None))
             if addend != file_va or sym is not None:
                 fail("Location %#x file addend mismatch" % loc_va)
             if (ln, line, col) != (file_len, line_no, col_no):
