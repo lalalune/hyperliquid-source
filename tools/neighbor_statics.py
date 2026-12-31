@@ -251,11 +251,16 @@ def require(condition, message):
 
 
 def read(data, va, n):
-    for s in sections(data):
-        if (s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
-                and va + n <= s['address'] + s['size']):
-            return data[s['offset'] + va - s['address']:
-                        s['offset'] + va - s['address'] + n]
+    # Exactly one file-backed mapping (cf. curl_options_static.read).
+    rows = [s for s in sections(data)
+            if s['type'] != 8 and (s.get('flags', 2) & 2)
+            and s['address'] <= va
+            and va + n <= s['address'] + s['size']]
+    if len(rows) != 1:
+        raise ValueError(f'unmapped or ambiguous read at {va:#x}')
+    s = rows[0]
+    return data[s['offset'] + va - s['address']:
+                s['offset'] + va - s['address'] + n]
     raise ValueError(f'unmapped read at {va:#x}')
 
 
