@@ -148,7 +148,7 @@ def main():
     node = linked.load_image()
     result = audit(elf, node)
     result.update(rejected=controls(elf, node, result), compiler=version)
-    for name, data in [('records.json', json.dumps(result, indent=2)+'\n'),
+    for name, data in [('records.json', json.dumps(result, indent=2, sort_keys=True)+'\n'),
                        ('compiled.hex', result['body']+'\n')]:
         if args.record:
             (HERE / name).write_text(data)
