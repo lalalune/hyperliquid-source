@@ -42,4 +42,4 @@ for name, expected in destinations.items():
     c.require(str(path.relative_to(ROOT)) in reg["shards"], "shard")
     c.require([w for w in json.loads(path.read_bytes())["windows"] if ours(w)] == expected, "registration")
 c.require(delta["evidence_sha256"].items() <= reg["evidence_sha256"].items(), "hashes")
-print("Spot retain, VecDeque retain_mut and both evidence hashes verified")
+print("Spot retain, VecDeque retain_mut and both evidence hashes verified", flush=True)
