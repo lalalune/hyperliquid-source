@@ -3966,7 +3966,7 @@ def family_generate(key, out):
 
 
 def control_counts(path):
-    rows = path.read_text().splitlines()[1:]
+    rows = path.read_text(encoding="utf-8").splitlines()[1:]
     detected = sum(1 for r in rows if r.split("\t")[2] in ("detected", "1", "True"))
     return len(rows), detected
 
@@ -3983,7 +3983,7 @@ def generate(out, full=False, parallel=True):
             family_generate(k, out)
     fams = {}
     for k, label in FAMILIES:
-        part = json.loads((out / f"{k}-summary.json").read_text())
+        part = json.loads((out / f"{k}-summary.json").read_text(encoding="utf-8"))
         (out / f"{k}-summary.json").unlink()
         cases = out / f"{k}-cases.tsv"
         text = cases.read_bytes()
