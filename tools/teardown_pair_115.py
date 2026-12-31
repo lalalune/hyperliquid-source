@@ -113,6 +113,8 @@ def cleanup_sequence(first, middle, third, deletes):
     function; the function's wider behavior is not claimed.
     """
     _exact_deletes(deletes)
+    if first is third:
+        raise ValueError("first and third cleanup objects are aliased")
     result = release_storage(first)
     if result is not None:
         deletes.append(result)
