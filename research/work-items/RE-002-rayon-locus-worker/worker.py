@@ -105,7 +105,7 @@ def main():
             print(variant, hex(r['start']), r['source_length'], frames[r['start']]['end']-r['start'],
                   r.get('raw_equal_bytes'), r.get('equal_non_relocation_bytes'), len(r.get('lsda',''))//2)
     assert doc['retained'][0]['source_body_sha256'] == digest(data)
-    for name, blob in [('worker.bin',data), ('records.json',(json.dumps(doc,indent=1)+'\n').encode())]:
+    for name, blob in [('worker.bin',data), ('records.json',(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(blob)
         else:
