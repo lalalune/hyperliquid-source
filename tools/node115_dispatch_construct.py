@@ -134,7 +134,13 @@ def lea_target(data, lea_va):
 
 
 def read_cstr(data, va):
+    if type(va) is not int or not 0 <= va < len(data):
+        raise ValueError("cstr address outside image: %r" % (va,))
     end = data.find(b"\x00", va)
+    if end < 0:
+        # find() returns -1 when unterminated; data[va:-1] would
+        # silently drop the last byte and spell a shorter name.
+        raise ValueError("unterminated cstr at %#x" % va)
     return data[va:end].decode()
 
 
