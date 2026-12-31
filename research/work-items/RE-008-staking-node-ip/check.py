@@ -110,7 +110,7 @@ if __name__ == '__main__':
     assert left.resolve() != right.resolve()
     result, raw = compare(t, left)
     assert (result, raw) == compare(t, right)
-    for name, data in [('census.json', (json.dumps(result, indent=2)+'\n').encode()), ('bodies.bin', raw)]:
+    for name, data in [('census.json', (json.dumps(result, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', raw)]:
         if len(sys.argv) == 4:
             assert sys.argv[3] == '--emit'
             (HERE/name).write_bytes(data)
