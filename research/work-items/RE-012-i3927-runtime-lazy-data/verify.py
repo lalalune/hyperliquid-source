@@ -242,7 +242,7 @@ def main():
     doc = dict(target_sha256=SHA256, flags=FLAGS, source_sha256=sha256((HERE/"probe.rs").read_bytes()).hexdigest(),
                parents=parents, objects=rows, methods=methods, url_tables=urls, controls=counts)
     for path, data in [(HERE/"records.json", doc), (HERE/"objects.bin", blob), (SHARD, shard)]:
-        raw = data if isinstance(data, bytes) else (json.dumps(data, indent=2)+"\n").encode()
+        raw = data if isinstance(data, bytes) else (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             path.write_bytes(raw)
         require(path.read_bytes() == raw, path.name)
