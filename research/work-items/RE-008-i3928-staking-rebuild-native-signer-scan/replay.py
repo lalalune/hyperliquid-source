@@ -68,7 +68,7 @@ def main():
         model_flags=['--edition=2024','-Copt-level=3','-Ccodegen-units=2'],tree_flags=m.base.FLAGS,caller_flags=[f.replace('codegen-units=2','codegen-units=16') for f in m.base.FLAGS],
         caller=first_record,tree=tree_record,negative_source_controls=[x[0] for x in mutations],
         implementation='safe native-view signer scan; not ABI or byte identity')
-    (OUT/'comparison.json').write_text(json.dumps(record,indent=2)+'\n')
+    (OUT/'comparison.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
     print('Two builds each: caller 826/826 non-relocation bytes, ring search 283/283 raw, tree iterator 537/537 non-relocation bytes.')
     print('Native-view implementation tested; caller compiler contracts and tree caller extent gap remain as recorded.')
 if __name__=='__main__': main()
