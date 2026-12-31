@@ -7,22 +7,22 @@ node = Path('artifacts/node/115/hl-node')
 data = node.read_bytes()
 digest = hashlib.sha256(data).hexdigest()
 assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-print(digest, sys.version, cs.__version__)
+print(digest, sys.version, cs.__version__, flush=True)
 frames = sp.check_output(['readelf','-wf',node],text=True).splitlines()
 for a,b in [(0x5378220,0x537aa59),(0x57fa7e0,0x57fa991),(0x57d5580,0x57d63f0),(0x5820060,0x58200e4)]:
     line, = [s for s in frames if f'pc={a:016x}..{b:016x}' in s]
-    print(line)
+    print(line, flush=True)
 md = cs.Cs(cs.CS_ARCH_X86,cs.CS_MODE_64)
 md.detail = True
 code = {}
 for a,b in [(0x53787be,0x53787e0),(0x57fa7e0,0x57fa991),(0x57d5580,0x57d55ce),
             (0x57d5b32,0x57d5b40),(0x57d5eea,0x57d5f0b),(0x5820060,0x58200e4)]:
     for i in md.disasm(data[a-4096:b-4096],a):
-        print(hex(i.address),i.bytes.hex(),i.mnemonic+(' '+i.op_str if i.op_str else ''))
+        print(hex(i.address),i.bytes.hex(),i.mnemonic+(' '+i.op_str if i.op_str else ''), flush=True)
         code[i.address]=i
     assert i.address+i.size==b
 for pos,n in [(0x935244+75*4,4),(0x935b84,24)]:
-    print(hex(pos),data[pos:pos+n].hex())
+    print(hex(pos),data[pos:pos+n].hex(), flush=True)
 H=1<<63
 M=2*H-1
 seen=set()
@@ -148,13 +148,13 @@ target=data[base-4096:end-4096]
 sp.check_call(['objcopy','-O','binary','-j',sec,obj,out/'body'])
 raw=(out/'body').read_bytes()
 sym,=[s for s in sp.check_output(['objdump','-t',obj],text=True).splitlines() if s.endswith(' lookup')]
-print(sym)
+print(sym, flush=True)
 assert int(sym.split()[4],16)==len(raw)==len(target)==433 and int(sym.split()[0],16)==0
 rows=[s.split() for s in sp.check_output(['objdump','-r','-j',sec,obj],text=True).splitlines() if 'R_X86' in s]
 placed=bytearray(raw)
 rel=[]
 for (offset,kind,name),pos in zip(rows,[67,202,238,347,384],strict=True):
-    print(offset,kind,name)
+    print(offset,kind,name, flush=True)
     assert int(offset,16)==pos and kind=='R_X86_64_PLT32' and 'queue7compare' in name
     assert name.endswith('-0x0000000000000004') and raw[pos:pos+4]==bytes(4)
     call=code[base+pos-1]
@@ -163,12 +163,12 @@ for (offset,kind,name),pos in zip(rows,[67,202,238,347,384],strict=True):
     rel.append(dict(offset=pos,type=kind,symbol=name.split('-')[0],destination=0x57d5580,addend=-4))
 diff=[j for j,(x,y) in enumerate(zip(raw,target,strict=True)) if x!=y]
 assert placed==target and len(diff)==20
-print('compiler',raw.hex(),'target',target.hex(),'raw 413/433 placed 433/433')
+print('compiler',raw.hex(),'target',target.hex(),'raw 413/433 placed 433/433', flush=True)
 for pos in [0,432,*[r['offset'] for r in rel]]:
     bad=placed.copy()
     bad[pos]^=1
     assert bad!=target
-    print('detected flip',pos)
+    print('detected flip',pos, flush=True)
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 candidate=dict(component='l1-shared',dependency=None,target='node115',target_sha256=digest,
@@ -209,9 +209,9 @@ for head in range(15):
 lines=sp.check_output([out/'probe'],input=''.join(c[0]+'\n' for c in cases),text=True).splitlines()
 for j,((req,result,calls,_,_),line) in enumerate(zip(cases,lines,strict=True)):
     assert tuple(map(int,line.split()))==result,(j,req,result,calls,line)
-    print(j,line,calls)
+    print(j,line,calls, flush=True)
 for site in [0x53787d5,0x57fa8b0,0x57fa941,0x57d55a6]:
     changed=sum(project(image,q,site)[0]!=answer for _,answer,_,image,q in cases)
     assert changed
-    print('mutation',hex(site),changed)
-print('cases',len(cases),'hit',sum(c[1][2] for c in cases),'visited',len(seen))
+    print('mutation',hex(site),changed, flush=True)
+print('cases',len(cases),'hit',sum(c[1][2] for c in cases),'visited',len(seen), flush=True)
