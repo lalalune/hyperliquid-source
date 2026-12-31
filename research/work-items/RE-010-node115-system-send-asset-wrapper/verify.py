@@ -215,7 +215,7 @@ def audit(image, results):
                   default_build=dict(length=len(default), sha256=digest(default), relocations=unaligned),
                   linker=subprocess.check_output([lld(), '-flavor', 'gnu', '--version'], text=True).strip(),
                   rustc=subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).splitlines())
-    return {'records.json': json.dumps(report, indent=2) + '\n', 'rebuilt.hex': rebuilt.hex() + '\n',
+    return {'records.json': json.dumps(report, indent=2, sort_keys=True) + '\n', 'rebuilt.hex': rebuilt.hex() + '\n',
             'default.hex': default.hex() + '\n', 'negative.hex': baseline.hex() + '\n'}
 
 
