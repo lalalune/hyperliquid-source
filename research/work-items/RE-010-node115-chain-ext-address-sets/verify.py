@@ -169,7 +169,7 @@ def measure(first, captured):
     report = dict(target_sha256=SHA, cargo=CARGO, profile=toml[toml.index("[profile.release]"):].strip(), builds=2,
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   windows=windows)
-    return (json.dumps(report, indent=2) + "\n").encode(), blob, summary
+    return (json.dumps(report, indent=2, sort_keys=True) + "\n").encode(), blob, summary
 
 
 def verify_layout(linked, archived):
@@ -232,7 +232,7 @@ def main():
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
-    print(json.dumps(summary))
+    print(json.dumps(summary, sort_keys=True))
 
 
 if __name__ == "__main__":
