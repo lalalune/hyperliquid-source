@@ -81,4 +81,4 @@ if __name__ == '__main__':
     print("three duplicate-body substitutions rejected")
     (HERE/'placed.hex').write_text(a[1].hex()+'\n')
     report = dict(target=place.SHA, callers=edges, bodies=a[0])
-    (HERE/'results.json').write_text(json.dumps(report, indent=1)+'\n')
+    (HERE/'results.json').write_text(json.dumps(report, indent=1, sort_keys=True)+'\n')
