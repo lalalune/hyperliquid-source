@@ -221,7 +221,7 @@ def main(root, write):
                   source_length=len(body), source_body_sha256=elf.sha(body), status="extent-mismatch",
                   target_references=REFS, object_relocations=rel, source_branches=branches,
                   target_branches=jumps, helpers=helpers)
-    for name, blob in [("batch.bin", body), ("records.json", (json.dumps(record, indent=2)+"\n").encode())]:
+    for name, blob in [("batch.bin", body), ("records.json", (json.dumps(record, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/name).write_bytes(blob)
         need((HERE/name).read_bytes() == blob, name)
