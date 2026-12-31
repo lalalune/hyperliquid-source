@@ -3089,10 +3089,10 @@ def main():
     summary = {"entry": "%#x" % ENTRY, "functions": {label: "%#x" % va for va, label in FUNCTIONS + EXTRA_FUNCTIONS}, "cases": r["total"],
                "tag_counts": {"%#x" % k: v for k, v in sorted(r["tag_counts"].items())}, "cases_where_fold_ran": r["fold_runs"], "callee_cases": r["direct"], "front_cases": {"%#x" % k if isinstance(k, int) else k: v for k, v in r["front"]["tags"].items()}, "lookup_cases": r["lookup"]["total"], "hasher_cases": r["lookup"]["hashes"], "front_layouts": {"%#x" % k: ["%#x" % x for x in v] for k, v in sorted(r["front"]["layouts"].items())}, "wrapper_cases": {"%#x" % k if isinstance(k, int) else k: v for k, v in r["wrap"]["tags"].items()},
                "binary_sha256": SHA256}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     measure = {"cases": r["total"], "negative_controls": r["negative"], "negative_detected": r["found"], "equivalent": len(r["equivalent"])}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
-    print(json.dumps(measure, sort_keys=True))
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n")
+    print(json.dumps(measure, sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
