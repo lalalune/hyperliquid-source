@@ -23,6 +23,28 @@ import pathlib
 import struct
 import sys
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -117,7 +139,7 @@ class Machine(F.Machine):
 
     def step(self, row):
         self.cur = row
-        self.counts[row.va] = self.counts.get(row.va, 0) + 1
+        self.counts[row.va] = _get_strict(self.counts, row.va, 0) + 1
         result = super().step(row)
         if row.op == "jcc":
             self.branches.setdefault(row.va, [0, 0])[result == row.target] += 1
@@ -174,7 +196,7 @@ class Case:
 
     def __init__(self, **fields):
         for slot in self.__slots__:
-            setattr(self, slot, fields.get(slot))
+            setattr(self, slot, _get_strict(fields, slot))
         self.chunks = self.chunks or []
         self.set_chunks = self.set_chunks or []
         self.set_keys = self.set_keys or []
@@ -199,7 +221,7 @@ KEYS = pool_keys(14, 77)
 
 
 def amount_of(case, key):
-    return case.amounts.get(key, case.default_amount)
+    return _get_strict(case.amounts, key, case.default_amount)
 
 
 # --------------------------------------------------------------------------------------------------------------------------------
@@ -271,7 +293,7 @@ def spec(case, flags=frozenset()):
     cut = cast(ratio * flt(total), flags)
     rest = ssat(total - cut, "cut")
     base = ssat(total - rest, "rest")
-    entry = book.get(case.key)
+    entry = _get_strict(book, case.key)
     if entry is None:
         return finish(("none",) if "missing_is_panic" not in flags else ("panic", PANIC_SITES["relookup"]))
     v = to_float(entry[0])
@@ -338,7 +360,7 @@ def spec(case, flags=frozenset()):
     elif case.effect == "rewrite" and case.key in book:
         book[case.key][1], book[case.key][2] = case.rewrite
     key_now = case.rekey if case.effect == "rekey" else case.key
-    entry = book.get(key_now)
+    entry = _get_strict(book, key_now)
     if entry is None:
         return finish(("panic", PANIC_SITES["relookup"]))
     now = units_before if "relookup_cached" in flags else entry[1]
@@ -697,8 +719,8 @@ def make_case(index, stream):
     if len(items) > 11 and height == 0:
         height = 1
     chunks = [2 + next(stream) % 3 for _ in range(4)] if height else []
-    guess = amounts.get(vault, default_amount) if vault in amounts else default_amount
-    guess += sum(amounts.get(k, default_amount) for k in members[:count]) if tag == 2 and count else 0
+    guess = _get_strict(amounts, vault, default_amount) if vault in amounts else default_amount
+    guess += sum(_get_strict(amounts, k, default_amount) for k in members[:count]) if tag == 2 and count else 0
     guess = max(MIN64, min(MAX64, guess))
     cut = f2i(to_float(ratio) * flt(guess))
     if typical:
@@ -947,10 +969,10 @@ def callee_rows(image):
     out = []
     for row in rows:
         if row.op == "call":
-            out.append((hexa(row.va), "direct", hexa(row.target), names.get(row.target, "unnamed")))
+            out.append((hexa(row.va), "direct", hexa(row.target), _get_strict(names, row.target, "unnamed")))
         elif row.op == "calli" and row.a[0] == "m":
             slot = row.a[4]
-            out.append((hexa(row.va), "slot", hexa(slot), slot_names.get(slot, "unnamed"), hexa(relative.get(slot, 0))))
+            out.append((hexa(row.va), "slot", hexa(slot), _get_strict(slot_names, slot, "unnamed"), hexa(_get_strict(relative, slot, 0))))
         elif row.op == "calli":
             out.append((hexa(row.va), "register", "rbx or r15 loaded from slot 0x64dfb50", slot_names[SLOT_MEMCMP]))
     return out
@@ -1072,7 +1094,7 @@ def instruction_rows(image, counts):
         for row in F.decode_range(image, start, end):
             target = hexa(row.target) if row.target is not None and row.op in ("jcc", "jmp", "call") else ""
             rows.append((hexa(row.va), row.size, bytes(row.data).hex(), row.op + ("." + str(row.cc) if row.cc is not None and row.op in ("jcc", "set", "cmov") else ""),
-                         operand_text(row.a), operand_text(row.b), target, counts.get(row.va, 0)))
+                         operand_text(row.a), operand_text(row.b), target, _get_strict(counts, row.va, 0)))
     return rows
 
 
@@ -1108,7 +1130,7 @@ def block_line(rows, counts):
         ends = last.op
     else:
         ends = "falls to %s" % hexa(last.next)
-    return (hexa(rows[0].va), hexa(last.next), len(rows), ends, counts.get(rows[0].va, 0))
+    return (hexa(rows[0].va), hexa(last.next), len(rows), ends, _get_strict(counts, rows[0].va, 0))
 
 
 def tsv(name, header, rows):
