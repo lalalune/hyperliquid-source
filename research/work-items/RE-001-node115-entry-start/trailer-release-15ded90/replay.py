@@ -13,7 +13,7 @@ log = io.StringIO()
 with contextlib.redirect_stdout(log):
     stage = runpy.run_path(str(prev / "replay.py"))
 assert log.getvalue() == (prev / "offline.txt").read_text()
-print(stage["ctx"]["digest"], "stage replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
+print(stage["ctx"]["digest"], "stage replay", hashlib.sha256(log.getvalue().encode()).hexdigest(), flush=True)
 record, edge, slot, compare = (stage[k] for k in ("record", "edge", "slot", "compare"))
 spawn = stage["spawn"]
 elf = stage["build"](root, "trailer")
@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["rustc", "--edition=2021", "--test", "trailer.rs", "-o", test],
                    cwd=root, check=True)
     assert "1 passed; 0 failed" in subprocess.check_output([test], text=True)
-    print("synthetic strong/weak counts, panic, sentinel and four layouts passed")
+    print("synthetic strong/weak counts, panic, sentinel and four layouts passed", flush=True)
 slot(0x64dfdc0, 0x5ce8580)
 slot(0x64df4c0, 0x1680cab)
 slot(0x64dfdb8, 0x5ce86d0)
@@ -61,4 +61,4 @@ assert elf.get_section_by_name(".gcc_except_table.slow").data() == lsda + bytes(
 for site, dest in [(0x5ce85f6, 0x64df4a0), (0x5ce7e49, 0x64df4a0),
                    (0x5ce860b, 0x5ce7e00), (0x5ce8613, 0x63f0a50)]:
     edge(site, dest)
-print("two 28-byte trailer LSDAs and 13-byte slow LSDA match")
+print("two 28-byte trailer LSDAs and 13-byte slow LSDA match", flush=True)
