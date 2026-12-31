@@ -218,6 +218,8 @@ def _refuse_surrogate_text(value, active=()):
         except UnicodeEncodeError:
             raise ValueError('JSON requires UTF-8 text') from None
     elif type(value) in (dict, list, tuple):
+        if len(active) > 100:
+            raise ValueError('JSON requires shallow values')
         if id(value) in active:
             raise ValueError('JSON requires acyclic values')
         active = active + (id(value),)
