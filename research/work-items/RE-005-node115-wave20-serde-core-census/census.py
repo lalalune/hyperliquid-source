@@ -360,7 +360,7 @@ def generate(deps_dir: Path):
         'records': records,
     }
     (HERE / 'bodies.bin').write_bytes(bytes(buf))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
     print(f'GENERATED {len(windows)} windows / {total:,} B ({raw:,} raw-equal), {len(index)} bodies, '
           f'{len(templates)} templates, rejected={dict(rejected)}')
     for k in sorted(fam_w):
