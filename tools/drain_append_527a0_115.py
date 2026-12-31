@@ -54,7 +54,10 @@ def _qword(name, value):
     # base count / guard target stored or traced would not be
     # the qword the routine reads. Bool/float likewise refused.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        # No %r of the rejected value: a value whose __repr__
+        # raises escaped as that exception instead of this
+        # refusal (and a huge repr would be rendered whole).
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
