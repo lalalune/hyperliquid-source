@@ -181,7 +181,7 @@ def main():
     for dest in (0x3c03730, 0x3c03900):
         require(helpers[dest] in funcs and 'QuestionSpec$GT$9serialize' in helpers[dest], 'QuestionSpec call')
     doc = dict(component='risk', target_sha256=elf.TARGET_SHA256, records=records)
-    for name, data in [('bodies.bin', bodies), ('records.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, data in [('bodies.bin', bodies), ('records.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
