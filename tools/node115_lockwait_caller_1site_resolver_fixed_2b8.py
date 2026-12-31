@@ -8,6 +8,32 @@ import struct
 import subprocess
 import sys
 
+
+def _exact_int(value=0, base=None):
+    # int() accepts underscore, surrounding-whitespace and non-ASCII
+    # digit spellings ('1_0', ' 10 ', Arabic-Indic digits), so a
+    # respelled numeric field reads as a value it does not spell.
+    # Evidence numbers are exact ASCII digit strings (optional sign,
+    # optional 0x for base 16); anything else refuses.
+    if base is not None:
+        if type(value) is not str:
+            raise TypeError('int() base argument needs a string')
+        text = value[1:] if value[:1] in ('+', '-') else value
+        if base == 16 and text[:2] in ('0x', '0X'):
+            text = text[2:]
+        alphabet = '0123456789abcdefghijklmnopqrstuvwxyz'[:base] if 2 <= base <= 36 else ''
+        if base == 16:
+            alphabet += 'ABCDEF'
+        if not text or not alphabet or any(c not in alphabet for c in text):
+            raise ValueError('numeric text is not an exact base-%d spelling' % base)
+        return int(value, base)
+    if type(value) is str:
+        text = value[1:] if value[:1] in ('+', '-') else value
+        if not text or any(c not in '0123456789' for c in text):
+            raise ValueError('numeric text is not an exact decimal spelling')
+    return int(value)
+
+
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-fixed-2b8"
 START = 0x63A1B50
 END = 0x63A1E10
@@ -121,7 +147,7 @@ def strict_lines(text):
 
 
 def addr_of(line):
-    return int(line.split(":", 1)[0].strip(), 16)
+    return _exact_int(line.split(":", 1)[0].strip(), 16)
 
 
 def mnemonic_of(line):
@@ -192,14 +218,14 @@ def dst_reg(line):
 
 def parse_int(v):
     if isinstance(v, str):
-        return int(v, 16)
-    return int(v)
+        return _exact_int(v, 16)
+    return _exact_int(v)
 
 
 def parse_range(v):
     if isinstance(v, str) and ".." in v:
         a, b = v.split("..")
-        return (int(a, 16), int(b, 16))
+        return (_exact_int(a, 16), _exact_int(b, 16))
     if isinstance(v, list) and len(v) == 2:
         return (parse_int(v[0]), parse_int(v[1]))
     return None
@@ -597,7 +623,7 @@ def main():
     for l in calls:
         m = re.search(r"\tcall\s+([0-9a-f]+)", l)
         if m:
-            t = int(m.group(1), 16)
+            t = _exact_int(m.group(1), 16)
             tgt[t] = tgt.get(t, 0) + 1
     indirect = [l for l in calls
                 if re.search(r"\tcall\s+\*", l)]
@@ -706,7 +732,7 @@ def main():
 
     def jump_target(line):
         m = re.search(r"\s([0-9a-f]{6,})\s*<", line)
-        return int(m.group(1), 16) if m else None
+        return _exact_int(m.group(1), 16) if m else None
 
     outside = []
     for l in jmps:
@@ -986,7 +1012,7 @@ def main():
     # fall through except noreturn PLT calls; ret is terminal).
     def call_target(line):
         m = re.search(r"\tcall\s+([0-9a-f]+)", line)
-        return int(m.group(1), 16) if m else None
+        return _exact_int(m.group(1), 16) if m else None
 
     NORETURN = {0x63F0D70}
     succ = {}
