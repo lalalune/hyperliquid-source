@@ -211,7 +211,7 @@ def main():
     inputs = {k: sha256((BASE/k).read_bytes()).hexdigest()
               for k in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "src/tags.rs")}
     data = dict(target_sha256=sha256(node.blob).hexdigest(), model=inputs, records=result)
-    for name, raw in [("compiled.json", (json.dumps(data, indent=2)+"\n").encode()), ("bodies.bin", blob)]:
+    for name, raw in [("compiled.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", blob)]:
         if args.write:
             (HERE/name).write_bytes(raw)
         assert (HERE/name).read_bytes() == raw, name
