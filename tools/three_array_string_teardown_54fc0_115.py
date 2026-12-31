@@ -65,6 +65,9 @@ def teardown(holder):
             if elements:
                 raise ValueError(f"vector {name}: null begin with elements")
             continue
+        cap_bytes = _qword("capacity_bytes", capacity_bytes)
+        if cap_bytes < len(elements) * 32:
+            raise ValueError(f"vector {name}: capacity_bytes below element span")
         for index, element in enumerate(elements):
             if type(element) is not tuple or len(element) != 2:
                 raise ValueError(
@@ -79,6 +82,5 @@ def teardown(holder):
                 # sized delete takes (capacity + 1) modulo 2**64.
                 size = (_qword("capacity", capacity) + 1) & MASK64
                 frees.append(("elem", name, index, size))
-        frees.append(("buffer", name,
-                      _qword("capacity_bytes", capacity_bytes)))
+        frees.append(("buffer", name, cap_bytes))
     return frees
