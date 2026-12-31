@@ -756,7 +756,7 @@ def collect(data: bytes) -> dict[str, object]:
 
 def render(name, item):
     if name.endswith('.json'):
-        return (json.dumps(item, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+        return (json.dumps(item, indent=2, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
     if not name.endswith('.tsv') or not item:
         raise ValueError('unknown output format')
     output = io.StringIO(newline='')
