@@ -134,7 +134,7 @@ class TestTransportLimitedDecodeWave2115(unittest.TestCase):
         work_base.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="stage-ldw2-", dir=str(work_base)) as td:
             mini_reg = Path(td) / "mini-registry.json"
-            mini_reg.write_text(json.dumps(mini_reg_obj), encoding="utf-8")
+            mini_reg.write_text(json.dumps(mini_reg_obj, sort_keys=True), encoding="utf-8")
             cov = bp.load_coverage(ROOT, str(mini_reg.relative_to(ROOT)), comps)
             t_cov = cov["components"]["transport"]
             self.assertEqual(t_cov["windows"], 3)
