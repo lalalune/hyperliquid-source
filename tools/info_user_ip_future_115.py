@@ -418,6 +418,32 @@ def _refuse_surrogate_text(value, active=()):
 def render(result):
     _require_fields('_refuse_surrogate_text', 'json')
     _refuse_surrogate_text(result)
+    # Only the exact evidence bind produces may render: a
+    # top-level list, tuples, floats (NaN dumps as the
+    # invalid JSON token NaN), bytes or non-text keys were
+    # emitted as if they were that evidence. Require exact
+    # acyclic values throughout, as the sibling tools do.
+    def check(value, active=()):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact evidence values')
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
