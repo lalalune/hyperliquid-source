@@ -98,7 +98,7 @@ def run(args):
                 key = ('MapVisitor<nested_seq::ReadPrecompileInput' in name, 'SeqDeserializer<' in name)
                 assert key not in symbols
                 symbols[key] = (obj, fn, name)
-    print('node115', c.SHA)
+    print('node115', c.SHA, flush=True)
     pool, rows = bytearray(), []
     for start, (length, caller, site, _, inner, binary) in CASES.items():
         edge(t, caller, site, start)
@@ -132,12 +132,12 @@ def run(args):
                          caller=hex(caller), call_site=hex(site)))
         pool.extend(body)
         print(hex(start), label, length, 'raw', metrics['raw_equal_bytes'], 'non-reloc',
-              metrics['equal_non_relocation_bytes'], 'fields', len(rel), 'LSDA', len(eh['lsda_hex'])//2)
+              metrics['equal_non_relocation_bytes'], 'fields', len(rel), 'LSDA', len(eh['lsda_hex'])//2, flush=True)
     doc = dict(target_sha256=c.SHA, crate='nested_seq', windows_total=len(rows),
                bytes_total=len(pool), raw_equal_bytes=sum(w['raw_equal_bytes'] for w in rows),
                unique_bodies=len({w['body_sha256'] for w in rows}), windows=rows)
-    print('total', len(pool), 'raw', doc['raw_equal_bytes'], 'pool sha256', sha(pool))
-    print('4 complete extents, caller edges, CFI, LSDA, opcode and redirected GOT controls passed')
+    print('total', len(pool), 'raw', doc['raw_equal_bytes'], 'pool sha256', sha(pool), flush=True)
+    print('4 complete extents, caller edges, CFI, LSDA, opcode and redirected GOT controls passed', flush=True)
     for filename, data in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
         if args.write:
             (HERE / filename).write_bytes(data)
