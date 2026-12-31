@@ -163,11 +163,11 @@ def published_data_shards(data_rows, shard_rows=DATA_COVERAGE_SHARD_ROWS):
     for idx in range(0, len(data_rows), shard_rows):
         rel = f'{DATA_COVERAGE_DIR}/{len(shards) + 1:02d}.json'
         shards.append(rel)
-        files[rel] = json.dumps({'data_windows': data_rows[idx:idx + shard_rows]}, separators=(',', ':')) + '\n'
+        files[rel] = json.dumps({'data_windows': data_rows[idx:idx + shard_rows]}, separators=(',', ':'), allow_nan=False) + '\n'
     files[DATA_COVERAGE_INDEX] = json.dumps(
         {'schema_version': 1, 'total_windows': len(data_rows), 'shards': shards},
         indent=2,
-    ) + '\n'
+     allow_nan=False) + '\n'
     return files
 
 def update_readme_progress(readme, block):
@@ -713,10 +713,10 @@ def generate(root=ROOT):
     # One file with both kinds of window passed GitHub's 100 MiB per-file limit, so data rows have their own.
     published = published_coverage(coverage)
     data_rows = published.pop('data_windows', [])
-    result = {'research/catalogue/components.json': json.dumps(output, indent=2)+'\n',
-              'research/catalogue/byte-coverage.json': json.dumps(published, separators=(',', ':'))+'\n',
+    result = {'research/catalogue/components.json': json.dumps(output, indent=2, allow_nan=False)+'\n',
+              'research/catalogue/byte-coverage.json': json.dumps(published, separators=(',', ':'), allow_nan=False)+'\n',
               **published_data_shards(data_rows),
-              'research/catalogue/seed-candidates.json': json.dumps({'binary_sha256': hashlib.sha256(data).hexdigest(), 'status': 'No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.', 'items': []}, indent=2)+'\n',
+              'research/catalogue/seed-candidates.json': json.dumps({'binary_sha256': hashlib.sha256(data).hexdigest(), 'status': 'No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.', 'items': []}, indent=2, allow_nan=False)+'\n',
               'README.md': update_readme_progress((root/'README.md').read_text(), render_readme_progress(components, progress, coverage, module_code(root, components, coverage), _load_json(root / SCORECARD)['release_requirements'])),
               'docs/assets/research-progress.svg': render_progress_banner(inventory, coverage),
               'research/catalogue/questions.json': questions_json,
