@@ -240,7 +240,7 @@ def main():
         placed_fdes=len(exact), placed_bytes=sum(len(r['fde']['placed'])//2 for r in exact),
         distinct_cie_bytes=sum(len(b)//2 for b in {r['cie']['placed'] for r in exact}),
         lsda_bytes=sum(len(r['lsda']['placed'])//2 for r in exact if r['lsda']))
-    raw = json.dumps(result, indent=2)+'\n'
+    raw = json.dumps(result, indent=2, sort_keys=True)+'\n'
     print(result['metrics'])
     dest = HERE/'records.json'
     if sys.argv[1:] == ['--write']:
