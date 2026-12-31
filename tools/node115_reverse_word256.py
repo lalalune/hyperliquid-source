@@ -109,8 +109,11 @@ def direct_scan(data, text, target=START):
 
 def relocations(data, secs):
     """Read ELF64 Rela records naming this entry as a relative addend."""
-    rela = next(s for s in secs if s['name'] == '.rela.dyn')
-    if rela['size'] % 24:
+    relas = [s for s in secs if s['name'] == '.rela.dyn']
+    if len(relas) != 1:
+        raise ValueError('expected exactly one .rela.dyn section')
+    rela = relas[0]
+    if rela['size'] % 24 or rela['offset'] < 0 or rela['offset'] + rela['size'] > len(data):
         raise ValueError('invalid Rela size')
     rows = []
     for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
