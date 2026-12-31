@@ -272,7 +272,7 @@ def verify(write=False, compile_again=False):
                   capstone=d.capstone.__version__, dynamic=dynamic,
                   inputs={str(p.relative_to(ROOT)): d.digest(p.read_bytes())
                           for p in [*sources, CALLS, ITER]}, records=records)
-    for path, text in [(record_path, json.dumps(packet, indent=2) + "\n"),
+    for path, text in [(record_path, json.dumps(packet, indent=2, sort_keys=True) + "\n"),
                        (raw_path, "\n".join(raw[i:i+64].hex() for i in range(0, len(raw), 64)) + "\n")]:
         if write:
             path.write_text(text)
