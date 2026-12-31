@@ -14,7 +14,12 @@ import block_link as link
 
 def packages(lock):
     rows = tomllib.loads(lock.read_text())["package"]
-    return {(p["name"], p["version"]): (p.get("source"), p.get("checksum")) for p in rows}
+    found = {}
+    for p in rows:
+        key = (p["name"], p["version"])
+        link.check(key not in found, "duplicate package " + p["name"])
+        found[key] = (p.get("source"), p.get("checksum"))
+    return found
 
 
 def stage(work):
@@ -50,7 +55,8 @@ def canonical(name):
 def compare_fields(fresh, stored, forward, reverse):
     for f, s in zip(fresh, stored, strict=True):
         for key in ("offset", "kind", "addend", "data", "object", "table"):
-            link.check(f.get(key) == s.get(key), "compiler field " + key)
+            link.check((key in f) == (key in s) and f.get(key) == s.get(key),
+                       "compiler field " + key)
         a, b = f["symbol"], s["symbol"]
         link.check(canonical(a) == canonical(b) and forward.setdefault(a, b) == b
                    and reverse.setdefault(b, a) == a, "symbol correspondence")
