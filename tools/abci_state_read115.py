@@ -1176,6 +1176,8 @@ def main(argv=None):
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--old-elf', type=Path, help='optional authenticated historical cross-check')
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = args.binary.read_bytes()
     authenticate(data)
     comparison = compare_old(args.old_elf.read_bytes(), data) if args.old_elf else None
