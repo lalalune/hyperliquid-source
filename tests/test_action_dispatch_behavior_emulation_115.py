@@ -18,6 +18,8 @@ MANIFEST = PACKET / "MANIFEST.sha256"
 
 class ActionDispatchBehaviorEmulation115Test(unittest.TestCase):
     def test_manifest_sha256_entries_match(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-dispatch-arm-emulation/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'emulate.py', 'offline.log', 'vectors.tsv'])
         lines = [l.strip() for l in MANIFEST.read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 4)
         seen = set()
