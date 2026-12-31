@@ -223,7 +223,7 @@ def main():
         record = examine(node, *compile_pair(Path(d)/'first'))
         require(record == examine(node, *compile_pair(Path(d)/'second')), 'build drift')
     path = HERE/'steps.json'
-    raw = json.dumps(record, indent=1)+'\n'
+    raw = json.dumps(record, indent=1, sort_keys=True)+'\n'
     if write:
         path.write_text(raw)
     require(path.read_text() == raw, 'record drift')
