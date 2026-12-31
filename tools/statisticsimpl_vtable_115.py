@@ -87,6 +87,17 @@ Algorithms reused here (faithful to the sibling models):
 
 import math
 
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
+
 MASK64 = (1 << 64) - 1
 
 
@@ -357,7 +368,7 @@ def cpu_shard_pick(cpuid_max_leaf, ebx_leaf1):
     """
     # cpu_shard_pick.txt 0x60d5cde..0x60d5ce0: test %eax,%eax / je tests only
     # the 32-bit EAX register returned by CPUID leaf 0.
-    if (cpuid_max_leaf & 0xFFFFFFFF) == 0:
+    if (_exact_mask(cpuid_max_leaf, 0xFFFFFFFF)) == 0:
         return -1
     return (ebx_leaf1 >> 24) & 0xFF
 
