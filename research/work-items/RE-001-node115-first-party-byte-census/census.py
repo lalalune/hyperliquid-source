@@ -484,13 +484,13 @@ def main():
     if args.generate:
         census, blob = build_census(ROOT)
         (HERE / 'bodies.bin').write_bytes(blob)
-        (HERE / 'census.json').write_text(json.dumps(census, indent=1) + '\n', encoding='utf-8')
+        (HERE / 'census.json').write_text(json.dumps(census, indent=1, sort_keys=True) + '\n', encoding='utf-8')
         (HERE / 'README.md').write_text(render_readme(census), encoding='utf-8')
         manifest_lines = []
         for name in ('README.md', 'bodies.bin', 'census.json', 'census.py', 'wave3_specs.json'):
             manifest_lines.append(f'{sha((HERE / name).read_bytes())}  {name}')
         (HERE / 'MANIFEST.sha256').write_text('\n'.join(manifest_lines) + '\n', encoding='utf-8')
-        print(json.dumps(census['totals'], indent=2))
+        print(json.dumps(census['totals'], indent=2, sort_keys=True))
     elif args.verify:
         census = verify_committed(ROOT, rebuild=args.rebuild)
         print(f"Verified {census['totals']['windows']} first-party windows "
