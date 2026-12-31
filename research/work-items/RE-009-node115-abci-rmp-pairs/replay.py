@@ -159,7 +159,7 @@ def main():
         n:sha((BASE/n/"harness/Cargo.lock").read_bytes()) for n in
         ("RE-001-node115-state-json-readers","RE-010-node115-l1-shared-hash-byte-matches")})
     for name, content in [("bodies.bin", data),
-                          ("census.json", json.dumps(doc, indent=2, default=bytes.hex).encode()+b"\n")]:
+                          ("census.json", json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True).encode()+b"\n")]:
         p = HERE/name
         if "--write" in sys.argv:
             p.write_bytes(content)
