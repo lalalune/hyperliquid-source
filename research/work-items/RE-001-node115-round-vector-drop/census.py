@@ -215,12 +215,12 @@ def main():
         BIN.write_bytes(blob)
         DOC.write_bytes(record)
     check(blob == BIN.read_bytes() and record == DOC.read_bytes(), "stale replay")
-    print("RE-001 #115", DIGEST, "two identical comparisons")
+    print("RE-001 #115", DIGEST, "two identical comparisons", flush=True)
     windows = []
     for i,r in enumerate(rows):
         a = r["start"]
         print(hex(a), r["raw_equal_bytes"], "/", r["end"]-a, "raw,", r["equal_non_relocation_bytes"],
-              "outside",len(r["relocations"]),"fields")
+              "outside",len(r["relocations"]),"fields", flush=True)
         if a != ROOT_VA:
             continue
         label = "core::ptr::drop_in_place layout with header, 104-byte row vector and 24-byte L1Map entries"
@@ -232,9 +232,9 @@ def main():
             source=dict(path=str(BIN.relative_to(ROOT)), encoding="binary", offset=r["source_offset"],
                         length=r["end"]-a, body_sha256=r["source_body_sha256"]),
             relocations=dict(path=str(DOC.relative_to(ROOT)), pointer=["records",i,"relocations"])))
-    print("Only 0x1d93930 registered here. Rejected shifted vector, extent, opcode and 20 destination changes.")
+    print("Only 0x1d93930 registered here. Rejected shifted vector, extent, opcode and 20 destination changes.", flush=True)
     for gap in gaps:
-        print("Gap",hex(gap["start"]),gap["source_size"],"/",gap["target_size"])
+        print("Gap",hex(gap["start"]),gap["source_size"],"/",gap["target_size"], flush=True)
     if args.register or not args.record:
         pins = {str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in (BIN,DOC)}
         for w in windows:
