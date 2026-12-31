@@ -51,6 +51,19 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+from pathlib import Path as _ExactPath
+
+def _exact_path(value):
+    # Path('a//b'), Path('a/./b') and Path('a/b/') all read
+    # as Path('a/b'), so a respelled path reads as a path it
+    # does not spell instead of refusing like any other
+    # malformed evidence path. Evidence paths are exact.
+    if type(value) is not str or not value or str(_ExactPath(value)) != value:
+        raise ValueError('path is not an exact path spelling')
+    return _ExactPath(value)
+
+
 SLUG = "RE-001-node115-lu-giveback"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
@@ -906,7 +919,7 @@ def _packet_dir(packet_dir):
     """Packet directory as a Path: a str assignment is
     accepted exactly, anything else refused."""
     _path(packet_dir, "packet path")
-    return Path(packet_dir)
+    return _exact_path(packet_dir)
 
 
 def _packet():
