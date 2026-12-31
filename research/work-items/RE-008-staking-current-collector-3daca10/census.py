@@ -173,7 +173,7 @@ def main():
     packet = HERE / "census.json"
     body = HERE / "bodies.bin"
     if sys.argv[1:] == ["--write"]:
-        packet.write_text(json.dumps(out, indent=2) + "\n")
+        packet.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
         body.write_bytes(bytes.fromhex(r["raw"]))
     check(json.loads(packet.read_text()) == out and body.read_bytes().hex() == r["raw"], "records")
     build_delta([r], sha(body.read_bytes()), sha(packet.read_bytes()))
