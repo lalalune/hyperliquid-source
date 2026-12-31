@@ -39,6 +39,23 @@ LIMITS=('Only the shim\'s own 19 bytes are qualified. The transformation is stat
  'and are cited context, not re-derived. No captured code executed.')
 
 
+
+def _section_219_0004(rows, name, optional=False, predicate=None):
+    # One name, one section: a next() first-match lookup silently
+    # took the first section when the ELF carried two with the
+    # same name, so which bytes were read was decided by table
+    # order. Refuse duplicates (unique_sections siblings on the
+    # same pinned binary already require this).
+    matches = [row for row in rows if row['name'] == name
+               and (predicate is None or predicate(row))]
+    if len(matches) > 1:
+        raise ValueError('duplicate section name: ' + name)
+    if not matches:
+        if optional:
+            return None
+        raise ValueError('missing section: ' + name)
+    return matches[0]
+
 def read(data,va,n):
     if type(data) not in (bytes, bytearray) or type(va) is not int or type(n) is not int or n <= 0:
         raise ValueError('read requires exact bytes/bytearray data, exact int va and positive exact int n')
@@ -50,7 +67,7 @@ def read(data,va,n):
 
 
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_section_219_0004(sections(data), '.rela.dyn')
     by_offset={}
     by_addend={}
     addend_field={}
@@ -135,7 +152,7 @@ def argument_rows():
 
 
 def direct_refs(data,opcode):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_section_219_0004(sections(data), '.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     count=0;index=body.find(bytes([opcode]))
     while index!=-1:
