@@ -113,12 +113,12 @@ for r in rows:
   r['status']='prior_packet_comparison'; counts['unregistered']-=1; counts['prior_packet_comparison']+=1
 summary={'target_sha256':sha(data),'baseline_commit':BASE_REV,'source_census_sha256':sha((BASE/'census.json').read_bytes()),'source_bodies_sha256':sha(bodies),'text':text,'text_fdes':len(ends),'counts':dict(counts),'new_windows':sum(x['status']=='unregistered' for x in rows),'new_bytes':sum(x['bytes'] for x in rows if x['status']=='unregistered'),'unique_retained_templates':len(seen),'records':rows,'controls':controls,'prior_comparisons':prior,'rejected_small_examples':rejected_small}
 if '--write' in sys.argv:
- (HERE/'measurements.json').write_text(json.dumps(summary,indent=2)+'\n')
+ (HERE/'measurements.json').write_text(json.dumps(summary,indent=2, sort_keys=True)+'\n')
 else:
  expected=json.loads((HERE/'measurements.json').read_text())
  summary['baseline_commit']=expected['baseline_commit']
  assert summary==expected,'measurements differ'
-print(json.dumps({k:v for k,v in summary.items() if k not in ('records','controls','text','prior_comparisons','rejected_small_examples')},indent=2))
+print(json.dumps({k:v for k,v in summary.items() if k not in ('records','controls','text','prior_comparisons','rejected_small_examples')},indent=2, sort_keys=True))
 for r in rows:
  if r['status']=='unregistered': print(hex(r['start']),r['bytes'],r['source_symbol'])
 
