@@ -305,7 +305,7 @@ def rebuild(args, tmp):
                   worker_sha256=WORKER, records=rows, previously_covered=old_rows, helpers=e.helpers,
                   code_sha256=digest(image), code_bytes=len(image), text_sha256=digest(text), runs=runs)
     return {"linked-code.bin": image, "linked-text.bin": text,
-            "linked-comparison.json": (json.dumps(report, indent=2)+"\n").encode()}
+            "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
