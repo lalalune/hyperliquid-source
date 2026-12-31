@@ -77,6 +77,11 @@ def parse_decimal_u64(text):
     # different digits through __bytes__, and a memoryview over
     # wider elements reinterprets its storage as digit bytes;
     # neither is the byte view the parser reads.
+    if type(text) is memoryview:
+        try:
+            text.itemsize
+        except ValueError:
+            raise TypeError("text must be bytes-like") from None
     if type(text) not in (bytes, bytearray, memoryview) or (
             type(text) is memoryview and (text.itemsize != 1
                                           or text.ndim != 1
