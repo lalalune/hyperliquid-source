@@ -381,7 +381,7 @@ def measure(t, tmp):
             changed = [i for i, (x, y) in enumerate(zip(code, wrong)) if i not in skip and x != y]
             require(changed, change)
             print(key, 'rejected', tag, len(wrong), 'bytes, first differences', changed[:8])
-    return {'cleanup.bin': cleanup, 'comparison.json': (json.dumps(doc, indent=2, default=bytes.hex)+'\n').encode(),
+    return {'cleanup.bin': cleanup, 'comparison.json': (json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True)+'\n').encode(),
             'tree.bin': compiled['ExtractIf'][1], 'ring.bin': compiled['ring'][1], 'payload-ring.bin': alt['ring'][1]}
 
 
