@@ -13,9 +13,9 @@ assert (start, end) == (0x37c4430, 0x37c4644)
 raw = image.blob[image.offset(start):image.offset(end)]
 rows = list(decoder.disasm(raw, start))
 assert sum(i.size for i in rows) == len(raw)
-print('FDE', hex(start), hex(end))
+print('FDE', hex(start), hex(end), flush=True)
 for i in rows:
-    print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-')
+    print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-', flush=True)
 
 
 class TreeCaller(ring['Caller']):
@@ -95,7 +95,7 @@ with TemporaryDirectory() as tmp:
     inputs = b''.join(pack('<I', len(data)) + data for _, data in cases)
     actual = check_output([exe], input=inputs).decode().splitlines()
 wrong = [(key, a, b) for (key, _), a, b in zip(cases, expected, actual, strict=True) if a != b]
-print('descriptor tree', tree_count, 'ring', len(cases)-tree_count, '48-byte mismatches', len(wrong), '/', len(cases), wrong[:2])
+print('descriptor tree', tree_count, 'ring', len(cases)-tree_count, '48-byte mismatches', len(wrong), '/', len(cases), wrong[:2], flush=True)
 assert not wrong
 for va, old, new in [(0x37c4601, 8, 16), (0x37c455d, 0x48, 0x40), (0x4351f2a, 0x42, 0x43)]:
     assert image.blob[image.offset(va)] == old
@@ -103,7 +103,7 @@ for va, old, new in [(0x37c4601, 8, 16), (0x37c455d, 0x48, 0x40), (0x4351f2a, 0x
     for (key, data), exp in zip(cases, expected):
         got = mutant.project(data)
         if got != exp:
-            print('detected', hex(va), hex(old), '->', hex(new), key, exp, got)
+            print('detected', hex(va), hex(old), '->', hex(new), key, exp, got, flush=True)
             break
     else:
         raise AssertionError(hex(va))
