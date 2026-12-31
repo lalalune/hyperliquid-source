@@ -196,7 +196,7 @@ summary = {'cases': len(input_lines), 'counts': dict(counts), 'mismatches': len(
            'derived_raw_sha256': computed.hexdigest(), 'frozen_raw_sha256': sha(expected),
            'source_sha256': sha((packet/'rust/lib.rs').read_bytes()),
            'independence': 'No packet modules imported; CPython binary64 and Fraction->float final rounding, joined membership columns, batched multiplicity subtraction, bisected histories/rings. This is not captured execution or a proof of generic-helper premises.'}
-(args.out/'value-review.json').write_text(json.dumps(summary, indent=2)+'\n')
-(args.out/'differences.json').write_text(json.dumps(differences, indent=2)+'\n')
-print(json.dumps(summary, indent=2))
+(args.out/'value-review.json').write_text(json.dumps(summary, indent=2, sort_keys=True)+'\n')
+(args.out/'differences.json').write_text(json.dumps(differences, indent=2, sort_keys=True)+'\n')
+print(json.dumps(summary, indent=2, sort_keys=True))
 require(not differences, 'independent values differ')
