@@ -207,7 +207,7 @@ if __name__ == "__main__":
     build(args.target_dir.resolve())
     bodies, result = audit(target,args.target_dir.resolve())
     for path, data in [(HERE/"bodies.bin", bodies),
-                       (HERE/"compiled.json", (json.dumps(result,indent=2)+"\n").encode())]:
+                       (HERE/"compiled.json", (json.dumps(result,indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, str(path))
