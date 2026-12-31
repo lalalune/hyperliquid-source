@@ -536,7 +536,7 @@ def run_negative_controls(records: list[dict], bodies: bytes, data: bytes, sec_m
     }
     tmp_reg = REPO / "work/i3926/_tmp_overlap_ctrl.json"
     tmp_reg.parent.mkdir(parents=True, exist_ok=True)
-    tmp_reg.write_text(json.dumps(staged))
+    tmp_reg.write_text(json.dumps(staged, sort_keys=True))
     try:
         try:
             byte_progress.load_coverage(REPO, tmp_reg.relative_to(REPO).as_posix(), comps)
@@ -564,7 +564,7 @@ def validate_staged_delta(delta: dict) -> dict:
     staged = dict(bw, evidence_sha256=merged_ev, windows=merged_wins)
     tmp_reg = REPO / "work/i3926/_tmp_staged_batch1.json"
     tmp_reg.parent.mkdir(parents=True, exist_ok=True)
-    tmp_reg.write_text(json.dumps(staged))
+    tmp_reg.write_text(json.dumps(staged, sort_keys=True))
     try:
         cov = byte_progress.load_coverage(REPO, tmp_reg.relative_to(REPO).as_posix(), comps)
     finally:
@@ -707,7 +707,7 @@ def main():
         }
         if args.write:
             (HERE / "bodies.bin").write_bytes(bytes(bodies_buf))
-            (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+            (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
         else:
             if (HERE / "bodies.bin").read_bytes() != bytes(bodies_buf):
                 raise ValueError("Rebuilt bodies.bin differs from committed bodies.bin")
@@ -743,7 +743,7 @@ def main():
     delta = build_delta(records)
     if args.delta_out:
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n")
     consensus_cov = validate_staged_delta(delta)
 
     s = doc["summary"]
