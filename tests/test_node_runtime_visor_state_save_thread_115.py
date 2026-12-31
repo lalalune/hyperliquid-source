@@ -8,6 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-012-node115-visor-state-save-thread'
+EXPECTED_MANIFEST_ENTRIES = ('../../../tests/test_node_runtime_visor_state_save_thread_115.py', 'README.md', 'build.sh', 'compiled.json', 'controls.py', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/base/Cargo.toml', 'probe/base/src/lib.rs', 'probe/hl/Cargo.toml', 'probe/hl/src/main.rs', 'probe/node/Cargo.toml', 'probe/node/src/lib.rs', 'probe/node/src/node.rs', 'rebuild.py', 'rebuilt.bin', 'records.json')
 sys.path.insert(0, str(ROOT / 'tools'))
 from verify_packets import digest, parse_manifest, resolved  # noqa: E402
 
@@ -34,6 +35,10 @@ class NodeVisorStateSaveThread(unittest.TestCase):
         REBUILD.check_operands(self.elf, self.labels, self.compiled, {function: bytes(code)})
 
     def test_manifest(self):
+        manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         for expected, relative in parse_manifest(PACKET / 'MANIFEST.sha256'):
             self.assertEqual(digest(resolved(ROOT, PACKET, relative)), expected)
 
