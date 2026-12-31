@@ -160,6 +160,12 @@ def relocations(data: bytes) -> dict:
         for off in range(0, len(blob), 24):
             addr, info, addend = struct.unpack_from("<QQq", blob, off)
             if info & 0xFFFFFFFF == 8:  # RELATIVE
+                # One slot, one addend: a second RELATIVE entry for the
+                # same address silently overwrote the first, so the
+                # census read whichever relocation came last.
+                if addr in mapping:
+                    raise ValueError(
+                        f"duplicate RELATIVE relocation slot {hx(addr)}")
                 mapping[addr] = addend
     return mapping
 
