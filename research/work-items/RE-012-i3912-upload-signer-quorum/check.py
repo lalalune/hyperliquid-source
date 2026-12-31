@@ -130,7 +130,7 @@ def function(objects, rows, row):
     frame = o.frame(i, 0)
     unwind = {k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items() if k in U.FIELDS}
     relocations = [{k: f[k] for k in ('offset', 'kind', 'addend')} for f in fields]
-    return dict(size=size, fields=fields, helpers=helpers, unwind=json.loads(json.dumps(unwind)), relocations=relocations), body
+    return dict(size=size, fields=fields, helpers=helpers, unwind=json.loads(json.dumps(unwind, sort_keys=True)), relocations=relocations), body
 
 
 def named(o, shndx, value):
@@ -241,7 +241,7 @@ def check(START, doc, body, node, quiet=False):
                 same |= mine == theirs
         (equal if same else other).append((dest, size, sorted({len(h['body']) // 2 for h in versions}), name))
     want = node.image.frame(START)
-    have = json.loads(json.dumps({k: v.hex() if isinstance(v, bytes) else v for k, v in want.items() if k in U.FIELDS}))
+    have = json.loads(json.dumps({k: v.hex() if isinstance(v, bytes) else v for k, v in want.items() if k in U.FIELDS}, sort_keys=True))
     mine = dict(doc['unwind'])
     padded = have['cfa'] != mine['cfa']  # four DW_CFA_nop bytes after the last FDE of an object
     have['cfa'], mine['cfa'] = (U.trimmed(bytes.fromhex(x['cfa'])).hex() for x in (have, mine))
@@ -279,14 +279,14 @@ def controls(START, doc, body, node):
     calls = [f for f in doc['fields'] if 'symbol' in f and f['kind'] == PLT32]
     for a, b in zip(calls, calls[1:]):
         if a['symbol'] != b['symbol']:
-            swap = json.loads(json.dumps(doc))
+            swap = json.loads(json.dumps(doc, sort_keys=True))
             for f in swap['fields']:
                 if f['offset'] == a['offset']:
                     f['symbol'] = b['symbol']
             trials.append((swap, body))
     for key in 'bytes', 'location', 'vtable', 'static', 'table', 'jump':
         for f in [f for f in doc['fields'] if key in f]:
-            swap = json.loads(json.dumps(doc))
+            swap = json.loads(json.dumps(doc, sort_keys=True))
             g, = [g for g in swap['fields'] if g['offset'] == f['offset']]
             if key == 'location':
                 g[key][1] += 1
@@ -337,7 +337,7 @@ def main():
     js, binary = HERE / 'records.json', HERE / 'body.bin'
     if args.build:
         doc, code = collect(args.build.resolve())
-        text = json.dumps(doc, separators=(',', ':')) + '\n'
+        text = json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n'
         if args.write:
             js.write_text(text)
             binary.write_bytes(code)
