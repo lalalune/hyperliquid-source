@@ -59,7 +59,7 @@ def verify():
     data = TARGET.read_bytes()
     if digest(data) != SHA:
         raise ValueError('Node #115 digest mismatch')
-    record = json.loads((PACKET / 'records.json').read_text())
+    record = json.loads((PACKET / 'records.json').read_text(encoding="utf-8"))
     _validate_record(record)
     if (record['start'], record['end']) != (START, END):
         raise ValueError('Migration bounds changed')
@@ -107,7 +107,7 @@ def build(output):
             raise ValueError('Compiled Rust differs from the frozen oracle')
         runs.append({'opt_level': opt, 'cases': len(inputs.splitlines()), 'equal': True})
     controls = []
-    original = (SOURCE / 'lib.rs').read_text()
+    original = (SOURCE / 'lib.rs').read_text(encoding="utf-8")
     for name, old, new in [('exponent-bias', '+ 1023', '+ 1022'),
                            ('tie-parity', 'significand & 1 != 0', 'significand & 1 == 0')]:
         if original.count(old) != 1:
