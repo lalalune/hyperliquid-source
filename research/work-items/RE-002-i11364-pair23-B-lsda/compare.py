@@ -245,4 +245,4 @@ def evidence(root):
 
 
 if __name__ == "__main__":
-    print(json.dumps(evidence(Path(sys.argv[1])), indent=2, default=bytes.hex))
+    print(json.dumps(evidence(Path(sys.argv[1])), indent=2, default=bytes.hex, sort_keys=True))
