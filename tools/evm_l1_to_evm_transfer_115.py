@@ -2104,6 +2104,8 @@ def main(argv=None):
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--scale", type=float, default=1.0, help="case count multiplier (default 1.0 = 20,000 cases)")
     a = ap.parse_args(argv)
+    if a.out is not None and not a.out.parts:
+        ap.error('--out must not be empty')
     try:
         s = generate(a.out, a.scale)
     except ToolError as e:
