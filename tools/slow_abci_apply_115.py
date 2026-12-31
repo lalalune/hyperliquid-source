@@ -163,6 +163,8 @@ def _exact_field(record, name):
 
 
 def extent(fdes, va):
+    if type(fdes) not in (list, tuple) or type(va) is not int or va < 0:
+        raise ValueError('extent requires a list/tuple of FDE records and an exact non-negative va')
     rows = []
     for f in fdes:
         start = _exact_field(f, 'start')
