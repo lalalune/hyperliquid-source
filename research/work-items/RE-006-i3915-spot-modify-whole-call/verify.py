@@ -116,7 +116,7 @@ def main():
                        for f in SWEPT])
     if a.no_mutations:
         if a.save: VECTORS.write_text(text)
-        print("vectors",records["vectors"]); print(json.dumps(records["modify_replies"])); return
+        print("vectors",records["vectors"]); print(json.dumps(records["modify_replies"], sort_keys=True)); return
     records["mutations"]=mutations(image)
     body=json.dumps(records,indent=1,sort_keys=True)+"\n"
     if a.save:
