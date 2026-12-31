@@ -172,9 +172,9 @@ def collect():
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--write',action='store_true');args=p.parse_args()
     report,excerpt=collect()
-    for name,text in [('records.json',json.dumps(report,indent=2)+'\n'),('observations.txt',excerpt)]:
+    for name,text in [('records.json',json.dumps(report,indent=2, sort_keys=True)+'\n'),('observations.txt',excerpt)]:
         if args.write:(HERE/name).write_text(text)
         else:assert (HERE/name).read_text()==text,name+' drift'
     print(json.dumps(dict(copy_register_calls_per_body=6,copy_calls_per_body=13,opaque_calls_remaining=1,
-        branch_cases=len(report['routes']),negative_controls=report['negative_controls'],full_identity=False)))
+        branch_cases=len(report['routes']),negative_controls=report['negative_controls'],full_identity=False), sort_keys=True))
     print('Python',platform.python_version(),'Capstone',capstone.__version__)
