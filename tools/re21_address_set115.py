@@ -666,7 +666,7 @@ def write_tsv(path, header, rows):
 
 
 def write_json(path, obj):
-    path.write_text(json.dumps(obj, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(obj, indent=2, ensure_ascii=True, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def generate(data, out):
@@ -751,9 +751,9 @@ def main():
     args = parser.parse_args()
     target_data = TARGET.read_bytes()
     if args.legacy is not None:
-        print(json.dumps({"optional_cross_release": compare_legacy(args.legacy.read_bytes(), target_data)}, sort_keys=True))
+        print(json.dumps({"optional_cross_release": compare_legacy(args.legacy.read_bytes(), target_data)}, sort_keys=True, allow_nan=False))
     summary = generate(target_data, args.out)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
