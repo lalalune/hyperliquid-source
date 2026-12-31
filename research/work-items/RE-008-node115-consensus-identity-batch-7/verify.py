@@ -123,7 +123,7 @@ def main():
     obj = build()
     check(obj == build(), "two fresh builds")
     result, body = analyze(Target(), obj)
-    for name, data in (("records.json", json.dumps(result, indent=2)), ("rebuilt.hex", body.hex())):
+    for name, data in (("records.json", json.dumps(result, indent=2, sort_keys=True)), ("rebuilt.hex", body.hex())):
         dest = HERE / name
         if sys.argv[1:] == ["--write"]:
             dest.write_text(data + "\n")
