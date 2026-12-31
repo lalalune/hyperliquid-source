@@ -36,12 +36,15 @@ class TestShfAllocFilter(unittest.TestCase):
     def test_ignores_non_alloc_sections_for_va_lookup(self):
         elf = _build_elf_with_non_alloc_sections()
         # VA 0x0 must NOT resolve to non-SHF_ALLOC .shstrtab (sh_addr=0, flags=0)
-        with self.assertRaises((ValueError, KeyError)):
+        with self.assertRaisesRegex(ValueError, "file-backed mapping"):
             m.read(elf, 0x0, 4)
-        # VA 0x1000 must resolve cleanly to SHF_ALLOC .text, ignoring non-SHF_ALLOC .comment
-        res = m.read(elf, 0x1000, 4)
-        payload = res[1] if isinstance(res, tuple) else res
-        self.assertEqual(payload, b"\x90" * 4)
+        # VA 0x1000 must resolve cleanly to SHF_ALLOC .text, ignoring non-SHF_ALLOC .comment:
+        # exact (offset, payload) tuple, last in-range bytes, and crossing the
+        # section end (into where only the non-alloc .comment would extend) refuses.
+        self.assertEqual(m.read(elf, 0x1000, 4), (0x100, b"\x90" * 4))
+        self.assertEqual(m.read(elf, 0x100c, 4), (0x10c, b"\x90" * 4))
+        with self.assertRaisesRegex(ValueError, "file-backed mapping"):
+            m.read(elf, 0x100e, 4)
 
 
 if __name__ == "__main__":
