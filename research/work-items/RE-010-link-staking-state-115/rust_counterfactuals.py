@@ -39,10 +39,10 @@ for name,(old,new) in changes.items():
  (O/("counterfactual-"+name+".stdout")).write_bytes(p.stdout);(O/("counterfactual-"+name+".stderr")).write_bytes(p.stderr)
  detected=p.returncode==101 and b"frozen_whole_state_transitions ... FAILED" in p.stdout
  records.append({"name":name,"exitCode":p.returncode,"compiledAndWholeStateComparisonFailed":detected,"sourceSha256":hashlib.sha256((crate/"src/lib.rs").read_bytes()).hexdigest(),"stdoutSha256":hashlib.sha256(p.stdout).hexdigest(),"stderrSha256":hashlib.sha256(p.stderr).hexdigest()})
- (O/"rust-counterfactuals.json").write_text(json.dumps({"records":records,"targetExecuted":False,"targetEmulated":False},indent=2)+"\n",encoding="utf-8",newline="\n")
+ (O/"rust-counterfactuals.json").write_text(json.dumps({"records":records,"targetExecuted":False,"targetEmulated":False},indent=2, sort_keys=True)+"\n",encoding="utf-8",newline="\n")
  print((p.stdout+p.stderr).decode(errors="replace")[-1500:],flush=True)
  assert detected,name
 assert hashlib.sha256((C/"src/lib.rs").read_bytes()).hexdigest()==original
 result={"records":records,"allNineCounterfactualsDetected":True,"productionSourceUnchanged":True,"targetExecuted":False,"targetEmulated":False,"nativeRuntimeEquivalenceClaimed":False}
-(O/"rust-counterfactuals.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8",newline="\n")
-print(json.dumps({"counterfactuals":9,"eachCompiledAndFailedExpectedComparison":True,"productionSourceUnchanged":True}),flush=True)
+(O/"rust-counterfactuals.json").write_text(json.dumps(result,indent=2, sort_keys=True)+"\n",encoding="utf-8",newline="\n")
+print(json.dumps({"counterfactuals":9,"eachCompiledAndFailedExpectedComparison":True,"productionSourceUnchanged":True}, sort_keys=True),flush=True)
