@@ -147,7 +147,7 @@ def main():
         start = hex(im.fde(pc)[0])
         trace[start] = trace.get(start,0)+1
     record = dict(**info, **proof, reached_sites=dict(sorted(trace.items())), changes=changes)
-    for name,body in [('records.json',json.dumps(record,indent=2)+'\n'),('cases.tsv',tsv)]:
+    for name,body in [('records.json',json.dumps(record,indent=2, sort_keys=True)+'\n'),('cases.tsv',tsv)]:
         if args.write:
             (HERE/name).write_text(body)
         require((HERE/name).read_text()==body, 'drift '+name)
