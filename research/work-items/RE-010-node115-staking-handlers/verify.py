@@ -142,7 +142,7 @@ def audit(image, roots):
         different.append(dict(arm=arm, symbol=symbol, start=hex(va), size=size, rebuilt=body.hex(),
                               fields=fields, comparison='unequal extent, no mask or credit'))
     report = dict(sha256=ad.SHA256, builds=builds, controls=controls, unmatched=different)
-    return {'records.json': json.dumps(report, indent=2) + '\n',
+    return {'records.json': json.dumps(report, indent=2, sort_keys=True) + '\n',
             'rebuilt.hex': '\n'.join(hexes) + '\n'}
 
 
