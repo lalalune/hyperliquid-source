@@ -45,7 +45,7 @@ record={'target_sha256':m.PIN,'start':hex(BASE),'end':hex(END),'file_offset':hex
         'cfg':cfg,'xrefs':xrefs,'bindings':{k:hex(v) for k,v in bindings.items()},
         'parser_sha256':hashlib.sha256(PARSER.read_bytes()).hexdigest()}
 if '--record' in sys.argv:
-    (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n')
+    (HERE/'observations.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
     (HERE/'original.txt').write_text(raw)
 else:
     assert record==json.loads((HERE/'observations.json').read_text())
@@ -103,4 +103,4 @@ for number in range(2):
 assert reports[0]==reports[1], 'fresh builds differ'
 result={'rustc':version,'capstone':capstone.__version__,'target_sha256':m.PIN,'builds':reports,
         'dependency_policy':'Existing pinned repository vendor sources only; cargo offline locked, two jobs; no target execution.'}
-print(json.dumps(result,indent=2))
+print(json.dumps(result,indent=2, sort_keys=True))
