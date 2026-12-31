@@ -100,7 +100,7 @@ def capture(directory, tag):
 
 def main(base):
     builds = {tag: capture(base/tag, tag) for tag in ROLES}
-    (base/"objects.json").write_text(json.dumps(builds, indent=2)+"\n")
+    (base/"objects.json").write_text(json.dumps(builds, indent=2, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
