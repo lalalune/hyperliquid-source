@@ -94,6 +94,8 @@ ROT13_OPTIONS = "ROT13BlockCipherOptions"
 
 def ends_with(name, suffix):
     """rocksdb::EndsWith 0x61d1390."""
+    if type(name) is not str or type(suffix) is not str:
+        raise ValueError('ends_with requires exact str name and suffix')
     return name.endswith(suffix)
 
 
