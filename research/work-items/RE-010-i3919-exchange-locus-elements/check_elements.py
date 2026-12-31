@@ -208,7 +208,7 @@ def main():
         print(hex(r['start']), hex(r['end']), r['raw_equal_bytes'], 'raw,', len(r['relocations']), 'RELA, placement and unwind equal',
               'control' if r in doc['controls'] else 'new')
     print(doc['raw_equal_bytes'], '/', doc['bytes_total'], 'raw, shifts, swapped callees and byte flips rejected')
-    for file, blob in [('census.json', (json.dumps(doc, indent=1)+'\n').encode()), ('bodies.bin', data)]:
+    for file, blob in [('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()), ('bodies.bin', data)]:
         if args.write:
             (HERE/file).write_bytes(blob)
         require((HERE/file).read_bytes() == blob, file)
