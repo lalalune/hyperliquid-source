@@ -182,9 +182,11 @@ def pow10_divisibility_gate(out, value, index, context):
 
     count = _u64(_field("count"), "count")
     if index >= count:
-        raise IndexPanic(
+        error = IndexPanic(
             "index %#x >= count %#x (static 0x6476678)"
             % (index, count))
+        error.index, error.count, error.static = index, count, 0x6476678
+        raise error
     elements = _field("elements")
     if type(elements) not in (list, tuple):
         raise TypeError("elements must be a list or tuple of u64")
