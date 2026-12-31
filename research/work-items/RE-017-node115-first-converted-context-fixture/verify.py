@@ -112,7 +112,7 @@ def test(scratch, runner, wire_case, kit, cursor, probe, compare_case, hash_byte
     require(observations[-1]["parent_round"] == 40 and report["selected_wire_header"]["height"] == 43
             and report["selected_wire_header"]["round"] == 50
             and report["selected_root_comparison"]["selected_checks_pass"], "wrong converted H+1 result")
-    print(json.dumps(report))
+    print(json.dumps(report, sort_keys=True))
     for label, variant, error in (
         ("restored-round", spec | {"restored_round": 39}, "restored round differs from checkpoint"),
         ("early-row", spec | {"archive": base["archive"]}, "archive round differs from decoded wire"),
@@ -148,6 +148,6 @@ if __name__ == "__main__":
                              cursor, probe, compare_case, helper)
             except (ValueError, KeyError, TypeError, OverflowError, OSError, subprocess.SubprocessError) as error:
                 parser.error(str(error))
-            print(json.dumps(report))
+            print(json.dumps(report, sort_keys=True))
             raise SystemExit(0 if report["selected_root_comparison"]["selected_checks_pass"] else 1)
         test(scratch, runner, wire_case, kit, cursor, probe, compare_case, hash_bytes, helper)
