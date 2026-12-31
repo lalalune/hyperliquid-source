@@ -350,7 +350,7 @@ def main() -> None:
     if args.write:
         bodies, doc, log_txt = rebuild_and_verify()
         (PACKET_DIR / "bodies.bin").write_bytes(bodies)
-        (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+        (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         (PACKET_DIR / "offline.log").write_text(log_txt, encoding="utf-8")
         print(log_txt, end="")
         check_committed()
