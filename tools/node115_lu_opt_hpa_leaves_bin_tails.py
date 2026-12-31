@@ -23,6 +23,26 @@ import re
 import struct
 import subprocess
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 FAILS = []
 PASSES = [0]
@@ -208,16 +228,16 @@ def main():
         0x636f3e0: 0x217, 0x636f600: 0x1b3,
     }
     for start, size in leaf_fdes.items():
-        check(fdes.get(start) == size,
+        check(_get_strict(fdes, start) == size,
               "leaf FDE %#x size %#x != %#x" % (
-                  start, fdes.get(start, -1), size))
+                  start, _get_strict(fdes, start, -1), size))
     tails = {
         0x6352fc0: (0x63530d5, 0x6353608, 0x648),
         0x63e91c0: (0x63e92cd, 0x63e9491, 0x2d1),
         0x6365150: (0x6365212, 0x6365660, 0x510),
     }
     for fde_start, (t_start, t_end, fde_size) in tails.items():
-        check(fdes.get(fde_start) == fde_size,
+        check(_get_strict(fdes, fde_start) == fde_size,
               "tail FDE %#x size mismatch" % fde_start)
         check(fde_start <= t_start and t_end <= fde_start + fde_size,
               "tail window outside its FDE %#x" % fde_start)
@@ -241,14 +261,14 @@ def main():
     for leaf in leaves:
         node = int(leaf["node"], 16)
         handler = int(leaf["handler"].split("..")[0], 16)
-        check(rela.get(node + 0x20) == handler,
+        check(_get_strict(rela, node + 0x20) == handler,
               "%s: node+0x20 addend != handler" % leaf["leaf"])
-        nameva = rela.get(node + 0x08)
+        nameva = _get_strict(rela, node + 0x08)
         check(nameva is not None and cstr(nameva) ==
               leaf["leaf"].split("/", 1)[1],
               "%s: node+0x08 name mismatch" % leaf["leaf"])
         slot = 0x64de2e0 + leaf["opt_children_group"] * 40 + 32
-        check(rela.get(slot) == handler,
+        check(_get_strict(rela, slot) == handler,
               "%s: opt children group slot != handler" % leaf["leaf"])
         if prev_slot is not None:
             check(slot > prev_slot, "opt children slots out of order")
