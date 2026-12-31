@@ -167,14 +167,14 @@ def replay(write=False):
     stats = dict(windows=len(result), bytes=len(linked), gain=sum(len(r["differences"]) for r in result),
                  fields=sum(len(r["fields"]) for r in result))
     report = dict(target_sha256=DIGEST, stats=stats, witnesses=witnesses, records=result)
-    for name, data in [(REPORT, (json.dumps(report, indent=2)+"\n").encode()), (CODE, linked)]:
+    for name, data in [(REPORT, (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()), (CODE, linked)]:
         if write:
             (ROOT / name).write_bytes(data)
             registry["evidence_sha256"][name] = sha(data)
         else:
             require((ROOT / name).read_bytes() == data and registry["evidence_sha256"][name] == sha(data), name)
     if write:
-        path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+        path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
     print(HERE.name, DIGEST, stats, "field and opcode controls passed")
     return report
 
