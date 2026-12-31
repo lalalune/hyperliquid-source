@@ -89,6 +89,28 @@ from pathlib import Path
 
 from artifacts import ROOT
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
 TARGET_SHA256 = ('a6e2897cd051213d004802deca416e8eca62b7'
@@ -490,7 +512,7 @@ def owners(data, elf):
         fde[start] = end
     out = {}
     for role, (start, end) in OWNERS.items():
-        check(fde.get(start) == end, f'{role}: FDE extent moved')
+        check(_get_strict(fde, start) == end, f'{role}: FDE extent moved')
         off = elf.va2off(start)
         body = data[off:off + (end - start)]
         out[role] = {'start': hex(start), 'end': hex(end),
@@ -701,7 +723,7 @@ def slots(data, elf):
         if typ == 8:
             rec['target'] = hex(add)
         else:
-            rec['symbol'] = syms.get(slot)
+            rec['symbol'] = _get_strict(syms, slot)
         out[name] = rec
     check(out['thread_field_drop']['target'] == hex(GLUE),
           'field-drop slot target moved')
