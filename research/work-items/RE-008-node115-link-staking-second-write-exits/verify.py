@@ -959,7 +959,7 @@ def main():
                       'upward_rows': result['upward']['row_counts'],
                       'catch_frames': result['upward']['catch_frames'],
                       'roots': result['upward']['roots'],
-                      'controls': result.get('controls')}, indent=1))
+                      'controls': result.get('controls')}, indent=1, sort_keys=True))
 
 
 if __name__ == '__main__':
