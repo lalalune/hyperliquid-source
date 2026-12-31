@@ -228,7 +228,7 @@ def verify_record_dict(data: bytes, sections: list, by_name: dict, bounds: set, 
 
 def run_negative_controls(data, sections, by_name, bounds, relocs, record) -> int:
     def clone():
-        return json.loads(json.dumps(record))
+        return json.loads(json.dumps(record, sort_keys=True))
 
     controls = []
     # 1. Wrong Location line number
@@ -276,7 +276,7 @@ def main() -> int:
     record = build_records() if args.write or not RECORDS_PATH.is_file() else json.loads(RECORDS_PATH.read_text())
     stats = verify_record_dict(data, sections, by_name, bounds, relocs, record)
     if args.write:
-        RECORDS_PATH.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     rejected = run_negative_controls(data, sections, by_name, bounds, relocs, record)
     print(
         f"RE-009-node115-db-crate-map verified: "
