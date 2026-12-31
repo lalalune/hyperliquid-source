@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / "artifacts/node/115/hl-node"
 PACKET = ROOT / "research/work-items/RE-004-node115-fill-fee-scaling"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "evidence.json")
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
@@ -83,7 +84,9 @@ class FillFeeScalingNode115Tests(unittest.TestCase):
             for ln in manifest.read_text(encoding="utf-8").splitlines()
             if ln.strip()
         ]
-        self.assertGreaterEqual(len(lines), 2)
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in lines),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         for line in lines:
             want, rel = line.split("  ", 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
