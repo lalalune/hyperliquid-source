@@ -170,7 +170,7 @@ def main(a,b):
                target=target.hex(),comparison=result,relocations=slots,source_files=source,unwind=info,
                keys=keys,destinations=DEST,helpers=support,nested_edges=ref,other_destinations=other)
     doc = dict(node115=SHA,path=PATH,records=[row],controls=controls)
-    for name,data in [('census.json',(json.dumps(doc,indent=2)+'\n').encode()),('bodies.bin',code)]:
+    for name,data in [('census.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode()),('bodies.bin',code)]:
         if sys.argv[3:]==['--save']:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes()==data,name)
