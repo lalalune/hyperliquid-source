@@ -390,6 +390,9 @@ class Image:
         require(summary['unwind_start_differs_from_fde_start'] == 0,
                 'unwind index and FDE starts disagree')
         by_start = {row['start']: row for row in extents}
+        # A duplicate FDE start would silently keep only the last
+        # record; refuse the ambiguity.
+        require(len(by_start) == len(extents), 'duplicate FDE start')
         self.functions = {}
         for role, start, end, expected_hash in FUNCTIONS:
             row = by_start.get(start)
