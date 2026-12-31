@@ -87,8 +87,10 @@ class StringField:
             raise ValueError("bad string kind")
         if kind != "heap":
             return None
-        capacity = _field(self, "capacity", "string field")
-        return (_qword("capacity", capacity) + 1) & MASK64
+        capacity = _qword("capacity", _field(self, "capacity", "string field"))
+        if capacity == MASK64:
+            raise ValueError("heap string capacity wraps delete size to zero")
+        return capacity + 1
 
 
 class Node:
