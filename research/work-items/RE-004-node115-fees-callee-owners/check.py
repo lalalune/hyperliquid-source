@@ -97,7 +97,7 @@ def main():
         print(" ", c, o, n)
     for r in result["rows"]:
         print(r["start"], r["bytes"], r["class"], r["owner"] or "-", r["rule"], "callers", ",".join(r["fees_callers"]))
-    text = json.dumps(result, indent=1) + "\n"
+    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     path = HERE / "records.json"
     if args.write:
         path.write_text(text)
