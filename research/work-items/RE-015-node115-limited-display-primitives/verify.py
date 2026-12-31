@@ -93,7 +93,7 @@ def build() -> None:
         blob += bytes.fromhex(b["code"])
         out[ty] = b
     (HERE / "ours.bin").write_bytes(blob)
-    (HERE / "ours.json").write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / "ours.json").write_text(json.dumps(out, indent=1, sort_keys=True) + chr(10))
     print("build: %d monomorphs, ours.bin %d B sha256 %s" % (len(out), len(blob), sha(blob)))
 
 
@@ -143,7 +143,7 @@ def main() -> None:
     if "--build" in sys.argv:
         build()
     rec = analyze()
-    text = json.dumps(rec, indent=1) + chr(10)
+    text = json.dumps(rec, indent=1, sort_keys=True) + chr(10)
     if "--check" in sys.argv:
         pfm.require((HERE / "records.json").read_text() == text, "records.json drift")
         print("check: records.json reproduces")
