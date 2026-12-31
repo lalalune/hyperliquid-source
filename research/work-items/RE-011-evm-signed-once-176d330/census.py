@@ -164,7 +164,7 @@ if __name__ == "__main__":
                                                  relocations=a["relocations"]))
     check(wrong["unmasked_unequal_offsets"] == [30], "cross-type control")
     print("reject 2930 for 1559, signature offset differs at byte 30")
-    for name, data in [("bodies.bin", bodies), ("census.json", (json.dumps(result, indent=2) + "\n").encode())]:
+    for name, data in [("bodies.bin", bodies), ("census.json", (json.dumps(result, indent=2, sort_keys=True) + "\n").encode())]:
         if args.write:
             (HERE / name).write_bytes(data)
         check((HERE / name).read_bytes() == data, name + " drift")
