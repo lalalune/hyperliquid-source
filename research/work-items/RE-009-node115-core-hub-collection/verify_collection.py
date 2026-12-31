@@ -168,7 +168,7 @@ if __name__ == "__main__":
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     report, raw = build(args.binary)
-    for name, contents in [("records.json", json.dumps(report, indent=2)+"\n"), ("rebuilt.hex", raw)]:
+    for name, contents in [("records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", raw)]:
         path = HERE / name
         if args.write:
             path.write_text(contents)
