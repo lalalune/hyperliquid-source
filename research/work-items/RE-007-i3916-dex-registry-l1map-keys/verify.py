@@ -426,7 +426,7 @@ def main() -> int:
         bodies, records = make_records(config, target, build(ROOT / config["crate"]))
         if args.write:
             (PACKET / "bodies.bin").write_bytes(bodies)
-            (PACKET / "records.json").write_text(json.dumps(document(config, records), indent=1) + "\n")
+            (PACKET / "records.json").write_text(json.dumps(document(config, records), indent=1, sort_keys=True) + "\n")
     doc, committed, controls, fields = check_committed(config, target)
     def plain(rows):
         # Symbol names carry build-path-dependent hashes; they are descriptive only.
