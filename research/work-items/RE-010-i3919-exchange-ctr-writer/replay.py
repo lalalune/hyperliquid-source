@@ -152,7 +152,7 @@ def main():
     print(hex(START), 'two builds, one FDE', len(body), 'raw', row['raw_equal_bytes'],
           'outside operands', len(body)-len(row['operands'])*4, 'unwind equal')
     print('ctr tail 0x2b70adc, 28 shifted operands, 981 bit flips and two length changes rejected')
-    for file, data in [('census.json', (json.dumps(doc, indent=1)+'\n').encode()), ('bodies.bin', body)]:
+    for file, data in [('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()), ('bodies.bin', body)]:
         if args.write:
             (HERE / file).write_bytes(data)
         require((HERE / file).read_bytes() == data, 'drift ' + file)
