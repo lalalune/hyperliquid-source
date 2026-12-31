@@ -213,12 +213,17 @@ def relative_relocations(data):
 
 
 def frame_of(fdes, va):
-    if type(fdes) is not list or type(va) is not int:
-        raise ValueError('frame_of requires exact list fdes and int va')
+    if type(fdes) is not list or type(va) is not int or not 0 <= va < (1 << 64):
+        raise ValueError('frame_of requires exact list fdes and qword va')
+    hits = []
     for f in fdes:
+        if type(f) is not dict or type(f.get('start')) is not int or type(f.get('end')) is not int or not 0 <= f['start'] < f['end'] <= (1 << 64):
+            raise ValueError('frame_of requires exact qword FDE extents')
         if f['start'] <= va < f['end']:
-            return f['start'], f['end']
-    raise ValueError(f'{va:#x} has no FDE')
+            hits.append((f['start'], f['end']))
+    if len(hits) != 1:
+        raise ValueError(f'{va:#x} has no unique FDE')
+    return hits[0]
 
 
 def bind(data, fdes):
