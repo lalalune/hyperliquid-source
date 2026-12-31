@@ -1,0 +1,78 @@
+import sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import transport_peer_json_115  # noqa: E402
+import transport_registry_map_115  # noqa: E402
+import vaults_transfer_wrappers_115  # noqa: E402
+import action_timed_router_115  # noqa: E402
+import action_wire_nonce_admission_115  # noqa: E402
+MODULES = [transport_peer_json_115, transport_registry_map_115, vaults_transfer_wrappers_115, action_timed_router_115, action_wire_nonce_admission_115]
+class FakeMemory:
+    def __init__(self): self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count): self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0) for i in range(count)), "little")
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, bytes([0x90]))
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+def machine(mod, k=None, zmm=None):
+    m = mod.Machine.__new__(mod.Machine)
+    m.regs = [0] * 16; m.xmm = [0] * 32; m.zmm = [0] * 32; m.k = [0] * 8
+    m.memory = FakeMemory(); m.intercepts = {}
+    m.cf = m.zf = m.sf = m.of = m.pf = m.af = False
+    for i, v in (zmm or {}).items():
+        m.zmm[i] = v; m.xmm[i] = v & ((1 << 128) - 1)
+    for i, v in (k or {}).items(): m.k[i] = v
+    return m
+BITS = 64; LANES = 8; LMASK = (1 << BITS) - 1
+def pack(vals):
+    out = 0
+    for i, v in enumerate(vals): out |= (v & LMASK) << (BITS * i)
+    return out
+S1 = [16045690985392373759, 12297829381757206528, 18446744069414584320, 4294967295, 1311768464867721217, 26512154900652160, 31814582444808753, 37117005693998050]
+S2 = [1311768469162688511, 6148914689804861442, 18446744073709551615, 18446744069414584321, 9756277976781029377, 164375307369509976, 197250363689451215, 230125424304359750]
+OLD = [7, 1229782938247303448, 2459565876494606889, 3689348814741910330, 4919131752989213771, 6148914691236517212, 7378697629483820653, 8608480567731124094]
+def model(s1, s2, old, mask, z):
+    out = []
+    for lane in range(LANES):
+        if mask >> lane & 1: out.append((s1[lane] & 0xFFFFFFFF) * (s2[lane] & 0xFFFFFFFF))
+        elif z: out.append(0)
+        else: out.append(old[lane])
+    return pack(out)
+class MaskedReg512DestAbove15(unittest.TestCase):
+    def test_decode(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                cases = [([98, 225, 213, 74, 244, 204], 17, ('x', 4), 82, 6), ([98, 225, 213, 202, 244, 204], 17, ('x', 4), 90, 6), ([98, 33, 221, 199, 244, 252], 31, ('x', 20), 335, 6), ([98, 225, 253, 73, 244, 192], 16, ('x', 0), 1, 6), ([98, 129, 213, 74, 244, 207], 17, ('x', 31), 82, 6), ([98, 33, 253, 67, 244, 192], 24, ('x', 16), 259, 6), ([98, 65, 181, 205, 244, 201], 25, ('x', 9), 157, 6), ([98, 161, 245, 70, 244, 225], 20, ('x', 17), 278, 6), ([98, 161, 245, 66, 244, 201], 17, ('x', 17), 274, 6), ([98, 1, 229, 76, 244, 244], 30, ('x', 28), 52, 6)]
+                for raw, a, b, cc, size in cases:
+                    r = dec(mod, raw)
+                    self.assertEqual((r.op, r.a, r.b, r.width, r.cc, r.size), ("vpmuludq", ("x", a), b, 64, cc, size))
+                base = [98, 225, 213, 74, 244, 204]
+                bad = []
+                for idx, val in [(1, 241), (1, 224), (1, 226), (1, 227), (1, 233), (1, 229), (2, 85), (2, 212), (2, 214), (2, 215), (2, 209), (3, 10), (3, 42), (3, 106), (3, 90), (3, 72), (4, 11), (4, 254), (4, 0), (4, 255), (5, 76), (5, 12), (5, 140)]:
+                    b = list(base); b[idx] = val; bad.append(b)
+                bad.append([0x66] + base); bad.append([0x48] + base)
+                for raw in bad:
+                    with self.assertRaises(Exception): dec(mod, raw)
+    def test_execute(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                for mask in [0, 255, 170, 85, 129, 60, 511, 65535]:
+                    m = machine(mod, k={2: mask}, zmm={17: pack(OLD) | (0xFF << 512), 5: pack(S1), 4: pack(S2)})
+                    m.step(dec(mod, [98, 225, 213, 74, 244, 204]))
+                    self.assertEqual(m.zmm[17], model(S1, S2, OLD, mask, 0), hex(mask))
+                    self.assertEqual(m.xmm[17], model(S1, S2, OLD, mask, 0) & ((1 << 128) - 1), hex(mask))
+                    m = machine(mod, k={2: mask}, zmm={17: pack(OLD) | (0xFF << 512), 5: pack(S1), 4: pack(S2)})
+                    m.step(dec(mod, [98, 225, 213, 202, 244, 204]))
+                    self.assertEqual(m.zmm[17], model(S1, S2, OLD, mask, 1), hex(mask))
+                m = machine(mod, k={2: 0xb0}, zmm={17: pack(S1)})
+                m.step(dec(mod, [98, 161, 245, 66, 244, 201]))
+                self.assertEqual(m.zmm[17], model(S1, S1, S1, 0xb0, 0))
+                m = machine(mod, k={5: 0xc0}, zmm={25: pack(OLD), 9: pack(S2)})
+                m.step(dec(mod, [98, 65, 181, 205, 244, 201]))
+                self.assertEqual(m.zmm[25], model(S2, S2, OLD, 0xc0, 1))
+                m = machine(mod, k={7: 0xf0}, zmm={31: pack(OLD), 20: pack(S1)})
+                m.step(dec(mod, [98, 33, 221, 199, 244, 252]))
+                self.assertEqual(m.zmm[31], model(S1, S1, OLD, 0xf0, 1))
+if __name__ == "__main__": unittest.main()
