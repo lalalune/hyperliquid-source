@@ -22,8 +22,8 @@ class FakeImage:
 
 
 class VcallDisplacement(unittest.TestCase):
-    def row(self, raw, kind="vcall"):
-        return mod.decode_transfer(FakeImage(raw), 0x1000, kind)
+    def row(self, raw, kind="vcall", _FakeImage=FakeImage):
+        return mod.decode_transfer(_FakeImage(raw), 0x1000, kind)
 
     def test_negative_displacement_is_not_a_positive_slot(self):
         # The CPU calls through [r13-8] / [r13-128]; neither is vtable slot 0xf8 / 0x80.
