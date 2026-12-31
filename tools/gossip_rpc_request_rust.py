@@ -2,12 +2,25 @@
 """Build real Rust composition and compare frozen Node115 prefix-state cases."""
 import argparse, hashlib, importlib.util, json, os, subprocess, sys
 from pathlib import Path
+
+
+import hashlib as _hashlib
+
+def _exact_hashlib_new(name, value, *args, **kwargs):
+    # hashlib.sha256(bytearray/memoryview) digests a mutable
+    # respelling of the evidence bytes, so a buffer that can
+    # change under the reader reads as the exact bytes it
+    # does not spell. Evidence digests are over exact bytes.
+    if type(value) is not bytes:
+        raise TypeError('digest input is not exact bytes')
+    return _hashlib.new(name, value, *args, **kwargs)
+
 ROOT=Path(__file__).resolve().parents[1]
 C=ROOT/'src/node115-gossip-rpc-request'
 D=ROOT/'research/imported/node115-reader-45e91f8499f1a78460407d235f580c1625f44d1a'
 import gossip_rpc_request as oracle
 
-def digest(raw): return hashlib.sha256(raw).hexdigest()
+def digest(raw): return _exact_hashlib_new('sha256', raw).hexdigest()
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  p.add_argument('--rustc',required=True,type=Path);p.add_argument('--linker',type=Path)
