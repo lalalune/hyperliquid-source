@@ -68,7 +68,7 @@ def write(objdir):
            "bytes_total": sum(w["end"] - w["start"] for w in windows),
            "raw_equal_bytes": sum(w["raw_equal_bytes"] for w in windows), "unique_bodies": len(UNITS),
            "not_selected": {}, "windows": windows}
-    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
