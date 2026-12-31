@@ -160,8 +160,8 @@ def main():
     print("Rejected", len(proof["corruptions_rejected"]), "mutations. Earlier size", len(prior), flush=True)
     results = differential(image)
     print("Return values only", results)
-    for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", body.hex()),
-                       ("differential.json", json.dumps(results, indent=2))):
+    for name, data in (("bindings.json", json.dumps(proof, indent=2, sort_keys=True)), ("rebuilt.hex", body.hex()),
+                       ("differential.json", json.dumps(results, indent=2, sort_keys=True))):
         if args.save:
             (HERE / name).write_text(data+"\n")
         require((HERE / name).read_text() == data+"\n", "archive differs: "+name)
