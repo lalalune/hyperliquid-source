@@ -864,7 +864,7 @@ def main(argv):
             raise SystemExit('unexpected argument %r' % arg)
     derived = analyse(path)
     if packet is None:
-        print(json.dumps(derived, indent=2, sort_keys=True))
+        print(json.dumps(derived, indent=2, sort_keys=True, allow_nan=False))
         return 0
     problems = _verify_manifest(packet)
     try:
