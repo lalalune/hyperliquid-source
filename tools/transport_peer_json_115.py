@@ -18,6 +18,23 @@ import pathlib
 import struct
 import sys
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -703,7 +720,7 @@ def _require_fields(obj, *names):
     # state had already moved -- instead of the ValueError every
     # other malformed state gets. Preflight before anything moves.
     for name in names:
-        if getattr(obj, name, _MISSING) is _MISSING:
+        if _getattr_strict(obj, name, _MISSING) is _MISSING:
             raise ValueError("state is missing field %r" % name)
 
 
@@ -2048,7 +2065,7 @@ def model_run(model, kind, data, cap, content):
         writer = (lambda: sink.extend(str(value).encode())) if data["fn"] == FIRST_KEY_FN else (lambda: model.f64(sink, value))
         model.entry(sink, data["state"] == 1, data["key"], writer)
         return 0, sink.cap, bytes(sink.buf) + b"\0" + bytes((2,)), sink.events
-    getattr(model, {"ipv4_string": "ipv4", "endpoint_tuple": "endpoint", "stat_object": "stat"}.get(kind, kind))(
+    _getattr_strict(model, {"ipv4_string": "ipv4", "endpoint_tuple": "endpoint", "stat_object": "stat"}.get(kind, kind))(
         sink, data["ip"] if kind == "ipv4_string" else data)
     return 0, sink.cap, bytes(sink.buf), sink.events
 
