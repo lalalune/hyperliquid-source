@@ -125,7 +125,7 @@ def compare(out, discover):
                                       instruction=hex(i.address), raw=i.bytes.hex(), op=i.mnemonic,
                                       field=off, symbol_offset=pos, addend=add)
                         results[a] = record, body
-        print(k, harness, "cumulative", len(results), sum(len(b) for _, b in results.values()))
+        print(k, harness, "cumulative", len(results), sum(len(b) for _, b in results.values()), flush=True)
     return results
 
 
@@ -151,8 +151,8 @@ def register(results, write):
     stats = dict(bytes=len(data), sections=len(rows), consumers=len(counts),
                  distinct_payloads=len({digest(b) for _, b in results.values()}),
                  instructions=dict(Counter(r["op"] for r in records)))
-    print("node #115", scan.SHA256)
-    print(stats, digest(data))
+    print("node #115", scan.SHA256, flush=True)
+    print(stats, digest(data), flush=True)
     report = (json.dumps(dict(target_sha256=scan.SHA256, builds=BUILDS, metrics=stats,
                               sections=records), indent=1)+"\n").encode()
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
@@ -182,7 +182,7 @@ def register(results, write):
     checked = [r for r in covered if r["evidence"] == REPORT]
     require(len(checked) == len(rows) and all(r["raw_equal"] and not r["relocation_bytes"]
             for r in checked), "catalogue comparison")
-    print("All input bytes equal without masks. Both shifts and three bit flips per section rejected.")
+    print("All input bytes equal without masks. Both shifts and three bit flips per section rejected.", flush=True)
 
 
 if __name__ == "__main__":
