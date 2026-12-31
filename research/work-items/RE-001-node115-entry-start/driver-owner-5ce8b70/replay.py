@@ -12,9 +12,9 @@ with contextlib.redirect_stdout(log):
     t = runpy.run_path(str(prev / "replay.py"))
 assert log.getvalue() == (prev / "offline.txt").read_text()
 h = t["h"]
-print(t["ctx"]["digest"], "thread replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
+print(t["ctx"]["digest"], "thread replay", hashlib.sha256(log.getvalue().encode()).hexdigest(), flush=True)
 elf = h["probe"](root, "driver")
-print("9 injection selections x 3 layouts")
+print("9 injection selections x 3 layouts", flush=True)
 base = 0x5ce8b70
 h["slot"](0x64ecb90, 0x5ce8a90)
 h["slot"](0x64df4a0, 0x635de30)
@@ -28,13 +28,13 @@ def local(prefix):
 def exceptions(name, address):
     data = elf.get_section_by_name(".gcc_except_table"+name[5:]).data()
     raw, rows = t["ctx"]["lsda"](address)
-    print(hex(address), "object LSDA", data.hex(), "target", raw.hex())
+    print(hex(address), "object LSDA", data.hex(), "target", raw.hex(), flush=True)
     assert data == raw
     for i in range(len(data)):
         bad = bytearray(data)
         bad[i] ^= 1
         assert bad != raw
-    print(len(rows), "rows", len(raw), "bytes and controls")
+    print(len(rows), "rows", len(raw), "bytes and controls", flush=True)
 
 
 thread = local("6thread17h")
@@ -58,7 +58,7 @@ for offset, kind, _, dest in spec:
 for call, pad in [(0xf, 0x15d), (0x45, 0x14e), (0x71, 0x129), (0x8b, 0x124),
                   (0x95, 0x158), (0xa8, 0x153), (0xc7, 0x11c), (0xe6, 0x114)]:
     h["spawn"]["route"](t["rows"], base+call, base+pad)
-    print("unwind", hex(base+call), hex(base+pad))
+    print("unwind", hex(base+call), hex(base+pad), flush=True)
 h["compare"](elf, ".text.driver", base, t["driver"], spec)
 h["compare"](elf, thread, 0x5ce7c90, t["thread"], t["spec"])
 exceptions(".text.driver", base)
