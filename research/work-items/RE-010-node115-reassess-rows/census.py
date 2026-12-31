@@ -238,7 +238,7 @@ def main(write):
           sum(len(r["relocations"]) for r in records), "symbol substitutions")
     doc = dict(node_sha256=SHA, callers=callers, records=records, residual=residual)
     for path, data in [(HERE / "bodies.bin", bodies),
-                       (HERE / "census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+                       (HERE / "census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             path.write_bytes(data)
         require(path.read_bytes() == data, "archive " + path.name)
