@@ -19,6 +19,26 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -170,7 +190,7 @@ class Machine(cpu.Machine):
             # low qword and zeroes the upper qword, like the r64 form.
             operand = self.operand(insn)
             if operand[0] == "r":
-                value = self.get(operand[1], 64)
+                value = _get_strict(self, operand[1], 64)
             else:
                 value = self.load(self.address(operand), 8)
             self.xmm[reg] = None if value is None else struct.pack("<Q", value) + bytes(8)
@@ -264,7 +284,7 @@ class Recorder(Machine):
 
     def call(self, target, where):
         _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps", "case", "trace", "targets", "calls", "heap")
-        g = lambda r: self.get(r, 64)  # noqa: E731
+        g = lambda r: _get_strict(self, r, 64)  # noqa: E731
         t = self.trace
         self.targets.setdefault(target, 0)
         self.targets[target] += 1
@@ -366,7 +386,7 @@ def execute(image, case):
         m.put_mem(CELLS + 8, size)
         m.set_reg(cpu.RDI, CS)
         done = run(m, COST)
-        return ("ok", m.get(cpu.RAX, 64), m.get(cpu.RDX, 64)), m.trace, m.targets
+        return ("ok", _get_strict(m, cpu.RAX, 64), _get_strict(m, cpu.RDX, 64)), m.trace, m.targets
     build_context(m, case)
     if kind == "tick":
         m.set_reg(cpu.RDI, CTX)
@@ -375,7 +395,7 @@ def execute(image, case):
         done = run(m, TICK)
         if done.how == "panic":
             return ("panic", panic_name(image, done.where)), m.trace, m.targets
-        return ("ok", m.get(cpu.RAX, 64)), m.trace, m.targets
+        return ("ok", _get_strict(m, cpu.RAX, 64)), m.trace, m.targets
     m.set_reg(cpu.RDI, OUT)
     m.set_reg(cpu.RSI, case["tok"])
     m.set_reg(cpu.RDX, case["price"])
@@ -395,7 +415,7 @@ def execute(image, case):
 
 
 def decode_location(image, va):
-    file_ptr = image.slots.get(va)
+    file_ptr = _get_strict(image.slots, va)
     if file_ptr is None:
         raise cpu.ToolError("%#x is not a relocated Location" % va)
     length = struct.unpack_from("<Q", image.data, image.file_offset(va + 8))[0]
@@ -858,9 +878,9 @@ def main():
         ok, got, tg = compare(image, case, consts)
         mismatches += not ok
         key = case["kind"] + ":" + (got[1] if got[0] == "panic" else "ok")
-        counts[key] = counts.get(key, 0) + 1
+        counts[key] = _get_strict(counts, key, 0) + 1
         for t, c in tg.items():
-            targets[(case["kind"], t)] = targets.get((case["kind"], t), 0) + c
+            targets[(case["kind"], t)] = _get_strict(targets, (case["kind"], t), 0) + c
         if i % SAMPLE_EVERY == 0:
             if case["kind"] == "cost":
                 params = "take=%d,size=%d,levels=%d" % (min(case["take"], 999), case["size"], len(case["levels"]))
