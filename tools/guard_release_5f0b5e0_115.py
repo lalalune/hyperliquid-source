@@ -44,6 +44,24 @@ native tail leaves them before the noreturn call.
 
 import struct
 
+
+import struct as _exact_struct
+
+def _exact_unpack_from(fmt, data, *args, **kwargs):
+    # struct.unpack_from(fmt, bytearray/memoryview) reads a
+    # mutable respelling of the evidence bytes, so a buffer
+    # that can change under the reader reads as the exact
+    # bytes it does not spell. Evidence bytes are exact.
+    if type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
+    return _exact_struct.unpack_from(fmt, data, *args, **kwargs)
+
+def _exact_unpack(fmt, data, *args, **kwargs):
+    if type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
+    return _exact_struct.unpack(fmt, data, *args, **kwargs)
+
+
 SLOT_SIZE = 16
 DEVICE_OFFSET = 0x00
 OWNS_OFFSET = 0x08
@@ -73,7 +91,7 @@ class SystemErrorThrow(Exception):
 
 
 def _load_qword(buf, offset):
-    return struct.unpack_from("<Q", buf, offset)[0]
+    return _exact_unpack_from("<Q", buf, offset)[0]
 
 
 def guard_release(slot, mem):
