@@ -109,7 +109,7 @@ assert len(ref)==len(rust)==len(cases)
 assert ref==rust, [(cases[i][0],a,b) for i,(a,b) in enumerate(zip(ref,rust)) if a!=b][:5]
 # Baseline includes the real existing Rust source, unchanged, to demonstrate rejection.
 base=ROOT/'src/node115-db/src/rocks_db/wal_records.rs'
-(W/'baseline.rs').write_text('#[path='+json.dumps(str(base))+'] mod baseline;\nfn main(){let bytes: &[u8]=&'+repr(list(frame(5,1,b'checkpoint')))+'; assert_eq!(baseline::ordinary_wal_records(bytes), Err(baseline::WalError::UnsupportedRecordType(5))); println!("UnsupportedRecordType(5)");}\n')
+(W/'baseline.rs').write_text('#[path='+json.dumps(str(base), sort_keys=True)+'] mod baseline;\nfn main(){let bytes: &[u8]=&'+repr(list(frame(5,1,b'checkpoint')))+'; assert_eq!(baseline::ordinary_wal_records(bytes), Err(baseline::WalError::UnsupportedRecordType(5))); println!("UnsupportedRecordType(5)");}\n')
 run(['rustc','--edition=2024',str(W/'baseline.rs'),'-o',str(W/'baseline')],stderr=subprocess.STDOUT)
 baseline=run([str(W/'baseline')]).strip()
 mutations={
@@ -136,7 +136,7 @@ report={'target_sha256':sha(binary),'cases':len(cases),'matched':len(cases),'bas
         'tools':{'rustc':run(['rustc','--version']).strip(),'g++':run(['g++','--version']).splitlines()[0],'python':sys.version.split()[0],'capstone':capstone.__version__},
         'normalization_masks':[], 'mutant_mismatches':mutant_results,
         'input_stream_sha256':sha(stdin.encode()),'reference_output_sha256':sha(('\n'.join(ref)+'\n').encode()),'rust_output_sha256':sha(('\n'.join(rust)+'\n').encode()),'case_results_sha256':sha(case_rows.encode())}
-(W/'measurements.json').write_text(json.dumps(report,indent=2)+'\n')
+(W/'measurements.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
 (W/'instructions.tsv').write_text(evidence)
 (W/'comparison.txt').write_text(f'cases={len(cases)} matches={len(cases)} mismatches=0\nbaseline={baseline}\nreference_prefix_sha256={sha(prefix.encode())}\n')
 if (P/'measurements.json').exists():
