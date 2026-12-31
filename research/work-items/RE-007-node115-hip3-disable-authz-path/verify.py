@@ -13,6 +13,15 @@ ROOT = HERE.parents[2]
 PIN = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(condition, label):
     if not condition:
         raise ValueError(label)
@@ -53,7 +62,7 @@ def main():
     spec.loader.exec_module(helper)
     image = helper.Image(data)
     _, fdes = helper.eh_frame_records(data, image.sections)
-    records = json.loads((HERE / "records.json").read_text())
+    records = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_222_0134)
     require(capstone.__version__ == "5.0.7", "use recorded Capstone 5.0.7")
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     instructions = {}
