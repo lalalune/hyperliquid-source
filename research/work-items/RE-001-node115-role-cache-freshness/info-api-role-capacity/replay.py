@@ -10,21 +10,21 @@ node = Path("artifacts/node/115/hl-node")
 b = node.read_bytes()
 digest = sha256(b).hexdigest()
 assert __debug__ and digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("RE-012 #3921 Linux x86-64 #115", digest, sys.version.split()[0])
+print("RE-012 #3921 Linux x86-64 #115", digest, sys.version.split()[0], flush=True)
 for tool in ("objdump", "rustc"):
-    print(check_output([tool, "--version"], text=True).splitlines()[0])
+    print(check_output([tool, "--version"], text=True).splitlines()[0], flush=True)
 index = Path("work/index/node-115-fde.tsv").read_text().splitlines()
 for lo, hi in [(0x2aeaef0,0x2af0654),(0x2cb6500,0x2cbbbdf),(0x25055d0,0x2505b68),
                (0x24a5d60,0x24a5e7d),(0x24a5e80,0x24a619c),(0x2a5d0f0,0x2a5d696)]:
     row, = [r for r in index if r.startswith(f"{lo:#x}\t{hi:#x}\t")]
-    print(row)
+    print(row, flush=True)
 
 def show(lo, hi):
     out = check_output(["objdump","-d","-Mintel","--insn-width=16",f"--start-address={lo}",
                         f"--stop-address={hi}",node], text=True)
     for line in out.splitlines():
         if line.startswith(" "):
-            print(line.split(" <")[0].rstrip())
+            print(line.split(" <")[0].rstrip(), flush=True)
 
 calls = [m.start()+4096 for m in re.compile(b"\xe8").finditer(b,0x1418300,0x63efa00)
          if m.start()+4101+unpack_from("<i", b, m.start()+1)[0] == 0x24a5d60]
@@ -39,7 +39,7 @@ for va in calls:
     assert b[label:label+length] == b"info_handler_user_role_cache"
     limit = unpack_from("<I",b,i-9)[0]
     limits.add(limit)
-    print(hex(label),b[label:label+length],limit)
+    print(hex(label),b[label:label+length],limit, flush=True)
 limit, = limits
 for lo,hi in [(0x24a5d60,0x24a5e38),(0x25055fe,0x2505639),(0x250564e,0x2505654),
               (0x250597f,0x25059ce),(0x2aedbf6,0x2aedc17),(0x2cb91e0,0x2cb9201),
@@ -58,4 +58,4 @@ with TemporaryDirectory(dir="work") as tmp:
         result = run([exe,str(limit)],stdout=PIPE,stderr=PIPE,text=True)
         assert result.returncode == (101 if delta else 0)
         assert expected in (result.stderr if delta else result.stdout)
-        print("delta",delta,"exit",result.returncode,expected if delta else result.stdout.strip())
+        print("delta",delta,"exit",result.returncode,expected if delta else result.stdout.strip(), flush=True)
