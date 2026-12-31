@@ -92,7 +92,7 @@ def capture():
     provenance=origins(data)
     record=dict(target_sha256=DIGEST,windows=windows,calls={hex(a):hex(b) for a,b in calls.items()},record_byte_origins=provenance)
     if '--capture' in sys.argv:
-        (P/'native.json').write_text(json.dumps(record,indent=2)+'\n');(P/'observations.txt').write_text('\n'.join(lines)+'\n')
+        (P/'native.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n');(P/'observations.txt').write_text('\n'.join(lines)+'\n')
     else:
         assert record==json.loads((P/'native.json').read_text())
         assert '\n'.join(lines)+'\n'==(P/'observations.txt').read_text()
