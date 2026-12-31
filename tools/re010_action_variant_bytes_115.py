@@ -28,6 +28,23 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -817,7 +834,7 @@ def generate(out_dir):
                 executed[pc] = executed.get(pc, 0) + 1
             if kind == 'exact':
                 store = next(pc for pc in reversed(m.trace) if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16)
-                stores.setdefault(store, []).append(s)
+                _setdefault_strict(stores, store, []).append(s)
                 arm = m.trace[m.trace.index(insns[10].va) + 1]
                 word = cache[store].b[1]
                 name_rows.append(f'{label}\t{got[1]}\t{s.decode()}\t{len(s)}\t{arm:#x}\t{store:#x}\t{word:#06x}\t{len(m.trace)}')
@@ -835,7 +852,7 @@ def generate(out_dir):
                              + ','.join(f'{i.va:#x}' for i in insns if i.op in ('call', 'callr') and c[0] <= i.va < c[1]))
         by_len = {}
         for n in names:
-            by_len.setdefault(len(n), []).append(n.decode())
+            _setdefault_strict(by_len, len(n), []).append(n.decode())
         for length, target in rows:
             kind = 'unknown_variant' if target == default_target else 'compare_arm'
             table_rows.append(f'{label}\t{length}\t{target:#x}\t{kind}\t{",".join(by_len.get(length, [])) or "-"}')
@@ -893,7 +910,7 @@ def generate(out_dir):
     summary['image_mutants'] = image_mutants(data, img, names_ref)
     shapes = {}
     for c in summary['copies']:
-        shapes.setdefault(c['form'], set()).add(next(r.split('\t')[6] for r in copy_rows[1:] if r.startswith(c['label'] + '\t')))
+        _setdefault_strict(shapes, c['form'], set()).add(next(r.split('\t')[6] for r in copy_rows[1:] if r.startswith(c['label'] + '\t')))
     summary['same_shape_within_form'] = {f: len(v) == 1 for f, v in sorted(shapes.items())}
     rs = ['// Reconstructed from node #115 bytes by tools/re010_action_variant_bytes_115.py.',
           '// serde variant identifier visitor for the internally tagged `Action` enum,',
