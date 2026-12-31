@@ -192,8 +192,8 @@ def register_shard():
     shard = ROOT/SHARD
     doc = json.loads(shard.read_text())
     doc["windows"].append(row)
-    shard.write_text(json.dumps(doc, separators=(",", ":"))+"\n")
-    index.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+    shard.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True)+"\n")
+    index.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
