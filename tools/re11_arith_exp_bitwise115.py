@@ -3042,7 +3042,7 @@ def generate(out, full=False):
                                           + "".join(x + "\n" for x in missed))
     (out / "negative-controls.tsv").write_text(
         "family\tkind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True, allow_nan=False) + "\n")
     summary = {"binary_sha256": SHA256, "families": fams,
                "cases": sum(f["cases"] for f in fams.values()),
                "mismatches": sum(f["mismatches"] for f in fams.values()),
@@ -3051,7 +3051,7 @@ def generate(out, full=False):
                                    "sample_every": SAMPLE_EVERY},
                "negative_controls": {"total": len(ctl), "detected": sum(r[3] for r in ctl),
                                      "by_kind": {k: sum(1 for r in ctl if r[1] == k) for k in ("model", "code", "input")}}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -3066,7 +3066,7 @@ def main(argv=None):
         print(f"error: {exc}", file=sys.stderr)
         return 1
     print(json.dumps({k: summary[k] for k in ("cases", "mismatches", "outcome_classes", "negative_controls")},
-                     sort_keys=True))
+                     sort_keys=True, allow_nan=False))
     bad = summary["mismatches"] or summary["negative_controls"]["detected"] != summary["negative_controls"]["total"]
     return 1 if bad else 0
 
