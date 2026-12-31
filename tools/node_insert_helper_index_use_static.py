@@ -97,6 +97,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -582,7 +602,7 @@ def build_cfg(insns):
     next_va = {order[i]: order[i + 1] for i in range(len(order) - 1)}
     succ = {}
     for va, mn, ops in insns:
-        nxt = next_va.get(va)
+        nxt = _get_strict(next_va, va)
         if mn in ('ret', 'ud2'):
             succ[va] = []
         elif mn == 'jmp':
@@ -667,11 +687,11 @@ def analyze(data, binary=TARGET):
     by_range = {(item['start'], item['end']): item for item in fdes}
     relas = relative_relocations(data)
     for slot, target in SLOT_BINDINGS.items():
-        require(relas.get(slot) == target,
+        require(_get_strict(relas, slot) == target,
                 f'Slot binding changed: {hx(slot)}')
     symbols = glob_dat_symbols(data)
     for slot, name in GLOB_DAT_BINDINGS.items():
-        require(symbols.get(slot) == name,
+        require(_get_strict(symbols, slot) == name,
                 f'GLOB_DAT binding changed: {hx(slot)}')
     specs = {}
     specs.update(OWNERS)
@@ -809,7 +829,7 @@ def analyze(data, binary=TARGET):
             'A store-less path to the return exists in node_insert')
     preds = {}
     for target in EPILOGUE_PREDS:
-        found = sorted(va for va, _, _ in insns if target in succ.get(va, []))
+        found = sorted(va for va, _, _ in insns if target in _get_strict(succ, va, []))
         require(found == EPILOGUE_PREDS[target],
                 f'Epilogue entry set changed for {hx(target)}')
         preds[target] = found
