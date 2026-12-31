@@ -251,7 +251,7 @@ def main():
     print(verify.summary(rows))
     if opts.save:
         for path, data in [(RECORDS, rows), (HELPERS, helpers)]:
-            path.write_text(json.dumps(data, separators=(',', ':'))+'\n')
+            path.write_text(json.dumps(data, separators=(',', ':'), sort_keys=True)+'\n')
             print('saved', path.name, sha(path.read_bytes()))
     elif opts.link:
         require(checkpoint.portable(rows) == checkpoint.portable(json.loads(RECORDS.read_bytes())),
