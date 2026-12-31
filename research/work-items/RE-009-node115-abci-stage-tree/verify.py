@@ -190,7 +190,7 @@ def main():
                 target_loop=loop.hex(), anchors=anchors, instructions=result,
                 signed_control=control.hex(), cases=n, surviving_changes=survivors)
     f = HERE / "compiled.json"
-    text = json.dumps(data, indent=2)+"\n"
+    text = json.dumps(data, indent=2, sort_keys=True)+"\n"
     if args.write:
         f.write_text(text)
     assert f.read_text() == text
