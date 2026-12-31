@@ -65,7 +65,7 @@ def main():
         subprocess.run(['rustc','+1.95.0','--edition=2021','--test',rs,'-o',str(test)],cwd=ROOT,check=True)
         tests=subprocess.check_output([str(test)],text=True)
         check('2 passed; 0 failed' in tests,'Rust tests')
-        print(tests.strip())
+        print(tests.strip(), flush=True)
     rows=[]; methods={}; helpers={}
     for r in prior['candidates']:
         a=r['start']; body=t.read(a,r['end']-a)
@@ -108,5 +108,5 @@ def main():
     if saved.exists():check(json.loads(saved.read_text())==result,'saved results drift')
     else:saved.write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({'reader_paths':len(rows),'visit_u8_helpers':len(helpers),'formatters':len(methods),
-                      'controls_rejected':len(controls),'rust_tests_passed':2,'new_registered_windows':0},indent=2))
+                      'controls_rejected':len(controls),'rust_tests_passed':2,'new_registered_windows':0},indent=2), flush=True)
 if __name__=='__main__':main()
