@@ -10,6 +10,23 @@ import re
 import subprocess
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "lalalune/hyperliquid-source"
 SNAPSHOT_MAX_AGE_SECONDS = 1800
@@ -554,7 +571,7 @@ def validate_reservations(data, known_question_ids, now=None):
         if (not isinstance(prior_work, list)
                 or not all(isinstance(u, str) and GITHUB_WORK_REF.fullmatch(u) for u in prior_work)):
             raise ValueError(f"{qid}: prior_work must be a list of repository issue/PR URLs")
-        by_question.setdefault(qid, []).append((grant, granted_dt, expires_dt))
+        _setdefault_strict(by_question, qid, []).append((grant, granted_dt, expires_dt))
 
     check_now = parse_utc(now, "now") if isinstance(now, str) else now
     for qid, entries in by_question.items():
@@ -980,7 +997,7 @@ def render_question_catalogue(root=ROOT):
     reassessment_by_qid = {}
     for item in affected_consumers:
         for qid in [item["source_question_id"], *item["affected_question_ids"]]:
-            reassessment_by_qid.setdefault(qid, []).append(item)
+            _setdefault_strict(reassessment_by_qid, qid, []).append(item)
 
     prerequisites_summary = {}
     for row in questions:
