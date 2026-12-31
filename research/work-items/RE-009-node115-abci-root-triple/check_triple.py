@@ -152,7 +152,7 @@ def verify(t,build_result):
                                    target_body_sha256=sha(native),relocations=rows,bindings=links,comparison=cmp,
                                    unwind=target,model_unwind=frame,matches=list(map(hex,hits))))
         raw.extend(code)
-    return raw,json.dumps(doc,indent=2,default=bytes.hex).encode()+b"\n"
+    return raw,json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b"\n"
 
 
 if __name__=="__main__":
