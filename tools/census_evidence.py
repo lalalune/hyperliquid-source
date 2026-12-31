@@ -1,4 +1,24 @@
 """Identify packet records that describe only disassembly of the target ELF."""
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 # Both exports have an instruction listing and a digest of the target. Exact
 # field sets keep entries with additional source or build evidence in the scan.
@@ -209,7 +229,7 @@ def _placement_sources(window):
             raise ValueError(f'census prior_candidate cycle: {window["id"]}')
         seen.add(id(linked))
         if not linked.get('prior_candidate') or not all(
-                linked.get(key) == window[key]
+                _get_strict(linked, key) == window[key]
                 for key in ('id', 'start', 'end', 'target_body_sha256')):
             prior = linked
             break
@@ -258,7 +278,7 @@ def own_placements(root, registry, prefix):
                 if not file.is_file():
                     raise ValueError(f'missing census evidence file: {path}')
                 checked[path] = (sha256(file.read_bytes()).hexdigest()
-                                 == evidence_sha256.get(path))
+                                 == _get_strict(evidence_sha256, path))
             if checked[path]:
                 result.add((file, w['id'], w['start'], w['end'], digest))
     return result | _own_measurements(root, registry, prefix)
@@ -283,10 +303,10 @@ def _own_measurements(root, registry, prefix):
         if prefix.encode() not in data:
             continue
         document = loads(data, object_pairs_hook=_unique_object)
-        rows = document.get('windows' if file.name == 'previous.json' else 'records') if isinstance(document, dict) else None
+        rows = _get_strict(document, 'windows' if file.name == 'previous.json' else 'records') if isinstance(document, dict) else None
         for row in rows if isinstance(rows, list) else []:
-            w = own.get(row.get('id')) if isinstance(row, dict) else None
-            if w and all(row.get(key) == w[key] for key in ('start', 'end', 'target_body_sha256')):
+            w = _get_strict(own, row.get('id')) if isinstance(row, dict) else None
+            if w and all(_get_strict(row, key) == w[key] for key in ('start', 'end', 'target_body_sha256')):
                 digest = row.get('source_body_sha256', row.get('sha256', row['target_body_sha256']))
                 result.add((file, w['id'], w['start'], w['end'], digest))
     return result
@@ -327,7 +347,7 @@ def repeats_owned_window(repeats, row, start, end):
 
     Any target-body digest the row records must name the registered body.
     """
-    digest = repeats.get((start, end))
+    digest = _get_strict(repeats, (start, end))
     if digest is None:
         return False
     if isinstance(row, dict):
