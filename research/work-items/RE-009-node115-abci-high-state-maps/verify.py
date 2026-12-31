@@ -376,7 +376,7 @@ def main():
             require(result == baseline, 'two-build mismatch')
     records, blob = result
     controls(records["records"], blob, node)
-    for name, data in [('bodies.bin', blob), ('records.json', (json.dumps(records, indent=2)+'\n').encode())]:
+    for name, data in [('bodies.bin', blob), ('records.json', (json.dumps(records, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, f'{name} drift')
