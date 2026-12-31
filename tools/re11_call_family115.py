@@ -19,6 +19,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -371,7 +391,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1154,7 +1174,7 @@ def build_frame(fam, tbl, c, it, st_words, host, helper_out, addr, mut=frozenset
     put_at(0xb8, it[I_CALLER:I_CALLER + 20] if fam == "DELEGATECALL" and "dg_exec_swap" not in mut else it[I_ADDR:I_ADDR + 20])
     s[0xcc] = 1 if fam == "STATICCALL" and "sc_static_interp" not in mut else it[I_STATIC]
     s[0xcd] = host["tag"]
-    s[0xce] = {1: 2, 2: 1}.get(f["scheme"], f["scheme"]) if "scheme_swap" in mut else f["scheme"]
+    s[0xce] = _get_strict({1: 2, 2: 1}, f["scheme"], f["scheme"]) if "scheme_swap" in mut else f["scheme"]
     return s
 
 
@@ -1532,7 +1552,7 @@ def static_evidence(image):
     for tbl, base in TABLES.items():
         for fam, op in OPCODES.items():
             slot = base + 8 * op
-            got = image.relative.get(slot)
+            got = _get_strict(image.relative, slot)
             if got != ENTRIES[(fam, tbl)]:
                 fail(f"opcode table {base:#x} slot {op:#x} is {got}")
             table[f"{base:#x}+{8 * op:#x}"] = {"opcode": f"{op:#x}", "family": fam, "table": tbl, "target": f"{got:#x}"}
@@ -1660,7 +1680,7 @@ def outcome(c, want):
         return f"panic-{code}"
     if c["host"]["tag"] == 2 and any(e[0] == "host" for e in want["events"]):
         return "host-error"
-    name = STATUS.get(code, f"status-{code:#x}")
+    name = _get_strict(STATUS, code, f"status-{code:#x}")
     if code == 4:
         return f"{name}/{c['pend']}"
     return name
@@ -1722,7 +1742,7 @@ def generate(out):
     def sink(i, c, want, got, ok):
         oc = outcome(c, want) if want else "error"
         key = (c["fam"], c["tbl"], oc)
-        classes[key] = classes.get(key, 0) + 1
+        classes[key] = _get_strict(classes, key, 0) + 1
         totals["cases"] += 1
         totals["bad"] += not ok
         if i % 5 == 0:
