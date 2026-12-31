@@ -117,6 +117,11 @@ def guarded_field_getter(obj):
     _exact_dict(obj, "obj", {"ptr", "sentinel", "field30"})
     if _wrap64(obj["ptr"]) == _wrap64(obj["sentinel"]):
         return 1, 0
+    # The non-sentinel arm loads [ptr + 0x30]: a null ptr
+    # there is a dereference of address 0x30, not a field
+    # read -- refuse it instead of reporting field30.
+    if _wrap64(obj["ptr"]) == 0:
+        raise ValueError("guarded getter ptr is null on the dereference arm")
     return 1, _wrap64(obj["field30"])
 
 
