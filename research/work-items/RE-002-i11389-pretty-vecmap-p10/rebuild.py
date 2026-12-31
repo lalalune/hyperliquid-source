@@ -255,8 +255,8 @@ def windows(report):
 
 def lines(report):
     """JSON text with one record per line."""
-    head = json.dumps({k: v for k, v in report.items() if k != 'records'}, separators=(',', ':'))[:-1]
-    return head + ',"records":[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in report['records']) + '\n]}\n'
+    head = json.dumps({k: v for k, v in report.items() if k != 'records'}, separators=(',', ':'), sort_keys=True)[:-1]
+    return head + ',"records":[\n' + ',\n'.join(json.dumps(r, separators=(',', ':'), sort_keys=True) for r in report['records']) + '\n]}\n'
 
 
 def register(report):
@@ -269,8 +269,8 @@ def register(report):
     for name in ('bodies.bin', 'comparison.json'):
         registry['evidence_sha256'][f'{REL}/{name}'] = digest((HERE / name).read_bytes())
     indent = 2 if index.read_text().startswith('{\n') else None
-    index.write_text(json.dumps(registry, indent=indent, separators=None if indent else (',', ':')) + '\n')
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=windows(report)), separators=(',', ':')) + '\n')
+    index.write_text(json.dumps(registry, indent=indent, separators=None if indent else (',', ':'), sort_keys=True) + '\n')
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=windows(report)), separators=(',', ':'), sort_keys=True) + '\n')
 
 
 def main():
