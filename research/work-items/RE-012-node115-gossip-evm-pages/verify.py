@@ -186,7 +186,7 @@ if __name__ == '__main__':
     proof = inspect(im)
     records, misses, rebuilt = comparison(im, args.objects)
     doc = dict(target_sha256=SHA256, records=records, extent_mismatches=misses, **proof)
-    for name, expected in [('records.json', json.dumps(doc, indent=2)+'\n'), ('rebuilt.hex', rebuilt.hex()+'\n')]:
+    for name, expected in [('records.json', json.dumps(doc, indent=2, sort_keys=True)+'\n'), ('rebuilt.hex', rebuilt.hex()+'\n')]:
         if args.write:
             (HERE / name).write_text(expected)
         require((HERE / name).read_text() == expected, 'evidence drift in ' + name)
