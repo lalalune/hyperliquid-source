@@ -140,7 +140,7 @@ def compare(t, target, directory):
     print('registration', len(windows), len(pool), 'prior controls', len(controls))
     doc = dict(target_sha256=census.SHA, prior_controls=controls, windows_total=len(windows), bytes_total=len(pool),
                raw_equal_bytes=sum(w["raw_equal_bytes"] for w in windows), windows=windows)
-    return bytes(pool), json.dumps(doc, indent=2).encode()+b"\n"
+    return bytes(pool), json.dumps(doc, indent=2, sort_keys=True).encode()+b"\n"
 
 
 def main():
