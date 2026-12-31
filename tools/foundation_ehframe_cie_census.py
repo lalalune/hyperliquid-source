@@ -28,6 +28,24 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 EVIDENCE = (ROOT / 'research' / 'work-items'
@@ -530,7 +548,7 @@ def derive(data):
                cie['data_align'], cie['ra_register'], cie['fde_encoding'],
                cie['lsda_encoding'], cie['personality_encoding'],
                cie['personality_va'])
-        slot = identities.setdefault(key, {
+        slot = _setdefault_strict(identities, key, {
             'version': key[0], 'augmentation': key[1], 'code_align': key[2],
             'data_align': key[3], 'ra_register': key[4],
             'fde_encoding': key[5], 'lsda_encoding': key[6],
