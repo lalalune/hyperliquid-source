@@ -103,7 +103,7 @@ def verify(rebuild, write=False):
                 print("Changed source byte offsets", [i for i in range(len(body)) if body[i] != changed[i]])
     if write:
         binary.write_bytes(body)
-        records.write_text(json.dumps(report, indent=2) + "\n")
+        records.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     require(binary.read_bytes() == body and json.loads(records.read_text()) == report, "saved evidence")
 
 
