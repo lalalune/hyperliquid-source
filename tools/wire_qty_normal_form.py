@@ -97,7 +97,7 @@ def _rela_records(secs,data):
     sec=rows[0]
     _require(bool(sec['type']==_SHT_RELA and sec['flags']&_SHF_ALLOC),
              '.rela.dyn is not an allocated RELA section')
-    _require(sec['size']%24==0,'.rela.dyn is not whole RELA records')
+    _require(type(sec.get('offset')) is int and type(sec.get('size')) is int and sec['offset']>=0 and sec['size']>=0 and sec['size']%24==0 and sec['offset']+sec['size']<=len(data),'.rela.dyn is not whole in-bounds RELA records')
     records={}
     for slot,info,addend in struct.iter_unpack(
             '<QQq',data[sec['offset']:sec['offset']+sec['size']]):
