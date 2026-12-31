@@ -264,7 +264,7 @@ def verify(path):
             target_layout=layout(target),
             source_layout=layout(ops), raw=raw.hex(), relocations=refs, control_sha256=sha(bad),
             control_offsets=edits, rejected=negative, placement_control=placement))
-    return json.dumps(result, indent=2)+'\n'
+    return json.dumps(result, indent=2, sort_keys=True)+'\n'
 
 
 if __name__ == '__main__':
