@@ -196,7 +196,7 @@ def main(write):
                   visited=sorted(seen), vectors_sha256=sw.digest(vectors.encode()))
     print(len(seen), 'visited instructions,', len(vectors.splitlines())-1, 'vectors,',
           len(source)+len(table), 'mutations')
-    for name, content in [('records.json', json.dumps(report, indent=2)+'\n'),
+    for name, content in [('records.json', json.dumps(report, indent=2, sort_keys=True)+'\n'),
                           ('rebuilt.hex', source.hex()+'\n')]:
         if write:
             (HERE/name).write_text(content)
