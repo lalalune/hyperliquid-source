@@ -634,9 +634,9 @@ def format_ordered_json(val: object) -> str:
     if type(val) is int:
         return str(val)
     if type(val) is str:
-        return json.dumps(val, ensure_ascii=False)
+        return json.dumps(val, ensure_ascii=False, sort_keys=True)
     if type(val) is list:
-        parts = [f"{json.dumps(k, ensure_ascii=False)}:{format_ordered_json(v)}" for k, v in val]
+        parts = [f"{json.dumps(k, ensure_ascii=False, sort_keys=True)}:{format_ordered_json(v)}" for k, v in val]
         return "{" + ",".join(parts) + "}"
     raise ValueError(f"unsupported value type {type(val).__name__}")
 
@@ -1094,7 +1094,7 @@ def generate_rows(image: x.Image) -> tuple[list[dict[str, object]], set[int], se
 
 
 def format_jsonl(rows: list[dict[str, object]]) -> str:
-    return "".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n" for row in rows)
+    return "".join(json.dumps(row, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n" for row in rows)
 
 
 def main(argv: list[str] | None = None) -> int:
