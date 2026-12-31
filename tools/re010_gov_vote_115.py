@@ -313,7 +313,11 @@ def validate_body(name, raw, expected_hash):
 def file_offset(secs, va, size, executable=False):
     require(type(va) is int and type(size) is int and 0 <= va < 1 << 64 and 0 < size <= (1 << 64) - va,
             'invalid virtual address range')
-    hits = [s for s in secs if s['type'] != 8 and s['address'] <= va
+    # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+    # debug) is not mapped at its sh_addr, so resolving a VA
+    # through it fabricates bytes for unmapped memory (cf.
+    # the flags & 2 gate in sibling VA-mapping helpers).
+    hits = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['address'] <= va
             and va + size <= s['address'] + s['size'] and (not executable or s['flags'] & 4)]
     require(len(hits) == 1, 'address range is not uniquely file-backed in a suitable section')
     return hits[0]['offset'] + va - hits[0]['address']
