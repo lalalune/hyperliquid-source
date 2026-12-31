@@ -231,7 +231,7 @@ def main():
     elif (PACKET / 'records.json').read_text() != json.dumps(result, indent=2, sort_keys=True) + '\n':
         raise ValueError('retained records differ from authenticated target')
     print(json.dumps({'target_sha256': SHA, 'windows': len(FDE_SPECS),
-                      'anchors': len(ANCHORS), 'mutations_rejected': rejected}))
+                      'anchors': len(ANCHORS), 'mutations_rejected': rejected}, sort_keys=True))
 
 
 def verify_windows(data):
