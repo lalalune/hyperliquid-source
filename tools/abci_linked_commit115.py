@@ -1121,6 +1121,8 @@ def main(argv=None):
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--old-elf', type=Path, help='optional historical ELF for separately authenticated comparison')
     args = parser.parse_args(argv)
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     files = extract(data)
     history = check_history(args.old_elf.read_bytes(), data) if args.old_elf else None
