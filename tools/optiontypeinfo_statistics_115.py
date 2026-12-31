@@ -183,6 +183,12 @@ class CountedBase:
         # The selector is the byte at 0x64ed290: exact-read it
         # before deciding (1.0/"x" never select an arm).
         selector_zero = _exact(selector_zero, "selector byte", 0xFF)
+        # A use count of zero has no owner left to release:
+        # the decrement below wrapped it to 2**32-1 and
+        # reported no disposal, resurrecting a dead control
+        # block as if it had billions of owners.
+        if _exact(self.use, "use count") == 0:
+            raise ValueError("release of a zero use count")
         if self.packed() == PACKED_LAST:
             self.use = 0
             self.weak = 0
