@@ -124,7 +124,7 @@ def main():
     assert stats['records_verified'] == sm['windows'] and stats['raw_equal_bytes'] == sm['raw_equal_bytes']
     assert sum(r['end'] - r['start'] for r in doc['records']) == sm['bytes']
     stats['bytes'] = sm['bytes']
-    print(json.dumps(stats))
+    print(json.dumps(stats, sort_keys=True))
 
 
 if __name__ == '__main__':
