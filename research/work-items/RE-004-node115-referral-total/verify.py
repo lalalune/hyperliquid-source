@@ -150,7 +150,7 @@ def main():
                   rustc_flags=FLAGS, relative_slots={hex(k): hex(v) for k, v in SLOTS.items()},
                   caller=hex(CALLER), locations={hex(k): v for k, v in LOCATIONS.items()},
                   negative_control=negative, records=[record])
-    for filename, out in [("records.json", json.dumps(report, indent=2)), ("rebuilt.hex", body.hex())]:
+    for filename, out in [("records.json", json.dumps(report, indent=2, sort_keys=True)), ("rebuilt.hex", body.hex())]:
         path = HERE / filename
         if sys.argv[1:] == ["--write"]:
             path.write_text(out + "\n")
