@@ -114,6 +114,8 @@ def destroy_chain(head):
     # Validate and snapshot the whole tree before any hook
     # runs, so a malformed later sibling cannot leave earlier
     # hooks already called behind it.
+    if type(_DELETED_SIZE) is not int or _DELETED_SIZE != 0x48 or type(_HOOK_THIRD_ARG) is not int or _HOOK_THIRD_ARG != 3:
+        raise ValueError("teardown constants are not the pinned values")
     snapshots = {}
     seen = set()
     pending = [head]
