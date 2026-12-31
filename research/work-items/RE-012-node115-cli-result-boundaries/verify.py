@@ -279,7 +279,7 @@ def main():
         for key in ['bytes', 'raw_equal', 'raw_equal_bytes', 'relocation_bytes', 'equal_non_relocation_bytes']:
             print(key, sum(r['comparison'][key] for r in group))
     doc = dict(target_sha256=SHA256, records=rows, nested_io_drop=gap, **proof)
-    for file, text in [('records.json', json.dumps(doc, indent=2)+'\n'), ('rebuilt.hex', data.hex()+'\n')]:
+    for file, text in [('records.json', json.dumps(doc, indent=2, sort_keys=True)+'\n'), ('rebuilt.hex', data.hex()+'\n')]:
         if args.write:
             (HERE / file).write_text(text)
         require((HERE / file).read_text() == text, f'evidence drift in {file}')
