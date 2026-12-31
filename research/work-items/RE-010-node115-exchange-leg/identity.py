@@ -101,7 +101,7 @@ def main():
               "source_offset": 0, "source_body_sha256": digest(body), "bindings": bindings,
               "relocations": masks, "comparison": metrics}
     proof = {"target_sha256": TARGET, "records": [record], "corruptions_rejected": controls}
-    for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", body.hex())):
+    for name, data in (("bindings.json", json.dumps(proof, indent=2, sort_keys=True)), ("rebuilt.hex", body.hex())):
         if args.save:
             (HERE / name).write_text(data + "\n")
         require((HERE / name).read_text() == data + "\n", "archive differs: " + name)
