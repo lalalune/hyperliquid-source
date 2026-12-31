@@ -717,6 +717,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        ap.error('--out must not be empty')
     print(json.dumps(generate(args.out), sort_keys=True))
 
 
