@@ -165,7 +165,7 @@ def main():
             controls(src / "default", "default", check)
             controls(src / "pilot", "pilot", check)
     files = {"bodies.bin": blob, "writer.bin": miss,
-             "records.json": (json.dumps(doc, indent=2)+"\n").encode()}
+             "records.json": (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()}
     for name, content in files.items():
         path = HERE / name
         if args.write:
