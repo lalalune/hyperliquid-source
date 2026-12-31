@@ -6,6 +6,8 @@ Pinned from the digest-verified node #115 binary
 The routine takes one argument: an owner pointer in rdi. It never
 returns normally; it ends in a tail jump to a handler resolved
 from a chain. End to end, in order:
+from decimal import Decimal
+from fractions import Fraction
 
 1. Acquire: call 0x60d5390 with owner +0x700. That callee is a
    no-op stub (endbr64; ret, FDE 0x60d5390..0x60d5395): the call
@@ -60,6 +62,15 @@ MASK32 = 0xFFFFFFFF
 
 
 def _is_null_pointer(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # A pointer slot is a qword: None or an exact integer wrapping
     # to zero at 64 bits is the null pointer; opaque objects and
     # nonzero values stay live.
