@@ -57,7 +57,7 @@ def write(objdir):
     t = shared.Target()
     for w in doc["windows"]:
         w["element_check"] = element_check(t, w["start"])
-    path.write_text(json.dumps(doc, separators=(",", ":")) + chr(10))
+    path.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + chr(10))
 
 
 def verify(objdir=None):
