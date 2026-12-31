@@ -304,7 +304,7 @@ def main():
     second, found = logs(img, sealed)
     third, fees = histories(img, sealed)
     fourth, rows = system(img, sealed)
-    text = json.dumps(dict(blocks=blocks, logs=found, histories=fees, system=rows), indent=1) + "\n"
+    text = json.dumps(dict(blocks=blocks, logs=found, histories=fees, system=rows), indent=1, sort_keys=True) + "\n"
     target = HERE / "vectors.json"
     if "--write" in sys.argv[1:]:
         target.write_text(text)
