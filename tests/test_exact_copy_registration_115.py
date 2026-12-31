@@ -63,13 +63,13 @@ class ExactCopyRegistration115(unittest.TestCase):
             row['compiled_source' if filled else 'source']['body_sha256'] = '0' * 64
             with tempfile.TemporaryDirectory() as tmp, mock.patch.object(search, 'HERE', Path(tmp)):
                 table = {**doc, 'records': [*first, row], 'summary': search.totals([*first, row])}
-                (Path(tmp) / 'strict.json').write_text(json.dumps(table))
+                (Path(tmp) / 'strict.json').write_text(json.dumps(table, sort_keys=True))
                 if refreshed:
                     self.assertEqual(search.check('strict')[0], len(first) + 1)
                     # What is left of the record is still compared.
                     row['raw_equal_bytes'] += filled
                     row['end'] += not filled
-                    (Path(tmp) / 'strict.json').write_text(json.dumps(table))
+                    (Path(tmp) / 'strict.json').write_text(json.dumps(table, sort_keys=True))
                 with self.assertRaises(AssertionError):
                     search.check('strict')
 
