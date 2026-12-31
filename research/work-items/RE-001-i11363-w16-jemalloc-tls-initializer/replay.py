@@ -139,7 +139,7 @@ def rebuild(directory):
                 cmd=['gcc',*FLAGS,'-I'+str(b/'include'),*extra,'-c',str(src),'-o',str(out)]
                 subprocess.run(cmd,check=True)
                 need(out.read_bytes()==(HERE/(name+'.o')).read_bytes(),'rebuild '+name)
-    print('PASS: two compile-only rebuilds of both objects match retained objects')
+    print('PASS: two compile-only rebuilds of both objects match retained objects', flush=True)
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('--write',action='store_true');ap.add_argument('--rebuild-dir')
@@ -148,4 +148,4 @@ if __name__=='__main__':
     result=measure(); path=HERE/'measurements.json'
     if args.write: path.write_text(json.dumps(result,indent=2)+'\n')
     else: need(result==json.loads(path.read_text()),'saved measurements')
-    print('PASS: 2632 raw-equal initializer bytes; 27/34 nonzero qwords named; four FDE witnesses; six corruption controls')
+    print('PASS: 2632 raw-equal initializer bytes; 27/34 nonzero qwords named; four FDE witnesses; six corruption controls', flush=True)
