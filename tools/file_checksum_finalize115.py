@@ -181,8 +181,8 @@ def guard_allows(length):
     The binary throws when (max_size - length) <= 3, i.e. the append
     runs exactly when length <= max_size - 4.
     """
-    if type(length) is not int:
-        raise ValueError('length is not an exact integer: %r'
+    if type(length) is not int or length < 0:
+        raise ValueError('length is not an exact non-negative integer: %r'
                          % (length,))
     return length <= MAX_SIZE - 4
 
