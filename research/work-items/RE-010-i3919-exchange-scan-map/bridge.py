@@ -156,7 +156,7 @@ def main():
                   loop=canonical, source=dict(symbol=name, body=b.hex(), sha256=digest(b),
                   operands=ops, cie=cie.hex(), fde=fde.hex(), lsda=lsda.hex()))
     path = HERE/"bridge.json"
-    data = (json.dumps(record, indent=2)+"\n").encode()
+    data = (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()
     if sys.argv[1:] == ["--save"]:
         path.write_bytes(data)
     require(path.read_bytes() == data, "bridge evidence")
