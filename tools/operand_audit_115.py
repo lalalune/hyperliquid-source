@@ -6,6 +6,26 @@ constants, strings, panic locations and pointer tables with what #115 loads. Run
 A window passes when any byte-equal compiled function also has equal operand content.
 """
 import sys, os, importlib.util, collections, struct
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 sys.path.insert(0, "tools")
 import byte_progress
 spec = importlib.util.spec_from_file_location("fclamp", "research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py")
@@ -21,14 +41,14 @@ PATH = re.compile(rb"[A-Za-z0-9_./-]+[.]rs")
 
 def same_data(T, O, shn, off, va, depth=0):
     """Like build.same_data, but a source path that differs only before its crate directory is recorded, not failed."""
-    d, rel = O.data(shn), dict((r[0], r) for r in O.rel.get(shn, []))
+    d, rel = O.data(shn), dict((r[0], r) for r in _get_strict(O.rel, shn, []))
     flags, entry = O.H[shn][2], O.H[shn][9]
     end = d.index(b"\0", off) + 1 if flags & 0x20 else off + entry if flags & 0x10 else len(d)
     out, i, skip, line = [], off, set(), set()
     while i < end:
         if i in rel:
             nm, _, sh2, val, _ = O.syms[rel[i][2]]
-            dst = T.rel.get(va + i - off)
+            dst = _get_strict(T.rel, va + i - off)
             if sh2 == 0 or O.names[sh2].startswith(".text"):
                 out.append(dict(pointer_to=nm))
             else:
@@ -103,7 +123,7 @@ for f in sorted(set(objs)):
         body, rel = O.func(name)
         mask = set(r[0] + k for r in rel for k in range(4))
         for w in want[sz]:
-            if found.get(w["id"], ("",))[0] == "ok":
+            if _get_strict(found, w["id"], ("",))[0] == "ok":
                 continue
             t = T.at(w["start"], sz)
             if all(body[i] == t[i] or i in mask for i in range(sz)):
@@ -112,7 +132,7 @@ for f in sorted(set(objs)):
                 except AssertionError as e:
                     found.setdefault(w["id"], ("OPERAND MISMATCH", name, str(e)))
 for w in wins:
-    print(hex(w["start"]), w["end"] - w["start"], w["id"], *found.get(w["id"], ("no compiled function found",)))
+    print(hex(w["start"]), w["end"] - w["start"], w["id"], *_get_strict(found, w["id"], ("no compiled function found",)))
 for a, b in sorted(set(PATHS))[:20]:
     print("path prefix differs:", a, "->", b)
 bad = [v for v in found.values() if v[0] != "ok"]
