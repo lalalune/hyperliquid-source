@@ -17,7 +17,7 @@ with contextlib.redirect_stdout(log):
 assert log.getvalue() == (prev / "offline.txt").read_text()
 ctx = parent["ctx"]
 body, slot, edge, window = (parent[k] for k in ("body","slot","edge","window"))
-print(ctx["digest"], "deque replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
+print(ctx["digest"], "deque replay", hashlib.sha256(log.getvalue().encode()).hexdigest(), flush=True)
 ins = {}
 
 def record(start, end, prefix):
@@ -37,9 +37,9 @@ def landing(start, fde):
     assert re.search(rf"^{offset:08x} .* FDE .* pc={start:016x}\.\.",ctx["frames"],re.M)
     ctx["fde"][start] = fde
     table, rows = ctx["lsda"](start)
-    print(table.hex())
+    print(table.hex(), flush=True)
     for row in rows:
-        print(*map(hex,row))
+        print(*map(hex,row), flush=True)
     return rows
 
 def route(rows, site, pad):
@@ -66,7 +66,7 @@ sequence(0x15fc561,"movaps xmm1, xmmword ptr [rsp + 0x10]")
 sequence(0x15fc578,"movaps xmmword ptr [rax + 0x10], xmm1|movaps xmmword ptr [rax], xmm0")
 layout = window(ops+56,24)
 assert struct.unpack("<QQQ",layout) == (80,32,40)
-print("links scheduler id",layout.hex())
+print("links scheduler id",layout.hex(), flush=True)
 slot(ops+16,0x15e4ea0)
 slot(ops+48,0x15e6130)
 slot(0x64df590,0x63577f0)
@@ -98,8 +98,8 @@ def place(destinations):
     return bytes(data)
 refs = [0x94cff5,0x64c5f20,0x64df730]
 assert place(refs) == target
-print("two builds",hashlib.sha256(parent["obj"]).hexdigest(),raw.hex())
-print("raw",sum(x==y for x,y in zip(raw,target,strict=True)),"placed 64/64 masks 0",target.hex())
+print("two builds",hashlib.sha256(parent["obj"]).hexdigest(),raw.hex(), flush=True)
+print("raw",sum(x==y for x,y in zip(raw,target,strict=True)),"placed 64/64 masks 0",target.hex(), flush=True)
 for i in range(3):
     shifted = refs.copy()
     shifted[i] += 1
@@ -111,4 +111,4 @@ for check,args in [(slot,(ops+32,0x15e4ea0)),(route,(rows,0x15e62fe,0x15e631b)),
     except AssertionError:
         continue
     raise AssertionError(args)
-print("rejected 3 shifted references, wrong table slot, wrong landing and wrong callback offset")
+print("rejected 3 shifted references, wrong table slot, wrong landing and wrong callback offset", flush=True)
