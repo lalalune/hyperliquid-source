@@ -540,7 +540,7 @@ def sorted_pairs(rng, n):
 
 def build_tree(rng, pairs, height):
     """Complete B-tree plan: ('leaf', pairs) or ('node', separators, children), all leaves at one depth."""
-    if height == 0:
+    if (type(height) is int and height == 0):
         return ("leaf", pairs)
     cap, low = [LEAF_CAP], [1]
     for _ in range(height):
