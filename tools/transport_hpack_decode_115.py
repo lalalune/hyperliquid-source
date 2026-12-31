@@ -2045,7 +2045,7 @@ def fmt(value):
         # override hex() and spell different evidence bytes
         # than the buffer it was constructed with.
         return memoryview(value).tobytes().hex() or "-"
-    if isinstance(value, tuple):
+    if type(value) is tuple:
         return ",".join(fmt(v) for v in value)
     return str(value)
 
