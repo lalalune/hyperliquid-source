@@ -14,6 +14,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2265,13 +2281,13 @@ def constant_rows(image):
     for index, word in enumerate(IV):
         needle = word.to_bytes(8, "little")
         spots = []
-        at = body.find(needle)
+        at = _find_strict(body, needle)
         while at >= 0:
             spots.append(start + at)
-            at = body.find(needle, at + 1)
+            at = _find_strict(body, needle, at + 1)
         rows.append(("iv%d" % index, "0x%016x" % word, ",".join("%#x" % s for s in spots) or "-"))
     inverted = (IV[6] ^ U64).to_bytes(8, "little")
-    at = body.find(inverted)
+    at = _find_strict(body, inverted)
     rows.append(("iv6-inverted", "0x%016x" % (IV[6] ^ U64), "%#x" % (start + at) if at >= 0 else "-"))
     table = image.blob[image.offset(0x943C33):image.offset(0x943C33) + 160]
     rows.append(("round-table-160", stdlib_hashlib.sha256(table).hexdigest(), "0x943c33"))
