@@ -198,7 +198,7 @@ def main():
                bytes_total=sum(r['end']-r['start'] for r in records), unique_bodies=len(offsets),
                raw_equal_bytes=sum(r['raw_equal_bytes'] for r in records))
     print('Unique source bytes', len(pool), 'raw', doc['raw_equal_bytes'], '/', doc['bytes_total'])
-    for f, b in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=1)+'\n').encode())]:
+    for f, b in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/f).write_bytes(b)
         require((HERE/f).read_bytes() == b, f)
