@@ -129,7 +129,7 @@ def main():
     print(json.dumps(dict(target_sha256=SHA, rows=rows, controls=count,
                           raw_sha256=sha256(raw).hexdigest(), table_sha256=sha256(table).hexdigest(),
                           pc32=[dict(field=hex(BLOCK+off+4), addend=i-4, resolves=hex(TABLE+i))
-                                for off, i in LOADS]), indent=2))
+                                for off, i in LOADS]), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
