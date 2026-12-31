@@ -189,7 +189,7 @@ def replay():
                   target_body_sha256=sha(raw), target_hex=raw.hex(), source_body_sha256=sha(body),
                   table_sha256=table_hash, arm_offsets=[t-lo for t in targets],
                   relocations=fields, comparison=check)
-    return {"records.json": json.dumps(record, indent=2)+"\n", "rebuilt.hex": body.hex()+"\n"}
+    return {"records.json": json.dumps(record, indent=2, sort_keys=True)+"\n", "rebuilt.hex": body.hex()+"\n"}
 
 
 if __name__ == "__main__":
