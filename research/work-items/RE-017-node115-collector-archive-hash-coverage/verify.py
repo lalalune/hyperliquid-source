@@ -55,7 +55,7 @@ def fixtures(repo, scratch, adapters, outcomes):
     }, "resps": {"Hash": expected}}
 
     def save(name, payload):
-        raw = (json.dumps(payload) + "\n").encode()
+        raw = (json.dumps(payload, sort_keys=True) + "\n").encode()
         (scratch / name).write_bytes(raw)
         return {"path": name, "sha256": hashlib.sha256(raw).hexdigest()}
 
@@ -67,7 +67,7 @@ def fixtures(repo, scratch, adapters, outcomes):
         case = save(f"{label}-manifest.json", {"checkpoint_height": 43, "archive": archive_file,
                                             "observation": observed})
         result = check(scratch / case["path"], case["sha256"], *adapters)
-        print(label, json.dumps(result))
+        print(label, json.dumps(result, sort_keys=True))
         return result
 
     empty = measure("empty-prefix", [], [], 0)
@@ -104,7 +104,7 @@ if __name__ == "__main__":
         adapters, outcomes = prepare(repo, scratch)
         if args.case:
             report = check(args.case.resolve(), args.case_sha, *adapters)
-            print(json.dumps(report))
+            print(json.dumps(report, sort_keys=True))
             match = report["matches"]
             raise SystemExit(2 if match is None else int(not match))
         fixtures(repo, scratch, adapters, outcomes)
