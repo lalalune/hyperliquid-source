@@ -286,10 +286,10 @@ def check(name, cond, detail=""):
                          % (name, detail))
     if cond:
         PASS += 1
-        print("PASS %s %s" % (name, detail))
+        print("PASS %s %s" % (name, detail), flush=True)
     else:
         FAIL += 1
-        print("FAIL %s %s" % (name, detail))
+        print("FAIL %s %s" % (name, detail), flush=True)
 
 
 def parse_addr(line):
@@ -773,7 +773,7 @@ def main(argv=None):
                     or (len(argv) == 2 and argv[0] == "--root"
                         and argv[1])):
         print("usage: node115_lu_bintableinit_caller_walk_4sites.py "
-              "[--root <repo-root>]", file=sys.stderr)
+              "[--root <repo-root>]", file=sys.stderr, flush=True)
         return 2
     _validate_tables()
     PASS, FAIL = 0, 0
@@ -928,7 +928,7 @@ def main(argv=None):
     check("own records skipped", len(own_skipped) == 0,
           "got %r" % (own_skipped[:3],))
     print("prior ranges scanned: %d, skipped prior records: %d %r"
-          % (len(priors), len(skipped), skipped[:3]))
+          % (len(priors), len(skipped), skipped[:3]), flush=True)
     overlap = [p for p in priors if START < p[1] and p[0] < END]
     check("disjointness", not overlap, "overlaps: %r" % (overlap[:3],))
 
@@ -979,7 +979,7 @@ def main(argv=None):
     check("MANIFEST digests", ok_man and len(entries) == MANIFEST_ENTRIES,
           "%d entries" % len(entries))
 
-    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
+    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL), flush=True)
     return 0 if FAIL == 0 else 1
 
 
