@@ -167,7 +167,7 @@ def main():
         if i in (1,2,3,4,6,12,13,14,19,24,32,634,678,752):
             samples.append('\t'.join((str(i),line,expected,got)))
     record.update(totals=totals,mismatches=0,sha256={p.name:digest(p.read_bytes()) for p in paths})
-    for name,payload in [('results.json',json.dumps(record,indent=2)),('samples.tsv','\n'.join(samples))]:
+    for name,payload in [('results.json',json.dumps(record,indent=2, sort_keys=True)),('samples.tsv','\n'.join(samples))]:
         if args.save:
             (HERE/name).write_text(payload+'\n')
         check((HERE/name).read_text()==payload+'\n',f"{name} changed")
