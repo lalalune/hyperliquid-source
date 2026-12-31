@@ -240,7 +240,7 @@ if __name__ == '__main__':
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     print('RE-009 #3910 Linux x86-64 node #115', SHA)
-    record = (json.dumps(analyze(args.build/'body'), indent=2)+'\n').encode()
+    record = (json.dumps(analyze(args.build/'body'), indent=2, sort_keys=True)+'\n').encode()
     output = HERE/'comparison.json'
     if args.write:
         output.write_bytes(record)
