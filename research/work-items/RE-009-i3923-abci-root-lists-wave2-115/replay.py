@@ -71,7 +71,7 @@ if __name__ == '__main__':
     if args.write:
         require(len(args.builds) == 2 and args.builds[0].resolve() != args.builds[1].resolve(),
                 'two builds required')
-        records.write_text(json.dumps(proof, separators=(',', ':')) + '\n')
+        records.write_text(json.dumps(proof, separators=(',', ':'), sort_keys=True) + '\n')
         bodies.write_bytes(lists.image_of(models))
     require(json.loads(records.read_bytes()) == proof and bodies.read_bytes() == lists.image_of(models),
             'packet drift')
