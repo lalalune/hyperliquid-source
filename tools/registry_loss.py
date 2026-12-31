@@ -16,6 +16,46 @@ records were changed back, 0 otherwise. Read-only.
 """
 import argparse, json, subprocess, sys
 from pathlib import PurePosixPath, PureWindowsPath
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 REG = "research/byte-windows.json"
 DATA_REG = "research/data-windows.json"
@@ -203,7 +243,7 @@ def blobs(rev):
     for rec in out.split(bytes(1)):
         if rec:
             meta, path = rec.split(b"\t", 1)
-            res[path.decode()] = meta.split()[2].decode()
+            res[path.decode()] = _ascii_ws_split(meta)[2].decode()
     return res
 
 
@@ -234,10 +274,10 @@ def main():
     a = ap.parse_args()
     bad = False
     if a.merge:
-        parents = subprocess.run(["git", "log", "-1", "--format=%P", a.merge], capture_output=True,
-                                 text=True, check=True).stdout.split()
-        base = subprocess.run(["git", "merge-base", *parents], capture_output=True, text=True,
-                              check=True).stdout.split()[0]
+        parents = _ascii_ws_split(subprocess.run(["git", "log", "-1", "--format=%P", a.merge], capture_output=True,
+                                 text=True, check=True).stdout)
+        base = _ascii_ws_split(subprocess.run(["git", "merge-base", *parents], capture_output=True, text=True,
+                              check=True).stdout)[0]
         pw, merged = [windows(p) for p in parents], windows(a.merge)
         lost, reverted = merge_loss(windows(base), pw, merged)
         sup, real = superseded(lost, pw, merged)
