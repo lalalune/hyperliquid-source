@@ -104,7 +104,7 @@ def compare(t, target, frames, directory):
         row = dict(start=a, end=t.fde[a], symbol=symbol, relocations=rel,
                    names=names, bindings=bindings, body_sha256=digest(body),
                    target_body_sha256=digest(code), **result)
-        print(hex(a), len(code), result['raw_equal_bytes'], result['equal_non_relocation_bytes'])
+        print(hex(a), len(code), result['raw_equal_bytes'], result['equal_non_relocation_bytes'], flush=True)
         if a not in CALLERS:
             helpers.append(row)
             continue
@@ -148,7 +148,7 @@ def compare(t, target, frames, directory):
         assert 'extent' in str(err)
     else:
         raise ValueError('accepted truncation')
-    print('rejected swapped visitors, truncation and empty key 253/253 differing at 35 and 36')
+    print('rejected swapped visitors, truncation and empty key 253/253 differing at 35 and 36', flush=True)
     # Main already owns the other instances through p06-l1map-readers.
     # Keep their comparisons for cross-checking without registering them again.
     controls = []
@@ -163,7 +163,7 @@ def compare(t, target, frames, directory):
             row['compiled_hex'] = code.hex()
             controls.append(row)
     windows = [row for row in windows if 'offset' in row]
-    print('registration', len(windows), len(pool), 'prior controls', len(controls))
+    print('registration', len(windows), len(pool), 'prior controls', len(controls), flush=True)
     doc = dict(target_sha256=census.SHA, prior_controls=controls, windows_total=len(windows), bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows),
                windows=windows, unregistered_helpers=helpers, empty_key_control=mismatch)
@@ -187,7 +187,7 @@ def edges(t, target):
         assert t.read(lea, 3) == b'\x48\x8d\x05'
         addr = lea + 7 + struct.unpack('<i', t.read(lea + 3, 4))[0]
         assert t.read(addr, len(name)) == name
-        print(hex(lea), hex(addr), name.decode())
+        print(hex(lea), hex(addr), name.decode(), flush=True)
     grow = [(m, op) for _, _, m, op in md.disasm_lite(target.body(0x43bbb80), 0x43bbb80)]
     assert ('mov', 'r9d, 0x40') in grow and ('mov', 'r8d, 8') in grow
     assert target.plt_import(RESUME) == '_Unwind_Resume'
@@ -200,7 +200,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -212,7 +212,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, opcode and binding controls', flush=True)
