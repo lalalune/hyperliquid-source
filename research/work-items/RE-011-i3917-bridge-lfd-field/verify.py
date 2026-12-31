@@ -156,14 +156,14 @@ def main():
     if not args.write:
         archived = (HERE / "body.bin").read_bytes()
         pair = check_archive(archived, body, want, report)
-        print(json.dumps(dict(fresh_sha256=digest(body), fresh_target=result, fresh_archive=pair)))
+        print(json.dumps(dict(fresh_sha256=digest(body), fresh_target=result, fresh_archive=pair), sort_keys=True))
         body = archived
-    for name, value in [("records.json", (json.dumps(report, indent=2) + chr(10)).encode()), ("body.bin", body)]:
+    for name, value in [("records.json", (json.dumps(report, indent=2, sort_keys=True) + chr(10)).encode()), ("body.bin", body)]:
         path = HERE / name
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
-    print(json.dumps([1, result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
+    print(json.dumps([1, result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]], sort_keys=True))
 
 
 if __name__ == "__main__":
