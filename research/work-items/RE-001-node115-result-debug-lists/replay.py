@@ -55,7 +55,7 @@ def refs(obj, sec):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -72,7 +72,7 @@ def run(out):
     ops = prior.insns(read(parent, fdes[parent]["end"]-parent), parent)
     assert [i.address for i in ops if i.mnemonic == "call" and i.op_str == hex(BLOCK)] == [0x5a2e825, 0x5a2e95c]
     assert links[0x64a1908] == NUM and read(0x64a18f0, 24) == struct.pack("<QQQ", 0, 8, 8)
-    print("block parent", hex(parent), "numeric vtable slot 0x64a1908")
+    print("block parent", hex(parent), "numeric vtable slot 0x64a1908", flush=True)
     # Previously compared first-party helpers. Their own unresolved fields stay open.
     for addr, packet, index in [(0x5a2d540, "RE-012-i3911-transport-fp-relocations-wave3", 0),
                                 (0x5b08b00, "RE-001-i3914-l1-shared-relocations", 65)]:
@@ -86,7 +86,7 @@ def run(out):
         assert sha(body) == row["source_body_sha256"] and sha(target) == row["target_body_sha256"]
         mask = {i for r in row["relocations"] for i in range(r["offset"], r["offset"]+4)}
         assert all(i in mask or x == y for i, (x, y) in enumerate(zip(target, body, strict=True)))
-        print("prior child", hex(addr), size, "equal outside", len(mask), "operand bytes")
+        print("prior child", hex(addr), size, "equal outside", len(mask), "operand bytes", flush=True)
     assert read(0x919ae8, 11) == b"ClientBlock" and read(0x919af8, 3) == b"txs"
     owner = 0x4f0dd90
     ops = prior.insns(read(owner, fdes[owner]["end"]-owner), owner)
@@ -94,7 +94,7 @@ def run(out):
         ins, = [i for i in ops if i.address == site]
         assert ins.mnemonic == "lea" and prior.target(ins) == dst
     assert links[0x649feb0] == TXS
-    print("ClientBlock txs vtable slot 0x649feb0")
+    print("ClientBlock txs vtable slot 0x649feb0", flush=True)
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         results = compile_probe(Path(tmp) / "results", "i17res", 2)
@@ -112,7 +112,7 @@ def run(out):
         selected[a] = name
         if a == BLOCK:
             selected[LIST] = ok
-            print("block error child miss", sizes[0], "vs", fdes[0x5a2d540]["end"] - 0x5a2d540)
+            print("block error child miss", sizes[0], "vs", fdes[0x5a2d540]["end"] - 0x5a2d540, flush=True)
         else:
             # The external report boundary is a stand-in. Check both adapter bodies independently.
             for child, addr in [(err, 0x4e392f0), (ok, 0x5615db0)]:
@@ -121,7 +121,7 @@ def run(out):
                 assert addr+size == fdes[addr]["end"]
                 mask = {i for r, _ in refs(co, cs) for i in range(r["r_offset"], r["r_offset"]+4)}
                 assert all(i in mask or x == y for i, (x, y) in enumerate(zip(target, cs.data(), strict=True)))
-                print("numeric child", hex(addr), size, "equal outside", len(mask), "operand bytes")
+                print("numeric child", hex(addr), size, "equal outside", len(mask), "operand bytes", flush=True)
             assert links[0x64dfc18] == 0x14566a0
             assert prior.target(prior.insns(read(0x4e392f0, 12), 0x4e392f0)[-1]) == 0x64dfc18
     selected[TXS], = [name for name, (_, _, n) in txs.items()
@@ -180,7 +180,7 @@ def run(out):
                 assert str(e) in ("extent", "instruction", "destination")
             else:
                 raise AssertionError("accepted mutation")
-        print(hex(a), hex(a+n), sha(raw), metrics, "rejected", n+1)
+        print(hex(a), hex(a+n), sha(raw), metrics, "rejected", n+1, flush=True)
         rows.append(dict(start=a, end=a+n, fde=fde["fde"], source_offset=len(blob), symbol=name,
                          target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                          relocations=fields))
@@ -194,7 +194,7 @@ def run(out):
             assert str(e) == "destination"
         else:
             raise AssertionError("accepted swapped result helpers")
-    print("both cross-assignments rejected")
+    print("both cross-assignments rejected", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows)
 
 
