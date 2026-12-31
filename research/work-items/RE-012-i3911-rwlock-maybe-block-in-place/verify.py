@@ -551,7 +551,7 @@ def check_registry_and_stage(records: list[dict], placed_path: Path, comp_path: 
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
     ) as tf:
-        json.dump(mini_reg, tf)
+        json.dump(mini_reg, tf, sort_keys=True)
         tf.flush()
         cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
 
@@ -727,7 +727,7 @@ def generate_and_verify(
         "negative_controls": neg,
         "records": records,
     }
-    comp_text = json.dumps(comp, indent=2) + "\n"
+    comp_text = json.dumps(comp, indent=2, sort_keys=True) + "\n"
 
     if write:
         (HERE / "unlinked.bin").write_bytes(unlinked_stream)
