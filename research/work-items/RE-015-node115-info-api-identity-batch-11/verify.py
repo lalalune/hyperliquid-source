@@ -61,6 +61,15 @@ JUMPS, TABLES = 0x5FFF80, [0, 224]
 CONSTANTS = {0x43596F: 72, 0x43B857: 2, 0x452990: 16, 0x453120: 16, 0x601891: 17}
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def linked(target, row):
     return START + row["offset"] - row["addend"] + struct.unpack_from("<i", target, row["offset"])[0]
 
@@ -252,7 +261,7 @@ def main():
         doc, body = generate(node, args.target_dir)
         (HERE / "bodies.bin").write_bytes(body)
         (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     body = (HERE / "bodies.bin").read_bytes()
     check(doc, body, node)
     if args.rebuild:
