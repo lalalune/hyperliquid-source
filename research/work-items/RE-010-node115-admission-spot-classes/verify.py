@@ -163,7 +163,7 @@ def verify(write=False, rebuild=False, deps=None):
                                   ["Cargo.toml", "Cargo.lock", "ad_val_ref/Cargo.toml"]},
                   source_sha256={n: d.digest(p.read_bytes()) for n, p in inputs().items()},
                   consumer=consumer, locations=locations, records=records)
-    for path, text in [(record_path, json.dumps(packet, indent=2) + "\n"),
+    for path, text in [(record_path, json.dumps(packet, indent=2, sort_keys=True) + "\n"),
                        (raw_path, "\n".join(raw[i:i+64].hex() for i in range(0, len(raw), 64)) + "\n")]:
         if write:
             path.write_text(text)
