@@ -173,7 +173,7 @@ def replay():
     print(f"{lo:#x}..{end:#x} raw {check['raw_equal_bytes']}/547, 507/507 outside ten RELA fields")
     print("547/547 after binding, 40/40 exception table bytes, 537 Rust cases per clean build")
     print("Rejected 547 target mutations, ten binding changes, truncation and previous 529-byte body")
-    return {"records.json": json.dumps(data, indent=2)+"\n", "rebuilt.hex": body.hex()+"\n"}
+    return {"records.json": json.dumps(data, indent=2, sort_keys=True)+"\n", "rebuilt.hex": body.hex()+"\n"}
 
 
 if __name__ == "__main__":
