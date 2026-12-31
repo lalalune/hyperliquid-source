@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Model of node #115's SkipListFactory slot-19 factory.
 
 Ground: research/work-items/RE-001-skiplist-rep-factory-115/ (this
@@ -306,7 +317,7 @@ def huge_align(value):
     (ja at 0x605cfb0, jae at 0x605cfc1) and rounded up to a 16-byte
     boundary. The upper bound is 0x1000 + 0x7ffff000, added to rax at
     0x605cfb8 before the compare and return."""
-    value = value & 0xFFFFFFFFFFFFFFFF
+    value = _exact_mask(value, 0xFFFFFFFFFFFFFFFF)
     if value <= 0x1000:
         return 0x1000
     if value >= 0x1000 + 0x7FFFF000:
