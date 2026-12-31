@@ -186,7 +186,7 @@ def main():
               'fields',len(r['bindings']),'fixed CFI',f['same_fixed'],'LSDA',len(f['lsda_hex'])//2,
               'table entries',len(r['table']),'control',len(r['control_hex'])//2)
     print('Reproduced 0x1546380 in same build. Rejected each byte flip, both length changes and 13 table mutations.')
-    for p,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2)+'\n').encode())]:
+    for p,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:]==['--write']:
             (HERE/p).write_bytes(data)
         else:
