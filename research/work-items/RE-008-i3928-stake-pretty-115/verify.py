@@ -214,7 +214,7 @@ def main():
     print("rejected opcode flip, 14 displacements, 14 symbols, 6 dynamic slots and 4 Location changes")
     result.update(node115_sha256=SHA, start=START, end=END, source_sha256=digest(source.encode()),
                   target_sha256=digest(target), source_body_sha256=digest(body), dynamic=dynamic)
-    data = json.dumps(result, indent=2) + "\n"
+    data = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.write:
         raw.write_bytes(body)
         records.write_text(data)
