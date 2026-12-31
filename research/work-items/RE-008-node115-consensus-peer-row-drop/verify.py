@@ -70,7 +70,7 @@ def main():
                   builds=dict(messages=b15.MESSAGES, **b15.CHANNELS),
                   source_sha256={p.name: sha(p.read_bytes()) for p in sorted((HERE / "source").iterdir())},
                   got={hex(s): hex(d) for s, d in SLOTS.items()}, call_sites=calls, records=records)
-    for name, text in (("records.json", json.dumps(result, indent=1)), ("rebuilt.hex", code.hex())):
+    for name, text in (("records.json", json.dumps(result, indent=1, sort_keys=True)), ("rebuilt.hex", code.hex())):
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_text(text + "\n")
         check((HERE / name).read_text() == text + "\n", name)
