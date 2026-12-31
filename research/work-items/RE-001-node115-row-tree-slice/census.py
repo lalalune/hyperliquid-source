@@ -220,11 +220,11 @@ if __name__ == "__main__":
     doc = dict(target_sha256=DIGEST, compiler=version, rustc=BUILD, cargo=CARGO, rustflags=lib["FLAGS"],
                inputs={str(f.relative_to(ROOT)):sha(f.read_bytes()) for f in files},
                records=[record], control=control, control_source_hex=other.hex())
-    print("RE-001 #115", DIGEST, "two identical slice builds")
+    print("RE-001 #115", DIGEST, "two identical slice builds", flush=True)
     for r in (record, control):
         print(hex(r["start"]), r["units"], "CGU", r["raw_equal_bytes"], "/", r["bytes"],
-              "raw, non-relocation differences", r["non_relocation_difference_offsets"])
-    print("Opcode, truncation and four redirect controls passed")
+              "raw, non-relocation differences", r["non_relocation_difference_offsets"], flush=True)
+    print("Opcode, truncation and four redirect controls passed", flush=True)
     for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
         path = HERE / name
         if args.generate:
