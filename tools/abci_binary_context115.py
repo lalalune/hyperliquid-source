@@ -1011,7 +1011,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def json_bytes(value):
     _refuse_surrogate_text(value)
-    return (json.dumps(value, sort_keys=True, indent=2) + '\n').encode('utf-8')
+    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + '\n').encode('utf-8')
 
 
 def build(data, expected_digest=DIGEST):
@@ -1190,7 +1190,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     for name, content in files.items():
         (args.out / name).write_bytes(content)
-    print(json.dumps({'generated': len(files), 'historical': comparison}, sort_keys=True))
+    print(json.dumps({'generated': len(files), 'historical': comparison}, sort_keys=True, allow_nan=False))
     return 0
 
 
