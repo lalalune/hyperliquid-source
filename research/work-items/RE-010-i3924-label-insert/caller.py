@@ -160,7 +160,7 @@ def main():
             results.append(compare(Path(tmp).resolve(), node, alloc))
     first, second = results
     check(first == second, "second build")
-    raw = json.dumps(first, indent=2)+"\n"
+    raw = json.dumps(first, indent=2, sort_keys=True)+"\n"
     out = HERE/"caller.json"
     if sys.argv[1:] == ["--write"]:
         out.write_text(raw)
