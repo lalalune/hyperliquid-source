@@ -139,7 +139,7 @@ if __name__=='__main__':
             assert sha((base/path).read_bytes())==digest, 'changed input '+path
         result=execute(source)
     path=HERE/'measurements.json'
-    if '--write' in sys.argv: path.write_text(json.dumps(result,indent=2)+'\n')
+    if '--write' in sys.argv: path.write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else: assert json.loads(path.read_text())==result
     for r in result['rows']:
         print(r['start'],r['augmentation'],'range',r['target_range']==r['compiled_range'],'program',r['target_program']==r['compiled_program'],'lsda',r['target_lsda']==r['compiled_lsda'])
