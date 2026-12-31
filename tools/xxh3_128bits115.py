@@ -84,6 +84,19 @@ import random
 import struct
 from pathlib import Path
 
+
+import struct as _exact_struct
+
+def _exact_unpack_from(fmt, data, offset=0, *args, **kwargs):
+    # struct.unpack_from(fmt, data, -1) reads from the last
+    # byte and True reads as offset 1, so a negative or
+    # bool offset reads as a wrapped offset it does not
+    # spell. Offsets are exact non-negative integers.
+    if type(offset) is not int or offset < 0:
+        raise ValueError('offset is not an exact non-negative integer')
+    return _exact_struct.unpack_from(fmt, data, offset, *args, **kwargs)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 ARTIFACT_DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -129,7 +142,7 @@ def _u64(buf, off):
 
 
 def _u32(buf, off):
-    return struct.unpack_from("<I", buf, off)[0]
+    return _exact_unpack_from("<I", buf, off)[0]
 
 
 def _bswap64(x):
