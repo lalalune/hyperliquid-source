@@ -39,6 +39,13 @@ def compare(body, target, fields):
     """(equal bytes, differing bytes, differing bytes outside the address fields, address fields with a differing byte)"""
     if len(body) != len(target):
         raise ValueError('lengths differ')
+    seen = set()
+    for o, n in fields:
+        if type(o) is not int or type(n) is not int or o < 0 or n <= 0 or o + n > len(target):
+            raise ValueError(f'address field outside the body: {(o, n)}')
+        if seen & set(range(o, o + n)):
+            raise ValueError(f'overlapping address fields at {o}')
+        seen.update(range(o, o + n))
     bad = {i for i, (x, y) in enumerate(zip(body, target)) if x != y}
     held = {i for o, n in fields for i in range(o, o + n)}
     return len(target) - len(bad), len(bad), len(bad - held), sum(any(i in bad for i in range(o, o + n)) for o, n in fields)
@@ -94,7 +101,10 @@ def stored(c, w):
         data = bytes.fromhex(data)
     elif s.get('encoding') == 'hex':
         data = bytes.fromhex(''.join(data.decode().split()))
-    o = s.get('offset', 0); data = data[o:o + s.get('length', num(w['end']) - num(w['start']))]
+    o = s.get('offset', 0); ln = s.get('length', num(w['end']) - num(w['start']))
+    if type(o) is not int or type(ln) is not int or o < 0 or ln < 0 or o + ln > len(data):
+        raise ValueError('stored body slice outside its source: ' + w['id'])
+    data = data[o:o + ln]
     if hashlib.sha256(data).hexdigest() != s['body_sha256']:
         raise ValueError('stale body digest: ' + w['id'])
     return data
@@ -179,12 +189,17 @@ def recount(c, candidates):
 
 
 def text(head, rows):
+    for r in [head, *rows]:
+        if len(r) != len(head) or any(any(c in str(x) for c in '\t\r\n') for x in r):
+            raise ValueError(f'row is not a plain TSV row: {r}')
     return '\t'.join(head) + '\n' + ''.join('\t'.join(map(str, r)) + '\n' for r in rows)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--commit'); p.add_argument('--write', action='store_true'); p.add_argument('--check', action='store_true')
+    p.add_argument('--commit')
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument('--write', action='store_true'); mode.add_argument('--check', action='store_true')
     a = p.parse_args()
     rev = a.commit or json.loads((HERE / 'summary.json').read_text())['commit']
     with (HERE / 'candidates.tsv').open() as f:
