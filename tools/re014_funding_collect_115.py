@@ -296,7 +296,7 @@ class Harness:
             self.machine.slots[MARK + slot] = hook
         for entry in (FOLD,) + BRIDGES:
             start, end = image.exact_fde(entry)
-            self.locs[entry] = {loc: name for loc, name in zip(panic_locations(image, start, end), ("A", "B"))}
+            self.locs[entry] = {loc: name for loc, name in zip(panic_locations(image, start, end), ("A", "B"), strict=True)}
             self.targets[entry] = direct_targets(image, start, end)[:2]
 
     def expect(self, condition, text):
@@ -724,6 +724,8 @@ def twin_rows(image):
     left, right = decode_range(image, a0, a1), decode_range(image, b0, b1)
     rows = [("length", "%d" % (a1 - a0), "%d" % (b1 - b0), "")]
     rows.append(("instructions", str(len(left)), str(len(right)), ""))
+    if len(left) != len(right):
+        rows.append(("tail", str(len(left)), str(len(right)), "instruction count differs"))
     for one, two in zip(left, right):
         offset = one.va - a0
         if offset != two.va - b0:
