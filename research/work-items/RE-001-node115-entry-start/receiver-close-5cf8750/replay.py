@@ -14,7 +14,7 @@ assert log.getvalue() == (prev / "offline.txt").read_text()
 h = prior["h"]
 spawn = h["spawn"]
 ctx = spawn["ctx"]
-print(ctx["digest"], "callback replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
+print(ctx["digest"], "callback replay", hashlib.sha256(log.getvalue().encode()).hexdigest(), flush=True)
 
 
 def check(name, elf, base, end, offset, spec, routes):
@@ -27,18 +27,18 @@ def check(name, elf, base, end, offset, spec, routes):
     h["compare"](elf, ".text."+name, base, body, spec)
     raw = elf.get_section_by_name(".gcc_except_table."+name).data()
     target, _ = ctx["lsda"](base)
-    print(name, "object LSDA", raw.hex(), "target", target.hex())
+    print(name, "object LSDA", raw.hex(), "target", target.hex(), flush=True)
     assert raw == target
     for i in range(len(raw)):
         bad = bytearray(raw)
         bad[i] ^= 1
         assert bad != target
-    print(len(raw), "LSDA controls")
+    print(len(raw), "LSDA controls", flush=True)
 
 
 h["slot"](0x64e17e8, 0x5ce84d0)
 elf = h["probe"](root, "receiver")
-print("null plus 16 states x 2 counts x 3 failure selections")
+print("null plus 16 states x 2 counts x 3 failure selections", flush=True)
 check("close_receiver", elf, 0x5cf8750, 0x5cf880e, 0x72e4f8, [
     (140, 9, "finish", 0x64e17e8), (172, 9, "finish", 0x64e17e8),
     (180, 4, h["resume"], 0x63f0a50), (186, 9, h["panic"], 0x64df4c0)],
