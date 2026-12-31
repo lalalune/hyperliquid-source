@@ -240,6 +240,10 @@ def _hash_bytes(data, seed):
 
     Used by map_find_name 0x5d66e30 on the hash path (> 20 entries).
     """
+    if type(seed) is not int:
+        raise ValueError("seed must be an exact integer")
+    if type(data) not in (bytes, bytearray) and not isinstance(data, memoryview):
+        raise ValueError("data must be a contiguous byte buffer")
     if isinstance(data, memoryview):
         # A strided/reversed/multi-dimensional view would be gathered
         # or flattened by the slicing below, hashing bytes that are
