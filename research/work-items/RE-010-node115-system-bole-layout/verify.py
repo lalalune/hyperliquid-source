@@ -99,7 +99,7 @@ def verify(rebuild=False, write=False):
                   compiler="rustc 1.95.0 LLVM 22.1.2", capstone=d.capstone.__version__,
                   harness_sha256={p: d.digest((evm.BASE/p).read_bytes()) for p in evm.INPUTS},
                   source_sha256={p: d.digest(b) for p, b in inputs().items()}, records=records)
-    for out, text in [(path, json.dumps(packet, indent=2) + "\n"),
+    for out, text in [(path, json.dumps(packet, indent=2, sort_keys=True) + "\n"),
                       (code, "\n".join(raw[i:i+64].hex() for i in range(0, len(raw), 64)) + "\n")]:
         if write:
             out.write_text(text)
