@@ -17,12 +17,12 @@ assert rows[0x44aee44]==('mov','rcx, r12')
 base['window'](0x44ae810,0x44af2e1,0x44aec00,0x44aec2f)
 base['window'](0x446bdd0,0x446bf59,0x446bdd0,0x446bf59)
 for slot,target in [(0x64e5078,0x446bdd0),(0x64e6d20,0x3beb980),(0x64e5ae8,0x421a520)]:
-    print(hex(slot),base['rel'][slot])
+    print(hex(slot),base['rel'][slot], flush=True)
     assert base['rel'][slot][:2]==(8,target)
 groups = child['groups']
 stops = ('bounds3','division','unwrap')
 for k,g in groups.items():
-    print(k,Counter(x[1][0] for x in g))
+    print(k,Counter(x[1][0] for x in g), flush=True)
 
 image = m.Image(base['data'])
 lay,machine = m.Layout(image),m.machine(image)
@@ -226,12 +226,12 @@ for i in range(1536):
     expected.append(' '.join(result))
     group = stage, out if stage!='return' else 'ok'
     if not counts[group]:
-        print(i,group,expected[-1])
+        print(i,group,expected[-1], flush=True)
     counts[group]+=1
-print(sorted(counts.items()))
-print('events',[(c,sum(c in line.split()[1] for line in expected)) for c in 'PLDsX'])
+print(sorted(counts.items()), flush=True)
+print('events',[(c,sum(c in line.split()[1] for line in expected)) for c in 'PLDsX'], flush=True)
 assert counts['pre','range'] and counts['reject','reject'] and counts['return','ok']
-print(converted.cache_info())
+print(converted.cache_info(), flush=True)
 build = child['build']
 for level in (0,3):
     build(here/'probe.rs',inputs,expected,level)
