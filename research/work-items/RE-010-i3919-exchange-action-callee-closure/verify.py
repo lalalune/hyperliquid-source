@@ -21,6 +21,15 @@ PARENTS = (0x2c3a010, 0x2c3c2b0, 0x2c6bbf0)
 MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 MD.detail = True
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def read(image, va, size):
     at = image.offset(va)
     return image.blob[at:at+size]
@@ -128,7 +137,7 @@ def main(save):
     if save:
         (HERE/'records.json').write_text(json.dumps(result,indent=2)+'\n')
         (HERE/'disassembly.txt').write_text(text)
-    require(json.loads((HERE/'records.json').read_text())==result,'record drift')
+    require(json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_220_0034)==result,'record drift')
     require((HERE/'disassembly.txt').read_text()==text,'disassembly drift')
     print('node115',SHA,'capstone',capstone.__version__)
     print('3 complete FDEs;',sum(e-s for s,e in zip(STARTS,ENDS)),'bytes; 8 pinned caller sites')
