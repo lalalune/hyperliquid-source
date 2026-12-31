@@ -156,7 +156,7 @@ def main():
         tier['reject']('twin difference', inspect, tier['flip'](upper, pos), lower, body, rels)
     tier['reject']('length', inspect, upper[:-1], lower, body, rels)
     print('Rejected 26 destination flips, three branch flips, changed error copy and truncation')
-    for name, data in [('writer.bin', body), ('records.json', (json.dumps(record, indent=2)+'\n').encode())]:
+    for name, data in [('writer.bin', body), ('records.json', (json.dumps(record, indent=2, sort_keys=True)+'\n').encode())]:
         path = HERE / name
         if sys.argv[1:] == ['--write']:
             path.write_bytes(data)
