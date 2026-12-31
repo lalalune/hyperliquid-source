@@ -1056,7 +1056,7 @@ def render(result, image):
         "named_cases": result["named"],
         "binary_sha256": SHA256,
     }
-    files["measure.json"] = json.dumps(summary, indent=1, sort_keys=True).split("\n")
+    files["measure.json"] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False).split("\n")
     return files, summary
 
 
@@ -1074,7 +1074,7 @@ def main(argv=None):
     if summary["negative_detected"] != summary["negative_controls"]:
         print("a negative control was missed: %r" % summary, file=sys.stderr)
         return 1
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 0
 
 
