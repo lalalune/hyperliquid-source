@@ -197,7 +197,7 @@ def main():
     doc = dict(target_sha256=SHA, crate='fam_a_decode', windows=rows, windows_total=len(rows), helpers=matches,
                bytes_total=len(pool), unique_bodies=unique, raw_equal_bytes=sum(r['raw_equal_bytes'] for r in rows))
     print(doc['raw_equal_bytes'], '/', len(pool), 'raw. Displaced starts, shifted operands and byte flips rejected.')
-    for f, b in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=1)+'\n').encode())]:
+    for f, b in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/f).write_bytes(b)
         require((HERE/f).read_bytes() == b, f)
