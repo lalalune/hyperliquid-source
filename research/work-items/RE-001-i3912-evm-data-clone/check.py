@@ -59,11 +59,11 @@ def register(records):
     shard = json.loads(SHARD.read_text())
     shard["windows"] = [w for w in shard["windows"] if not w["id"].startswith(PREFIX)]
     shard["windows"] += windows(records)
-    SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False) + "\n")
+    SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     index = json.loads(INDEX.read_text())
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][REL + "/" + name] = harness.sha((HERE / name).read_bytes())
-    INDEX.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+    INDEX.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     print("registered", len(records), "windows,", sum(r["end"] - r["start"] for r in records), "bytes")
 
 
