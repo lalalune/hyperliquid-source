@@ -37,6 +37,15 @@ CALLERS = {0x4228d60: 0x46f2fc6, 0x4228de0: 0x46f0b6e}
 CALLER = (0x46ef710, 0x46ef710 + 14879)
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -173,7 +182,7 @@ def main():
     else:
         if (PACKET / "body.bin").read_bytes() != body:
             problems.append("body.bin differs from the build")
-        if json.loads((PACKET / "records.json").read_text()) != json.loads(json.dumps(doc)):
+        if json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_221_0104) != json.loads(json.dumps(doc)):
             problems.append("records.json differs from the build")
     for p in problems:
         print("PROBLEM", p)
