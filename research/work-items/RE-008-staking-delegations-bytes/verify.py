@@ -136,7 +136,7 @@ if __name__ == "__main__":
     control = load(args.builds[2])[0][1][1]
     assert len(control) == 596
     report = dict(target_sha256=state.SHA, records=[record], default_import_control=control.hex())
-    for file, content in [("census.json", (json.dumps(report, indent=2)+"\n").encode()), ("bodies.bin", code)]:
+    for file, content in [("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", code)]:
         if args.write:
             (HERE/file).write_bytes(content)
         assert (HERE/file).read_bytes() == content
