@@ -237,8 +237,12 @@ OTHER_FLAG_STORES = (0x47832e9, 0x47849a8)   # +0x25c = 0 after indirect calls; 
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+    # debug) is not mapped at its sh_addr, so resolving a VA
+    # through it fabricates bytes for unmapped memory (cf.
+    # the flags & 2 gate in sibling VA-mapping helpers).
     matches = [s for s in sections(data)
-               if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
+               if s['type'] != 8 and s.get('flags', 2) & 2 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
