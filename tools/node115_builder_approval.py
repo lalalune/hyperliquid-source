@@ -245,6 +245,20 @@ BRANCHES = (
 )
 
 
+
+def _sections_by_name_219_0004(rows):
+    # One name, one section: building this map by dict comprehension
+    # silently kept the last section when the ELF carried two with
+    # the same name, so which bytes a lookup read was decided by
+    # table order. Refuse duplicates (unique_sections siblings on
+    # the same pinned binary already require this).
+    out = {}
+    for row in rows:
+        if row['name'] in out:
+            raise ValueError('duplicate section name: ' + row['name'])
+        out[row['name']] = row
+    return out
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -391,7 +405,7 @@ def relative_relocation(row, target):
 
 
 def dynamic_symbol_name(data, secs, symbol_index):
-    tables = {s['name']: s for s in secs}
+    tables = _sections_by_name_219_0004(secs)
     sym = tables.get('.dynsym')
     if sym is None or sym['type'] == 8:
         raise ValueError('missing file-backed dynamic symbol tables')
