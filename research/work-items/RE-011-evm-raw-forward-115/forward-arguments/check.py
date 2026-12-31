@@ -34,7 +34,7 @@ def add(params,expected=None):
 
 def both(token,expected=None):
     add("["+token+"]",expected)
-    add(json.dumps({"other":[{}],key:None}).replace("null",token),expected)
+    add(json.dumps({"other":[{}],key:None}, sort_keys=True).replace("null",token),expected)
 
 for n in range(-10,2*limit):
     both("[%d]"%n,[n] if 0<=n<limit else None)
@@ -42,7 +42,7 @@ for token in ["-0","1.0","1e0","-1","18446744073709551616","true","null",'"1"',"
     both("[0,"+token+",1]")
 for n in range(limit):
     both('"0x%02X"'%n,[n])
-both(json.dumps(list(range(limit))),list(range(limit)))
+both(json.dumps(list(range(limit)), sort_keys=True),list(range(limit)))
 for token in ['""','"0x"','[]']:
     both(token,[])
 for token in ['"0X"','"0x1"','"zz"', 'null','{}','true']:
@@ -76,7 +76,7 @@ lines = output.decode().splitlines()
 assert len(lines)==len(cases)
 diff = [(x,y,z) for (x,y),z in zip(cases,lines) if y!=z]
 print(json.dumps(dict(cases=len(cases),mismatches=len(diff),input_sha=sha(payload),
-                      output_sha=sha(output),first=diff[:1])))
+                      output_sha=sha(output),first=diff[:1]), sort_keys=True))
 assert (len(diff)>0 if "--before" in sys.argv else not diff)
 if "--before" not in sys.argv:
     mutant = ["reject" if y=="[255]" and "[255]" in x else y for x,y in cases]
