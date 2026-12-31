@@ -30,6 +30,6 @@ def audit(objdump):
         off=image.file_offset(va);n=4+struct.unpack_from('<I',data,off)[0];records[name]={'va':hex(va),'file_offset':off,'raw_hex':data[off:off+n].hex()}
     (native.PACKET/'owner.gnu.txt').write_text(text)
     report={'target_sha256':native.SHA,'fde':fde,'cie':cie,'unwind_raw_records':records,'gnu_version':subprocess.check_output([str(objdump),'--version'],text=True).splitlines()[0],'matched_instruction_rows':len(rows),'matched_bytes':sum(len(bytes.fromhex(x[1])) for x in rows),'instruction_normalization':'none; output header path only','helper_and_abi_closure':False}
-    (native.PACKET/'unwind-audit.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+    (native.PACKET/'unwind-audit.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n');print(json.dumps(report, sort_keys=True))
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--objdump',type=native.Path,required=True);a=p.parse_args();audit(a.objdump.resolve())
