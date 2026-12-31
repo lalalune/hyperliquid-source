@@ -160,8 +160,8 @@ def outputs(rep, src):
                boundary_basis="Complete .data.rel.ro output of the zlib probe link (%d input sections); its %d R_X86_64_64 fields are R_X86_64_RELATIVE in #115 at exactly one placement, addends = probe text (linked at the node text base) or .rodata pieces placed by the zlib source link (the empty-string slot observed in #115)" % (len(rep["inputs"]), len(rep["relocations"])),
                evidence=REL(HERE / "records.json"),
                relocations=dict(path=REL(HERE / "records.json"), pointer=["relocations"]))
-    return dict([(HERE / "compiled.bin", src), (HERE / "records.json", (json.dumps(rep, indent=1) + "\n").encode()),
-                 (SHARD, (json.dumps(dict(schema_version=1, windows=[], data_windows=[row]), indent=1) + "\n").encode())])
+    return dict([(HERE / "compiled.bin", src), (HERE / "records.json", (json.dumps(rep, indent=1, sort_keys=True) + "\n").encode()),
+                 (SHARD, (json.dumps(dict(schema_version=1, windows=[], data_windows=[row]), indent=1, sort_keys=True) + "\n").encode())])
 
 
 def main():
