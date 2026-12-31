@@ -312,7 +312,7 @@ def generate(base, objects, registry):
                               for t,q,b,_,count in candidates],records=rows)
     print("node #115", TARGET)
     print(len(rows),"qualified FDEs",totals,"calls",sum(map(len,callers.values())))
-    return {"bodies.bin":bytes(output),"comparison.json":(json.dumps(result,separators=(",",":"))+"\n").encode()}
+    return {"bodies.bin":bytes(output),"comparison.json":(json.dumps(result,separators=(",",":"), sort_keys=True)+"\n").encode()}
 
 
 def main():
