@@ -54,7 +54,7 @@ class SharedImage(unittest.TestCase):
         tw_consts, _ = t.tw_static_evidence(self.image)
         self.assertEqual(sl_consts["hash_seed"]["target"], "0x64ffe90")
         self.assertFalse(sl_consts["hash_seed"]["target_section_has_file_bytes"])
-        self.assertIn("0x64dfa78", json.dumps(tw_consts))
+        self.assertIn("0x64dfa78", json.dumps(tw_consts, sort_keys=True))
 
     def test_shared_address_hash_matches(self):
         # both families reconstruct the same folded 20-byte address hash
