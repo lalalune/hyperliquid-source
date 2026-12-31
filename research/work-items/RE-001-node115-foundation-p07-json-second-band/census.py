@@ -89,7 +89,7 @@ def register():
             how = "deserialize_tuple_struct" if "deserialize_tuple_struct" in w["label"] else "deserialize_struct"
             w["label"] = (f"serde_json 1.0.154 StrRead {how} inlining the derived visitor of harness record "
                           f"{' / '.join(recs)} (0x{w['start']:x})")
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
