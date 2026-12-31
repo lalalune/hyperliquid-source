@@ -41,6 +41,18 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_int_arg(value):
+    # argparse type=int accepts underscore, surrounding-whitespace
+    # and non-ASCII digit spellings ('1_0', ' 10 '), so a respelled
+    # CLI count reads as a value it does not spell. CLI counts are
+    # exact ASCII decimal strings; anything else refuses.
+    text = value[1:] if type(value) is str and value[:1] in ('+', '-') else value
+    if type(value) is not str or not text or any(c not in '0123456789' for c in text):
+        raise ValueError('integer argument is not an exact decimal spelling: %r' % (value,))
+    return int(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -2677,7 +2689,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--full", action="store_true", help="keep every case row instead of the committed sample")
-    ap.add_argument("--workers", type=int, default=2, help="processes for the two families (1 = serial)")
+    ap.add_argument("--workers", type=_exact_int_arg, default=2, help="processes for the two families (1 = serial)")
     args = ap.parse_args(argv)
     try:
         summary = generate(args.out, args.full, args.workers)
