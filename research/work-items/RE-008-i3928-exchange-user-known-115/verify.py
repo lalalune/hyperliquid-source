@@ -149,7 +149,7 @@ def write(objdir):
     (HERE / "bodies.bin").write_bytes(pool)
     doc = {"work_item": HERE.name, "issue": 3928, "component": "exchange", "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
            "target_binary": SHA, "bodies_sha256": hashlib.sha256(pool).hexdigest(), "records": records}
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def register():
@@ -176,10 +176,10 @@ def register():
     data = json.loads(text)
     data["windows"] = [w for w in data["windows"] if not w["id"].startswith(PREFIX)] + rows
     pretty = text.startswith("{\n")
-    (ROOT / shard).write_text((json.dumps(data, indent=2) if pretty else json.dumps(data, separators=(",", ":"))) + "\n")
+    (ROOT / shard).write_text((json.dumps(data, indent=2, sort_keys=True) if pretty else json.dumps(data, separators=(",", ":"), sort_keys=True)) + "\n")
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][rel + "/" + name] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":"), sort_keys=True) + "\n")
     print("registered", len(rows), "windows in", shard)
 
 
