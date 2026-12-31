@@ -71,7 +71,7 @@ def is_template(pieces):
 def source_text(pieces):
     """The literal of `format_args!`."""
     text = ''.join('{}' if p is None else p.replace('{', '{{').replace('}', '}}') for p in pieces)
-    return json.dumps(text, ensure_ascii=False)
+    return json.dumps(text, ensure_ascii=False, sort_keys=True)
 
 
 def fields(image, start):
@@ -122,7 +122,7 @@ def scan(image):
                              target_body_sha256=base.sha(image.read(va, size))))
     doc = dict(target_sha256=base.SHA256, functions=len(counted), templates=len(found), covered=covered,
                shared=shared, records=rows)
-    (HERE / 'target.json').write_text(json.dumps(doc, indent=1, ensure_ascii=False) + '\n')
+    (HERE / 'target.json').write_text(json.dumps(doc, indent=1, ensure_ascii=False, sort_keys=True) + '\n')
     print('%d functions reach %d templates: %d have a data window, %d have other users too, %d are left'
           % (len(counted), len(found), covered, shared, len(rows)))
 
@@ -177,7 +177,7 @@ def build(image, directory):
             raise ValueError('%s: %d bytes for %d' % (r['address'], len(bodies[0]), r['size']))
     (HERE / 'probe.bin').write_bytes(blob)
     doc = dict(target_sha256=base.SHA256, probe_sha256=base.sha(blob), records=rows)
-    (HERE / 'records.json').write_text(json.dumps(doc, indent=1, ensure_ascii=False) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(doc, indent=1, ensure_ascii=False, sort_keys=True) + '\n')
     print(len(rows), 'templates compiled,', len(blob), 'B')
 
 
@@ -236,14 +236,14 @@ def register():
             boundary_basis='Starts where an operand of a node-runtime function points, after a zero byte, and ends with the zero byte of the template',
             evidence=REL + '/records.json', relocations=None))
     (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows),
-                                         separators=(',', ':'), ensure_ascii=False) + '\n')
+                                         separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     path = ROOT / 'research/data-windows.json'
     index = json.loads(path.read_text())
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in ('probe.bin', 'records.json'):
         index['evidence_sha256'][REL + '/' + name] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(index, indent=2) + '\n')
+    path.write_text(json.dumps(index, indent=2, sort_keys=True) + '\n')
     print('registered', len(windows), 'data windows', sum(w['size'] for w in windows), 'B')
 
 
