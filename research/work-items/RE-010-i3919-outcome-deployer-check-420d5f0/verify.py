@@ -417,7 +417,7 @@ def verify_all(write_outputs: bool) -> dict:
 
     if write_outputs:
         (HERE / "bodies.bin").write_bytes(placed_body)
-        (HERE / "records.json").write_text(json.dumps(payload, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
     else:
         require((HERE / "bodies.bin").read_bytes() == placed_body, "checked-in bodies.bin mismatch")
         saved = json.loads((HERE / "records.json").read_text())
@@ -440,7 +440,7 @@ def main() -> int:
         "total_relocations": res["total_relocations"],
         "bodies_sha256": res["bodies_sha256"],
         "rust_unit_tests": res["rust_unit_tests"],
-    }, indent=2))
+    }, indent=2, sort_keys=True))
     return 0
 
 
