@@ -2657,12 +2657,12 @@ def evidence(image, out):
         for patch in missed:
             table.write("%#x\t%d\t%#x\t%s\t%s\t%s\n" % (patch[0], patch[1], patch[2], patch[3], patch[4], equivalent_reason(image, patch, executed)))
     measure = dict(cases=total, negative_controls=len(mutants), negative_detected=detected, equivalent=len(missed))
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n")
     summary = dict(binary_sha256=SHA256, functions={name: hex(start) for start, name in FUNCTIONS}, cases=CASES, detect_cases=DETECT, second_stage=SECOND,
                    executed_instructions=len(executed),
                    callees_stubbed={name: hex(va) for name, va in sorted(DIRECT.items()) if name not in ("pair", "record_at", "map_insert", "map_finish")},
                    real_functions={name: hex(start) for start, name in FUNCTIONS})
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
 
 
 def equivalent_reason(image, patch, executed):
