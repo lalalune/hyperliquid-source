@@ -339,6 +339,8 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args(argv)
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     expected = (PACKET / 'evidence.json').read_bytes() if args.check else None
     # --check compares in memory, as catalogue/build_provenance do:
     # generating into the default --out first overwrote the committed
