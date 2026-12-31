@@ -159,12 +159,18 @@ def _range_num(x):
 
 def parse_range_value(v):
     """Return (start, end) ints from a range value, or None."""
-    if isinstance(v, str) and ".." in v:
-        a, b = v.split("..")
-        return (int(a, 16), int(b, 16))
-    if isinstance(v, list) and len(v) == 2:
-        return (_range_num(v[0]), _range_num(v[1]))
-    return None
+    if type(v) is str and ".." in v:
+        parts = v.split("..")
+        if len(parts) != 2:
+            raise ValueError("range value must have exactly two bounds")
+        start, end = int(parts[0], 16), int(parts[1], 16)
+    elif type(v) is list and len(v) == 2:
+        start, end = _range_num(v[0]), _range_num(v[1])
+    else:
+        return None
+    if start < 0 or end < start:
+        raise ValueError("range bounds must be non-negative and ordered")
+    return (start, end)
 
 
 def collect_ranges(obj, out):
