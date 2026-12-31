@@ -499,7 +499,7 @@ def verify_manifest(packet):
     if {p.name for p in packet.iterdir()} != LOCAL_FILES | {'MANIFEST.sha256'}:
         raise ValueError('packet file whitelist changed')
     seen = set()
-    for line in (packet / 'MANIFEST.sha256').read_text().splitlines():
+    for line in (packet / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
         want, separator, name = line.partition('  ')
         if (separator != '  ' or name not in LOCAL_FILES | SOURCE_FILES or name in seen
                 or len(want) != 64 or any(c not in '0123456789abcdef' for c in want)):
