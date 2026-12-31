@@ -48,6 +48,26 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = 'RE-001-node115-lu-timed-wait'
 ROOT = Path(__file__).resolve().parents[1]
@@ -1530,7 +1550,7 @@ def _validate_records(rec):
     _exact_keys(rec, list(EXPECTED_RECORDS), "records")
     if rec != EXPECTED_RECORDS:
         for key in EXPECTED_RECORDS:
-            if rec.get(key) != EXPECTED_RECORDS[key]:
+            if _get_strict(rec, key) != EXPECTED_RECORDS[key]:
                 raise ValueError("records.json %s is not exact" % key)
         raise ValueError("records.json is not exact")
     return rec
@@ -1629,7 +1649,7 @@ def _body_census(body):
         if body[i] == 0xFF and body[i + 1] == 0x15:
             disp = struct.unpack_from("<i", body, i + 2)[0]
             slot = BODY_LO + i + 6 + disp
-            got[slot] = got.get(slot, 0) + 1
+            got[slot] = _get_strict(got, slot, 0) + 1
         if body[i] == 0xE8:
             rel = struct.unpack_from("<i", body, i + 1)[0]
             target = BODY_LO + i + 5 + rel
@@ -1733,7 +1753,7 @@ def main():
         for slot_text, target_text in \
                 records["got_resolutions"].items():
             slot = int(slot_text, 16)
-            entry = rela.get(slot)
+            entry = _get_strict(rela, slot)
             if entry is None or entry[0] != 8 \
                     or entry[1] != int(target_text, 16):
                 fail("GOT resolution %s is not exact" % slot_text)
@@ -1773,9 +1793,9 @@ def main():
                 GOT_CTOR: 2, GOT_DEADLINE_ADD: 1, GOT_SYSCALL: 3,
                 GOT_YIELD: 2}
         for slot, n in want.items():
-            if counts.get(slot, 0) != n:
+            if _get_strict(counts, slot, 0) != n:
                 fail(f"GOT {hex(slot)} sites != {n} "
-                     f"(got {counts.get(slot, 0)})")
+                     f"(got {_get_strict(counts, slot, 0)})")
         if counts != GOT_SCAN:
             fail("GOT census inside the body is not exact")
         if e8_counts != E8_SCAN:
