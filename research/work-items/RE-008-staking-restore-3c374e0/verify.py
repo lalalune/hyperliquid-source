@@ -311,7 +311,7 @@ def main():
     result.update(digest=DIGEST, slots={hex(k): hex(v) for k,v in SLOTS.items()},
                   source_sha256=lib.sha(src.encode()), bridge_sha256=lib.sha(up.encode()),
                   flags=lib.DOWN, control=other[3].data().hex())
-    text = json.dumps(result, indent=2)+"\n"
+    text = json.dumps(result, indent=2, sort_keys=True)+"\n"
     out = HERE/"comparison.json"
     if sys.argv[1:] == ["--write"]:
         out.write_text(text)
