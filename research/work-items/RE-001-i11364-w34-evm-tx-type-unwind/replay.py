@@ -135,8 +135,8 @@ def main():
         path.write_text(json.dumps(result,indent=2)+'\n')
     else:
         assert json.loads(path.read_text()) == result, 'measurement drift'
-    print(json.dumps(result['summary'],sort_keys=True))
-    print('PASS: two fresh builds, digest/body/FDE/CIE/header bindings, 20 corruption controls')
+    print(json.dumps(result['summary'],sort_keys=True), flush=True)
+    print('PASS: two fresh builds, digest/body/FDE/CIE/header bindings, 20 corruption controls', flush=True)
 
 if __name__ == '__main__':
     main()
