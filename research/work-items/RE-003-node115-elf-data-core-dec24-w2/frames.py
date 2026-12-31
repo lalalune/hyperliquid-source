@@ -122,7 +122,7 @@ def job(index):
     RESULTS.mkdir(parents=True, exist_ok=True)
     doc = dict(crate=rebuild.harnesses()[index][0], objects_sha256=digest,
                found=[[start, blob.hex(), cie] for start, (blob, cie) in sorted(got.items())])
-    (RESULTS / f'{index}.json').write_text(json.dumps(doc) + '\n')
+    (RESULTS / f'{index}.json').write_text(json.dumps(doc, sort_keys=True) + '\n')
     return f'{index} {doc["crate"]}: {len(got)} FDEs, {sum(len(b) for b, _ in got.values())} bytes'
 
 
