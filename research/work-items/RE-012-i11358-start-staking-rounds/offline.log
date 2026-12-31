@@ -1,0 +1,70 @@
+Linux x86-64. Python 3.12 and Rust 1.95.0. Offline. Selected output.
+20,749 source inputs matched bdf0209e0 before the edits. 201 research inputs.
+Private Cargo home and target in a memory filesystem. Three build jobs, no
+incremental compilation, debug disabled. Static vendored librocksdb.a SHA-256
+b70a82c21b7fe02e9b777c5b748b0cddc390a7f805b88d6da98b2f48a3e08750.
+Pre-existing cfg, lifetime, unused import and unused variable warnings remain.
+No capture was executed. Integration tests used an isolated loopback interface.
+
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+6 blocks 3 omitted-store controls 5041e27c2b889655c91e48094491e653d2982e1345e0eab2c7b234ec9c023912
+
+Parent with the new writer case before the fix
+assertion `left == right` failed
+  left: 31
+ right: 17
+    the_writer_advances_both_staking_rounds_without_replacing_the_epochs
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.08s
+
+This change alone, state-file test and integration suites
+test the_writer_advances_both_staking_rounds_without_replacing_the_epochs ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.82s
+     Running tests/abci_state_file.rs
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+     Running tests/block_actions.rs
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+     Running tests/checkpoint_spot_books_orders.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/state_file_cli_115.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running tests/state_file_start.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+
+Unmodified bdf0209e0, earlier assertion
+assertion failed: bytes.starts_with(&before)
+    block_actions::tests::state_clocks::only_the_canonical_classes_decode
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 606 filtered out; finished in 0.02s
+
+Standalone library
+assertion failed: bytes.starts_with(&before)
+    block_actions::tests::state_clocks::only_the_canonical_classes_decode
+test result: FAILED. 606 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.37s
+
+With the separate #56991 at cb3fdb267
+test result: ok. 607 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 136.83s
+
+Also with #68298 at 718500d0c and #67865 at 8df40fb5c
+test block_actions::tests::named_clear::deadline_is_inclusive_to_the_nanosecond ... ok
+test block_actions::tests::named_clear::keeps_the_nonce_ring_of_an_account ... ok
+test block_actions::tests::named_clear::name_and_deadline_checks_still_run ... ok
+test block_actions::tests::named_clear::name_suffix_selects_primary_removal_if_the_prefix_is_empty ... ok
+test block_actions::tests::named_clear::pending_removals_and_two_swap_removes_survive_restarts ... ok
+test block_actions::tests::named_clear::restores_misses_in_writer_order ... ok
+test block_actions::tests::named_clear::unsupported_grants_and_routes_still_refuse_the_block ... ok
+test block_actions::tests::state_schedules::nonce_then_limit_then_volume_then_calendar ... ok
+test block_actions::tests::state_schedules::one_unit_on_the_second_dex_reaches_the_threshold ... ok
+test block_actions::tests::state_schedules::only_direct_requests_with_known_volumes_can_start ... ok
+test block_actions::tests::state_schedules::scale_both_markets_and_clear_only_an_existing_time ... ok
+test block_actions::tests::state_schedules::scheduled_orders_leave_in_the_first_due_bucket ... ok
+test block_actions::tests::state_schedules::the_two_volume_lanes_survive_the_local_codec ... ok
+test block_actions::tests::state_schedules::the_tenth_trigger_can_precede_a_request_in_the_same_block ... ok
+test result: ok. 622 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.51s
+
+State-file test in that combination
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.56s
+
+Also with #56598 at 352a91069 and #59080 at 820d8f1a1
+test result: ok. 626 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.08s
+
+State-file test in all six changes
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.77s

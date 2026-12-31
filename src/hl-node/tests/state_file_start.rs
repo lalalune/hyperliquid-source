@@ -204,6 +204,64 @@ fn differing(a: &[u8], b: &[u8]) -> Vec<&'static str> {
     exchange.chain(locus).collect()
 }
 
+/// The #115 caller writes the supplied round to the context and two
+/// staking trackers, before it decides whether to run the periodic work.
+#[test]
+fn the_writer_advances_both_staking_rounds_without_replacing_the_epochs() {
+    const CLOCKS: &[u8] = include_bytes!(
+        "../../../research/work-items/RE-012-i11358-state-file-clocks/clocks.rmp"
+    );
+    const ROWS: &str = include_str!(
+        "../../../research/work-items/RE-012-i11358-start-staking-rounds/rounds.tsv"
+    );
+    let hash = |bytes: &[u8]| -> String {
+        hl_node::evm::sha256::sha256(bytes).iter().map(|b| format!("{b:02x}")).collect()
+    };
+    let mut original = decode_named_checkpoint(CLOCKS).unwrap();
+    original.c_staking.stakes.current_round = 31;
+    original.c_staking.jailed_signers.current_round = 53;
+    let bytes = original.encode().unwrap();
+    let dir = Dir::new("tracker-rounds");
+    dir.file(&bytes);
+    let mut engine = dir.open().unwrap();
+    assert_eq!(write_state(&engine, &dir.data()).unwrap(), bytes);
+
+    let mut seen = [0, 0];
+    let mut previous = bytes.clone();
+    for line in ROWS.lines() {
+        let [seed, millis, round, bucket, height, output] =
+            line.split('\t').collect::<Vec<_>>().try_into().unwrap();
+        assert_eq!(hash(&bytes), seed);
+        let round: u64 = round.parse().unwrap();
+        let height: u64 = height.parse().unwrap();
+        let ms = 1_704_164_645_678 + millis.parse::<u64>().unwrap();
+        let mut next = block(&engine, ms, &[]);
+        next.round = round;
+        engine.apply_block(next).unwrap();
+        assert_eq!((engine.latest_height(), engine.latest_round()), (height, round));
+        let written = write_state(&engine, &dir.data()).unwrap();
+        let state = decode_named_checkpoint(&written).unwrap();
+        assert_eq!(state.locus.ctx.round, round);
+        assert_eq!(state.c_staking.stakes.current_round, round);
+        assert_eq!(state.c_staking.jailed_signers.current_round, round);
+        let mut stake = original.c_staking.clone();
+        stake.stakes.current_round = round;
+        stake.jailed_signers.current_round = round;
+        assert!(state.c_staking == stake, "{line}");
+        assert_eq!(hash(&written), output, "{line}");
+        let began = differing(&previous, &written).contains(&"begin_block_logic_guard");
+        assert_eq!(u8::from(began), bucket.parse::<u8>().unwrap(), "{line}");
+        seen[usize::from(began)] += 1;
+
+        engine.persist_checkpoint().unwrap();
+        drop(engine);
+        engine = dir.open().unwrap();
+        assert_eq!(write_state(&engine, &dir.data()).unwrap(), written, "{line}");
+        previous = written;
+    }
+    assert_eq!(seen, [3, 3]);
+}
+
 #[test]
 fn blocks_run_on_a_state_file_with_or_without_a_restart() {
     let bytes = state(&known()).encode().unwrap();
@@ -271,6 +329,7 @@ fn blocks_run_on_a_state_file_with_or_without_a_restart() {
         // The last HLP cancel of the file is a year old.
         expected.splice(1..1, ["post_only_until_time", "post_only_until_height"]);
     }
+    expected.insert(1, "c_staking");
     assert_eq!(changed, expected);
     let advanced: BTreeSet<_> = uses().filter(|row| row.2 == Use::Advanced).map(|row| row.1).collect();
     assert!(changed.iter().all(|field| advanced.contains(field)));
