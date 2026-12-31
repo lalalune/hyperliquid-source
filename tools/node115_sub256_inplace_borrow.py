@@ -478,7 +478,7 @@ def readme_counts(record):
 
 def generate(binary, out):
     # Map one image rather than copying a 100 MB capture for each check.
-    with Path(binary).open('rb') as handle, mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
+    with Path(binary).open('rb', newline="\n") as handle, mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = collect(data)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
