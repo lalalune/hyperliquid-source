@@ -31,6 +31,24 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-line-writer-owners-115'
@@ -176,7 +194,7 @@ def args_before(data, call):
         kind, value, length = hit
         if kind == 'name_rip':
             value = end + value
-        found.setdefault(kind, value)
+        _setdefault_strict(found, kind, value)
         end -= length
     return found
 
@@ -190,7 +208,7 @@ def args_after(data, start, limit=3):
         got = decode(read_va(data, pos, 8))
         if got is None or got[0] not in ('rdi', 'rsi'):
             break
-        found.setdefault(got[0], got[1])
+        _setdefault_strict(found, got[0], got[1])
         pos += got[2]
     return found, pos
 
