@@ -782,6 +782,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('output', nargs='?', default=str(PACKET))
     args = parser.parse_args()
+    if not Path(args.output).parts:
+        parser.error('output must not be empty')
     payload = generate(TARGET, Path(args.output))
     for body in payload['bodies']:
         print(body['role'], body['start'], body['end'],
