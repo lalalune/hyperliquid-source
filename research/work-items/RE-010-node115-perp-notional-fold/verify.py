@@ -35,6 +35,15 @@ FLAGS = ["rustc", "+1.95.0", "--edition=2024", "--crate-name=p", "-Copt-level=3"
 CALLER = 0x234F1B0
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Target:
     def __init__(self):
         self.data = (ROOT / TARGET).read_bytes()
@@ -280,7 +289,7 @@ def main():
     if args.generate:
         generate()
     target = Target()
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     blob = (PACKET / "bodies.bin").read_bytes()
     verify(target, doc, blob)
     recs = doc["records"]
