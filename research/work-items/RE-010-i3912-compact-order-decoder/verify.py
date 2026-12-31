@@ -26,6 +26,15 @@ DEST |= {0x17D: ("drop_in_place", DROP2), 0x2F1: ("decode_order", ROW), 0x349: (
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Elf:
     def __init__(self, d):
         self.d = d
@@ -218,7 +227,7 @@ def rebuild(e, write):
 
 
 def check(e):
-    rec, = json.loads((HERE / "records.json").read_text())["records"]
+    rec, = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_222_0134)["records"]
     src, dst = (HERE / "bodies.bin").read_bytes(), e.va(START, END - START)
     assert sha(src) == rec["source_body_sha256"] and sha(dst) == rec["target_body_sha256"] and len(src) == END - START
     rel = rec["relocations"]
