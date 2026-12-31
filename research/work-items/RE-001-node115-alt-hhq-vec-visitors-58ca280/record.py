@@ -68,7 +68,7 @@ def audit(out, write):
                             relocations=fields, relocation_symbols=[ref for _, ref in relocs], comparison=comparison))
         blob += body
     result = dict(target_sha256=sha(target.data), records=records)
-    for fname, data in (('bodies.bin', blob), ('compiled.json', (json.dumps(result, indent=2) + chr(10)).encode())):
+    for fname, data in (('bodies.bin', blob), ('compiled.json', (json.dumps(result, indent=2, sort_keys=True) + chr(10)).encode())):
         path = HERE / fname
         if write:
             path.write_bytes(data)
