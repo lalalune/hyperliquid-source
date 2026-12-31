@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Python model of node #115's Find delegate vtable family.
 
 RE-001 work item (research/work-items/RE-001-delegate-vtable-115/).
@@ -461,7 +472,7 @@ def set_option(kind_byte, changeable, option_name):
     # testb $0x1,0xb1(%r12) for the changeable flag: bits above the
     # low byte of the kind, and bits other than bit 0 of the
     # changeable byte, are invisible to the binary.
-    if kind_byte & 0xFF == 0 or changeable & 1:
+    if kind_byte & 0xFF == 0 or _exact_mask(changeable, 1):
         return ("forward",)
     return ("error", "Option not changeable: " + option_name)
 
