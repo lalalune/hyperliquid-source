@@ -544,7 +544,7 @@ def main() -> int:
         return 0
     if sys.argv[1:] == ["check"]:
         records = analyze(TARGET.read_bytes())
-        retained = json.loads((PACKET / "records.json").read_text())
+        retained = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
         require(records == retained, "records drifted")
         print("tokio waker table records match the materialized "
               "artifact")
