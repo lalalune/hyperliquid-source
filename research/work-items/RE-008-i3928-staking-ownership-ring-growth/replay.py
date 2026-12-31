@@ -40,7 +40,7 @@ else:
 record={'target':m.PIN,'functions':records,'dependency_fde':{k:hex(im.by_start[0x43bd550][k]) for k in ('start','end')},'cfg':edges,'slots':slots,'instruction_controls':controls,'parser_sha256':hashlib.sha256(PARSER.read_bytes()).hexdigest()}
 render='\n'.join(raw)+'\n'
 if '--record' in sys.argv:
-    (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n');(HERE/'disassembly.txt').write_text(render)
+    (HERE/'observations.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n');(HERE/'disassembly.txt').write_text(render)
 else:
     assert record==json.loads((HERE/'observations.json').read_text())
     assert render==(HERE/'disassembly.txt').read_text()
@@ -58,4 +58,4 @@ with tempfile.TemporaryDirectory(prefix='growth-',dir=out) as temp:
         assert 'panicked at' in r.stderr,mutation
         negative[mutation]={'exit':r.returncode,'diagnostic':next(x for x in r.stderr.splitlines() if 'failed' in x or 'assertion' in x)}
     result={'rustc':version,'capstone':capstone.__version__,'static_functions':len(records),'cfg_edges':len(edges),'instruction_controls':len(controls),'model':positive,'negative_controls':negative,'model_two_build_sha256':hashlib.sha256(bins[0].read_bytes()).hexdigest()}
-print(json.dumps(result,indent=2))
+print(json.dumps(result,indent=2, sort_keys=True))
