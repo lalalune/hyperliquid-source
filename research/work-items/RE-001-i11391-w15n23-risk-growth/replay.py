@@ -137,5 +137,5 @@ if __name__=='__main__':
     assert actual==expected,'Evidence, raw function bytes, relocation records or controls drifted'
     for regime,b in actual['builds'].items():
         for key,c in b['comparisons'].items():
-            print(f"threshold={regime} {key}: size={c['source']['size']} raw_equal={c['raw_equal']} operand_normalized_equal={c['relocation_operand_normalized_equal']}")
-    print('PASS: authenticated target, complete FDEs, risk caller edges, two builds per regime, exact stored function bytes/relocations, corruption and boundary controls')
+            print(f"threshold={regime} {key}: size={c['source']['size']} raw_equal={c['raw_equal']} operand_normalized_equal={c['relocation_operand_normalized_equal']}", flush=True)
+    print('PASS: authenticated target, complete FDEs, risk caller edges, two builds per regime, exact stored function bytes/relocations, corruption and boundary controls', flush=True)
