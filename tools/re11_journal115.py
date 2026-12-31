@@ -732,11 +732,28 @@ def jcc_flip_sites(image, base, lo, hi):
         if image.code(va, 1)[0] in (0xf0, 0xcc):
             va += 1
             continue
-        f = decode(image.code(va, 16), va)
+        raw = image.code(va, 16)
+        f = decode(raw, va)
+        # Legacy prefixes may repeat and appear in any order, and a
+        # REX byte not immediately before the opcode is ignored;
+        # the condition byte sits after that whole sequence.
+        legacy = (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65,
+                  0xf2, 0xf3)
+        i = 0
+        while i < len(raw):
+            if raw[i] in legacy:
+                i += 1
+            elif 0x40 <= raw[i] <= 0x4f and i + 1 < len(raw) \
+                    and raw[i + 1] in legacy:
+                i += 1  # ignored REX
+            else:
+                break
+        if i < len(raw) and 0x40 <= raw[i] <= 0x4f:
+            i += 1  # inert REX before a branch opcode
         if 0x70 <= f["op"] <= 0x7f:
-            sites.append(va)
+            sites.append(va + i)
         elif 0x0f80 <= f["op"] <= 0x0f8f:
-            sites.append(va + 1)
+            sites.append(va + i + 1)
         va += f["len"]
     return sites
 
