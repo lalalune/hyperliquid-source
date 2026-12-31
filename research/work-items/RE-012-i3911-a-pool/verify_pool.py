@@ -194,7 +194,7 @@ if __name__ == "__main__":
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     result, bodies = run(args.work)
-    for file, text in [("records.json", json.dumps(result, indent=2)+"\n"),
+    for file, text in [("records.json", json.dumps(result, indent=2, sort_keys=True)+"\n"),
                        ("rebuilt.hex", "".join(b.hex()+"\n" for b in bodies))]:
         if args.write:
             (HERE / file).write_text(text)
