@@ -1426,6 +1426,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out', required=True, type=Path)
     args = ap.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        ap.error('--out must not be empty')
     summary, measure = generate(args.out)
     print(json.dumps(measure, sort_keys=True))
     if measure['cases_agree'] != measure['cases'] or measure['negative_detected'] != measure['negative_controls']:
