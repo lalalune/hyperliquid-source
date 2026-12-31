@@ -35,7 +35,7 @@ class LeaderOpenVaults(unittest.TestCase):
     def test_wrong_start_and_wrong_addend_rejected(self):
         with self.assertRaises(ValueError):
             self.v.bind(self.image, self.body, self.rec["relocations"], self.v.START + 16, self.names)
-        rows = json.loads(json.dumps(self.rec["relocations"]))
+        rows = json.loads(json.dumps(self.rec["relocations"], sort_keys=True))
         rows[0]["addend"] = 0
         with self.assertRaises(ValueError):
             self.v.bind(self.image, self.body, rows, self.v.START, self.names)
