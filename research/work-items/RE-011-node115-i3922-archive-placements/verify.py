@@ -375,7 +375,7 @@ def main(record):
     assert source["combined_selector"]["size"] == 915 and control["size"] == 233
     result = dict(base=BASE, target_sha256=SHA, inputs=INPUTS, withheld=spans, imports=imports,
                   totals=totals, records=output)
-    for name, data in [("records.json", (json.dumps(result, indent=2)+"\n").encode()),
+    for name, data in [("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()),
                        ("placed.bin", bytes(bodies))]:
         path = HERE / name
         if record:
