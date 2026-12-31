@@ -13,14 +13,14 @@ with contextlib.redirect_stdout(log):
 assert log.getvalue() == (prev / "offline.txt").read_text()
 h = owner["h"]
 spawn = h["spawn"]
-print(spawn["ctx"]["digest"], "driver replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
+print(spawn["ctx"]["digest"], "driver replay", hashlib.sha256(log.getvalue().encode()).hexdigest(), flush=True)
 for site in (0x5ce8bb5, 0x5ce8d01):
     h["edge"](site, 0x64ecb90)
 h["slot"](0x64ecb90, 0x5ce8a90)
 h["slot"](0x64e17e8, 0x5ce84d0)
 h["slot"](0x64df4a0, 0x635de30)
 elf = h["probe"](root, "callback")
-print("16 states x 4 failure selections x 4 count pairs")
+print("16 states x 4 failure selections x 4 count pairs", flush=True)
 a, b = 0x5ce8a90, 0x5ce84d0
 notify = h["record"](a, 0x5ce8b64, "tokio-driver")
 dispose = h["record"](b, 0x5ce8551, "w4-thinlto-rust-alloc")
@@ -46,10 +46,10 @@ for name, va, body, table, spec in [
         h["edge"](va+offset-(1 if kind == 4 else 2), dest)
     h["compare"](elf, ".text."+name, va, body, spec)
     data = elf.get_section_by_name(".gcc_except_table."+name).data()
-    print(name, "object LSDA", data.hex(), "target", table.hex())
+    print(name, "object LSDA", data.hex(), "target", table.hex(), flush=True)
     assert data == table
     for i in range(len(data)):
         bad = bytearray(data)
         bad[i] ^= 1
         assert bad != table
-    print(len(data), "LSDA controls")
+    print(len(data), "LSDA controls", flush=True)
