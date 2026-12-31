@@ -70,6 +70,26 @@ import subprocess
 import sys
 from bisect import bisect_right
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -305,7 +325,7 @@ def body_map(data: bytes) -> dict[int, dict]:
 
 
 def cell(rel: dict, data: bytes, va: int) -> tuple[str, int]:
-    entry = rel["map"].get(va)
+    entry = _get_strict(rel["map"], va)
     if entry and entry["type"] == 8:
         return "RELATIVE", entry["addend"]
     return "raw", struct.unpack("<Q", read(data, va, 8))[0]
@@ -410,7 +430,7 @@ def panic_args(data: bytes, rel: dict, text: dict, site: int,
         d = struct.unpack_from("<i", win, m.start() + 3)[0]
         loc = wbase + m.start() + 7 + d
     if loc is not None:
-        entry = rel["map"].get(loc)
+        entry = _get_strict(rel["map"], loc)
         if entry and entry["type"] == 8:
             try:
                 flen, line = struct.unpack(
@@ -436,7 +456,7 @@ def classify(data: bytes, text: dict, fdes: dict, rel: dict,
     modrm = blob[2]
     regmap = {0x05: "rax", 0x0D: "rcx", 0x15: "rdx", 0x1D: "rbx",
               0x2D: "rbp", 0x35: "rsi", 0x3D: "rdi"}
-    lea_reg = regmap.get(modrm)
+    lea_reg = _get_strict(regmap, modrm)
     if lea_reg and rex in (0x4C, 0x4D):
         lea_reg = "r" + str(8 + int(lea_reg[1:])) if lea_reg[1:].isdigit() \
             else {"rax": "r8", "rcx": "r9", "rdx": "r10", "rbx": "r11",
@@ -518,7 +538,7 @@ def analyze(data: bytes) -> dict:
     jump = struct.unpack("<i", read(data, METHOD_STUB + 2, 4))[0]
     require(METHOD_STUB + 6 + jump == METHOD_GOT_SLOT,
             "stub does not jump through its recorded GOT slot")
-    got = rel["map"].get(METHOD_GOT_SLOT)
+    got = _get_strict(rel["map"], METHOD_GOT_SLOT)
     require(bool(got) and got["type"] == 8 and got["addend"] == METHOD_BODY,
             "method GOT slot does not resolve to the method body")
     require(METHOD_BODY in fdes, "method body has no FDE extent")
@@ -659,7 +679,7 @@ def analyze(data: bytes) -> dict:
         require(got == want,
                 f"sites of {hx(base)} drifted: {got} != {want}")
         for s in sites:
-            kind_totals[s["kind"]] = kind_totals.get(s["kind"], 0) + 1
+            kind_totals[s["kind"]] = _get_strict(kind_totals, s["kind"], 0) + 1
             if s["kind"] == "panic":
                 wmsg, wfile, wline = EXPECTED_PANICS[int(s["site"], 16)]
                 require(s["message"] == wmsg
@@ -795,7 +815,7 @@ def frames(records: dict) -> str:
     for v in records["vtables"]:
         kinds = {}
         for s in v["references"]["rip"]:
-            kinds[s["kind"]] = kinds.get(s["kind"], 0) + 1
+            kinds[s["kind"]] = _get_strict(kinds, s["kind"], 0) + 1
         lines.append(
             f"{v['base']} [{v['family']}] drop {v['drop']} "
             f"refs {kinds}")
