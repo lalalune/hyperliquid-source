@@ -131,7 +131,7 @@ def main():
         start=VA, end=VA+SIZE, fde=ft['fde'], symbol='split', size=len(code), source_offset=0,
         source_body_sha256=elf.sha(code), target_body_sha256=elf.sha(raw), relocations=fields)],
         caller=call.address, helpers=helpers)
-    for name, blob in [('bodies.bin', code), ('records.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, blob in [('bodies.bin', code), ('records.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[2:] == ['--write']:
             (HERE/name).write_bytes(blob)
         need((HERE/name).read_bytes() == blob, name)
