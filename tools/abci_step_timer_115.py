@@ -199,6 +199,8 @@ def direct_branches(data, target):
     if len(texts) != 1:
         raise ValueError('expected exactly one .text section')
     text = texts[0]
+    if text['type'] == 8:
+        raise ValueError('.text section is NOBITS')
     raw = data[text['offset']:text['offset'] + text['size']]
     if len(raw) != text['size']:
         raise ValueError('.text section is truncated')
