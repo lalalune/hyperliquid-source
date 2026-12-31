@@ -102,7 +102,7 @@ def decoded(src, fields, body):
 
 
 def clean(value):
-    return json.loads(json.dumps(value, default=lambda b: b.hex()))
+    return json.loads(json.dumps(value, default=lambda b: b.hex(), sort_keys=True))
 
 
 def controls():
@@ -194,7 +194,7 @@ if __name__ == "__main__":
     result = record(a,negative)
     if "--emit" in sys.argv:
         assert "--objects" in sys.argv and "--registry" not in sys.argv
-        print(json.dumps(result,indent=2))
+        print(json.dumps(result,indent=2, sort_keys=True))
     else:
         assert result == json.loads(packet.read_bytes())
         print("PASS", SHA, result["metrics"])
