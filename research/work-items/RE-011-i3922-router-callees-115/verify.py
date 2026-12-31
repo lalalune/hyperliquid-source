@@ -364,9 +364,9 @@ def main():
         require(replay(native, other, obj) == shard, "shard drift")
         require(obj == bodies and identity(other) == identity(doc), "rebuild drift")
         print("Compiler bytes and field bindings reproduced. Fresh record SHA-256",
-              sha((json.dumps(other, indent=2) + "\n").encode()))
-    for path, content in ((records, (json.dumps(doc, indent=2) + "\n").encode()),
-                          (objects, bodies), (SHARD, (json.dumps(shard, indent=2) + "\n").encode())):
+              sha((json.dumps(other, indent=2, sort_keys=True) + "\n").encode()))
+    for path, content in ((records, (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()),
+                          (objects, bodies), (SHARD, (json.dumps(shard, indent=2, sort_keys=True) + "\n").encode())):
         if args.write:
             path.write_bytes(content)
         if path == SHARD:
