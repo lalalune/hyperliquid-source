@@ -217,7 +217,7 @@ def main(argv):
         )
         if "--write" in argv:
             (HERE / "rebuilt.bin").write_bytes(body)
-            (HERE / "records.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+            (HERE / "records.json").write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n", encoding="utf-8")
             doc = rec
         must((HERE / "rebuilt.bin").read_bytes() == body and doc == rec, "committed body/records differ from rebuild")
         print(
