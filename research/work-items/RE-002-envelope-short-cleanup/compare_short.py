@@ -81,7 +81,7 @@ def main():
         print(hex(r['start']), r['source_length'], r['end']-r['start'], r.get('raw_equal_bytes'),
               r.get('relocation_qualified'), r.get('controls'))
     for name, data in [('send.bin', body), ('drop.bin', cleanup),
-                       ('records.json', (json.dumps(doc, indent=1)+'\n').encode())]:
+                       ('records.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(data)
         else:
