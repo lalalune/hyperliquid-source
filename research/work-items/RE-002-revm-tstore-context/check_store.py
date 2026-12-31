@@ -81,7 +81,7 @@ print('Two builds equal, 138 fixed-bit changes rejected, 4 masked, shift rejecte
 print('Other journal', hex(no['journal_offset']), 'differences', no['non_relocation_difference_offsets'])
 print('8 and 32 units: 46 fixed differences each')
 print('Writer', hex(WRITER), yes['helper']['source_size'], 'vs', 2192, 'excluded')
-for file, data in [('bodies.bin', body), ('records.json', (json.dumps(doc, indent=1)+'\n').encode())]:
+for file, data in [('bodies.bin', body), ('records.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
     print(digest(data), file)
     if sys.argv[1:] == ['--write']:
         (HERE/file).write_bytes(data)
