@@ -501,7 +501,7 @@ def main() -> int:
             "negative_controls": src_controls,
             "records": recs1,
         }
-        (HERE / "records.json").write_text(json.dumps(payload, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
         log_lines = [
             "packet=RE-002-i11389-vendor-wave9",
             f"target_sha256={NODE115_SHA256}",
