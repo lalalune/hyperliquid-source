@@ -78,6 +78,15 @@ def _c_string(text):
     """
     if type(text) is not str:
         raise TypeError("C string must be an exact string: %r" % (text,))
+    # The formatter reads a char* byte string: a lone
+    # surrogate has no UTF-8 spelling, so it can never be
+    # that string -- refuse it here instead of rendering a
+    # row that crashes raw at the snprintf encode.
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError(
+            "C string is not UTF-8 encodable (lone surrogate)") from None
     return text.split("\x00", 1)[0]
 
 
