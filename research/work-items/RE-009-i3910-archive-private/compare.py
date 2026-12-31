@@ -421,7 +421,7 @@ def boundary_runs(source, native, fields):
 
 
 def serial(record):
-    return json.loads(json.dumps(record, default=lambda x: x.hex()))
+    return json.loads(json.dumps(record, default=lambda x: x.hex(), sort_keys=True))
 
 
 def frame_from(record):
