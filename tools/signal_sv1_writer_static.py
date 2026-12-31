@@ -80,9 +80,13 @@ GOT_SLOTS = {
 
 class Elf:
     def __init__(self, data):
+        if type(data) is not bytes or len(data) < 64:
+            raise ValueError('Elf requires exact bytes holding a whole ELF64 header')
         self.data = data
         phoff = struct.unpack_from('<Q', data, 0x20)[0]
         phes, phnum = struct.unpack_from('<HH', data, 0x36)
+        if phnum and (phes < 56 or phoff > len(data) or phnum > (len(data) - phoff) // phes):
+            raise ValueError('program header table must hold whole 56-byte entries inside the image')
         self.segs = []
         for i in range(phnum):
             t, fl, off, va, pa, fsz, msz, al = struct.unpack_from(
@@ -91,6 +95,8 @@ class Elf:
                 self.segs.append((va, off, fsz))
         shoff = struct.unpack_from('<Q', data, 0x28)[0]
         shes, shnum, shstrndx = struct.unpack_from('<HHH', data, 0x3a)
+        if shnum and (shes < 64 or shoff > len(data) or shnum > (len(data) - shoff) // shes or shstrndx >= shnum):
+            raise ValueError('section header table must hold whole 64-byte entries inside the image with a valid shstrtab index')
         raw = []
         for i in range(shnum):
             raw.append(struct.unpack_from('<IIQQQQIIQQ', data,
@@ -110,6 +116,8 @@ class Elf:
             if end < 0:
                 raise ValueError('unterminated section name in .shstrtab')
             sname = data[stroff + nm:end].decode()
+            if sname in self.sections:
+                raise ValueError(f'duplicate section name {sname!r}')
             self.sections[sname] = (addr, off, sz)
             self._section_headers[sname] = row
         self._fdes = None
