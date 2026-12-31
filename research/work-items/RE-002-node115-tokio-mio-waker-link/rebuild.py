@@ -275,7 +275,7 @@ def rebuild(args):
                   source_sha256=digest(section), records=records, alternatives=alternatives,
                   code_bytes=len(packed), code_sha256=digest(packed))
     return {"unlinked-code.bin": section, "linked-code.bin": packed,
-            "linked-comparison.json": (json.dumps(report, separators=(",", ":"))+"\n").encode()}
+            "linked-comparison.json": (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
