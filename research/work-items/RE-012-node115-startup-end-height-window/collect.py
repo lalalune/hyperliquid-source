@@ -317,7 +317,7 @@ def collect(data, output, objdump=None):
         commands.append({'label': label, 'argv': ['objdump', *argv[1:]], 'exit_code': code,
                          'failure': failure, 'stdout_file': stdout_name, 'stderr_file': stderr_name,
                          'stdout_sha256': digest(stdout), 'stderr_sha256': digest(stderr)})
-        (output / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+        (output / 'commands.json').write_text(json.dumps(commands, indent=2, sort_keys=True) + '\n')
         require(failure is None and code == 0 and not stderr, 'GNU tool failure/nonempty stderr')
         return stdout
 
