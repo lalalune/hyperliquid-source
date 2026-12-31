@@ -77,7 +77,7 @@ def main():
     write = "--write" in sys.argv
     if write or "--self-test" in sys.argv:
         R.CONTROLS = [control for control in R.CONTROLS if control[4] == "stream"]
-        files["controls.json"] = [json.dumps(R.controls(image, rows), indent=1)]
+        files["controls.json"] = [json.dumps(R.controls(image, rows), indent=1, sort_keys=True)]
     for name, lines in files.items():
         text = "\n".join(lines) + "\n"
         if write:
