@@ -382,7 +382,7 @@ def run_negative_controls(bodies: bytes, doc: dict) -> dict[str, int]:
 def make_delta(bodies: bytes, doc: dict) -> dict:
     bodies_rel = f"{PACKET_REL}/bodies.bin"
     records_rel = f"{PACKET_REL}/records.json"
-    records_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+    records_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
     windows = []
     for idx, rec in enumerate(doc["records"]):
         windows.append(
@@ -439,7 +439,7 @@ def run_staged_coverage_check(delta: dict) -> dict:
     stage_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="stage_b1_", dir=str(stage_root)) as tmp:
         staged_path = Path(tmp) / "byte-windows.json"
-        staged_path.write_text(json.dumps(reg), encoding="utf-8")
+        staged_path.write_text(json.dumps(reg, sort_keys=True), encoding="utf-8")
         rel = staged_path.relative_to(REPO_ROOT).as_posix()
         cov = byte_progress.load_coverage(REPO_ROOT, rel, components)
     return cov
@@ -486,7 +486,7 @@ def main() -> None:
 
     if args.write:
         (PACKET_DIR / "bodies.bin").write_bytes(bodies)
-        (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     if args.self_test:
         committed_bodies = (PACKET_DIR / "bodies.bin").read_bytes()
@@ -506,7 +506,7 @@ def main() -> None:
 
     if args.delta_out:
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"WROTE DELTA: {args.delta_out} ({len(delta['windows'])} windows)")
 
     if args.staged_check:
