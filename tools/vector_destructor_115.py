@@ -42,6 +42,9 @@ begin is null while elements are present; the binary would
 dereference or loop on such inputs instead.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MASK64 = (1 << 64) - 1
 
 
@@ -58,6 +61,15 @@ def _is_null_qword(value):
     the heads, `test %r14,%r14` at 0x5d5e303/0x5d5e36a on +0x10,
     and `test %rdi,%rdi` at 0x5d4cfd0 on the +0x18 child.
     """
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
