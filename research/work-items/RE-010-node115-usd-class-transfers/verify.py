@@ -397,7 +397,7 @@ if __name__ == '__main__':
                   slots={hex(k): hex(t) for k, t in (SLOTS | DATA).items()},
                   imports={hex(k): t for k, t in IMPORTS.items()}, fdes=fdes,
                   rejections=rejections, vaults=vaults, controls=mutations)
-    for name, data in [('records.json', json.dumps(report, indent=2)+'\n'), ('cases.txt', fixtures), ('balances.txt', ledger)]:
+    for name, data in [('records.json', json.dumps(report, indent=2, sort_keys=True)+'\n'), ('cases.txt', fixtures), ('balances.txt', ledger)]:
         path = HERE/name
         if args.write:
             path.write_text(data)
