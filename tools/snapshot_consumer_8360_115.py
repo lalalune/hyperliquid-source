@@ -177,6 +177,8 @@ def build_map(snapshot, slot_now):
                 len(snapshot[field]) != 14:
             raise ValueError(
                 "snapshot %s must be exactly 14 qwords" % field)
+    if type(ROLE_NAMES) is not list or ROLE_NAMES != ["data-block","filter-block","filter-meta-block","deprecated-filter-block","index-block","other-block","write-buffer","compression-dictionary-building-buffer","filter-construction","block-based-table-reader","file-metadata","blob-value","blob-cache","misc"]:
+        raise ValueError("role name table is not the pinned table")
     out = {}
     # Header (main.txt 0x5ef83cd..0x5ef84ea).
     out["di"] = snapshot["name"]
