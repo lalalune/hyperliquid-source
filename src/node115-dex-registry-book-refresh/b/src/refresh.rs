@@ -151,6 +151,14 @@ pub fn exercise_all(b: &[u8]) {
     let dex = Dex { assets: vec![1; n], _p0: [0; 7], id: n as u64, _p1: [0; 19], px: L1Map::new(), _p2: [0; 7] };
     let mut s = Box::new(State { dex, book: Book { w: [0; 70] }, m378: L1Map::new(), _p3: [0; 38], x4c8: L1Map::new() });
     let t = Time { date: n as i32, secs: 1, frac: 2 };
-    s.refresh(b[0], &t, &(n as u64), n + 1, n + 2, n + 3);
+    s.refresh(b.first().copied().unwrap_or(0), &t, &(n as u64), n + 1, n + 2, n + 3);
     black_box(s);
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn exercise_all_accepts_an_empty_input() {
+        super::exercise_all(&[]);
+    }
 }
