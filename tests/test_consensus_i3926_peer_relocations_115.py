@@ -28,7 +28,7 @@ class TestConsensusPeerRelocations115(unittest.TestCase):
         with tempfile.NamedTemporaryFile("w", suffix=".json", dir=REPO / "work", delete=False) as tmp:
             path = Path(tmp.name)
             self.addCleanup(path.unlink, missing_ok=True)
-            json.dump(registry, tmp)
+            json.dump(registry, tmp, sort_keys=True)
         return path
 
     def test_rebuild_self_test(self) -> None:
@@ -74,9 +74,9 @@ class TestConsensusPeerRelocations115(unittest.TestCase):
         try:
             # Coverage over the windows of this packet only: any other consensus window, for example
             # the partial same-extent candidate 0x2e32e60, is not a claim of this packet.
-            staged.write_text(json.dumps(dict(reg, windows=delta["windows"])))
+            staged.write_text(json.dumps(dict(reg, windows=delta["windows"]), sort_keys=True))
             cov = byte_progress.load_coverage(REPO, staged.relative_to(REPO).as_posix(), components)
-            staged.write_text(json.dumps(reg))
+            staged.write_text(json.dumps(reg, sort_keys=True))
             cons = cov["components"]["consensus"]
             self.assertEqual((cons["windows"], cons["relocation_qualified_windows"], cons["raw_equal_windows"]),
                              (116, 116, 18))
