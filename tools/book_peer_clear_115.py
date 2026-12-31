@@ -3083,7 +3083,7 @@ def generate(image, folder, cases_per_body=CASES_PER_BODY):
     control_count = len(controls) + len(checks)
     measure = {"cases": case_count, "negative_controls": control_count,
                "negative_detected": detected, "equivalent": 0}
-    (folder / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n",
+    (folder / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + "\n",
                                          encoding="utf-8")
     coverage_stats = []
     for body in BODIES:
@@ -3106,7 +3106,7 @@ def generate(image, folder, cases_per_body=CASES_PER_BODY):
                 "undetected": control_count - detected, "coverage": coverage_stats,
                 "boundary_inputs": {group: dict(sorted(counts.items()))
                                     for group, counts in boundaries.items()}}
-    (folder / "results.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n",
+    (folder / "results.json").write_text(json.dumps(metadata, indent=2, sort_keys=True, allow_nan=False) + "\n",
                                          encoding="utf-8")
     if detected != control_count:
         raise EvidenceError("%d negative controls were not detected" % (control_count - detected))
@@ -3119,7 +3119,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     image = load_image()
     measure = generate(image, args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True, allow_nan=False))
     return 0
 
 
