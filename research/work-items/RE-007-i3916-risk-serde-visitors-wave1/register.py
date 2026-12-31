@@ -49,8 +49,8 @@ def main():
         })
 
     shard["windows"] = shard_windows
-    shard_path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
-    reg_path.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+    shard_path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n")
+    reg_path.write_text(json.dumps(reg, separators=(",", ":"), sort_keys=True) + "\n")
 
     comp_path = ROOT / "research" / "components.json"
     comps = json.loads(comp_path.read_text())
@@ -58,7 +58,7 @@ def main():
     row = next(c for c in rows if c["id"] == "risk")
     if doc["crate"] not in row["implementation_paths"]:
         row["implementation_paths"].append(doc["crate"])
-        comp_path.write_text(json.dumps(comps, indent=2) + "\n")
+        comp_path.write_text(json.dumps(comps, indent=2, sort_keys=True) + "\n")
     print(f"registered {len(doc['records'])} windows into {shard_path.relative_to(ROOT)} from {REL}")
 
 
