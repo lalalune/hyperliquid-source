@@ -1058,7 +1058,7 @@ def generate(records):
     OUT.mkdir(parents=True, exist_ok=True)
     data = TARGET.read_bytes()
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n')
     for role in EXPORTED:
         (OUT / f'{role}.objdump.txt').write_text(
             exports(data, role))
@@ -1078,10 +1078,10 @@ def main(argv):
     records = analyze(data)
     if '--generate' in argv:
         generate(records)
-        print(json.dumps({'generated': True}))
+        print(json.dumps({'generated': True}, allow_nan=False))
         return 0
     expected = json.loads((OUT / 'records.json').read_text())
-    print(json.dumps({'matches': records == expected}))
+    print(json.dumps({'matches': records == expected}, allow_nan=False))
     return 0 if records == expected else 1
 
 
