@@ -73,6 +73,15 @@ R_X86_64_RELATIVE = 8
 R_X86_64_GOTPCREL_TYPES = {9, 41, 42}
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -548,7 +557,7 @@ def verify_all(write_outputs: bool) -> dict:
         (HERE / "records.json").write_text(json.dumps(payload, indent=2) + "\n")
     else:
         require((HERE / "bodies.bin").read_bytes() == bodies_bytes, "checked-in bodies.bin mismatch")
-        saved = json.loads((HERE / "records.json").read_text())
+        saved = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_224_0234)
         require(saved["bodies_sha256"] == payload["bodies_sha256"], "records.json bodies_sha256 mismatch")
         require(
             _strip_host_hashes(saved["records"]) == _strip_host_hashes(payload["records"]),
