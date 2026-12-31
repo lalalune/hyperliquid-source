@@ -53,7 +53,7 @@ def sha(blob):
 
 
 def encode(value):
-    return (json.dumps(value, default=bytes.hex, indent=2) + "\n").encode()
+    return (json.dumps(value, default=bytes.hex, indent=2, sort_keys=True) + "\n").encode()
 
 
 def plain(value):
