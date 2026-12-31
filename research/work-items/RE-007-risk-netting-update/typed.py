@@ -158,7 +158,7 @@ def main():
         subprocess.run(RUST + deps + ["--test", "-o", exe], check=True)
         out = subprocess.check_output([exe, "--test-threads=1", "checks::"], text=True)
         print(re.sub(r"finished in [0-9.]+s", "finished", out).strip())
-    for name, data in [("typed.bin", code), ("typed.json", (json.dumps(result, indent=2)+"\n").encode())]:
+    for name, data in [("typed.bin", code), ("typed.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (P/name).write_bytes(data)
         need((P/name).read_bytes() == data, "typed comparison drift")
