@@ -492,7 +492,7 @@ def main(argv=None):
             and summary["inline_twin_shape"].get("shape_equal"))
     print(json.dumps({"mismatches": summary["mismatches"], "mutants": summary["mutants"],
                       "twin_agree": summary["record_path_agrees_with_outlined_twin"],
-                      "stale": stale}))
+                      "stale": stale}, sort_keys=True))
     if stale:
         return 3
     return 0 if good else 2
