@@ -1,0 +1,6 @@
+0x2c4fe30..0x2c506e1 [SimAux, perp_dexs+0x7c0]: 2225 B, raw_equal=2012/2225, non_reloc=2005/2005 (0 diffs), relocs=55/55 bound, caller=0x2c4d618 in 0x2c4d2f0, unwind=equal (e3c6d09d201d10ac, FDE=84B, LSDA=93B)
+0x55bd810..0x55be0c1 [LiveAux, perp_dexs+0x1330]: 2225 B, raw_equal=2032/2225, non_reloc=2005/2005 (0 diffs), relocs=55/55 bound, caller=0x55b9718 in 0x55b93f0, unwind=equal (e3c6d09d201d10ac, FDE=84B, LSDA=93B)
+0x55be0d0..0x55be981 [SimAux, perp_dexs+0x7c0]: 2225 B, raw_equal=2033/2225, non_reloc=2005/2005 (0 diffs), relocs=55/55 bound, caller=0x55b8748 in 0x55b8420, unwind=equal (e3c6d09d201d10ac, FDE=84B, LSDA=93B)
+rebuild: PASS (2/2 clean offline builds byte-identical, bodies.bin=f2efdcb262b2d038.., unwind_compare_115=[0x2c4fe30:equal, 0x55bd810:equal, 0x55be0d0:equal], object .eh_frame/LSDA mutations rejected)
+controls: PASS (6015 exhaustive non-reloc single-byte flips rejected; extent, reloc-count, cross-twin-swap, rodata, panic-location, GOT, unwind, LFS, SHA controls all rejected)
+source-controls: PASS (2/2 compiled source mutations rejected)
