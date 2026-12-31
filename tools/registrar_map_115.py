@@ -136,6 +136,8 @@ class Memory:
         _require_fields(self, "fields", "blobs", "cells", "next_addr", "ops")
         size = _size(size, "allocation size")
         addr = _addr(self.next_addr, "next address")
+        if size > (1 << 64) - 1 - addr:
+            raise ValueError("allocation size exceeds the address space")
         if addr in self.cells:
             raise ValueError("allocation collides with a live cell")
         # The bump pointer wraps at qword width like the address.
