@@ -121,6 +121,10 @@ def facts(image):
     """FDE extents of every body, call sites in order, jcc positions; everything from the ELF bytes."""
     _, fdes = fde_extents.eh_frame_records(image.data, image.secs)
     ends = {f["start"]: f["end"] for f in fdes}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(ends) != len(fdes):
+        raise ValueError('duplicate FDE start')
     bodies = {}
     names = set(BURN) | set(TRANSFER) | set(FLUSH) | {GROW_VEC}
     for fl, (_, col, clo, srt, emi) in FLUSH.items():
