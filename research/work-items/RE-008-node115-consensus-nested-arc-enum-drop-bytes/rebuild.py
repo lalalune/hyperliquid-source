@@ -196,7 +196,7 @@ def build():
                      "and one user of each, tikv-jemallocator 0.6.0 global allocator, "
                      "-Wl,--emit-relocs link argument (link-time only)",
                records=records)
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def check():
