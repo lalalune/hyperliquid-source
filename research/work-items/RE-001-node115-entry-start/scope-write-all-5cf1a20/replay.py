@@ -11,7 +11,7 @@ baseline = runpy.run_path(str(root.parent / "scope-writers-5cf17c0/replay.py"))
 h = baseline["h"]
 window, slot, controls = (h[k] for k in ("window", "slot", "controls"))
 slot(0x64df4a0,0x635de30)
-print("standard write_all")
+print("standard write_all", flush=True)
 flags = ["--cfg","pointer","-Cllvm-args=-inline-cold-callsite-threshold=500"]
 
 def compile_at(threshold):
@@ -26,14 +26,14 @@ def section(o, fragment):
 
 def check_table(sec, o, addr):
     table = o.get_section_by_name(".gcc_except_table"+sec.name[5:]).data()
-    print(hex(addr),table.hex())
+    print(hex(addr),table.hex(), flush=True)
     controls(table,window(addr,20 if sec.name in (".text.string",".text.character") else 16))
 
 pointer = section(obj,"drop_in_place$LT$std..io..error..Error")
 wrapper = section(obj,"7dispose")
 value = section(alternate,"7dispose")
 assert wrapper.name == value.name and len(wrapper.data()) == 15
-print("unmatched",wrapper.name,wrapper.data().hex())
+print("unmatched",wrapper.name,wrapper.data().hex(), flush=True)
 for sec,o,a,delta,lsda in [(pointer,obj,0x5cee460,3,0x403d18),(value,alternate,0x5cf1a20,0,0x404048)]:
     expected = h["body"](a,a+206+delta,"w20-unattributed-b")
     spec = [(p+delta,9,"release",0x64df4a0) for p in (104,131,178,194)]
@@ -62,17 +62,17 @@ for name,a,n,other,lsda in [(".text.string",0x5cf3090,243,208,0x4042ec),
     previous = baseline["obj"].get_section_by_name(name)
     assert raw == previous.data()
     negative = alternate.get_section_by_name(name).data()
-    print(name,raw.hex(),"unmatched alternate",len(negative),negative.hex())
+    print(name,raw.hex(),"unmatched alternate",len(negative),negative.hex(), flush=True)
     assert len(negative)==other!=n
     placed = bytearray(raw)
     for (pos,k,sym,add,sub),prior,(kind,tag,dst) in zip(references(sec),baseline["refs"](previous),roles,strict=True):
-        print(pos,k,sym,add,hex(dst))
+        print(pos,k,sym,add,hex(dst), flush=True)
         assert (pos,k,add)==(prior[0],kind,-4) and tag in sym
         if k==2:
             (off,t,child,bias,data), = references(sub)
             assert (off,t,bias)==(0,1,0)
             addr,size = (0x43870c,73) if dst==0x64c6440 else (0x94d44a,28)
-            print(child,sub.data().hex(),data.data()[:size].hex())
+            print(child,sub.data().hex(),data.data()[:size].hex(), flush=True)
             controls(sub.data(),window(dst,24))
             controls(data.data()[:size],window(addr,size))
             if size==73:
@@ -81,10 +81,10 @@ for name,a,n,other,lsda in [(".text.string",0x5cf3090,243,208,0x4042ec),
         struct.pack_into("<i",placed,pos,dst-a-pos+add)
     controls(placed,window(a,n))
     check_table(sec,obj,lsda)
-    print(name,"placed",n,"masks 0")
+    print(name,"placed",n,"masks 0", flush=True)
 
 with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp)/"fixture"
     subprocess.run(["rustc","--edition=2021","-O","--test",root/"adapter.rs","-o",exe],check=True)
     assert "1 passed; 0 failed" in subprocess.check_output([exe],text=True)
-    print("64 replacement, retry, unwind and count cases passed")
+    print("64 replacement, retry, unwind and count cases passed", flush=True)
