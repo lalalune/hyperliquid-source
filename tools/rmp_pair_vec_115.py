@@ -21,6 +21,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -375,7 +395,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1760,7 +1780,7 @@ def generate(out, per=None):
             fail(f"mismatch role {c['role']} case {c['k']} ({why})")
         digest.update(got["out"] + got["result"])
         kind = "alloc_error" if want["boundary"] else ("ok" if want["result"] is None else "error")
-        kinds[(c["role"], kind)] = kinds.get((c["role"], kind), 0) + 1
+        kinds[(c["role"], kind)] = _get_strict(kinds, (c["role"], kind), 0) + 1
         ncases += 1
         if c["k"] < 300:
             sample_keep.append((c, got))
