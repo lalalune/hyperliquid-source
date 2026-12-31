@@ -113,7 +113,7 @@ def compare(folder):
           'fields', sum(len(r['relocations']) for r in rows))
     print('PASS truncation, shifted start, opcode flip, every omitted mask and changed callee')
     doc = dict(target_sha256=state.SHA, records=rows, helpers=helpers)
-    return bodies, (json.dumps(doc, indent=2) + '\n').encode()
+    return bodies, (json.dumps(doc, indent=2, sort_keys=True) + '\n').encode()
 
 
 if __name__ == '__main__':
