@@ -191,7 +191,14 @@ def _unlink(table, head, record_id, records, modulus, key):
         return _pointer(_field(records[node], "next"))
 
     cur = bucket_head
+    visited = []
     while True:
+        if any(cur is seen or (type(cur) is type(seen) and cur == seen)
+               for seen in visited):
+            # A cyclic bucket chain never reaches the record or
+            # a null link: refuse instead of walking forever.
+            raise ValueError("bucket chain is cyclic")
+        visited.append(cur)
         following = nxt(cur)
         if following == record_id:
             pred = cur
