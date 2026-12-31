@@ -956,5 +956,5 @@ if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, struct.error) as error:
-        print('abci_postblock_keys115:', error, file=sys.stderr)
+        print('abci_postblock_keys115:', error, file=sys.stderr, flush=True)
         raise SystemExit(1)
