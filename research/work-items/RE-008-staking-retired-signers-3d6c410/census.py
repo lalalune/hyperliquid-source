@@ -138,7 +138,7 @@ def main():
                sources=[sha(s.encode()) for s in (up, down)], records=[row], caller=frames[CALLER],
                incoming=[hex(site), node.read(site, 5).hex()], slots=slots, tree=step, reserve=vec,
                grow_gap=gap, tests=tests, masked_hits=hits, inclusive=dict(raw=wrong.hex(), changes=changed))
-    for file, buf in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for file, buf in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE/file).write_bytes(buf)
         check((HERE/file).read_bytes() == buf, file)
