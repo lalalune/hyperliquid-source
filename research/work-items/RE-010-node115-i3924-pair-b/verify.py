@@ -255,7 +255,7 @@ def main():
     result = dict(target_sha256=SHA, rustc=version.splitlines(), flags=RUST, inputs=builds, repeat=again["roots.o"],
                   relative=[[hex(a), k, hex(v)] for a, k, v in refs], cie=[hex(CIE), placed.hex()],
                   rows=rows, compared_bytes=mutations, raw_equal=raw, placed_equal=mutations, bit_flips_rejected=mutations)
-    data = json.dumps(result, indent=2) + "\n"
+    data = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if sys.argv[1:] == ["--dump"]:
         print(data, end="")
         return
