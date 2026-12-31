@@ -46,6 +46,8 @@ class BlockReadJoinPoll(unittest.TestCase):
         self.body = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3912-block-read-join-poll/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'probe.rs', 'rebuild.py', 'records.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(sha((PACKET / name).read_bytes()), digest, name)
