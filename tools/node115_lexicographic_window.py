@@ -45,6 +45,12 @@ def need(value, msg):
 
 
 def decode(body):
+    # The body is the exact instruction bytes: a list of ints
+    # spelled every opcode through int equality and then crashed
+    # raw on part.hex(), and a bytearray subclass could mutate
+    # between the encoding checks and the recorded row bytes.
+    if type(body) is not bytes:
+        raise ValueError('body must be exact bytes')
     rows, pos = [], 0
     for pattern, mnemonic in FORMS:
         tokens = [pattern[i:i+2] for i in range(0, len(pattern), 2)]
