@@ -75,7 +75,7 @@ def main():
     for name in ('check', 'write', 'register'):
         action.add_argument('--' + name, action='store_true')
     args = parser.parse_args()
-    encode = lambda value: (json.dumps(value, indent=1) + '\n').encode()  # noqa: E731
+    encode = lambda value: (json.dumps(value, indent=1, sort_keys=True) + '\n').encode()  # noqa: E731
     if args.objects:
         fresh = encode(extract(args.objects))
         if args.write:
@@ -89,7 +89,7 @@ def main():
                  and (PACKET / 'records.json').read_bytes() == encode(document), 'Committed evidence differs')
     if args.register:
         LINK.register(document)
-    print(json.dumps(document['summary']))
+    print(json.dumps(document['summary'], sort_keys=True))
 
 
 if __name__ == '__main__':
