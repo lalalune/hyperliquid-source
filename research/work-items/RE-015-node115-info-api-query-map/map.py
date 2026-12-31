@@ -256,7 +256,7 @@ def main():
     a = p.parse_args()
     node, own = Node(), owners()
     if a.extract:
-        RECORD.write_text(json.dumps(derive(node, own), indent=1) + "\n")
+        RECORD.write_text(json.dumps(derive(node, own), indent=1, sort_keys=True) + "\n")
         print("wrote", RECORD.name)
     doc = json.loads(RECORD.read_text())
     arms, boxed, chained, read = check(doc, node, own)
