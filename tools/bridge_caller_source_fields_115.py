@@ -226,7 +226,7 @@ def write_packet(result: dict, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "tag5-spans.tsv").unlink(missing_ok=True)
     evidence = {key: value for key, value in result.items() if key != "instructions"}
-    (out / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+    (out / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8", newline="\n")
     with (out / "functions.tsv").open("w", encoding="utf-8", newline="") as f:
         f.write("start_va\tend_va\tbytes\tinstructions\tfile_offset\tsha256\n")
         for start, end, size, count, offset, digest in result["functions"]:
@@ -241,7 +241,7 @@ def write_packet(result: dict, out: Path) -> None:
             f.write(f"{variant}\t{src}\t{dst}\t{size}\t{load_va:#x}\t{load_bytes}\t{store_va:#x}\t{store_bytes}\n")
     files = ["evidence.json", "functions.tsv", "instructions.tsv", "source-spans.tsv"]
     lines = [f"{hashlib.sha256((out / name).read_bytes()).hexdigest()}  {name}" for name in files]
-    (out / "MANIFEST.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "MANIFEST.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> int:
