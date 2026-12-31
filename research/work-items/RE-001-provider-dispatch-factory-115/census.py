@@ -404,7 +404,7 @@ def main() -> None:
     assert cstr(data, 0x43FA43) == b"BlockCipher"
     assert cstr(data, 0x432138) == b" from unguarded one "
     assert cstr(data, 0x439466) == b"Could not load "
-    print("census OK")
+    print("census OK", flush=True)
 
 
 if __name__ == "__main__":
