@@ -202,7 +202,7 @@ def main():
     result = dict(target_bytes=len(captured), rebuild_bytes=len(body), instructions=len(tins),
                   identical=len(tins) - len(other), other=len(other))
     if "--probe" in sys.argv:
-        print(json.dumps(result), json.dumps(other))
+        print(json.dumps(result, sort_keys=True), json.dumps(other, sort_keys=True))
         return
     require(result == EXPECTED, "result changed %r" % result)
     require(other == EXPECTED_OTHER, "residue changed %r" % other)
@@ -219,7 +219,7 @@ def main():
         # Both linked bodies were checked independently. Compare every saved report field.
         report["source_body_sha256"] = digest(original)
         body = original
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
+    for name, value in [("records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()), ("body.bin", body)]:
         path = HERE / name
         if write:
             path.write_bytes(value)
