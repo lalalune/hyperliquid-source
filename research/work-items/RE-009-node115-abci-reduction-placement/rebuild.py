@@ -117,7 +117,7 @@ if __name__ == "__main__":
         with tempfile.TemporaryDirectory(dir=ROOT/"work") as d:
             require(compile_units(Path(d)) == units, "live objects differ from archive")
     report, linked = replay(units)
-    for name, data in [("records.json", (json.dumps(report, indent=2)+"\n").encode()),
+    for name, data in [("records.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()),
                        ("linked.bin", linked)]:
         if "--write" in sys.argv:
             (HERE/name).write_bytes(data)
