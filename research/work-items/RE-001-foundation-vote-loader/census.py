@@ -196,7 +196,7 @@ def main(root):
         controls[mode] = dict(objects=shas, length=len(alt[1]), sha256=v.sha(alt[1]), relocations=fields(alt))
     doc = dict(target_sha256=v.SHA, records=[row], objects=hashes, peers=peers,
                controls=controls, witnesses=witnesses)
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
