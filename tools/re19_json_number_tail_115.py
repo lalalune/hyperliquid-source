@@ -643,6 +643,11 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0x02, 0x03) and not rep and not repne:
+            reg, rm = modrm()
+            return finish("lar" if two == 0x02 else "lsl", ("r", reg), rm, width)
+        if two in (0x06, 0x08, 0x09, 0x30, 0x32, 0x34, 0x35) and not opsize and not rep and not repne:
+            return finish({0x06: "clts", 0x08: "invd", 0x09: "wbinvd", 0x30: "wrmsr", 0x32: "rdmsr", 0x34: "sysenter", 0x35: "sysexit"}[two], None, None, 8)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1260,6 +1265,21 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("lar", "lsl", "clts", "invd", "wbinvd", "rdmsr", "wrmsr", "sysenter", "sysexit"):
+            if op in ("lar", "lsl"):
+                # No segment descriptors exist in this flat offline
+                # model, so the selector is reported not usable.
+                self.zf = False
+            elif op == "rdmsr":
+                value = getattr(self, "msrs", {}).get(self.regs[RCX] & MASK[4], 0)
+                self.regs[RAX] = value & MASK[4]
+                self.regs[RDX] = (value >> 32) & MASK[4]
+            elif op == "wrmsr":
+                if not hasattr(self, "msrs"):
+                    self.msrs = {}
+                self.msrs[self.regs[RCX] & MASK[4]] = (self.regs[RAX] & MASK[4]) | (self.regs[RDX] & MASK[4]) << 32
+            # clts/invd/wbinvd/sysenter/sysexit have no architectural
+            # effect in this flat offline model.
         else:
             self.step_vector(row, op)
         return row.next
