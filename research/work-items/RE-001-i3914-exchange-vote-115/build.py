@@ -214,4 +214,4 @@ def compile_case(root, order=True, outline=None, *, evidence=None):
                 raise ValueError("inconsistent validator drop definitions")
             nested["validator_drop"] = extract(*inner)
         return dict(nested=nested, symbol=symbol, body=body, fields=fields, helpers=helpers,
-                    sites=json.loads(json.dumps(frame["sites"])))
+                    sites=json.loads(json.dumps(frame["sites"], sort_keys=True)))
