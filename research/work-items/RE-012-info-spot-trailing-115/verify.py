@@ -187,7 +187,7 @@ if __name__ == '__main__':
     parser.add_argument('folder', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    data = json.dumps(compare(args.folder), indent=2) + '\n'
+    data = json.dumps(compare(args.folder), indent=2, sort_keys=True) + '\n'
     out = HERE/'comparison.json'
     if args.write:
         out.write_text(data)
