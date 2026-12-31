@@ -10,6 +10,23 @@ import struct
 import subprocess
 import sys
 
+
+def _iterdir_strict(path):
+    """path.iterdir() refusing an empty/collapsed directory path.
+
+    A computed directory that silently collapsed to "" becomes
+    Path("") == Path("."), so iterdir() quietly lists the current
+    working directory instead of the intended output/packet
+    directory: entries from the wrong directory are then judged,
+    compared, or even unlinked as if they were the output's own.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("iterdir path is empty/collapsed to '.'; refusing to list the current directory")
+    return path.iterdir()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -341,7 +358,7 @@ def _packet_names(packet, complete):
     if packet.is_symlink() or not packet.is_dir():
         raise AssertionError('missing packet: %s' % packet)
     names = []
-    for entry in packet.iterdir():
+    for entry in _iterdir_strict(packet):
         if entry.is_symlink() or not entry.is_file():
             raise AssertionError('packet entry is not a regular file: %s' % entry.name)
         names.append(entry.name)
