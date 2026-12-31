@@ -167,16 +167,16 @@ def replay(write):
         linked.extend(body)
     report = dict(target_sha256=DIGEST, rustc=version, stats=stats, records=records,
                   inputs={str(path.relative_to(ROOT)): sha(path.read_bytes()) for path in (WIRE, HYPER)})
-    for path, data in [(REPORT, (json.dumps(report, separators=(",", ":"))+"\n").encode()), (CODE, linked)]:
+    for path, data in [(REPORT, (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()), (CODE, linked)]:
         if write:
             (ROOT / path).write_bytes(data)
             registry["evidence_sha256"][path] = sha(data)
         else:
             check((ROOT / path).read_bytes() == data and registry["evidence_sha256"][path] == sha(data), path)
     if write:
-        M["REGISTRY"].write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+        M["REGISTRY"].write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
     print(HERE.name, DIGEST, version)
-    print(json.dumps(stats))
+    print(json.dumps(stats, sort_keys=True))
     print("All field shifts and body mutations rejected")
     return report
 
