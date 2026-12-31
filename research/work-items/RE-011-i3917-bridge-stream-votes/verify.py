@@ -260,9 +260,9 @@ def main(write):
         print(vote, hex(start), len(body), 'bytes,', len(raw), 'raw differences, 0 outside RELA,',
               len(fields), 'bindings,', controls, 'controls rejected, prior windows:', len(overlaps))
         if write and not overlaps:
-            files['stream-' + vote + '.row'] = json.dumps(row).encode()
+            files['stream-' + vote + '.row'] = json.dumps(row, sort_keys=True).encode()
     report = dict(sha256=DIGEST, rustc=compiler, votes=records)
-    files['records.json'] = (json.dumps(report, indent=2)+'\n').encode()
+    files['records.json'] = (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()
     for name, data in files.items():
         if name.endswith('.row'):
             (ROOT / 'work' / name).write_bytes(data)
