@@ -62,6 +62,15 @@ R_X86_64_REX_GOTPCRELX = 42
 ALLOWED_RELOC_KINDS = {R_X86_64_PC32, R_X86_64_PLT32, R_X86_64_GOTPCREL, R_X86_64_GOTPCRELX, R_X86_64_REX_GOTPCRELX}
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok: bool, msg: str) -> None:
     if not ok:
         raise ValueError(f"FAIL: {msg}")
@@ -484,7 +493,7 @@ def main() -> int:
     if args.rebuild:
         run_rebuild(ROOT, raw, tsec, write=False)
 
-    rec_data = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    rec_data = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_225_0304)
     rebuilt_all = (HERE / "rebuilt.bin").read_bytes()
     placed_all = (HERE / "placed.bin").read_bytes()
     audit_harness_hygiene(HERE / "harness")
