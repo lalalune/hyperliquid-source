@@ -1745,6 +1745,8 @@ def main(argv=None):
     parser.add_argument("--output", type=Path,
                         default=ROOT / "work/cache-readback-check")
     args = parser.parse_args(argv)
+    if not args.output.parts:
+        parser.error('--output must not be empty')
     records = generate(args.binary, args.output)
     summary = records["summary"]
     print(f"owners={summary['owner_fdes']} "
