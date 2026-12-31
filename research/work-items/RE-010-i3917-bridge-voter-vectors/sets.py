@@ -246,7 +246,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as d:
         result = measure(n, *build(Path(d)/'first'))
         require(result == measure(n, *build(Path(d)/'second')), 'rebuild')
-    raw = json.dumps(result, indent=1)+'\n'
+    raw = json.dumps(result, indent=1, sort_keys=True)+'\n'
     path = HERE/'sets.json'
     if args.write:
         path.write_text(raw)
