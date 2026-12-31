@@ -224,7 +224,10 @@ def _hashlong_64b_with_secret(data, secret):
 
 def hashlong_64b_with_secret(data, secret):
     """XXH3_hashLong_64b_withSecret(data, len, secret, secretSize)."""
-    return _hashlong_64b_with_secret(data, secret)
+    if type(data) not in (bytes, bytearray) \
+            or type(secret) not in (bytes, bytearray):
+        raise ValueError("data and secret must be exact byte buffers")
+    return _hashlong_64b_with_secret(bytes(data), bytes(secret))
 
 
 # --- Independent reference: same model, loop form. ---
