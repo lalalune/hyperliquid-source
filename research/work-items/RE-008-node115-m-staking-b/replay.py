@@ -180,7 +180,7 @@ check(set(tests) == {"alignment","literal","method","adjacent","wrong_pointee","
 report = dict(target_sha256=SHA, tables=records)
 for file, data in [("records.json", report), ("candidates.json", dict(schema_version=1, windows=[], data_windows=rows)),
                    ("tables.bin", blob)]:
-    result = data if isinstance(data, bytearray) else (json.dumps(data, indent=1)+"\n").encode()
+    result = data if isinstance(data, bytearray) else (json.dumps(data, indent=1, sort_keys=True)+"\n").encode()
     if sys.argv[1:] == ["--record"]:
         (P/file).write_bytes(result)
     check((P/file).read_bytes() == result, file)
