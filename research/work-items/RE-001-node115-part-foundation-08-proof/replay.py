@@ -36,7 +36,7 @@ def decode(view, start, end):
              if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM]
     assert all(dst in code for _, dst in edges)
     print(f"FDE {start:#x}..{end:#x} bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()}"
-          f" direct branches={len(edges)}")
+          f" direct branches={len(edges)}", flush=True)
     return code
 
 
@@ -237,13 +237,13 @@ def cases():
 
 def check(image, work):
     assert hashlib.sha256(image.data).hexdigest() == SHA
-    print("RE-001 #3906 node #115", SHA, "Capstone", cs.__version__)
+    print("RE-001 #3906 node #115", SHA, "Capstone", cs.__version__, flush=True)
     code = decode(image.view, C+0x6f0, C+0x91b)
     code.update(decode(image.view, T-16, T+0x41f))
     for addr, i in code.items():
         if (C+0x6fb <= addr < C+0x772 or C+0x80f <= addr < C+0x91b or
                 T+1 <= addr < T+0x55 or addr in (T+0x1f5,T+0x2ef,T+0x38c,T+0x3cc)):
-            print(f"{addr:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+            print(f"{addr:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
     rows = list(cases())
     expected = []
     seen = set()
@@ -258,7 +258,7 @@ def check(image, work):
              "--release", "--offline", "--locked", "-j2", "--target-dir", str(work)]
     subprocess.run(cargo, check=True)
     rustc = ["rustc", "+1.95.0"]
-    print(subprocess.check_output(rustc+["-V"], text=True).strip())
+    print(subprocess.check_output(rustc+["-V"], text=True).strip(), flush=True)
     driver = work/"driver"
     subprocess.run(rustc+["--edition=2021", "-O", str(P/"driver.rs"), "--extern",
                    f"node115_packed_millis={work}/release/libnode115_packed_millis.rlib",
@@ -273,9 +273,9 @@ def check(image, work):
     for n, (a, b) in enumerate(zip(actual, expected)):
         assert a == b, (n, rows[n], a, b)
     for n in (21, 23, 24, 35, 56):
-        print("row", n, *rows[n], "=>", actual[n])
+        print("row", n, *rows[n], "=>", actual[n], flush=True)
     print(len(rows), "equal rows, all 256 scales, Rust stdout SHA256",
-          hashlib.sha256(result.stdout.encode()).hexdigest())
+          hashlib.sha256(result.stdout.encode()).hexdigest(), flush=True)
     bad = rows[36].copy()
     bad[9] = 2
     try:
@@ -286,7 +286,7 @@ def check(image, work):
         raise AssertionError("missing bounds edge")
     failed = run([bad])
     assert failed.returncode != 0 and "index out of bounds" in failed.stderr
-    print("present index=length on equal bucket: target 0x423090e, Rust bounds panic")
+    print("present index=length on equal bucket: target 0x423090e, Rust bounds panic", flush=True)
     for addr, offset, before, after in [(C+0x862, 1, 0x97, 0x93), (C+0x8b0, 3, 0x40, 0x41),
                                         (T+0x3b, 0, 0x71, 0x70)]:
         data = bytearray(code[addr].bytes)
@@ -296,7 +296,7 @@ def check(image, work):
         changed = {**code, addr: mutant}
         count = sum(Projection(image, changed, r).run() != a for r, a in zip(rows, actual))
         assert count
-        print(f"mutant {addr:#x} {mutant.mnemonic} {mutant.op_str}: {count}/{len(rows)} mismatches")
+        print(f"mutant {addr:#x} {mutant.mnemonic} {mutant.op_str}: {count}/{len(rows)} mismatches", flush=True)
 
 
 if __name__ == "__main__":
