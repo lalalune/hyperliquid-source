@@ -45,6 +45,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -933,7 +953,7 @@ class Tracker:
         _state(b)
         out = {key: frozenset(values) for key, values in a.items()}
         for key, values in b.items():
-            merged = out.get(key, frozenset()) | values
+            merged = _get_strict(out, key, frozenset()) | values
             out[key] = merged if len(merged) <= 4 else frozenset()
         return out
 
@@ -950,7 +970,7 @@ class Tracker:
         defined_here = set()
 
         def get(name):
-            return values.get(name, set())
+            return _get_strict(values, name, set())
 
         def setv(name, new_values):
             values[name] = set(new_values)
@@ -1587,8 +1607,8 @@ def analyse(data):
                                 key=lambda s: s["insn_va"])]
             records_by_fde[fde] = record
 
-    publisher = records_by_fde.get(HELPER)
-    selector = records_by_fde.get(SELECTOR)
+    publisher = _get_strict(records_by_fde, HELPER)
+    selector = _get_strict(records_by_fde, SELECTOR)
     consumers = [records_by_fde[f] for f in sorted(records_by_fde)
                  if records_by_fde[f]["role"] == "consumer"]
 
@@ -1615,7 +1635,7 @@ def analyse(data):
         for record in records_by_fde.values():
             if record["role"] == "publisher":
                 continue
-            bits = record["bits_tested"].get(word, [])
+            bits = _get_strict(record["bits_tested"], word, [])
             if word == "A":
                 bits = []
             for bit in bits:
@@ -1658,7 +1678,7 @@ def analyse(data):
     }
     for site in sites:
         census["rip_sites_by_kind"][site["kind"]] = \
-            census["rip_sites_by_kind"].get(site["kind"], 0) + 1
+            _get_strict(census["rip_sites_by_kind"], site["kind"], 0) + 1
 
     records = {
         "target_sha256": hashlib.sha256(data).hexdigest(),
