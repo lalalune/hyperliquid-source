@@ -60,6 +60,8 @@ class VoteStep115(unittest.TestCase):
         self.assertEqual(log.getvalue().count("rejected:"), 11)
 
     def test_manifest_covers_the_packet_and_no_registry_is_used(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3923-abci-dec24-vote-step/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/error.rs', 'probe/jem/Cargo.toml', 'probe/jem/lib.rs', 'probe/lib.rs', 'probe/map.rs', 'probe/outside.rs', 'probe/rounds.rs', 'probe/vote.rs', 'probe/votes.rs', 'records.json', 'verify.py'])
         rows = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
