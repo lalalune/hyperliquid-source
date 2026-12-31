@@ -2360,6 +2360,8 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     parser.add_argument("--manifest", action="store_true", help="also write MANIFEST.sha256 (README.md is hashed too if present)")
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     out = pathlib.Path(args.out)
     summary, _ = generate(out)
     if args.manifest:
