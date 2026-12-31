@@ -140,7 +140,7 @@ def main():
           "two clean offline locked builds agree")
     bodies, report = audit(raw, builds[0], args.before)
     for path, content in [(HERE / "bodies.bin", bodies),
-                          (HERE / "records.json", (json.dumps(report, indent=2) + "\n").encode())]:
+                          (HERE / "records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode())]:
         if args.write:
             path.write_bytes(content)
         require(path.read_bytes() == content, path.name + " drift")
