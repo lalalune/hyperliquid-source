@@ -237,7 +237,7 @@ def audit(out, write):
                   len(links), "bound", "callers", records[-1]["direct_callers"])
     print(len(records), "bodies", sum(r["end"] - r["start"] for r in records), "bytes")
     result = dict(target_sha256=sha(target.data), records=records, controls=controls(out, target))
-    for name, content in (("bodies.bin", bytes(blob)), ("compiled.json", (json.dumps(result, indent=1) + "\n").encode())):
+    for name, content in (("bodies.bin", bytes(blob)), ("compiled.json", (json.dumps(result, indent=1, sort_keys=True) + "\n").encode())):
         if write:
             (HERE / name).write_bytes(content)
         require((HERE / name).read_bytes() == content, name)
