@@ -90,7 +90,7 @@ class TestAgyInfoApiBatch3Node115(unittest.TestCase):
         tmp_path = ROOT / tmp_rel
         tmp_path.parent.mkdir(parents=True, exist_ok=True)
         try:
-            tmp_path.write_text(json.dumps(mini))
+            tmp_path.write_text(json.dumps(mini, sort_keys=True))
             comps = json.loads((ROOT / "research/components.json").read_text())["components"]
             cov = byte_progress.load_coverage(ROOT, tmp_rel, comps)
             self.assertEqual(len(cov["windows"]), 2)
