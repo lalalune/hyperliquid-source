@@ -1011,6 +1011,8 @@ def main():
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--compare-94',type=Path,help='optionally compare an authenticated historical capture')
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = BINARY.read_bytes()
     files, summary = collect(data)
     args.out.mkdir(parents=True,exist_ok=True)
