@@ -104,7 +104,7 @@ def main():
     raw = build()
     check(raw == build(), "two compiler runs")
     data, body = compare_wrapper(Target(), raw)
-    for name, result in (("records.json", json.dumps(data, indent=2)), ("rebuilt.hex", body.hex())):
+    for name, result in (("records.json", json.dumps(data, indent=2, sort_keys=True)), ("rebuilt.hex", body.hex())):
         path = HERE / name
         if sys.argv[1:] == ["--write"]:
             path.write_text(result + "\n")
