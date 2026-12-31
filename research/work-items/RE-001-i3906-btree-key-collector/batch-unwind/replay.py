@@ -197,7 +197,7 @@ for name,expected in suffixes.items():
         assert fixed != mutated
     records[name]["pads"] = dict(target_va=hex(start),source_offset=s,bindings=expected,
                                  fields=fields,metrics=stats,placed_sha256=sha(fixed))
-    print(name,hex(start),"raw",stats["raw_equal_bytes"],"placed",len(fixed),"flips rejected",len(target))
+    print(name,hex(start),"raw",stats["raw_equal_bytes"],"placed",len(fixed),"flips rejected",len(target), flush=True)
 
 rest,rel,_ = built["rest"]
 r, = rel
@@ -223,8 +223,8 @@ if sys.argv[1:]==["--emit"]:
     (here/"records.json").write_text(encoded)
 else:
     assert (here/"records.json").read_text()==encoded
-print("RE-001 #3906 #115",digest,"capstone",capstone.__version__)
-print("Two builds identical. Full body sizes and LSDA rows [start,length,pad,action]")
+print("RE-001 #3906 #115",digest,"capstone",capstone.__version__, flush=True)
+print("Two builds identical. Full body sizes and LSDA rows [start,length,pad,action]", flush=True)
 for k,v in records.items():
-    print(k,len(raw[k]),v.get("source_size"),v.get("sites"),v.get("source_sites"))
-print("list drop 153/157 raw, 157/157 placed. Rejected narrow row, 157 bit changes and wrong fill pad.")
+    print(k,len(raw[k]),v.get("source_size"),v.get("sites"),v.get("source_sites"), flush=True)
+print("list drop 153/157 raw, 157/157 placed. Rejected narrow row, 157 bit changes and wrong fill pad.", flush=True)
