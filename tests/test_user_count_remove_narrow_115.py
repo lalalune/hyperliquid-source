@@ -7,11 +7,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-006-node115-user-count-remove-narrow'
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "harness/Cargo.lock", "harness/Cargo.toml", "harness/src/l1_map.rs", "harness/src/lib.rs", "narrow.py", "offline.log")
 BIN = ROOT / 'artifacts/node/115/hl-node'
 
 
 class UserCountRemoveNarrow(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             want, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
