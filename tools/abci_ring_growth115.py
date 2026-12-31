@@ -529,7 +529,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def json_bytes(obj):
     _refuse_surrogate_text(obj)
-    return (json.dumps(obj, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    return (json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
 
 
 def verify_historical(data):
