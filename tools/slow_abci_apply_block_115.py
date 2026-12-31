@@ -37,6 +37,26 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import (RELATIVE, SHA256, TARGET, direct_calls, fixed, frame, read_va,
                                  relative_relocations, rip_target)
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-slow-abci-apply-block-115'
 WRAPPER, RUNNER, BODY, STEP = 0x4e47900, 0x4f152a0, 0x4fcac10, 0x59ec200
@@ -104,9 +124,9 @@ def bind(data, fdes):
             raise ValueError(f'string at {va:#x} changed')
     rel = relative_relocations(data)
     for slot, target in SLOTS.items():
-        if rel.get(slot) != target:
+        if _get_strict(rel, slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
-    if rel.get(0x649ee50) != 0x432e59:
+    if _get_strict(rel, 0x649ee50) != 0x432e59:
         raise ValueError('wrapper Location changed')
     lo, hi = RECORDER
     if frame(fdes, lo) != lo or hashlib.sha256(read_va(data, lo, hi - lo)).hexdigest() != RECORDER_SHA256:
