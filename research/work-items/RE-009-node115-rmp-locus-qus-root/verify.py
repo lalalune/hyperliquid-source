@@ -115,7 +115,7 @@ def controls(folder, rustc, tmp):
         slots = [[0, [[0, [[2, word(root_height)], [4, word(321)]]], [9, selected]]]]
         digest = leaf(b"stale") if stale else tree.digest(helper, tree.decode_tree(slots))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": slots}).encode())
+                                      "exchange_abci_hash": slots}, sort_keys=True).encode())
 
     addresses = [i.to_bytes(20, "big") for i in range(12)]
     keys = ["0x" + address.hex() for address in addresses]
