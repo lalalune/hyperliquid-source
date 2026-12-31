@@ -249,12 +249,12 @@ def main():
         if args.write:
             path.write_bytes(data.encode())
         require(path.read_bytes() == data.encode(), path.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("Recompiled objects and linked probe" if args.objects else "Saved compiler records")
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("Recompiled objects and linked probe" if args.objects else "Saved compiler records", flush=True)
     for a, n in SIZES.items():
-        print(hex(a), n, "bytes, unwind equal,", len(summary["placed"][hex(a)]["fields"]), "fields")
-    print("9 functions, 2000 placed bytes, 62 operands. 3 new Foundation unwind verdicts.")
-    print("Control append 387 vs 171. Mismatched callee lengths", summary["different_lengths"])
+        print(hex(a), n, "bytes, unwind equal,", len(summary["placed"][hex(a)]["fields"]), "fields", flush=True)
+    print("9 functions, 2000 placed bytes, 62 operands. 3 new Foundation unwind verdicts.", flush=True)
+    print("Control append 387 vs 171. Mismatched callee lengths", summary["different_lengths"], flush=True)
 
 
 if __name__ == "__main__":
