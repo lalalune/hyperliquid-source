@@ -878,7 +878,7 @@ def generate(out, cases_per_function=6000, sample_every=12):
     image = Image()
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'arms.tsv').write_text('\n'.join(arm_rows(image)) + '\n')
+    (out / 'arms.tsv').write_text('\n'.join(arm_rows(image)) + '\n', encoding="utf-8")
     total = bad_total = 0
     per = {}
     with open(out / 'cases-sample.tsv', 'w') as fh:
@@ -913,10 +913,10 @@ def generate(out, cases_per_function=6000, sample_every=12):
         'classifier_distinct_arm_targets': len(set(image.table(CLASSIFIER))),
         'per_function': per,
     }
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding="utf-8")
     (out / 'measure.json').write_text(json.dumps(
         {'cases': total, 'negative_controls': len(rows), 'negative_detected': detected, 'mismatches': bad_total},
-        indent=2, sort_keys=True) + '\n')
+        indent=2, sort_keys=True) + '\n', encoding="utf-8")
     return total, bad_total, len(rows), detected
 
 
