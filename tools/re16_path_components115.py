@@ -74,8 +74,8 @@ def include_cur_dir(path):
 
 
 def len_before_body(path, front, root, mut=frozenset()):
-    if type(path) not in (bytes, bytearray) or type(front) is not int or type(root) is not int or type(mut) is not frozenset:
-        raise ValueError('len_before_body requires exact bytes/bytearray path, exact int front/root and exact frozenset mut')
+    if type(path) not in (bytes, bytearray) or type(front) is not int or type(root) is not int or type(mut) is not frozenset or not 0 <= front <= 0xff or not 0 <= root <= 0xff:
+        raise ValueError('len_before_body requires exact bytes/bytearray path, byte front/root and exact frozenset mut')
     if front > 1:
         return 0
     if root:
@@ -102,8 +102,8 @@ class Panic(Exception):
 
 
 def parse_back(path, front, root, mut=frozenset()):
-    if type(path) not in (bytes, bytearray) or type(front) is not int or type(root) is not int or type(mut) is not frozenset:
-        raise ValueError('parse_back requires exact bytes/bytearray path, exact int front/root and exact frozenset mut')
+    if type(path) not in (bytes, bytearray) or type(front) is not int or type(root) is not int or type(mut) is not frozenset or not 0 <= front <= 0xff or not 0 <= root <= 0xff:
+        raise ValueError('parse_back requires exact bytes/bytearray path, byte front/root and exact frozenset mut')
     """-> (consumed, kind, piece_offset, piece_len) for the slice path; raises Panic(slice start past end)."""
     start = len_before_body(path, front, root)
     if "parse_no_start" in mut:
@@ -143,8 +143,8 @@ def trim_left(path, mut=frozenset()):
 
 
 def as_path(path, front, back, root, mut=frozenset()):
-    if type(path) not in (bytes, bytearray) or type(front) is not int or type(back) is not int or type(root) is not int or type(mut) is not frozenset:
-        raise ValueError('as_path requires exact bytes/bytearray path, exact int front/back/root and exact frozenset mut')
+    if type(path) not in (bytes, bytearray) or type(front) is not int or type(back) is not int or type(root) is not int or type(mut) is not frozenset or not 0 <= front <= 0xff or not 0 <= back <= 0xff or not 0 <= root <= 0xff:
+        raise ValueError('as_path requires exact bytes/bytearray path, byte front/back/root and exact frozenset mut')
     """-> (offset, length) of the trimmed slice; raises Panic only on the unreachable arithmetic guards."""
     off = 0
     if front == 2:
@@ -172,8 +172,8 @@ def as_path(path, front, back, root, mut=frozenset()):
 
 
 def next_back(path, front, back, root, mut=frozenset()):
-    if type(path) not in (bytes, bytearray) or type(front) is not int or type(back) is not int or type(root) is not int or type(mut) is not frozenset:
-        raise ValueError('next_back requires exact bytes/bytearray path, exact int front/back/root and exact frozenset mut')
+    if type(path) not in (bytes, bytearray) or type(front) is not int or type(back) is not int or type(root) is not int or type(mut) is not frozenset or not 0 <= front <= 0xff or not 0 <= back <= 0xff or not 0 <= root <= 0xff:
+        raise ValueError('next_back requires exact bytes/bytearray path, byte front/back/root and exact frozenset mut')
     """-> (result, path_len, front, back) where result is (kind, piece_off, piece_len) or None."""
     n = len(path)
     state_back = back
