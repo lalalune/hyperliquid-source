@@ -145,5 +145,5 @@ def main():
     for slot,va in [(0x6409150,0x16ba380),(0x6409168,0x16b3dd0),(0x64e21a0,0x16bc1a0)]:
         require(target.rela(slot)==va,'ownership/server slot')
     rejected(lambda:Target(target.data[:-1]));total+=1
-    print(json.dumps(dict(target_sha256=SHA,comparisons=results,negative_controls=total,captured_execution=False),indent=2))
+    print(json.dumps(dict(target_sha256=SHA,comparisons=results,negative_controls=total,captured_execution=False),indent=2), flush=True)
 if __name__=='__main__':main()
