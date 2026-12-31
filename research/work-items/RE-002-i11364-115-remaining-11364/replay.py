@@ -64,14 +64,14 @@ def build(extra):
            "--edition=2021", "--crate-type", "lib", "--emit=obj", "-Copt-level=3",
            "-Coverflow-checks=true", "-Ccodegen-units=4",
            "-Cllvm-args=-inline-threshold=225", *extra, "probe.rs"]
-    print(" ".join(cmd))
+    print(" ".join(cmd), flush=True)
     with tempfile.TemporaryDirectory() as d:
         Path(d, "probe.rs").write_bytes(src)
         subprocess.run(cmd, cwd=d, check=True)
         objects = [p.read_bytes() for p in Path(d).glob("*.o")]
         selected = [b for b in objects if ELFFile(io.BytesIO(b)).get_section_by_name(".text.second")]
         check(len(selected) == 1, "unique reset object")
-        print("object sha256", sha(selected[0]))
+        print("object sha256", sha(selected[0]), flush=True)
         return selected[0]
 
 
@@ -98,7 +98,7 @@ def extract(blob):
     check((start + 17, 2, 0, ".gcc_except_table.second") in refs and
           (base + 19, 2, 0, "DW.ref.rust_eh_personality") in refs, "PC32 bindings")
     check(word(fde, 12) == len(text), "source extent")
-    print("object CIE/FDE offsets", hex(base), hex(start))
+    print("object CIE/FDE offsets", hex(base), hex(start), flush=True)
     return (text, cie, fde, table), list(relocs(".text.second"))
 
 
@@ -123,11 +123,11 @@ def compare(parts, expected):
 
 def dump(label, parts):
     for name, buf in zip(("text", "cie", "fde", "lsda"), parts):
-        print(label, name, len(buf), buf.hex())
+        print(label, name, len(buf), buf.hex(), flush=True)
 
 
 def main():
-    print(HERE.name, NODE, "python3 -I research/work-items/" + HERE.name + "/replay.py")
+    print(HERE.name, NODE, "python3 -I research/work-items/" + HERE.name + "/replay.py", flush=True)
     expected = target()
     dump("target", expected)
     bad, _ = extract(build(["-Clto=thin"]))
@@ -137,7 +137,7 @@ def main():
     check(blob == build([]), "repeat build")
     parts, calls = extract(blob)
     dump("default", parts)
-    print("text relocations", calls)
+    print("text relocations", calls, flush=True)
     check([(o, k, a) for o, k, a, _ in calls] == [(20, 4, -4), (40, 9, -4), (94, 4, -4)]
           and "BTreeMap" in calls[0][3] and "4drop" in calls[0][3]
           and [r[3] for r in calls[1:]] == ["_rjem_sdallocx", "_Unwind_Resume"], "calls")
@@ -145,15 +145,15 @@ def main():
           "original unplaced text")
     check(compare(parts, expected), "placement comparison")
     print("raw equal bytes", [sum(a == b for a, b in zip(x, y)) if len(x) == len(y)
-                              else "extent mismatch" for x, y in zip(parts, expected)])
+                              else "extent mismatch" for x, y in zip(parts, expected)], flush=True)
     for j, part in enumerate(parts):
         for i in range(len(part)):
             changed = list(parts)
             changed[j] = bytearray(part)
             changed[j][i] ^= 1
             check(not compare(changed, expected), (j, i))
-    print("PASS placed text 98/98 CIE 32/32 repacked FDE 36/36 raw LSDA 12/12")
-    print("single-byte mutations rejected", sum(map(len, parts)))
+    print("PASS placed text 98/98 CIE 32/32 repacked FDE 36/36 raw LSDA 12/12", flush=True)
+    print("single-byte mutations rejected", sum(map(len, parts)), flush=True)
 
 
 if __name__ == "__main__":
