@@ -894,7 +894,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def json_bytes(value):
     _refuse_surrogate_text(value)
-    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('utf-8')
+    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True, allow_nan=False) + '\n').encode('utf-8')
 
 
 def collect(data):
