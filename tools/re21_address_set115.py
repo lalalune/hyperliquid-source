@@ -749,6 +749,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--legacy", type=Path, help="optionally authenticate and compare the historical node 94 capture")
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     target_data = TARGET.read_bytes()
     if args.legacy is not None:
         print(json.dumps({"optional_cross_release": compare_legacy(args.legacy.read_bytes(), target_data)}, sort_keys=True))
