@@ -72,6 +72,15 @@ LINK_A, LINK_B, LINK = 0x68, 0x60, 0xF0
 TXS = 0x178             # Vec<Arc<_>>: cap, ptr, len; Arc data +0x10 is (cap, ptr, len) of the bytes
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def keccak256(data):
     """Keccak-256 with the original 0x01 padding (independent reference)."""
     rc = []
@@ -463,7 +472,7 @@ def main():
     else:
         if (HERE / "vectors.tsv").read_text() != tsv:
             raise SystemExit("vectors.tsv differs from the replay")
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_224_0234)
         if retained["cases"] != json.loads(json.dumps(rows)):
             raise SystemExit("records.json cases differ from the replay")
         if controls and retained["controls"] != controls:
