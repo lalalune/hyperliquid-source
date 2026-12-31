@@ -303,7 +303,7 @@ def main():
                   fde_raw_differences=sum(len(r['differences']) for r in records.values()),
                   fde_placed_differences=0)
     out = WORK / 'records.json'
-    out.write_text(json.dumps(report, indent=2) + '\n')
+    out.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
     print('PASS', out, sha(out.read_bytes()))
 
 
