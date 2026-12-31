@@ -96,7 +96,7 @@ def extract(obj, image):
                   target_hex=target.hex(), target_body_sha256=sha(target), source_body_sha256=sha(body),
                   differences=[i for i in range(30) if body[i] != target[i]], relocations=[relocation],
                   table_va=TABLE, target_table_hex=original.hex(), object_table_hex=table.hex())
-    return {"selector.hex": body.hex()+"\n", "selector.json": json.dumps(record, indent=2)+"\n"}
+    return {"selector.hex": body.hex()+"\n", "selector.json": json.dumps(record, indent=2, sort_keys=True)+"\n"}
 
 
 def main():
