@@ -42,6 +42,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -112,7 +132,7 @@ def _check_case(case):
             raise ValueError('case has no %s' % name)
         fields[name] = getattr(case, name)
     tag = _check_int(fields['tag'], 'tag', 0, 0xff)
-    arm = ARMS.get(tag, 'other')
+    arm = _get_strict(ARMS, tag, 'other')
     if fields['arm'] != arm:
         raise ValueError('arm %r does not spell tag %d' % (fields['arm'], tag))
     _check_int(fields['c2'], 'c2', 0, 0xff)
@@ -343,7 +363,7 @@ def recon(case, flaws=frozenset()):
     _check_case(case)
     _check_flaws(flaws)
     ev = []
-    arm = ARMS.get(case.tag)
+    arm = _get_strict(ARMS, case.tag)
     if 'int16_as_int8' in flaws and case.tag in (2, 3):
         arm = 'int8'
     result = None
@@ -351,9 +371,9 @@ def recon(case, flaws=frozenset()):
     def visit(kind, text):
         t = classify(text)
         if 'swap_first_two' in flaws:
-            t = {0: 1, 1: 0}.get(t, t)
+            t = _get_strict({0: 1, 1: 0}, t, t)
         if 'swap_last_two' in flaws:
-            t = {2: 3, 3: 2}.get(t, t)
+            t = _get_strict({2: 3, 3: 2}, t, t)
         if 'withdraw_unknown' in flaws and t == 3:
             t = None
         ev.append((kind, text))
@@ -606,7 +626,7 @@ def build(data, sample_rows=4800):
         table, entries, default = base.jump_table(image, rows)
         base.check_arms(entries, default)
         for tag, target in entries:
-            table_rows.append(('0x%x' % entry, '0x%x' % table, tag, '0x%x' % target, ARMS.get(tag, 'invalid_type')))
+            table_rows.append(('0x%x' % entry, '0x%x' % table, tag, '0x%x' % target, _get_strict(ARMS, tag, 'invalid_type')))
         for tag, (itable, bound, ops, bad) in sorted(int_tables(image, rows, entries).items()):
             if ops != list(range(OK_MAX + 1)) or bound != OK_MAX:
                 raise Reject('int table of 0x%x is not the identity on 0..3' % entry)
@@ -619,7 +639,7 @@ def build(data, sample_rows=4800):
             total += 1
             ok += same
             key = ('0x%x' % entry, case.arm, got[0] if got[0] == 'ok' else got[1])
-            lo, hi, n = path_counts.get(key, (steps, steps, 0))
+            lo, hi, n = _get_strict(path_counts, key, (steps, steps, 0))
             path_counts[key] = (min(lo, steps), max(hi, steps), n + 1)
             if i % stride == 0 or not same:
                 case_rows.append(('0x%x' % entry, case.label(), '%s:%s' % got, event_text(ev), steps,
