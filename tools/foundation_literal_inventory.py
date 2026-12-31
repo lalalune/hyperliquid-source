@@ -96,7 +96,10 @@ def _file_size(handle):
             and callable(getattr(handle, 'tell', None)),
             'handle must be a seekable file object')
     handle.seek(0, 2)
-    return handle.tell()
+    size = handle.tell()
+    require(type(size) is int and size >= 0,
+            'file size must be an exact non-negative integer')
+    return size
 
 
 def parse_sections(handle):
