@@ -161,6 +161,9 @@ def clear_container(obj, tracker):
                 raise ValueError(
                     "pair must be an exact (first, second) tuple")
             validated.append((_qword(p[0]), _qword(p[1])))
+        freed = _freed_bytes(obj)
+        if freed is not None and freed < len(validated) * 16:
+            raise ValueError("capacity_bytes below pair-array span")
         pairs = sorted(validated, key=lambda p: (p[0], p[1]))
         _validate_disposal_tracker(tracker)
         obj["flag"] = False
