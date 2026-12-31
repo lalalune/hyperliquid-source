@@ -133,14 +133,14 @@ def main():
     body=b''.join(bytes.fromhex(x[1]) for x in ev['instructions'])
     for i in range(len(body)):
         bad=bytearray(body);bad[i]^=1;require(sha(bad)!=ev['body_sha256'],'corruption control')
-    print('Static FDE/CFG/LSDA/call records passed; 716 byte-integrity controls')
-    build(P/'map.rs',S/'tests',True);unit=run([str(S/'tests')]);print(unit.strip())
+    print('Static FDE/CFG/LSDA/call records passed; 716 byte-integrity controls', flush=True)
+    build(P/'map.rs',S/'tests',True);unit=run([str(S/'tests')]);print(unit.strip(), flush=True)
     if RECORD:(P/'rust-tests.log').write_text(unit.strip()+'\n')
     build(P/'map.rs',S/'candidate');cs=cases();stdin=''.join(' '.join(map(str,c))+'\n' for c in cs)
     want=[expected(c) for c in cs];got=run([str(S/'candidate')],input=stdin).splitlines()
     require(len(got)==len(want),'row count')
     for i,(a,b) in enumerate(zip(want,got)):require(a==b,f'case {cs[i]} expected {a} got {b}')
-    print(f'PASS {len(cs)} Rust/static-decision-table comparisons')
+    print(f'PASS {len(cs)} Rust/static-decision-table comparisons', flush=True)
     if RECORD:
         for start in range(0,len(cs),200):
             lines=['input\texpected\tactual']+[f'{cs[i]}\t{want[i]}\t{got[i]}' for i in range(start,min(start+200,len(cs)))]
@@ -159,7 +159,7 @@ def main():
         mismatches=[i for i,(a,b) in enumerate(zip(want,bad)) if a!=b]
         require(mismatches,f'survived {name}')
         i=mismatches[0];logs.append({'mutant':name,'mismatches':len(mismatches),'first_input':cs[i],'expected':want[i],'actual':bad[i]})
-    print(f'PASS {len(logs)} semantic source mutants rejected')
+    print(f'PASS {len(logs)} semantic source mutants rejected', flush=True)
     if RECORD:(P/'mutations.json').write_text(json.dumps(logs,indent=2)+'\n')
     # Fresh native compilation comparison, with no operand masks or transplantation.
     with open(S/'candidate','rb') as stream:
@@ -168,7 +168,7 @@ def main():
     comparison={'target_bytes':len(body),'candidate_bytes':len(compiled),'target_sha256':sha(body),'candidate_sha256':sha(compiled),
                 'raw_equal':body==compiled,'comparison':'complete extent; no masks; safe adapter ABI differs from native',
                 'compiler':run(['rustc','+1.95.0','--version']).strip(),'flags':['--edition=2024','-C','opt-level=2','--remap-path-prefix','<repository-root>=.']}
-    print(json.dumps(comparison))
+    print(json.dumps(comparison), flush=True)
     if RECORD:(P/'compiled-comparison.json').write_text(json.dumps(comparison,indent=2)+'\n')
     else:require(comparison==json.loads((P/'compiled-comparison.json').read_text()),'fresh compiler/path drift')
     # Python source/path independence check, not a Cargo or registry hash.
@@ -176,5 +176,5 @@ def main():
     if not RECORD:
         for line in (P/'MANIFEST.sha256').read_text().splitlines():
             digest,name=line.split('  ',1);require(sha((P/name).read_bytes())==digest,'manifest '+name)
-    print('PASS replay')
+    print('PASS replay', flush=True)
 if __name__=='__main__':main()
