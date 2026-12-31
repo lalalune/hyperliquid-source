@@ -52,7 +52,7 @@ def main():
     reject(target[:-1]); reject(read(0x7d3119,186))
     changed=bytearray(target); changed[48]^=1; reject(bytes(changed))
     result={'target_sha256':SHA,'source_sha256':sha((P/'alphabet.rs').read_bytes()),'section':'.rodata','start':0x7d3118,'end':0x7d31d2,'bytes':186,'raw_equal_bytes':186,'relocations':[],'normalization_masks':[],'compiled_sha256':sha(first),'two_builds_equal':True,'negative_controls':controls,'helper_fde':{'start':0x44daf80,'end':ends[0x44daf80],'sha256':sha(read(0x44daf80,ends[0x44daf80]-0x44daf80))},'decoder_chain':chain,'checked_instructions':[{'va':a,'mnemonic':ins[a].mnemonic,'operands':ins[a].op_str,'bytes':ins[a].bytes.hex()} for a in sorted([*facts,0x44dafa7])],'new_fde_windows':0,'registry_credit':0,'limitations':['shared alphabet is not exclusive EVM data','full decoder behavior and code identity not claimed','prior whole-ELF data coverage not additive','ownership remains inferred']}
-    text=json.dumps(result,indent=2)+'\n'
+    text=json.dumps(result,indent=2, sort_keys=True)+'\n'
     if args.record: (P/'records.json').write_text(text)
     else: require((P/'records.json').read_text()==text)
     print(json.dumps(result,sort_keys=True))
