@@ -152,7 +152,7 @@ def main():
     doc = dict(target=old.NODE, compiler=control['compiler'], flags=old.FLAGS, lock=control['lock'],
                source=sha(probe), failure=sha(failure), control=sha((HERE/'comparison.json').read_bytes()),
                data_edges=linked, indirect_raw=neg[1].hex(), indirect_fields=neg[2], records=[row])
-    for file, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', placed)]:
+    for file, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', placed)]:
         if sys.argv[1:] == ['--write']:
             (HERE/file).write_bytes(data)
         check((HERE/file).read_bytes() == data, file)
