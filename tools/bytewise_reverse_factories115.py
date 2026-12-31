@@ -526,7 +526,7 @@ def main(argv=None):
         out = ROOT / "research" / "work-items" / \
             "re-002-node115-bytewise-reverse-factories-115" / "cases.tsv"
         rows = cases_tsv_rows()
-        with open(out, "w") as fh:
+        with open(out, "w", newline="\n") as fh:
             fh.write("id\tfamily\tkind\tdetail\texpected_outcome\tgroup\n")
             for r in rows:
                 fh.write("\t".join(str(x) for x in r) + "\n")
