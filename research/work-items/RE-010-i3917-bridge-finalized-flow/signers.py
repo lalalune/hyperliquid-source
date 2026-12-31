@@ -193,8 +193,8 @@ def main():
         first = run(node, Path(tmp)/'a')
         require(first == run(node, Path(tmp)/'b'), 'unstable build')
     (body, record), (other, control) = first
-    for name, out in [('variant.bin', other), ('variant.json', (json.dumps(control, indent=1)+'\n').encode()),
-                      ('signers.bin', body), ('signers.json', (json.dumps(record, indent=1)+'\n').encode())]:
+    for name, out in [('variant.bin', other), ('variant.json', (json.dumps(control, indent=1, sort_keys=True)+'\n').encode()),
+                      ('signers.bin', body), ('signers.json', (json.dumps(record, indent=1, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(out)
         require((HERE/name).read_bytes() == out, name)
