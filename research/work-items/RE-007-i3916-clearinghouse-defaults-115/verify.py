@@ -440,7 +440,7 @@ def main():
             print(f"  {v[1]}")
     whole=[v for v in rows if v[0]=="whole"][0]
     print(f"needed fields only: {len(bytes.fromhex(whole[2]))} bytes in, {len(bytes.fromhex(whole[4]))} bytes out with names")
-    print("filled in: "+", ".join("/".join(path)+"="+json.dumps(v if not isinstance(v,tuple) else "(struct)")
+    print("filled in: "+", ".join("/".join(path)+"="+json.dumps(v if not isinstance(v,tuple) else "(struct)", sort_keys=True)
                                    for path,n,v in all_ if n==0))
     for v in rows:
         if v[0]=="short":
