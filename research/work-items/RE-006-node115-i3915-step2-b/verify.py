@@ -442,7 +442,7 @@ def run(image,objects):
             boundary_basis='Complete node 115 .text FDE, decoded incoming cancel call, full object STT_FUNC and paired interpreter paths'))
         bodies.extend(raw)
     for filename,blob in [('records.json',encode(record)),('unplaced.bin',bytes(bodies)),
-                          ('candidates.json',json.dumps(dict(schema_version=1,windows=candidates),indent=2).encode()+b'\n')]:
+                          ('candidates.json',json.dumps(dict(schema_version=1,windows=candidates),indent=2, sort_keys=True).encode()+b'\n')]:
         (WORK/filename).write_bytes(blob)
         print(filename,len(blob),sha(blob))
 
