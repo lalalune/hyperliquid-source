@@ -103,7 +103,7 @@ def wire_amount(val: float) -> str:
 
 
 def json_quote(s: str) -> str:
-    return json.dumps(s, ensure_ascii=False)
+    return json.dumps(s, ensure_ascii=False, sort_keys=True)
 
 
 def bind_slot(m: X.Machine, slot_va: int, hook, sid: int) -> int:
@@ -449,7 +449,7 @@ def run_serializers(img: X.Image, patches=None) -> list[tuple[str, str, str, str
         else:
             m.memory.write(obj + 0x48, 8, 0x8000000000000000)
         m.run(VA_ANN_FULL, {X.RDI: obj, X.RSI: ser})
-        inp = json.dumps([cat, desc, dn, kws], separators=(",", ":"))
+        inp = json.dumps([cat, desc, dn, kws], separators=(",", ":"), sort_keys=True)
         rows.append(("asset_annotation", hex(VA_ANN_FULL), inp, finish()))
 
         m2, alloc2, ser2, wr_str2, finish2 = make_serde_machine(img, patches)
@@ -500,7 +500,7 @@ def run_serializers(img: X.Image, patches=None) -> list[tuple[str, str, str, str
         inp = json.dumps(
             [start_t, dur, wire_amount(start_g), wire_amount(cur_g) if cur_g is not None else None, wire_amount(end_g) if end_g is not None else None],
             separators=(",", ":"),
-        )
+         sort_keys=True)
         rows.append(("deploy_auction_status", hex(VA_AUCTION_STATUS), inp, finish()))
 
     # 13. MarginTier (0x2f13a70): [+0x00] f64 lowerBound, [+0x08] u32 maxLeverage
