@@ -210,7 +210,7 @@ def main():
             print(v, len(hits), "FDEs", sum(r["end"]-r["start"] for r in hits),
                   "bytes", sum(r["fields"] for r in hits), "shift controls")
     dest = HERE / "records.json"
-    encoded = json.dumps(result, indent=2) + "\n"
+    encoded = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.write:
         dest.write_text(encoded)
     require(dest.read_text() == encoded, "record drift")
