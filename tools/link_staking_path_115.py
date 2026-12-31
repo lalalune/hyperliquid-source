@@ -294,8 +294,12 @@ def file_offset(secs, va, size=1):
         raise ValueError('file_offset requires exact list secs and int va/size')
     if va < 0 or size <= 0:
         raise ValueError('invalid address or size')
+    # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+    # debug) is not mapped at its sh_addr, so resolving a VA
+    # through it fabricates bytes for unmapped memory (cf.
+    # the flags & 2 gate in sibling VA-mapping helpers).
     matches = [s for s in secs if s['type'] != 8 and s['size'] and
-               s['address'] <= va and va + size <= s['address'] + s['size']]
+               s.get('flags', 2) & 2 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('address is not uniquely file-backed')
     sec = matches[0]
