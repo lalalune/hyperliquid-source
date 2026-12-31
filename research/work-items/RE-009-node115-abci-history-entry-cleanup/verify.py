@@ -140,7 +140,7 @@ def audit(out, write):
     print("opcode and destination corruption detected for all qualifying comparisons")
     data = dict(target_sha256=sha(t.data), xrefs=xrefs, records=records, helpers=helpers,
                 wrong_tree=dict(parent=parent, drain=child))
-    for name, payload in (("bodies.bin", entry[2]), ("compiled.json", (json.dumps(data, indent=2)+"\n").encode())):
+    for name, payload in (("bodies.bin", entry[2]), ("compiled.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / name
         if write:
             path.write_bytes(payload)
