@@ -99,7 +99,7 @@ def main():
                id="node115-risk-borrowed-f64-4199450", raw=raw, cfi=rows,
                relocations=elf.resolve(fields, captured, VA), placed_sha256=elf.sha(linked))
     doc = dict(component="risk", target_sha256=elf.TARGET_SHA256, records=[rec])
-    for filename, data in [("bodies.bin", body), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for filename, data in [("bodies.bin", body), ("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/filename).write_bytes(data)
         require((HERE/filename).read_bytes() == data, filename)
