@@ -22,6 +22,23 @@ import struct
 import sys
 import types
 
+
+def _setattr_strict(obj, name, value):
+    """setattr(obj, name, value) refusing an empty attribute name.
+
+    A computed name that silently collapsed to "" (e.g. an empty key
+    from a decoded mapping) never identifies a real field:
+    setattr(obj, "", value) succeeds and stores the value under the
+    unreachable "" key, so the intended field keeps its default and
+    the data loss surfaces far from where the name was produced.
+    Reject an empty str name; every other call delegates unchanged,
+    including the TypeError for a non-str name.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("setattr name is empty; refusing unreachable attribute on %r" % (obj,))
+    setattr(obj, name, value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1596,13 +1613,13 @@ class Case:
 
     def __init__(self, **kw):
         for name in self.__slots__:
-            setattr(self, name, kw.get(name, 0))
+            _setattr_strict(self, name, kw.get(name, 0))
 
     def patched(self, **kw):
         _require_fields(self, *Case.__slots__)
         out = Case(**{name: getattr(self, name) for name in Case.__slots__})
         for name, value in kw.items():
-            setattr(out, name, value)
+            _setattr_strict(out, name, value)
         return out
 
 
