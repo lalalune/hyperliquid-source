@@ -303,13 +303,13 @@ def main():
         recompile(archive)
         lines = source_lines(archive)
     report, linked = Linker().link(lines)
-    for name, data in (("linked-comparison.json", (json.dumps(report, indent=1) + "\n").encode()), ("linked-code.bin", linked)):
+    for name, data in (("linked-comparison.json", (json.dumps(report, indent=1, sort_keys=True) + "\n").encode()), ("linked-code.bin", linked)):
         if args.write:
             (HERE / name).write_bytes(data)
         check((HERE / name).read_bytes() == data, f"{name} differs from committed output")
     for w in report["windows"]:
         print(w["start"], w["bytes"], "raw_equal", w["raw_equal"], f"{w['placed']}/{len(w['sites'])} placed")
-    print("PASS rejected controls", json.dumps(report["controls"]))
+    print("PASS rejected controls", json.dumps(report["controls"], sort_keys=True))
 
 
 if __name__ == "__main__":
