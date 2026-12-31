@@ -75,7 +75,7 @@ def build(names, out):
             folders = makers[name](top / 'out', bind.data.closure.environment(top / 'home'))
             paths = sorted({p for f in folders for p in Path(f).rglob('*.o') if 'no-opt' not in p.name})
             rows = bind.bind(image, bind.placer.Build([p.read_bytes() for p in paths], library), starts)
-            kept.write_text(json.dumps({hex(k): r for k, r in sorted(rows.items())}))
+            kept.write_text(json.dumps({hex(k): r for k, r in sorted(rows.items())}, sort_keys=True))
             print(name, f'{time.time() - began:.0f} s,', len(rows), 'functions,',
                   dict(Counter(r['proof'] or 'none' for x in rows.values() for r in x)), flush=True)
         except Exception as error:  # reported and counted; the others still run
